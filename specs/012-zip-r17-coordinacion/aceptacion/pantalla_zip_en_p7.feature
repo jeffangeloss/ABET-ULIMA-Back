@@ -1,0 +1,75 @@
+# language: es
+#
+# Escenarios de aceptación de US-112 de la spec 012-zip-r17-coordinacion (épica EP-12, propuesta). P7 «Avance del
+# registro» ofrece en el bloque de cada curso el .zip de la ruta 19 y dice dónde y cómo subirlo al Portafolio de
+# Medición, porque «Cargar paquete ZIP» descomprime el .zip en la carpeta donde el usuario está parado.
+#
+# Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
+#
+# Vocabulario de los pasos.
+# - Los escenarios de pantalla los prueba Vitest en el Front con respuestas simuladas de las rutas 17 y 19 y llevan
+#   @delegado_a_vitest, y el de Playwright lleva @playwright y corre en el clúster desechable de scripts/api_local.sh.
+# - P7 escribe las cifras de la ruta 17 y no las recalcula.
+# - Los textos marcados «(propuesta)» los fija la revisión de la spec y viven en docs/01-arquitectura/frontend.md.
+
+Característica: P7 ofrece el .zip de los R-17 del curso
+  Como coordinación, quiero descargar el .zip desde el avance del registro y saber dónde subirlo, para no crear copias
+  en la carpeta equivocada de la Colección.
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: El bloque del curso cuenta los R-17 listos y ofrece el botón
+    Dado la respuesta de la ruta 17 con la 701 y la 702 de 5643 con r17 listo y la 703 y la 704 sin él
+    Cuando la coordinación abre P7 en 2026-1
+    Entonces el bloque de 5643 dice «2 de 4 secciones con R-17 listo.» (propuesta)
+    Y trae el botón «Descargar los R-17 del curso (.zip)» (propuesta)
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: Cada sección sin R-17 listo dice por qué
+    Dado la misma respuesta de la ruta 17 con la 703 en DECLARACION_PENDIENTE y la 704 en SIN_CARGA_PUBLICADA
+    Cuando la coordinación abre P7 en 2026-1
+    Entonces la 703 dice «Falta la declaración del análisis.» y la 704 dice «Sin carga publicada.» (propuesta)
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: El botón descarga el .zip con su nombre y se deshabilita mientras espera
+    Dado la respuesta de la ruta 19 con un .zip y el nombre R017_5643_2026-1.zip, demorada en la prueba
+    Cuando la coordinación pulsa «Descargar los R-17 del curso (.zip)»
+    Entonces el botón queda deshabilitado con «Preparando el .zip…» (propuesta)
+    Y al llegar la respuesta P7 guarda el archivo R017_5643_2026-1.zip y vuelve a habilitar el botón
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: Un 409 o un 413 de la ruta 19 se muestra con su detalle
+    Dado la respuesta 409 de la ruta 19 con «Ninguna sección del curso tiene R-17 listo en el periodo.»
+    Cuando la coordinación pulsa el botón
+    Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: P7 dice dónde y cómo subir el .zip
+    Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo
+    Cuando la coordinación abre P7 en 2026-1
+    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta, elija Cargar paquete ZIP y marque sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.» (propuesta)
+    Y no trae ningún enlace mientras D-63 siga abierta
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: Con R-17 provisionales P7 avisa que el provisional se borra a mano
+    Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo y el periodo con reglas provisionales
+    Cuando la coordinación abre P7 en 2026-1
+    Entonces P7 trae la franja «Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.» (propuesta)
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: Un curso sin R-17 listo no ofrece el botón
+    Dado la respuesta de la ruta 17 con las cuatro secciones de 5643 sin r17 listo
+    Cuando la coordinación abre P7 en 2026-1
+    Entonces el bloque de 5643 dice «Ninguna sección del curso tiene R-17 listo.» (propuesta) y no trae el botón
+
+  @spec012 @US-112 @delegado_a_vitest
+  Escenario: El profesor no ve el botón
+    Dado docente701@example.invalid con sesión
+    Cuando abre sus pantallas
+    Entonces ninguna trae el botón del .zip y P7 no está en su menú
+
+  @spec012 @US-112 @playwright
+  Escenario: El humo descarga el .zip desde P7
+    Dado el clúster desechable de scripts/api_local.sh con la siembra de Química y la 701 y la 702 con su R-17 listo
+    Cuando coordinador.quimica@example.invalid entra, abre P7 en 2026-1 y pulsa «Descargar los R-17 del curso (.zip)»
+    Entonces el navegador guarda R017_5643_2026-1.zip en una carpeta temporal fuera del repositorio
+    Y sus entradas son las de la 701 y la 702 dentro de «2026-1/5643 Química General/»

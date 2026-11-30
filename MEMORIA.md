@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-25
-- **Rama de trabajo**: `docs/009-cierre-d56`, que cierra D-56 de la spec 009 con las fórmulas del tablero de Stefanny. Las specs 009 y 010 están en `develop` (PR #59 y #61)
+- **Fecha**: 2026-11-30
+- **Rama de trabajo**: `docs/012-zip-r17-coordinacion`, con la spec 012 en borrador (descarga de los R-17 del curso en un .zip para el Portafolio de Medición de Blackboard). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: D-56 cerrada sin cambio del valor provisional, con las medidas DAX leídas del .pbix. Antes, develop de Neon en V1_16 con los nombres inventados de los 20 profesores
-- **En curso**: la revisión de Jefferson del flujo de Química en la vista previa, con P8 desde la cuenta de la coordinación
-- **Siguiente paso**: Jefferson corre los humos de las specs 009 y 010 con sus contraseñas, y decide cuándo llevar V1_12 a V1_16 a la rama principal de Neon
+- **Último cambio**: spec 012 en borrador, con US-109 a US-112, la ruta 19 que reservó J-55, el campo `r17` de la ruta 17 y el botón de P7, en cuatro `.feature` con 28 escenarios. Antes, D-56 cerrada con las fórmulas del tablero
+- **En curso**: la aprobación de Jefferson de las specs 011 y 012, y el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
+- **Siguiente paso**: Jefferson aprueba la spec 012 y J-78 a J-81, lleva D-61 a D-65 a Claudia León y revisa en Staging los permisos de las carpetas que crea el .zip (T005)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-11-30 15:24 (Lima) · docs/012-zip-r17-coordinacion · Spec 012 en borrador, los R-17 del curso en un .zip
+- Quién: Jefferson elige el trabajo con «Spec del .zip» en la sesión de Blackboard. Claude Code, en una sesión aparte, escribe las candidatas, la spec, los `.feature`, el plan y las tareas. Un agente Explore (Haiku) lee el R-17, los permisos y los IDs de `develop` sin cambiar nada, y su informe se contrasta con `app/rutas/cargas.py`, `abet_carga/r17.py` y `abet_carga/avance.py`. Un auditor (Sonnet) aplica las tres lentes a las 25 candidatas y un crítico de arquitectura (Opus) juzga trece decisiones, cada uno sin ver el informe del otro y en solo lectura. Antes de aceptar sus hallazgos se comprueban en el código la ruta 19 reservada (§15 del contrato del Front y J-55 de la spec 008), la D-42 de la spec 005, BR-AVANCE-04 y la hora de `properties.created`.
+- Qué cambió: nace `specs/012-zip-r17-coordinacion/` con `spec.md` (EP-12, US-109 a US-112, FR-001 a FR-015, SC-001 a SC-005, D-61 a D-65 y J-78 a J-81), `revision-historias.md` (veredictos de las lentes y AD-120 a AD-132 del crítico), `plan.md`, `tasks.md` (T001 a T072, unas 30,5 h) y cuatro `.feature` en `aceptacion/`. `CHANGELOG.md` suma su línea. No cambia código, migraciones ni `db/`.
+- Por qué: Claudia León pide que cada R-17 llegue al Portafolio de Medición de la Colección de Blackboard, que la API REST pública solo lee. La prueba del 2026-11-26 en Staging muestra que «Cargar paquete ZIP» reproduce las carpetas de un .zip y sobrescribe por nombre, así que el sistema entrega el .zip y la coordinación lo sube.
+- Lo que debe hacer, cómo se probó: `pytest_bdd.feature.get_features` lee los cuatro `.feature` en español con 28 escenarios y 39 casos, y `bash scripts/preflight.sh --staged` pasa en el commit.
+- Lo que no debe hacer, cómo se probó: ningún archivo trae un correo fuera de `example.invalid`, un número de ocho cifras fuera del rango 99, un enlace xid real de la Colección ni un .zip, como revisa el preflight. Ninguna tarea escribe en Neon.
+- Correcciones: la auditoría cambia la ruta propuesta 25 por la 19 reservada, la D-42 del estado del 2026-11-30 por D-61, porque en `develop` D-42 es de la spec 005, el LEEME dentro del .zip por el campo `r17` de la ruta 17, la tabla de descargas por una línea del registro, y el .zip determinista por los mismos nombres en el mismo orden. Dos ejemplos de la limpieza de nombres se ajustan a FR-005 antes del commit.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama a `develop`, que espera la aprobación de Jefferson.
+- Pendiente y siguiente paso: T002 a T005 de Jefferson, y después el contrato (T010 a T012) y la construcción en `feat/012-zip-r17-coordinacion`.
 
 ### 2026-11-25 12:40 (Lima) · docs/009-cierre-d56 · D-56 cerrada con las fórmulas del tablero
 - Quién: Jefferson pide en el chat sacar las fórmulas del archivo de Stefanny y aprueba cerrar D-56 («Sí, ciérrala»). Claude Code, en la sesión principal y sin subagentes, lee el modelo del `.pbix` con `pbixray` (`uv run --no-project --with pbixray`) en la carpeta temporal de la sesión, fuera del repositorio, e imprime solo las medidas, las columnas calculadas y el esquema, sin las filas.
