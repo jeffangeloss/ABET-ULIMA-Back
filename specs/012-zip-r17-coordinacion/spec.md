@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/012-zip-r17-coordinacion` del Back (PR a `develop`), con el contrato en el Front y la implementación en `feat/012-zip-r17-coordinacion` después de la aprobación
 **Created**: 2026-11-30
-**Status**: Borrador, espera la aprobación de Jefferson
+**Status**: Aprobada por Jefferson el 2026-12-02 («Apruebo la 012»), con D-61 a D-65 y J-78 a J-80 en sus valores provisionales y J-81 cerrada
 **Input**: «Spec de la descarga de los R-17 en .zip para la coordinación. No depende de Blackboard. Sus decisiones abiertas: el .zip va por curso o por carrera, y los nombres de las carpetas salen del Portafolio de Medición» (`Entregables/ESTADO_BLACKBOARD_2026-11-30.md`, fuera del repositorio), elegida por Jefferson con «Spec del .zip» el 2026-11-30
 
 ## Épica
@@ -163,7 +163,7 @@ De Jefferson (J).
 | J-78 | Dónde se arma el .zip | En el Back, en la ruta 19 reservada por J-55, y no en el navegador con varias llamadas a la ruta 7 ni en un comando aparte |
 | J-79 | La ruta de la ruta 19 | `/api/resumen-curso/r17.zip`, con los mismos parámetros y el mismo guardián que la ruta 20 |
 | J-80 | Tiempo máximo de la función en Vercel | Sin `maxDuration` en `vercel.json` hasta que T060 mida el curso más grande. Si pasa de 60 segundos, se fija en `vercel.json` con su razón |
-| J-81 | Cuándo se construye | Después de aprobar esta spec y de la spec 011, fuera de la ventana congelada de la capacitación (J-56), con unas 30,5 h con el contrato, el humo y el cierre |
+| J-81 | Cuándo se construye | Cerrada el 2026-12-02. Jefferson aprueba la spec 012 sola, sin esperar la spec 011, para mostrar el flujo esa semana. La construcción va en `feat/012-zip-r17-coordinacion` y se prueba en local con datos inventados; la rama no se fusiona a `develop` antes del 12-12-2026, porque `develop` sigue congelada por J-56, y antes de fusionarla se resuelven sus choques con la spec 011 si esa se fusiona primero |
 
 ## Fuera de alcance
 

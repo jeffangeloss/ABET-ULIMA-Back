@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-30
-- **Rama de trabajo**: `docs/012-zip-r17-coordinacion`, con la spec 012 en borrador (descarga de los R-17 del curso en un .zip para el Portafolio de Medición de Blackboard). La spec 011 sigue en su PR #64, abierto
+- **Fecha**: 2026-12-02
+- **Rama de trabajo**: `docs/012-zip-r17-coordinacion`, con la spec 012 aprobada por Jefferson el 2026-12-02, y la construcción en `feat/012-zip-r17-coordinacion`. La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: spec 012 en borrador, con US-109 a US-112, la ruta 19 que reservó J-55, el campo `r17` de la ruta 17 y el botón de P7, en cuatro `.feature` con 28 escenarios. Antes, D-56 cerrada con las fórmulas del tablero
-- **En curso**: la aprobación de Jefferson de las specs 011 y 012, y el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
-- **Siguiente paso**: Jefferson aprueba la spec 012 y J-78 a J-81, lleva D-61 a D-65 a Claudia León y revisa en Staging los permisos de las carpetas que crea el .zip (T005)
+- **Último cambio**: aprobación de la spec 012 («Apruebo la 012») y cierre de J-81. Antes, la spec 012 en borrador
+- **En curso**: la construcción de la spec 012 en `feat/012-zip-r17-coordinacion`, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
+- **Siguiente paso**: T010 a T071 de la spec 012 en `feat/012-zip-r17-coordinacion`; Jefferson lleva D-61 a D-65 a Claudia León y revisa en Staging los permisos de las carpetas que crea el .zip (T005)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-02 10:24 (Lima) · docs/012-zip-r17-coordinacion · Aprobación de la spec 012 y cierre de J-81
+- Quién: Jefferson aprueba en el chat con «Apruebo la 012»; Claude registra la aprobación, sin subagentes
+- Qué cambió: `specs/012-zip-r17-coordinacion/spec.md` pasa a aprobada y cierra J-81; `tasks.md` marca T002 y actualiza su estado
+- Por qué: Jefferson necesita mostrar el flujo del .zip esa semana y aprueba la spec 012 sin esperar la spec 011. La construcción no se fusiona a `develop` antes del 12-12-2026, porque `develop` sigue congelada por J-56
+- Lo que debe hacer, cómo se probó: cambio solo de documentación; el hook `pre-commit` revisa la memoria
+- Lo que no debe hacer, cómo se probó: no cambia código ni la base; `git diff --stat` muestra solo `spec.md`, `tasks.md` y `MEMORIA.md`
+- Correcciones: ninguna
+- Cómo se reporta: PR #65 y esta entrada
+- Pendiente y siguiente paso: T010 a T071 en `feat/012-zip-r17-coordinacion`; empujar la rama y comentar el PR #65 piden el permiso de Jefferson
 
 ### 2026-11-30 15:24 (Lima) · docs/012-zip-r17-coordinacion · Spec 012 en borrador, los R-17 del curso en un .zip
 - Quién: Jefferson elige el trabajo con «Spec del .zip» en la sesión de Blackboard. Claude Code, en una sesión aparte, escribe las candidatas, la spec, los `.feature`, el plan y las tareas. Un agente Explore (Haiku) lee el R-17, los permisos y los IDs de `develop` sin cambiar nada, y su informe se contrasta con `app/rutas/cargas.py`, `abet_carga/r17.py` y `abet_carga/avance.py`. Un auditor (Sonnet) aplica las tres lentes a las 25 candidatas y un crítico de arquitectura (Opus) juzga trece decisiones, cada uno sin ver el informe del otro y en solo lectura. Antes de aceptar sus hallazgos se comprueban en el código la ruta 19 reservada (§15 del contrato del Front y J-55 de la spec 008), la D-42 de la spec 005, BR-AVANCE-04 y la hora de `properties.created`.

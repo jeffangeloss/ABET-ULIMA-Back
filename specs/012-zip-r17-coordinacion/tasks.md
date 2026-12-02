@@ -1,13 +1,13 @@
 # Tasks: Descarga de los R-17 del curso en un .zip para la coordinación
 
-**Input**: spec.md, plan.md · **Estado al 2026-11-30**: borrador, espera la aprobación de Jefferson, con D-61 a D-65 y J-78 a J-81 en sus valores provisionales. La construcción empieza después de aprobar esta spec y la spec 011 (J-81). Cada tarea lleva su estimación en horas, que suma unas 30,5
+**Input**: spec.md, plan.md · **Estado al 2026-12-02**: aprobada por Jefferson («Apruebo la 012»), con D-61 a D-65 y J-78 a J-80 en sus valores provisionales. J-81 queda cerrada, así que la construcción empieza sin esperar la spec 011 y no se fusiona a `develop` antes del 12-12-2026 (J-56). Cada tarea lleva su estimación en horas, que suma unas 30,5
 
 Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide, autoriza o corre. Esta spec no tiene tareas `[Base]`. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
 ## Fase 0 · Descubrimiento
 
 - [x] T001 Candidatas, auditoría con tres lentes y el crítico, spec y cuatro `.feature` · 2026-11-30
-- [ ] T002 [Jefferson] Aprobar la spec y J-78 a J-81 · 0,5 h
+- [x] T002 [Jefferson] Aprobar la spec y J-78 a J-81 · 2026-12-02, «Apruebo la 012», con J-81 cerrada
 - [ ] T003 [Jefferson] Llevar D-61 a D-65 a Claudia León y a la Secretaría Académica, junto con la estructura interna del Portafolio de Medición que ya se le pidió [US-109] [US-110] [US-112] · 0,5 h
 - [ ] T004 [Jefferson] Avisar en la spec 008 que J-55 vuelve como ruta 19 por esta spec, sin cerrar D-53 · 0,25 h
 - [ ] T005 [Jefferson] En Staging, como Profesor de Pro_ABET_C01, revisar los permisos que heredan las carpetas creadas por el .zip de prueba y borrar un archivo dentro de ellas, y anotar el resultado en D-65 y D-64 [US-112] · 1 h
