@@ -14,6 +14,8 @@
 # - «Con su R-17 listo» es una carga PUBLICADA del arnés (publicar_seccion_de_quimica()) con su declaración vigente
 #   completa, que la ruta 7 ya descarga. Las cargas usan R-2026-BORRADOR de Industrial, así que sus R-17 son
 #   provisionales.
+# - «Con alcance solo del curso 450002» es una cuenta COORDINADOR creada en el escenario, con una única fila de
+#   acceso.coordinacion_alcance de esa asignatura y ese periodo, que no ve las secciones de 5643 aunque tengan su R-17 listo.
 # - «Las entradas del .zip» son los nombres que lee zipfile del cuerpo de la respuesta, sin escribir el .zip en el
 #   repositorio.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
@@ -61,8 +63,16 @@ Característica: Descarga de los R-17 del curso en un .zip
       | caso                                                     | asignatura | periodo |
       | la 701 a la 703 publicadas sin declaración vigente       | 5643       | 2026-1  |
       | ninguna carga publicada de 5643 en 2026-1                | 5643       | 2026-1  |
-      | la 701 con su R-17 listo y un curso fuera de su alcance   | 450002     | 2026-1  |
       | la 701 con su R-17 listo y un periodo sin secciones       | 5643       | 2025-2  |
+
+  @spec012 @US-109
+  Escenario: Una coordinación sin alcance sobre el curso no recibe sus R-17 listos
+    Dado la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
+    Y otra.coordinacion@example.invalid con alcance solo del curso 450002 en 2026-1
+    Cuando otra.coordinacion@example.invalid pide el .zip de 5643 en 2026-1
+    Entonces la respuesta es 409 con «Ninguna sección del curso tiene R-17 listo en el periodo.» (propuesta)
+    Y la respuesta no trae cuerpo .zip
+    Y coordinador.quimica@example.invalid recibe el .zip de 5643 en 2026-1 con la 701 y la 702
 
   @spec012 @US-109
   Escenario: Sin periodo la ruta usa el periodo vigente

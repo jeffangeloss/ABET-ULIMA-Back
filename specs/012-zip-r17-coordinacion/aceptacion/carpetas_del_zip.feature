@@ -8,6 +8,9 @@
 # Este archivo usa solo datos inventados.
 #
 # Vocabulario de los pasos.
+# - El escenario del R-17 definitivo crea en la base desechable un conjunto de reglas de Industrial APROBADO y completo
+#   (tests/cargas_de_prueba.conjunto_aprobado()), publica la 701 con él y pide la ruta 19, así que el nombre sin sufijo sale
+#   de r17.generar() y no de una bandera escrita en el paso.
 # - «Se arma la entrada» llama a la función con el periodo, el código y el nombre de la asignatura, el número de la
 #   sección y el nombre del R-17 que da r17._nombre(), sin base ni archivos.
 # - Los nombres de asignatura con caracteres raros son inventados para la prueba y no salen del catálogo.
@@ -23,12 +26,6 @@ Característica: Carpetas y nombres de las entradas del .zip
     Cuando se arma la entrada
     Entonces la entrada es «2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx»
     Y el nombre se guarda en NFC y zipfile lo marca como UTF-8 por la tilde
-
-  @spec012 @US-110
-  Escenario: Un R-17 definitivo lleva el nombre sin sufijo
-    Dado la 701 de 5643 en 2026-1 publicada con un conjunto de reglas de Industrial aprobado, creado en la prueba
-    Cuando se arma la entrada de su R-17
-    Entonces la entrada es «2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1.xlsx»
 
   @spec012 @US-110
   Esquema del escenario: El nombre de la asignatura se limpia para que sea una carpeta válida
@@ -64,3 +61,11 @@ Característica: Carpetas y nombres de las entradas del .zip
     Cuando coordinador.quimica@example.invalid pide el .zip de 5643 en 2026-1
     Entonces ninguna entrada trae un correo, «Profesor Inventado» ni un número de ocho cifras
     Y la 701 lleva una sola carpeta «Sección 701»
+
+  @spec012 @US-110
+  Escenario: Un R-17 definitivo lleva el nombre sin sufijo
+    Dado la 701 de 5643 en 2026-1 publicada con un conjunto de reglas de Industrial aprobado, creado en la prueba, y con su declaración vigente
+    Cuando coordinador.quimica@example.invalid pide el .zip de 5643 en 2026-1
+    Entonces la respuesta es 200 con el tipo application/zip
+    Y las entradas del .zip son «2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1.xlsx»
+    Y la hoja «Constancia» de esa entrada dice «OFICIAL» en el carácter del R-17

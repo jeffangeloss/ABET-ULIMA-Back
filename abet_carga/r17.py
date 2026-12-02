@@ -1,7 +1,7 @@
 """R-17, el reporte de medición de una sección, desde la carga publicada en la base (T035).
 
 generar(conexion, carga_id, carpeta) escribe en carpeta el R-17 de una carga PUBLICADA y devuelve su
-ruta. Cumple las reglas de negocio (business rules, BR) BR-R17-01 a BR-R17-09 y BR-R17-11 a BR-R17-13 de
+ruta. Cumple las reglas de negocio (business rules, BR) BR-R17-01 a BR-R17-09, BR-R17-11 a BR-R17-14 y BR-R17-16 de
 specs/features/r17/r17.spec.md sobre plantillas/R017_ambiental_general.xlsx, con el mapa de celdas
 de plantillas/README.md, y sirve a cualquier asignatura y sección del plan de medición. Lee con la
 conexión que recibe, sin escribir en la base ni confirmar o deshacer su transacción.
@@ -69,6 +69,11 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    hoja «Constancia». D10:I10 lleva ajuste de texto y alto_de_la_fila_10() calcula el alto de la fila 10 por líneas, sin
    pasar de 409 puntos, sin mover la fila 9 ni la 11.
 
+13. disponibilidad() dice si el R-17 de una carga sale y, si no, por qué (BR-R17-16, spec 012, US-111), sin cargar la
+   plantilla ni armar el libro. _generar() la llama antes de armar el libro y traduce su motivo a la excepción de siempre
+   con RAZONES, así que la ruta 7 no cambia ningún mensaje ni código, y la ruta 17 usa la misma función para el campo r17
+   de cada sección.
+
 El conteo por nivel, la cifra entre paréntesis y el porcentaje sobre el total van en K28:Q31, la
 zona libre que propone plantillas/README.md, y M24 a M26 repiten los conteos de la hoja original.
 """
@@ -76,6 +81,7 @@ zona libre que propone plantillas/README.md, y M24 a M26 repiten los conteos de 
 from __future__ import annotations
 
 import unicodedata
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -184,6 +190,16 @@ ORDER BY p.so_numero, p.numero
 """
 _VIGENTE = "SELECT max(declaracion_id) AS declaracion_id FROM abet.mejora_declaracion WHERE carga_id = %s"
 
+# BR-R17-16. El estado de la carga y cuántos PI da la vista, sin leer cifras, nombres ni correos. Una carga que no existe
+# no trae fila, y una que no está PUBLICADA no trae PI en la vista.
+_ESTADO_Y_PI = """
+SELECT c.estado, (SELECT count(*) FROM abet.v_r17_por_pi v WHERE v.carga_id = c.carga_id) AS pi
+FROM abet.carga c
+WHERE c.carga_id = %s
+"""
+# Una medición más que el tope basta para saber que la tabla no cabe.
+_CUENTA_DE_MEDICIONES = "SELECT count(*) AS n FROM (SELECT 1 FROM abet.medicion WHERE carga_id = %s LIMIT %s) AS m"
+
 # Una fila más que el tope basta para saber que la tabla no cabe.
 _MEDICIONES = """
 SELECT p.so_numero, p.codigo AS pi, e.codigo AS estudiante, m.nivel_original
@@ -227,6 +243,48 @@ class DeclaracionPendiente(R17NoDisponible):
     codigo_http = 409
 
 
+# BR-R17-16. Cada motivo de disponibilidad() y la excepción que _generar() lanza por él, la misma de siempre.
+RAZONES: dict[str, type[R17NoDisponible]] = {
+    "SIN_CARGA_PUBLICADA": CargaNoPublicada,
+    "SUPERA_PLANTILLA": SeccionSuperaPlantilla,
+    "DECLARACION_PENDIENTE": DeclaracionPendiente,
+}
+
+
+@dataclass(frozen=True)
+class Disponibilidad:
+    """Si el R-17 de una carga sale y, si no, por qué (BR-R17-16). motivo es None cuando listo es verdadero."""
+
+    listo: bool
+    motivo: str | None
+
+
+def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
+                   exigir_declaracion: bool = True) -> Disponibilidad:
+    """Dice si el R-17 de la carga sale, sin cargar la plantilla ni armar el libro (BR-R17-16, spec 012, US-111).
+
+    carga_id es el de la carga PUBLICADA de una sección, o None si no la tiene. Comprueba en el orden de _generar() que
+    la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08) y
+    que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
+    posterior. exigir_declaracion falso no lee la declaración, como en generar(). Solo lee, sin nombres ni correos, con
+    la conexión y la transacción de quien llama, así que la ruta 17 y la ruta 19 la corren dentro de su transacción READ
+    ONLY con REPEATABLE READ.
+    """
+    if carga_id is None:
+        return Disponibilidad(False, "SIN_CARGA_PUBLICADA")
+    carga = _leer(conexion, _ESTADO_Y_PI, carga_id)
+    if not carga or carga[0]["estado"] != "PUBLICADA" or not carga[0]["pi"]:
+        return Disponibilidad(False, "SIN_CARGA_PUBLICADA")
+    if carga[0]["pi"] > TOPE_DE_PI:
+        return Disponibilidad(False, "SUPERA_PLANTILLA")
+    [mediciones] = _leer(conexion, _CUENTA_DE_MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
+    if mediciones["n"] > TOPE_DE_MEDICIONES:
+        return Disponibilidad(False, "SUPERA_PLANTILLA")
+    if exigir_declaracion and _analisis_vigente(conexion, carga_id) is None:
+        return Disponibilidad(False, "DECLARACION_PENDIENTE")
+    return Disponibilidad(True, None)
+
+
 def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, *, exigir_declaracion: bool = True) -> Path:
     """Escribe el R-17 de la carga en carpeta y devuelve su ruta, o lanza la razón por la que no lo tiene.
 
@@ -244,14 +302,13 @@ def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, *, exigi
 
 def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_declaracion: bool) -> Path:
     cuerpo = constancia.armar(conexion, carga_id)
+    # BR-R17-16. La razón por la que la carga no tiene R-17 sale de disponibilidad(), antes de armar el libro, y llega a
+    # la ruta 7 con la misma excepción, el mismo mensaje y el mismo código de siempre.
+    razon = disponibilidad(conexion, carga_id, exigir_declaracion=exigir_declaracion).motivo
+    if razon is not None:
+        raise RAZONES[razon]()
     filas = _leer(conexion, _VISTA, carga_id)
-    if cuerpo["estado"] != "PUBLICADA" or not filas:
-        raise CargaNoPublicada()
-    if len(filas) > TOPE_DE_PI:
-        raise SeccionSuperaPlantilla()
     mediciones = _leer(conexion, _MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
-    if len(mediciones) > TOPE_DE_MEDICIONES:
-        raise SeccionSuperaPlantilla()
     recuadros = _recuadros(conexion, carga_id) if exigir_declaracion else None
     plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
@@ -299,21 +356,29 @@ def alto_de_la_fila_10(lineas: int) -> float:
     return min(TOPE_DE_ALTO, max(ALTO_DE_LINEA, ALTO_DE_LINEA * lineas))
 
 
-def _recuadros(conexion: psycopg.Connection, carga_id: int) -> tuple[str, str]:
-    """Textos de B29 y B34 desde la declaración vigente, o DeclaracionPendiente si falta o le falta un PI.
+def _analisis_vigente(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]] | None:
+    """Cada PI de la carga con su registro en la declaración vigente, o None si falta la declaración o le falta un PI.
 
     Una base anterior a V1_15 no tiene dónde guardar la declaración, así que su carga tampoco la tiene y recibe el
-    mismo 409, en lugar de un 500 por la tabla que falta.
+    mismo resultado, en lugar de un 500 por la tabla que falta.
     """
     [tabla] = _leer(conexion, "SELECT to_regclass('abet.mejora_declaracion') IS NOT NULL AS existe")
     if not tabla["existe"]:
-        raise DeclaracionPendiente()
+        return None
     [vigente] = _leer(conexion, _VIGENTE, carga_id)
     if vigente["declaracion_id"] is None:
-        raise DeclaracionPendiente()
+        return None
     with conexion.cursor(row_factory=dict_row) as cursor:
         pis = cursor.execute(_ANALISIS, {"vigente": vigente["declaracion_id"], "carga": carga_id}).fetchall()
     if any(pi["con_calificados"] and pi["tipo"] is None for pi in pis):
+        return None
+    return pis
+
+
+def _recuadros(conexion: psycopg.Connection, carga_id: int) -> tuple[str, str]:
+    """Textos de B29 y B34 desde la declaración vigente, o DeclaracionPendiente si falta o le falta un PI."""
+    pis = _analisis_vigente(conexion, carga_id)
+    if pis is None:
         raise DeclaracionPendiente()
     return componer_recuadros([
         (pi["pi"], pi["tipo"], pi["causa"], pi["accion"]) if pi["con_calificados"] else (pi["pi"], None, "", "")

@@ -9,7 +9,7 @@ targets:
 
 # Avance del registro
 
-> **Estado al 2026-11-23 (T038).** Los archivos de `targets` existen y BR-AVANCE-01 a 04 tienen su prueba en verde. BR-AVANCE-05 sigue sin código, porque el campo `profesores` espera a D-47 y a D-51. **Estado al 2026-11-23.** Spec viva abierta con la etapa B de la spec 007 (US-64 y US-65, FR-014 de esa spec), que la spec 008 construye con el alcance de la coordinación por carrera o por curso (J-57 y T010 de la spec 008). Las reglas se escriben antes del código, los archivos de `targets` nacen con T038 de la spec 008 y la sección Verification se llena con su T060.
+> **Estado al 2026-12-02.** BR-AVANCE-06 llega con la fase 1 de la spec 012 (T010), escrita antes de su código y sin Verification todavía. **Estado al 2026-11-23 (T038).** Los archivos de `targets` existen y BR-AVANCE-01 a 04 tienen su prueba en verde. BR-AVANCE-05 sigue sin código, porque el campo `profesores` espera a D-47 y a D-51. **Estado al 2026-11-23.** Spec viva abierta con la etapa B de la spec 007 (US-64 y US-65, FR-014 de esa spec), que la spec 008 construye con el alcance de la coordinación por carrera o por curso (J-57 y T010 de la spec 008). Las reglas se escriben antes del código, los archivos de `targets` nacen con T038 de la spec 008 y la sección Verification se llena con su T060.
 
 Esta spec viva fija qué devuelve la ruta `GET /api/avance` de la interfaz de programación de aplicaciones (application programming interface, API), la ruta 17 de `docs/03-api/contrato.md` del Front, con la que la coordinación sigue el registro de los profesores sin abrir sección por sección, y qué lee de ella la pantalla P7 «Avance del registro» (propuesta). Cada regla de negocio (business rule, BR) nombra su fuente en `specs/007-experiencia-por-cuenta/spec.md` o en `specs/008-ciclo-quimica-industrial/spec.md`, sean historias de usuario (user stories, US), requisitos funcionales (functional requirements, FR) o decisiones abiertas (D de la carrera y J de Jefferson), con la spec que la fija. Cada regla nombra también las tablas que lee y el escenario que la prueba, citado por su título, de `specs/007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature` o de `specs/008-ciclo-quimica-industrial/aceptacion/avance_del_curso.feature`. Los textos entre «» son literales, y lo marcado «(propuesta)» no está fijado en las decisiones de la spec, como en los `.feature`, aunque algún escenario ya lo compruebe. Los ejemplos usan solo datos inventados, con correos del dominio reservado `example.invalid`.
 
@@ -21,6 +21,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/avance` de la interfaz de pr
 | US-65 | La coordinación entra a P7 y ve cuántas secciones faltan | spec 007 |
 | US-66 | P7 dice a quién recordar el registro, que espera a D-47 y a D-51 de la spec 008 | spec 007 |
 | US-79 | La ruta 17 y P7 alcanzan a la coordinación del curso | spec 008 |
+| US-111 | La ruta 17 dice si el R-17 de cada sección está listo | spec 012 |
 
 ## Business Rules
 
@@ -54,6 +55,14 @@ Esta spec viva fija qué devuelve la ruta `GET /api/avance` de la interfaz de pr
 - La ruta 17 de Industrial sale sin el campo `profesores`, y la guía de la capacitación no lo promete (US-87 de la spec 008).
 - **Fuente**: US-66, FR-010 y D-47 de la spec 007, y D-51 de la spec 008.
 - **Prueba**: «La ruta 17 trae solo los correos de los profesores activos de las secciones que faltan» (`avance_del_registro.feature`), que espera a D-47 con los demás escenarios de US-66.
+
+### BR-AVANCE-06: Campo r17 de cada sección (spec 012) (propuesta)
+- Cada elemento de `secciones` suma el campo `r17`, un objeto con `listo` (booleano) y `motivo`, que es `null` cuando `listo` es verdadero y `SIN_CARGA_PUBLICADA`, `SUPERA_PLANTILLA` o `DECLARACION_PENDIENTE` cuando es falso. Es un campo aditivo de BR-AVANCE-04, así que las demás claves, el orden y el conteo no cambian.
+- El valor sale de `r17.disponibilidad()` (BR-R17-16), la misma función que `_generar()` usa antes de armar el libro, así que la ruta 17, la ruta 7 y la ruta 19 dicen lo mismo de cada sección. Una sección sin carga PUBLICADA, como la 703 con solo una carga RECHAZADA o la 704 sin carga, trae `listo` falso y `SIN_CARGA_PUBLICADA`, y una sección PUBLICADA sin declaración vigente completa trae `DECLARACION_PENDIENTE`, aunque su etapa siga siendo PUBLICADA (BR-AVANCE-03).
+- La comprobación no arma ningún libro ni carga la plantilla, `r17` trae solo `listo` y `motivo`, y la respuesta sigue sin cifras del R-17, niveles, correos ni nombres de personas. Las demás reglas de la ruta no cambian, ni el orden 401, 403 y 422 (BR-AVANCE-01) ni las secciones de `secciones_visibles()` (BR-AVANCE-02).
+- P7 cuenta «N de M secciones con R-17 listo.» con estas cifras, sin recalcularlas, y escribe el motivo de cada sección que no está lista (US-112 de la spec 012).
+- **Fuente**: US-111, FR-009 y FR-010 de la spec 012, y AD-124.
+- **Prueba** (`specs/012-zip-r17-coordinacion/aceptacion/r17_listo_en_el_avance.feature`): «Cada sección trae listo y motivo», «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA», «La ruta 17, la ruta 7 y la ruta 19 coinciden» y «La comprobación no arma libros ni suma datos de personas». La prueba de las claves cerradas de BR-AVANCE-04 pasa a esperar `r17` en cada sección (T021), y los escenarios de P7 los prueba Vitest en el Front.
 
 ## Verification
 
