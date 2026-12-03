@@ -193,14 +193,22 @@ def _subcomando_r17(conexion: psycopg.Connection[Any], opciones: argparse.Namesp
 
 
 def _logros(ruta: Path) -> str:
-    """Porcentaje de cada PI tal como lo escribe el R-17, en las filas 24 a 26 de su hoja."""
+    """Lee el porcentaje de cada PI en el bloque de logro del R-17."""
     libro = openpyxl.load_workbook(ruta, read_only=True)
     try:
         hoja = libro[r17.HOJA]
-        pares = [(hoja[f"B{fila}"].value, hoja[f"E{fila}"].value) for fila in r17.FILAS_DEL_BLOQUE_II]
+        filas = hoja.iter_rows(min_row=r17.FILAS_DEL_BLOQUE_II[0] - 1, min_col=2, max_col=5, values_only=True)
+        for rotulo, *_ in filas:
+            if rotulo == "Indicador de Desempeño (PI)":
+                break
+        pares = []
+        for pi, _, _, valor in filas:
+            if pi is None:
+                break
+            pares.append(f"{pi} {_porcentaje(valor)}")
     finally:
         libro.close()
-    return ", ".join(f"{pi} {_porcentaje(valor)}" for pi, valor in pares if pi is not None)
+    return ", ".join(pares)
 
 
 def _porcentaje(valor: object) -> str:

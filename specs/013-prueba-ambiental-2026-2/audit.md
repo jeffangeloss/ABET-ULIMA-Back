@@ -36,3 +36,9 @@ La sección real queda en condiciones de recibir el export con niveles de logro.
 El 3 de diciembre de 2026 se ensaya la sección 410 de 450002 en una copia temporal de `develop` de Neon. Una cuenta docente inventada sube un export con cuatro filas y los PI 4.1, 4.2, 5.1, 5.2 y 5.3. Playwright comprueba la publicación de la carga y el registro de la declaración. La consulta de la copia confirma cuatro filas aceptadas, cero rechazadas, 20 mediciones y cinco indicadores declarados.
 
 Al solicitar el XLSX, la API devuelve HTTP 422 con «La sección supera las filas de la plantilla del R-17». El generador vigente reserva tres filas para PI en los bloques I y II. El resultado confirma el límite documentado en `plantillas/README.md` y deja pendiente el R-17 para los cinco indicadores. La rama temporal se elimina y una lectura de `develop` verifica que su sección 410 continúa sin cargas.
+
+## Corrección del R-17 con cinco PI
+
+Una prueba HTTP recrea la sección 410 con un export inventado de cuatro filas y los PI 4.1, 4.2, 5.1, 5.2 y 5.3. La descarga devuelve 422 antes de la corrección. Después publica, declara y descarga un único XLSX provisional con los dos SO y 20 mediciones. Las pruebas del generador revisan el orden de los PI, los recuadros, las combinadas, los formatos condicionales y el rango de la tabla. La capacidad del reporte alcanza cinco PI y 142 mediciones. Se conserva el 422 cuando se supera cualquiera de esos topes.
+
+La corrida final de `tests/test_api_cargas.py::test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` da dos casos aprobados. La revisión visual del XLSX en LibreOffice confirma la alineación de los cinco indicadores, los dos recuadros y las frecuencias.

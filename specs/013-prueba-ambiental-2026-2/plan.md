@@ -38,4 +38,8 @@ Develop de Neon tiene la demo inventada de 450002 en las secciones 410 y 411 y s
 
 ## Estimación y fecha
 
+### Descarga del R-17 con cinco PI
+
+El ensayo de la sección 410 publica y declara los cinco PI. Jefferson pide continuar con la ampliación del reporte. Primero se reproduce el 422 mediante la ruta de descarga, con cuatro y cinco PI como casos de expansión y con seis como límite. Después el generador agrega filas en los dos bloques, desplaza las zonas inferiores y actualiza los rangos como parte del mismo XLSX. Por último se comprueban la constancia, los recuadros, la tabla de 142 mediciones y las salidas para planes de uno a tres PI.
+
 La estimación por tarea está en `tasks.md` y suma unas 25 horas, de las cuales unas 15 son de construcción. Con unas 9 horas diarias la construcción cubre dos días después de la aprobación. La siembra en develop depende además de los correos reales y de la confirmación de los PI de cada profesor (D-66), y 450046 de su sílabo y su docente (D-70).
