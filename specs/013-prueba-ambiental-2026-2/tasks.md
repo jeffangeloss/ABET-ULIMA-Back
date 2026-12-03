@@ -31,12 +31,12 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 ## Fase 4 · Front
 
 - [x] T040 [Front] Escribir primero la prueba en Vitest de `guia_del_profesor_ambiental.feature` y después `docs/capacitacion/guia_ambiental.md` [US-118] · 2026-12-03
-- [ ] T041 [Front] Prueba de humo con Playwright contra la vista previa de develop, con una cuenta inventada de la rama hija, que sube un export inventado de un curso de la prueba, declara y descarga su R-17 PROVISIONAL [US-114] [US-118] · 1 h · Escrita el 2026-12-03 en `e2e/humo_ambiental.spec.ts`, que se salta sin sus variables. Falta correrla contra la vista previa con una cuenta y un export inventados de Ambiental
+- [ ] T041 [Front] Prueba de humo con Playwright contra la vista previa de develop, con una cuenta inventada de la rama hija, que sube un export inventado de un curso de la prueba, declara y descarga su R-17 PROVISIONAL [US-114] [US-118] · 1 h · El ensayo local con Vite y la API conectada a la rama hija pasa el 2026-12-03. Falta correrla en Vercel. Véase [audit.md](./audit.md).
 
 ## Fase 5 a 7 · Pruebas, auditoría y despliegue
 
 - [x] T050 [Back] Suites completas del Back y del Front, `bash db/pruebas/correr_pruebas.sh` y `preflight.sh` en los dos [US-113..US-118] · 2026-12-03
-- [ ] T051 [Jefferson] Ensayo de la siembra completa en una rama hija desechable de develop de Neon, desde el Windows, y borrado de la rama al terminar [US-115] · 1 h
+- [x] T051 [Jefferson] Ensayo de la siembra completa en una rama hija desechable de develop de Neon, desde el Windows, y borrado de la rama al terminar [US-115] · 2026-12-03 · [Resultado del ensayo](./audit.md)
 - [ ] T060 [Back] `audit.md`, las líneas Verification de las specs vivas, `MEMORIA.md` y `CHANGELOG.md` [US-113..US-118] · 1 h
 - [ ] T070 [Jefferson] Autorizar empujar `feat/013-prueba-ambiental-2026-2` del Back y del Front y fusionar sus PR en `develop` · 0,5 h
 - [ ] T071 [Jefferson] Siembra en develop de Neon en el orden de FR-007, cada paso en seco y después con aplicar, con respaldo cifrado previo [US-113] [US-114] [US-115] · 1 h

@@ -16,8 +16,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2` del Back y del Front, con la construcción de la spec 013 en commits locales sin empujar. La spec 012 (zip de los R-17) sigue en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: construcción de la spec 013 (T010 a T012, T020 a T023, T030, T040 y T050), con los guiones del retiro, del plan y de los cursos listos, `asignar_claves.py` versionada y la guía del Front
-- **En curso**: la espera de los datos de la carrera para la siembra real en develop de Neon
-- **Siguiente paso**: Jefferson consigue los correos reales y la confirmación de los PI (T003 y T004), el ensayo de la siembra en una rama hija de develop (T051) y después la siembra en develop con su «sí» para cada paso en seco (T071 y T072)
+- **En curso**: la espera de los datos de la carrera para la siembra real en develop de Neon. El ensayo T051 termina con cuatro cursos listos y la rama hija eliminada.
+- **Siguiente paso**: Jefferson consigue los correos reales y la confirmación de los PI (T003 y T004). Después se prepara la siembra en develop con su «sí» para cada paso en seco (T071 y T072).
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de la siembra en la rama hija (T051)
+
+- Jefferson autoriza el ensayo con datos inventados y Codex lo ejecuta desde Windows.
+- `retirar_demo_2026_2.sql`, `plan_ambiental_2026_2.sql` y `cargar_programacion.py` pasan en seco y aplicados. `asignar_claves.py` guarda por SSH las cuatro claves inventadas y la consulta marca cuatro cursos LISTO.
+- Los controles Q01 a Q14 y Q16 a Q21 devuelven cero filas y las huellas que cubren los datos fuera de la siembra coinciden con la lectura inicial. Tras borrar la rama hija, develop conserva las dos secciones de la demo.
+- Los resultados del Back y el humo de Química Ambiental quedan en `specs/013-prueba-ambiental-2026-2/audit.md` y `tasks.md`. El humo en Vercel queda pendiente.
 
 ### 2026-12-03 20:45 (Lima) · feat/013-prueba-ambiental-2026-2 · Construcción de la spec 013 de la prueba de Ambiental
 - Quién: Claude Code, en la sesión principal, escribe BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16, la sección de `db/README.md`, el registro de los seis `.feature` en `test_lectura_gherkin_es.py` y las correcciones de la revisión. Tres agentes Implementer (Sonnet) construyen con pruebas primero: uno el retiro, el plan y la siembra (T020, T021 y T023), otro la consulta de cursos listos y `asignar_claves.py` (T022 y T030) y otro la guía del Front (T040 y T041). Un revisor Opus de solo lectura revisa el cambio sin hallazgos bloqueantes, y cada hallazgo importante se corrige y se prueba aquí.
