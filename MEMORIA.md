@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-03
-- **Rama de trabajo**: `docs/013-prueba-ambiental-2026-2`, con la spec 013 de la prueba real de Ambiental 2026-2 en develop de Neon, en borrador. La spec 012 (zip de los R-17) está en `feat/012-zip-r17-coordinacion`, sin empujar
+- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2` del Back y del Front, con la construcción de la spec 013 en commits locales sin empujar. La spec 012 (zip de los R-17) sigue en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: spec 013 aprobada por Jefferson en el chat el 2026-12-03 («Sí, apruebo»), con D-66 a D-70 y J-83 a J-87 en sus valores provisionales
-- **En curso**: la implementación de la spec 013 en `feat/013-prueba-ambiental-2026-2`, con pruebas primero
-- **Siguiente paso**: contrato (T010 a T012), guiones de la base (T020 a T023), `asignar_claves.py` (T030) y la guía del Front (T040). La siembra en develop de Neon espera los correos reales, la confirmación de los PI (D-66) y el «sí» de Jefferson para cada paso en seco
+- **Último cambio**: construcción de la spec 013 (T010 a T012, T020 a T023, T030, T040 y T050), con los guiones del retiro, del plan y de los cursos listos, `asignar_claves.py` versionada y la guía del Front
+- **En curso**: la espera de los datos de la carrera para la siembra real en develop de Neon
+- **Siguiente paso**: Jefferson consigue los correos reales y la confirmación de los PI (T003 y T004), el ensayo de la siembra en una rama hija de develop (T051) y después la siembra en develop con su «sí» para cada paso en seco (T071 y T072)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 20:45 (Lima) · feat/013-prueba-ambiental-2026-2 · Construcción de la spec 013 de la prueba de Ambiental
+- Quién: Claude Code, en la sesión principal, escribe BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16, la sección de `db/README.md`, el registro de los seis `.feature` en `test_lectura_gherkin_es.py` y las correcciones de la revisión. Tres agentes Implementer (Sonnet) construyen con pruebas primero: uno el retiro, el plan y la siembra (T020, T021 y T023), otro la consulta de cursos listos y `asignar_claves.py` (T022 y T030) y otro la guía del Front (T040 y T041). Un revisor Opus de solo lectura revisa el cambio sin hallazgos bloqueantes, y cada hallazgo importante se corrige y se prueba aquí.
+- Qué cambió: nacen `db/datos/retirar_demo_2026_2.sql` (en seco por omisión, marca preview, huella de conteos exigida con `-v esperado`, borrado de hijos a padres y desactivación de las cuentas inventadas), `db/datos/plan_ambiental_2026_2.sql` (PI de D-66 en VALUES, descripciones por `\copy` desde `-v carpeta` fuera de git, par SO comprobado, negativa con cargas y marca preview), `db/plataforma/neon/cursos_listos_prueba.sql`, `db/herramientas/asignar_claves.py` y `.sql`, y cinco módulos de pasos. Los seis `.feature` suman `@corte1`, el de las claves suma la cuenta inactiva en los Antecedentes y el del plan la marca preview.
+- Por qué: US-113 a US-118 de la spec 013, aprobada por Jefferson el 2026-12-03 («Sí, apruebo»).
+- Lo que debe hacer, cómo se probó: la suite completa da 3019 passed y 18 skipped, `bash db/pruebas/correr_pruebas.sh` da «RESULTADO: todo pasó», y después de las correcciones los seis módulos de la 013 con la lectura del Gherkin dan 274 passed. La matriz de cumplimiento da 0 huecos con BR-ACCESO-16, BR-PERIODO-07 y BR-PERIODO-08 con escenario.
+- Lo que no debe hacer, cómo se probó: el retiro y el plan no escriben sin la marca preview ni fuera de 2026-2, y un conteo distinto deshace todo. El plan no lee un CSV dentro de un repositorio y no cambia una fila con cargas. La herramienta de claves no crea ni reactiva cuentas, ni imprime la clave. La consulta corre en solo lectura y no muestra correos, nombres ni códigos. Los agentes comprueban esas negativas con mutaciones que las pruebas detectan.
+- Correcciones: la revisión pide la marca preview en el plan, aceptar también el mensaje de git en español, detener la consulta ante un periodo inexistente, exigir la causa del rechazo en las claves y alinear FR-003, FR-004 y BR-PERIODO-07 con el guion, que desactiva las cuentas COORDINADOR inventadas y conserva su alcance porque quitarlo rompe Q20. Queda sin cambio el aviso de que el retiro borraría una carga subida por una cuenta real en una sección `SINTETICO_`, que en develop no ocurre.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y `tasks.md`. Commits locales sin empujar en el Back y en el Front (b1cc58c).
+- Pendiente y siguiente paso: el backtick de git del plan y la ruta por SSH de `asignar_claves.py` no corrieron todavía en el Windows, y se prueban en el ensayo de la rama hija (T051). El hash viaja en el texto de una sentencia, como en la herramienta anterior, así que un `log_statement` activo en Neon lo dejaría en su registro.
 
 ### 2026-12-03 18:30 (Lima) · docs/013-prueba-ambiental-2026-2 · Aprobación de la spec 013
 - Quién: Jefferson aprueba en el chat con «Sí, apruebo». Claude Code registra la aprobación, sin subagentes.

@@ -20,13 +20,13 @@ Característica: Retiro de la demo de 2026-2 en develop de Neon
     Dado una base desechable con la demo de 2026-2 y la siembra de Química
     Y la marca de entorno preview
 
-  @spec013 @US-113
+  @spec013 @corte1 @US-113
   Escenario: En seco el retiro informa y no cambia nada
     Cuando corre el retiro sin aplicar
     Entonces informa por tabla cuántas filas retiraría
     Y la base no cambia
 
-  @spec013 @US-113
+  @spec013 @corte1 @US-113
   Escenario: El retiro quita la demo y deja Química igual
     Cuando corre el retiro con aplicar
     Entonces 2026-2 no tiene secciones con curso de Blackboard SINTETICO_
@@ -35,13 +35,13 @@ Característica: Retiro de la demo de 2026-2 en develop de Neon
     Y Química de 2026-1 queda igual
     Y los controles Q01 a Q21 dan 0
 
-  @spec013 @US-113
+  @spec013 @corte1 @US-113
   Escenario: Una sección de 2026-2 que no es de la demo no se toca
     Dado la 304 de 450001 en 2026-2 con el curso de Blackboard 20262_450001_304
     Cuando corre el retiro con aplicar
     Entonces la 304 de 450001 sigue con su profesor
 
-  @spec013 @US-113
+  @spec013 @corte1 @US-113
   Esquema del escenario: Fuera de develop el retiro no escribe
     Dado la marca de entorno <marca>
     Cuando corre el retiro con aplicar
@@ -52,7 +52,7 @@ Característica: Retiro de la demo de 2026-2 en develop de Neon
       | principal |
       | ninguna   |
 
-  @spec013 @US-113
+  @spec013 @corte1 @US-113
   Escenario: Un conteo inesperado deshace todo
     Dado una medición más en la 410 que la esperada por el guion
     Cuando corre el retiro con aplicar

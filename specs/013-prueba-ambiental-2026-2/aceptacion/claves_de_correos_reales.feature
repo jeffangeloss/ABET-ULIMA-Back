@@ -13,15 +13,16 @@ Característica: Contraseñas para los correos reales de develop
 
   Antecedentes:
     Dado una base desechable con prueba.real@ejemplo.test activo como PROFESOR
+    Y docente410@example.invalid inactivo como PROFESOR
 
-  @spec013 @US-116
+  @spec013 @corte1 @US-116
   Escenario: Con la marca preview asigna la clave de un correo de otro dominio
     Dado la marca de entorno preview
     Cuando la herramienta asigna la clave de prueba.real@ejemplo.test
     Entonces acceso.credencial guarda un hash Argon2id de esa cuenta
     Y la salida no trae la clave
 
-  @spec013 @US-116
+  @spec013 @corte1 @US-116
   Esquema del escenario: Fuera de develop un correo de otro dominio se rechaza
     Dado la marca de entorno <marca>
     Cuando la herramienta asigna la clave de prueba.real@ejemplo.test
@@ -32,7 +33,7 @@ Característica: Contraseñas para los correos reales de develop
       | principal |
       | ninguna   |
 
-  @spec013 @US-116
+  @spec013 @corte1 @US-116
   Esquema del escenario: La herramienta no crea ni reactiva cuentas
     Dado la marca de entorno preview
     Cuando la herramienta asigna la clave de <correo>

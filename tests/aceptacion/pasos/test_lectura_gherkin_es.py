@@ -70,12 +70,19 @@ HISTORIAS_DE_LA_SPEC_010 = {"nombre_en_la_base": (95,), "programacion_con_nombre
                             "profesores_en_el_r17": (97, 98), "privacidad_del_nombre": (99,)}
 SPEC_010_DIR = "specs/010-nombre-del-profesor/aceptacion"
 SPEC_010 = tuple(f"{SPEC_010_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_010)
+# Los seis archivos de la spec 013, con las historias que spec.md asigna a cada uno (T012 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_013 = {"retiro_de_la_demo": (113,), "plan_ambiental": (114,), "siembra_ordenada": (115,),
+                            "claves_de_correos_reales": (116,), "cursos_listos": (117,),
+                            "guia_del_profesor_ambiental": (118,)}
+SPEC_013_DIR = "specs/013-prueba-ambiental-2026-2/aceptacion"
+SPEC_013 = tuple(f"{SPEC_013_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_013)
 # Archivos sin Antecedentes (spec 007, FR-017). El esquema del lector de antes_de_subir.feature corre sin base y
 # no hereda ninguna sesión, y cada escenario de rotulos_por_cuenta.feature escribe su propia sesión. En la spec 008,
 # los escenarios de la siembra, la guía, la privacidad, la matriz y el sistema visual arman cada uno lo suyo.
 SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_008 if any(
     nombre in ruta for nombre in ("capacitacion_en_develop", "guia_y_privacidad", "matriz_cumplimiento",
-                                  "sistema_visual")))} | {f"{SPEC_009_DIR}/pantalla_resumen_del_curso.feature"})
+                                  "sistema_visual")))} | {f"{SPEC_009_DIR}/pantalla_resumen_del_curso.feature",
+                                                                 f"{SPEC_013_DIR}/guia_del_profesor_ambiental.feature"})
 
 
 class _EscenariosDeCarga:
@@ -288,6 +295,42 @@ class _EscenariosDePrivacidadDelNombre:
     scenarios(f"{SPEC_010_DIR}/privacidad_del_nombre.feature")
 
 
+class _EscenariosDeRetiroDeLaDemo:
+    """Funciones que scenarios() arma para retiro_de_la_demo.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/retiro_de_la_demo.feature")
+
+
+class _EscenariosDePlanAmbiental:
+    """Funciones que scenarios() arma para plan_ambiental.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/plan_ambiental.feature")
+
+
+class _EscenariosDeSiembraOrdenada:
+    """Funciones que scenarios() arma para siembra_ordenada.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/siembra_ordenada.feature")
+
+
+class _EscenariosDeClavesDeCorreosReales:
+    """Funciones que scenarios() arma para claves_de_correos_reales.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/claves_de_correos_reales.feature")
+
+
+class _EscenariosDeCursosListos:
+    """Funciones que scenarios() arma para cursos_listos.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/cursos_listos.feature")
+
+
+class _EscenariosDeGuiaDelProfesorAmbiental:
+    """Funciones que scenarios() arma para guia_del_profesor_ambiental.feature (spec 013) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_013_DIR}/guia_del_profesor_ambiental.feature")
+
+
 _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _EscenariosDeExports,
             RESULTADOS: _EscenariosDeResultados, ALCANCE: _EscenariosDeAlcance,
             **dict(zip(SPEC_005, (_EscenariosDelSemaforo, _EscenariosDeLaDeclaracion, _EscenariosDelR17DesdeLaBase,
@@ -299,13 +342,14 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
             **dict(zip(SPEC_009, (_EscenariosDelResumenDelCurso, _EscenariosDeLaPantallaDelResumen,
                                   _EscenariosDeLaConciliacionDelCurso), strict=True)),
             **dict(zip(SPEC_010, (_EscenariosDeNombreEnLaBase, _EscenariosDeProgramacionConNombre,
-                                  _EscenariosDeProfesoresEnElR17, _EscenariosDePrivacidadDelNombre), strict=True))}
+                                  _EscenariosDeProfesoresEnElR17, _EscenariosDePrivacidadDelNombre), strict=True)),
+            **dict(zip(SPEC_013, (_EscenariosDeRetiroDeLaDemo, _EscenariosDePlanAmbiental, _EscenariosDeSiembraOrdenada, _EscenariosDeClavesDeCorreosReales, _EscenariosDeCursosListos, _EscenariosDeGuiaDelProfesorAmbiental), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                        ids=["carga", "r17_constancia", "exports_blackboard", "resultados",
                                             "alcance_y_privacidad", *HISTORIAS_DE_LA_SPEC_005, "programacion_docente", "secciones_sin_docente",
                                             "siguiente_paso", "antes_de_subir", "que_corregir", "rotulos_por_cuenta",
                                             "avance_del_registro", *HISTORIAS_DE_LA_SPEC_008, *HISTORIAS_DE_LA_SPEC_009,
-                                            *HISTORIAS_DE_LA_SPEC_010])
+                                            *HISTORIAS_DE_LA_SPEC_010, *HISTORIAS_DE_LA_SPEC_013])
 _ENCABEZADO = re.compile(r"^[ \t]*(Escenario|Esquema del escenario):[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 _CARACTERISTICA = re.compile(r"^[ \t]*Característica:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 # Palabras de paso del español de Gherkin (gherkin-languages.json), sin el asterisco. Y, E y Pero
@@ -487,7 +531,7 @@ def test_ningun_escenario_queda_vacio(ruta: str) -> None:
 def test_cada_escenario_lleva_su_historia_y_su_corte(ruta: str) -> None:
     # Constitución, principio V. Cada escenario lleva @US-NN y @corte1 o @corte2.
     for escenario in _feature(ruta).scenarios.values():
-        historias = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+        historias = [t for t in escenario.tags if re.fullmatch(r"US-\d{2,3}", t)]
         cortes = [t for t in escenario.tags if t in ("corte1", "corte2")]
         assert len(historias) == 1, f"{escenario.name}: {sorted(escenario.tags)}"
         assert len(cortes) == 1, f"{escenario.name}: {sorted(escenario.tags)}"
@@ -693,3 +737,33 @@ def test_la_spec_010_trae_30_escenarios_con_42_casos_y_ninguno_va_a_vitest_ni_a_
         assert "V1_16" in pasos or "spec 010" in pasos, f"{nombre}: {pasos}"
     assert (escenarios, casos) == (30, 42)
     assert historias == {f"US-{n}" for n in range(95, 100)}
+
+
+def test_la_spec_013_trae_23_escenarios_y_solo_la_guia_va_a_vitest() -> None:
+    # T012 de specs/013-prueba-ambiental-2026-2/tasks.md. Cada escenario lleva @spec013 y una sola historia de las que
+    # spec.md asigna a su archivo, y solo los de la guía del profesor llevan @delegado_a_vitest, porque la spec no cambia
+    # ninguna pantalla ni ruta. Todos llevan @corte1, como las specs 008 y 010. Las seis historias, de US-113 a US-118, tienen al menos un escenario.
+    escenarios, casos, historias, delegados = 0, 0, set(), 0
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_013, SPEC_013, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_013[nombre]}
+        for escenario in _feature(ruta).scenarios.values():
+            escenarios += 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec013", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            if "delegado_a_vitest" in escenario.tags:
+                delegados += 1
+                assert nombre == "guia_del_profesor_ambiental", escenario.name
+    assert (escenarios, casos, delegados) == (23, 26, 3)
+    assert historias == {f"US-{n}" for n in range(113, 119)}
+
+
+def test_cada_escenario_de_la_spec_013_sin_vitest_tiene_su_paso_de_pytest_bdd() -> None:
+    # Un escenario del Back que ningún módulo enlaza con @scenario no corre en ninguna parte (T020 a T030 de la spec 013).
+    enlazados = _titulos_enlazados()
+    sin_enlace = [f"{ruta.rsplit('/', 1)[1]}: {escenario.name}" for ruta in SPEC_013
+                  for escenario in _feature(ruta).scenarios.values()
+                  if "delegado_a_vitest" not in escenario.tags and escenario.name not in enlazados]
+    assert sin_enlace == []

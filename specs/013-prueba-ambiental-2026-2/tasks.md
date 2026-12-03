@@ -13,29 +13,29 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 1 · Contrato
 
-- [ ] T010 [Back] BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16 en las specs vivas y la fila de `specs/README.md` [US-113] [US-114] [US-116] · 1 h
-- [ ] T011 [Back] `db/README.md` con el orden de la siembra de FR-007, las herramientas de `herramientas_neon/` suspendidas mientras dure la prueba y los comandos de `en_windows.py` sin valores secretos [US-115] · 0,5 h
-- [ ] T012 [Back] Pasos compartidos de los Antecedentes en `tests/aceptacion/pasos/conftest.py` y el conteo de la spec 013 (23 escenarios) en `test_lectura_gherkin_es.py` [US-113..US-117] · 1 h
+- [x] T010 [Back] BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16 en las specs vivas y la fila de `specs/README.md` [US-113] [US-114] [US-116] · 2026-12-03
+- [x] T011 [Back] `db/README.md` con el orden de la siembra de FR-007, las herramientas de `herramientas_neon/` suspendidas mientras dure la prueba y los comandos de `en_windows.py` sin valores secretos [US-115] · 2026-12-03
+- [x] T012 [Back] Pasos compartidos de los Antecedentes en `tests/aceptacion/pasos/conftest.py` y el conteo de la spec 013 (23 escenarios) en `test_lectura_gherkin_es.py` [US-113..US-117] · 2026-12-03
 
 ## Fase 2 · Base
 
-- [ ] T020 [Base] Escribir primero los pasos de `retiro_de_la_demo.feature` y después `db/datos/retirar_demo_2026_2.sql`, con la marca preview, el orden de FR-002, la desactivación de FR-003 y los conteos esperados [US-113] · 3 h
-- [ ] T021 [Base] Escribir primero los pasos de `plan_ambiental.feature` y después `db/datos/plan_ambiental_2026_2.sql`, con VALUES, `\copy` desde el CSV, el par SO comprobado y la negativa con cargas [US-114] · 3 h
-- [ ] T022 [Base] Escribir primero los pasos de `cursos_listos.feature` y después `db/plataforma/neon/cursos_listos_prueba.sql`, en solo lectura y sin datos de personas [US-117] · 2 h
-- [ ] T023 [Base] Escribir primero y después comprobar los pasos de `siembra_ordenada.feature`, con la huella por partes, `alcance_capacitacion.sql` y Q01 a Q21 [US-115] · 2 h
+- [x] T020 [Base] Escribir primero los pasos de `retiro_de_la_demo.feature` y después `db/datos/retirar_demo_2026_2.sql`, con la marca preview, el orden de FR-002, la desactivación de FR-003 y los conteos esperados [US-113] · 2026-12-03
+- [x] T021 [Base] Escribir primero los pasos de `plan_ambiental.feature` y después `db/datos/plan_ambiental_2026_2.sql`, con VALUES, `\copy` desde el CSV, el par SO comprobado y la negativa con cargas [US-114] · 2026-12-03
+- [x] T022 [Base] Escribir primero los pasos de `cursos_listos.feature` y después `db/plataforma/neon/cursos_listos_prueba.sql`, en solo lectura y sin datos de personas [US-117] · 2026-12-03
+- [x] T023 [Base] Escribir primero y después comprobar los pasos de `siembra_ordenada.feature`, con la huella por partes, `alcance_capacitacion.sql` y Q01 a Q21 [US-115] · 2026-12-03
 
 ## Fase 3 · Back
 
-- [ ] T030 [Back] Escribir primero los pasos de `claves_de_correos_reales.feature` y después `db/herramientas/asignar_claves.py`, desde la copia de `herramientas_neon/`, con la marca preview para otros dominios, sin crear ni reactivar cuentas y sin la clave en la salida [US-116] · 2 h
+- [x] T030 [Back] Escribir primero los pasos de `claves_de_correos_reales.feature` y después `db/herramientas/asignar_claves.py`, desde la copia de `herramientas_neon/`, con la marca preview para otros dominios, sin crear ni reactivar cuentas y sin la clave en la salida [US-116] · 2026-12-03
 
 ## Fase 4 · Front
 
-- [ ] T040 [Front] Escribir primero la prueba en Vitest de `guia_del_profesor_ambiental.feature` y después `docs/capacitacion/guia_ambiental.md` [US-118] · 2 h
-- [ ] T041 [Front] Prueba de humo con Playwright contra la vista previa de develop, con una cuenta inventada de la rama hija, que sube un export inventado de un curso de la prueba, declara y descarga su R-17 PROVISIONAL [US-114] [US-118] · 1 h
+- [x] T040 [Front] Escribir primero la prueba en Vitest de `guia_del_profesor_ambiental.feature` y después `docs/capacitacion/guia_ambiental.md` [US-118] · 2026-12-03
+- [ ] T041 [Front] Prueba de humo con Playwright contra la vista previa de develop, con una cuenta inventada de la rama hija, que sube un export inventado de un curso de la prueba, declara y descarga su R-17 PROVISIONAL [US-114] [US-118] · 1 h · Escrita el 2026-12-03 en `e2e/humo_ambiental.spec.ts`, que se salta sin sus variables. Falta correrla contra la vista previa con una cuenta y un export inventados de Ambiental
 
 ## Fase 5 a 7 · Pruebas, auditoría y despliegue
 
-- [ ] T050 [Back] Suites completas del Back y del Front, `bash db/pruebas/correr_pruebas.sh` y `preflight.sh` en los dos [US-113..US-118] · 1 h
+- [x] T050 [Back] Suites completas del Back y del Front, `bash db/pruebas/correr_pruebas.sh` y `preflight.sh` en los dos [US-113..US-118] · 2026-12-03
 - [ ] T051 [Jefferson] Ensayo de la siembra completa en una rama hija desechable de develop de Neon, desde el Windows, y borrado de la rama al terminar [US-115] · 1 h
 - [ ] T060 [Back] `audit.md`, las líneas Verification de las specs vivas, `MEMORIA.md` y `CHANGELOG.md` [US-113..US-118] · 1 h
 - [ ] T070 [Jefferson] Autorizar empujar `feat/013-prueba-ambiental-2026-2` del Back y del Front y fusionar sus PR en `develop` · 0,5 h
