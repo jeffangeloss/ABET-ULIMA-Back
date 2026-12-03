@@ -16,8 +16,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2` del Back y del Front, con la construcción de la spec 013 en commits locales sin empujar. La spec 012 (zip de los R-17) sigue en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: construcción de la spec 013 (T010 a T012, T020 a T023, T030, T040 y T050), con los guiones del retiro, del plan y de los cursos listos, `asignar_claves.py` versionada y la guía del Front
-- **En curso**: la espera de los datos de la carrera para la siembra real en develop de Neon. El ensayo T051 termina con cuatro cursos listos y la rama hija eliminada.
-- **Siguiente paso**: Jefferson consigue los correos reales y la confirmación de los PI (T003 y T004). Después se prepara la siembra en develop con su «sí» para cada paso en seco (T071 y T072).
+- **En curso**: el piloto de Ambiental en develop de Neon tiene el curso 450002, sección 410, en LISTO. El ingreso en la vista previa y el alcance de la cuenta docente están comprobados.
+- **Siguiente paso**: entregar el acceso a la vista previa y cargar el export con niveles de la sección 410 para verificar su R-17 (T073). Para los demás cursos siguen pendientes los datos y las confirmaciones de T003 y T004.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 10:49 (Lima) · feat/013-prueba-ambiental-2026-2 · Habilitación de la sección 410 en develop
+
+- Jefferson autoriza el cambio de la sección 410 de Principios de Ingeniería Sostenible y el retiro de las cargas de demo de ese curso.
+- El respaldo cifrado de develop pasa la comprobación SHA-256. La corrida en seco y la aplicación coinciden en dos secciones sintéticas, tres cargas y dos cuentas de demo. Se registra una sección real, una asignación y la credencial en la misma transacción.
+- El plan del curso queda con los PI 4.1, 4.2, 5.1, 5.2 y 5.3 que aparecen en los encabezados recibidos. La consulta devuelve LISTO y la vista previa de Vercel permite iniciar sesión y ver únicamente la sección 410.
+- Los controles de integridad devuelven cero filas y las huellas de catálogo y del alcance de Química 2026-1 coinciden. El detalle queda en `specs/013-prueba-ambiental-2026-2/audit.md`.
+- Queda pendiente entregar el acceso a la vista previa y verificar el R-17 con un export que incluya niveles de logro.
 
 ### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de la siembra en la rama hija (T051)
 

@@ -16,3 +16,17 @@ El 3 de diciembre de 2026 se ejecuta T051 desde Windows por SSH en una rama hija
 Los dos primeros intentos de Playwright agotan la espera de cinco segundos después de publicar la carga y después de enviar la declaración, respectivamente. Las consultas de indicadores y análisis responden con HTTP 200. La base registra la declaración del segundo ensayo. El test amplía a 15 segundos la espera de los dos estados y el tercer intento completa el recorrido. La verificación final de la base confirma tres cargas publicadas de cuatro filas aceptadas cada una y las declaraciones de Biología Ambiental y Química Ambiental.
 
 El navegador usa Vite y una API local conectada por un túnel SSH al endpoint de la rama hija. T041 conserva pendiente la corrida en la vista previa de Vercel.
+
+## Habilitación de Principios de Ingeniería Sostenible, sección 410
+
+El 3 de diciembre de 2026 Jefferson autoriza la habilitación del curso 450002 de 2026-2 en `develop` de Neon. La operación queda limitada a ese curso y a sus cargas sintéticas. Se usa la identidad de la sección 410 que consta en los dos encabezados de Blackboard recibidos. Las descripciones de los instrumentos quedan como propuestas y se respaldan en el sílabo. Los archivos con datos de la docente se conservan fuera de Git.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Respaldo | Volcado cifrado en el Windows de Jefferson. La verificación SHA-256 da OK. |
+| Corrida en seco | Dos secciones sintéticas, tres cargas, dos cuentas de demo y ninguna carga subida desde una cuenta real. Se valida la configuración completa dentro de una transacción que se revierte. |
+| Aplicación | Una transacción serializable confirma el retiro, actualiza las tres descripciones existentes, agrega dos PI, registra la sección real 410 y le asigna una cuenta activa con rol PROFESOR y una credencial Argon2id. Los PI quedan en 4.1, 4.2, 5.1, 5.2 y 5.3. |
+| Integridad | Los controles Q01 a Q14 y Q16 a Q21 devuelven cero filas. Las partes 1 a 7 y 9 de la huella de Ambiental y el alcance de Química 2026-1 coinciden con la lectura anterior al cambio. |
+| Disponibilidad y alcance | `cursos_listos_prueba.sql` informa `450002\|410\|LISTO`. El ingreso por la vista previa de Vercel devuelve una sola sección, 450002/410 de 2026-2, con los cinco PI. Se cierra la sesión usada para comprobarlo. |
+
+La cuenta queda en condiciones de recibir el acceso a la vista previa. El R-17 depende de la carga del export con los niveles de logro de la sección 410.
