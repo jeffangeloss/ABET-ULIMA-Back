@@ -29,4 +29,10 @@ El 3 de diciembre de 2026 Jefferson autoriza la habilitación del curso 450002 d
 | Integridad | Los controles Q01 a Q14 y Q16 a Q21 devuelven cero filas. Las partes 1 a 7 y 9 de la huella de Ambiental y el alcance de Química 2026-1 coinciden con la lectura anterior al cambio. |
 | Disponibilidad y alcance | `cursos_listos_prueba.sql` informa `450002\|410\|LISTO`. El ingreso por la vista previa de Vercel devuelve una sola sección, 450002/410 de 2026-2, con los cinco PI. Se cierra la sesión usada para comprobarlo. |
 
-La cuenta queda en condiciones de recibir el acceso a la vista previa. El R-17 depende de la carga del export con los niveles de logro de la sección 410.
+La sección real queda en condiciones de recibir el export con niveles de logro. La descarga del R-17 con el plan de cinco PI queda pendiente por el límite de la plantilla documentado en el ensayo siguiente.
+
+## Subida de prueba con cinco PI
+
+El 3 de diciembre de 2026 se ensaya la sección 410 de 450002 en una copia temporal de `develop` de Neon. Una cuenta docente inventada sube un export con cuatro filas y los PI 4.1, 4.2, 5.1, 5.2 y 5.3. Playwright comprueba la publicación de la carga y el registro de la declaración. La consulta de la copia confirma cuatro filas aceptadas, cero rechazadas, 20 mediciones y cinco indicadores declarados.
+
+Al solicitar el XLSX, la API devuelve HTTP 422 con «La sección supera las filas de la plantilla del R-17». El generador vigente reserva tres filas para PI en los bloques I y II. El resultado confirma el límite documentado en `plantillas/README.md` y deja pendiente el R-17 para los cinco indicadores. La rama temporal se elimina y una lectura de `develop` verifica que su sección 410 continúa sin cargas.
