@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/013-prueba-ambiental-2026-2` del Back (PR a `develop`), con la implementación en `feat/013-prueba-ambiental-2026-2` después de la aprobación
 **Created**: 2026-12-03
-**Status**: Borrador, espera la aprobación de Jefferson
+**Status**: Aprobada por Jefferson en el chat el 2026-12-03 («Sí, apruebo»)
 **Input**: «se hará una prueba en ambiental, se puede crear todo el proceso para que exista el R17 para dichas carreras por cada curso cuando se pueda generar el export? luego te paso los sílabos con sus coordinadores» (2026-12-02), «La base de datos debe tener esos datos por favor tiene que estar todo preparado para probarlo en dichos cursos» y «Sí, en develop» (2026-12-03)
 
 ## Épica

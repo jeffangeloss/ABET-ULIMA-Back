@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-03
 - **Rama de trabajo**: `docs/013-prueba-ambiental-2026-2`, con la spec 013 de la prueba real de Ambiental 2026-2 en develop de Neon, en borrador. La spec 012 (zip de los R-17) está en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: spec 013 en borrador (EP-13, US-113 a US-118), con 13 candidatas auditadas por tres lentes y el crítico y seis `.feature` con 23 escenarios
-- **En curso**: la aprobación de la spec 013 por Jefferson
-- **Siguiente paso**: con la aprobación, `feat/013-prueba-ambiental-2026-2` con pruebas primero. La siembra en develop de Neon espera los correos reales, la confirmación de los PI (D-66) y el «sí» de Jefferson para cada paso en seco
+- **Último cambio**: spec 013 aprobada por Jefferson en el chat el 2026-12-03 («Sí, apruebo»), con D-66 a D-70 y J-83 a J-87 en sus valores provisionales
+- **En curso**: la implementación de la spec 013 en `feat/013-prueba-ambiental-2026-2`, con pruebas primero
+- **Siguiente paso**: contrato (T010 a T012), guiones de la base (T020 a T023), `asignar_claves.py` (T030) y la guía del Front (T040). La siembra en develop de Neon espera los correos reales, la confirmación de los PI (D-66) y el «sí» de Jefferson para cada paso en seco
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 18:30 (Lima) · docs/013-prueba-ambiental-2026-2 · Aprobación de la spec 013
+- Quién: Jefferson aprueba en el chat con «Sí, apruebo». Claude Code registra la aprobación, sin subagentes.
+- Qué cambió: `spec.md` pasa a aprobada y `tasks.md` marca T002.
+- Por qué: AGENTS.md, regla 3, pide la spec aprobada antes de implementar.
+- Lo que debe hacer, cómo se probó: el estado de `spec.md` y T002 citan la frase de la aprobación.
+- Lo que no debe hacer, cómo se probó: ningún valor provisional de D-66 a D-70 ni de J-83 a J-87 cambia, y nada se escribe en Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada. Commit local sin empujar.
+- Pendiente y siguiente paso: la implementación en `feat/013-prueba-ambiental-2026-2`.
 
 ### 2026-12-03 18:00 (Lima) · docs/013-prueba-ambiental-2026-2 · Spec 013 de la prueba real de Ambiental 2026-2 en develop de Neon
 - Quién: Jefferson pide la prueba en los cursos de Ambiental y responde «Sí, en develop». Claude Code escribe las candidatas y la spec en la sesión principal. Tres lentes (Sonnet) y el crítico de arquitectura (Opus), en subagentes de solo lectura, auditan las 13 candidatas contra el código de 5d9c107, y sus hallazgos se cotejan con el archivo y la línea citados antes de entrar a la spec.

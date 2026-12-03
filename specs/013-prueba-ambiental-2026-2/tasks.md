@@ -1,13 +1,13 @@
 # Tasks: Prueba real de Ambiental 2026-2 en develop de Neon
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-03**: spec en borrador, sin aprobar. Cada tarea lleva su estimación en horas, que suma unas 25
+**Input**: spec.md, plan.md · **Estado al 2026-12-03**: spec aprobada por Jefferson en el chat el 2026-12-03 («Sí, apruebo»), con D-66 a D-70 y J-83 a J-87 en sus valores provisionales. Cada tarea lleva su estimación en horas, que suma unas 25
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[Base]` es la base como código de `db/` con sus pruebas en el clúster desechable y `[Jefferson]` marca lo que solo él decide o corre desde su Windows. Toda escritura en Neon la hace Jefferson, o Claude con su permiso, desde el Windows por `en_windows.py`, con respaldo previo, primero en seco y sin credenciales en archivos ni argumentos. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
 ## Fase 0 · Descubrimiento
 
 - [x] T001 Candidatas, auditoría con tres lentes y el crítico, spec y seis `.feature` · 2026-12-03
-- [ ] T002 [Jefferson] Aprobar la spec y J-82 a J-87 · 0,5 h
+- [x] T002 [Jefferson] Aprobar la spec y J-82 a J-87 · 2026-12-03, «Sí, apruebo»
 - [ ] T003 [Jefferson] Pedir a cada profesor la confirmación de su PI (D-66) y su correo institucional, y a Claudia León D-67 a D-70 [US-114] [US-115] · 1 h
 - [ ] T004 [Jefferson] Escribir en `datos_reales/ambiental_2026_2/` el CSV de la programación y el de las descripciones, fuera de todo repositorio [US-114] [US-115] · 1 h
 
