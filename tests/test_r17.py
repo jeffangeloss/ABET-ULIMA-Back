@@ -714,13 +714,17 @@ def test_br_r17_08_143_mediciones_no_caben_y_el_r17_no_se_trunca(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_br_r17_08_un_plan_de_mas_de_3_pi_no_cabe_en_las_filas_fijas_y_no_se_trunca(
+def test_br_r17_08_un_plan_de_cuatro_pi_amplia_los_bloques_y_la_tabla(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
-    with pytest.raises(r17.SeccionSuperaPlantilla):
-        _generar(base, ids["cuatro_pi"], tmp_path)
-    assert list(tmp_path.iterdir()) == []
+    hoja = _libro(_generar(base, ids["cuatro_pi"], tmp_path))[HOJA]
+    pis = ("2.1", "2.2", "7.1", "7.2")
+    assert tuple(hoja[f"B{fila}"].value for fila in range(17, 21)) == pis
+    assert tuple(hoja[f"B{fila}"].value for fila in range(25, 29)) == pis
+    assert tuple(hoja[f"K{fila}"].value for fila in range(30, 34)) == pis
+    assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E25:F28", "M27"}
+    assert hoja.tables["Tabla26"].ref == "B44:F186"
 
 
 # BR-R17-09: hoja «Constancia».
