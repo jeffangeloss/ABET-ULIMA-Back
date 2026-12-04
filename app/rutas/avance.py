@@ -1,6 +1,6 @@
 """GET /api/avance?periodo=2026-1, la ruta 17 del contrato (spec 007, US-64; spec 008, US-79, T038).
 
-Las reglas de negocio (business rules, BR) BR-AVANCE-01 a BR-AVANCE-05 viven en specs/features/avance/avance.spec.md,
+Las reglas de negocio (business rules, BR) BR-AVANCE-01 a BR-AVANCE-06 viven en specs/features/avance/avance.spec.md,
 y la forma de la respuesta en las secciones 14 y 15.5 de docs/03-api/contrato.md del Front.
 
 1. Responde en el orden 401, 403 y 422. El router exige la sesión (BR-ACCESO-10), app/permisos.puede_ver_avance()
@@ -11,10 +11,11 @@ y la forma de la respuesta en las secciones 14 y 15.5 de docs/03-api/contrato.md
    propia, así que la coordinación de una carrera recibe su carrera y la de un curso, su curso en el periodo de su
    fila (BR-AVANCE-02). Un periodo sin secciones al alcance responde 200 con secciones vacía y el conteo en 0.
 3. La etapa de cada sección la deriva abet_carga.avance en cada lectura, sin guardarla (BR-AVANCE-03). Las dos
-   consultas van en una sola transacción READ ONLY con REPEATABLE READ, así la etapa y la lista de secciones salen de
-   la misma instantánea.
-4. Cada sección se arma con la lista cerrada de claves de BR-AVANCE-04, en el orden de código de asignatura y número,
-   sin porcentajes, niveles, datos de estudiantes ni de profesores. El campo profesores de US-66 espera a D-47 y a
+   consultas van en una sola transacción READ ONLY con REPEATABLE READ, y la de r17.disponibilidad() de cada sección con
+   carga PUBLICADA corre en la misma, así la etapa, el R-17 listo y la lista de secciones salen de la misma instantánea.
+4. Cada sección se arma con la lista cerrada de claves de BR-AVANCE-04 más el campo aditivo r17 de BR-AVANCE-06, que trae
+   solo listo y motivo de r17.disponibilidad() (BR-R17-16, spec 012), en el orden de código de asignatura y número, sin
+   porcentajes, niveles, datos de estudiantes ni de profesores. El campo profesores de US-66 espera a D-47 y a
    D-51 (BR-AVANCE-05) y no existe.
 """
 
@@ -26,7 +27,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from abet_carga import avance
+from abet_carga import avance, r17
 from app import permisos, sesion
 from app.configuracion import PERIODO, PERIODO_MAL_FORMADO, ajustes_de, conexion, error
 
@@ -52,17 +53,20 @@ def leer(
         abierta.execute(_SOLO_LECTURA)
         visibles = permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
         etapas = avance.etapas(abierta, [visible.seccion_id for visible in visibles])
-    secciones = [_seccion(visible, etapas[visible.seccion_id]) for visible in visibles]
+        disponibles = avance.disponibilidades(abierta, etapas)
+    secciones = [_seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id])
+                 for visible in visibles]
     return JSONResponse({"periodo": periodo,
                          "conteo": avance.conteo([seccion["etapa"] for seccion in secciones]),
                          "secciones": secciones})
 
 
-def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa) -> dict[str, Any]:
+def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad) -> dict[str, Any]:
     return {
         "seccion_id": visible.seccion_id,
         "asignatura": {"codigo": visible.asignatura, "nombre": visible.asignatura_nombre},
         "numero": visible.numero,
         "etapa": etapa.etapa,
         "carga_id": etapa.carga_id,
+        "r17": {"listo": disponible.listo, "motivo": disponible.motivo},
     }

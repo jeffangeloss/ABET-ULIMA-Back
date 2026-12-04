@@ -49,12 +49,21 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
     assert {("GET", "/api/resultados"), ("GET", "/api/cargas/{carga_id}/indicadores"),
             ("GET", "/api/cargas/{carga_id}/mejora"), ("PUT", "/api/cargas/{carga_id}/mejora/borrador"),
             ("POST", "/api/cargas/{carga_id}/mejora/declaracion"), ("GET", "/api/resumen-curso"),
-            ("GET", "/api/resumen-curso/cursos")} <= set(respuestas)
+            ("GET", "/api/resumen-curso/cursos"),
+            # La ruta 19 de la spec 012 (US-109, FR-015) entra al recorrido sin cambiar la prueba, y esta línea exige que
+            # no salga de él ni responda otra cosa que el 401 de siempre, con el cuerpo JSON y no un .zip.
+            ("GET", "/api/resumen-curso/r17.zip")} <= set(respuestas)
     assert len(respuestas) >= 8, sorted(respuestas)
     for (metodo, camino), respuesta in respuestas.items():
         assert respuesta.status_code == 401, f"{metodo} {camino} responde {respuesta.status_code} sin sesión"
         assert respuesta.json() == R.VENCIDA, f"{metodo} {camino}"
         assert respuesta.headers["cache-control"] == "no-store", f"{metodo} {camino}"
+    # La ruta 19 sin sesión no entrega ningún .zip, ni en el recorrido (que solo manda identificadores, así que sale sin
+    # periodo ni asignatura) ni con un curso y un periodo bien formados, que se piden aparte.
+    bien_formada = api.cliente().get("/api/resumen-curso/r17.zip", params={"periodo": A.PERIODO, "asignatura": "450002"})
+    for zip_ in (respuestas[("GET", "/api/resumen-curso/r17.zip")], bien_formada):
+        assert zip_.status_code == 401 and zip_.json() == R.VENCIDA
+        assert zip_.headers["content-type"].startswith("application/json") and "content-disposition" not in zip_.headers
 
 
 def test_br_acceso_10_las_rutas_publicas_no_piden_la_sesion(api: Any) -> None:
@@ -75,8 +84,10 @@ def test_br_acceso_10_cada_ruta_con_un_identificador_ajeno_responde_el_403_unico
             ("GET", "/api/cargas/{carga_id}/mejora"), ("PUT", "/api/cargas/{carga_id}/mejora/borrador"),
             ("POST", "/api/cargas/{carga_id}/mejora/declaracion")} <= set(respuestas), sorted(respuestas)
     assert ("GET", "/api/resultados") not in respuestas
-    # Las rutas 20 y 21 reciben el periodo y la asignatura y ningún identificador de sección ni de carga, así que no entra a esta lista.
-    assert {("GET", "/api/resumen-curso"), ("GET", "/api/resumen-curso/cursos")}.isdisjoint(respuestas)
+    # Las rutas 19, 20 y 21 reciben el periodo y la asignatura y ningún identificador de sección ni de carga, así que no
+    # entran a esta lista.
+    assert {("GET", "/api/resumen-curso"), ("GET", "/api/resumen-curso/cursos"),
+            ("GET", "/api/resumen-curso/r17.zip")}.isdisjoint(respuestas)
 
 
 def test_br_acceso_10_una_ruta_con_un_parametro_desconocido_detiene_el_recorrido() -> None:

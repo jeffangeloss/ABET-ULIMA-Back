@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-03
-- **Rama de trabajo**: `fix/r17-cinco-pi`, corrección del R-17 para secciones con cuatro o cinco indicadores.
+- **Fecha**: 2026-12-04
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, sin PR, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: El generador del R-17 amplía el plan, los niveles de logro y las frecuencias para incluir hasta cinco PI.
-- **En curso**: la revisión de Jefferson del flujo de Química en la vista previa, con P8 desde la cuenta de la coordinación
-- **Siguiente paso**: Revisar el PR del R-17 y comprobar la descarga en la vista previa de Vercel cuando se publique. Siguen pendientes los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
+- **Último cambio**: auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
+- **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
+- **Siguiente paso**: T060 (medir la ruta 19 con 30 secciones en la vista previa), que espera a que `develop` de Neon se descongele el 12-12-2026; las capturas de la guía (T040) después de T005 y T070 de Jefferson; empujar las ramas y abrir los PR piden el permiso de Jefferson
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,12 +37,72 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: `feat/012-zip-r17-coordinacion` del Back (72a55c9) y del Front (af4b508) suben a GitHub, sin PR. En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo de la construcción y de la auditoría de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Lo que debe hacer, cómo se probó: `git status -sb` sigue a `origin/feat/012-zip-r17-coordinacion` en los dos repos, y Vercel construye la vista previa del Back de 72a55c9 con `success`.
+- Lo que no debe hacer, cómo se probó: antes de subir, el diff contra `develop` trae solo código y documentos, ningún correo fuera de `example.invalid` ni enlaces xid de la Colección, y ningún commit lleva líneas de Claude. La CI de `pruebas` corre en un PR, así que no corre con el push.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: abrir el PR a `develop` pide el permiso de Jefferson y no se fusiona antes del 12-12-2026.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Auditoría de la spec 012 (T071)
+- Quién: Claude Code, a pedido de Jefferson («Sí, prepáralo»), sin subagentes. El texto sigue las reglas de estilo de la skill redaccion-ieee-q1 que valen para un documento técnico, y su revisión mecánica (`revisar_borrador.py`) deja solo falsos positivos de identificadores y de código.
+- Qué cambió: nace `specs/012-zip-r17-coordinacion/audit.md`, que cruza US-109 a US-112 con los 29 escenarios (39 casos), su prueba y su resultado; `specs/features/r17/r17.spec.md` y `specs/features/avance/avance.spec.md` suman su línea Verification y su estado del 2026-12-04; `tasks.md` marca T071; `CHANGELOG.md` suma su línea; `specs/008-ciclo-quimica-industrial/cumplimiento.md` suma BR-AVANCE-06, BR-R17-15 y BR-R17-16.
+- Por qué: T071 de la spec 012.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=../front-012 uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3084 passed y 15 skipped en 405 s; los siete archivos de la spec 012 dan 196 passed; `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` da 0 huecos; `preflight.sh` sin fallas y `probar_preflight.sh` con 83 bien. En el Front, `npm run build` y `npx tsc --noEmit` sin errores, `npm test` con 473 aprobadas y 1 pendiente, y `npx vitest run tests/spec012` con 50 aprobadas.
+- Lo que no debe hacer, cómo se probó: un guion compara los 29 títulos de la auditoría con sus `.feature` y con el `@scenario` o el título de su prueba en el Front, con 0 fallas. El informe no da por cumplidos SC-003 ni SC-004, que esperan a T060 y a T070, ni el humo de Playwright, que no se repite y queda con su corrida del 2026-12-02.
+- Correcciones: `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` marcaba `cumplimiento.md` desactualizado, porque la construcción del 2026-12-02 no lo regeneró con las tres reglas nuevas. Se regenera y el escenario de la matriz con `ABET_FRONT_RAIZ` pasa (41 passed).
+- Cómo se reporta: `audit.md`, esta entrada y `CHANGELOG.md`; la rama sigue sin push.
+- Pendiente y siguiente paso: T060 después del 12-12-2026, las capturas de T040 y las tareas de Jefferson T003 a T005, T070 y T072.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Integra develop con el R-17 de cinco PI
+- Quién: Claude Code, a pedido de Jefferson («Sí, el .zip»), sin subagentes
+- Qué cambió: `develop` (373b7e4, PR #66) entra a la rama. Los choques de `abet_carga/r17.py` (docstring e imports) y de esta memoria se resuelven a mano, conservando los dos lados. `disponibilidad()` ya usa `TOPE_DE_PI = 5`, así que `tests/test_r17_disponibilidad.py` pasa la carga de cuatro PI de SUPERA_PLANTILLA a lista y suma `test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben`. `specs/features/r17/r17.spec.md` dice el tope de BR-R17-16 con cifras: más de cinco PI o más de 142 mediciones.
+- Por qué: la spec 012 debe decir del .zip lo mismo que la ruta 7 dice de cada R-17 (FR-009), y la ruta 7 ya acepta cuatro y cinco PI.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3081 passed y 18 skipped en 7 min, con las pruebas del R-17 de cinco PI que trae `develop` y la nueva de `disponibilidad()`. La carga de cuatro PI sale lista.
+- Lo que no debe hacer, cómo se probó: con el tope bajado a tres PI, la misma carga de cuatro PI dice SUPERA_PLANTILLA; 143 mediciones siguen fuera. Las pruebas corren en clústeres desechables, nunca en localhost:5432 ni en Neon. El PR #66 entró a `develop` el 2026-12-04, dentro de la congelación de J-56; para uno a tres PI el R-17 no cambia, porque sus pruebas no se tocaron y pasaron en la CI.
+- Correcciones: ninguna. El escenario «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA» baja el tope de mediciones, no el de PI, y no cambia.
+- Cómo se reporta: esta entrada; la rama sigue sin push y sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Pendiente y siguiente paso: T060, T071 y las tareas de Jefferson T003 a T005 y T070.
+
 ### 2026-12-03 · fix/r17-cinco-pi · R-17 de cuatro y cinco PI
 
 - Jefferson autorizó corregir el R-17 y abrir un PR hacia `develop` para la descarga con los cinco PI de la sección 410.
 - El generador amplía los bloques I y II y las frecuencias, conserva las referencias de la tabla y adapta la lectura del bloque II en la consola.
 - La prueba HTTP `test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` verificó la carga, declaración y descarga con cinco PI y cuatro filas inventadas. El caso de seis PI comprobó el 422. La corrida `python -m pytest -q tests/test_r17.py tests/test_api_cargas.py` pasó 152 pruebas.
 - La spec viva y el README de la plantilla registran el alcance. La descarga en la vista previa queda pendiente de publicación.
+
+### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Construcción del Back de la spec 012 (T010 y T020 a T024)
+- Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra. Un revisor (Sonnet, solo lectura) compara el diff del Back y del Front con la spec, los `.feature`, BR-R17-15, BR-R17-16 y BR-AVANCE-06, y encuentra cuatro hallazgos menores, sin importantes.
+- Qué cambió: `abet_carga/r17.py` suma `disponibilidad()` y `RAZONES` (BR-R17-16), que `_generar()` usa antes de armar el libro; `abet_carga/avance.py` y `app/rutas/avance.py` suman el campo `r17` de cada sección (BR-AVANCE-06); `abet_carga/r17_zip.py` arma las entradas y el .zip en memoria; `app/rutas/resumen_curso.py` suma la ruta 19 (BR-R17-15); `scripts/preflight.sh` y `probar_preflight.sh` rechazan un .zip con un .xlsx dentro de `tests/datos_inventados/` (FR-014); `scripts/api_local.sh --quimica` siembra la 701 a la 704 inventadas de 5643 en 2026-1 para el humo de P7; las specs vivas `r17` y `avance`, los `.feature` de la spec 012 y sus pruebas.
+- Por qué: US-109 a US-111 de la spec 012, aprobada por Jefferson el 2026-12-02.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q` da 3078 passed y 18 skipped en 7 min; las pruebas que leen las specs vivas, repetidas después de las correcciones, dan 1088 passed; `bash scripts/probar_preflight.sh` da 83 bien y 0 mal. El humo de P7 del Front (`e2e/humo_zip.spec.ts`) da 5 passed contra `scripts/api_local.sh --sin-https --quimica` y exports inventados de la 701 y la 702 generados fuera de los repositorios; el .zip trae «2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx» y la de la 702.
+- Lo que no debe hacer, cómo se probó: la ruta 7 conserva sus mensajes y códigos (prueba de `RAZONES`); un error que no es `R17NoDisponible` aborta con 500 sin .zip parcial; una coordinación sin alcance recibe el 409; la línea del registro no trae correos, nombres ni números de ocho cifras; el profesor recibe 403 y sin sesión 401 (humo). Las pruebas corren en clústeres desechables, nunca en localhost:5432 ni en Neon, y al cortar `api_local.sh` se borran el clúster y el archivo de contraseñas.
+- Correcciones: por el revisor, `r17.spec.md` suma a sus `targets` `abet_carga/r17_zip.py` y `app/rutas/resumen_curso.py`, y la Prueba de BR-R17-15 cita los escenarios «Una coordinación sin alcance sobre el curso no recibe sus R-17 listos» y «La ruta responde 401, 403 y 422 antes de leer la base». El humo necesita `URL_FRONT=http://localhost:5199`, que `scripts/humo_quimica.sh` del Front fija y la corrida directa no.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y `tasks.md`; el PR espera el permiso de Jefferson.
+- Pendiente y siguiente paso: T060 y T071; la franja de provisionales de P7 se muestra siempre mientras todos los conjuntos estén en BORRADOR (hallazgo menor del revisor, ya anotado en `frontend.md` §14.4 del Front).
+
+### 2026-12-02 10:24 (Lima) · docs/012-zip-r17-coordinacion · Aprobación de la spec 012 y cierre de J-81
+- Quién: Jefferson aprueba en el chat con «Apruebo la 012»; Claude registra la aprobación, sin subagentes
+- Qué cambió: `specs/012-zip-r17-coordinacion/spec.md` pasa a aprobada y cierra J-81; `tasks.md` marca T002 y actualiza su estado
+- Por qué: Jefferson necesita mostrar el flujo del .zip esa semana y aprueba la spec 012 sin esperar la spec 011. La construcción no se fusiona a `develop` antes del 12-12-2026, porque `develop` sigue congelada por J-56
+- Lo que debe hacer, cómo se probó: cambio solo de documentación; el hook `pre-commit` revisa la memoria
+- Lo que no debe hacer, cómo se probó: no cambia código ni la base; `git diff --stat` muestra solo `spec.md`, `tasks.md` y `MEMORIA.md`
+- Correcciones: ninguna
+- Cómo se reporta: PR #65 y esta entrada
+- Pendiente y siguiente paso: T010 a T071 en `feat/012-zip-r17-coordinacion`; empujar la rama y comentar el PR #65 piden el permiso de Jefferson
+
+### 2026-11-30 15:24 (Lima) · docs/012-zip-r17-coordinacion · Spec 012 en borrador, los R-17 del curso en un .zip
+- Quién: Jefferson elige el trabajo con «Spec del .zip» en la sesión de Blackboard. Claude Code, en una sesión aparte, escribe las candidatas, la spec, los `.feature`, el plan y las tareas. Un agente Explore (Haiku) lee el R-17, los permisos y los IDs de `develop` sin cambiar nada, y su informe se contrasta con `app/rutas/cargas.py`, `abet_carga/r17.py` y `abet_carga/avance.py`. Un auditor (Sonnet) aplica las tres lentes a las 25 candidatas y un crítico de arquitectura (Opus) juzga trece decisiones, cada uno sin ver el informe del otro y en solo lectura. Antes de aceptar sus hallazgos se comprueban en el código la ruta 19 reservada (§15 del contrato del Front y J-55 de la spec 008), la D-42 de la spec 005, BR-AVANCE-04 y la hora de `properties.created`.
+- Qué cambió: nace `specs/012-zip-r17-coordinacion/` con `spec.md` (EP-12, US-109 a US-112, FR-001 a FR-015, SC-001 a SC-005, D-61 a D-65 y J-78 a J-81), `revision-historias.md` (veredictos de las lentes y AD-120 a AD-132 del crítico), `plan.md`, `tasks.md` (T001 a T072, unas 30,5 h) y cuatro `.feature` en `aceptacion/`. `CHANGELOG.md` suma su línea. No cambia código, migraciones ni `db/`.
+- Por qué: Claudia León pide que cada R-17 llegue al Portafolio de Medición de la Colección de Blackboard, que la API REST pública solo lee. La prueba del 2026-11-26 en Staging muestra que «Cargar paquete ZIP» reproduce las carpetas de un .zip y sobrescribe por nombre, así que el sistema entrega el .zip y la coordinación lo sube.
+- Lo que debe hacer, cómo se probó: `pytest_bdd.feature.get_features` lee los cuatro `.feature` en español con 28 escenarios y 39 casos, y `bash scripts/preflight.sh --staged` pasa en el commit.
+- Lo que no debe hacer, cómo se probó: ningún archivo trae un correo fuera de `example.invalid`, un número de ocho cifras fuera del rango 99, un enlace xid real de la Colección ni un .zip, como revisa el preflight. Ninguna tarea escribe en Neon.
+- Correcciones: la auditoría cambia la ruta propuesta 25 por la 19 reservada, la D-42 del estado del 2026-11-30 por D-61, porque en `develop` D-42 es de la spec 005, el LEEME dentro del .zip por el campo `r17` de la ruta 17, la tabla de descargas por una línea del registro, y el .zip determinista por los mismos nombres en el mismo orden. Dos ejemplos de la limpieza de nombres se ajustan a FR-005 antes del commit.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama a `develop`, que espera la aprobación de Jefferson.
+- Pendiente y siguiente paso: T002 a T005 de Jefferson, y después el contrato (T010 a T012) y la construcción en `feat/012-zip-r17-coordinacion`.
 
 ### 2026-11-25 12:40 (Lima) · docs/009-cierre-d56 · D-56 cerrada con las fórmulas del tablero
 - Quién: Jefferson pide en el chat sacar las fórmulas del archivo de Stefanny y aprueba cerrar D-56 («Sí, ciérrala»). Claude Code, en la sesión principal y sin subagentes, lee el modelo del `.pbix` con `pbixray` (`uv run --no-project --with pbixray`) en la carpeta temporal de la sesión, fuera del repositorio, e imprime solo las medidas, las columnas calculadas y el esquema, sin las filas.
