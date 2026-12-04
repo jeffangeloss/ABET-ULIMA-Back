@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-03
-- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2` del Back y del Front, con la construcción de la spec 013 en commits locales sin empujar. La spec 012 (zip de los R-17) sigue en `feat/012-zip-r17-coordinacion`, sin empujar
+- **Fecha**: 2026-12-04
+- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2` del Back y del Front, con la construcción de la spec 013 en commits locales sin empujar. La corrección del R-17 de cuatro y cinco PI ya está en `develop` (PR #66, 373b7e4), con el mismo código que 6e21173 de esta rama. La spec 012 (zip de los R-17) sigue en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: construcción de la spec 013 (T010 a T012, T020 a T023, T030, T040 y T050), con los guiones del retiro, del plan y de los cursos listos, `asignar_claves.py` versionada y la guía del Front
 - **En curso**: el piloto de Ambiental en develop de Neon tiene el curso 450002, sección 410, en LISTO. El ingreso en la vista previa y el alcance de la cuenta docente están comprobados.
-- **Siguiente paso**: publicar la corrección del R-17 en develop con autorización de Jefferson y verificar la descarga en Vercel. La ampliación local admite los cinco PI de la sección 410. Para los demás cursos siguen pendientes los datos y las confirmaciones de T003 y T004.
+- **Siguiente paso**: la descarga del R-17 de cinco PI en la vista previa se comprueba cuando el profesor de la sección 410 suba su export real (SC-004 y T073), porque develop de Neon no tiene ninguna carga con cinco PI. Para los demás cursos siguen pendientes los datos y las confirmaciones de T003 y T004.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-04 · feat/013-prueba-ambiental-2026-2 · R-17 de cinco PI publicado en develop
+
+- Quién: Claude Code, con el «Sí, publícalo» de Jefferson.
+- Qué cambió: el PR #66 (`fix/r17-cinco-pi`) se fusiona en `develop` como 373b7e4. Su rama se borra en GitHub y en local, junto con su copia de trabajo temporal. En esta rama solo cambia `MEMORIA.md`.
+- Por qué: la sección 410 de 450002 tiene cinco PI y el R-17 anterior la rechazaba con HTTP 422.
+- Lo que debe hacer, cómo se probó: los checks del PR (`pruebas`, `secretos`, GitGuardian, SonarCloud y Vercel) estaban en verde antes de fusionar. El estado de Vercel para 373b7e4 es `success`. `git diff 6e21173 373b7e4` sobre `abet_carga/`, las pruebas y `plantillas/README.md` no muestra diferencias.
+- Lo que no debe hacer, cómo se probó: no se escribe en develop de Neon. La descarga de cinco PI no se prueba en la vista previa porque ninguna carga de develop tiene cinco PI.
+- Correcciones: ninguna.
+- Cómo se reporta: PR #66 y esta entrada.
+- Pendiente y siguiente paso: la descarga en la vista previa con el export real de la sección 410 (SC-004 y T073). Al integrar esta rama con `develop`, `MEMORIA.md` va a dar conflicto con la entrada del PR #66.
 
 ### 2026-12-03 · feat/013-prueba-ambiental-2026-2 · R-17 de cuatro y cinco PI
 
