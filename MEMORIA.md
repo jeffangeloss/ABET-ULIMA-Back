@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-04
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en commits locales, sin push, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, sin PR, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
 - **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: `feat/012-zip-r17-coordinacion` del Back (72a55c9) y del Front (af4b508) suben a GitHub, sin PR. En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo de la construcción y de la auditoría de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Lo que debe hacer, cómo se probó: `git status -sb` sigue a `origin/feat/012-zip-r17-coordinacion` en los dos repos, y Vercel construye la vista previa del Back de 72a55c9 con `success`.
+- Lo que no debe hacer, cómo se probó: antes de subir, el diff contra `develop` trae solo código y documentos, ningún correo fuera de `example.invalid` ni enlaces xid de la Colección, y ningún commit lleva líneas de Claude. La CI de `pruebas` corre en un PR, así que no corre con el push.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: abrir el PR a `develop` pide el permiso de Jefferson y no se fusiona antes del 12-12-2026.
 
 ### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Auditoría de la spec 012 (T071)
 - Quién: Claude Code, a pedido de Jefferson («Sí, prepáralo»), sin subagentes. El texto sigue las reglas de estilo de la skill redaccion-ieee-q1 que valen para un documento técnico, y su revisión mecánica (`revisar_borrador.py`) deja solo falsos positivos de identificadores y de código.
