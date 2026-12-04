@@ -84,7 +84,8 @@ def base_disponible(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str
             # Una carga rechazada de la 410, que no es la PUBLICADA.
             ids["rechazada"] = CARGAS.rechazar(
                 conexion, motivo="PI_DEL_PLAN_AUSENTE", pi="5.2", nombre_archivo="sin_5_2_410.xlsx")
-            # Con tres PI, 142 mediciones caben y 143 no. El plan de 450012 tiene cuatro PI, y uno más que la plantilla.
+            # Con tres PI, 142 mediciones caben y 143 no. El plan de 450012 tiene cuatro PI, que caben desde la
+            # ampliación del R-17 a cinco PI (BR-R17-08, 2026-12-03).
             ids["142"] = CARGAS.publicar(
                 conexion, asignatura="450020", numero="302", pis=["1.1"], nombre_archivo="export_450020_302.xlsx",
                 hoja="gc_SINTETICO_20262_450020_302_f", filas=CARGAS.filas_inventadas(142, desde=99000501, niveles=(3,)))
@@ -112,7 +113,7 @@ def _disponibilidad(base: Any, carga_id: int | None, **opciones: Any) -> r17.Dis
 
 CASOS = {
     "lista": LISTO, "142": LISTO, "sin_nada": PENDIENTE, "solo_borrador": PENDIENTE, "incompleta": PENDIENTE,
-    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": SUPERA, "cuatro_pi": SUPERA,
+    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": SUPERA, "cuatro_pi": LISTO,
     "supera_sin_declaracion": SUPERA,
 }
 
@@ -132,6 +133,18 @@ def test_br_r17_16_142_mediciones_caben_y_143_no_caben(base_disponible: tuple[An
     base, ids = base_disponible
     assert _disponibilidad(base, ids["142"]).listo is True
     assert _disponibilidad(base, ids["143"]).motivo == "SUPERA_PLANTILLA"
+
+
+def test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben(
+    base_disponible: tuple[Any, dict[str, int]], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El R-17 amplía sus bloques hasta cinco PI (BR-R17-08, 2026-12-03), así que una carga de cuatro sale lista."""
+    base, ids = base_disponible
+    assert r17.TOPE_DE_PI == 5
+    assert _disponibilidad(base, ids["cuatro_pi"]) == LISTO
+    # Con el tope bajado a tres, la misma carga ya no cabe, como una de seis PI con el tope real.
+    monkeypatch.setattr(r17, "TOPE_DE_PI", 3)
+    assert _disponibilidad(base, ids["cuatro_pi"]) == SUPERA
 
 
 def test_br_r17_16_sin_carga_publicada_el_motivo_es_sin_carga_y_no_lee_la_base(

@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-02
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en commit local, sin push. La spec 011 sigue en su PR #64, abierto
+- **Fecha**: 2026-12-04
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en commits locales, sin push, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
+- **Último cambio**: integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
 - **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
 - **Siguiente paso**: T060 (medir la ruta 19 con 30 secciones en la vista previa) y T071 (`audit.md`); las capturas de la guía (T040) después de T005 y T070 de Jefferson; empujar las ramas y abrir los PR piden el permiso de Jefferson
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
@@ -36,6 +36,23 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Integra develop con el R-17 de cinco PI
+- Quién: Claude Code, a pedido de Jefferson («Sí, el .zip»), sin subagentes
+- Qué cambió: `develop` (373b7e4, PR #66) entra a la rama. Los choques de `abet_carga/r17.py` (docstring e imports) y de esta memoria se resuelven a mano, conservando los dos lados. `disponibilidad()` ya usa `TOPE_DE_PI = 5`, así que `tests/test_r17_disponibilidad.py` pasa la carga de cuatro PI de SUPERA_PLANTILLA a lista y suma `test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben`. `specs/features/r17/r17.spec.md` dice el tope de BR-R17-16 con cifras: más de cinco PI o más de 142 mediciones.
+- Por qué: la spec 012 debe decir del .zip lo mismo que la ruta 7 dice de cada R-17 (FR-009), y la ruta 7 ya acepta cuatro y cinco PI.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3081 passed y 18 skipped en 7 min, con las pruebas del R-17 de cinco PI que trae `develop` y la nueva de `disponibilidad()`. La carga de cuatro PI sale lista.
+- Lo que no debe hacer, cómo se probó: con el tope bajado a tres PI, la misma carga de cuatro PI dice SUPERA_PLANTILLA; 143 mediciones siguen fuera. Las pruebas corren en clústeres desechables, nunca en localhost:5432 ni en Neon. El PR #66 entró a `develop` el 2026-12-04, dentro de la congelación de J-56; para uno a tres PI el R-17 no cambia, porque sus pruebas no se tocaron y pasaron en la CI.
+- Correcciones: ninguna. El escenario «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA» baja el tope de mediciones, no el de PI, y no cambia.
+- Cómo se reporta: esta entrada; la rama sigue sin push y sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Pendiente y siguiente paso: T060, T071 y las tareas de Jefferson T003 a T005 y T070.
+
+### 2026-12-03 · fix/r17-cinco-pi · R-17 de cuatro y cinco PI
+
+- Jefferson autorizó corregir el R-17 y abrir un PR hacia `develop` para la descarga con los cinco PI de la sección 410.
+- El generador amplía los bloques I y II y las frecuencias, conserva las referencias de la tabla y adapta la lectura del bloque II en la consola.
+- La prueba HTTP `test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` verificó la carga, declaración y descarga con cinco PI y cuatro filas inventadas. El caso de seis PI comprobó el 422. La corrida `python -m pytest -q tests/test_r17.py tests/test_api_cargas.py` pasó 152 pruebas.
+- La spec viva y el README de la plantilla registran el alcance. La descarga en la vista previa queda pendiente de publicación.
 
 ### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Construcción del Back de la spec 012 (T010 y T020 a T024)
 - Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra. Un revisor (Sonnet, solo lectura) compara el diff del Back y del Front con la spec, los `.feature`, BR-R17-15, BR-R17-16 y BR-AVANCE-06, y encuentra cuatro hallazgos menores, sin importantes.
