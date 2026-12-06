@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-04
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, sin PR, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
+- **Fecha**: 2026-12-05
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, en el PR #67 en borrador, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
+- **Último cambio**: la referencia de `audit.md` a la sección de P7 en `frontend.md` del Front pasa a la §15.4, porque la integración de `develop` con la spec 014 en el Front movió la de la 012 a la sección 15 (2026-12-05). Antes, la auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
 - **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
 - **Siguiente paso**: T060 (medir la ruta 19 con 30 secciones en la vista previa), que espera a que `develop` de Neon se descongele el 12-12-2026; las capturas de la guía (T040) después de T005 y T070 de Jefferson; empujar las ramas y abrir los PR piden el permiso de Jefferson
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 21:15 (Lima) · feat/012-zip-r17-coordinacion · Referencia a la sección 15 de `frontend.md` del Front
+- Quién: Claude Code (Opus), al resolver con la corrección automática de la app el conflicto del PR #47 del Front con `develop`. Sin subagentes.
+- Qué cambió: `specs/012-zip-r17-coordinacion/audit.md` cita la §15.4 de `docs/01-arquitectura/frontend.md` del Front en vez de la §14.4. En el Front (c08f7c8), la spec 014 ya en `develop` (PR #48) se quedó con la sección 14 y la de la 012 pasó a la 15. Este archivo actualiza «Punto actual».
+- Por qué: que la auditoría de la spec 012 apunte al lugar donde el Front anota la franja de provisionales.
+- Lo que debe hacer, cómo se probó: `grep -n '§15.4' specs/012-zip-r17-coordinacion/audit.md` da la línea 86, y la sección 15.4 del Front es «Lo que esta sección deja abierto», con el punto 2 sobre los provisionales.
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas, y `grep -rn '14.4' specs/012-zip-r17-coordinacion` no deja otra referencia a la sección vieja.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: los mismos de la entrada del 2026-12-04; el PR #67 no se fusiona antes del 12-12-2026 (J-56 y J-81).
 
 ### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
 - Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes

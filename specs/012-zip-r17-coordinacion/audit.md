@@ -83,6 +83,6 @@ Las pruebas del Back corren en clústeres desechables de PostgreSQL, nunca en `l
 
 - La integración de `develop` del 2026-12-04 trae el R-17 de cuatro y cinco PI (PR #66). Una sección de cuatro o cinco PI entra ahora al .zip, como cubre `test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben`, pero ningún humo descarga un .zip con una sección así.
 - T060 y J-80 esperan a que `develop` se descongele el 12-12-2026. Si la ruta 19 tarda más de 60 segundos con 30 secciones, `vercel.json` suma `maxDuration` con su razón.
-- La franja de provisionales de P7 aparece siempre mientras todos los conjuntos de reglas sigan en BORRADOR, hallazgo menor de la revisión del 2026-12-02 que la §14.4 de `docs/01-arquitectura/frontend.md` del Front ya anota.
+- La franja de provisionales de P7 aparece siempre mientras todos los conjuntos de reglas sigan en BORRADOR, hallazgo menor de la revisión del 2026-12-02 que la §15.4 de `docs/01-arquitectura/frontend.md` del Front ya anota.
 - Antes de fusionar, la rama resuelve sus choques con la spec 011 si esa se fusiona primero (J-81), y vuelve a correr la suite completa con `ABET_FRONT_RAIZ`.
 - T003 (D-61 a D-65 con Claudia León y la Secretaría Académica), T004, T005, T070 y T072 son de Jefferson.
