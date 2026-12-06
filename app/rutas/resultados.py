@@ -18,6 +18,12 @@ declara, así que un seccion_id en la consulta deja la respuesta igual.
    el número del SO y el número del PI.
 5. Cada objeto se arma campo por campo con la lista cerrada de claves de BR-RESULTADOS-09, sin copiar filas. Las
    cifras pasan por abet_carga.resultados, que convierte cada Decimal y decide en_meta con la regla del R-17.
+6. Cambio del 2026-12-06 (spec 015, BR-RESULTADOS-20). Cada indicador suma alumnos_para_la_meta, faltan_para_la_meta y
+   pasa_la_meta_por, que abet_carga.resultados.cifras_de_la_meta() calcula con el Decimal de la vista, y las rutas 12 y 13
+   los traen con los mismos valores porque ambas arman el indicador con _indicador().
+7. Cambio del 2026-12-06 (spec 015, J-95, BR-MEJORA-15). La cabecera de la ruta 13 suma alumnos_rechazados_por_nota y
+   filas_rechazadas_por_codigo, dos enteros por carga leídos con COUNT(DISTINCT fila_origen) de abet.rechazo_fila en la misma
+   transacción de la ruta, sin abrir otra y sin leer abet.estudiante ni abet.archivo_origen.
 """
 
 from __future__ import annotations
@@ -34,7 +40,7 @@ from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 
 from abet_carga import constancia
-from abet_carga.resultados import cifra, en_meta, redactar_hallazgo, semaforo, tipo_de_registro
+from abet_carga.resultados import cifra, cifras_de_la_meta, en_meta, redactar_hallazgo, semaforo, tipo_de_registro
 from app import permisos, sesion
 from app.configuracion import PERIODO, PERIODO_MAL_FORMADO, ajustes_de, conexion, error
 
@@ -163,6 +169,9 @@ def _indicadores(conexion: psycopg.Connection[Any], cargas: list[int],
 
 def _indicador(plan: dict[str, Any], fila: dict[str, Any]) -> dict[str, Any]:
     logro, meta = fila["pct_logro_sobre_calificados"], fila["meta_logro_pct"]
+    calificados = fila["n_total"] - fila["n_sin_evidencia"]
+    # Las tres cifras de la meta salen del Decimal de la vista y no del float de cifra() (BR-RESULTADOS-20, J-96).
+    pide, faltan, pasa = cifras_de_la_meta(fila["n_esperado_o_superior"], calificados, logro, meta)
     return {
         "so": plan["so"],
         "pi": plan["pi"],
@@ -170,13 +179,16 @@ def _indicador(plan: dict[str, Any], fila: dict[str, Any]) -> dict[str, Any]:
         "nivel_esperado": fila["nivel_esperado"],
         "estudiantes_por_nivel": [fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"]],
         "logrados": fila["n_esperado_o_superior"],
-        "calificados": fila["n_total"] - fila["n_sin_evidencia"],
+        "calificados": calificados,
         "sin_evidencia": fila["n_sin_evidencia"],
         "total": fila["n_total"],
         "pct_sobre_calificados": cifra(logro),
         "pct_sobre_total": cifra(fila["pct_logro_sobre_total_con_sin_evidencia"]),
         "meta_pct": cifra(meta),
         "en_meta": en_meta(logro, meta),
+        "alumnos_para_la_meta": pide,
+        "faltan_para_la_meta": faltan,
+        "pasa_la_meta_por": pasa,
     }
 
 
@@ -222,6 +234,18 @@ WHERE c.carga_id = %(carga)s
 GROUP BY c.estado, cr.version, cr.estado
 """
 
+# Cambio del 2026-12-06 (spec 015, J-95, BR-MEJORA-15). Las filas rechazadas de la carga, contadas por fila distinta. Las que
+# rechaza la nota tienen un código válido y no repetido, y son alumnos que faltan. Las que rechaza el código son filas, porque
+# una fila vacía entre datos o la segunda aparición de un alumno también las dan. Solo cuenta números, nunca la fila ni el valor.
+_RECHAZOS = """
+SELECT COUNT(DISTINCT fila_origen) FILTER (WHERE motivo IN ('NIVEL_FUERA_DE_ESCALA', 'NIVEL_NO_NUMERICO'))
+           AS alumnos_rechazados_por_nota,
+       COUNT(DISTINCT fila_origen) FILTER (WHERE motivo IN ('CODIGO_VACIO', 'CODIGO_INVALIDO', 'CODIGO_DUPLICADO'))
+           AS filas_rechazadas_por_codigo
+FROM abet.rechazo_fila
+WHERE carga_id = %(carga)s AND efecto = 'RECHAZA_FILA'
+"""
+
 
 def indicadores_de_la_carga(conexion: psycopg.Connection[Any], carga_id: int) -> dict[str, Any] | None:
     """Cuerpo de la ruta 13 de una carga PUBLICADA, o None si la carga no existe o no está PUBLICADA.
@@ -233,6 +257,7 @@ def indicadores_de_la_carga(conexion: psycopg.Connection[Any], carga_id: int) ->
     if cabecera is None or cabecera["estado"] != "PUBLICADA":
         return None
     corte: Decimal | None = cabecera["corte_rojo_pct"]
+    [rechazos] = _filas(conexion, _RECHAZOS, carga=carga_id)
 
     def armar(plan: dict[str, Any], fila: dict[str, Any]) -> dict[str, Any]:
         logro, meta = fila["pct_logro_sobre_calificados"], fila["meta_logro_pct"]
@@ -251,5 +276,7 @@ def indicadores_de_la_carga(conexion: psycopg.Connection[Any], carga_id: int) ->
         "parametros_pendientes": constancia.en_orden(cabecera["pendientes"]),
         "meta_pct": cifra(cabecera["meta_pct"]),
         "corte_rojo_pct": cifra(corte),
+        "alumnos_rechazados_por_nota": int(rechazos["alumnos_rechazados_por_nota"]),
+        "filas_rechazadas_por_codigo": int(rechazos["filas_rechazadas_por_codigo"]),
         "indicadores": carga.indicadores,
     }

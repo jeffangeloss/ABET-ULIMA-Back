@@ -4,10 +4,15 @@ abet_carga/resultados.py decide en una función pura si un indicador de desempe�
 la meta y convierte las cifras de abet.v_r17_por_pi en números de JavaScript Object Notation (JSON). La ruta
 GET /api/resultados y el plan de acción del bloque II del R-17 (_plan_de_accion de abet_carga/r17.py) usan la misma
 función, así que la pantalla y la constancia nunca discrepan en la meta.
+
+Cambio del 2026-12-06 (spec 015, T021). Suma las pruebas de las tres cifras de la meta de BR-RESULTADOS-20,
+alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por, que abet_carga/resultados.py calcula con Decimal y el
+redondeo de numeric de PostgreSQL, y que T022 compara con la base.
 """
 
 from __future__ import annotations
 
+import decimal
 import json
 from decimal import Decimal
 
@@ -112,3 +117,73 @@ def test_br_mejora_03_tipo_de_registro_por_semaforo(semaforo, esperado):
 )
 def test_br_mejora_01_redactar_hallazgo_con_cifras_y_casos_sin_cifra(pi, logro, meta, nivel_esperado, texto):
     assert resultados.redactar_hallazgo(pi, logro, meta, nivel_esperado) == texto
+
+
+# Spec 015, T021. BR-RESULTADOS-20, las tres cifras de la meta con el redondeo del R-17.
+
+@pytest.mark.parametrize(
+    ("calificados", "meta", "pide"),
+    [
+        (3, D("66.7"), 2),      # 2 de 3 da 66,666… y ROUND lo deja en 66,7, así que no pide 3
+        (16, D("81.3"), 13),    # 13 de 16 da 81,25 y ROUND de numeric lo sube a 81,3, que un float deja en 81,2
+        (21, D("81.0"), 17),    # 17 de 21 da 80,95… y ROUND lo deja en 81,0
+        (22, D("80.0"), 18),
+        (11, D("80.0"), 9),
+        (10, D("100.0"), 10),
+        (10, D("0.0"), 0),      # con una meta de 0 % basta con 0 alumnos
+        (1, D("50.0"), 1),
+    ],
+)
+def test_br_resultados_20_el_numero_que_pide_la_meta_usa_el_redondeo_del_r17(calificados: int, meta: Decimal,
+                                                                            pide: int) -> None:
+    assert resultados.alumnos_para_la_meta(calificados, meta) == pide
+    porcentaje = lambda n: (D(100) * n / calificados).quantize(D("0.1"), rounding=decimal.ROUND_HALF_UP)  # noqa: E731
+    assert porcentaje(pide) >= meta
+    assert pide == 0 or porcentaje(pide - 1) < meta
+
+
+def test_br_resultados_20_la_meta_entra_como_decimal_y_un_float_cambia_el_redondeo() -> None:
+    # 13 de 16 es 81,25. Con ROUND_HALF_UP llega a 81,3, y el float 81.25 que da round() queda en 81.2 y pediría 14.
+    assert round(100 * 13 / 16, 1) == 81.2
+    assert resultados.alumnos_para_la_meta(16, D("81.3")) == 13
+
+
+@pytest.mark.parametrize(
+    ("logrados", "calificados", "logro", "meta", "esperado"),
+    [
+        (9, 11, D("81.8"), D("80.0"), (9, 0, 0)),      # llega justo: 9 de 11 pide 9
+        (10, 11, D("90.9"), D("80.0"), (9, 0, 1)),     # la pasa por uno
+        (6, 11, D("54.5"), D("80.0"), (9, 3, 0)),      # le faltan tres
+        (8, 11, D("72.7"), D("70.0"), (8, 0, 0)),      # con R-PRUEBA-APROBADO, 8 de 11 llega justo
+        (10, 11, D("90.9"), D("70.0"), (8, 0, 2)),
+        (0, 10, D("0.0"), D("0.0"), (0, 0, 0)),        # la meta de 0 % pide 0 y nadie le falta
+        (0, 10, D("0.0"), D("80.0"), (8, 8, 0)),       # un logro de 0,0 % es una cifra y no un nulo
+    ],
+)
+def test_br_resultados_20_faltan_y_pasa_salen_de_los_logrados_y_de_lo_que_pide_la_meta(
+        logrados: int, calificados: int, logro: Decimal, meta: Decimal, esperado: tuple[int, int, int]) -> None:
+    assert resultados.cifras_de_la_meta(logrados, calificados, logro, meta) == esperado
+    pide, faltan, pasa = esperado
+    assert (faltan == 0) is (resultados.en_meta(logro, meta) is True)
+    assert min(faltan, pasa) == 0 and logrados + faltan - pasa == pide
+
+
+@pytest.mark.parametrize(
+    ("logrados", "calificados", "logro", "meta"),
+    [
+        (None, 0, None, D("80.0")),     # PI sin calificaciones
+        (None, 11, None, D("80.0")),    # NIVEL_ESPERADO sin definir
+        (6, 11, D("54.5"), None),       # META_LOGRO sin definir
+        (None, 0, None, None),
+    ],
+)
+def test_br_resultados_20_las_tres_cifras_son_nulas_si_y_solo_si_en_meta_es_nulo(
+        logrados: int | None, calificados: int, logro: Decimal | None, meta: Decimal | None) -> None:
+    assert resultados.en_meta(logro, meta) is None
+    assert resultados.cifras_de_la_meta(logrados, calificados, logro, meta) == (None, None, None)
+
+
+def test_br_resultados_20_las_cifras_son_enteros_de_python_y_nunca_decimales() -> None:
+    cifras = resultados.cifras_de_la_meta(6, 11, D("54.5"), D("80.0"))
+    assert all(type(cifra) is int for cifra in cifras)
+    assert json.dumps(cifras) == "[9, 3, 0]"

@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, en el PR #67 en borrador, con `develop` integrado el 2026-12-06 con la spec 015 (24e1abb, PR #69), que trae solo documentos, y antes con la spec 014 (1ab65c5, PR #68) y con el R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
+- **Rama de trabajo**: `feat/015-alumnos-para-la-meta` en el worktree `wt/back-015-feat`, puesta al día con `develop` después de la fusión de la spec 012 (PR #67, d63b031), con el PR jeffangeloss/ABET-ULIMA-Back#70 hacia `develop`
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: la integración de `develop` con la spec 015 de cuántos alumnos le faltaron a la sección para la meta, que entró a `develop` el 2026-12-06 con el PR #69 y trae solo documentos (2026-12-06). Antes, la prueba de FR-006 compara el mismo .zip en los tres pedidos, porque la hora del libro cambiaba su peso y la CI falló por azar (2026-12-05). Antes, la integración de `develop` con la spec 014 de la identidad visual de la Universidad de Lima, que entró a `develop` el 2026-12-05 con el PR #68 y el permiso de Jefferson (2026-12-05). Antes, la referencia de `audit.md` a la sección de P7 en `frontend.md` del Front pasa a la §15.4, porque la integración de `develop` con la spec 014 en el Front movió la de la 012 a la sección 15 (2026-12-05). Antes, la auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
-- **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
-- **Siguiente paso**: T060 (medir la ruta 19 con 30 secciones en la vista previa), que espera a que `develop` de Neon se descongele el 12-12-2026; las capturas de la guía (T040) después de T005 y T070 de Jefferson; empujar las ramas y abrir los PR piden el permiso de Jefferson
+- **Último cambio**: la spec 012 (el .zip de los R-17 del curso para la coordinación) entró a `develop` con el PR #67 y el Front #47, y la rama de la 015 se puso al día con ella, con `cumplimiento.md` de la spec 008 regenerado
+- **En curso**: la fusión de la 015 antes del 12-12-2026 con el «Sí, todo» de Jefferson del 2026-12-06, que también cubre la versión 0.4.0 y la migración de la rama principal de Neon a V1_16, para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial (`notas_version_040/ESTADO_VERSION_OFICIAL.md` de la carpeta del proyecto)
+- **Siguiente paso**: fusionar este PR y después el #50 del Front; la versión 0.4.0 (`chore/version-0.4.0`), la migración de la rama principal de Neon y el PR de `develop` a `main`. Siguen abiertos T060 de la spec 012 (medir la ruta 19 con 30 secciones en la vista previa y decidir J-80) y T045 de la 015 (humo de P4 y P6 en la vista previa)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,78 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 (Lima) · feat/015-alumnos-para-la-meta · Fusión de la spec 012 e integración de `develop` en la 015
+
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes.
+- Qué cambió: el PR #67 (spec 012) se marcó listo y se fusionó en `develop` (d63b031), y después el #47 del Front. Esta rama fusiona `origin/develop`: choca solo `MEMORIA.md`, que conserva las entradas de las dos specs, y `specs/008-ciclo-quimica-industrial/cumplimiento.md` se une sin choque y se regenera con `scripts/matriz_cumplimiento.py`.
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07 y respondió «Sí, todo» a una pregunta que nombraba la congelación de `develop` hasta el 12-12 (J-56 y J-81) y que los profesores de Química verían ya las tarjetas de la meta y el .zip. Cubre unir la 012 y la 015, migrar la rama principal de Neon con respaldo previo y publicar la versión.
+- Lo que debe hacer, cómo se probó: `scripts/matriz_cumplimiento.py --front <wt/front-015 al día> --comprobar` da 32 historias, 237 escenarios, 96 reglas y 0 huecos, así que `cumplimiento.md` ya está al día sin regenerarlo; `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 224 passed y `bash scripts/preflight.sh` termina sin fallas. La suite completa corre en la CI del PR #70 y, en local, en el clúster desechable.
+- Lo que no debe hacer, cómo se probó: la fusión no toca `db/` (`git diff --stat origin/develop origin/feat/015-alumnos-para-la-meta -- db/` vacío), así que la migración de la rama principal no depende de la 015. Ningún dato real entra al repositorio.
+- Correcciones: la 012 se fusionó sin T060 (medir la ruta 19 con 30 secciones en la vista previa, J-80), que sigue abierta; la carrera de Ambiental tiene pocas secciones por curso.
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#67, jeffangeloss/ABET-ULIMA-Back#70 y esta entrada.
+- Pendiente y siguiente paso: la fusión del PR #70 y del #50 del Front, y la versión 0.4.0.
+
+### 2026-12-06 05:20 (Lima) · feat/015-alumnos-para-la-meta · Permiso de Jefferson para subir y unir el 12
+- Quién: Jefferson, por la sesión principal, con sus palabras «Súbela, únela el 12» y después «me iré a dormir trabaja sin aprobación mia por favor»; Claude Code como líder, sin subagentes
+- Qué cambió: «Punto actual» con el PR jeffangeloss/ABET-ULIMA-Back#70 listo, y no en borrador, y la fusión fijada para el 12-12-2026
+- Por qué: Jefferson ya sabía que `develop` está congelada hasta el 12-12 (J-56 y J-81) y que, si la spec entra antes, los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR no lleva fusión automática y nadie lo fusiona antes del 12-12-2026. Al ponerlo al día con `develop` después de la 012 y la 013 chocan `CHANGELOG.md` y `MEMORIA.md` (se conservan las dos entradas), `specs/008-ciclo-quimica-industrial/cumplimiento.md` (se regenera con `scripts/matriz_cumplimiento.py`) y, con la 013, `tests/aceptacion/pasos/test_lectura_gherkin_es.py` (se conservan los dos registros)
+- Correcciones: el PR se abrió primero en borrador y se marcó listo con este permiso
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#70 y T070 y T071 de `specs/015-alumnos-para-la-meta/tasks.md` del Back
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
+
+### 2026-12-06 05:05 (Lima) · feat/015-alumnos-para-la-meta · Rama subida y PR en borrador
+- Quién: Jefferson, con Claude Code como líder, sin subagentes. Jefferson escribió «me iré a dormir trabaja sin aprobación mia por favor»
+- Qué cambió: solo «Punto actual», con el PR jeffangeloss/ABET-ULIMA-Back#70 abierto en borrador hacia `develop`
+- Por qué: el pedido de Jefferson de trabajar sin su aprobación cubre subir la rama y abrir el PR; la fusión no, porque `develop` está congelada hasta el 12-12-2026 y su «sí» para fusionar antes debe darse sabiendo que los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR queda en borrador y sin fusión automática
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#70
+- Pendiente y siguiente paso: la fusión, con la fecha o el «sí» de Jefferson
+
+### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
+- Quién: Jefferson, con Claude Code como líder, sin subagentes
+- Qué cambió: `CHANGELOG.md` suma en «Sin publicar» la construcción de la spec 015 en las rutas 12 y 13
+- Por qué: la lista del PR pide el CHANGELOG; Jefferson pidió trabajar sin su aprobación mientras duerme, así que la rama se sube y su PR queda en borrador por la congelación de `develop` (J-56 y J-81)
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook, sin fallas
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas
+- Correcciones: el CHANGELOG faltaba en los commits anteriores de la spec 015
+- Cómo se reporta: el PR del Back de la spec 015
+- Pendiente y siguiente paso: la fusión espera al 12-12-2026 o al «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas
+
+### 2026-12-06 04:35 (Lima) · feat/015-alumnos-para-la-meta · Cierre de la construcción de la spec 015 (T027 y T038 a T050)
+- Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el Back (T027) sin errores importantes y el Front (T039) en dos pasadas, la segunda sobre la corrección de la marca de la meta; el líder hizo T038 con las guías de `impeccable`, corrió las suites, el R-17, la matriz y las capturas, y escribió `audit.md`
+- Qué cambió: `specs/015-alumnos-para-la-meta/audit.md` (41 escenarios con su prueba y resultado, la revisión, las desviaciones y lo no verificado), `tasks.md` (T027, T031 a T044 y T050 marcadas), una línea fechada de Verification en `specs/features/resultados/resultados.spec.md` y en `specs/features/mejora/mejora.spec.md`, y el nombre de una prueba de BR-MEJORA-15 en `tests/test_api_indicadores.py`, que decía «una fila» con dos filas
+- Por qué: T027 y T040 a T050 de la spec 015
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<wt/front-015> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider`, 3026 aprobadas y 15 omitidas (2956 de partida); `bash db/pruebas/correr_pruebas.sh`, «RESULTADO: todo pasó»; matriz con `--comprobar`, 93 reglas y 0 huecos; `test_lectura_gherkin_es.py`, 224 aprobadas; en el Front, build sin errores, Vitest 506 aprobadas y 1 `todo` (441 de partida) y Playwright 31 aprobadas (29 de partida)
+- Lo que no debe hacer, cómo se probó: el R-17 de la 412 y de la 410 de 450002, generado con `develop` y con la rama en un clúster desechable, da las mismas 516 celdas salvo el inicio y el fin de la corrida; las 4 pruebas de humo de Playwright fallan como antes, por falta de `ABET_CLAVES_ARCHIVO`; las bases de localhost:5432 no se tocan
+- Correcciones: la primera revisión del Front halló que la marca de la meta no se veía sobre un cuadrito lleno, corregida en el commit 61d7cb7 del Front con una barra en el hueco y registrada como desviación de FR-014 en `audit.md`
+- Cómo se reporta: `audit.md` y el informe a la sesión principal; las capturas de antes y después de P4 y P6 quedan fuera del repositorio, en `notas_spec015/capturas/`
+- Pendiente y siguiente paso: empujar con el permiso de Jefferson; T045 y T071 después de la fusión, que pide otro permiso
+
+### 2026-12-06 03:40 (Lima) · feat/015-alumnos-para-la-meta · Cifras de la meta y conteos de rechazos en el Back (T020 a T026)
+- Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff de producción, comprobó que `cifras_de_la_meta()` usa el Decimal de la vista y que `faltan` y `pasa` coinciden con `en_meta()` porque el redondeo es monótono, y que los conteos van en la misma transacción de la ruta 13
+- Qué cambió: `abet_carga/resultados.py` (`alumnos_para_la_meta()` con Decimal y la mitad hacia arriba, y `cifras_de_la_meta()`), `app/rutas/resultados.py` (tres claves en `_indicador()` y la consulta `_RECHAZOS` en la cabecera de la ruta 13), `tests/aceptacion/pasos/test_alumnos_para_la_meta_feature.py` (9 escenarios), `test_alumnos_que_no_cuentan_feature.py` (4 escenarios), el paso de la columna vacía en todas las filas, el paso de la ruta 13, R-PRUEBA-SIN-META en `tests/cargas_de_prueba.py`, y las listas cerradas de claves de `test_resultados.py`, `test_api_indicadores.py`, `test_api_resultados.py` y `test_alcance_resultados_feature.py`, con su comentario «Cambio del 2026-12-06 (spec 015)». `tasks.md` marca T013, T014, T020 a T026 y T030
+- Por qué: US-124 y US-126 de la spec 015, BR-RESULTADOS-20, BR-MEJORA-15, J-95 y J-96
+- Lo que debe hacer, cómo se probó: suite completa con `ABET_FRONT_RAIZ` en `wt/front-015`, 3026 aprobadas y 15 omitidas (2956 de partida, 70 nuevas); `bash scripts/preflight.sh` sin fallas; matriz con `--front` y `--comprobar`, 93 reglas y 0 huecos, según el subagente
+- Lo que no debe hacer, cómo se probó: las pruebas fallaron antes del código (`AttributeError` y `KeyError`); la comparación con `ROUND(numeric, 1)` de PostgreSQL falla si la función usa `float`, y quitar el `DISTINCT` hace fallar una prueba nueva. Las pruebas corren en el clúster desechable y nunca en localhost:5432
+- Correcciones: los `.feature` de la 015 no tienen Antecedentes, así que cada módulo nuevo arma la base y la API con una fixture propia. El paso de la spec 004 que lista 13 claves ahora exige 16. Unas pocas líneas nuevas pasan de 125 caracteres, sin linter instalado
+- Cómo se reporta: `audit.md` de la spec 015 (T050)
+- Pendiente y siguiente paso: T027 (revisión de Opus), T040 a T044 y T050; sin push ni fusión
+
+### 2026-12-06 02:55 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 en el Back (T010 a T012)
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal para construir la spec 015. Sin subagentes en este cambio.
+- Qué cambió: `tests/aceptacion/pasos/test_lectura_gherkin_es.py` lee los cuatro `.feature` de la spec 015 y suma la prueba de su conteo. `specs/features/resultados/resultados.spec.md` suma US-124 y US-127, BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) y el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11. `specs/features/mejora/mejora.spec.md` suma US-125, US-126 y US-128, BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta) y el cambio fechado de BR-MEJORA-01 y BR-MEJORA-14. `specs/008-ciclo-quimica-industrial/cumplimiento.md` suma las cuatro reglas, y `tasks.md` marca T010 a T012.
+- Por qué: fase 1 de `specs/015-alumnos-para-la-meta/tasks.md`, el contrato antes del código (Principio V). La numeración salta a BR-RESULTADOS-20, porque la rama de la spec 011 reserva BR-RESULTADOS-16 a BR-RESULTADOS-19.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 224 passed, con 41 escenarios, 61 casos, 13 en pytest-bdd, 26 en Vitest y 2 en Playwright. `scripts/matriz_cumplimiento.py --front <Front> --comprobar` sale con 0 (32 historias, 237 escenarios, 93 reglas, 10 pendientes y 0 huecos).
+- Lo que no debe hacer, cómo se probó: el cambio no toca código, migraciones, la vista ni Neon, y `git diff --stat` muestra solo las dos specs vivas, la prueba de lectura, la matriz, `tasks.md` y este archivo. Cada título que citan las cuatro reglas existe en un `.feature`, porque la matriz las da «Con escenario».
+- Correcciones: las copias de trabajo nacieron primero dentro de las carpetas de los repos por una ruta relativa, y se movieron a `wt/` antes de cualquier cambio.
+- Cómo se reporta: este registro. Sin push ni PR.
+- Pendiente y siguiente paso: T020 a T027 con las pruebas primero.
 
 ### 2026-12-06 01:38 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la spec 015
 - Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #67, que tenía conflictos con `develop` después del PR #69. Sin subagentes.

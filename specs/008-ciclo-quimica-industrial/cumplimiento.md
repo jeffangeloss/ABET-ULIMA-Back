@@ -118,6 +118,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-12 | mejora | 1 | Ninguna | Con escenario |
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-14 | mejora | 8 | Ninguna | Con escenario |
+| BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-16 | mejora | 13 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
@@ -148,13 +150,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-06 | resultados | 2 | tests/test_resultados.py | Con escenario |
 | BR-RESULTADOS-07 | resultados | 6 | Ninguna | Con escenario |
 | BR-RESULTADOS-08 | resultados | 3 | Ninguna | Con escenario |
-| BR-RESULTADOS-09 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-09 | resultados | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-10 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-11 | resultados | 0 | tests/pantallas/MisLogros.test.tsx, tests/App.test.tsx, e2e/humo.spec.ts | Con prueba nombrada |
 | BR-RESULTADOS-12 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-13 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-14 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-15 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-20 | resultados | 8 | Ninguna | Con escenario |
+| BR-RESULTADOS-21 | resultados | 5 | Ninguna | Con escenario |
 
 ## Escenarios
 
