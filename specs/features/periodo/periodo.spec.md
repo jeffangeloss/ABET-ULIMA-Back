@@ -10,11 +10,14 @@ targets:
   - ../../../app/configuracion.py
   - ../../../db/migration/V1_13__cargar_reglas_industrial.sql
   - ../../../db/datos/plan_quimica_2026_1.sql
+  - ../../../db/datos/retirar_demo_2026_2.sql
+  - ../../../db/datos/plan_ambiental_2026_2.sql
+  - ../../../db/plataforma/neon/cursos_listos_prueba.sql
 ---
 
 # Periodo y secciones
 
-> **Estado al 2026-11-23.** BR-PERIODO-05 y BR-PERIODO-06 llegan con la fase 1 de la spec 008 (T010), escritas antes de su código, y BR-PERIODO-02 suma su cambio fechado. Los archivos nuevos de `targets` nacen con T021, T022 y T033 de esa spec. **Estado al 2026-11-18.** BR-PERIODO-01 y BR-PERIODO-04 suman los cambios fechados de la spec 004 (T010), escritos antes de su código. **Estado al 2026-10-30.** Reglas de la fase 1 de contrato (T014), escritas antes del código. Los archivos de `targets` nacen en las fases 2 y 3, y la sección Verification se llenó el 2026-10-30 con la corrida del corte 1 (T061); las reglas del corte 2 la reciben con T088.
+> **Estado al 2026-12-03.** BR-PERIODO-07 y BR-PERIODO-08 llegan con la fase 1 de la spec 013 (T010), escritas antes de su código. **Estado al 2026-11-23.** BR-PERIODO-05 y BR-PERIODO-06 llegan con la fase 1 de la spec 008 (T010), escritas antes de su código, y BR-PERIODO-02 suma su cambio fechado. Los archivos nuevos de `targets` nacen con T021, T022 y T033 de esa spec. **Estado al 2026-11-18.** BR-PERIODO-01 y BR-PERIODO-04 suman los cambios fechados de la spec 004 (T010), escritos antes de su código. **Estado al 2026-10-30.** Reglas de la fase 1 de contrato (T014), escritas antes del código. Los archivos de `targets` nacen en las fases 2 y 3, y la sección Verification se llenó el 2026-10-30 con la corrida del corte 1 (T061); las reglas del corte 2 la reciben con T088.
 
 Esta spec viva fija de dónde toma la interfaz de programación de aplicaciones (application programming interface, API) el periodo vigente y el conjunto de reglas de una carga nueva, qué datos del periodo 2026-2 siembra el script de datos y qué devuelve la lista de secciones. Cada regla de negocio (business rule, BR) nombra su fuente en `specs/001-mvp-carga-r17/spec.md`, sean historias de usuario (user stories, US), requisitos funcionales (functional requirements, FR) o decisiones abiertas (D). Cada regla nombra también la restricción o la consulta de control de la base que la respalda y el escenario que la prueba, citado por su título. Los textos entre «» son literales, y lo marcado «(propuesta)» no está fijado en las decisiones de la spec, como en los `.feature`, aunque algún escenario ya lo compruebe. Los ejemplos usan solo datos inventados.
 
@@ -26,6 +29,10 @@ Esta spec viva fija de dónde toma la interfaz de programación de aplicaciones 
 | US-06 | Ver solo las secciones propias del periodo (la lista de secciones) | 1 |
 | US-68 | Reglas de Industrial y comprobación de arranque por carrera (spec 008) | spec 008 |
 | US-73 | Cada cuenta elige el periodo que trabaja (spec 008) | spec 008 |
+| US-113 | Retiro de la demo de 2026-2 en develop de Neon (spec 013) | spec 013 |
+| US-114 | Plan de medición de los cursos de Ambiental en 2026-2 (spec 013) | spec 013 |
+| US-115 | Siembra ordenada de la prueba con controles (spec 013) | spec 013 |
+| US-117 | Consulta de los cursos listos para la prueba (spec 013) | spec 013 |
 
 ## Business Rules
 
@@ -84,6 +91,22 @@ Esta spec viva fija de dónde toma la interfaz de programación de aplicaciones 
 - **Fuente**: US-68, FR-005, FR-007 y FR-021 de la spec 008, `uq_conjunto_reglas` y `fk_carga_reglas`.
 - **Prueba** (`specs/008-ciclo-quimica-industrial/aceptacion/catalogo_industrial.feature`): «La migración V1_13 siembra el conjunto de reglas de Industrial», «Una carga de 5643 toma las reglas de Industrial y la vista da la regla de la meta», «Una carga de 450002 sigue con las reglas de Ambiental», «Sin el conjunto de Industrial la biblioteca no guarda nada y la ruta responde el error interno», «El arranque de la API revisa el conjunto de reglas de cada carrera con plan» y «Q19 lista una carrera con plan de medición sin conjunto de reglas».
 - **Cambio del 2026-11-23 (T033).** La comprobación revisa cada carrera con plan de medición en cualquier periodo, como Q19, porque el escenario del arranque no tiene secciones en 2026-1. Sin ningún plan en la base, la versión debe existir para alguna carrera, con «CONJUNTO_REGLAS R-NO-EXISTE no existe en abet.conjunto_reglas.» (propuesta), y con dos carreras sin ella el mensaje las nombra a las dos. El mensaje de BR-PERIODO-02 pasa a «CONJUNTO_REGLAS R-NO-EXISTE no existe para la carrera AMB.». **Prueba**: «El arranque de la API revisa el conjunto de reglas de cada carrera con plan» (`catalogo_industrial.feature`) y «La API no arranca con un periodo o un conjunto de reglas que la base no conoce» (`base_neon.feature`).
+
+### BR-PERIODO-07: Retiro de la demo de 2026-2 en develop de Neon (spec 013) (propuesta)
+- `db/datos/retirar_demo_2026_2.sql` (propuesta) corre con el dueño de la base y solo con la marca `abet.entorno=preview` de `marcar_entorno.sql`. Con la marca `production` o sin marca termina con error antes de escribir.
+- La demo es toda sección de 2026-2 cuyo `curso_blackboard` empieza en `SINTETICO_`. El guion nunca la identifica solo por el número de sección y nunca toca otro periodo.
+- Sin `-v aplicar=1` el guion corre en seco, informa por tabla las filas que retiraría y una huella de conteos en una sola línea, y deshace la transacción. Con `-v aplicar=1` exige `-v esperado` con esa huella, la recalcula dentro de la transacción y la deshace entera si difiere.
+- El borrado sigue el orden de las claves foráneas, de `mejora_declaracion_pi` a `seccion`, con la carga que reemplaza antes que la reemplazada, y quita los `archivo_origen` y los `estudiante` que quedan sin filas. Las cuentas `example.invalid` de la demo pasan a `activo = false` sin borrarse, y las cuentas COORDINADOR inventadas con alcance AMB también pasan a inactivas y conservan su alcance, porque una cuenta COORDINADOR activa sin alcance rompe Q20, salvo `coordinacion@example.invalid` (J-86).
+- **Fuente**: US-113, FR-001 a FR-003, AD-135, AD-141 y AD-144 de la spec 013.
+- **Prueba** (`specs/013-prueba-ambiental-2026-2/aceptacion/retiro_de_la_demo.feature`): «En seco el retiro informa y no cambia nada», «El retiro quita la demo y deja Química igual», «Una sección de 2026-2 que no es de la demo no se toca», «Fuera de develop el retiro no escribe» y «Un conteo inesperado deshace todo».
+
+### BR-PERIODO-08: Plan de medición de la prueba de Ambiental (spec 013) (propuesta)
+- `db/datos/plan_ambiental_2026_2.sql` (propuesta) declara en VALUES las filas de plan de 2026-2 con los PI de D-66 en la vigencia AMB-2026 y lee las descripciones del instrumento de un CSV fuera de todo repositorio, con `\copy` desde la carpeta de `-v carpeta`. Si la carpeta está dentro de un repositorio de git, termina con error sin leerlo, y sin la marca `abet.entorno=preview` termina con error sin escribir.
+- Antes de escribir comprueba que cada PI es de un SO del curso en `abet.asignatura_so`. Si uno no lo es, termina con error, nombra el curso y el PI y no escribe nada.
+- Sin `-v aplicar=1` corre en seco. Una fila nueva se inserta, una fila con otra descripción se actualiza y se informa, y una segunda corrida informa 0 filas nuevas. Una fila con cargas no cambia, y una fila de la base que el guion no declara se informa y no se borra (AD-140).
+- `db/plataforma/neon/cursos_listos_prueba.sql` (propuesta) recibe `-v periodo` y `-v asignaturas`, corre en solo lectura y da una fila por curso y sección con LISTO o con el primer faltante, en el orden SIN_SECCION, SIN_PROFESOR, SIN_NOMBRE, SIN_CONTRASENA, SIN_PLAN y SIN_DESCRIPCION, sin correos, nombres ni códigos.
+- **Fuente**: US-114, US-115, US-117, FR-004 a FR-008, FR-010, D-66 y AD-133, AD-138 y AD-140 de la spec 013.
+- **Prueba** (`specs/013-prueba-ambiental-2026-2/aceptacion/plan_ambiental.feature`): «En seco informa y con aplicar registra sin duplicar», «Una descripción distinta se actualiza y se informa», «Un PI ajeno a los SO del curso detiene todo», «Una fila con cargas no cambia», «El CSV dentro de un repositorio no se lee» y «Cada curso da su R-17 de Ambiental con sus PI»; en `siembra_ordenada.feature`, «La programación crea cada sección con su profesor», «La siembra deja iguales las partes que no le tocan» y «Un paso que falla detiene los siguientes»; y en `cursos_listos.feature`, «Cada curso trae LISTO o su primer faltante», «La salida no trae datos de personas» y «La consulta corre en solo lectura».
 
 ## Verification
 

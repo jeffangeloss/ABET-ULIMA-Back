@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `chore/version-0.4.0` desde `develop` (9a33cb8, con las specs 012 y 015 fusionadas el mismo día), en el worktree `wt/back-version-040`
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231). La 0.4.0 está en preparación
-- **Último cambio**: el número de versión 0.4.0 y la rama principal de Neon en V1_16 (respaldo cifrado previo, alcance AMB de la coordinación de ejemplo, permisos de `abet_app` y controles en 0)
-- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06 (`notas_version_040/ESTADO_VERSION_OFICIAL.md` de la carpeta del proyecto)
-- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas, y su decisión sobre los cursos y las cuentas reales de Ambiental en la base oficial (spec 013). Siguen abiertas T060 de la spec 012 y T045 de la 015
+- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2`, con `develop` (2615ca6, que ya trae las specs 012 y 015 y la 0.4.0) fusionada el 2026-12-06 y lista para su PR. La rama `chore/version-0.4.0` ya está en `develop`
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front, por el reintento de `herramientas_neon/publicar_produccion_reintento.sh` tras el cupo diario). Antes, la 0.3.0 (3ff2c06), la 0.2.0 (138dd80) y la 0.1.0 (7325231)
+- **Último cambio**: la línea US-60 de «Antes de subir» al día con el Front de la spec 013 (seis líneas) y la matriz de cumplimiento regenerada; antes, la fusión de `develop` en la spec 013, con la siembra en la base oficial registrada en su `audit.md`
+- **En curso**: los PR de la spec 013 del Back y del Front hacia `develop`, y después el de `fix/r17-mas-de-142-mediciones`, para llevarlos a la 0.4.1 antes de que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial
+- **Siguiente paso**: fusionar los PR de la spec 013 y del R-17 en `develop`, la 0.4.1 de `develop` a `main` y su publicación en Production; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,27 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 14:20 (Lima) · feat/013-prueba-ambiental-2026-2 · «Antes de subir» con seis líneas en la spec 007 y la matriz al día
+- Quién: el líder (Claude Code), sin subagentes. El hallazgo vino de la corrida de `scripts/matriz_cumplimiento.py --comprobar` contra la rama `feat/013-prueba-ambiental-2026-2` del Front.
+- Qué cambió: `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` lista las seis líneas que muestra P3 desde la spec 013 del Front, que cambia la segunda línea por tres reglas del lector (nombre exacto, tipo puntos con 4 puntos y celda vacía en vez de 0), y el escenario del modo reemplazo dice «las mismas seis líneas». `specs/008-ciclo-quimica-industrial/cumplimiento_razones.toml` enlaza la prueba de Vitest por su título nuevo («…presenta las seis líneas…»), `specs/007-experiencia-por-cuenta/spec.md` lo anota y `cumplimiento.md` se regenera.
+- Por qué: US-60. El Front renombró la prueba y, sin este cambio, la matriz daba dos huecos y la CI del Back fallaba al clonar la rama del mismo nombre del Front.
+- Lo que debe hacer, cómo se probó: `matriz_cumplimiento.py --comprobar --front ../front-013` sale con 0 (32 historias, 237 escenarios, 99 reglas, 10 pendientes con su razón y 0 huecos); `ABET_FRONT_RAIZ=../front-013 pytest` de `test_experiencia_por_cuenta_feature.py` y `test_matriz_cumplimiento_feature.py` da 46 passed, y `test_ensayo_y_conciliacion_feature.py` con `test_lectura_gherkin_es.py` pasan.
+- Lo que no debe hacer, cómo se probó: los nombres que propone P3 siguen siendo los mismos para el lector (`test_cada_nombre_que_propone_p3_lo_lee_el_lector_como_su_pi`, en la misma corrida), porque solo la primera línea nombra las columnas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; ya está en Production desde el 2026-12-06.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR de la spec 013.
+- Pendiente y siguiente paso: los PR de la spec 013 y del R-17, y la 0.4.1.
+
+### 2026-12-06 (Lima) · feat/013-prueba-ambiental-2026-2 · Integra develop en la spec 013
+
+- Quién: Claude Code (agente Implementer, por encargo del líder), sin push ni PR.
+- Qué cambió: fusión de `origin/develop` (2615ca6) en la rama. Conflictos en `abet_carga/r17.py` y `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, resueltos con la versión de `develop` (el R-17 de cuatro y cinco PI es el mismo código que 6e21173); en `CHANGELOG.md`, las líneas de la 013 pasan a «Sin publicar» porque la 0.4.0 ya salió sin ellas; en `specs/README.md`, quedan los dos estados; en `MEMORIA.md`, «Punto actual» de `develop` actualizado a esta fusión y el Registro con las entradas de ambos lados por fecha. `specs/013-prueba-ambiental-2026-2/audit.md` suma «Siembra en la base oficial (2026-12-06)».
+- Por qué: dejar la spec 013 lista para fusionarse en `develop`.
+- Lo que debe hacer, cómo se probó: suite completa como la CI (ver el informe del commit), con `git diff origin/develop` sobre `abet_carga/`, `app/` y `plantillas/` sin diferencias.
+- Lo que no debe hacer, cómo se probó: no se tocó Neon, Vercel ni datos reales; solo clústeres desechables de los scripts del repositorio.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y `audit.md` de la spec 013.
+- Pendiente y siguiente paso: PR de la rama hacia `develop` cuando Jefferson lo permita; descarga del R-17 de cinco PI con el export real de la sección 410 (SC-004 y T073).
 
 ### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0 y base oficial en V1_16
 
@@ -278,12 +299,82 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada; la rama sigue sin push y sin fusionar a `develop` antes del 12-12-2026 (J-81).
 - Pendiente y siguiente paso: T060, T071 y las tareas de Jefferson T003 a T005 y T070.
 
+### 2026-12-04 · feat/013-prueba-ambiental-2026-2 · R-17 de cinco PI publicado en develop
+
+- Quién: Claude Code, con el «Sí, publícalo» de Jefferson.
+- Qué cambió: el PR #66 (`fix/r17-cinco-pi`) se fusiona en `develop` como 373b7e4. Su rama se borra en GitHub y en local, junto con su copia de trabajo temporal. En esta rama solo cambia `MEMORIA.md`.
+- Por qué: la sección 410 de 450002 tiene cinco PI y el R-17 anterior la rechazaba con HTTP 422.
+- Lo que debe hacer, cómo se probó: los checks del PR (`pruebas`, `secretos`, GitGuardian, SonarCloud y Vercel) estaban en verde antes de fusionar. El estado de Vercel para 373b7e4 es `success`. `git diff 6e21173 373b7e4` sobre `abet_carga/`, las pruebas y `plantillas/README.md` no muestra diferencias.
+- Lo que no debe hacer, cómo se probó: no se escribe en develop de Neon. La descarga de cinco PI no se prueba en la vista previa porque ninguna carga de develop tiene cinco PI.
+- Correcciones: ninguna.
+- Cómo se reporta: PR #66 y esta entrada.
+- Pendiente y siguiente paso: la descarga en la vista previa con el export real de la sección 410 (SC-004 y T073). Al integrar esta rama con `develop`, `MEMORIA.md` va a dar conflicto con la entrada del PR #66.
+
 ### 2026-12-03 · fix/r17-cinco-pi · R-17 de cuatro y cinco PI
 
 - Jefferson autorizó corregir el R-17 y abrir un PR hacia `develop` para la descarga con los cinco PI de la sección 410.
 - El generador amplía los bloques I y II y las frecuencias, conserva las referencias de la tabla y adapta la lectura del bloque II en la consola.
 - La prueba HTTP `test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` verificó la carga, declaración y descarga con cinco PI y cuatro filas inventadas. El caso de seis PI comprobó el 422. La corrida `python -m pytest -q tests/test_r17.py tests/test_api_cargas.py` pasó 152 pruebas.
 - La spec viva y el README de la plantilla registran el alcance. La descarga en la vista previa queda pendiente de publicación.
+
+### 2026-12-03 · feat/013-prueba-ambiental-2026-2 · R-17 de cuatro y cinco PI
+
+- Jefferson autoriza continuar el trabajo para descargar un solo R-17 con los cinco PI de ambos SO de la sección 410.
+- El generador agrega filas a los bloques I y II y al conteo de frecuencias. Desplaza las combinadas, los recuadros, los formatos condicionales y la tabla sin perder referencias. La herramienta de línea de comandos lee todos los PI del resultado.
+- La prueba HTTP reproduce el 422 con cinco PI antes del cambio. Tras la corrección comprueba la carga, la declaración y la descarga de un único XLSX con 20 mediciones de cuatro alumnos inventados.
+- Los casos de uno a tres PI se siguen comprobando con sus coordenadas originales. El caso de seis PI conserva el 422 y el de 143 mediciones conserva el rechazo de la tabla.
+- La vista previa sigue pendiente de publicación. Los resultados de verificación quedan en la auditoría de la spec 013.
+
+### 2026-12-03 11:04 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de carga con cinco PI en la sección 410
+
+- Playwright publica el export sintético y declara los cinco PI en una copia temporal de develop. La base registra cuatro filas aceptadas, cero rechazadas y 20 mediciones.
+- La ruta del XLSX devuelve HTTP 422 al superar las tres filas de PI de la plantilla. Se verifica el mismo resultado al solicitar el R-17 directamente a la API.
+- Se elimina la rama temporal y se confirma por una lectura que la sección 410 real sigue sin carga. El resultado queda en `specs/013-prueba-ambiental-2026-2/audit.md`.
+
+### 2026-12-03 10:49 (Lima) · feat/013-prueba-ambiental-2026-2 · Habilitación de la sección 410 en develop
+
+- Jefferson autoriza el cambio de la sección 410 de Principios de Ingeniería Sostenible y el retiro de las cargas de demo de ese curso.
+- El respaldo cifrado de develop pasa la comprobación SHA-256. La corrida en seco y la aplicación coinciden en dos secciones sintéticas, tres cargas y dos cuentas de demo. Se registra una sección real, una asignación y la credencial en la misma transacción.
+- El plan del curso queda con los PI 4.1, 4.2, 5.1, 5.2 y 5.3 que aparecen en los encabezados recibidos. La consulta devuelve LISTO y la vista previa de Vercel permite iniciar sesión y ver únicamente la sección 410.
+- Los controles de integridad devuelven cero filas y las huellas de catálogo y del alcance de Química 2026-1 coinciden. El detalle queda en `specs/013-prueba-ambiental-2026-2/audit.md`.
+- Queda pendiente entregar el acceso a la vista previa y verificar el R-17 con un export que incluya niveles de logro.
+
+### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de la siembra en la rama hija (T051)
+
+- Jefferson autoriza el ensayo con datos inventados y Codex lo ejecuta desde Windows.
+- `retirar_demo_2026_2.sql`, `plan_ambiental_2026_2.sql` y `cargar_programacion.py` pasan en seco y aplicados. `asignar_claves.py` guarda por SSH las cuatro claves inventadas y la consulta marca cuatro cursos LISTO.
+- Los controles Q01 a Q14 y Q16 a Q21 devuelven cero filas y las huellas que cubren los datos fuera de la siembra coinciden con la lectura inicial. Tras borrar la rama hija, develop conserva las dos secciones de la demo.
+- Los resultados del Back y el humo de Química Ambiental quedan en `specs/013-prueba-ambiental-2026-2/audit.md` y `tasks.md`. El humo en Vercel queda pendiente.
+
+### 2026-12-03 20:45 (Lima) · feat/013-prueba-ambiental-2026-2 · Construcción de la spec 013 de la prueba de Ambiental
+- Quién: Claude Code, en la sesión principal, escribe BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16, la sección de `db/README.md`, el registro de los seis `.feature` en `test_lectura_gherkin_es.py` y las correcciones de la revisión. Tres agentes Implementer (Sonnet) construyen con pruebas primero: uno el retiro, el plan y la siembra (T020, T021 y T023), otro la consulta de cursos listos y `asignar_claves.py` (T022 y T030) y otro la guía del Front (T040 y T041). Un revisor Opus de solo lectura revisa el cambio sin hallazgos bloqueantes, y cada hallazgo importante se corrige y se prueba aquí.
+- Qué cambió: nacen `db/datos/retirar_demo_2026_2.sql` (en seco por omisión, marca preview, huella de conteos exigida con `-v esperado`, borrado de hijos a padres y desactivación de las cuentas inventadas), `db/datos/plan_ambiental_2026_2.sql` (PI de D-66 en VALUES, descripciones por `\copy` desde `-v carpeta` fuera de git, par SO comprobado, negativa con cargas y marca preview), `db/plataforma/neon/cursos_listos_prueba.sql`, `db/herramientas/asignar_claves.py` y `.sql`, y cinco módulos de pasos. Los seis `.feature` suman `@corte1`, el de las claves suma la cuenta inactiva en los Antecedentes y el del plan la marca preview.
+- Por qué: US-113 a US-118 de la spec 013, aprobada por Jefferson el 2026-12-03 («Sí, apruebo»).
+- Lo que debe hacer, cómo se probó: la suite completa da 3019 passed y 18 skipped, `bash db/pruebas/correr_pruebas.sh` da «RESULTADO: todo pasó», y después de las correcciones los seis módulos de la 013 con la lectura del Gherkin dan 274 passed. La matriz de cumplimiento da 0 huecos con BR-ACCESO-16, BR-PERIODO-07 y BR-PERIODO-08 con escenario.
+- Lo que no debe hacer, cómo se probó: el retiro y el plan no escriben sin la marca preview ni fuera de 2026-2, y un conteo distinto deshace todo. El plan no lee un CSV dentro de un repositorio y no cambia una fila con cargas. La herramienta de claves no crea ni reactiva cuentas, ni imprime la clave. La consulta corre en solo lectura y no muestra correos, nombres ni códigos. Los agentes comprueban esas negativas con mutaciones que las pruebas detectan.
+- Correcciones: la revisión pide la marca preview en el plan, aceptar también el mensaje de git en español, detener la consulta ante un periodo inexistente, exigir la causa del rechazo en las claves y alinear FR-003, FR-004 y BR-PERIODO-07 con el guion, que desactiva las cuentas COORDINADOR inventadas y conserva su alcance porque quitarlo rompe Q20. Queda sin cambio el aviso de que el retiro borraría una carga subida por una cuenta real en una sección `SINTETICO_`, que en develop no ocurre.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y `tasks.md`. Commits locales sin empujar en el Back y en el Front (b1cc58c).
+- Pendiente y siguiente paso: el backtick de git del plan y la ruta por SSH de `asignar_claves.py` no corrieron todavía en el Windows, y se prueban en el ensayo de la rama hija (T051). El hash viaja en el texto de una sentencia, como en la herramienta anterior, así que un `log_statement` activo en Neon lo dejaría en su registro.
+
+### 2026-12-03 18:30 (Lima) · docs/013-prueba-ambiental-2026-2 · Aprobación de la spec 013
+- Quién: Jefferson aprueba en el chat con «Sí, apruebo». Claude Code registra la aprobación, sin subagentes.
+- Qué cambió: `spec.md` pasa a aprobada y `tasks.md` marca T002.
+- Por qué: AGENTS.md, regla 3, pide la spec aprobada antes de implementar.
+- Lo que debe hacer, cómo se probó: el estado de `spec.md` y T002 citan la frase de la aprobación.
+- Lo que no debe hacer, cómo se probó: ningún valor provisional de D-66 a D-70 ni de J-83 a J-87 cambia, y nada se escribe en Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada. Commit local sin empujar.
+- Pendiente y siguiente paso: la implementación en `feat/013-prueba-ambiental-2026-2`.
+
+### 2026-12-03 18:00 (Lima) · docs/013-prueba-ambiental-2026-2 · Spec 013 de la prueba real de Ambiental 2026-2 en develop de Neon
+- Quién: Jefferson pide la prueba en los cursos de Ambiental y responde «Sí, en develop». Claude Code escribe las candidatas y la spec en la sesión principal. Tres lentes (Sonnet) y el crítico de arquitectura (Opus), en subagentes de solo lectura, auditan las 13 candidatas contra el código de 5d9c107, y sus hallazgos se cotejan con el archivo y la línea citados antes de entrar a la spec.
+- Qué cambió: nace `specs/013-prueba-ambiental-2026-2/` con `spec.md` (US-113 a US-118, FR-001 a FR-012, SC-001 a SC-005, D-66 a D-70 y J-82 a J-87), `revision-historias.md`, `plan.md`, `tasks.md` y seis `.feature` en `aceptacion/`. No cambia código ni base.
+- Por qué: develop de Neon solo tiene la demo inventada de 450002 en la 410 y la 411, que chocaría con la 410 real, y solo el plan de 450002.
+- Lo que debe hacer, cómo se probó: `get_features` de pytest-bdd lee los seis `.feature` en español con 23 escenarios.
+- Lo que no debe hacer, cómo se probó: los `.feature` y la spec traen solo `example.invalid`, `ejemplo.test`, «Profesor Inventado» y códigos 99, y el preflight del hook revisa el commit.
+- Correcciones: la auditoría corrige que la huella de Ambiental no cambie (se compara por partes), que la demo deje intacta la 410 (su curso de Blackboard `SINTETICO_` rechazaría la programación) y que `asignar_claves.py` sirva para correos reales (solo acepta `example.invalid`).
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: aprobación de la spec, correos reales y PI confirmados de cada profesor, y el sílabo y el docente de 450046 (D-70).
 
 ### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Construcción del Back de la spec 012 (T010 y T020 a T024)
 - Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra. Un revisor (Sonnet, solo lectura) compara el diff del Back y del Front con la spec, los `.feature`, BR-R17-15, BR-R17-16 y BR-AVANCE-06, y encuentra cuatro hallazgos menores, sin importantes.
@@ -314,6 +405,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la auditoría cambia la ruta propuesta 25 por la 19 reservada, la D-42 del estado del 2026-11-30 por D-61, porque en `develop` D-42 es de la spec 005, el LEEME dentro del .zip por el campo `r17` de la ruta 17, la tabla de descargas por una línea del registro, y el .zip determinista por los mismos nombres en el mismo orden. Dos ejemplos de la limpieza de nombres se ajustan a FR-005 antes del commit.
 - Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama a `develop`, que espera la aprobación de Jefferson.
 - Pendiente y siguiente paso: T002 a T005 de Jefferson, y después el contrato (T010 a T012) y la construcción en `feat/012-zip-r17-coordinacion`.
+
 
 ### 2026-11-25 12:40 (Lima) · docs/009-cierre-d56 · D-56 cerrada con las fórmulas del tablero
 - Quién: Jefferson pide en el chat sacar las fórmulas del archivo de Stefanny y aprueba cerrar D-56 («Sí, ciérrala»). Claude Code, en la sesión principal y sin subagentes, lee el modelo del `.pbix` con `pbixray` (`uv run --no-project --with pbixray`) en la carpeta temporal de la sesión, fuera del repositorio, e imprime solo las medidas, las columnas calculadas y el esquema, sin las filas.

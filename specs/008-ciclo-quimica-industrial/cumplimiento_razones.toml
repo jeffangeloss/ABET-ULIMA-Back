@@ -104,7 +104,7 @@ razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título ex
 [[escenarios]]
 archivo = "007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature"
 escenario = "P3 lista antes del campo de archivo lo que el profesor debe tener listo"
-pruebas = [{ archivo = "tests/pantallas/SubirExport.test.tsx", titulo = "US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo" }]
+pruebas = [{ archivo = "tests/pantallas/SubirExport.test.tsx", titulo = "US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo" }]
 razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título exacto."
 
 [[escenarios]]
@@ -122,7 +122,7 @@ razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título ex
 [[escenarios]]
 archivo = "007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature"
 escenario = "El modo reemplazo muestra el mismo apartado"
-pruebas = [{ archivo = "tests/pantallas/SubirExport.test.tsx", titulo = "US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo" }]
+pruebas = [{ archivo = "tests/pantallas/SubirExport.test.tsx", titulo = "US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo" }]
 razon = "La misma prueba recorre los modos subir y reemplazo con it.each."
 
 [[escenarios]]

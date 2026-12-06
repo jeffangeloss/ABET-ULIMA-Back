@@ -78,6 +78,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-13 | acceso | 11 | Ninguna | Con escenario |
 | BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
 | BR-ACCESO-15 | acceso | 9 | Ninguna | Con escenario |
+| BR-ACCESO-16 | acceso | 3 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
@@ -126,6 +127,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-PERIODO-04 | periodo | 9 | Ninguna | Con escenario |
 | BR-PERIODO-05 | periodo | 8 | Ninguna | Con escenario |
 | BR-PERIODO-06 | periodo | 7 | Ninguna | Con escenario |
+| BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
+| BR-PERIODO-08 | periodo | 12 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
@@ -170,10 +173,10 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-59 | siguiente_paso.feature | Si la ruta 8 falla, P2 sigue con la ruta 4 y no muestra error | Vitest tests/pantallas/MisSecciones.test.tsx › conserva las secciones y permite subir si la ruta 8 da 500 | Con prueba |
 | US-59 | siguiente_paso.feature | Sin secciones asignadas, P2 dice a quién acudir y no pide la ruta 8 | Vitest tests/pantallas/MisSecciones.test.tsx › sin secciones muestra un texto y no una lista vacía | Con prueba |
 | US-59 | siguiente_paso.feature | La coordinación no recibe las líneas del profesor | Vitest tests/pantallas/MisSecciones.test.tsx › el coordinador no ve Subir export, ve Ver resultado y P2 ya no ofrece Descargar R-17 | Con prueba |
-| US-60 | antes_de_subir.feature | P3 lista antes del campo de archivo lo que el profesor debe tener listo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo | Con prueba |
+| US-60 | antes_de_subir.feature | P3 lista antes del campo de archivo lo que el profesor debe tener listo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo | Con prueba |
 | US-60 | antes_de_subir.feature | La primera línea nombra los PI de la sección elegida | Vitest tests/pantallas/SubirExport.test.tsx › US-60: la primera línea usa los PI de la sección y dice $nombres | Con prueba |
 | US-60 | antes_de_subir.feature | El apartado sale solo del plan y no lee el archivo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: elegir un archivo conserva el apartado del plan y no envía peticiones hasta Subir | Con prueba |
-| US-60 | antes_de_subir.feature | El modo reemplazo muestra el mismo apartado | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo | Con prueba |
+| US-60 | antes_de_subir.feature | El modo reemplazo muestra el mismo apartado | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo | Con prueba |
 | US-60 | antes_de_subir.feature | El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones | pytest-bdd tests/aceptacion/pasos/test_experiencia_por_cuenta_feature.py::test_el_lector_reconoce_el_nombre_que_propone_p3 | Con prueba |
 | US-61 | que_corregir.feature | Cada motivo de rechazo de toda la carga trae su forma de corregir | Vitest tests/pantallas/ResultadoCarga.test.tsx › la tabla de J-43 tiene un consejo para cada uno de los siete motivos RECHAZA_CARGA del contrato; Vitest tests/pantallas/ResultadoCarga.test.tsx › %s con %s conserva el mensaje de la API, muestra debajo qué corregir y los conteos | Con prueba |
 | US-61 | que_corregir.feature | Si ninguna fila se acepta, P4 remite a la tabla de rechazos y conserva los conteos | Vitest tests/pantallas/ResultadoCarga.test.tsx › sin filas aceptadas muestra el mensaje de la API junto con la tabla de rechazos | Con prueba |
