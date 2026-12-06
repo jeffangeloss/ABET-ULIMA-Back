@@ -59,3 +59,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T070 [Jefferson] Permiso para empujar las ramas y abrir los PR en borrador hacia `develop` · 0,1 h · 2026-12-06, «Sube la rama de la spec 015», con el PR #69 del Back
 - [ ] T071 [Jefferson] Fusión después del 12-12-2026, o antes con su permiso expreso sabiendo que los profesores de Química ven las tarjetas nuevas, en orden con las ramas 012 y 013 · 0,25 h
+  - 2026-12-06, «Sí, únelo ahora»: el PR #69 de la spec, solo con documentos, entra a `develop` antes del 12-12-2026. La fusión del código de la construcción sigue pidiendo su permiso.
