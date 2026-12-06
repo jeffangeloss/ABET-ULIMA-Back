@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-05
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, en el PR #67 en borrador, con `develop` integrado después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con la construcción del Back de la spec 012 (T010 y T020 a T024) en GitHub desde el 2026-12-04, en el PR #67 en borrador, con `develop` integrado el 2026-12-05 con la spec 014 (1ab65c5, PR #68) y antes después del R-17 de cinco PI (PR #66, 373b7e4). La spec 011 sigue en su PR #64, abierto
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: la referencia de `audit.md` a la sección de P7 en `frontend.md` del Front pasa a la §15.4, porque la integración de `develop` con la spec 014 en el Front movió la de la 012 a la sección 15 (2026-12-05). Antes, la auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
+- **Último cambio**: integración de `develop` con la spec 014 de la identidad visual de la Universidad de Lima, que entró a `develop` el 2026-12-05 con el PR #68 y el permiso de Jefferson (2026-12-05). Antes, la referencia de `audit.md` a la sección de P7 en `frontend.md` del Front pasa a la §15.4, porque la integración de `develop` con la spec 014 en el Front movió la de la 012 a la sección 15 (2026-12-05). Antes, la auditoría de la spec 012 (T071) en `specs/012-zip-r17-coordinacion/audit.md`, con la Verification de BR-R17-15, BR-R17-16 y BR-AVANCE-06 y `cumplimiento.md` de la spec 008 regenerado (2026-12-04). Antes, la integración de `develop` con el R-17 de cinco PI: `disponibilidad()` usa el tope de cinco PI, así que una sección de cuatro o cinco PI entra al .zip (2026-12-04). Antes, la construcción del Back de la spec 012: `r17.disponibilidad()`, el campo `r17` de la ruta 17, `abet_carga/r17_zip.py`, la ruta 19 y el control del preflight (2026-12-02). Antes, la aprobación de la spec 012 y el cierre de J-81
 - **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion` del Back y del Front, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56); la aprobación de la spec 011; el pilotaje con Blackboard en Staging, que espera el registro de REST y LTI 1.3 por Carlos Sotomayor
 - **Siguiente paso**: T060 (medir la ruta 19 con 30 secciones en la vista previa), que espera a que `develop` de Neon se descongele el 12-12-2026; las capturas de la guía (T040) después de T005 y T070 de Jefferson; empujar las ramas y abrir los PR piden el permiso de Jefferson
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-05 21:35 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la spec 014
+- Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #67, que tenía conflictos con `develop` después del PR #68. Sin subagentes.
+- Qué cambió: fusiona `origin/develop` (1ab65c5) en la rama, con `specs/014-identidad-visual-ulima/`, su fila en `specs/README.md` y los pasos de Gherkin de la 014. Solo choca `MEMORIA.md`, que conserva el «Punto actual» de la 012 y junta las entradas de las dos ramas por hora.
+- Por qué: mantener el PR #67 fusionable sobre `develop`, que ya trae la spec 014.
+- Lo que debe hacer, cómo se probó: la corrida completa de la entrada de las 21:40, que incluye esta fusión.
+- Lo que no debe hacer, cómo se probó: `git diff HEAD^1 --stat` no toca `abet_carga/` ni las pruebas de la 012.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: la prueba de FR-006 que falló en la CI de d1c84c9, en la entrada de las 21:40.
+
 ### 2026-12-05 21:15 (Lima) · feat/012-zip-r17-coordinacion · Referencia a la sección 15 de `frontend.md` del Front
 - Quién: Claude Code (Opus), al resolver con la corrección automática de la app el conflicto del PR #47 del Front con `develop`. Sin subagentes.
 - Qué cambió: `specs/012-zip-r17-coordinacion/audit.md` cita la §15.4 de `docs/01-arquitectura/frontend.md` del Front en vez de la §14.4. En el Front (c08f7c8), la spec 014 ya en `develop` (PR #48) se quedó con la sección 14 y la de la 012 pasó a la 15. Este archivo actualiza «Punto actual».
@@ -46,6 +56,50 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: esta entrada y el PR #67.
 - Pendiente y siguiente paso: los mismos de la entrada del 2026-12-04; el PR #67 no se fusiona antes del 12-12-2026 (J-56 y J-81).
+
+### 2026-12-05 21:02 (Lima) · docs/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, empuja»). Sin subagentes.
+- Qué cambió: `docs/014-identidad-visual-ulima` está en GitHub y el PR #68 la propone en borrador hacia `develop`, enlazado con el PR #48 del Front, que trae `feat/014-identidad-visual-ulima`. Este archivo actualiza «Punto actual» y `tasks.md` marca T070.
+- Por qué: T070 de `specs/014-identidad-visual-ulima/tasks.md`.
+- Lo que debe hacer, cómo se probó: `gh pr view 68 --json isDraft,author` y `gh pr view 48` del Front dan borrador y autor `jeffangeloss`, y los commits van solo a su nombre. Los checks `secretos`, GitGuardian y Vercel pasan, y `pruebas` corre en la CI.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque es un borrador y `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #68, el PR #48 del Front y este registro.
+- Pendiente y siguiente paso: D-71, T062 después de la 012 y la fusión después del 12-12-2026 en el orden 012, 013 y 014 con rebase (T071).
+
+### 2026-12-05 21:00 (Lima) · docs/014-identidad-visual-ulima · Cierre de la spec 014 (audit.md)
+
+- Quién: Claude Code (Opus) como líder. Un subagente Implementer (Sonnet) construyó el Front con pruebas primero; el líder revisó su diff, le devolvió dos correcciones (la barra superior de Ingreso y las esquinas de 6 px) y corrió de nuevo todas las verificaciones.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/audit.md`, `tasks.md` marca T012, T020 a T028, T032, T040 a T044, T050, T060 y T061, y SC-002, T040 y `revision-historias.md` corrigen la cifra de partida a las 423 pruebas de `develop`.
+- Por qué: fase 6 de la spec 014 y la corrección de una cifra del pedido que no correspondía a `develop`.
+- Lo que debe hacer, cómo se probó: en el Front, `npm run build` sale 0, `npx vitest run` da 440 aprobadas y 1 `todo`, Playwright da 28 passed en `identidad_ulima` y `visual` y `preflight.sh` no falla. En el Back, `matriz_cumplimiento.py --front ../front-014 --comprobar` da 0 huecos y `test_lectura_gherkin_es.py` 203 aprobadas.
+- Lo que no debe hacer, cómo se probó: ningún texto esperado de las specs 007 a 010 cambió y `Avance.tsx` sigue igual. Las 4 pruebas de humo fallan por «falta ABET_CLAVES_ARCHIVO», como antes del cambio, y no corrieron contra la vista previa.
+- Correcciones: la spec decía 473 pruebas de partida, copiadas del pedido sin verificar, y `develop` da 423. Queda corregido en SC-002, T040 y la revisión. Lección: toda cifra de partida se corre antes de escribirla.
+- Cómo se reporta: `audit.md`, este registro, la sesión coordinadora y las capturas en `demo_spec014/` de la carpeta del proyecto. No hay push.
+- Pendiente y siguiente paso: el permiso de Jefferson para empujar `docs/014-identidad-visual-ulima` y `feat/014-identidad-visual-ulima` y abrir los PR en borrador (T070), D-71, T062 después de la 012 y la fusión después del 12-12-2026 (T071).
+
+### 2026-12-05 20:45 (Lima) · docs/014-identidad-visual-ulima · Aprobación de la spec 014
+
+- Quién: Jefferson aprueba en el chat («Apruebo la spec 014»); Claude Code registra la aprobación.
+- Qué cambió: `Status` de `specs/014-identidad-visual-ulima/spec.md`, T003 de su `tasks.md` y la fila de `specs/README.md` pasan a aprobada, con los cuatro cambios al boceto (botones en minúscula normal, ámbar del paso actual, azules de los datos y sin favicon).
+- Por qué: paso 5 del flujo de specs. La aprobación en el chat vale como la del PR mientras `develop` siga congelada.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` sigue en 203 aprobadas, porque los `.feature` no cambian.
+- Lo que no debe hacer, cómo se probó: ningún escenario ni historia cambia con este registro; la misma corrida lo comprueba.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y la sesión coordinadora. No hay push.
+- Pendiente y siguiente paso: la construcción en el Front (T012 y T020 a T062), D-71 antes de fusionar y el permiso de push (T070).
+
+### 2026-12-05 20:30 (Lima) · docs/014-identidad-visual-ulima · Spec 014 de la identidad visual de la Universidad de Lima
+
+- Quién: Claude Code (Opus) por encargo de la sesión que coordina el proyecto, para Jefferson. Tres subagentes Sonnet aplicaron las lentes de necesidad, de solapamiento y tamaño y de verificabilidad contra el Front en `develop` (b0fa302), y un subagente Opus hizo de crítico de arquitectura. Se verificó cada veredicto contra el código citado y se recalcularon los contrastes con la fórmula de `src/servicios/contraste.ts`. La skill `impeccable` revisó la jerarquía de las capturas del boceto siguiendo sus guías a mano, porque su lanzador descargaría un binario.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/` con `revision-historias.md`, `spec.md`, `plan.md`, `tasks.md` y tres `.feature` (21 escenarios, 14 a Vitest y 7 a Playwright, de US-119 a US-123). `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los tres archivos, acepta historias de tres dígitos y cuenta los escenarios de la spec 014. FR-017 de la spec 008 recibe un cambio fechado sin tocar los títulos de sus escenarios, y `specs/README.md` suma la fila de la spec 014.
+- Por qué: pedido de la sesión coordinadora («Mejora la UX/UI de todo el Front de Medición ABET con la identidad visual de la Universidad de Lima…») y aprobación de la dirección del boceto por Jefferson el 2026-12-05 («con el logo tambiém»), con el permiso para descargar el logo oficial.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` pasó 203 pruebas, 16 de ellas de la spec 014 (cinco comprobaciones por archivo y el conteo de 21 escenarios con 32 casos).
+- Lo que no debe hacer, cómo se probó: la misma corrida comprueba que ningún escenario de la spec 014 va a la vez a Vitest y a Playwright ni queda para el Back, y que cada uno lleva una sola historia de su archivo. Ningún título de escenario de la spec 008 cambió, así que la matriz de cumplimiento no cambia.
+- Correcciones: el crítico cambió cuatro decisiones del boceto. El ocre y el paso «Ahora» conservan su ámbar (AD-146), los botones van en minúscula normal (AD-150), la franja es un borde de la página y no un nodo absoluto (AD-152) y el favicon sale de la spec (AD-158). Los azules de los datos se conservan (AD-154), y la línea de la meta de P8 gana un contorno blanco porque da 1,72 a 1 sobre el tramo azul.
+- Cómo se reporta: este registro, la sesión coordinadora y, con el permiso de Jefferson, el PR en borrador. No hay push.
+- Pendiente y siguiente paso: la aprobación de Jefferson de la spec, D-71 y J-88 a J-94. Después, la construcción en el Front (T012 a T062), sin fusionar antes del 12-12-2026.
 
 ### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
 - Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
