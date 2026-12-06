@@ -83,6 +83,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
 | BR-AVANCE-04 | avance | 2 | Ninguna | Con escenario |
 | BR-AVANCE-05 | avance | 1 | Ninguna | Con escenario |
+| BR-AVANCE-06 | avance | 4 | Ninguna | Con escenario |
 | BR-CARGA-01 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-02 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-03 | carga-export | 8 | Ninguna | Con escenario |
@@ -139,6 +140,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-12 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-13 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-14 | r17 | 14 | Ninguna | Con escenario |
+| BR-R17-15 | r17 | 15 | Ninguna | Con escenario |
+| BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |

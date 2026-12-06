@@ -14,8 +14,12 @@ Recibe los seccion_id ya visibles y deriva la etapa de cada una en una sola cons
 4. CON_RECHAZO, con al menos una carga RECHAZADA.
 5. SIN_CARGA en otro caso, también con una carga EN_CURSO.
 
-carga_id es el de la carga PUBLICADA de la sección, o None sin ella. La consulta no lee mediciones, estudiantes ni
-credenciales, así que nada de lo que devuelve trae cifras del R-17 ni datos de personas (BR-AVANCE-04).
+carga_id es el de la carga PUBLICADA de la sección, o None sin ella. La consulta de las etapas no lee mediciones,
+estudiantes ni credenciales, así que nada de lo que devuelve trae cifras del R-17 ni datos de personas (BR-AVANCE-04).
+
+El campo r17 de cada sección (BR-AVANCE-06, spec 012) sale de r17.disponibilidad() sobre ese carga_id, la misma función que
+usa la generación del R-17, así que la ruta 17, la ruta 7 y la ruta 19 dicen lo mismo. La función cuenta mediciones y
+lee la declaración de la carga para decidir, pero devuelve solo listo y motivo, sin cifras ni datos de personas.
 """
 
 from __future__ import annotations
@@ -24,6 +28,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from psycopg import Connection
+
+from abet_carga import r17
 
 # Las etapas en el orden del conteo de la respuesta (contrato del Front, sección 14.2).
 ETAPAS = ("PUBLICADA", "CON_RECHAZO", "SIN_CARGA", "SIN_PROFESOR", "SIN_PLAN")
@@ -60,6 +66,16 @@ def etapas(conexion: Connection[Any], secciones: list[int]) -> dict[int, Etapa]:
     """Etapa de cada sección dada, por seccion_id, en una sola consulta y sin escribir nada (BR-AVANCE-03)."""
     filas = conexion.execute(_ETAPAS, {"secciones": secciones}).fetchall()
     return {int(seccion_id): Etapa(etapa, carga_id) for seccion_id, etapa, carga_id in filas}
+
+
+def disponibilidades(conexion: Connection[Any], etapas_de_las_secciones: dict[int, Etapa]) -> dict[int, r17.Disponibilidad]:
+    """Si el R-17 de cada sección está listo, por seccion_id, con la función de BR-R17-16 y la transacción de quien llama.
+
+    Una sección sin carga PUBLICADA no consulta la base y dice SIN_CARGA_PUBLICADA, y una con carga PUBLICADA, aunque su
+    etapa sea otra, dice lo mismo que la ruta 7 diría de esa carga.
+    """
+    return {seccion_id: r17.disponibilidad(conexion, etapa.carga_id)  # type: ignore[arg-type]
+            for seccion_id, etapa in etapas_de_las_secciones.items()}
 
 
 def conteo(etapas_de_las_secciones: list[str]) -> dict[str, int]:

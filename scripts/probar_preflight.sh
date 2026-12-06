@@ -152,6 +152,30 @@ caso_por ".xlsx OLE no revisado falla" "regla 2" bash -c "$CON_TEXTO; ole tests/
 caso "la copia de protegido_410.xlsx pasa" 0 bash -c "cp '$PROTEGIDO_410' tests/datos_inventados/; $RT"
 caso "el mensaje de un OLE no revisado nombra el archivo y la regla" 0 bash -c "$CON_TEXTO; ole tests/datos_inventados/a.xls; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged | grep -q 'es un contenedor OLE y sus celdas no se pueden revisar (regla 2)'"
 
+# Un .zip con una planilla anidada dentro de tests/datos_inventados/ (spec 012, FR-014, T024). La regla 2 lee de un zip solo
+# xl/worksheets y xl/sharedStrings.xml, así que un .zip con un .xlsx adentro daría 0 coincidencias sin haber revisado ninguna
+# celda. La regla mira el contenido, no la extensión, y no nombra la entrada anidada.
+zipanidado() { # ruta, entradas separadas por «|», cada una con su contenido inventado
+  python3 - "$1" "$2" <<'PY'
+import sys, zipfile
+ruta, entradas = sys.argv[1], sys.argv[2].split("|")
+with zipfile.ZipFile(ruta, "w") as z:
+    for entrada in entradas:
+        z.writestr(entrada, "inventado 99000001")
+PY
+}
+CON_ZIP="$(declare -f zipanidado xlsx)"
+caso_por "zip con un .xlsx anidado falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'R017_5643_701_2026-1.xlsx'; $RT"
+caso_por "zip con un .XLSX anidado en una carpeta falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip '2026-1/5643 Química General/Sección 701/R017.XLSX'; $RT"
+caso_por "zip con un .xlsm anidado falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'a.csv|b.xlsm'; $RT"
+caso_por "zip con un .xls anidado falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'a.xls'; $RT"
+caso_por "zip con otro .zip anidado falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'a.csv|dentro.zip'; $RT"
+caso_por "zip con extensión .dat y un .xlsx anidado falla" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.dat 'a.xlsx'; $RT"
+caso_por "zip con un .xlsx anidado cuyo nombre trae un código ajeno falla sin mostrarlo" "regla de planillas anidadas" bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'alumno_20231234.xlsx'; $RT"
+caso "zip sin ninguna planilla anidada pasa" 0 bash -c "$CON_ZIP; zipanidado tests/datos_inventados/lote.zip 'a.csv|carpeta/b.txt|c.xlsx.txt'; $RT"
+caso "libro .xlsx de datos inventados no cuenta como zip con planilla anidada" 0 bash -c "$CON_ZIP; xlsx tests/datos_inventados/e.xlsx 99000001; $RT"
+caso "zip con un .xlsx anidado ya versionado falla en el modo completo" 1 bash -c "$CON_ZIP; git checkout -qb zip_anidado; zipanidado tests/datos_inventados/lote.zip 'a.xlsx'; echo e >> MEMORIA.md; git add -f -A; git commit -qm z --no-verify; bash scripts/preflight.sh"
+
 # Plantilla del R-17 (T034). Es la única planilla admitida fuera de tests/datos_inventados/, solo en su
 # ruta exacta, y la regla 2 revisa el texto de todas sus partes y sus correos.
 CON_PLANTILLA="$(declare -f plantilla); mkdir -p plantillas docs"

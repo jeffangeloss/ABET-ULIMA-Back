@@ -25,6 +25,10 @@
 #      correo. La regla 1 no incluye .txt, porque rompería requirements.txt: un export real renombrado
 #      .txt fuera de la carpeta no lo detiene ninguna regla (riesgo residual en docs/devops.md).
 #   3. Ningún .env versionado, salvo .env.example.
+#   Planillas anidadas (spec 012, FR-014). Ningún archivo de tests/datos_inventados/ que sea un zip, sea cual sea su
+#      extensión, trae dentro un .xlsx, .xlsm, .xls ni otro .zip, porque la regla 2 lee de un zip solo las hojas y las
+#      cadenas compartidas del primer nivel y daría 0 coincidencias sin haber revisado ninguna celda. Un libro .xlsx normal
+#      no trae planillas dentro, y el mensaje nombra el archivo y la regla, nunca la entrada anidada.
 #   4. Ningún secreto con valor (cadena de conexión con clave, tokens, llaves privadas).
 #   5. Todo commit y todo PR que cambia archivos actualiza MEMORIA.md.
 #   6. Aviso, sin fallar, si un PR cambia código o configuración y no toca CHANGELOG.md.
@@ -329,6 +333,35 @@ while IFS= read -r f; do
 done <<EOF
 $(printf '%s\n' "$ARCHIVOS" | grep -E "^${INVENTADOS}" || true)
 $(printf '%s\n' "$ARCHIVOS" | grep -xF "$PLANTILLA_R17" || true)
+EOF
+
+# Planillas anidadas (spec 012, FR-014). Un zip de tests/datos_inventados/ con un .xlsx, .xlsm, .xls o .zip adentro,
+# por contenido y no por extensión, pasaría la regla 2 sin que nadie leyera sus celdas. El mensaje no nombra la entrada.
+# La lista de entradas se guarda en una variable y se lee con una cadena aquí, no por una tubería, para que pipefail no
+# cuente como falla el SIGPIPE de unzip cuando grep -q sale en la primera coincidencia.
+trae_planilla_anidada() { # archivo: éxito si es un zip con una planilla o un zip dentro
+  local f="$1" t lista rc=1
+  t="$(mktemp)"
+  leer "$f" > "$t"
+  if [ "$(primeros_bytes "$t" 4)" = "504b0304" ]; then
+    if lista="$(unzip -Z1 "$t" 2>/dev/null)"; then
+      LC_ALL=C grep -aiqE '\.(xls[xm]?|zip)$' <<<"$lista" && rc=0
+    else
+      # Un zip ilegible no se puede listar, así que se busca el nombre en sus bytes y, si lo nombra, falla.
+      LC_ALL=C grep -aiqE '\.(xls[xm]?|zip)' "$t" && rc=0
+    fi
+  fi
+  rm -f "$t"
+  return "$rc"
+}
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  if [ "$MODO" != "staged" ] && [ ! -f "$f" ]; then continue; fi
+  if trae_planilla_anidada "$f"; then
+    falla "$f: zip con una planilla o un zip anidado, cuyas celdas la regla 2 no puede revisar (regla de planillas anidadas)"
+  fi
+done <<EOF
+$(printf '%s\n' "$ARCHIVOS" | grep -E "^${INVENTADOS}" || true)
 EOF
 
 # 3. Archivos .env versionados.
