@@ -134,8 +134,11 @@ CUBIERTO_POR_VITEST = {
         VITEST_APP + "la cabecera ofrece una sola vez «Ver mis logros por SO», que abre P6, y P6 vuelve a P2 con «Volver»",
         VITEST_APP + "P4 de una carga publicada ofrece también el enlace a P6",
     ],
+    # Cambia el 2026-11-24 (spec 005, J-32). El título del escenario de la spec 004 no cambia, pero P6 ya no ofrece el R-17
+    # y lleva a P4 con «Ver la carga de la sección N de A». La prueba del Front conserva el cuerpo de sus aserciones y su
+    # título, antes «ofrece el R-17 solo de cada sección publicada, con el carga_id de su carga», dice ahora lo que prueba.
     "P6 ofrece el R-17 de cada sección publicada": [
-        VITEST_P6 + "ofrece el R-17 solo de cada sección publicada, con el carga_id de su carga",
+        VITEST_P6 + "ofrece Ver la carga solo de cada sección publicada, con el carga_id de su carga, y ningún enlace al R-17",
     ],
     "P6 no pinta lo que no se mide": [
         VITEST_P6 + "escribe lo que no se mide y no dibuja ninguna barra de 0 %",
@@ -225,7 +228,7 @@ def _profesor_sin_secciones(ctx: Escenario, correo: str, rol: str) -> None:
                   r'de sus 4 niveles, como en el caso A03 de pruebas\.sql'))
 def _conjunto_aprobado(ctx: Escenario, version: str) -> None:
     _cargas_de_prueba().conjunto_aprobado(ctx.api.dueno, version)
-    assert ctx.filas("SELECT estado FROM abet.conjunto_reglas WHERE version = %s", version) == [("APROBADO",)]
+    assert ctx.filas("SELECT estado FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')", version) == [("APROBADO",)]
 
 
 @given(parsers.re(r'que la base tiene el conjunto "(?P<version>[^"]+)" de Ambiental en estado "APROBADO" con META_LOGRO 0,80 '
@@ -240,11 +243,11 @@ def _conjunto_aprobado_incompleto(ctx: Escenario, version: str) -> None:
                                          ("CONVERSION_NIVEL_0_1", "DEFINIDO", None, None),
                                          ("TRATO_SIN_EVIDENCIA", "PENDIENTE", None, None)):
         dueno.execute("INSERT INTO abet.parametro_valor (conjunto_reglas_id, clave, estado, valor_numero, valor_texto)"
-                      " SELECT conjunto_reglas_id, %s, %s, %s, %s FROM abet.conjunto_reglas WHERE version = %s",
+                      " SELECT conjunto_reglas_id, %s, %s, %s, %s FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')",
                       (clave, estado, numero, texto, version))
     for nivel, valor in ((1, 0.0), (2, 0.3333), (3, 0.6667), (4, 1.0)):
         dueno.execute("INSERT INTO abet.conversion_nivel_0_1 (conjunto_reglas_id, nivel_original, valor_0_1)"
-                      " SELECT conjunto_reglas_id, %s, %s FROM abet.conjunto_reglas WHERE version = %s",
+                      " SELECT conjunto_reglas_id, %s, %s FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')",
                       (nivel, valor, version))
     # Es el caso que vigila la consulta de control Q11, un conjunto aprobado con un parámetro de la vista en PENDIENTE.
     assert len(ctx.filas(_conftest(ctx).consultas_de_control()["Q11"])) == 1
@@ -287,6 +290,7 @@ def _pide_y_descarga(ctx: Escenario, periodo: str, cuales: str) -> None:
         assert len(cargas) == 3, cargas
     libros = {}
     for carga_id in cargas:
+        ctx.declarada_antes_del_r17(carga_id)
         descarga = cliente.get(f"/api/cargas/{carga_id}/r17.xlsx")
         assert descarga.status_code == 200, descarga.text
         libros[carga_id] = load_workbook(io.BytesIO(descarga.content), data_only=True)[r17.HOJA]
@@ -519,8 +523,9 @@ def _conservan_filas(ctx: Escenario, lista: str) -> None:
 @then('las consultas de control Q01 a Q14 devuelven 0 filas')
 def _q01_a_q14(ctx: Escenario) -> None:
     consultas = _conftest(ctx).consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in range(1, 15)]
-    for nombre, consulta in consultas.items():
+    # Q16 y Q17 llegan con la spec 005 y Q18 a Q21 con la spec 008 (FR-021), y este escenario nombra Q01 a Q14.
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 22))]
+    for nombre, consulta in ((n, c) for n, c in consultas.items() if n <= "Q14"):
         assert ctx.filas(consulta) == [], f"{nombre} devuelve filas"
 
 

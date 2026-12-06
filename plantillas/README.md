@@ -78,7 +78,7 @@ hoja.add_image(logotipo)
 
 ## Mapa de celdas que usa r17.py
 
-`r17.py` escribe valores, nunca fórmulas, en estas celdas de «Cursos de Carrera» (BR-R17-04). Todas están vacías en la plantilla, y `tests/test_plantilla_r17.py` comprueba sus rótulos, sus celdas combinadas, sus formatos y que no traen valor. Lo marcado «(propuesta)» no lo fija la spec, y la primera celda de cada rango combinado es la que recibe el valor. El mapa vale para cualquier asignatura del plan de medición, y el apartado «Cualquier asignatura del plan» fija lo que cambia con el número de PI y de SO.
+`r17.py` escribe valores, nunca fórmulas, en estas celdas de «Cursos de Carrera» (BR-R17-04). Todas están vacías en la plantilla (los recuadros B29 y B34 los llena r17.componer_recuadros()), y `tests/test_plantilla_r17.py` comprueba sus rótulos, sus celdas combinadas, sus formatos y que no traen valor. Lo marcado «(propuesta)» no lo fija la spec, y la primera celda de cada rango combinado es la que recibe el valor. El mapa vale para cualquier asignatura del plan de medición, y el apartado «Cualquier asignatura del plan» fija lo que cambia con el número de PI y de SO.
 
 ### Cabecera y franja PROVISIONAL
 
@@ -86,7 +86,7 @@ hoja.add_image(logotipo)
 | --- | --- | --- | --- |
 | D8 (D8:I8) | «Código:» en B8:C8 | Código de la asignatura, como «450002» | `v_r17_por_pi.codigo_asignatura` |
 | D9 (D9:I9) | «Asignatura:» en B9:C9 | Nombre de la asignatura | `v_r17_por_pi.asignatura` |
-| D10 (D10:I10) | «Profesor:» en B10:C10 | Vacía, porque el R-17 no lleva el nombre del profesor (D-12 y BR-R17-07) | Ninguna |
+| D10 (D10:I10) | «Profesor:» en B10:C10 | Los nombres de los profesores asignados a la sección, en orden alfabético sin tildes ni mayúsculas y separados por «, ». Queda vacía si ningún profesor tiene nombre. **Cambio del 2026-11-25 (spec 010, BR-R17-14, propuesta).** Antes quedaba vacía (D-12 y BR-R17-07) | `acceso.usuario_autorizado.nombre` por `acceso.docente_seccion` |
 | D11 (D11:G11) | «Sección:» en B11 | Sección, como «410» | `v_r17_por_pi.seccion` |
 | I11 | «Período:» en H11 | Periodo, como «2026-2» | `v_r17_por_pi.periodo` |
 | B7:I7 | Bajo el título de E6 | Fila libre y sin combinar. `r17.py` la combina y escribe la franja solo si `v_r17_por_pi.provisional` es verdadero (BR-R17-05) | `v_r17_por_pi.provisional` y `conjunto_reglas` |
@@ -125,8 +125,8 @@ Los conteos de M24 y M25 tampoco siguen `NIVEL_ESPERADO`, porque sus rótulos de
 
 | Celdas | Contenido | Fuente |
 | --- | --- | --- |
-| B29:I31 | Recuadro de causas, bajo el rótulo A. de B28, vacío y editable (BR-R17-04) | Ninguna |
-| B34:I36 | Recuadro de acciones, bajo el rótulo B. de B33:H33, vacío y editable (BR-R17-04) | Ninguna |
+| B29:I31 | Recuadro de causas, bajo el rótulo A. de B28: desde la base, un párrafo por PI con su prefijo sin cifras (BR-R17-04, US-50); ajuste de texto, alineación arriba y alto calculado de la fila 31 | Ninguna |
+| B34:I36 | Recuadro de acciones, bajo el rótulo B. de B33:H33: desde la base, un párrafo por PI con su prefijo sin cifras (BR-R17-04, US-50); ajuste de texto, alineación arriba y alto calculado de la fila 36 | Ninguna |
 | B42:F184 | Tabla `Tabla26`, con estilo `TableStyleLight10`, filtro y encabezados en la fila 42 | Ninguna |
 | B43 a B184 | SO | `abet.pi.so_numero` |
 | C43 a C184 | PI | `abet.pi.codigo` |
@@ -146,8 +146,9 @@ Ninguna celda del mapa depende de 450002. La cabecera sale de `v_r17_por_pi` par
 | PI sin instrumento en el plan (`plan_medicion.instrumento_id` nulo) | Deja vacías en su fila E:F del bloque I y C:D del bloque II |
 | PI sin mediciones calificadas | Escribe el PI y sus conteos y deja vacío el porcentaje, porque la vista lo da nulo y nunca como logrado (H80 de `R__vista_r17_por_pi.sql`) |
 | Plan con PI de varios SO | El rótulo de B15 lleva los números de los SO, como «Student Outcome (SO) 2 y 7» (propuesta), y la columna B de la tabla, el SO de cada PI |
-| Plan de más de 3 PI | No cabe en las filas fijas, y ninguna regla de la spec lo resuelve. La salida queda para T035 y para la coordinación (D-08), sin truncar los bloques, como BR-R17-08 pide para la tabla (propuesta) |
-| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo, que son 142 con 1 PI, 71 con 2 y 47 con 3 |
+| Plan de 4 o 5 PI | El generador agrega una o dos filas en cada bloque y en las frecuencias. Con cinco PI, los bloques van de 17 a 21 y de 26 a 30, las frecuencias de 31 a 35 y la tabla de mediciones de 47 a 188. El libro conserva los recuadros y los rangos del reporte. |
+| Plan de más de 5 PI | La API devuelve 422 para evitar un reporte truncado (BR-R17-08). |
+| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo. Con uno, dos, tres, cuatro y cinco PI caben 142, 71, 47, 35 y 28 estudiantes, respectivamente. |
 
 ### Lo que la hoja no trae
 
@@ -156,7 +157,7 @@ Estas piezas de la spec no tienen celda en la hoja original, y `r17.py` las agre
 | Pieza | Regla | Propuesta |
 | --- | --- | --- |
 | Conteo por nivel de cada PI (`n_nivel_1` a `n_nivel_4`), la cifra «(7 de 11)» y el porcentaje sobre el total con SIN_EVIDENCIA | BR-R17-02, BR-R17-03 y D-05 | Una tabla en K28:Q31, con «PI», «Nivel 1» a «Nivel 4», «Logran / calificados» y «% sobre el total» en la fila 28 y una fila por PI de la 29 a la 31, en la zona libre a la derecha de los recuadros (propuesta) |
-| Recuadro de comentario | BR-R17-04 | La hoja trae solo los recuadros de causas y de acciones, así que la spec o la coordinación (D-08) decide si el plan de acción hace de comentario |
+| Recuadro de comentario | BR-R17-04 | Cerrado: la hoja trae solo los recuadros de causas y de acciones, y la spec 005 los llena desde la base (D-41) |
 | Un cuarto PI | BR-R17-02 | Los bloques I y II tienen tres filas fijas, y un plan con más PI no cabe sin un cambio de la plantilla (apartado «Cualquier asignatura del plan») |
 | Hoja «Constancia» y título con «PROVISIONAL» | BR-R17-05 y BR-R17-09 | `r17.py` agrega la hoja al final del libro y fija el título de las propiedades |
 

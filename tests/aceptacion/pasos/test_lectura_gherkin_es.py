@@ -21,6 +21,7 @@ ella.
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,10 @@ R17 = "specs/001-mvp-carga-r17/aceptacion/r17_constancia.feature"
 EXPORTS = "specs/003-exports-blackboard/aceptacion/exports_blackboard.feature"
 RESULTADOS = "specs/004-reportes-docente/aceptacion/resultados.feature"
 ALCANCE = "specs/004-reportes-docente/aceptacion/alcance_y_privacidad.feature"
+# Los cuatro archivos de la spec 005, con las historias que spec.md asigna a cada uno (T012 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_005 = {"semaforo": (45, 46), "declaracion": (47, 48, 49, 53, 54), "r17_desde_la_base": (50, 51),
+                            "navegacion": (52,)}
+SPEC_005 = tuple(f"specs/005-oportunidades-de-mejora/aceptacion/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_005)
 PROGRAMACION = "specs/006-programacion-docente/aceptacion/programacion_docente.feature"
 SIN_DOCENTE = "specs/006-programacion-docente/aceptacion/secciones_sin_docente.feature"
 SIGUIENTE_PASO = "specs/007-experiencia-por-cuenta/aceptacion/siguiente_paso.feature"
@@ -45,9 +50,45 @@ QUE_CORREGIR = "specs/007-experiencia-por-cuenta/aceptacion/que_corregir.feature
 ROTULOS = "specs/007-experiencia-por-cuenta/aceptacion/rotulos_por_cuenta.feature"
 AVANCE = "specs/007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature"
 SPEC_007 = (SIGUIENTE_PASO, ANTES_DE_SUBIR, QUE_CORREGIR, ROTULOS, AVANCE)
+# Los doce archivos de la spec 008, con las historias que spec.md asigna a cada uno (T013 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_008 = {
+    "catalogo_industrial": (67, 68, 69), "alcance_coordinacion": (70, 71, 72), "periodo_elegido": (73,),
+    "exports_capacitacion": (74,), "carga_quimica": (75, 76, 77), "r17_industrial": (78,),
+    "avance_del_curso": (79, 80), "sistema_visual": (81, 82), "ensayo_y_conciliacion": (83, 84),
+    "capacitacion_en_develop": (85, 86, 89), "guia_y_privacidad": (87, 88), "matriz_cumplimiento": (90,),
+}
+SPEC_008_DIR = "specs/008-ciclo-quimica-industrial/aceptacion"
+SPEC_008 = tuple(f"{SPEC_008_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_008)
+# Los tres archivos de la spec 009, con las historias que spec.md asigna a cada uno (T014 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_009 = {
+    "resumen_del_curso": (91, 93), "pantalla_resumen_del_curso": (92,), "conciliacion_del_curso": (94,),
+}
+SPEC_009_DIR = "specs/009-resumen-del-curso/aceptacion"
+SPEC_009 = tuple(f"{SPEC_009_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_009)
+# Los cuatro archivos de la spec 010, con las historias que spec.md asigna a cada uno (T014 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_010 = {"nombre_en_la_base": (95,), "programacion_con_nombre": (96,),
+                            "profesores_en_el_r17": (97, 98), "privacidad_del_nombre": (99,)}
+SPEC_010_DIR = "specs/010-nombre-del-profesor/aceptacion"
+SPEC_010 = tuple(f"{SPEC_010_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_010)
+# Los tres archivos de la spec 014, con las historias que spec.md asigna a cada uno (T010 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_014 = {"identidad_visual": (119, 121, 122), "encabezado_ulima": (120,), "pantallas_ulima": (123,)}
+SPEC_014_DIR = "specs/014-identidad-visual-ulima/aceptacion"
+SPEC_014 = tuple(f"{SPEC_014_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_014)
+# Los cuatro archivos de la spec 015, con las historias que spec.md asigna a cada uno (T010 de su tasks.md).
+HISTORIAS_DE_LA_SPEC_015 = {"alumnos_para_la_meta": (124,), "respuesta_de_la_meta": (125, 128),
+                            "alumnos_que_no_cuentan": (126,), "meta_en_mis_logros": (127,)}
+SPEC_015_DIR = "specs/015-alumnos-para-la-meta/aceptacion"
+SPEC_015 = tuple(f"{SPEC_015_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_015)
 # Archivos sin Antecedentes (spec 007, FR-017). El esquema del lector de antes_de_subir.feature corre sin base y
-# no hereda ninguna sesión, y cada escenario de rotulos_por_cuenta.feature escribe su propia sesión.
-SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS})
+# no hereda ninguna sesión, y cada escenario de rotulos_por_cuenta.feature escribe su propia sesión. En la spec 008,
+# los escenarios de la siembra, la guía, la privacidad, la matriz y el sistema visual arman cada uno lo suyo.
+SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_008 if any(
+    nombre in ruta for nombre in ("capacitacion_en_develop", "guia_y_privacidad", "matriz_cumplimiento",
+                                  "sistema_visual")))} | {f"{SPEC_009_DIR}/pantalla_resumen_del_curso.feature"}
+                     # Spec 014. Cada escenario de la identidad visual arma su propia sesión en el Front.
+                     | set(SPEC_014)
+                     # Spec 015. Cada escenario arma su propia sesión, su carga o su respuesta simulada.
+                     | set(SPEC_015))
 
 
 class _EscenariosDeCarga:
@@ -78,6 +119,30 @@ class _EscenariosDeAlcance:
     """Funciones que scenarios() arma para alcance_y_privacidad.feature (spec 004) con la ruta relativa a la raíz."""
 
     scenarios(ALCANCE)
+
+
+class _EscenariosDelSemaforo:
+    """Funciones que scenarios() arma para semaforo.feature (spec 005) con la ruta relativa a la raíz."""
+
+    scenarios(SPEC_005[0])
+
+
+class _EscenariosDeLaDeclaracion:
+    """Funciones que scenarios() arma para declaracion.feature (spec 005) con la ruta relativa a la raíz."""
+
+    scenarios(SPEC_005[1])
+
+
+class _EscenariosDelR17DesdeLaBase:
+    """Funciones que scenarios() arma para r17_desde_la_base.feature (spec 005) con la ruta relativa a la raíz."""
+
+    scenarios(SPEC_005[2])
+
+
+class _EscenariosDeLaNavegacion:
+    """Funciones que scenarios() arma para navegacion.feature (spec 005) con la ruta relativa a la raíz."""
+
+    scenarios(SPEC_005[3])
 
 
 class _EscenariosDeProgramacion:
@@ -122,16 +187,185 @@ class _EscenariosDelAvance:
     scenarios(AVANCE)
 
 
+class _EscenariosDeCatalogoIndustrial:
+    """Funciones que scenarios() arma para catalogo_industrial.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/catalogo_industrial.feature")
+
+
+class _EscenariosDeAlcanceCoordinacion:
+    """Funciones que scenarios() arma para alcance_coordinacion.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/alcance_coordinacion.feature")
+
+
+class _EscenariosDePeriodoElegido:
+    """Funciones que scenarios() arma para periodo_elegido.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/periodo_elegido.feature")
+
+
+class _EscenariosDeExportsCapacitacion:
+    """Funciones que scenarios() arma para exports_capacitacion.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/exports_capacitacion.feature")
+
+
+class _EscenariosDeCargaQuimica:
+    """Funciones que scenarios() arma para carga_quimica.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/carga_quimica.feature")
+
+
+class _EscenariosDeR17Industrial:
+    """Funciones que scenarios() arma para r17_industrial.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/r17_industrial.feature")
+
+
+class _EscenariosDeAvanceDelCurso:
+    """Funciones que scenarios() arma para avance_del_curso.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/avance_del_curso.feature")
+
+
+class _EscenariosDeSistemaVisual:
+    """Funciones que scenarios() arma para sistema_visual.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/sistema_visual.feature")
+
+
+class _EscenariosDeEnsayoYConciliacion:
+    """Funciones que scenarios() arma para ensayo_y_conciliacion.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/ensayo_y_conciliacion.feature")
+
+
+class _EscenariosDeCapacitacionEnDevelop:
+    """Funciones que scenarios() arma para capacitacion_en_develop.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/capacitacion_en_develop.feature")
+
+
+class _EscenariosDeGuiaYPrivacidad:
+    """Funciones que scenarios() arma para guia_y_privacidad.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/guia_y_privacidad.feature")
+
+
+class _EscenariosDeMatrizCumplimiento:
+    """Funciones que scenarios() arma para matriz_cumplimiento.feature (spec 008) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_008_DIR}/matriz_cumplimiento.feature")
+
+
+class _EscenariosDelResumenDelCurso:
+    """Funciones que scenarios() arma para resumen_del_curso.feature (spec 009) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_009_DIR}/resumen_del_curso.feature")
+
+
+class _EscenariosDeLaPantallaDelResumen:
+    """Funciones que scenarios() arma para pantalla_resumen_del_curso.feature (spec 009) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_009_DIR}/pantalla_resumen_del_curso.feature")
+
+
+class _EscenariosDeLaConciliacionDelCurso:
+    """Funciones que scenarios() arma para conciliacion_del_curso.feature (spec 009) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_009_DIR}/conciliacion_del_curso.feature")
+
+
+class _EscenariosDeNombreEnLaBase:
+    """Funciones que scenarios() arma para nombre_en_la_base.feature (spec 010) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_010_DIR}/nombre_en_la_base.feature")
+
+
+class _EscenariosDeProgramacionConNombre:
+    """Funciones que scenarios() arma para programacion_con_nombre.feature (spec 010) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_010_DIR}/programacion_con_nombre.feature")
+
+
+class _EscenariosDeProfesoresEnElR17:
+    """Funciones que scenarios() arma para profesores_en_el_r17.feature (spec 010) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_010_DIR}/profesores_en_el_r17.feature")
+
+
+class _EscenariosDePrivacidadDelNombre:
+    """Funciones que scenarios() arma para privacidad_del_nombre.feature (spec 010) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_010_DIR}/privacidad_del_nombre.feature")
+
+
+class _EscenariosDeIdentidadVisual:
+    """Funciones que scenarios() arma para identidad_visual.feature (spec 014) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_014_DIR}/identidad_visual.feature")
+
+
+class _EscenariosDelEncabezadoUlima:
+    """Funciones que scenarios() arma para encabezado_ulima.feature (spec 014) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_014_DIR}/encabezado_ulima.feature")
+
+
+class _EscenariosDePantallasUlima:
+    """Funciones que scenarios() arma para pantallas_ulima.feature (spec 014) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_014_DIR}/pantallas_ulima.feature")
+
+
+class _EscenariosDeAlumnosParaLaMeta:
+    """Funciones que scenarios() arma para alumnos_para_la_meta.feature (spec 015) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_015_DIR}/alumnos_para_la_meta.feature")
+
+
+class _EscenariosDeLaRespuestaDeLaMeta:
+    """Funciones que scenarios() arma para respuesta_de_la_meta.feature (spec 015) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_015_DIR}/respuesta_de_la_meta.feature")
+
+
+class _EscenariosDeAlumnosQueNoCuentan:
+    """Funciones que scenarios() arma para alumnos_que_no_cuentan.feature (spec 015) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_015_DIR}/alumnos_que_no_cuentan.feature")
+
+
+class _EscenariosDeLaMetaEnMisLogros:
+    """Funciones que scenarios() arma para meta_en_mis_logros.feature (spec 015) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_015_DIR}/meta_en_mis_logros.feature")
+
+
 _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _EscenariosDeExports,
             RESULTADOS: _EscenariosDeResultados, ALCANCE: _EscenariosDeAlcance,
+            **dict(zip(SPEC_005, (_EscenariosDelSemaforo, _EscenariosDeLaDeclaracion, _EscenariosDelR17DesdeLaBase,
+                                  _EscenariosDeLaNavegacion), strict=True)),
             PROGRAMACION: _EscenariosDeProgramacion, SIN_DOCENTE: _EscenariosSinDocente,
             SIGUIENTE_PASO: _EscenariosDelSiguientePaso, ANTES_DE_SUBIR: _EscenariosDeAntesDeSubir,
-            QUE_CORREGIR: _EscenariosDeQueCorregir, ROTULOS: _EscenariosDeRotulos, AVANCE: _EscenariosDelAvance}
+            QUE_CORREGIR: _EscenariosDeQueCorregir, ROTULOS: _EscenariosDeRotulos, AVANCE: _EscenariosDelAvance,
+            **{ruta: clase for ruta, clase in zip(SPEC_008, (_EscenariosDeCatalogoIndustrial, _EscenariosDeAlcanceCoordinacion, _EscenariosDePeriodoElegido, _EscenariosDeExportsCapacitacion, _EscenariosDeCargaQuimica, _EscenariosDeR17Industrial, _EscenariosDeAvanceDelCurso, _EscenariosDeSistemaVisual, _EscenariosDeEnsayoYConciliacion, _EscenariosDeCapacitacionEnDevelop, _EscenariosDeGuiaYPrivacidad, _EscenariosDeMatrizCumplimiento), strict=True)},
+            **dict(zip(SPEC_009, (_EscenariosDelResumenDelCurso, _EscenariosDeLaPantallaDelResumen,
+                                  _EscenariosDeLaConciliacionDelCurso), strict=True)),
+            **dict(zip(SPEC_010, (_EscenariosDeNombreEnLaBase, _EscenariosDeProgramacionConNombre,
+                                  _EscenariosDeProfesoresEnElR17, _EscenariosDePrivacidadDelNombre), strict=True)),
+            **dict(zip(SPEC_014, (_EscenariosDeIdentidadVisual, _EscenariosDelEncabezadoUlima,
+                                  _EscenariosDePantallasUlima), strict=True)),
+            **dict(zip(SPEC_015, (_EscenariosDeAlumnosParaLaMeta, _EscenariosDeLaRespuestaDeLaMeta,
+                                  _EscenariosDeAlumnosQueNoCuentan, _EscenariosDeLaMetaEnMisLogros), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                        ids=["carga", "r17_constancia", "exports_blackboard", "resultados",
-                                            "alcance_y_privacidad", "programacion_docente", "secciones_sin_docente",
+                                            "alcance_y_privacidad", *HISTORIAS_DE_LA_SPEC_005, "programacion_docente", "secciones_sin_docente",
                                             "siguiente_paso", "antes_de_subir", "que_corregir", "rotulos_por_cuenta",
-                                            "avance_del_registro"])
+                                            "avance_del_registro", *HISTORIAS_DE_LA_SPEC_008, *HISTORIAS_DE_LA_SPEC_009,
+                                            *HISTORIAS_DE_LA_SPEC_010, *HISTORIAS_DE_LA_SPEC_014,
+                                            *HISTORIAS_DE_LA_SPEC_015])
 _ENCABEZADO = re.compile(r"^[ \t]*(Escenario|Esquema del escenario):[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 _CARACTERISTICA = re.compile(r"^[ \t]*Característica:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 # Palabras de paso del español de Gherkin (gherkin-languages.json), sin el asterisco. Y, E y Pero
@@ -250,6 +484,10 @@ def test_cada_esquema_trae_todas_las_filas_de_sus_ejemplos(ruta: str) -> None:
             assert lineas[tabla.line_number - 1].strip().startswith("Ejemplos:")
             assert tabla.examples, f"{esquema.name}: una tabla de Ejemplos sin filas"
             for parametro in tabla.example_params:
+                # Cambio del 2026-11-25 (T014 de la spec 010). Una columna «caso» sin uso en los pasos es el rótulo de la
+                # fila, como en los Ejemplos de nombre_en_la_base.feature, y no un parámetro olvidado.
+                if parametro == "caso" and f"<{parametro}>" not in texto_de_pasos:
+                    continue
                 assert f"<{parametro}>" in texto_de_pasos, f"{esquema.name}: <{parametro}> no aparece en los pasos"
     for escenario in feature.scenarios.values():
         if not escenario.templated:
@@ -307,9 +545,10 @@ def test_ningun_escenario_queda_vacio(ruta: str) -> None:
 
 @_POR_ARCHIVO
 def test_cada_escenario_lleva_su_historia_y_su_corte(ruta: str) -> None:
-    # Constitución, principio V. Cada escenario lleva @US-NN y @corte1 o @corte2.
+    # Constitución, principio V. Cada escenario lleva @US-NN y @corte1 o @corte2. Cambio del 2026-12-05 (T010 de la spec
+    # 014). Las historias llegan a tres dígitos desde US-100, como en la rama de la spec 013.
     for escenario in _feature(ruta).scenarios.values():
-        historias = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+        historias = [t for t in escenario.tags if re.fullmatch(r"US-\d{2,3}", t)]
         cortes = [t for t in escenario.tags if t in ("corte1", "corte2")]
         assert len(historias) == 1, f"{escenario.name}: {sorted(escenario.tags)}"
         assert len(cortes) == 1, f"{escenario.name}: {sorted(escenario.tags)}"
@@ -323,6 +562,54 @@ def test_cada_escenario_de_la_spec_004_lleva_su_etiqueta_y_la_pantalla_va_a_vite
         assert "spec004" in escenario.tags, f"{escenario.name}: {sorted(escenario.tags)}"
         pantalla = escenario.name.startswith("P6 ") or any("P6" in paso.name for paso in escenario.steps)
         assert pantalla == ("delegado_a_vitest" in escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+
+
+def test_la_spec_005_trae_85_escenarios_con_118_casos_y_23_van_a_vitest() -> None:
+    # T003 y T012 de specs/005-oportunidades-de-mejora/tasks.md, con los cuatro .feature definitivos del 2026-11-24.
+    # Cada escenario lleva @spec005, @corte1 y una sola historia de las que spec.md asigna a su archivo. Un escenario
+    # que nombra una pantalla, de P1 a P7, lleva @delegado_a_vitest y ninguno más, porque lo prueba Vitest en el Front.
+    # Los Antecedentes de los tres archivos con base piden V1_15, la migración de la spec (FR-004 de la spec 008).
+    escenarios, casos, delegados, historias = 0, 0, 0, set()
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_005, SPEC_005, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_005[nombre]}
+        feature = _feature(ruta)
+        for escenario in feature.scenarios.values():
+            escenarios += 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec005", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            pantalla = bool(_PANTALLA.search(escenario.name)) or any(_PANTALLA.search(p.name) for p in escenario.steps)
+            assert pantalla == ("delegado_a_vitest" in escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            delegados += pantalla
+        if nombre != "navegacion":
+            [base] = [p.name for p in feature.background.steps if p.name.startswith("una base PostgreSQL 18")]
+            assert "con las migraciones V1_01 a V1_15" in base, f"{nombre}: {base}"
+        assert "V1_12" not in " ".join(e.name for e in feature.scenarios.values()), nombre
+    assert (escenarios, casos, delegados) == (85, 118, 23)
+    assert historias == {f"US-{n}" for n in range(45, 55)}
+
+
+def _titulos_enlazados() -> set[str]:
+    """Títulos que algún módulo de pasos enlaza con @scenario(FEATURE, «título»), leídos del código sin importarlo."""
+    titulos = set()
+    for modulo in (RAIZ / "tests" / "aceptacion" / "pasos").glob("test_*.py"):
+        for nodo in ast.walk(ast.parse(modulo.read_text(encoding="utf-8"))):
+            if (isinstance(nodo, ast.Call) and getattr(nodo.func, "id", None) == "scenario" and len(nodo.args) >= 2
+                    and isinstance(nodo.args[1], ast.Constant)):
+                titulos.add(nodo.args[1].value)
+    return titulos
+
+
+def test_cada_escenario_de_la_spec_005_sin_vitest_tiene_su_paso_de_pytest_bdd() -> None:
+    # T038 de specs/005-oportunidades-de-mejora/tasks.md. Un escenario sin @delegado_a_vitest que ningún módulo enlaza
+    # con @scenario no corre en ninguna parte, así que esta prueba lo nombra antes de que quede sin probar.
+    enlazados = _titulos_enlazados()
+    sin_enlace = [f"{ruta.rsplit('/', 1)[1]}: {escenario.name}" for ruta in SPEC_005
+                  for escenario in _feature(ruta).scenarios.values()
+                  if "delegado_a_vitest" not in escenario.tags and escenario.name not in enlazados]
+    assert sin_enlace == []
 
 
 def test_la_spec_006_trae_19_escenarios_con_29_casos_y_ninguno_va_a_vitest() -> None:
@@ -380,3 +667,149 @@ def test_la_spec_007_trae_35_escenarios_con_70_casos_y_29_van_a_vitest() -> None
     assert delegados == 29
     assert del_back_en_la_etapa_a == [
         (ANTES_DE_SUBIR, "El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones")]
+
+
+def test_la_spec_008_trae_202_escenarios_con_258_casos_41_van_a_vitest_y_14_a_playwright() -> None:
+    # T003 y T013 de specs/008-ciclo-quimica-industrial/tasks.md. Cada escenario lleva @spec008, @corte1 y una sola
+    # historia de las que spec.md asigna a su archivo, y ninguno va a la vez a Vitest y a Playwright. Las 24 historias,
+    # de US-67 a US-90, tienen al menos un escenario.
+    escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_008, SPEC_008, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_008[nombre]}
+        for escenario in _feature(ruta).scenarios.values():
+            escenarios += 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec008", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            a_vitest, a_playwright = "delegado_a_vitest" in escenario.tags, "playwright" in escenario.tags
+            assert not (a_vitest and a_playwright), f"{escenario.name}: {sorted(escenario.tags)}"
+            delegados += a_vitest
+            del_navegador += a_playwright
+    # 258 casos desde el cambio del 2026-11-23 del cierre, que suma al esquema de US-83 la fila 43 del R-17 cambiada.
+    assert (escenarios, casos) == (202, 258)
+    assert (delegados, del_navegador) == (41, 14)
+    assert historias == {f"US-{n}" for n in range(67, 91)}
+
+
+def test_la_spec_009_trae_23_escenarios_con_23_casos_6_van_a_vitest_y_1_a_playwright() -> None:
+    # T003 y T014 de specs/009-resumen-del-curso/tasks.md. Cada escenario lleva @spec009, @corte1 y una sola historia de
+    # las que spec.md asigna a su archivo, y ninguno va a la vez a Vitest y a Playwright. Ningún escenario es un esquema,
+    # así que los casos son los escenarios. Las cuatro historias, de US-91 a US-94, tienen al menos un escenario, y los
+    # siete de pantalla de US-92 son los únicos que no corre el Back.
+    escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
+    por_archivo: dict[str, int] = {}
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_009, SPEC_009, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_009[nombre]}
+        for escenario in _feature(ruta).scenarios.values():
+            escenarios += 1
+            por_archivo[nombre] = por_archivo.get(nombre, 0) + 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec009", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            a_vitest, a_playwright = "delegado_a_vitest" in escenario.tags, "playwright" in escenario.tags
+            assert not (a_vitest and a_playwright), f"{escenario.name}: {sorted(escenario.tags)}"
+            # Solo los escenarios de pantalla, que nombran P8, van al Front.
+            assert (a_vitest or a_playwright) == (nombre == "pantalla_resumen_del_curso"), escenario.name
+            delegados += a_vitest
+            del_navegador += a_playwright
+    assert (escenarios, casos) == (23, 23)
+    assert por_archivo == {"resumen_del_curso": 14, "pantalla_resumen_del_curso": 7, "conciliacion_del_curso": 2}
+    assert (delegados, del_navegador) == (6, 1)
+    assert historias == {f"US-{n}" for n in range(91, 95)}
+
+
+def test_cada_escenario_de_la_spec_009_sin_vitest_ni_playwright_tiene_su_paso_de_pytest_bdd() -> None:
+    # Un escenario del Back que ningún módulo enlaza con @scenario no corre en ninguna parte, así que esta prueba lo
+    # nombra antes de que quede sin probar. Los 16 escenarios de resumen_del_curso.feature y conciliacion_del_curso.feature
+    # los atan test_resumen_del_curso_feature.py y test_conciliacion_del_curso_feature.py (T021 a T023).
+    enlazados = _titulos_enlazados()
+    sin_enlace = [f"{ruta.rsplit('/', 1)[1]}: {escenario.name}" for ruta in SPEC_009
+                  for escenario in _feature(ruta).scenarios.values()
+                  if not {"delegado_a_vitest", "playwright"} & set(escenario.tags) and escenario.name not in enlazados]
+    assert sin_enlace == []
+
+
+def test_la_spec_010_trae_30_escenarios_con_42_casos_y_ninguno_va_a_vitest_ni_a_playwright() -> None:
+    # T003 y T014 de specs/010-nombre-del-profesor/tasks.md. Cada escenario lleva @spec010, @corte1 y una sola historia
+    # de las que spec.md asigna a su archivo, y ninguno lleva @delegado_a_vitest ni @playwright, porque la spec no
+    # cambia ninguna pantalla ni ruta (AD-76). Las cinco historias, de US-95 a US-99, tienen al menos un escenario, y
+    # los Antecedentes de los cuatro archivos piden la base de la spec 010 con V1_16.
+    escenarios, casos, historias = 0, 0, set()
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_010, SPEC_010, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_010[nombre]}
+        feature = _feature(ruta)
+        for escenario in feature.scenarios.values():
+            escenarios += 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec010", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{2}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            assert not {"delegado_a_vitest", "playwright"} & set(escenario.tags), escenario.name
+        pasos = " ".join(paso.name for paso in feature.background.steps)
+        assert "V1_16" in pasos or "spec 010" in pasos, f"{nombre}: {pasos}"
+    assert (escenarios, casos) == (30, 42)
+    assert historias == {f"US-{n}" for n in range(95, 100)}
+
+
+def test_la_spec_014_trae_21_escenarios_con_32_casos_14_van_a_vitest_y_7_a_playwright() -> None:
+    # T010 de specs/014-identidad-visual-ulima/tasks.md. Cada escenario lleva @spec014, @corte1 y una sola historia de las
+    # que spec.md asigna a su archivo, y va a Vitest o a Playwright, nunca a los dos ni al Back, porque la spec solo
+    # cambia el Front. Las cinco historias, de US-119 a US-123, tienen al menos un escenario.
+    escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
+    por_archivo: dict[str, int] = {}
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_014, SPEC_014, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_014[nombre]}
+        for escenario in _feature(ruta).scenarios.values():
+            escenarios += 1
+            por_archivo[nombre] = por_archivo.get(nombre, 0) + 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec014", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            a_vitest, a_playwright = "delegado_a_vitest" in escenario.tags, "playwright" in escenario.tags
+            assert a_vitest != a_playwright, f"{escenario.name}: {sorted(escenario.tags)}"
+            delegados += a_vitest
+            del_navegador += a_playwright
+    assert (escenarios, casos) == (21, 32)
+    assert por_archivo == {"identidad_visual": 11, "encabezado_ulima": 5, "pantallas_ulima": 5}
+    assert (delegados, del_navegador) == (14, 7)
+    assert historias == {f"US-{n}" for n in range(119, 124)}
+
+
+def test_la_spec_015_trae_41_escenarios_con_61_casos_13_van_a_pytest_bdd_26_a_vitest_y_2_a_playwright() -> None:
+    # T010 de specs/015-alumnos-para-la-meta/tasks.md. Cada escenario lleva @spec015, @corte1 y una sola historia de las
+    # que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a Playwright, nunca a dos. Los nueve escenarios de
+    # US-124 y los cuatro de la cabecera de la ruta 13 de US-126 van a pytest-bdd, y los que abren P4 o P6 van al Front.
+    # Las cinco historias, de US-124 a US-128, tienen al menos un escenario.
+    escenarios, casos, historias = 0, 0, set()
+    por_archivo: dict[str, int] = {}
+    destinos = {"pytest-bdd": 0, "vitest": 0, "playwright": 0}
+    del_back: dict[str, int] = {}
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_015, SPEC_015, strict=True):
+        propias = {f"US-{n}" for n in HISTORIAS_DE_LA_SPEC_015[nombre]}
+        for escenario in _feature(ruta).scenarios.values():
+            escenarios += 1
+            por_archivo[nombre] = por_archivo.get(nombre, 0) + 1
+            casos += sum(len(t.examples) for t in escenario.examples) if escenario.templated else 1
+            assert {"spec015", "corte1"} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            [historia] = [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)]
+            assert historia in propias, f"{nombre}: «{escenario.name}» lleva {historia}"
+            historias.add(historia)
+            a_vitest, a_playwright = "delegado_a_vitest" in escenario.tags, "playwright" in escenario.tags
+            assert not (a_vitest and a_playwright), f"{escenario.name}: {sorted(escenario.tags)}"
+            destino = "vitest" if a_vitest else "playwright" if a_playwright else "pytest-bdd"
+            destinos[destino] += 1
+            if destino == "pytest-bdd":
+                del_back[nombre] = del_back.get(nombre, 0) + 1
+    assert (escenarios, casos) == (41, 61)
+    assert por_archivo == {"alumnos_para_la_meta": 9, "respuesta_de_la_meta": 17, "alumnos_que_no_cuentan": 10,
+                           "meta_en_mis_logros": 5}
+    assert destinos == {"pytest-bdd": 13, "vitest": 26, "playwright": 2}
+    assert del_back == {"alumnos_para_la_meta": 9, "alumnos_que_no_cuentan": 4}
+    assert historias == {f"US-{n}" for n in range(124, 129)}

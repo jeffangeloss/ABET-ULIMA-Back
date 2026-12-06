@@ -22,6 +22,20 @@ lo que repiten sus Antecedentes y sus escenarios.
 - Las etiquetas. Los escenarios del corte 2 corren desde T087, salvo los de US-20 (@US-20), que se omiten
   con su razón, porque el código de acceso por correo espera a T018, el dominio y la cuenta de Resend de
   Jefferson (T083 y T086).
+- La spec 008 (T013 de su tasks.md). Las migraciones llegan hasta V1_15, el rol admite el guion bajo, las listas de
+  «no ganan ninguna fila» admiten tablas de acceso, las consultas de control admiten rangos como «Q01 a Q14 y Q18
+  a Q21», la base desechable de la spec 008 nombra cada pieza que le falta con su tarea, y cada escenario
+  @playwright registra su prueba de e2e/ del Front con registrar_playwright().
+- La spec 009 (T014 de su tasks.md). Los Antecedentes de resumen_del_curso.feature piden la variante «resumen_curso»
+  (Química con su plan y el plan de 450010), y publicar_seccion_de_quimica() publica la carga de una sección de 5643
+  en 2026-1 con «los niveles [a, b, c, d]» y, si el escenario lo pide, un alumno sin evidencia.
+- La spec 005 (T012 de su tasks.md). Los Antecedentes de sus cuatro .feature piden V1_15, que la base desechable
+  comprueba por sus cuatro tablas, y REGLAS_DE_COPIA suma «con la columna X.Y vacía en las filas N y M» y su forma
+  de tres filas, «en las filas N, M y P».
+
+- La spec 010 (T014 de su tasks.md). Los Antecedentes de sus cuatro .feature piden V1_16 y los nombres inventados de las
+  semillas, que el arnés comprueba nombrando cada pieza que falta con su tarea, y el archivo base de la programación
+  suma la columna nombre con los de «Profesor Inventado Cuatrocientos Diez» y «Cuatrocientos Once».
 
 Los exports modificados se arman en memoria con scripts/generar_exports_inventados.py y nunca se
 versionan.
@@ -35,6 +49,7 @@ import importlib.util
 import io
 import re
 import secrets
+import subprocess
 import sys
 import zipfile
 from collections.abc import Iterator
@@ -49,6 +64,8 @@ import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from pytest_bdd import given, parsers, then, when
+from openpyxl import load_workbook
+from pytest_bdd.scenario import scenario_wrapper_template_registry
 
 from abet_carga.carga import Configuracion
 
@@ -56,6 +73,17 @@ RAIZ = Path(__file__).resolve().parents[3]
 CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
 GUARDIA_SQL = "db/plataforma/neon/guardia_datos_inventados.sql"
 VARIAS_SQL = RAIZ / "db" / "datos" / "varias_secciones_2026_2_inventado.sql"
+MIGRACIONES = RAIZ / "db" / "migration"
+# Spec 008. Guiones de datos de la base desechable de Química General, que llegan con T022 a T024.
+ALCANCE_AMB_SQL = RAIZ / "db" / "datos" / "alcance_coordinacion_ambiental.sql"
+QUIMICA_SQL = RAIZ / "db" / "datos" / "quimica_2026_1_inventado.sql"
+PLAN_QUIMICA_SQL = RAIZ / "db" / "datos" / "plan_quimica_2026_1.sql"
+DESCRIPCION_DE_PRUEBA = "Texto de prueba del Portafolio 3"
+# Tablas de abet que escriben los guiones de datos de la spec 008 (vigencia, plan y secciones), que Escenario.conteos()
+# suma a las de la carga para las listas de «no ganan ninguna fila».
+DE_LOS_GUIONES_008 = ("catalogo_vigencia", "plan_medicion", "seccion")
+# Tablas de V1_15 del análisis por indicador (spec 005, T032), que Escenario.conteos() suma cuando la base las tiene.
+DE_LA_MEJORA_005 = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion", "mejora_declaracion_pi")
 ASIGNATURA = "450002"
 # Campos que un error del corte 2 suma a detail (contrato, sección 3.1).
 CAMPOS_EXTRA_DE_UN_ERROR = frozenset({"requiere_confirmacion", "carga_publicada"})
@@ -88,7 +116,8 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 # Resumen de los pasos que no comprueban todo en el Back
 
-PROPIEDADES_A_LA_VISTA = ("criterio_relajado", "delegado_a_preflight", "delegado_a_vitest", "sin_casos", "valor_buscado")
+PROPIEDADES_A_LA_VISTA = ("criterio_relajado", "delegado_a_playwright", "delegado_a_preflight", "delegado_a_vitest",
+                          "sin_casos", "valor_buscado")
 
 
 def pytest_terminal_summary(terminalreporter: Any) -> None:
@@ -120,9 +149,73 @@ VARIANTES = {
     # Spec 006. Sin los datos de 2026-2, con el rol de la aplicación para GET /api/secciones, y con la base de
     # partida que siembra tests/cargas_de_prueba.base_de_partida_006() en la plantilla (FR-012).
     "programacion": {"datos_2026_2": False},
+    # Spec 008. Los datos de 2026-2 con la siembra de Química en SIEMBRAS, y la base de partida del catálogo de
+    # Industrial, que aplica las migraciones hasta V1_11 y deja V1_12 a su escenario.
+    "quimica": {},
+    "quimica_plan": {},
+    "catalogo_industrial": {"hasta": (1, 11)},
+    # Corrección del 2026-11-23 a T027. El alcance de Ambiental y el plan de 5643 en 2026-1, sin las secciones de
+    # Química, para el escenario de la programación de capacitacion_en_develop.feature.
+    "quimica_plan_sin_secciones": {},
+    # Spec 007, etapa B, construida en T038 de la spec 008. Los datos de 2026-2 con el plan de 450010 en 2026-2.
+    "avance": {},
+    # Spec 009. Química con el plan de 5643 en 2026-1 y, en 2026-2, el plan de 450002 y el de 450010, para el resumen del
+    # curso y la lista de cursos de la coordinación.
+    "resumen_curso": {},
 }
+
+
+def correr_guion(conexion: psycopg.Connection, guion: Path, variables: dict[str, str],
+                 entorno: dict[str, str] | None = None) -> None:
+    """Guion de db/ corrido con psql sobre la base de la conexión, con sus variables -v y, si las pide por \\getenv,
+    las de entorno, siempre en el clúster desechable que exige tests/base_desechable.py."""
+    base_desechable = _modulo_de_pruebas("base_desechable")
+    completo = {**base_desechable._entorno(), **(entorno or {})}
+    argumentos = [f"{clave}={valor}" for clave, valor in variables.items()]
+    corrida = subprocess.run(
+        [completo.get("PSQL", "psql"), "-X", "-q", "-v", "ON_ERROR_STOP=1",
+         *[parte for argumento in argumentos for parte in ("-v", argumento)],
+         "-d", conexion.info.dbname, "-f", str(guion)],
+        env=completo, capture_output=True, text=True, check=False)
+    assert corrida.returncode == 0, f"{guion.name}: {corrida.stderr.strip() or corrida.stdout.strip()}"
+
+
+def sembrar_quimica(conexion: psycopg.Connection) -> None:
+    """Alcance de Ambiental (T023) antes que la siembra inventada de Química (T024), para que solo las coordinaciones
+    de hoy reciban la carrera AMB, como en el orden de FR-020 de la spec 008."""
+    correr_guion(conexion, ALCANCE_AMB_SQL, {"aplicar": "1"})
+    correr_guion(conexion, QUIMICA_SQL, {})
+
+
+def sembrar_quimica_con_plan(conexion: psycopg.Connection) -> None:
+    """sembrar_quimica() y el plan de 5643 en 2026-1 con el guion de T022 (FR-006), con el PI 6.1 y la descripción de
+    prueba, que llega por \\getenv como en Neon y no por un argumento."""
+    sembrar_quimica(conexion)
+    correr_guion(conexion, PLAN_QUIMICA_SQL, {"aplicar": "1", "pi": "6.1"},
+                 {"DESCRIPCION_INSTRUMENTO": DESCRIPCION_DE_PRUEBA})
+
+
+def sembrar_plan_sin_secciones(conexion: psycopg.Connection) -> None:
+    """Alcance de Ambiental y plan de 5643 en 2026-1 con el PI 6.1, sin quimica_2026_1_inventado.sql, así la
+    programación de la siembra trae las secciones de Química (capacitacion_en_develop.feature, US-86)."""
+    correr_guion(conexion, ALCANCE_AMB_SQL, {"aplicar": "1"})
+    correr_guion(conexion, PLAN_QUIMICA_SQL, {"aplicar": "1", "pi": "6.1"},
+                 {"DESCRIPCION_INSTRUMENTO": DESCRIPCION_DE_PRUEBA})
+
+
+def sembrar_resumen_curso(conexion: psycopg.Connection) -> None:
+    """Química con el plan de 5643 en 2026-1 (sembrar_quimica_con_plan) y el plan de 450010 en 2026-2, con su sección 410,
+    como en la variante del avance, para US-91 y US-93 de la spec 009."""
+    sembrar_quimica_con_plan(conexion)
+    C.base_del_avance_007(conexion)
+    # La lista de cursos sale de las secciones que la cuenta alcanza, así que 450010 trae una sección en 2026-2.
+    C.seccion(conexion, "450010", "410")
+
+
 # Siembra en Python de una variante, que corre una sola vez sobre su plantilla con la conexión del dueño.
-SIEMBRAS = {"programacion": C.base_de_partida_006}
+SIEMBRAS = {"programacion": C.base_de_partida_006, "quimica": sembrar_quimica, "quimica_plan": sembrar_quimica_con_plan,
+            "quimica_plan_sin_secciones": sembrar_plan_sin_secciones, "avance": C.base_del_avance_007,
+            "resumen_curso": sembrar_resumen_curso}
 
 
 class Plantillas:
@@ -221,6 +314,24 @@ class Escenario:
     def filas(self, consulta: str, *parametros: object) -> list[tuple[Any, ...]]:
         return self.api.dueno.execute(consulta, parametros or None).fetchall()
 
+    def conteos(self) -> dict[str, int]:
+        """Filas de las tablas de la carga, con su nombre sin esquema, y de cada tabla de acceso, como «acceso.X».
+
+        Las listas de «no ganan ninguna fila» comparan con este conteo, así que un escenario que nombra una tabla de
+        acceso toma su conteo previo con este método y no con api.conteos(), que cuenta solo las de abet. Desde la spec 008
+        suma también las tablas de abet que escriben los guiones de datos de Química (DE_LOS_GUIONES_008), y desde V1_15
+        las cuatro del análisis por indicador de la spec 005 (DE_LA_MEJORA_005).
+        """
+        de_acceso = [fila[0] for fila in self.filas(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'acceso'"
+            " AND table_type = 'BASE TABLE' ORDER BY table_name")]
+        de_v1_15 = [fila[0] for fila in self.filas(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'abet' AND tablename = ANY(%s)", list(DE_LA_MEJORA_005))]
+        de_los_guiones = {tabla: int(self.api.uno(sql.SQL("SELECT count(*) FROM abet.{}").format(sql.Identifier(tabla))))
+                          for tabla in (*DE_LOS_GUIONES_008, *sorted(de_v1_15))}
+        return {**self.api.conteos(), **de_los_guiones, **{f"acceso.{tabla}": int(self.api.uno(
+            sql.SQL("SELECT count(*) FROM acceso.{}").format(sql.Identifier(tabla)))) for tabla in de_acceso}}
+
     def cuenta(self, tabla: str, donde: str = "true", *parametros: object) -> int:
         consulta = sql.SQL("SELECT count(*) FROM abet.{} WHERE ").format(sql.Identifier(tabla)) + sql.SQL(donde)
         return int(self.api.dueno.execute(consulta, parametros or None).fetchone()[0])
@@ -242,7 +353,7 @@ class Escenario:
         """POST del export con la sesión de correo. Guarda el conteo previo, la respuesta y la carga que trae."""
         cliente = self.sesion(correo)
         seccion_id = self.seccion_id(seccion, asignatura)
-        self.antes = self.api.conteos()
+        self.antes = self.conteos()
         self.carga_id = None
         self.respuesta = A.subir(cliente, seccion_id, contenido, nombre, **opciones)
         self.ultimo = (contenido, nombre)
@@ -269,9 +380,57 @@ class Escenario:
     def huella(self, contenido: bytes) -> str:
         return hashlib.sha256(contenido).hexdigest()
 
+    def declarada_antes_del_r17(self, carga_id: int | None) -> None:
+        """declarada_antes_del_r17() de este módulo, para los pasos de otros archivos (spec 005, US-49)."""
+        declarada_antes_del_r17(self, carga_id)
+
     def copia_de(self, texto: str) -> tuple[bytes, str]:
         """Archivo que describe una frase como «una copia de "X" con ...». Devuelve sus bytes y su nombre."""
         return armar_archivo(self, texto)
+
+    # Spec 009. Cargas de Química General con «los niveles [a, b, c, d]» (T014 y T020)
+
+    def publicar_seccion_de_quimica(self, numero: str, niveles: tuple[int, int, int, int], sin_evidencia: int = 0,
+                                    **opciones: Any) -> int:
+        """publicar_seccion_de_quimica() de este módulo, para los pasos y las pruebas de otros archivos."""
+        return publicar_seccion_de_quimica(self, numero, niveles, sin_evidencia, **opciones)
+
+    def publicar_las_tres_del_primer_escenario(self) -> None:
+        """La 701, la 702 y la 703 con los niveles del primer escenario de resumen_del_curso.feature."""
+        for numero, (niveles, sin) in NIVELES_DEL_PRIMER_ESCENARIO_009.items():
+            publicar_seccion_de_quimica(self, numero, niveles, sin)
+
+    # Spec 008. Secciones, exports y peticiones de Química General (T030 a T033)
+
+    def seccion_de(self, numero: str, asignatura: str | None = None, periodo: str | None = None) -> int:
+        """Sección por su número. Sin asignatura, la 70N es de 5643 y las demás de 450002, y sin periodo, 5643 va en
+        2026-1 y 450002 en 2026-2, como en los datos inventados de la spec 008."""
+        asignatura = asignatura or ("5643" if numero.startswith("70") else ASIGNATURA)
+        periodo = periodo or ("2026-1" if asignatura == "5643" else "2026-2")
+        return int(self.uno("SELECT s.seccion_id FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
+                            " JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id"
+                            " WHERE a.codigo = %s AND s.numero = %s AND pe.codigo = %s", asignatura, numero, periodo))
+
+    def export_de_quimica(self, numero: str, niveles: tuple[int, ...] = (3, 4, 2, 3), periodo: str = "20261",
+                          texto: bool = False) -> tuple[bytes, str]:
+        """Export inventado de una sección de 5643, con la hoja y el nombre que declaran su curso y la columna del PI
+        6.1, en .xlsx o como texto UTF-16 con tabuladores. Los códigos son del rango 99 y distintos en cada sección."""
+        g = self.generador
+        curso = f"SINTETICO_{periodo}_5643_{numero}"
+        filas = tuple((f"Inventado {n:02d}", "Estudiante", 99100000 + int(numero) * 100 + n, nivel)
+                      for n, nivel in enumerate(niveles, start=1))
+        export = g.Export(f"gc_{curso}_f", ("Last Name", "First Name", "Username",
+                                            "ABET SO6.1 [Total Pts: 4 Score] |9000061"), filas)
+        if texto:
+            return g.a_texto(export, separador="\t", codificacion="utf-16"), f"gc_{curso}_fullgc_2026-07-15-00-00-00.xls"
+        return bytes(g.a_bytes(export)), f"gc_{curso}_fullgc_2026-07-15-00-00-00.xlsx"
+
+    def pedir(self, ruta: str) -> Any:
+        """GET de la ruta con la sesión de quien la inició al último, o sin cookie si el escenario no inició ninguna."""
+        correo = self.extras.get("con_sesion")
+        cliente = self.sesion(correo) if correo else self.api.cliente()
+        self.respuesta = cliente.get(ruta)
+        return self.respuesta
 
 
 @pytest.fixture
@@ -386,12 +545,45 @@ def _pi_vacio(ctx: Escenario, nombre: str, pi: str, f: str) -> tuple[bytes, str]
     return _con_celda(ctx, nombre, f, pi, None), nombre
 
 
+def _pi_vacio_en_todas_las_filas(ctx: Escenario, nombre: str, pi: str) -> tuple[bytes, str]:
+    """La columna del PI sin ningún nivel en todas las filas de datos, sea cual sea su número (spec 015, T024)."""
+    export = _export(ctx, nombre)
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in range(2, len(export.filas) + 2):
+        export = ctx.generador.con_celda(export, fila, pi, vacio)
+    return _a_bytes(ctx, nombre, export), nombre
+
+
+def _pi_vacio_en_filas(ctx: Escenario, nombre: str, pi: str, filas: str) -> tuple[bytes, str]:
+    """La columna del PI vacía en cada fila de la lista «2 y 6» o «2, 3 y 9», y lo demás sin cambios (spec 005, FR-017)."""
+    export = _export(ctx, nombre)
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in re.findall(r"[0-9]+", filas):
+        assert 2 <= int(fila) <= len(export.filas) + 1, f"el export no tiene la fila de datos {fila}"
+        export = ctx.generador.con_celda(export, int(fila), pi, vacio)
+    return _a_bytes(ctx, nombre, export), nombre
+
+
 def _pi_vacio_en_todas(ctx: Escenario, nombre: str, pi: str, n: str) -> tuple[bytes, str]:
     """La columna del PI sin ningún nivel en las N filas de datos, y las demás columnas sin cambios (spec 004, T012)."""
     export = _export(ctx, nombre)
     assert len(export.filas) == int(n), f"el export trae {len(export.filas)} filas de datos y no {n}"
     vacio = "" if es_de_texto(nombre) else None
     for fila in range(2, len(export.filas) + 2):
+        export = ctx.generador.con_celda(export, fila, pi, vacio)
+    return _a_bytes(ctx, nombre, export), nombre
+
+
+def _pi_vacio_en_filas(ctx: Escenario, nombre: str, pi: str, filas: str) -> tuple[bytes, str]:
+    """La columna del PI vacía en dos o tres filas del export, como «2 y 6» o «2, 3 y 9» (spec 005, FR-017)."""
+    export = _export(ctx, nombre)
+    numeros = [int(f) for f in re.findall(r"[0-9]+", filas)]
+    assert len(set(numeros)) == len(numeros), f"una fila se repite en «{filas}»"
+    for fila in numeros:
+        assert 2 <= fila <= len(export.filas) + 1, \
+            f"la fila {fila} está fuera de las filas de datos 2 a {len(export.filas) + 1}"
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in numeros:
         export = ctx.generador.con_celda(export, fila, pi, vacio)
     return _a_bytes(ctx, nombre, export), nombre
 
@@ -669,7 +861,11 @@ REGLAS_DE_COPIA: list[tuple[str, Any]] = [
     (r'con el Username (?P<v>vacío|[0-9]+) en la fila (?P<f>[0-9]+)', _celda_username),
     (r'cuya columna (?P<pi>[0-9]\.[0-9]) trae "(?P<v>[^"]*)" en la fila (?P<f>[0-9]+)', _celda_pi),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en la fila (?P<f>[0-9]+)', _pi_vacio),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)* y [0-9]+)', _pi_vacio_en_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en sus (?P<n>[0-9]+) filas', _pi_vacio_en_todas),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en todas las filas', _pi_vacio_en_todas_las_filas),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)? y [0-9]+)',
+     _pi_vacio_en_filas),
     (r'con una columna más "(?P<enc>[^"]+)"', _columna_mas),
     (r'con un (?P<v>-?[0-9]+) en la columna (?P<pi>[0-9]\.[0-9]) de las (?P<n>[0-9]+) filas de datos', _nivel_en_todas),
     (r'con la hoja renombrada "(?P<hoja>[^"]+)"(?: y el nombre "(?P<otro>[^"]+)")?', _hoja),
@@ -780,24 +976,43 @@ def contenedor_ole_sin_cifrado(generador: ModuleType) -> bytes:
 
 # Antecedentes
 
-@given(parsers.re(r'una base PostgreSQL 18 desechable con las migraciones V1_01 a V1_(?P<ultima>09|10|11)(?P<resto>.*)'))
+# Migraciones que llegan después de V1_11 y la tarea que construye cada una. La spec 008 toma V1_12 a V1_14 y la V1_12
+# de la spec 005 pasa a V1_15 (FR-004 de la spec 008).
+MIGRACIONES_POR_LLEGAR = {"12": "T020 de la spec 008", "13": "T021 de la spec 008", "14": "T023 de la spec 008",
+                          "15": "T021 de la spec 005"}
+
+
+def migraciones_que_faltan(ultima: str, carpeta: Path = MIGRACIONES) -> list[str]:
+    """Migraciones de V1_12 hasta la última que pide un escenario y que todavía no están en db/migration."""
+    return [f"falta la migración V1_{version} ({tarea})" for version, tarea in MIGRACIONES_POR_LLEGAR.items()
+            if int(version) <= int(ultima) and not list(carpeta.glob(f"V1_{version}__*.sql"))]
+
+
+@given(parsers.re(r'una base PostgreSQL 18 desechable con las migraciones V1_01 a V1_(?P<ultima>09|1[0-5])(?![0-9])(?P<resto>.*)'))
 def _base_desechable(ctx: Escenario, ultima: str, resto: str) -> None:
+    faltan = migraciones_que_faltan(ultima)
+    assert not faltan, "; ".join(faltan)
     con_varias = "varias_secciones_2026_2_inventado.sql" in resto
     guardia = ctx.request.node.get_closest_marker("guardia_en_base") is not None
     ctx.crear_base("varias" if con_varias else "guardia" if guardia else "periodo")
     assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
     assert ctx.uno("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'acceso'"
                    " AND table_name = 'usuario_autorizado'") == 1, "falta la migración V1_09"
-    if ultima in ("10", "11"):
+    if int(ultima) >= 10:
         # V1_10 reemplaza ck_carga_columna_encabezado por la regla J-19 y suma SIN_CALIFICACIONES a los motivos.
         definiciones = dict(ctx.filas("SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conname IN"
                                       " ('ck_carga_columna_encabezado', 'ck_rechazo_fila_motivo')"))
         assert "[Aa][Bb][Ee][Tt]" in definiciones.get("ck_carga_columna_encabezado", ""), "falta la migración V1_10"
         assert "SIN_CALIFICACIONES" in definiciones.get("ck_rechazo_fila_motivo", ""), "falta la migración V1_10"
-    if ultima == "11":
+    if int(ultima) >= 11:
         # V1_11 suma abet.plan_medicion.descripcion_instrumento con ck_plan_medicion_descripcion (spec 005, US-51).
         assert ctx.uno("SELECT count(*) FROM pg_constraint WHERE conname = 'ck_plan_medicion_descripcion'") == 1, \
             "falta la migración V1_11"
+    if int(ultima) >= 15:
+        # V1_15 crea las cuatro tablas del análisis por indicador (spec 005, J-38, T021).
+        assert ctx.uno("SELECT count(*) FROM pg_tables WHERE schemaname = 'abet' AND tablename IN ('mejora_borrador',"
+                       " 'mejora_borrador_pi', 'mejora_declaracion', 'mejora_declaracion_pi')") == 4, \
+            "falta la migración V1_15"
     assert ctx.uno("SELECT count(*) FROM abet.periodo WHERE codigo = '2026-2'") == 1, "faltan los datos de 2026-2"
     if con_varias:
         assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = %s", A.VARIAS_CORREO) == 1
@@ -824,7 +1039,7 @@ def _plan_registrado(ctx: Escenario, pis: str, asignatura: str, periodo: str) ->
     assert registrados == esperados
 
 
-@given(parsers.re(r'(?:que )?"(?P<correo>[^"]+)" tiene la sesión iniciada con rol "(?P<rol>[A-Z]+)"'
+@given(parsers.re(r'(?:que )?"(?P<correo>[^"]+)" tiene la sesión iniciada con rol "(?P<rol>[A-Z_]+)"'
                   r'(?: y acceso\.docente_seccion le asigna la sección (?P<numero>[0-9]+)'
                   r'(?: de "(?P<asignatura>[0-9]+)" en "(?P<periodo>[^"]+)")?)?'))
 def _sesion_iniciada(ctx: Escenario, correo: str, rol: str, numero: str | None, asignatura: str | None,
@@ -865,16 +1080,80 @@ def _subido_antes(ctx: Escenario, quien: str, que: str, numero: str) -> Any:
     return respuesta
 
 
+def _unico_profesor(ctx: Escenario, numero: str) -> str:
+    """El profesor asignado a la sección de 450002, para una subida que no nombra quién sube y llega antes de toda
+    sesión, como en los escenarios de 401 y 403 de semaforo.feature (spec 005)."""
+    correos = [fila[0] for fila in ctx.filas(
+        "SELECT u.correo FROM acceso.docente_seccion d JOIN acceso.usuario_autorizado u USING (usuario_id)"
+        " WHERE d.seccion_id = %s", ctx.seccion_id(numero))]
+    assert len(correos) == 1, f"la sección {numero} no tiene un único profesor asignado: {len(correos)}"
+    return correos[0]
+
+
 @given(parsers.re(r'que (?P<que>"[^"]+"|una copia de "[^"]+" .+?) está subid[oa](?: por "(?P<quien>[^"]+)")? '
                   r'a la sección (?P<numero>[0-9]+)(?: con respuesta 201(?: y su carga_id)?'
                   r'| y su carga está "(?P<estado>[A-Z]+)" con (?P<motivo>[A-Z_]+))'))
 def _subido_a_la_seccion(ctx: Escenario, que: str, quien: str | None, numero: str, estado: str | None,
                          motivo: str | None) -> None:
-    respuesta = _subido_antes(ctx, quien or ctx.profesor, que, numero)
+    respuesta = _subido_antes(ctx, quien or ctx.profesor or _unico_profesor(ctx, numero), que, numero)
     if estado is not None:
         assert respuesta.json()["estado"] == estado
         assert ctx.cuenta("rechazo_fila", "carga_id = %s AND motivo = %s", ctx.carga_previa, motivo) >= 1
-    ctx.antes = ctx.api.conteos()
+    ctx.antes = ctx.conteos()
+
+
+# Dado, la subida con su análisis declarado (spec 005, US-49, T037)
+
+def declarar_la_carga(ctx: Escenario, correo: str, numero: str) -> None:
+    """Declara con declarar() de tests/cargas_de_prueba.py los registros de prueba de la sección en cada PI con
+    calificados, como lo harían las rutas 15 y 16 (FR-017). La 412 usa los suyos y las demás, copias de la 410, los de
+    la 410. Anota la carga en ctx.extras["declaradas"]."""
+    assert ctx.carga_id is not None, ctx.respuesta.text
+    registros = C.REGISTROS_DE_PRUEBA["412" if numero == "412" else "410"]
+    C.declarar(ctx.api.dueno, ctx.carga_id, registros, correo=correo)
+    ctx.extras.setdefault("declaradas", []).append(ctx.carga_id)
+
+
+def declarada_antes_del_r17(ctx: Escenario, carga_id: int | None) -> None:
+    """Declara la carga, si está PUBLICADA y todavía no tiene declaración, antes de que un escenario de las specs 001,
+    003, 004 u 008 pida su R-17.
+
+    Desde US-49 (spec 005, BR-R17-12) el R-17 sale solo con la declaración vigente completa, y la spec dice que esos
+    escenarios «ahora declaran antes de descargar» (US-49 y T037). Sus .feature no lo nombran, así que este paso lo
+    hace con declarar() de tests/cargas_de_prueba.py y los textos de prueba de cada PI. Una carga que no está
+    PUBLICADA o que ya tiene una declaración no cambia, así que el 409 de una carga rechazada y el 403 de una ajena
+    siguen como antes.
+    """
+    if carga_id is None:
+        return
+    estado = ctx.filas("SELECT c.estado, (SELECT count(*) FROM abet.mejora_declaracion d WHERE d.carga_id = c.carga_id)"
+                       " FROM abet.carga c WHERE c.carga_id = %s", carga_id)
+    if estado and estado[0] == ("PUBLICADA", 0):
+        C.declarar(ctx.api.dueno, carga_id)
+
+
+@given(parsers.re(r'que (?:"(?P<correo>[^"]+)" tiene subid[oa] (?P<que_de>"[^"]+"|una copia de "[^"]+" .+?)|'
+                  r'(?P<que>"[^"]+"|una copia de "[^"]+" .+?) está subid[oa]) a la sección (?P<numero>[0-9]+) con '
+                  r'respuesta 201 y su carga_id, con su análisis declarado'))
+def _subido_y_declarado(ctx: Escenario, correo: str | None, que_de: str | None, que: str | None, numero: str) -> None:
+    profesor = correo or _unico_profesor(ctx, numero)
+    texto = que_de or que
+    origen = re.fullmatch(r'una copia de "[^"]*_(?P<seccion>[0-9]{3})\.xlsx" .+', texto)
+    if origen is not None and origen["seccion"] != numero:
+        # semaforo.feature sube a la 411 una copia de la 410. La copia es la del curso de la sección que la recibe, así
+        # que su hoja nombra esa sección, como el export de Blackboard de la 411, y el lector no la rechaza por
+        # SECCION_NO_COINCIDE.
+        contenido, nombre = ctx.copia_de(texto)
+        export = ctx.generador.leer_export(contenido)
+        export = ctx.generador.con_hoja(export, export.hoja.replace(f"_{origen['seccion']}_", f"_{numero}_"))
+        respuesta = ctx.subir(profesor, _a_bytes(ctx, nombre, export), nombre, numero)
+        assert respuesta.status_code == 201, respuesta.text
+        ctx.carga_previa = ctx.carga_id
+    else:
+        respuesta = _subido_antes(ctx, profesor, texto, numero)
+    assert respuesta.status_code == 201 and respuesta.json()["estado"] == "PUBLICADA", respuesta.text
+    declarar_la_carga(ctx, profesor, numero)
+    ctx.antes = ctx.conteos()
 
 
 # Cuando, subidas
@@ -982,18 +1261,23 @@ def _archivo_origen_con(ctx: Escenario, n: str, pares: str) -> None:
 
 # Entonces, lo que gana o no gana la base
 
-def _tablas(lista: str) -> list[str]:
-    return re.findall(r"abet\.(\w+)", lista)
+def tablas_de(lista: str) -> list[tuple[str, str]]:
+    """Esquema y nombre de cada tabla de una lista como «abet.carga, abet.medicion y acceso.sesion»."""
+    return re.findall(r"\b(abet|acceso)\.(\w+)", lista)
 
 
-LISTA = r"abet\.\w+(?:(?:, | y )abet\.\w+)*"
+# Tablas de abet y, desde la spec 008, de acceso (T013), como «acceso.usuario_autorizado y acceso.coordinacion_alcance».
+TABLA = r"(?:abet|acceso)\.\w+"
+LISTA = rf"{TABLA}(?:(?:, | y ){TABLA})*"
 
 
 @then(parsers.re(rf'(?P<lista>{LISTA}) no ganan ninguna fila'))
 def _no_ganan(ctx: Escenario, lista: str) -> None:
-    ahora = ctx.api.conteos()
-    for tabla in _tablas(lista):
-        assert ahora[tabla] == ctx.antes[tabla], f"abet.{tabla} cambió de {ctx.antes[tabla]} a {ahora[tabla]} filas"
+    ahora = ctx.conteos()
+    for esquema, tabla in tablas_de(lista):
+        clave = tabla if esquema == "abet" else f"{esquema}.{tabla}"
+        assert clave in ctx.antes, f"el escenario no tomó el conteo previo de {esquema}.{tabla}, que da ctx.conteos()"
+        assert ahora[clave] == ctx.antes[clave], f"{esquema}.{tabla} cambió de {ctx.antes[clave]} a {ahora[clave]} filas"
 
 
 @then(parsers.re(rf'(?P<lista>{LISTA}) no gana ninguna fila'))
@@ -1009,7 +1293,8 @@ def _gana(ctx: Escenario, tabla: str, n: str) -> None:
 @then(parsers.re(rf'(?P<lista>{LISTA}) no tienen? filas de esa carga'))
 def _sin_filas_de_la_carga(ctx: Escenario, lista: str) -> None:
     assert ctx.carga_id is not None
-    for tabla in _tablas(lista):
+    for esquema, tabla in tablas_de(lista):
+        assert esquema == "abet", f"{esquema}.{tabla} no guarda filas de una carga"
         assert ctx.cuenta(tabla, "carga_id = %s", ctx.carga_id) == 0, tabla
 
 
@@ -1018,20 +1303,49 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
     assert ctx.cuenta("carga", "estado = 'EN_CURSO'") == 0
 
 
-# Entonces, consultas de control Q01 a Q14
+# Entonces, consultas de control Q01 a Q14 y, desde la spec 008, Q18 a Q21
+
+# controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005 y Q18 a Q21 de la spec 008 (FR-021).
+# Q15 vive solo en db/pruebas/pruebas.sql.
+CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 22)}
+CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
+
 
 def consultas_de_control() -> dict[str, str]:
-    """Q01 a Q14 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql."""
+    """Consultas de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql."""
     texto = CONTROLES.read_text(encoding="utf-8")
     bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     return {nombre: consulta.strip() for nombre, consulta in bloques}
 
 
-@then(parsers.re(r'(?:la consulta|las consultas) de control (?P<lista>Q[0-9]{2}(?:, Q[0-9]{2})*(?: y Q[0-9]{2})?) devuelven? 0 filas'))
+def controles_de(lista: str) -> list[str]:
+    """Consultas de una lista como «Q01 a Q14 y Q18 a Q21» o «Q05 y Q18», en el orden en que la lista las nombra."""
+    nombres = []
+    for desde, hasta in re.findall(r"Q([0-9]{2})(?: a Q([0-9]{2}))?", lista):
+        if hasta:
+            assert int(desde) < int(hasta), f"el rango Q{desde} a Q{hasta} no va de menor a mayor"
+            nombres += [f"Q{n:02d}" for n in range(int(desde), int(hasta) + 1)]
+        else:
+            nombres.append(f"Q{desde}")
+    return nombres
+
+
+def exigir_controles(consultas: dict[str, str], pedidas: list[str]) -> None:
+    """controles_neon.sql con Q01 a Q14, solo consultas admitidas y cada consulta que pide el escenario."""
+    faltan = [nombre for nombre in CONTROLES_OBLIGATORIOS if nombre not in consultas]
+    assert not faltan, f"controles_neon.sql: faltan {' y '.join([', '.join(faltan[:-1]), faltan[-1]] if faltan[:-1] else faltan)}"
+    for nombre in sorted(consultas):
+        assert nombre in CONTROLES_ADMITIDOS, f"{nombre} no es una consulta de controles_neon.sql"
+    for nombre in pedidas:
+        assert nombre in consultas, f"{nombre} no está en controles_neon.sql"
+
+
+@then(parsers.re(rf'(?:la consulta|las consultas) de control (?P<lista>{CONTROL}(?:(?:, | y ){CONTROL})*) devuelven? 0 filas'))
 def _controles_en_cero(ctx: Escenario, lista: str) -> None:
-    consultas = consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in range(1, 15)]
-    for nombre in re.findall(r"Q[0-9]{2}", lista):
+    consultas, pedidas = consultas_de_control(), controles_de(lista)
+    exigir_controles(consultas, pedidas)
+    for nombre in pedidas:
         assert ctx.filas(consultas[nombre]) == [], f"{nombre} devuelve filas"
 
 
@@ -1062,7 +1376,7 @@ def _conexion_con_carga_en_curso(ctx: Escenario, numero: str, filas: str | None)
     carrera, reglas = ctx.filas(
         "SELECT (SELECT pm.carrera_id FROM abet.plan_medicion pm JOIN abet.seccion s"
         " ON s.asignatura_id = pm.asignatura_id AND s.periodo_id = pm.periodo_id WHERE s.seccion_id = %s LIMIT 1),"
-        " (SELECT conjunto_reglas_id FROM abet.conjunto_reglas WHERE version = %s)", seccion, A.REGLAS)[0]
+        " (SELECT conjunto_reglas_id FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB'))", seccion, A.REGLAS)[0]
     de_datos = int(filas or 11)
     archivo = ctx.directa.execute(
         "INSERT INTO abet.archivo_origen (sha256, nombre_archivo, hoja, filas_de_datos)"
@@ -1176,6 +1490,13 @@ def _pide_resultados(ctx: Escenario, periodo: str) -> None:
     pedir_resultados(ctx, periodo)
 
 
+@when(parsers.re(r'se envía GET /api/cargas/\{carga_id\}/indicadores'))
+def _pide_indicadores_015(ctx: Escenario) -> None:
+    """La ruta 13 de la carga de la subida, con la cookie de quien inició la sesión al último (spec 015)."""
+    assert ctx.carga_id is not None, "el escenario no tiene carga_id"
+    ctx.pedir(f"/api/cargas/{ctx.carga_id}/indicadores")
+
+
 # Spec 006, los pasos que repiten programacion_docente.feature y secciones_sin_docente.feature
 
 ENCABEZADOS_006 = ("periodo", "asignatura", "seccion", "correo", "curso_blackboard")
@@ -1245,6 +1566,11 @@ def correr_guion_006(ctx: Escenario, *argumentos: str, aplicar: bool = False, en
 @given("una base desechable de partida de la spec 006, en PostgreSQL 18 con las migraciones V1_01 a V1_11, la "
        "vigencia de AMB-2026 en 2026-2 y el plan de medición de 450002 y 450010, sin secciones ni profesores")
 def _base_de_partida_006(ctx: Escenario) -> None:
+    armar_base_de_partida_006(ctx)
+
+
+def armar_base_de_partida_006(ctx: Escenario) -> None:
+    """Base de la variante «programacion», con la vigencia, el plan y ningún profesor, que repiten las specs 006 y 010."""
     ctx.crear_base("programacion")
     assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
     assert ctx.uno("SELECT count(*) FROM pg_constraint WHERE conname = 'ck_plan_medicion_descripcion'") == 1, \
@@ -1274,3 +1600,414 @@ def _guion_aplicado_006(ctx: Escenario) -> None:
                                str(escribir_archivo_006(ctx, ArchivoDeProgramacion())), aplicar=True)
     assert corrida.returncode == 0, corrida.stdout + corrida.stderr
     assert corrida.stdout.splitlines()[-1] == "Cambios guardados.", corrida.stdout
+
+
+# Spec 008. Base desechable, cuentas con alcance y escenarios @playwright (T013 de su tasks.md)
+
+# Piezas que pide cada forma de la base de la spec 008, con la tarea que construye cada una.
+_PIEZAS_DE_QUIMICA = (("db/migration/V1_12__*.sql", "T020"), ("db/migration/V1_13__*.sql", "T021"),
+                      ("db/migration/V1_14__*.sql", "T023"), ("db/datos/alcance_coordinacion_ambiental.sql", "T023"),
+                      ("db/datos/quimica_2026_1_inventado.sql", "T024"))
+_PIEZAS_DEL_PLAN = (*_PIEZAS_DE_QUIMICA, ("db/datos/plan_quimica_2026_1.sql", "T022"))
+_PIEZAS_DEL_CATALOGO = (("db/referencia/industrial_2026.json", "T026"), ("db/herramientas/generar_v1_12.py", "T020"))
+# Cada forma de los Antecedentes de la spec 008 y su variante. La del R-17 nombra la descripción de prueba, que es la
+# misma del plan, así que usa su plantilla. El catálogo parte de V1_11 con la referencia de 7 SO, 21 PI y 53
+# asignaturas, 15 de ellas ya en AMB-2026 (cambio fechado del 2026-11-23 en spec.md).
+FORMAS_DE_LA_BASE_008 = (
+    (r"con los datos de periodo_2026_2_inventado\.sql y quimica_2026_1_inventado\.sql", "quimica", _PIEZAS_DE_QUIMICA),
+    (r"con el plan de 5643 en 2026-1 y los datos de quimica_2026_1_inventado\.sql", "quimica_plan", _PIEZAS_DEL_PLAN),
+    # Cambio del 2026-11-23 (T030 y T033). Los Antecedentes de alcance_coordinacion.feature y periodo_elegido.feature
+    # suman el plan, porque una carga PUBLICADA de la 701 lo exige y sin la vigencia de IND-2026 en 2026-1 el escenario
+    # de la coordinación de Ambiental no probaría nada.
+    (r"con el plan de 5643 en 2026-1 y los datos de periodo_2026_2_inventado\.sql y quimica_2026_1_inventado\.sql",
+     "quimica_plan", _PIEZAS_DEL_PLAN),
+    (rf'con el plan de 5643 en 2026-1 para "IND" con el PI 6\.1, el instrumento «Portafolio 3» y la descripción '
+     rf'"{re.escape(DESCRIPCION_DE_PRUEBA)}"', "quimica_plan", _PIEZAS_DEL_PLAN),
+    (r"con las migraciones V1_01 a V1_11 y la referencia db/referencia/industrial_2026\.json de 7 SO, 21 PI y 53 "
+     r"asignaturas, 15 de ellas también en AMB-2026", "catalogo_industrial", _PIEZAS_DEL_CATALOGO),
+)
+
+
+def forma_de_la_base_008(resto: str) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """Variante y piezas de una forma de la base de la spec 008. Una forma desconocida no adivina su base."""
+    for patron, variante, piezas in FORMAS_DE_LA_BASE_008:
+        if re.fullmatch(patron, resto):
+            return variante, piezas
+    raise AssertionError(f"la base de la spec 008 «{resto}» no tiene variante en conftest.py")
+
+
+def piezas_que_faltan(piezas: tuple[tuple[str, str], ...], raiz: Path = RAIZ) -> list[str]:
+    """Archivos que una forma de la base pide y que todavía no están en el repositorio, con su tarea."""
+    return [f"{patron} ({tarea})" for patron, tarea in piezas if not list(raiz.glob(patron))]
+
+
+@given(parsers.re(r'una base desechable de la spec 008 (?P<resto>con .+)'))
+def _base_de_la_spec_008(ctx: Escenario, resto: str) -> None:
+    variante, piezas = forma_de_la_base_008(resto)
+    faltan = piezas_que_faltan(piezas)
+    assert not faltan, f"la base de la spec 008 espera {', '.join(faltan)}"
+    ctx.crear_base(variante)
+    assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
+
+
+@given(parsers.re(r'"(?P<correo>[^"]+)" con rol "(?P<rol>[A-Z_]+)", activo y con alcance de '
+                  r'(?:la carrera "(?P<carrera>[A-Z]+)"|la asignatura "(?P<asignatura>[0-9]+)" en "(?P<periodo>[^"]+)")'))
+def _con_alcance(ctx: Escenario, correo: str, rol: str, carrera: str | None, asignatura: str | None,
+                 periodo: str | None) -> None:
+    """Cuenta activa con su fila de acceso.coordinacion_alcance (V1_14), que siembran los guiones de datos."""
+    assert ctx.filas("SELECT rol, activo FROM acceso.usuario_autorizado WHERE correo = %s", correo) == [(rol, True)]
+    if carrera is not None:
+        filas = ctx.uno("SELECT count(*) FROM acceso.coordinacion_alcance ca JOIN acceso.usuario_autorizado u"
+                        " USING (usuario_id) JOIN abet.carrera c USING (carrera_id)"
+                        " WHERE u.correo = %s AND c.codigo = %s AND ca.asignatura_id IS NULL", correo, carrera)
+    else:
+        filas = ctx.uno("SELECT count(*) FROM acceso.coordinacion_alcance ca JOIN acceso.usuario_autorizado u"
+                        " USING (usuario_id) JOIN abet.asignatura a USING (asignatura_id)"
+                        " JOIN abet.periodo p USING (periodo_id) WHERE u.correo = %s AND a.codigo = %s"
+                        " AND p.codigo = %s AND ca.carrera_id IS NULL", correo, asignatura, periodo)
+    assert filas == 1, f"{correo} no tiene una sola fila de alcance de {carrera or asignatura}"
+
+
+# Spec 009. Base y cargas del resumen del curso (T014 de su tasks.md)
+
+FORMAS_DE_LA_BASE_009 = (
+    (r"con el plan de 5643 en 2026-1 y los datos inventados de Química", "resumen_curso", _PIEZAS_DEL_PLAN),
+)
+# Niveles de las tres secciones del primer escenario de resumen_del_curso.feature, con un alumno sin evidencia en la 703.
+NIVELES_DEL_PRIMER_ESCENARIO_009 = {"701": ((1, 2, 4, 3), 0), "702": ((0, 1, 5, 4), 0), "703": ((2, 4, 4, 3), 1)}
+
+
+def forma_de_la_base_009(resto: str) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """Variante y piezas de una forma de la base de la spec 009. Una forma desconocida no adivina su base."""
+    for patron, variante, piezas in FORMAS_DE_LA_BASE_009:
+        if re.fullmatch(patron, resto):
+            return variante, piezas
+    raise AssertionError(f"la base de la spec 009 «{resto}» no tiene variante en conftest.py")
+
+
+@given(parsers.re(r'una base desechable de la spec 009 (?P<resto>con .+)'))
+def _base_de_la_spec_009(ctx: Escenario, resto: str) -> None:
+    variante, piezas = forma_de_la_base_009(resto)
+    faltan = piezas_que_faltan(piezas)
+    assert not faltan, f"la base de la spec 009 espera {', '.join(faltan)}"
+    ctx.crear_base(variante)
+    assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
+
+
+def publicar_seccion_de_quimica(ctx: Escenario, numero: str, niveles: tuple[int, int, int, int],
+                                sin_evidencia: int = 0, *, conjunto: str = C.BORRADOR,
+                                reemplaza: int | None = None, estado: str = "PUBLICADA") -> int:
+    """Carga PUBLICADA inventada de una sección de 5643 en 2026-1 con el PI 6.1 y los alumnos de «los niveles [a, b, c, d]».
+
+    Los códigos son del rango 99 y distintos en cada sección, la carga es de IND con el conjunto de reglas dado (el
+    borrador de Industrial por omisión) y la sube el profesor de la sección, salvo en la 704, que no tiene. Una sección
+    que no existe, o que ya tiene una carga PUBLICADA sin que se diga cuál reemplaza, hace fallar el paso. estado deja la
+    carga en otro estado, como RECHAZADA, para las pruebas de la sección sin carga publicada.
+    """
+    seccion = ctx.filas("SELECT s.seccion_id FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
+                        " JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id"
+                        " WHERE a.codigo = '5643' AND pe.codigo = '2026-1' AND s.numero = %s", numero)
+    assert seccion, f"la sección {numero} de 5643 no existe en 2026-1"
+    if reemplaza is None and estado == "PUBLICADA":
+        assert ctx.cuenta("carga", "seccion_id = %s AND estado = 'PUBLICADA'", seccion[0][0]) == 0, \
+            f"la sección {numero} ya tiene una carga PUBLICADA"
+    intento = ctx.cuenta("carga", "seccion_id = %s", seccion[0][0])
+    carga = C.publicar(
+        ctx.api.dueno, asignatura="5643", numero=numero, pis=("6.1",), periodo="2026-1", carrera="IND",
+        conjunto=conjunto, reemplaza=reemplaza, estado=estado,
+        subida_por=f"docente{numero}@example.invalid" if numero in ("701", "702", "703") else None,
+        filas=C.filas_por_nivel(niveles, desde=99200000 + int(numero) * 100, sin_evidencia=sin_evidencia),
+        nombre_archivo=f"resumen_curso_{numero}_{intento}.xlsx")
+    ctx.extras.setdefault("cargas", {})[numero] = carga
+    return carga
+
+
+@given(parsers.re(r'la (?P<numero>70[1-4]) publicada con los niveles '
+                  r'\[(?P<niveles>[0-9]+(?:, [0-9]+){3})\](?P<sin> y un alumno sin evidencia)?'))
+def _publicada_con_niveles(ctx: Escenario, numero: str, niveles: str, sin: str | None) -> None:
+    conteos = tuple(int(n) for n in niveles.split(", "))
+    publicar_seccion_de_quimica(ctx, numero, conteos, 1 if sin else 0)  # type: ignore[arg-type]
+
+
+@given(parsers.re(r'la 701, la 702 y la 703 publicadas con los niveles del (?:primer escenario|escenario anterior) '
+                  r'y la 704 sin carga'))
+def _tres_publicadas_del_primer_escenario(ctx: Escenario) -> None:
+    ctx.publicar_las_tres_del_primer_escenario()
+    assert ctx.cuenta("carga", "seccion_id = %s", ctx.seccion_de("704")) == 0
+
+
+@when(parsers.re(r'corre la consulta de control (?P<control>Q(?:18|19|20|21))$'))
+def _corre_control_008(ctx: Escenario, control: str) -> None:
+    """Consulta de control nueva de la spec 008 (FR-021), leída de controles_neon.sql, sobre la base del escenario."""
+    consultas = consultas_de_control()
+    exigir_controles(consultas, [control])
+    ctx.extras["control"] = ctx.filas(consultas[control])
+
+
+def registrar_playwright(nodo: Any, escenario: str, etiquetas: set[str], cubiertos: dict[str, list[str]],
+                         texto: str) -> None:
+    """Deja constancia de un paso de un escenario @playwright y de las pruebas de e2e/ del Front que lo comprueban."""
+    assert "playwright" in etiquetas, f"«{escenario}» no lleva @playwright"
+    pruebas = cubiertos.get(escenario)
+    assert pruebas, f"el escenario «{escenario}» no tiene pruebas de e2e/ anotadas"
+    ajenas = [prueba for prueba in pruebas if not prueba.startswith("e2e/")]
+    assert not ajenas, f"«{escenario}» anota pruebas fuera de e2e/: {'; '.join(ajenas)}"
+    nodo.user_properties.append(("delegado_a_playwright", f"{texto} → {'; '.join(pruebas)}"))
+
+
+def delegar_a_playwright(request: pytest.FixtureRequest, cubiertos: dict[str, list[str]], texto: str) -> None:
+    """registrar_playwright() con el escenario que pytest-bdd arma para la prueba en curso."""
+    plantilla = scenario_wrapper_template_registry[request.node.function]
+    registrar_playwright(request.node, plantilla.name, set(plantilla.tags), cubiertos, texto)
+
+
+# Spec 010. Antecedentes de sus cuatro .feature y archivo base con nombres (T014 de su tasks.md)
+
+# Piezas que pide cada forma de la base de la spec 010, con la tarea que construye cada una.
+MIGRACION_V1_16 = ("db/migration/V1_16__*.sql", "T020")
+NOMBRES_INVENTADOS_010 = {
+    "docente410@example.invalid": "Profesor Inventado Cuatrocientos Diez",
+    "docente411@example.invalid": "Profesor Inventado Cuatrocientos Once",
+    "docente701@example.invalid": "Profesor Inventado Setecientos Uno",
+    "docente702@example.invalid": "Profesor Inventado Setecientos Dos",
+    "docente703@example.invalid": "Profesor Inventado Setecientos Tres",
+}
+NOMBRES_DE_LA_PROGRAMACION_010 = ("Profesor Inventado Cuatrocientos Diez", "Profesor Inventado Cuatrocientos Once")
+
+
+def piezas_de_la_spec_010_que_faltan(raiz: Path = RAIZ) -> list[str]:
+    """Piezas de la spec 010 que una base de sus Antecedentes pide y que todavía no están, con su tarea."""
+    return [f"{patron} ({tarea})" for patron, tarea in (MIGRACION_V1_16,) if not list(raiz.glob(patron))]
+
+
+def nombres_que_faltan_010(ctx: Escenario) -> list[str]:
+    """Correos de las semillas que no traen su nombre inventado de las convenciones de spec.md (T022), sin repetir nombres."""
+    en_la_base = dict(ctx.filas("SELECT correo, nombre FROM acceso.usuario_autorizado WHERE correo = ANY(%s)",
+                                list(NOMBRES_INVENTADOS_010)))
+    return [correo for correo, nombre in NOMBRES_INVENTADOS_010.items() if en_la_base.get(correo) != nombre]
+
+
+def exigir_v1_16(ctx: Escenario) -> None:
+    """La base trae la columna nombre de V1_16, con su restricción, o el escenario nombra la pieza que falta."""
+    faltan = piezas_de_la_spec_010_que_faltan()
+    assert not faltan, f"la base de la spec 010 espera {', '.join(faltan)}"
+    assert ctx.uno("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'acceso'"
+                   " AND table_name = 'usuario_autorizado' AND column_name = 'nombre'") == 1, "falta la migración V1_16"
+    assert ctx.uno("SELECT count(*) FROM pg_constraint WHERE conname = 'ck_usuario_autorizado_nombre'") == 1, \
+        "falta la migración V1_16"
+
+
+@given("una base desechable migrada hasta V1_16")
+def _base_migrada_hasta_v1_16(ctx: Escenario) -> None:
+    """Base de los datos de 2026-2 con las migraciones V1_01 a V1_16, en el clúster desechable y con el rol abet_app."""
+    faltan = piezas_de_la_spec_010_que_faltan()
+    assert not faltan, f"la base de la spec 010 espera {', '.join(faltan)}"
+    ctx.crear_base("periodo")
+    assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
+    exigir_v1_16(ctx)
+
+
+@given("una base desechable de la spec 010 con los datos inventados de Ambiental en 2026-2 y de Química en 2026-1 y sus "
+       "nombres inventados")
+def _base_de_la_spec_010(ctx: Escenario) -> None:
+    """Base de Ambiental en 2026-2 y de Química en 2026-1 con su plan, V1_16 y los nombres inventados de las semillas."""
+    faltan = piezas_de_la_spec_010_que_faltan()
+    assert not faltan, f"la base de la spec 010 espera {', '.join(faltan)}"
+    ctx.crear_base("quimica_plan")
+    assert ctx.uno("SHOW server_version_num").startswith("18"), "la base desechable no es PostgreSQL 18"
+    exigir_v1_16(ctx)
+    sin_nombre = nombres_que_faltan_010(ctx)
+    assert not sin_nombre, (f"las semillas de db/datos/ no traen el nombre inventado de {len(sin_nombre)} profesores"
+                            " (T022)")
+
+
+@given(parsers.re(r"una base desechable de partida de la spec 006, en PostgreSQL 18 con las migraciones V1_01 a V1_16, "
+                  r"la vigencia de AMB-2026 en 2026-2 y el plan de medición de 450002 y 450010, sin secciones ni "
+                  r"profesores"))
+def _base_de_partida_006_con_nombre(ctx: Escenario) -> None:
+    """La base de partida de la spec 006 con V1_16, para que la columna nombre del archivo tenga dónde guardarse."""
+    faltan = piezas_de_la_spec_010_que_faltan()
+    assert not faltan, f"la base de la spec 010 espera {', '.join(faltan)}"
+    armar_base_de_partida_006(ctx)
+    exigir_v1_16(ctx)
+
+
+def archivo_con_nombres_006(ctx: Escenario) -> ArchivoDeProgramacion:
+    """Archivo base de la spec 006 con la columna nombre al final, que nace con los nombres de las dos filas."""
+    archivo = archivo_006(ctx)
+    assert "nombre" not in archivo.encabezados, "el archivo del escenario ya trae la columna nombre"
+    archivo.encabezados.append("nombre")
+    for fila, nombre in zip(archivo.filas, NOMBRES_DE_LA_PROGRAMACION_010, strict=True):
+        fila.append(nombre)
+    return archivo
+
+
+@given("el archivo base con nombres en tmp_path")
+def _archivo_base_con_nombres(ctx: Escenario) -> None:
+    archivo = archivo_con_nombres_006(ctx)
+    assert tuple(archivo.encabezados) == (*ENCABEZADOS_006, "nombre")
+    assert [fila[3] for fila in archivo.filas] == ["docente410@example.invalid", "docente411@example.invalid"]
+    assert [fila[-1] for fila in archivo.filas] == list(NOMBRES_DE_LA_PROGRAMACION_010)
+
+
+# Q15 de db/pruebas/pruebas.sql, que corren la spec 001 (US-04) y la spec 010 (US-95) sobre la base del escenario
+
+PRUEBAS_SQL = RAIZ / "db" / "pruebas" / "pruebas.sql"
+
+
+def bloque_de_q15(texto: str | None = None) -> str:
+    """Bloque DO de Q15 tal como está en pruebas.sql, sin la consulta de Q04 ni ningún otro bloque."""
+    texto = PRUEBAS_SQL.read_text(encoding="utf-8") if texto is None else texto
+    inicio = texto.index("-- Q15 (US-04")
+    bloque = re.search(r"^DO \$\$\n.*?^END \$\$;$", texto[inicio:], flags=re.S | re.M)
+    assert bloque is not None, "pruebas.sql no trae el bloque DO de Q15"
+    assert "FALLA Q15" in bloque.group(0), "el primer bloque DO después de «-- Q15» no es el de Q15"
+    return bloque.group(0)
+
+
+def correr_q15(ctx: Escenario) -> subprocess.CompletedProcess[str]:
+    """Corre el bloque de Q15 con psql sobre la base del escenario, siempre en el clúster desechable. El código de
+    salida es 0 si Q15 pasa, y la salida de errores trae su NOTICE o su FALLA."""
+    entorno = _modulo_de_pruebas("base_desechable")._entorno()
+    return subprocess.run([entorno.get("PSQL", "psql"), "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d",
+                           ctx.api.base.nombre, "-c", bloque_de_q15()],
+                          env={**entorno, "PGOPTIONS": "-c client_min_messages=notice"},
+                          capture_output=True, text=True, check=False)
+
+
+# Spec 010. Profesores y R-17 de profesores_en_el_r17.feature y privacidad_del_nombre.feature (T032 a T035)
+
+EXPORT_410_010 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
+HOJA_R17 = "Cursos de Carrera"
+
+
+def _asignatura_de(numero: str) -> str:
+    """La 70N es de 5643 y las demás de 450002, como en los datos inventados de la spec 008."""
+    return "5643" if numero.startswith("70") else ASIGNATURA
+
+
+def profesor_de_la_seccion_010(ctx: Escenario, numero: str) -> str:
+    """Correo del profesor inventado que dicta la sección en las semillas, docente70N@example.invalid o docente41N."""
+    return f"docente{numero}@example.invalid"
+
+
+def publicar_y_declarar_010(ctx: Escenario, numero: str, asignatura: str | None = None, periodo: str | None = None,
+                            por: str | None = None, coordinacion: bool = False) -> int:
+    """Sube el export inventado de la sección por la ruta 5 como su profesor, declara su análisis y la deja PUBLICADA.
+
+    El export de 450002 es el de la 410 del generador y el de 5643 es el de ctx.export_de_quimica(). Con coordinacion,
+    para una sección sin profesor como la 704, la carga se sube con un profesor asignado un instante y la cuenta de la
+    coordinación queda como autora (subida_por) con el corte 2 que la API todavía no tiene, sin cambiar la asignación
+    de nadie al terminar. Guarda la carga en ctx.extras["cargas_010"] y deja en ctx.extras["quien_010"] a quien genera.
+    """
+    asignatura = asignatura or _asignatura_de(numero)
+    seccion_id = ctx.seccion_de(numero, asignatura, periodo)
+    if asignatura == "5643":
+        contenido, nombre = ctx.export_de_quimica(numero)
+    else:
+        contenido, nombre = ctx.de_inventados(EXPORT_410_010), EXPORT_410_010
+    quien = por or profesor_de_la_seccion_010(ctx, numero)
+    temporal = None
+    if coordinacion:
+        asignados = ctx.filas("SELECT 1 FROM acceso.docente_seccion WHERE seccion_id = %s", seccion_id)
+        assert not asignados, f"la {numero} ya tiene profesor y no necesita al de la coordinación"
+        temporal = "docente703@example.invalid"
+        ctx.api.dueno.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                              (ctx.usuario_id(temporal), seccion_id))
+    respuesta = A.subir(ctx.sesion(temporal or quien), seccion_id, contenido, nombre)
+    assert respuesta.status_code == 201 and respuesta.json()["estado"] == "PUBLICADA", respuesta.text
+    carga_id = int(respuesta.json()["carga_id"])
+    C.declarar(ctx.api.dueno, carga_id, correo=temporal or quien)
+    if coordinacion:
+        ctx.api.dueno.execute("UPDATE abet.carga SET subida_por = %s WHERE carga_id = %s", (ctx.usuario_id(quien), carga_id))
+        ctx.api.dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id = %s AND seccion_id = %s",
+                              (ctx.usuario_id(temporal), seccion_id))
+    ctx.carga_id = carga_id
+    ctx.extras.setdefault("cargas_010", {})[numero] = carga_id
+    ctx.extras["quien_010"] = quien
+    return carga_id
+
+
+@given(parsers.re(r'la (?P<numero>[0-9]+)(?: y la (?P<otra>[0-9]+))?(?: de (?P<asignatura>[0-9]+))?'
+                  r'(?: en (?P<periodo>[0-9]{4}-[0-9]))? publicadas? '
+                  r'(?:por (?P<correo>[^ ]+)(?P<corte> en el corte 2)? )?con su análisis declarado'))
+def _publicada_con_su_analisis_010(ctx: Escenario, numero: str, otra: str | None, asignatura: str | None,
+                                   periodo: str | None, correo: str | None, corte: str | None) -> None:
+    for seccion in (numero, otra):
+        if seccion is not None:
+            publicar_y_declarar_010(ctx, seccion, asignatura, periodo, por=correo, coordinacion=corte is not None)
+            if otra is not None:
+                ctx.extras["quien_010"] = profesor_de_la_seccion_010(ctx, numero)
+
+
+def sembrar_profesor_010(ctx: Escenario, correo: str, nombre: str, numero: str, asignatura: str, *,
+                         rol: str = "PROFESOR", activo: bool = True) -> None:
+    """Usuario con nombre asignado a la sección en acceso.docente_seccion, sembrado por el dueño de la base."""
+    ctx.api.dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol, activo, nombre) VALUES (%s, %s, %s, %s)",
+                          (correo, rol, activo, nombre))
+    ctx.api.dueno.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                          (ctx.usuario_id(correo), ctx.seccion_de(numero, asignatura)))
+
+
+@given(parsers.re(r'"(?P<correo>[^"]+)" con el nombre "(?P<nombre>[^"]+)" asignado a la (?P<numero>[0-9]+) de '
+                  r'"?(?P<asignatura>[0-9]+)"?'))
+def _profesor_con_nombre_asignado_010(ctx: Escenario, correo: str, nombre: str, numero: str, asignatura: str) -> None:
+    sembrar_profesor_010(ctx, correo, nombre, numero, asignatura)
+
+
+@given(parsers.re(r'una cuenta COORDINADOR inactiva "(?P<correo>[^"]+)" con el nombre "(?P<nombre>[^"]+)" asignada a la '
+                  r'(?P<numero>[0-9]+) de (?P<asignatura>[0-9]+)'))
+def _coordinador_inactivo_asignado_010(ctx: Escenario, correo: str, nombre: str, numero: str, asignatura: str) -> None:
+    sembrar_profesor_010(ctx, correo, nombre, numero, asignatura, rol="COORDINADOR", activo=False)
+
+
+@given(parsers.re(r'"(?P<correo>[^"]+)" con el nombre nulo'))
+def _profesor_con_nombre_nulo_010(ctx: Escenario, correo: str) -> None:
+    ctx.api.dueno.execute("UPDATE acceso.usuario_autorizado SET nombre = NULL WHERE correo = %s", (correo,))
+    assert ctx.uno("SELECT nombre IS NULL FROM acceso.usuario_autorizado WHERE correo = %s", correo) is True
+
+
+@given(parsers.re(r'"(?P<correo>[^"]+)" dado de baja con activo falso'))
+def _dado_de_baja_010(ctx: Escenario, correo: str) -> None:
+    assert ctx.api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s",
+                                 (correo,)).rowcount == 1
+
+
+@given(parsers.re(r'la (?P<numero>[0-9]+) de (?P<asignatura>[0-9]+) sin filas en acceso\.docente_seccion'))
+def _seccion_sin_profesor_010(ctx: Escenario, numero: str, asignatura: str) -> None:
+    assert ctx.uno("SELECT count(*) FROM acceso.docente_seccion WHERE seccion_id = %s",
+                   ctx.seccion_de(numero, asignatura)) == 0
+
+
+def generar_r17_010(ctx: Escenario, quien: str | None = None, veces: int = 1) -> None:
+    """Descarga el R-17 de ctx.carga_id por la ruta 7 con la sesión de quien y guarda cada libro leído con openpyxl."""
+    correo = quien or ctx.extras["quien_010"]
+    libros = []
+    for _ in range(veces):
+        respuesta = ctx.sesion(correo).get(f"/api/cargas/{ctx.carga_id}/r17.xlsx")
+        ctx.respuesta = respuesta
+        libros.append(respuesta)
+    ctx.extras["libros_010"] = libros
+    ctx.extras["quien_010"] = correo
+
+
+def hoja_r17_010(ctx: Escenario, indice: int = -1) -> Any:
+    """Hoja «Cursos de Carrera» del R-17 descargado, o falla con el código HTTP y sin repetir el cuerpo."""
+    respuesta = ctx.extras["libros_010"][indice]
+    assert respuesta.status_code == 200, f"la ruta 7 respondió {respuesta.status_code}"
+    return load_workbook(io.BytesIO(respuesta.content))[HOJA_R17]
+
+
+@when("se genera el R-17 de esa carga")
+def _genera_el_r17_010(ctx: Escenario) -> None:
+    generar_r17_010(ctx)
+
+
+@when("se genera el R-17 de esa carga dos veces")
+def _genera_el_r17_dos_veces_010(ctx: Escenario) -> None:
+    generar_r17_010(ctx, veces=2)
+
+
+@when(parsers.re(r'(?P<correo>[^ "]+@[^ "]+) genera el R-17 de esa carga'))
+def _genera_el_r17_como_010(ctx: Escenario, correo: str) -> None:
+    generar_r17_010(ctx, correo)

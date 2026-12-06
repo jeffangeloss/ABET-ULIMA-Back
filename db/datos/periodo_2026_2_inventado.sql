@@ -1,11 +1,13 @@
 -- Datos operativos del periodo 2026-2 con datos inventados (script de datos, no migración; US-03, US-04, FR-006,
 -- D-09 y D-13). Siembra la vigencia del catálogo AMB-2026 en 2026-2, las secciones 410 y 411 de 450002, su plan de
--- medición con los PI 5.1, 5.2 y 5.3 del SO 5, un coordinador y dos profesores de prueba y la sección de cada
--- profesor. No asigna contraseñas, que el comando de US-05 guarda aparte como hash, ni crea estudiantes ni cargas.
+-- medición con los PI 5.1, 5.2 y 5.3 del SO 5, un coordinador y dos profesores de prueba, la sección de cada
+-- profesor y, desde V1_14, el alcance de la carrera AMB de la coordinación. No asigna contraseñas, que el comando de
+-- US-05 guarda aparte como hash, ni crea estudiantes ni cargas.
 -- Todo es inventado. Los correos terminan en @example.invalid y el archivo no trae códigos de estudiante.
 -- Se corre con el usuario dueño de la base y la conexión directa, después de V1_09, y se puede repetir. Cada INSERT
--- usa ON CONFLICT DO NOTHING, así que otra corrida no duplica filas ni cambia las que ya existen, y la comprobación
--- final detiene el script, y deshace todo, si una fila existente no es la que el script espera.
+-- usa ON CONFLICT DO NOTHING, así que otra corrida no duplica filas ni cambia las que ya existen, salvo el nombre nulo
+-- de un profesor, que completa el último INSERT de usuarios si la base ya tiene V1_16 (spec 010). La comprobación final
+-- detiene el script, y deshace todo, si una fila existente no es la que el script espera.
 -- En las pruebas va después de db/pruebas/datos_sinteticos.sql, que ya trae la vigencia, la sección 410 y su plan.
 --
 --   psql "host=$NEON_HOST dbname=$NEON_DB user=$NEON_DB_USER sslmode=verify-full sslrootcert=system" \
@@ -51,6 +53,23 @@ VALUES ('coordinacion@example.invalid', 'COORDINADOR'),
        ('docente411@example.invalid', 'PROFESOR')
 ON CONFLICT DO NOTHING;
 
+-- Desde V1_16 (spec 010, FR-013) cada profesor lleva su nombre inventado, y la cuenta COORDINADOR queda sin nombre. Una
+-- segunda corrida completa solo el nombre nulo de un usuario que ya existe y no cambia uno que ya tiene.
+DO $$
+BEGIN
+    -- Una base anterior a V1_16 no tiene la columna nombre y solo recibe los usuarios del INSERT anterior, así que las
+    -- bases de prueba que migran por partes siguen sirviendo.
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'acceso'
+               AND table_name = 'usuario_autorizado' AND column_name = 'nombre') THEN
+        INSERT INTO acceso.usuario_autorizado (correo, rol, nombre)
+        VALUES ('coordinacion@example.invalid', 'COORDINADOR', NULL),
+               ('docente410@example.invalid', 'PROFESOR', 'Profesor Inventado Cuatrocientos Diez'),
+               ('docente411@example.invalid', 'PROFESOR', 'Profesor Inventado Cuatrocientos Once')
+        ON CONFLICT (correo) DO UPDATE SET nombre = coalesce(acceso.usuario_autorizado.nombre, EXCLUDED.nombre);
+    END IF;
+END
+$$;
+
 -- Cada profesor dicta su sección. El coordinador no tiene secciones, porque ve todas las de la carrera.
 INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)
 SELECT u.usuario_id, s.seccion_id
@@ -61,6 +80,22 @@ JOIN abet.periodo pe ON pe.codigo = '2026-2'
 JOIN abet.asignatura a ON a.codigo = '450002'
 JOIN abet.seccion s ON s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id AND s.numero = v.numero
 ON CONFLICT DO NOTHING;
+
+-- Desde V1_14 (spec 008), la coordinación de prueba ve la carrera AMB por su fila de acceso.coordinacion_alcance, la
+-- misma que db/datos/alcance_coordinacion_ambiental.sql da en Neon a las coordinaciones de hoy. En una base anterior a
+-- V1_14 la tabla no existe y el bloque no hace nada.
+DO $$
+BEGIN
+    IF to_regclass('acceso.coordinacion_alcance') IS NOT NULL THEN
+        EXECUTE $q$
+            INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id)
+            SELECT u.usuario_id, c.carrera_id
+            FROM acceso.usuario_autorizado u JOIN abet.carrera c ON c.codigo = 'AMB'
+            WHERE u.correo = 'coordinacion@example.invalid'
+            ON CONFLICT DO NOTHING$q$;
+    END IF;
+END
+$$;
 
 -- Comprobación final. Cada dato del periodo queda como lo describe la cabecera, aunque ya existiera antes.
 DO $$

@@ -100,12 +100,13 @@ def _repetibles(ctx: Escenario) -> None:
 
 
 def _controles() -> dict[str, str]:
-    """Q01 a Q14 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql."""
+    """Q01 a Q14 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql. Desde la spec 008 el archivo
+    suma Q18 a Q21 (FR-021) y desde la spec 005 Q16 y Q17, que estos escenarios de la spec 001 no nombran."""
     texto = CONTROLES.read_text(encoding="utf-8")
     bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     consultas = {nombre: consulta.strip() for nombre, consulta in bloques}
-    assert sorted(consultas) == [f"Q{n:02d}" for n in range(1, 15)]
-    return consultas
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 22))]
+    return {nombre: consulta for nombre, consulta in consultas.items() if nombre <= "Q14"}
 
 
 def _conexion_de_la_aplicacion(ctx: Escenario) -> None:
@@ -346,7 +347,7 @@ PUBLICAR = (
        JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002'
        JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id AND pe.codigo = '2026-2'
        JOIN abet.archivo_origen ao ON ao.nombre_archivo = 'export_inventado_411.xlsx'
-       JOIN abet.conjunto_reglas cr ON cr.version = 'R-2026-BORRADOR'
+       JOIN abet.conjunto_reglas cr ON cr.version = 'R-2026-BORRADOR' AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')
        JOIN acceso.usuario_autorizado u ON u.correo = 'docente411@example.invalid'
        WHERE s.numero = '411'""",
     """INSERT INTO abet.carga_columna (carga_id, seccion_id, carrera_id, periodo_id, asignatura_id, plan_medicion_id,
@@ -749,10 +750,13 @@ def _correr_q04(ctx: Escenario) -> None:
 
 @when("corre la consulta Q15, nueva en pruebas.sql, que aplica el filtro de columnas de Q04 al esquema acceso")
 def _correr_q15(ctx: Escenario) -> None:
-    assert "Q15" in (RAIZ / "db" / "pruebas" / "pruebas.sql").read_text(encoding="utf-8")
-    q04 = _controles()["Q04"]
-    assert "table_schema = 'abet'" in q04
-    ctx.extras["q15"] = ctx.filas(q04.replace("table_schema = 'abet'", "table_schema = 'acceso'"))
+    # Cambio del 2026-11-25 (spec 010, FR-002). El paso corre el bloque de Q15 de pruebas.sql sobre la base del escenario
+    # y no el texto de Q04, que no vigila la columna nombre de V1_16 ni las columnas de otras tablas de acceso.
+    for plugin in ctx.request.config.pluginmanager.get_plugins():
+        if (getattr(plugin, "__file__", "") or "").endswith("aceptacion/pasos/conftest.py"):
+            ctx.extras["q15"] = plugin.correr_q15(ctx)
+            return
+    raise AssertionError("no se encuentra tests/aceptacion/pasos/conftest.py")
 
 
 @then("Q04 devuelve 0 filas")
@@ -762,4 +766,8 @@ def _q04_en_cero(ctx: Escenario) -> None:
 
 @then("Q15 devuelve solo la columna de correo de acceso.usuario_autorizado")
 def _q15_solo_el_correo(ctx: Escenario) -> None:
-    assert ctx.extras["q15"] == [("usuario_autorizado", "correo")]
+    # Desde V1_16 (spec 010) Q15 encuentra también la columna nombre del mismo usuario, y pasa si y solo si encuentra
+    # exactamente el correo y el nombre de acceso.usuario_autorizado, sin ninguna otra columna de acceso.
+    corrida = ctx.extras["q15"]
+    assert corrida.returncode == 0, corrida.stderr
+    assert "ok Q15" in corrida.stderr, corrida.stderr

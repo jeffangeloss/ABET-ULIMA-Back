@@ -28,7 +28,10 @@ el nombre del archivo, de la hoja, un código, un valor leído, el DETAIL de Pos
 
 GET /api/cargas?seccion_id= (corte 2, BR-CARGA-20) responde la lista resumida de las cargas al
 alcance del usuario, de la más reciente a la más antigua. Sin seccion_id lista las de las secciones que
-app/permisos.secciones_visibles() da en PERIODO_VIGENTE, y con seccion_id, las de esa sección si
+app/permisos.secciones_visibles() da en el periodo del parámetro aditivo periodo o, sin él, en PERIODO_VIGENTE
+(cambio fechado de BR-CARGA-20, spec 008, T033). Un periodo con otra forma que AAAA-C responde el 422 de la ruta 4,
+y uno bien formado sin secciones del usuario, una lista vacía. Con seccion_id el periodo no se usa, porque la
+sección ya lo fija. Con seccion_id, las de esa sección si
 app/permisos.puede_leer() la alcanza, o el 403 único si no, también para un entero que no es el de
 ninguna sección, como 0. Un seccion_id que no es un entero responde 422 con el texto de la forma
 inesperada.
@@ -37,7 +40,19 @@ GET /api/cargas/{carga_id} responde la constancia, con el mensaje de cada rechaz
 GET /api/cargas/{carga_id}/r17.xlsx el libro del R-17 de una carga PUBLICADA, con las cabeceras del
 contrato. Las dos leen con app/permisos.puede_leer(), así que el coordinador alcanza cualquier
 sección. Una sección o una carga que no existe responde el mismo 403 que una ajena, porque un 404
-distinto revelaría qué identificadores existen (sección 9 del contrato, propuesta).
+distinto revelaría qué identificadores existen (sección 9 del contrato, propuesta). La ruta del R-17 responde
+con el código y el mensaje de cada abet_carga.r17.R17NoDisponible: 409 para una carga que no está PUBLICADA, que
+manda, 409 «Complete la causa y la acción de cada indicador en la página de la carga antes de descargar el R-17.»
+para una carga PUBLICADA sin su declaración vigente completa, también para el coordinador (DeclaracionPendiente,
+BR-R17-12, sección 13.6 del contrato), y 422 para una sección que no cabe en la plantilla. r17.generar() lee la
+constancia, las cifras y la declaración en una sola transacción READ ONLY y REPEATABLE READ.
+
+GET /api/cargas/{carga_id}/indicadores (ruta 13 de la spec 005, T031, BR-MEJORA-01 a BR-MEJORA-05) responde las
+cifras de cada PI de una carga PUBLICADA con su semáforo, su hallazgo y su tipo de registro, armadas por
+app/rutas/resultados.indicadores_de_la_carga() con las funciones puras de abet_carga/resultados.py. Lee el alcance,
+el estado, CORTE_ROJO de abet.parametro_valor y la vista en una sola transacción READ ONLY con REPEATABLE READ, y
+responde en el orden 401, 403 (el único, también para una carga que no existe) y 409 para una carga RECHAZADA o
+REEMPLAZADA. No tiene cuerpo ni parámetros de consulta, así que no responde 422 por la forma.
 """
 
 from __future__ import annotations
@@ -58,7 +73,8 @@ from abet_carga import constancia, r17
 from abet_carga.carga import Resultado, ResultadoCarga, cargar
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
-from app.configuracion import FORMA_INESPERADA, REGISTRO, ajustes_de, conexion, error
+from app.rutas import resultados
+from app.configuracion import FORMA_INESPERADA, PERIODO, PERIODO_MAL_FORMADO, REGISTRO, ajustes_de, conexion, error
 
 # BR-ACCESO-10. El router exige la sesión, así que ninguna ruta suya responde sin ella aunque la olvide.
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
@@ -68,12 +84,15 @@ CONFIRMACION_INVALIDA = "La sección confirmada no es la sección elegida. No se
 # admite cualquier entero, como el seccion_id de la ruta de subida, y uno que no existe recibe el 403 único.
 _ENTERO_POSITIVO = re.compile(r"[1-9][0-9]{0,17}")
 _ENTERO = re.compile(r"[+-]?[0-9]{1,18}")
+SIN_SEMAFORO = "La carga no está publicada y no tiene semáforo."
 _SECCION_DE_LA_CARGA = "SELECT seccion_id FROM abet.carga WHERE carga_id = %s"
 # reemplaza y seccion_id se declaran solo en el esquema OpenAPI. Las rutas los leen después de comprobar el alcance,
 # como pide el orden de BR-CARGA-03, y no con la conversión de FastAPI, que respondería su 422 antes que el 403.
 _REEMPLAZA = {"name": "reemplaza", "in": "query", "required": False,
               "schema": {"type": "integer", "minimum": 1}, "description": "Carga PUBLICADA que la nueva reemplaza."}
 _SECCION_ID = {"name": "seccion_id", "in": "query", "required": False, "schema": {"type": "integer"}}
+_PERIODO = {"name": "periodo", "in": "query", "required": False, "schema": {"type": "string", "pattern": "^[0-9]{4}-[0-2]$"},
+            "description": "Periodo de la lista sin seccion_id. Sin él, PERIODO_VIGENTE."}
 _MULTIPART = {
     "parameters": [_REEMPLAZA],
     "requestBody": {
@@ -173,7 +192,7 @@ def _seccion_legible(abierta: psycopg.Connection[Any], usuario: sesion.Usuario, 
     return fila is not None and permisos.puede_leer(abierta, usuario.usuario_id, int(fila[0]))
 
 
-@router.get("/cargas", openapi_extra={"parameters": [_SECCION_ID]})
+@router.get("/cargas", openapi_extra={"parameters": [_SECCION_ID, _PERIODO]})
 def listar_cargas(
     request: Request,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
@@ -187,7 +206,11 @@ def listar_cargas(
             return _ajena()
         secciones = [pedida]
     else:
-        visibles = permisos.secciones_visibles(abierta, usuario.usuario_id, ajustes_de(request).periodo_vigente)
+        pedidos = request.query_params.getlist("periodo")
+        if len(pedidos) > 1 or (pedidos and not PERIODO.fullmatch(pedidos[0])):
+            return error(422, PERIODO_MAL_FORMADO)
+        periodo = pedidos[0] if pedidos else ajustes_de(request).periodo_vigente
+        visibles = permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
         secciones = [visible.seccion_id for visible in visibles]
     return JSONResponse(constancia.resumenes(abierta, secciones))
 
@@ -224,3 +247,22 @@ def descargar_r17(
         "X-Content-Type-Options": "nosniff",
     }
     return Response(contenido, media_type=XLSX, headers=cabeceras)
+
+
+@router.get("/cargas/{carga_id}/indicadores")
+def leer_indicadores(
+    carga_id: int,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> Response:
+    # Una sola transacción READ ONLY con REPEATABLE READ, que fija la instantánea desde la primera consulta, así que el
+    # alcance, el estado de la carga, el corte rojo y las cifras salen de la misma foto (BR-MEJORA-01). El 403 va antes
+    # que el 409, y una carga que no existe recibe el mismo 403 que una ajena (BR-MEJORA-05 y BR-ACCESO-08).
+    with abierta.transaction():
+        abierta.execute(resultados.SOLO_LECTURA)
+        if not _seccion_legible(abierta, usuario, carga_id):
+            return _ajena()
+        cuerpo = resultados.indicadores_de_la_carga(abierta, carga_id)
+    if cuerpo is None:
+        return error(409, SIN_SEMAFORO)
+    return JSONResponse(cuerpo)

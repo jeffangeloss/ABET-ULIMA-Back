@@ -1,7 +1,7 @@
 """R-17, el reporte de medición de una sección, desde la carga publicada en la base (T035).
 
 generar(conexion, carga_id, carpeta) escribe en carpeta el R-17 de una carga PUBLICADA y devuelve su
-ruta. Cumple las reglas de negocio (business rules, BR) BR-R17-01 a BR-R17-09 y BR-R17-11 de
+ruta. Cumple las reglas de negocio (business rules, BR) BR-R17-01 a BR-R17-09, BR-R17-11 a BR-R17-14 y BR-R17-16 de
 specs/features/r17/r17.spec.md sobre plantillas/R017_ambiental_general.xlsx, con el mapa de celdas
 de plantillas/README.md, y sirve a cualquier asignatura y sección del plan de medición. Lee con la
 conexión que recibe, sin escribir en la base ni confirmar o deshacer su transacción.
@@ -31,23 +31,57 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
 5. El autor y el último autor dicen «ABET_SIS_MED», y la fecha de creación es la de la generación
    (BR-R17-07). El correo de quien sube la carga va solo en la hoja «Constancia» (valor provisional
    de D-12).
-6. Una carga con más de 142 mediciones o con más de 3 PI no cabe en las filas fijas y lanza
-   SeccionSuperaPlantilla, el 422 de la API, en lugar de truncar la tabla o los bloques (BR-R17-08,
-   propuesta). Más de 3 PI es posible con las asignaturas que tributan a dos o tres resultados del
-   estudiante (student outcomes, SO), y la salida para ese caso la decide la coordinación (D-08).
-7. La hoja «Constancia» va al final y repite la constancia de constancia.armar(), con la frase fija
+6. El libro amplía los bloques y las frecuencias cuando la carga tiene cuatro o cinco PI. Una carga con más de
+   142 mediciones o más de cinco PI lanza SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado
+   (BR-R17-08).
+7. B6 dice «Carrera de» más abet.carrera.nombre de la carrera de la carga, leída por abet.carga.carrera_id, y es
+   la única celda de la plantilla que nombra una carrera (BR-R17-13, spec 008).
+8. La hoja «Constancia» va al final y repite la constancia de constancia.armar(), con la frase fija
    de BR-R17-09 al cierre. Las líneas de avisos y rechazos tienen la forma «PUNTAJE_MAXIMO_DISTINTO
    en el PI 5.3» y «Fila 3, PI 5.2, NIVEL_FUERA_DE_ESCALA, RECHAZA_FILA», con el mensaje al lado y
    sin el valor leído. La hoja se imprime en una página de ancho, con los rótulos junto a sus valores.
    La fila «Hoja» de un export de texto, cuya hoja es nula, muestra «Sin hoja (export de texto)»,
    un texto de presentación que no se guarda en la base (spec 003, US-34).
 
-El conteo por nivel, la cifra entre paréntesis y el porcentaje sobre el total van en K28:Q31, la
-zona libre que propone plantillas/README.md, y M24 a M26 repiten los conteos de la hoja original.
+9. Solo una carga con su declaración vigente completa tiene R-17 (BR-R17-12, spec 005, US-49). La vigente es la de
+   mayor declaracion_id de abet.mejora_declaracion, y debe tener una fila de abet.mejora_declaracion_pi por cada PI de
+   abet.carga_columna con al menos una medición CALIFICADO, la regla del control Q17. Sin declaración, con solo un
+   borrador o con la vigente incompleta, generar() lanza DeclaracionPendiente, el 409 de la API, sin escribir
+   ningún archivo. El 409 de una carga no PUBLICADA manda sobre ese, y el 422 de la sección que no cabe también.
+   generar() lee la constancia, las cifras y la declaración en una sola transacción READ ONLY y REPEATABLE READ,
+   así que el libro y su análisis salen de la misma instantánea. Si la conexión ya está dentro de una transacción,
+   lee en esa, que es la de quien llama.
+10. Los recuadros B29:I31 y B34:I36 los arman componer_recuadros() (un bloque por PI, con «PI 5.2 · Oportunidad de
+   mejora» en su propia línea y el texto debajo, sin cifras, BR-R17-04, US-50, y una línea vacía entre bloques),
+   lineas_del_recuadro() y alto_de_fila_final() (cabida determinista, tope de 409 puntos) y aplicar_recuadros(). El
+   tipo de cada bloque sale de la foto de la declaración y no del semáforo de hoy, y un PI sin calificaciones lleva
+   la línea «PI 5.3 · Sin calificaciones en esta carga.» (J-40, D-40).
+11. Con menos de 3 PI, las filas de PI sin uso de los bloques I y II (18 y 19, 25 y 26 con un PI) quedan ocultas, sin
+   borrarlas, y las filas 29 a 31 de las frecuencias nunca se ocultan (BR-R17-02).
+
+12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
+   (BR-R17-14, spec 010). Son los usuarios con rol PROFESOR y nombre, activos o dados de baja y sin corte temporal (J-67),
+   leídos en la misma transacción READ ONLY del libro. profesores_de_d10(), una función aislada para revertir el valor
+   provisional de D-12 sin tocar el resto de la cabecera, los ordena en Python por clave_de_orden() (NFD sin marcas
+   diacríticas y casefold(), con usuario_id de desempate), los une con «, » y devuelve None si ninguno tiene nombre,
+   así que D10 queda vacía. Un profesor sin nombre se omite y su correo no lo reemplaza, porque el correo va solo en la
+   hoja «Constancia». D10:I10 lleva ajuste de texto y alto_de_la_fila_10() calcula el alto de la fila 10 por líneas, sin
+   pasar de 409 puntos, sin mover la fila 9 ni la 11.
+
+13. disponibilidad() dice si el R-17 de una carga sale y, si no, por qué (BR-R17-16, spec 012, US-111), sin cargar la
+   plantilla ni armar el libro. _generar() la llama antes de armar el libro y traduce su motivo a la excepción de siempre
+   con RAZONES, así que la ruta 7 no cambia ningún mensaje ni código, y la ruta 17 usa la misma función para el campo r17
+   de cada sección.
+
+El conteo por nivel, la cifra entre paréntesis y el porcentaje sobre el total van en K28:Q31 en la
+distribución de tres PI, y M24 a M26 repiten los conteos originales. La ampliación desplaza esos rangos.
 """
 
 from __future__ import annotations
 
+import unicodedata
+from copy import copy
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -59,7 +93,9 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.drawing.image import Image
 from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.cell_range import CellRange
 from openpyxl.worksheet.worksheet import Worksheet
+from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
 from abet_carga import constancia, resultados
@@ -74,7 +110,7 @@ FILAS_DEL_BLOQUE_II = (24, 25, 26)
 FILAS_DE_FRECUENCIAS = (29, 30, 31)
 PRIMERA_FILA_DE_LA_TABLA = 43
 TOPE_DE_MEDICIONES = 142
-TOPE_DE_PI = len(FILAS_DEL_BLOQUE_I)
+TOPE_DE_PI = 5
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
 FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada en la base, "
@@ -90,6 +126,14 @@ FUENTE = "Calibri"
 BLANCO = "FFFFFFFF"
 # Primeros caracteres con que Excel empieza una fórmula si alguien edita la celda.
 _PREFIJOS_DE_FORMULA = ("=", "+", "-", "@")
+# Ancho, en caracteres, con que se estima cuántas líneas ocupa D10:I10. Las columnas D a I suman 158,2, pero se toman
+# 120, porque los nombres propios llevan mayúsculas, Excel y LibreOffice no ajustan el texto igual, y sobrar una línea
+# cuesta menos que cortar el nombre de un profesor (BR-R17-14).
+ANCHO_DE_D10_I10 = 120.0
+ALTO_DE_LINEA = 15.0
+TOPE_DE_ALTO = 409.0
+# La misma instantánea para la constancia, las cifras y la declaración (BR-R17-12).
+SOLO_LECTURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
 
 _VISTA = """
 SELECT periodo, codigo_asignatura, asignatura, seccion, carga_id, provisional, so, pi, n_nivel_1, n_nivel_2,
@@ -110,6 +154,52 @@ JOIN abet.pi p             ON p.pi_id = pm.pi_id
 LEFT JOIN abet.instrumento i ON i.instrumento_id = pm.instrumento_id
 WHERE c.carga_id = %s
 """
+
+# BR-R17-13. La carrera de la carga, que B6 nombra en lugar de la de la plantilla.
+_CARRERA = """
+SELECT cr.nombre
+FROM abet.carga c
+JOIN abet.carrera cr ON cr.carrera_id = c.carrera_id
+WHERE c.carga_id = %s
+"""
+
+# BR-R17-14. Los profesores con nombre asignados a la sección de la carga, activos o dados de baja, sin corte temporal
+# (J-67). Una cuenta COORDINADOR asignada y un profesor sin nombre no salen.
+_PROFESORES = """
+SELECT u.usuario_id, u.nombre
+FROM abet.carga c
+JOIN acceso.docente_seccion d      ON d.seccion_id = c.seccion_id
+JOIN acceso.usuario_autorizado u   ON u.usuario_id = d.usuario_id
+WHERE c.carga_id = %s AND u.rol = 'PROFESOR' AND u.nombre IS NOT NULL
+"""
+# Una base anterior a V1_16 no tiene la columna nombre, así que su R-17 sale con D10 vacía en lugar de un 500.
+_TIENE_NOMBRE = """
+SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'acceso.usuario_autorizado'::regclass
+                  AND attname = 'nombre' AND NOT attisdropped) AS existe
+"""
+
+# BR-R17-12. Cada PI de la carga, con su registro en la declaración vigente, si lo tiene, y si tiene calificados.
+_ANALISIS = """
+SELECT p.codigo AS pi, d.tipo, d.causa, d.accion,
+       EXISTS (SELECT 1 FROM abet.medicion m
+               WHERE m.carga_columna_id = cc.carga_columna_id AND m.estado_evidencia = 'CALIFICADO') AS con_calificados
+FROM abet.carga_columna cc
+JOIN abet.pi p ON p.pi_id = cc.pi_id
+LEFT JOIN abet.mejora_declaracion_pi d ON d.pi_id = cc.pi_id AND d.declaracion_id = %(vigente)s
+WHERE cc.carga_id = %(carga)s
+ORDER BY p.so_numero, p.numero
+"""
+_VIGENTE = "SELECT max(declaracion_id) AS declaracion_id FROM abet.mejora_declaracion WHERE carga_id = %s"
+
+# BR-R17-16. El estado de la carga y cuántos PI da la vista, sin leer cifras, nombres ni correos. Una carga que no existe
+# no trae fila, y una que no está PUBLICADA no trae PI en la vista.
+_ESTADO_Y_PI = """
+SELECT c.estado, (SELECT count(*) FROM abet.v_r17_por_pi v WHERE v.carga_id = c.carga_id) AS pi
+FROM abet.carga c
+WHERE c.carga_id = %s
+"""
+# Una medición más que el tope basta para saber que la tabla no cabe.
+_CUENTA_DE_MEDICIONES = "SELECT count(*) AS n FROM (SELECT 1 FROM abet.medicion WHERE carga_id = %s LIMIT %s) AS m"
 
 # Una fila más que el tope basta para saber que la tabla no cabe.
 _MEDICIONES = """
@@ -141,26 +231,91 @@ class CargaNoPublicada(R17NoDisponible):
 
 
 class SeccionSuperaPlantilla(R17NoDisponible):
-    """La carga no cabe en las filas fijas de la plantilla (BR-R17-08, propuesta)."""
+    """La carga supera la capacidad del R-17 (BR-R17-08)."""
 
     mensaje = "La sección supera las filas de la plantilla del R-17."
     codigo_http = 422
 
 
-def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path) -> Path:
-    """Escribe el R-17 de la carga en carpeta y devuelve su ruta, o lanza la razón por la que no lo tiene."""
+class DeclaracionPendiente(R17NoDisponible):
+    """La carga no tiene la declaración vigente completa de su análisis por indicador (BR-R17-12, propuesta)."""
+
+    mensaje = "Complete la causa y la acción de cada indicador en la página de la carga antes de descargar el R-17."
+    codigo_http = 409
+
+
+# BR-R17-16. Cada motivo de disponibilidad() y la excepción que _generar() lanza por él, la misma de siempre.
+RAZONES: dict[str, type[R17NoDisponible]] = {
+    "SIN_CARGA_PUBLICADA": CargaNoPublicada,
+    "SUPERA_PLANTILLA": SeccionSuperaPlantilla,
+    "DECLARACION_PENDIENTE": DeclaracionPendiente,
+}
+
+
+@dataclass(frozen=True)
+class Disponibilidad:
+    """Si el R-17 de una carga sale y, si no, por qué (BR-R17-16). motivo es None cuando listo es verdadero."""
+
+    listo: bool
+    motivo: str | None
+
+
+def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
+                   exigir_declaracion: bool = True) -> Disponibilidad:
+    """Dice si el R-17 de la carga sale, sin cargar la plantilla ni armar el libro (BR-R17-16, spec 012, US-111).
+
+    carga_id es el de la carga PUBLICADA de una sección, o None si no la tiene. Comprueba en el orden de _generar() que
+    la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08) y
+    que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
+    posterior. exigir_declaracion falso no lee la declaración, como en generar(). Solo lee, sin nombres ni correos, con
+    la conexión y la transacción de quien llama, así que la ruta 17 y la ruta 19 la corren dentro de su transacción READ
+    ONLY con REPEATABLE READ.
+    """
+    if carga_id is None:
+        return Disponibilidad(False, "SIN_CARGA_PUBLICADA")
+    carga = _leer(conexion, _ESTADO_Y_PI, carga_id)
+    if not carga or carga[0]["estado"] != "PUBLICADA" or not carga[0]["pi"]:
+        return Disponibilidad(False, "SIN_CARGA_PUBLICADA")
+    if carga[0]["pi"] > TOPE_DE_PI:
+        return Disponibilidad(False, "SUPERA_PLANTILLA")
+    [mediciones] = _leer(conexion, _CUENTA_DE_MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
+    if mediciones["n"] > TOPE_DE_MEDICIONES:
+        return Disponibilidad(False, "SUPERA_PLANTILLA")
+    if exigir_declaracion and _analisis_vigente(conexion, carga_id) is None:
+        return Disponibilidad(False, "DECLARACION_PENDIENTE")
+    return Disponibilidad(True, None)
+
+
+def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, *, exigir_declaracion: bool = True) -> Path:
+    """Escribe el R-17 de la carga en carpeta y devuelve su ruta, o lanza la razón por la que no lo tiene.
+
+    exigir_declaracion falso deja los recuadros A y B vacíos y no lee la declaración. Lo usa solo el ensayo de la
+    capacitación (db/herramientas/ensayar_capacitacion.py), que compara las cifras con la tabla maestra en una base
+    aparte antes de que ningún profesor declare, y la prueba que arma el R-17 de una base anterior a V1_15. La ruta 7
+    y el comando python -m abet_carga r17 siempre la exigen (BR-R17-12).
+    """
+    if conexion.info.transaction_status != TransactionStatus.IDLE:
+        return _generar(conexion, carga_id, carpeta, exigir_declaracion)
+    with conexion.transaction():
+        conexion.execute(SOLO_LECTURA)
+        return _generar(conexion, carga_id, carpeta, exigir_declaracion)
+
+
+def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_declaracion: bool) -> Path:
     cuerpo = constancia.armar(conexion, carga_id)
+    # BR-R17-16. La razón por la que la carga no tiene R-17 sale de disponibilidad(), antes de armar el libro, y llega a
+    # la ruta 7 con la misma excepción, el mismo mensaje y el mismo código de siempre.
+    razon = disponibilidad(conexion, carga_id, exigir_declaracion=exigir_declaracion).motivo
+    if razon is not None:
+        raise RAZONES[razon]()
     filas = _leer(conexion, _VISTA, carga_id)
-    if cuerpo["estado"] != "PUBLICADA" or not filas:
-        raise CargaNoPublicada()
-    if len(filas) > TOPE_DE_PI:
-        raise SeccionSuperaPlantilla()
     mediciones = _leer(conexion, _MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
-    if len(mediciones) > TOPE_DE_MEDICIONES:
-        raise SeccionSuperaPlantilla()
+    recuadros = _recuadros(conexion, carga_id) if exigir_declaracion else None
     plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
-    libro = _libro(filas, plan, mediciones, cuerpo, provisional)
+    [carrera] = _leer(conexion, _CARRERA, carga_id)
+    profesores = _profesores(conexion, carga_id)
+    libro = _libro(filas, plan, mediciones, cuerpo, provisional, carrera["nombre"], recuadros, profesores)
     ruta = carpeta / _nombre(filas[0], provisional)
     libro.save(ruta)
     return ruta
@@ -169,6 +324,66 @@ def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path) -> Path:
 def _leer(conexion: psycopg.Connection, consulta: str, *parametros: object) -> list[dict[str, Any]]:
     with conexion.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(consulta, parametros).fetchall()
+
+
+def _profesores(conexion: psycopg.Connection, carga_id: int) -> str | None:
+    """Texto de D10 con los profesores con nombre de la sección de la carga, o None si ninguno lo tiene (BR-R17-14)."""
+    [columna] = _leer(conexion, _TIENE_NOMBRE)
+    if not columna["existe"]:
+        return None
+    return profesores_de_d10([(fila["usuario_id"], fila["nombre"]) for fila in _leer(conexion, _PROFESORES, carga_id)])
+
+
+def clave_de_orden(nombre: str) -> str:
+    """Clave de orden alfabético de un nombre, en NFD sin marcas diacríticas y con casefold(), así «Ángel» va con «A»."""
+    descompuesto = unicodedata.normalize("NFD", nombre)
+    return "".join(c for c in descompuesto if not unicodedata.combining(c)).casefold()
+
+
+def profesores_de_d10(profesores: list[tuple[int, str]]) -> str | None:
+    """Nombres de los profesores unidos con «, » en orden alfabético estable, o None si no hay ninguno (BR-R17-14).
+
+    Cada profesor es (usuario_id, nombre). El orden usa clave_de_orden() y el usuario_id desempata a los homónimos, que
+    salen los dos. Es el valor provisional de D-12 (D10 con los nombres de la sección), aislado en esta función y en
+    _profesores() para revertirlo sin tocar el resto de la cabecera.
+    """
+    if not profesores:
+        return None
+    return ", ".join(nombre for _, nombre in sorted(profesores, key=lambda p: (clave_de_orden(p[1]), p[0])))
+
+
+def alto_de_la_fila_10(lineas: int) -> float:
+    """Alto de la fila 10 para las líneas de D10:I10, de 15 puntos por línea y sin pasar de 409, el tope de Excel."""
+    return min(TOPE_DE_ALTO, max(ALTO_DE_LINEA, ALTO_DE_LINEA * lineas))
+
+
+def _analisis_vigente(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]] | None:
+    """Cada PI de la carga con su registro en la declaración vigente, o None si falta la declaración o le falta un PI.
+
+    Una base anterior a V1_15 no tiene dónde guardar la declaración, así que su carga tampoco la tiene y recibe el
+    mismo resultado, en lugar de un 500 por la tabla que falta.
+    """
+    [tabla] = _leer(conexion, "SELECT to_regclass('abet.mejora_declaracion') IS NOT NULL AS existe")
+    if not tabla["existe"]:
+        return None
+    [vigente] = _leer(conexion, _VIGENTE, carga_id)
+    if vigente["declaracion_id"] is None:
+        return None
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        pis = cursor.execute(_ANALISIS, {"vigente": vigente["declaracion_id"], "carga": carga_id}).fetchall()
+    if any(pi["con_calificados"] and pi["tipo"] is None for pi in pis):
+        return None
+    return pis
+
+
+def _recuadros(conexion: psycopg.Connection, carga_id: int) -> tuple[str, str]:
+    """Textos de B29 y B34 desde la declaración vigente, o DeclaracionPendiente si falta o le falta un PI."""
+    pis = _analisis_vigente(conexion, carga_id)
+    if pis is None:
+        raise DeclaracionPendiente()
+    return componer_recuadros([
+        (pi["pi"], pi["tipo"], pi["causa"], pi["accion"]) if pi["con_calificados"] else (pi["pi"], None, "", "")
+        for pi in pis])
 
 
 def _nombre(fila: dict[str, Any], provisional: bool) -> str:
@@ -183,20 +398,91 @@ def _libro(
     mediciones: list[dict[str, Any]],
     cuerpo: dict[str, Any],
     provisional: bool,
+    carrera: str,
+    recuadros: tuple[str, str] | None,
+    profesores: str | None,
 ) -> Workbook:
     libro = load_workbook(PLANTILLA)
     hoja = libro[HOJA]
+    filas_extra = max(0, len(filas) - len(FILAS_DEL_BLOQUE_I))
+    if filas_extra:
+        _ampliar_plantilla(hoja, filas_extra)
     _sin_rellenos_automaticos(hoja)
     _logotipo(hoja)
-    _cabecera(hoja, filas)
+    _cabecera(hoja, filas, carrera)
+    _profesores_en_d10(hoja, profesores)
     if provisional:
         _franja(hoja, cuerpo)
-    _bloques(hoja, filas, plan)
-    _frecuencias(hoja, filas)
-    _tabla(hoja, mediciones)
+    _bloques(hoja, filas, plan, filas_extra)
+    _frecuencias(hoja, filas, filas_extra)
+    if recuadros is not None:
+        aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
+    _tabla(hoja, mediciones, desplazamiento=2 * filas_extra)
     _hoja_constancia(libro.create_sheet("Constancia"), cuerpo, provisional)
     _propiedades(libro, filas[0], provisional)
     return libro
+
+
+def _ampliar_plantilla(hoja: Worksheet, cantidad: int) -> None:
+    """Da una fila por PI adicional en cada bloque sin modificar el archivo base."""
+    fin_i = FILAS_DEL_BLOQUE_I[-1]
+    fin_ii = FILAS_DEL_BLOQUE_II[-1] + cantidad
+    _insertar_filas(hoja, fin_i + 1, cantidad)
+    _insertar_filas(hoja, fin_ii + 1, cantidad)
+
+    for origen in (fin_i, fin_ii):
+        combinadas = [rango for rango in hoja.merged_cells.ranges if rango.min_row == rango.max_row == origen
+                       and rango.max_col <= 9]
+        for destino in range(origen + 1, origen + cantidad + 1):
+            hoja.row_dimensions[destino].height = hoja.row_dimensions[origen].height
+            for columna in range(2, 10):
+                hoja.cell(destino, columna)._style = copy(hoja.cell(origen, columna)._style)
+            for rango in combinadas:
+                hoja.merge_cells(start_row=destino, start_column=rango.min_col,
+                                 end_row=destino, end_column=rango.max_col)
+
+    comienzo_ii = FILAS_DEL_BLOQUE_II[0] + cantidad
+    formatos = hoja.conditional_formatting
+    rango_original = f"E{comienzo_ii}:F{fin_ii}"
+    reglas = formatos[rango_original]
+    del formatos[rango_original]
+    for regla in reglas:
+        formatos.add(f"E{comienzo_ii}:F{fin_ii + cantidad}", regla)
+
+
+def _insertar_filas(hoja: Worksheet, inicio: int, cantidad: int) -> None:
+    """Desplaza también la geometría de la plantilla que insert_rows no mueve."""
+    hoja.insert_rows(inicio, cantidad)
+    rangos = hoja.merged_cells.ranges
+    originales = tuple(rangos)
+    rangos.clear()
+    for rango in originales:
+        if rango.min_row >= inicio:
+            rango.shift(row_shift=cantidad)
+        rangos.add(rango)
+    for numero in sorted(hoja.row_dimensions, reverse=True):
+        if numero >= inicio:
+            dimension = hoja.row_dimensions.pop(numero)
+            dimension.index = numero + cantidad
+            hoja.row_dimensions[dimension.index] = dimension
+    formatos = hoja.conditional_formatting
+    for formato in list(formatos):
+        reglas = formato.rules
+        del formatos[str(formato.sqref)]
+        destinos = [_rango_desplazado(str(rango), inicio, cantidad) for rango in formato.sqref.ranges]
+        for regla in reglas:
+            formatos.add(" ".join(destinos), regla)
+    tabla = hoja.tables["Tabla26"]
+    tabla.ref = _rango_desplazado(tabla.ref, inicio, cantidad)
+    if tabla.autoFilter is not None:
+        tabla.autoFilter.ref = tabla.ref
+
+
+def _rango_desplazado(referencia: str, inicio: int, cantidad: int) -> str:
+    rango = CellRange(referencia)
+    if rango.min_row >= inicio:
+        rango.shift(row_shift=cantidad)
+    return str(rango)
 
 
 def _escribir(hoja: Worksheet, referencia: str, valor: object, formato: str | None = None) -> None:
@@ -237,13 +523,75 @@ def _logotipo(hoja: Worksheet) -> None:
     hoja.add_image(imagen)
 
 
-def _cabecera(hoja: Worksheet, filas: list[dict[str, Any]]) -> None:
+def _cabecera(hoja: Worksheet, filas: list[dict[str, Any]], carrera: str) -> None:
     primera = filas[0]
+    # BR-R17-13. B6 es la única celda de la plantilla que nombra una carrera, y dice la de la carga.
+    _escribir(hoja, "B6", f"Carrera de {carrera}")
     cabecera = (("D8", "codigo_asignatura"), ("D9", "asignatura"), ("D11", "seccion"), ("I11", "periodo"))
     for referencia, clave in cabecera:
         _escribir(hoja, referencia, primera[clave])
     resultados = sorted({fila["so"] for fila in filas})
     _escribir(hoja, "B15", f"Student Outcome (SO) {constancia.lista([str(so) for so in resultados])}")
+
+
+def _profesores_en_d10(hoja: Worksheet, profesores: str | None) -> None:
+    """D10:I10 con ajuste de texto y la fila 10 tan alta como pide su texto. Sin nombres, la celda y la fila quedan como en la plantilla."""
+    alineacion = hoja["D10"].alignment
+    hoja["D10"].alignment = Alignment(horizontal=alineacion.horizontal or "left", vertical="top", wrap_text=True)
+    if profesores is None:
+        return
+    _escribir(hoja, "D10", profesores)
+    lineas = lineas_del_recuadro(profesores, ANCHO_DE_D10_I10)
+    if lineas > 1:
+        hoja.row_dimensions[10].height = alto_de_la_fila_10(lineas)
+
+
+def componer_recuadros(pis: list[tuple[str, str | None, str, str]]) -> tuple[str, str]:
+    """Compone un bloque por PI para el recuadro de causas y el de acciones.
+
+    Un PI con tipo lleva «PI 5.2 · Oportunidad de mejora», el rótulo en su propia línea y el texto debajo. Uno sin
+    calificaciones lleva una sola línea. Una línea vacía separa los bloques.
+    """
+    causas = []
+    acciones = []
+    # El tipo usa el vocabulario de tipo_de_registro(), de la ruta 13 y de ck_mejora_declaracion_pi_tipo (BR-MEJORA-03).
+    rotulos = {"OPORTUNIDAD_MEJORA": "Oportunidad de mejora", "BUENA_PRACTICA": "Buena práctica"}
+    for pi, tipo, causa, accion in pis:
+        if tipo is None:
+            bloque = f"PI {pi} · Sin calificaciones en esta carga."
+            causas.append(bloque)
+            acciones.append(bloque)
+        else:
+            if tipo not in rotulos:
+                raise ValueError(f"Tipo de registro desconocido para el PI {pi}: {tipo!r}.")
+            encabezado = f"PI {pi} · {rotulos[tipo]}\n"
+            causas.append(encabezado + causa)
+            acciones.append(encabezado + accion)
+    return "\n\n".join(causas), "\n\n".join(acciones)
+
+
+def lineas_del_recuadro(texto: str, ancho: float = 208.6) -> int:
+    """Estima las líneas de texto y cuenta cada renglón vacío como una línea."""
+    capacidad = max(1, int(ancho * 0.9))
+    return sum(
+        max(1, (len(renglon) + capacidad - 1) // capacidad)
+        for renglon in texto.split("\n")
+    )
+
+
+def alto_de_fila_final(lineas: int) -> float:
+    """Descuenta los 30 puntos de las dos primeras filas y limita la altura final."""
+    return min(409.0, max(15.0, 15.0 * lineas - 30.0))
+
+
+def aplicar_recuadros(hoja: Worksheet, texto_a: str, texto_b: str, *, desplazamiento: int = 0) -> None:
+    """Escribe ambos recuadros y ajusta la altura de su última fila."""
+    alineacion = Alignment(horizontal="left", vertical="top", wrap_text=True)
+    for inicio, texto in ((29 + desplazamiento, texto_a), (34 + desplazamiento, texto_b)):
+        celda = f"B{inicio}"
+        _escribir(hoja, celda, texto)
+        hoja[celda].alignment = alineacion
+        hoja.row_dimensions[inicio + 2].height = alto_de_fila_final(lineas_del_recuadro(texto))
 
 
 def _franja(hoja: Worksheet, cuerpo: dict[str, Any]) -> None:
@@ -262,10 +610,11 @@ def _franja(hoja: Worksheet, cuerpo: dict[str, Any]) -> None:
     hoja.row_dimensions[7].height = 30
 
 
-def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[str, Any]]) -> None:
+def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[str, Any]], filas_extra: int) -> None:
     for indice, fila in enumerate(filas):
         detalle = plan[fila["pi"]]
-        bloque_i, bloque_ii = FILAS_DEL_BLOQUE_I[indice], FILAS_DEL_BLOQUE_II[indice]
+        bloque_i = FILAS_DEL_BLOQUE_I[0] + indice
+        bloque_ii = FILAS_DEL_BLOQUE_II[0] + filas_extra + indice
         _escribir(hoja, f"B{bloque_i}", fila["pi"])
         _escribir(hoja, f"C{bloque_i}", detalle["descripcion"])
         _escribir(hoja, f"E{bloque_i}", detalle["instrumento"])
@@ -276,6 +625,10 @@ def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[
         _escribir(hoja, f"E{bloque_ii}", _fraccion(fila["pct_logro_sobre_calificados"]), "0.0%")
         _escribir(hoja, f"G{bloque_ii}", _fraccion(fila["meta_logro_pct"]))
         _escribir(hoja, f"H{bloque_ii}", _plan_de_accion(fila))
+    # Las filas de PI que la carga no usa se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02, 2026-11-24).
+    for indice in range(len(filas), len(FILAS_DEL_BLOQUE_I)):
+        hoja.row_dimensions[FILAS_DEL_BLOQUE_I[indice]].hidden = True
+        hoja.row_dimensions[FILAS_DEL_BLOQUE_II[indice]].hidden = True
 
 
 def _plan_de_accion(fila: dict[str, Any]) -> str | None:
@@ -286,25 +639,27 @@ def _plan_de_accion(fila: dict[str, Any]) -> str | None:
     return LOGRADO if logrado else NO_LOGRADO
 
 
-def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]]) -> None:
+def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int) -> None:
+    primera = FILAS_DE_FRECUENCIAS[0] + filas_extra
     for columna, rotulo in zip("KLMNOPQ", ENCABEZADOS_DE_FRECUENCIAS, strict=True):
-        _escribir(hoja, f"{columna}28", rotulo)
-        hoja[f"{columna}28"].font = Font(name=FUENTE, size=11, bold=True)
+        encabezado = f"{columna}{primera - 1}"
+        _escribir(hoja, encabezado, rotulo)
+        hoja[encabezado].font = Font(name=FUENTE, size=11, bold=True)
         # K y L traen su ancho de la plantilla; de M a Q la hoja original no fija ninguno.
         if columna in "MNOPQ":
             hoja.column_dimensions[columna].width = len(rotulo) + 3
-    for numero, fila in zip(FILAS_DE_FRECUENCIAS, filas, strict=False):
+    for numero, fila in enumerate(filas, start=primera):
         valores = (fila["pi"], fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"],
                    _logran(fila), _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
         for columna, valor in zip("KLMNOPQ", valores, strict=True):
             _escribir(hoja, f"{columna}{numero}", valor)
-            hoja[f"{columna}{numero}"].alignment = Alignment(horizontal="center")
+            hoja[f"{columna}{numero}"].alignment = Alignment(horizontal="center", vertical="top" if filas_extra else None)
         hoja[f"Q{numero}"].number_format = "0.0%"
     bajos = sum(fila["n_nivel_1"] + fila["n_nivel_2"] for fila in filas)
     altos = sum(fila["n_nivel_3"] + fila["n_nivel_4"] for fila in filas)
-    _escribir(hoja, "M24", bajos)
-    _escribir(hoja, "M25", altos)
-    _escribir(hoja, "M26", altos / (bajos + altos) if bajos + altos else None)
+    _escribir(hoja, f"M{24 + filas_extra}", bajos)
+    _escribir(hoja, f"M{25 + filas_extra}", altos)
+    _escribir(hoja, f"M{26 + filas_extra}", altos / (bajos + altos) if bajos + altos else None)
 
 
 def _logran(fila: dict[str, Any]) -> str | None:
@@ -314,8 +669,8 @@ def _logran(fila: dict[str, Any]) -> str | None:
     return f"{fila['n_esperado_o_superior']} de {fila['n_total'] - fila['n_sin_evidencia']}"
 
 
-def _tabla(hoja: Worksheet, mediciones: list[dict[str, Any]]) -> None:
-    for numero, medicion in enumerate(mediciones, start=PRIMERA_FILA_DE_LA_TABLA):
+def _tabla(hoja: Worksheet, mediciones: list[dict[str, Any]], *, desplazamiento: int = 0) -> None:
+    for numero, medicion in enumerate(mediciones, start=PRIMERA_FILA_DE_LA_TABLA + desplazamiento):
         valores = (medicion["so_numero"], medicion["pi"], medicion["estudiante"], medicion["nivel_original"])
         for columna, valor in zip("BCEF", valores, strict=True):
             _escribir(hoja, f"{columna}{numero}", valor)

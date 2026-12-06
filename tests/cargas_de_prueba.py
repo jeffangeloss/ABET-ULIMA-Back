@@ -15,6 +15,14 @@ reemplaza con el conjunto inventado R-PRUEBA-APROBADO del caso A03 de pruebas.sq
 rechazar() registran cargas nuevas de cualquier asignatura y sección del plan. Los códigos son
 inventados, de 99000000 a 99999999, y los correos terminan en @example.invalid.
 
+Para la spec 005 (T037, FR-017), conjunto_semaforo() registra R-PRUEBA-SEMAFORO, APROBADO y completo, con
+META_LOGRO 0,80, NIVEL_ESPERADO 3 y CORTE_ROJO 0,75, cada uno cambiable, y declarar() registra y declara la
+causa y la acción de prueba de cada PI con calificados de una carga PUBLICADA, como la ruta 16, porque desde
+US-49 el R-17 sale solo con la declaración vigente completa.
+
+Para la spec 015 (T024), conjunto_sin_meta() registra R-PRUEBA-SIN-META, en BORRADOR, con NIVEL_ESPERADO 3 DEFINIDO y
+META_LOGRO PENDIENTE, para que ningún indicador traiga las cifras de la meta.
+
 Para la spec 006, base_de_partida_006() siembra la base de partida de la programación docente, sin
 secciones ni profesores, y entorno_de_programacion() y correr_programacion() corren
 db/herramientas/cargar_programacion.py como proceso aparte contra una base desechable, siempre con las
@@ -30,6 +38,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import psycopg
 
@@ -41,6 +50,8 @@ HOJA_410 = "gc_SINTETICO_20262_450002_410_f"
 PERIODO = "2026-2"
 BORRADOR = "R-2026-BORRADOR"
 APROBADO = "R-PRUEBA-APROBADO"
+SEMAFORO = "R-PRUEBA-SEMAFORO"
+SIN_META = "R-PRUEBA-SIN-META"
 
 
 @dataclass(frozen=True)
@@ -69,20 +80,20 @@ def usuario(conexion: psycopg.Connection, correo: str) -> int:
     return int(uno(conexion, "SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s", (correo,)))
 
 
-def seccion(conexion: psycopg.Connection, asignatura: str, numero: str) -> int:
-    """seccion_id de la sección de 2026-2, que se registra si todavía no existe."""
+def seccion(conexion: psycopg.Connection, asignatura: str, numero: str, periodo: str = PERIODO) -> int:
+    """seccion_id de la sección del periodo (2026-2 por omisión), que se registra si todavía no existe."""
     conexion.execute(
         "INSERT INTO abet.seccion (periodo_id, asignatura_id, numero) "
         "SELECT pe.periodo_id, a.asignatura_id, %s FROM abet.periodo pe, abet.asignatura a "
         "WHERE pe.codigo = %s AND a.codigo = %s ON CONFLICT DO NOTHING",
-        (numero, PERIODO, asignatura),
+        (numero, periodo, asignatura),
     )
     return int(uno(
         conexion,
         "SELECT s.seccion_id FROM abet.seccion s JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id "
         "JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id "
         "WHERE pe.codigo = %s AND a.codigo = %s AND s.numero = %s",
-        (PERIODO, asignatura, numero),
+        (periodo, asignatura, numero),
     ))
 
 
@@ -135,39 +146,62 @@ def preparar_410(conexion: psycopg.Connection) -> int:
 
 def conjunto_aprobado(
     conexion: psycopg.Connection, version: str = APROBADO, *, completo: bool = True, aprobado: bool = True,
+    meta_logro: float | None = 0.70, nivel_esperado: int | None = 2, corte_rojo: float | None = 0.50,
+    carrera: str = "AMB",
 ) -> None:
     """Conjunto de reglas inventado con los valores del caso A03 de db/pruebas/pruebas.sql.
 
     Con completo falso deja TRATO_SIN_EVIDENCIA en PENDIENTE, así que el R-17 sigue provisional
     aunque el conjunto esté aprobado. Con aprobado falso el conjunto queda en BORRADOR con los cinco
-    parámetros DEFINIDOS, y el R-17 también sigue provisional.
+    parámetros DEFINIDOS, y el R-17 también sigue provisional. meta_logro, nivel_esperado y corte_rojo
+    cambian sus tres valores, y None deja ese parámetro en PENDIENTE (spec 005, R-PRUEBA-SEMAFORO con
+    0,80, 3 y 0,75). carrera da la carrera del conjunto, AMB por omisión (IND para las secciones de 5643).
     """
     estado, por, fecha = ("APROBADO", "Comité de prueba", "2026-10-01") if aprobado else ("BORRADOR", None, None)
     conexion.execute(
         "INSERT INTO abet.conjunto_reglas (carrera_id, version, estado, aprobado_por, aprobado_en) "
-        "SELECT carrera_id, %s, %s, %s, CAST(%s AS date) FROM abet.carrera WHERE codigo = 'AMB'",
-        (version, estado, por, fecha),
+        "SELECT carrera_id, %s, %s, %s, CAST(%s AS date) FROM abet.carrera WHERE codigo = %s",
+        (version, estado, por, fecha, carrera),
     )
     trato = ("DEFINIDO", None, "SE_EXCLUYE_DEL_DENOMINADOR") if completo else ("PENDIENTE", None, None)
+    def numero(valor: float | None) -> tuple[str, float | None, None]:
+        return ("DEFINIDO" if valor is not None else "PENDIENTE", valor, None)
+
     valores = [
-        ("META_LOGRO", "DEFINIDO", 0.70, None),
-        ("NIVEL_ESPERADO", "DEFINIDO", 2, None),
-        ("CORTE_ROJO", "DEFINIDO", 0.50, None),
+        ("META_LOGRO", *numero(meta_logro)),
+        ("NIVEL_ESPERADO", *numero(nivel_esperado)),
+        ("CORTE_ROJO", *numero(corte_rojo)),
         ("CONVERSION_NIVEL_0_1", "DEFINIDO", None, None),
         ("TRATO_SIN_EVIDENCIA", *trato),
     ]
     for clave, estado, numero, texto in valores:
         conexion.execute(
             "INSERT INTO abet.parametro_valor (conjunto_reglas_id, clave, estado, valor_numero, valor_texto) "
-            "SELECT conjunto_reglas_id, %s, %s, %s, %s FROM abet.conjunto_reglas WHERE version = %s",
-            (clave, estado, numero, texto, version),
+            "SELECT conjunto_reglas_id, %s, %s, %s, %s FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = %s)",
+            (clave, estado, numero, texto, version, carrera),
         )
     for nivel, valor in ((1, 0.0), (2, 0.3333), (3, 0.6667), (4, 1.0)):
         conexion.execute(
             "INSERT INTO abet.conversion_nivel_0_1 (conjunto_reglas_id, nivel_original, valor_0_1) "
-            "SELECT conjunto_reglas_id, %s, %s FROM abet.conjunto_reglas WHERE version = %s",
-            (nivel, valor, version),
+            "SELECT conjunto_reglas_id, %s, %s FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = %s)",
+            (nivel, valor, version, carrera),
         )
+
+
+def conjunto_semaforo(conexion: psycopg.Connection, version: str = SEMAFORO, **cambios: float | int | None) -> None:
+    """R-PRUEBA-SEMAFORO de la spec 005, APROBADO y completo, con META_LOGRO 0,80, NIVEL_ESPERADO 3 y CORTE_ROJO 0,75.
+
+    cambios reemplaza meta_logro, nivel_esperado o corte_rojo, y None deja ese parámetro en PENDIENTE.
+    """
+    valores: dict[str, Any] = {"meta_logro": 0.80, "nivel_esperado": 3, "corte_rojo": 0.75}
+    desconocidos = set(cambios) - set(valores)
+    assert not desconocidos, f"R-PRUEBA-SEMAFORO no tiene {sorted(desconocidos)}"
+    conjunto_aprobado(conexion, version, **{**valores, **cambios})
+
+
+def conjunto_sin_meta(conexion: psycopg.Connection, version: str = SIN_META) -> None:
+    """R-PRUEBA-SIN-META de la spec 015, en BORRADOR, con NIVEL_ESPERADO 3 DEFINIDO y META_LOGRO PENDIENTE."""
+    conjunto_aprobado(conexion, version, aprobado=False, meta_logro=None, nivel_esperado=3)
 
 
 def conjunto_pendiente(conexion: psycopg.Connection, version: str) -> None:
@@ -180,7 +214,7 @@ def conjunto_pendiente(conexion: psycopg.Connection, version: str) -> None:
     conexion.execute(
         "INSERT INTO abet.parametro_valor (conjunto_reglas_id, clave, estado) "
         "SELECT cr.conjunto_reglas_id, p.clave, 'PENDIENTE' FROM abet.conjunto_reglas cr, abet.parametro p "
-        "WHERE cr.version = %s",
+        "WHERE cr.version = %s AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')",
         (version,),
     )
 
@@ -213,7 +247,7 @@ def reemplazar(
         "INSERT INTO abet.carga (seccion_id, archivo_id, filas_de_datos, carrera_id, conjunto_reglas_id, "
         "programa_version, reemplaza_carga_id, subida_por) "
         "SELECT c.seccion_id, %s, c.filas_de_datos, c.carrera_id, "
-        "coalesce((SELECT conjunto_reglas_id FROM abet.conjunto_reglas WHERE version = %s), c.conjunto_reglas_id), "
+        "coalesce((SELECT conjunto_reglas_id FROM abet.conjunto_reglas WHERE version = %s AND carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')), c.conjunto_reglas_id), "
         "'v0.0.0-prueba', c.carga_id, c.subida_por FROM abet.carga c WHERE c.carga_id = %s RETURNING carga_id",
         (archivo_id, conjunto, anterior),
     ))
@@ -280,6 +314,92 @@ def aprobar(conexion: psycopg.Connection, anterior: int) -> int:
     return reemplazar(conexion, anterior, conjunto=APROBADO)
 
 
+# Los registros de prueba de declaracion.feature y r17_desde_la_base.feature, inventados y sin datos de estudiantes.
+REGISTROS_DE_PRUEBA = {
+    "410": {
+        "5.1": ("La entrega coincidió con la semana de parciales.",
+                "Mover la entrega a la semana 10 y revisar el avance en clase."),
+        "5.2": ("Los grupos no recibieron la rúbrica antes de la entrega.", "Publicar la rúbrica en la semana 8."),
+        "5.3": ("El trabajo en equipo se evaluó solo al final.", "Revisar el trabajo en equipo en dos avances."),
+    },
+    "412": {
+        "5.1": ("Los grupos presentaron avances semanales en clase.", "Mantener las revisiones semanales del avance."),
+        "5.2": ("La entrega coincidió con la semana de parciales.",
+                "Mover la entrega a la semana 10 y revisar el avance en clase."),
+        "5.3": ("Los roles del equipo rotaron en cada entrega.", "Compartir la rotación de roles con las otras secciones."),
+    },
+}
+
+
+def textos_de_prueba(pi: str) -> tuple[str, str]:
+    """Causa y acción inventadas del PI, sin códigos ni correos, que declarar() usa cuando no recibe otras."""
+    return f"Causa de prueba del PI {pi}.", f"Acción de prueba del PI {pi}."
+
+
+def declarar(
+    conexion: psycopg.Connection,
+    carga_id: int,
+    textos: dict[str, tuple[str, str]] | None = None,
+    *,
+    pis: Sequence[str] | None = None,
+    correo: str | None = None,
+) -> int:
+    """Registra y declara la causa y la acción de cada PI con calificados de una carga PUBLICADA (T037, FR-017).
+
+    Hace lo que harían las rutas 15 y 16 con la conexión del dueño de la base: sube la versión del borrador, guarda en él
+    los textos de cada PI, escribe una declaración nueva, que pasa a ser la vigente, y una fila por PI con el tipo y la
+    foto del logro, la meta y el semáforo de la ruta 13 (J-40). textos da (causa, acción) por PI, y un PI que no trae
+    usa textos_de_prueba(). Un PI sin calificados no lleva fila aunque textos lo nombre (D-40). pis limita la declaración a esos PI, para probar una declaración incompleta. Un PI SIN_DATO
+    con calificados, que la ruta 16 no deja declarar, queda como OPORTUNIDAD_MEJORA con la foto nula, que la base
+    admite. Devuelve el declaracion_id.
+    """
+    from app.rutas.resultados import indicadores_de_la_carga
+
+    with conexion.transaction():
+        cuerpo = indicadores_de_la_carga(conexion, carga_id)
+        assert cuerpo is not None, f"la carga {carga_id} no está PUBLICADA"
+        calificados = [i for i in cuerpo["indicadores"] if i["calificados"] > 0]
+        if pis is not None:
+            assert set(pis) <= {i["pi"] for i in calificados}, pis
+            calificados = [i for i in calificados if i["pi"] in pis]
+        textos = textos or {}
+        assert set(textos) <= {i["pi"] for i in cuerpo["indicadores"]}, f"textos de PI que la carga no mide: {sorted(textos)}"
+        autor = (usuario(conexion, correo) if correo else
+                 int(uno(conexion, "SELECT coalesce(c.subida_por, (SELECT min(usuario_id) FROM acceso.usuario_autorizado))"
+                         " FROM abet.carga c WHERE c.carga_id = %s", (carga_id,))))
+        version = int(uno(
+            conexion,
+            "INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por) VALUES (%s, 1, %s) "
+            "ON CONFLICT (carga_id) DO UPDATE SET version = abet.mejora_borrador.version + 1, actualizado_en = now(), "
+            "actualizado_por = EXCLUDED.actualizado_por RETURNING version",
+            (carga_id, autor),
+        ))
+        declaracion_id = int(uno(
+            conexion,
+            "INSERT INTO abet.mejora_declaracion (carga_id, version_borrador, declarada_por) VALUES (%s, %s, %s) "
+            "RETURNING declaracion_id",
+            (carga_id, version, autor),
+        ))
+        for indicador in calificados:
+            causa, accion = textos.get(indicador["pi"]) or textos_de_prueba(indicador["pi"])
+            pi_id = uno(conexion, "SELECT pi_id FROM abet.carga_columna WHERE carga_id = %s AND pi_codigo = %s",
+                        (carga_id, indicador["pi"]))
+            conexion.execute(
+                "INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s) "
+                "ON CONFLICT (carga_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion",
+                (carga_id, pi_id, causa, accion),
+            )
+            semaforo = indicador["semaforo"] if indicador["semaforo"] in ("VERDE", "AMBAR", "ROJO") else None
+            conexion.execute(
+                "INSERT INTO abet.mejora_declaracion_pi (declaracion_id, pi_id, carga_id, tipo, causa, accion, "
+                "logro_pct, meta_pct, semaforo) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (declaracion_id, pi_id, carga_id, indicador["tipo_registro"] or "OPORTUNIDAD_MEJORA", causa, accion,
+                 indicador["pct_sobre_calificados"] if semaforo else None,
+                 indicador["meta_pct"] if semaforo else None, semaforo),
+            )
+    return declaracion_id
+
+
 def publicar(
     conexion: psycopg.Connection,
     *,
@@ -295,13 +415,18 @@ def publicar(
     avisos: Sequence[tuple[str | None, str]] = (),
     puntajes: dict[str, float | None] | None = None,
     estado: str = "PUBLICADA",
+    periodo: str = PERIODO,
+    carrera: str = "AMB",
+    reemplaza: int | None = None,
 ) -> int:
     """Carga de una sección del plan con sus columnas, filas, mediciones, rechazos de fila y avisos.
 
     Cada rechazo de fila es (fila, PI o None, motivo) y cada aviso es (PI o None, motivo). Las filas
-    rechazadas cuentan como filas de datos, y la carga queda en el estado pedido.
+    rechazadas cuentan como filas de datos, y la carga queda en el estado pedido. periodo y carrera valen 2026-2 y AMB
+    por omisión, y la spec 009 los cambia a 2026-1 e IND para las secciones de 5643, con el conjunto de reglas de esa
+    carrera.
     """
-    seccion_id = seccion(conexion, asignatura, numero)
+    seccion_id = seccion(conexion, asignatura, numero, periodo)
     filas_de_datos = len(filas) + len(rechazos_de_fila)
     archivo_id = uno(
         conexion,
@@ -313,10 +438,10 @@ def publicar(
     carga_id = int(uno(
         conexion,
         "INSERT INTO abet.carga (seccion_id, archivo_id, filas_de_datos, carrera_id, conjunto_reglas_id, "
-        "programa_version, subida_por) "
-        "SELECT %s, %s, %s, cr.carrera_id, cr.conjunto_reglas_id, 'v0.0.0-prueba', %s "
-        "FROM abet.conjunto_reglas cr WHERE cr.version = %s RETURNING carga_id",
-        (seccion_id, archivo_id, filas_de_datos, autor, conjunto),
+        "programa_version, subida_por, reemplaza_carga_id) "
+        "SELECT %s, %s, %s, cr.carrera_id, cr.conjunto_reglas_id, 'v0.0.0-prueba', %s, %s "
+        "FROM abet.conjunto_reglas cr WHERE cr.version = %s AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = %s) RETURNING carga_id",
+        (seccion_id, archivo_id, filas_de_datos, autor, reemplaza, conjunto, carrera),
     ))
     columnas = _columnas(conexion, carga_id, seccion_id, pis, puntajes or {})
     for fila in filas:
@@ -333,6 +458,8 @@ def publicar(
             "VALUES (%s, NULL, %s, %s, 'AVISO')",
             (carga_id, columnas.get(pi or ""), motivo),
         )
+    if reemplaza is not None:
+        conexion.execute("UPDATE abet.carga SET estado = 'REEMPLAZADA' WHERE carga_id = %s", (reemplaza,))
     conexion.execute(
         "UPDATE abet.carga SET estado = %s, filas_leidas = %s, filas_aceptadas = %s, filas_rechazadas = %s, "
         "terminada_en = clock_timestamp() WHERE carga_id = %s",
@@ -370,7 +497,7 @@ def rechazar(
         "INSERT INTO abet.carga (seccion_id, archivo_id, filas_de_datos, carrera_id, conjunto_reglas_id, "
         "programa_version, subida_por) "
         "SELECT %s, %s, %s, cr.carrera_id, cr.conjunto_reglas_id, 'v0.0.0-prueba', %s "
-        "FROM abet.conjunto_reglas cr WHERE cr.version = %s RETURNING carga_id",
+        "FROM abet.conjunto_reglas cr WHERE cr.version = %s AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') RETURNING carga_id",
         (seccion_id, archivo_id, filas_de_datos, usuario(conexion, DOCENTE_410), conjunto),
     ))
     conexion.execute(
@@ -439,6 +566,19 @@ def filas_inventadas(cantidad: int, *, desde: int, niveles: Sequence[int | None]
     return [Fila(2 + i, str(desde + i), tuple(niveles)) for i in range(cantidad)]
 
 
+def filas_por_nivel(conteos: Sequence[int], *, desde: int, sin_evidencia: int = 0) -> list[Fila]:
+    """Una fila por alumno de un solo PI, con los conteos de alumnos en los niveles 1, 2, 3 y 4 y los sin evidencia.
+
+    conteos son los cuatro conteos de «los niveles [a, b, c, d]» de la spec 009. Las filas empiezan en la fila 2, con
+    códigos inventados consecutivos desde `desde`, que deben quedar en el rango 99.
+    """
+    assert len(conteos) == 4 and all(n >= 0 for n in conteos), f"se piden cuatro conteos no negativos, no {list(conteos)}"
+    niveles: list[int | None] = [nivel for nivel, n in enumerate(conteos, start=1) for _ in range(n)]
+    niveles += [None] * sin_evidencia
+    assert 99000000 <= desde and desde + len(niveles) - 1 <= 99999999, "los códigos inventados salen del rango 99"
+    return [Fila(2 + i, str(desde + i), (nivel,)) for i, nivel in enumerate(niveles)]
+
+
 # Spec 006, base de partida de la programación docente y corrida del guion (T021)
 
 COORDINACION = "coordinacion@example.invalid"
@@ -450,8 +590,8 @@ def base_de_partida_006(conexion: psycopg.Connection) -> None:
     """Base de partida de la spec 006 sobre una base con las migraciones y sin los datos de 2026-2 (FR-012).
 
     Siembra la vigencia de AMB-2026 en 2026-2, el plan de 450002 (5.1, 5.2 y 5.3) y el de 450010 (2.1, 2.2 y
-    5.1) y a coordinacion@example.invalid con rol COORDINADOR, sin secciones ni profesores. Corre con la
-    conexión del dueño de la base y se puede repetir.
+    5.1) y a coordinacion@example.invalid con rol COORDINADOR y, desde V1_14, el alcance de la carrera AMB, sin
+    secciones ni profesores. Corre con la conexión del dueño de la base y se puede repetir.
     """
     conexion.execute(
         "INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id) "
@@ -465,6 +605,25 @@ def base_de_partida_006(conexion: psycopg.Connection) -> None:
         "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR') ON CONFLICT DO NOTHING",
         (COORDINACION,),
     )
+    # Desde V1_14 (spec 008, BR-ACCESO-13) la coordinación ve solo lo que le dan sus filas de alcance, así que recibe la
+    # carrera AMB, como en periodo_2026_2_inventado.sql y alcance_coordinacion_ambiental.sql.
+    if conexion.execute("SELECT to_regclass('acceso.coordinacion_alcance')").fetchone()[0] is not None:
+        conexion.execute(
+            "INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id) SELECT u.usuario_id, c.carrera_id"
+            " FROM acceso.usuario_autorizado u, abet.carrera c WHERE u.correo = %s AND c.codigo = 'AMB'"
+            " ON CONFLICT DO NOTHING",
+            (COORDINACION,),
+        )
+
+
+def base_del_avance_007(conexion: psycopg.Connection) -> None:
+    """Base del avance de la spec 007 (avance_del_registro.feature, T038 de la spec 008).
+
+    Sobre los datos de periodo_2026_2_inventado.sql, con la vigencia de AMB-2026 en 2026-2 y el plan de 450002, suma el
+    plan de 450010 en 2026-2 con los PI 2.1, 2.2 y 5.1, el mismo de la spec 006. 450020 queda sin plan, y las secciones,
+    las asignaciones y las cargas de cada escenario nacen en sus pasos. Corre con la conexión del dueño de la base.
+    """
+    plan(conexion, "450010", PLANES_006["450010"])
 
 
 def entorno_de_programacion(base: str, *, sin_servidor: Path | None = None) -> dict[str, str]:

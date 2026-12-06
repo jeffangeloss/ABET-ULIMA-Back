@@ -199,6 +199,10 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
         nombre_archivo="gc_SINTETICO_20262_450020_307_fullgc_2026-11-04.csv",
         filas=[fila(2, "99000461", (3,)), fila(3, "99000462", (4,))],
     )
+    # Desde US-49 el R-17 sale solo con la declaración vigente completa (T037).
+    for clave in ("correcta", "un_pi", "dos_so", "cuatro_pi", "142", "143", "sin_evidencia", "sin_reglas", "en_la_meta",
+                  "hostil", "texto"):
+        CARGAS.declarar(conexion, ids[clave])
     return ids
 
 
@@ -215,6 +219,7 @@ def base_con_error(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str,
         with psycopg.connect(base.conexion) as conexion:
             reemplazada = CARGAS.preparar_410(conexion)
             ids = {"reemplazada": reemplazada, "con_error": CARGAS.con_error(conexion, reemplazada)}
+            CARGAS.declarar(conexion, ids["con_error"])
         yield base, ids
 
 
@@ -241,6 +246,8 @@ def base_aprobada(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str, 
                 conjunto="R-PRUEBA-INCOMPLETO",
                 filas=CARGAS.filas_inventadas(3, desde=99000012, niveles=(3, 3, 3)),
             )
+            for carga_id in ids.values():
+                CARGAS.declarar(conexion, carga_id)
         yield base, ids
 
 
@@ -259,6 +266,7 @@ def base_mutada(base_desechable: ModuleType) -> Iterator[tuple[Any, int]]:
                       "AND p.pi_id = m.pi_id AND e.codigo = %s AND p.codigo = %s")
             conexion.execute(cambio, ("CALIFICADO", 1, carga_id, "99000001", "5.1"))
             conexion.execute(cambio, ("SIN_EVIDENCIA", None, carga_id, "99000002", "5.2"))
+            CARGAS.declarar(conexion, carga_id)
         yield base, carga_id
 
 
@@ -306,7 +314,9 @@ def test_br_r17_02_la_cabecera_y_el_bloque_ii_muestran_las_cifras_de_la_vista(
 ) -> None:
     base, ids = base_410
     hoja = _libro(r17_correcto)[HOJA]
-    assert [hoja[ref].value for ref in ("D8", "D10", "D11", "I11")] == ["450002", None, "410", "2026-2"]
+    # Cambio del 2026-11-25 (spec 010, BR-R17-14). D10 lleva el nombre inventado del profesor de la 410 y ya no queda vacía.
+    assert [hoja[ref].value for ref in ("D8", "D10", "D11", "I11")] == [
+        "450002", "Profesor Inventado Cuatrocientos Diez", "410", "2026-2"]
     nombre = _consulta(base, "SELECT nombre FROM abet.asignatura WHERE codigo = %s", ("450002",))[0][0]
     assert hoja["D9"].value == nombre
     assert [hoja[f"B{fila}"].value for fila in (24, 25, 26)] == list(PIS_410)
@@ -333,7 +343,9 @@ def test_br_r17_02_el_bloque_i_muestra_el_so_y_los_pi_del_plan(
     base, _ids = base_410
     hoja = _libro(r17_correcto)[HOJA]
     descripciones = dict(
-        _consulta(base, "SELECT codigo, descripcion FROM abet.pi WHERE codigo = ANY(%s)", (list(PIS_410),)))
+        _consulta(base, "SELECT p.codigo, p.descripcion FROM abet.pi p JOIN abet.catalogo_version cv"
+                        " USING (catalogo_version_id) WHERE cv.codigo = 'AMB-2026' AND p.codigo = ANY(%s)",
+                  (list(PIS_410),)))
     assert hoja["B15"].value == "Student Outcome (SO) 5"
     assert [hoja[f"B{fila}"].value for fila in (17, 18, 19)] == list(PIS_410)
     assert [hoja[f"C{fila}"].value for fila in (17, 18, 19)] == [descripciones[pi] for pi in PIS_410]
@@ -459,15 +471,21 @@ def test_br_r17_03_una_medicion_sin_evidencia_sale_del_denominador_y_no_del_tota
 
 # BR-R17-04: valores sin fórmulas en las filas fijas de la plantilla, con el logotipo.
 
-def test_br_r17_04_ninguna_celda_trae_formulas_ni_ref_y_los_recuadros_quedan_vacios(r17_correcto: Path) -> None:
+def test_br_r17_04_ninguna_celda_del_libro_es_una_formula_ni_trae_ref_y_los_recuadros_salen_de_la_declaracion(
+    r17_correcto: Path,
+) -> None:
+    # Desde la spec 005 (US-50) el invariante es «ninguna celda del libro es una fórmula», porque un texto del profesor
+    # que empieza por «=» queda como cadena detrás de su prefijo.
     libro = _libro(r17_correcto)
     celdas = [celda for hoja in libro.worksheets for fila in hoja.iter_rows() for celda in fila]
     assert not [celda.coordinate for celda in celdas if celda.data_type == "f"]
-    assert not [texto for texto in _textos(libro) if texto.startswith("=") or "#REF!" in texto]
+    assert not [texto for texto in _textos(libro) if "#REF!" in texto]
     assert not [nombre for nombre, datos in _partes(r17_correcto).items() if b"<f>" in datos or b"#REF!" in datos]
     hoja = libro[HOJA]
+    assert hoja["B29"].value.split("\n\n") == [f"PI {pi} · Oportunidad de mejora\nCausa de prueba del PI {pi}." for pi in PIS_410]
+    assert hoja["B34"].value.split("\n\n") == [f"PI {pi} · Oportunidad de mejora\nAcción de prueba del PI {pi}." for pi in PIS_410]
     for rango in ("B29:I31", "B34:I36"):
-        assert all(celda.value is None for fila in hoja[rango] for celda in fila), rango
+        assert all(celda.value is None for fila in hoja[rango] for celda in fila if celda.coordinate not in ("B29", "B34"))
 
 
 def test_br_r17_04_el_porcentaje_del_bloque_ii_no_queda_sobre_un_relleno_automatico(r17_correcto: Path) -> None:
@@ -626,7 +644,10 @@ def test_br_r17_07_el_correo_de_quien_sube_va_solo_en_la_hoja_constancia(r17_cor
     assert en_constancia == [f"Subido por {correo}"]
     assert not [c for fila in libro[HOJA].iter_rows() for c in fila if "@" in str(c.value or "")]
     hoja = libro[HOJA]
-    assert hoja["D10"].value is None and all(hoja[f"D{fila}"].value is None for fila in FILAS_DE_LA_TABLA)
+    # Cambio del 2026-11-25 (spec 010). D10 lleva el nombre del profesor, y la columna D de la tabla de estudiantes sigue
+    # vacía, sin nombres de estudiantes ni de profesores (BR-R17-07 y BR-R17-14).
+    assert hoja["D10"].value == "Profesor Inventado Cuatrocientos Diez"
+    assert all(hoja[f"D{fila}"].value is None for fila in FILAS_DE_LA_TABLA)
     # Ni la hoja del reporte ni las propiedades ni otra parte del zip, salvo la hoja «Constancia» (sheet2.xml).
     fuera_de_la_constancia = b"".join(datos for nombre, datos in _partes(r17_correcto).items()
                                       if nombre != "xl/worksheets/sheet2.xml")
@@ -693,13 +714,17 @@ def test_br_r17_08_143_mediciones_no_caben_y_el_r17_no_se_trunca(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_br_r17_08_un_plan_de_mas_de_3_pi_no_cabe_en_las_filas_fijas_y_no_se_trunca(
+def test_br_r17_08_un_plan_de_cuatro_pi_amplia_los_bloques_y_la_tabla(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
-    with pytest.raises(r17.SeccionSuperaPlantilla):
-        _generar(base, ids["cuatro_pi"], tmp_path)
-    assert list(tmp_path.iterdir()) == []
+    hoja = _libro(_generar(base, ids["cuatro_pi"], tmp_path))[HOJA]
+    pis = ("2.1", "2.2", "7.1", "7.2")
+    assert tuple(hoja[f"B{fila}"].value for fila in range(17, 21)) == pis
+    assert tuple(hoja[f"B{fila}"].value for fila in range(25, 29)) == pis
+    assert tuple(hoja[f"K{fila}"].value for fila in range(30, 34)) == pis
+    assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E25:F28", "M27"}
+    assert hoja.tables["Tabla26"].ref == "B44:F186"
 
 
 # BR-R17-09: hoja «Constancia».
@@ -800,6 +825,7 @@ def r17_con_descripciones(base_desechable: ModuleType, tmp_path_factory: pytest.
                     "abet.periodo pe WHERE p.pi_id = pm.pi_id AND a.asignatura_id = pm.asignatura_id "
                     "AND pe.periodo_id = pm.periodo_id AND p.codigo = %s AND a.codigo = '450002' AND pe.codigo = '2026-2'",
                     (texto, pi))
+            CARGAS.declarar(conexion, carga_id)
         return _generar(base, carga_id, tmp_path_factory.mktemp("r17_descripciones"))
 
 
@@ -822,3 +848,325 @@ def test_br_r17_11_una_descripcion_que_parece_formula_queda_como_cadena(r17_con_
     assert hoja["G18"].value == FORMULA_5_2
     assert hoja["G18"].data_type == "s"
     assert not [nombre for nombre, datos in _partes(r17_con_descripciones).items() if b"<f>" in datos]
+
+
+# BR-R17-12 y BR-R17-04: R-17 solo con la declaración vigente completa, con los recuadros desde ella (spec 005,
+# US-49 y US-50, T033).
+
+PENDIENTE = "Complete la causa y la acción de cada indicador en la página de la carga antes de descargar el R-17."
+TEXTOS_415 = {
+    "5.1": ("La entrega coincidió con la semana de parciales.", "Mover la entrega a la semana 10."),
+    "5.2": ("=SUMA(1;2)", "Publicar la rúbrica en la semana 8."),
+    "5.3": ("El trabajo en equipo se evaluó solo al final.", "Revisar el trabajo en equipo en dos avances."),
+}
+
+
+class _CursorQueAnota(psycopg.Cursor):
+    """Cursor que anota cada sentencia de la conexión, para ver la transacción con que lee r17.generar()."""
+
+    anotadas: list[str] = []
+
+    def execute(self, query: Any, params: Any = None, **opciones: Any) -> Any:  # type: ignore[override]
+        _CursorQueAnota.anotadas.append(str(query).strip())
+        return super().execute(query, params, **opciones)
+
+
+@pytest.fixture(scope="module")
+def base_pendiente(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str, int]]]:
+    """Base con cargas PUBLICADAS en cada estado de la declaración: sin nada, con borrador, incompleta y completa."""
+    with base_desechable.abierta(datos_2026_2=False, despues=[CARGAS.SINTETICOS, base_desechable.DATOS_2026_2]) as base:
+        with psycopg.connect(base.conexion) as conexion:
+            ids = {"sin_nada": CARGAS.preparar_410(conexion)}
+
+            def publicar(numero: str, niveles: tuple[int | None, ...], desde: int) -> int:
+                return CARGAS.publicar(
+                    conexion, asignatura="450002", numero=numero, pis=list(PIS_410),
+                    nombre_archivo=f"export_450002_{numero}.xlsx", hoja=f"gc_SINTETICO_20262_450002_{numero}_f",
+                    filas=CARGAS.filas_inventadas(3, desde=desde, niveles=niveles))
+
+            ids["solo_borrador"] = publicar("411", (2, 2, 2), 99000951)
+            conexion.execute("INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por) "
+                             "SELECT carga_id, 1, subida_por FROM abet.carga WHERE carga_id = %s",
+                             (ids["solo_borrador"],))
+            conexion.execute("INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion) "
+                             "SELECT carga_id, pi_id, 'Una causa inventada.', 'Una acción inventada.' "
+                             "FROM abet.carga_columna WHERE carga_id = %s", (ids["solo_borrador"],))
+            ids["incompleta"] = publicar("412", (2, 2, 2), 99000961)
+            CARGAS.declarar(conexion, ids["incompleta"], pis=["5.1", "5.2"])
+            ids["vigente_incompleta"] = publicar("413", (2, 2, 2), 99000971)
+            CARGAS.declarar(conexion, ids["vigente_incompleta"])
+            CARGAS.declarar(conexion, ids["vigente_incompleta"], pis=["5.1"])
+            ids["completa"] = publicar("415", (2, 2, 2), 99000981)
+            CARGAS.declarar(conexion, ids["completa"], TEXTOS_415)
+            # J-40. La foto de 5.3 dice VERDE y BUENA_PRACTICA aunque la vista lo dé hoy en ROJO, como tras bajar la meta.
+            conexion.execute(
+                "UPDATE abet.mejora_declaracion_pi d SET tipo = 'BUENA_PRACTICA', semaforo = 'VERDE' "
+                "FROM abet.carga_columna cc WHERE cc.carga_id = d.carga_id AND cc.pi_id = d.pi_id "
+                "AND d.carga_id = %s AND cc.pi_codigo = '5.3'", (ids["completa"],))
+            ids["sin_notas_en_5_3"] = publicar("416", (3, 3, None), 99000991)
+            CARGAS.declarar(conexion, ids["sin_notas_en_5_3"])
+            ids["sin_calificados"] = CARGAS.publicar(
+                conexion, asignatura="450020", numero="308", pis=["1.1"], nombre_archivo="export_450020_308.xlsx",
+                hoja="gc_SINTETICO_20262_450020_308_f", filas=CARGAS.filas_inventadas(2, desde=99000471, niveles=(None,)))
+            CARGAS.declarar(conexion, ids["sin_calificados"])
+        yield base, ids
+
+
+@pytest.mark.parametrize("caso", ["sin_nada", "solo_borrador", "incompleta", "vigente_incompleta"])
+def test_br_r17_12_sin_la_declaracion_vigente_completa_no_hay_r17_ni_archivo(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path, caso: str,
+) -> None:
+    base, ids = base_pendiente
+    with pytest.raises(r17.DeclaracionPendiente) as error:
+        _generar(base, ids[caso], tmp_path)
+    assert isinstance(error.value, r17.R17NoDisponible)
+    assert (error.value.mensaje, error.value.codigo_http) == (PENDIENTE, 409)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_br_r17_12_una_base_anterior_a_v1_15_da_el_409_de_la_declaracion_y_no_un_500(
+    base_desechable: ModuleType, tmp_path: Path,
+) -> None:
+    """Sin abet.mejora_declaracion la carga no puede tener declaración: DeclaracionPendiente, no UndefinedTable."""
+    with base_desechable.abierta(hasta=(1, 14), datos_2026_2=False,
+                                 despues=[CARGAS.SINTETICOS, base_desechable.DATOS_2026_2]) as anterior:
+        with psycopg.connect(anterior.conexion) as conexion:
+            carga_id = CARGAS.preparar_410(conexion)
+            assert conexion.execute("SELECT to_regclass('abet.mejora_declaracion')").fetchone() == (None,)
+        with pytest.raises(r17.DeclaracionPendiente) as error:
+            _generar(anterior, carga_id, tmp_path)
+    assert (error.value.mensaje, error.value.codigo_http) == (PENDIENTE, 409)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_br_r17_12_una_carga_rechazada_sin_declaracion_da_el_409_de_no_publicada(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    assert _consulta(base, "SELECT count(*) FROM abet.mejora_declaracion WHERE carga_id = %s", (ids["sin_5_2"],)) == [(0,)]
+    with pytest.raises(r17.CargaNoPublicada):
+        _generar(base, ids["sin_5_2"], tmp_path)
+
+
+def test_br_r17_12_una_carga_sin_ningun_pi_calificado_sale_con_la_declaracion_sin_filas(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    assert _consulta(base, "SELECT count(*) FROM abet.mejora_declaracion_pi WHERE carga_id = %s",
+                     (ids["sin_calificados"],)) == [(0,)]
+    hoja = _libro(_generar(base, ids["sin_calificados"], tmp_path))[HOJA]
+    assert (hoja["B29"].value, hoja["B34"].value) == ("PI 1.1 · Sin calificaciones en esta carga.",) * 2
+
+
+def test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    hoja = _libro(_generar(base, ids["completa"], tmp_path))[HOJA]
+    assert hoja["B29"].value.split("\n\n") == [
+        "PI 5.1 · Oportunidad de mejora\nLa entrega coincidió con la semana de parciales.",
+        "PI 5.2 · Oportunidad de mejora\n=SUMA(1;2)",
+        "PI 5.3 · Buena práctica\nEl trabajo en equipo se evaluó solo al final.",
+    ]
+    assert hoja["B34"].value.split("\n\n") == [
+        "PI 5.1 · Oportunidad de mejora\nMover la entrega a la semana 10.",
+        "PI 5.2 · Oportunidad de mejora\nPublicar la rúbrica en la semana 8.",
+        "PI 5.3 · Buena práctica\nRevisar el trabajo en equipo en dos avances.",
+    ]
+    # Las cifras siguen saliendo de la vista, que da 5.3 en 0 %, y el prefijo no las repite (J-40).
+    assert hoja["E26"].value == 0 and hoja["H26"].value == NO_LOGRADO
+    for celda in ("B29", "B34"):
+        assert hoja[celda].data_type == "s"
+        alineacion = hoja[celda].alignment
+        assert (alineacion.wrap_text, alineacion.vertical, alineacion.horizontal) == (True, "top", "left")
+    assert hoja.row_dimensions[31].height == r17.alto_de_fila_final(r17.lineas_del_recuadro(hoja["B29"].value))
+    assert hoja.row_dimensions[36].height == r17.alto_de_fila_final(r17.lineas_del_recuadro(hoja["B34"].value))
+
+
+def test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    hoja = _libro(_generar(base, ids["sin_notas_en_5_3"], tmp_path))[HOJA]
+    for celda in ("B29", "B34"):
+        assert hoja[celda].value.split("\n\n")[-1] == "PI 5.3 · Sin calificaciones en esta carga."
+        assert "del PI 5.3" not in hoja[celda].value
+
+
+def test_br_r17_04_ninguna_celda_del_libro_es_una_formula_aunque_el_profesor_escriba_una(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    ruta = _generar(base, ids["completa"], tmp_path)
+    libro = _libro(ruta)
+    assert not [celda.coordinate for hoja in libro.worksheets for fila in hoja.iter_rows() for celda in fila
+                if celda.data_type == "f"]
+    assert not [nombre for nombre, datos in _partes(ruta).items() if b"<f>" in datos]
+
+
+def test_br_r17_12_generar_lee_en_una_sola_transaccion_read_only_y_repeatable_read(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    _CursorQueAnota.anotadas = []
+    with psycopg.connect(base.conexion_app, cursor_factory=_CursorQueAnota) as conexion:
+        r17.generar(conexion, ids["completa"], tmp_path)
+        assert conexion.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    anotadas = _CursorQueAnota.anotadas
+    assert anotadas[0] == "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+    assert any("abet.mejora_declaracion" in sentencia for sentencia in anotadas[1:])
+
+
+def _ocultas(hoja: Worksheet, filas: tuple[int, ...]) -> list[int]:
+    return [fila for fila in filas if hoja.row_dimensions[fila].hidden]
+
+
+def test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques(
+    base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_pendiente
+    hoja = _libro(_generar(base, ids["sin_calificados"], tmp_path))[HOJA]
+    assert hoja["B17"].value == "1.1" and hoja["B24"].value == "1.1"
+    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == [18, 19, 25, 26]
+    # No se borran filas ni se ocultan las de las frecuencias, que comparten filas con el recuadro A.
+    assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
+    assert hoja["B18"].value is None and hoja["B25"].value is None
+
+
+def test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta(r17_correcto: Path) -> None:
+    hoja = _libro(r17_correcto)[HOJA]
+    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == []
+    assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
+
+
+def test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva() -> None:
+    a, b = r17.componer_recuadros([("5.1", "OPORTUNIDAD_MEJORA", "c1", "a1"), ("5.2", None, "", ""),
+                                   ("5.3", "BUENA_PRACTICA", "c3", "a3")])
+    assert a == "PI 5.1 · Oportunidad de mejora\nc1\n\nPI 5.2 · Sin calificaciones en esta carga.\n\nPI 5.3 · Buena práctica\nc3"
+    assert b == a.replace("c1", "a1").replace("c3", "a3")
+    assert r17.componer_recuadros([("6.1", "OPORTUNIDAD_MEJORA", "=x", "y")]) == (
+        "PI 6.1 · Oportunidad de mejora\n=x", "PI 6.1 · Oportunidad de mejora\ny")
+    assert "\n\n" not in r17.componer_recuadros([("6.1", None, "", "")])[0]
+    with pytest.raises(ValueError):
+        r17.componer_recuadros([("6.1", "OTRO", "c", "a")])
+
+
+# BR-R17-14: los profesores de la sección en D10 (spec 010, US-97 y US-98).
+
+PROFESORES = r17.profesores_de_d10
+
+
+@pytest.mark.parametrize(("nombre", "clave"), [
+    ("Ángel", "angel"), ("ÁNGEL", "angel"), ("Ñandú", "nandu"), ("Müller", "muller"), ("Beto", "beto"),
+    ("A\u0301ngel", "angel"), ("Ça va", "ca va"), ("", ""),
+])
+def test_br_r17_14_la_clave_de_orden_quita_las_tildes_y_las_mayusculas(nombre: str, clave: str) -> None:
+    assert r17.clave_de_orden(nombre) == clave
+
+
+def test_br_r17_14_los_profesores_salen_en_orden_alfabetico_sin_tildes_ni_mayusculas_y_separados_por_coma() -> None:
+    assert PROFESORES([(3, "Profesor Inventado Beto"), (1, "Profesor Inventado Ángel"),
+                       (2, "profesor Inventado Carlos")]) == (
+        "Profesor Inventado Ángel, Profesor Inventado Beto, profesor Inventado Carlos")
+    # Sin la clave, el orden de bytes pondría «Ángel» al final, y con la tilde sola «Zeta» iría antes que «Ángel».
+    assert PROFESORES([(1, "Zeta"), (2, "Ángel"), (3, "ángela")]) == "Ángel, ángela, Zeta"
+    assert sorted(["Zeta", "Ángel"]) == ["Zeta", "Ángel"]
+
+
+def test_br_r17_14_dos_profesores_homonimos_salen_los_dos_en_el_orden_de_su_usuario_id() -> None:
+    assert PROFESORES([(9, "Profesor Inventado Uno"), (4, "Profesor Inventado Uno"), (7, "Profesor Inventado Cero")]) == (
+        "Profesor Inventado Cero, Profesor Inventado Uno, Profesor Inventado Uno")
+    # El orden no depende del de entrada.
+    assert PROFESORES([(4, "A"), (9, "A")]) == PROFESORES([(9, "A"), (4, "A")]) == "A, A"
+
+
+def test_br_r17_14_sin_profesores_con_nombre_d10_queda_sin_valor() -> None:
+    assert PROFESORES([]) is None
+
+
+@pytest.mark.parametrize(("lineas", "alto"), [(1, 15.0), (2, 30.0), (3, 45.0), (0, 15.0), (27, 405.0), (28, 409.0),
+                                              (500, 409.0)])
+def test_br_r17_14_el_alto_de_la_fila_10_crece_por_lineas_y_no_pasa_de_409(lineas: int, alto: float) -> None:
+    assert r17.alto_de_la_fila_10(lineas) == alto
+
+
+def _hoja_con_d10(tmp_path: Path, nombres: str | None) -> Worksheet:
+    hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    r17._profesores_en_d10(hoja, nombres)
+    return hoja
+
+
+def test_br_r17_14_con_un_nombre_d10_trae_ajuste_de_texto_y_la_fila_10_no_cambia(tmp_path: Path) -> None:
+    hoja = _hoja_con_d10(tmp_path, "Profesor Inventado Setecientos Uno")
+    assert hoja["D10"].value == "Profesor Inventado Setecientos Uno"
+    assert hoja["D10"].alignment.wrap_text is True and hoja["D10"].alignment.vertical == "top"
+    assert hoja.row_dimensions[10].height is None
+    assert hoja["B10"].value == "Profesor:"
+
+
+def test_br_r17_14_con_tres_nombres_largos_la_fila_10_pasa_a_dos_lineas(tmp_path: Path) -> None:
+    nombres = PROFESORES([(1, "Profesor Inventado Bartolomé Cuatrecasas Villanueva"),
+                          (2, "Profesor Inventado Ángel Echeverría Santisteban"), (3, "Profesor Inventado Setecientos Tres")])
+    hoja = _hoja_con_d10(tmp_path, nombres)
+    assert hoja.row_dimensions[10].height == 30.0
+    # Ninguna otra fila de la cabecera cambia de alto.
+    assert [hoja.row_dimensions[fila].height for fila in (8, 9, 11)] == [None, None, None]
+
+
+def test_br_r17_14_un_texto_enorme_no_pasa_de_409_puntos(tmp_path: Path) -> None:
+    hoja = _hoja_con_d10(tmp_path, ", ".join(f"Profesor Inventado Número {'Largo' * 20}{n}" for n in range(60)))
+    assert hoja.row_dimensions[10].height == 409.0
+
+
+def test_br_r17_14_sin_nombres_la_celda_y_la_fila_quedan_como_en_la_plantilla(tmp_path: Path) -> None:
+    hoja = _hoja_con_d10(tmp_path, None)
+    assert hoja["D10"].value is None and hoja.row_dimensions[10].height is None
+    assert str(next(r for r in hoja.merged_cells.ranges if r.min_row == 10 and r.min_col == 4)) == "D10:I10"
+
+
+def test_br_r17_14_un_nombre_que_empieza_por_igual_queda_como_texto_con_prefijo_de_cita(tmp_path: Path) -> None:
+    hoja = _hoja_con_d10(tmp_path, "=Profesor Inventado Fórmula")
+    assert hoja["D10"].data_type == "s" and hoja["D10"].quotePrefix is True
+
+
+def test_br_r17_14_solo_salen_los_profesores_de_la_seccion_con_nombre_y_sin_filtro_de_baja(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    with psycopg.connect(base.conexion, autocommit=True) as dueno:
+        dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol, activo, nombre) VALUES"
+                      " ('docente740@example.invalid', 'PROFESOR', false, 'Profesor Inventado Ángel'),"
+                      " ('docente741@example.invalid', 'PROFESOR', true, NULL),"
+                      " ('coordinador.anterior@example.invalid', 'COORDINADOR', true, 'Profesor Inventado Coordinador'),"
+                      " ('docente742@example.invalid', 'PROFESOR', true, 'Profesor Inventado De Otra Seccion')")
+        dueno.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)"
+                      " SELECT u.usuario_id, s.seccion_id FROM acceso.usuario_autorizado u, abet.seccion s"
+                      " JOIN abet.asignatura a USING (asignatura_id)"
+                      " WHERE a.codigo = '450002' AND ((u.correo IN ('docente740@example.invalid', 'docente741@example.invalid',"
+                      " 'coordinador.anterior@example.invalid') AND s.numero = '410')"
+                      " OR (u.correo = 'docente742@example.invalid' AND s.numero = '411'))")
+    try:
+        ruta = _generar(base, ids["correcta"], tmp_path)
+        assert _libro(ruta)[HOJA]["D10"].value == "Profesor Inventado Ángel, Profesor Inventado Cuatrocientos Diez"
+        todo = " ".join(_textos(_libro(ruta)))
+        assert "docente74" not in todo and "Coordinador" not in todo and "De Otra Seccion" not in todo
+    finally:
+        with psycopg.connect(base.conexion, autocommit=True) as dueno:
+            dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id IN (SELECT usuario_id"
+                          " FROM acceso.usuario_autorizado WHERE correo LIKE 'docente74%' OR correo = 'coordinador.anterior@example.invalid')")
+            dueno.execute("DELETE FROM acceso.usuario_autorizado WHERE correo LIKE 'docente74%'"
+                          " OR correo = 'coordinador.anterior@example.invalid'")
+
+
+def test_br_r17_14_una_base_sin_la_columna_nombre_da_d10_vacia_en_lugar_de_un_error(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    with psycopg.connect(base.conexion, autocommit=True) as dueno:
+        dueno.execute("ALTER TABLE acceso.usuario_autorizado RENAME COLUMN nombre TO nombre_oculto")
+    try:
+        ruta = _generar(base, ids["correcta"], tmp_path)
+        assert _libro(ruta)[HOJA]["D10"].value is None
+    finally:
+        with psycopg.connect(base.conexion, autocommit=True) as dueno:
+            dueno.execute("ALTER TABLE acceso.usuario_autorizado RENAME COLUMN nombre_oculto TO nombre")
