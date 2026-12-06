@@ -1,0 +1,210 @@
+-- Plan de medición de los cursos de Ambiental en 2026-2 (script de datos, no migración; spec 013, US-114, FR-004 y
+-- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, el PI de cada curso de la prueba y la
+-- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado, con el valor provisional de
+-- D-66 que cada profesor confirma antes de armar su columna en Blackboard, y las descripciones salen de un CSV de
+-- UTF-8 con encabezado (asignatura,pi,descripcion) que vive fuera de todo repositorio. Las descripciones reales nunca
+-- entran a git.
+--
+-- El CSV se llama descripciones_plan_2026_2.csv y se busca en la carpeta de -v carpeta, a la que el guion entra con \cd,
+-- porque \copy no interpola variables. Antes de leerlo, el guion se niega si la carpeta está dentro de un repositorio de
+-- git, que psql comprueba con git rev-parse. Si git falta o no puede decirlo, también se niega.
+--
+-- Antes de escribir comprueba que Ambiental tiene AMB-2026 vigente en 2026-2, que cada par curso y PI pertenece a un SO
+-- del curso en abet.asignatura_so de AMB-2026 (si no, se detiene nombrando el curso y el PI) y que el CSV no trae un
+-- par que el plan no declara. Una fila que ya existe con otra descripción se actualiza y se informa. Una fila con
+-- cargas (abet.carga_columna la referencia) cuya descripción cambiaría detiene todo nombrando el curso, sin escribir. Una
+-- fila del CSV vacía deja la descripción nula, y una fila existente que el CSV no trae conserva la suya. Las filas de la
+-- base de esos cursos que el guion no declara se informan y no se borran.
+--
+-- Corre en seco salvo con -v aplicar=1. En seco hace lo mismo en una transacción que se deshace al final. Repetirlo no
+-- duplica ni cambia filas, y la segunda corrida informa 0 filas nuevas y 0 descripciones cambiadas. Se corre con el usuario
+-- dueño de la base y la conexión directa. En Neon lo corre Jefferson desde el Windows con en_windows.py, primero en seco,
+-- después de confirmar el PI de cada profesor y del retiro de la demo, nunca desde la Mac.
+--
+--   psql "host=$NEON_HOST dbname=$NEON_DB user=$NEON_DB_USER sslmode=verify-full sslrootcert=system" \
+--        -X -v ON_ERROR_STOP=1 -v carpeta=RUTA_DE_LA_CARPETA -v aplicar=1 -f db/datos/plan_ambiental_2026_2.sql
+
+\set ON_ERROR_STOP 1
+\set QUIET on
+\pset format unaligned
+\pset tuples_only on
+\if :{?aplicar}
+\else
+    \set aplicar 0
+\endif
+\if :{?carpeta}
+\else
+    DO $$ BEGIN RAISE EXCEPTION 'Falta -v carpeta, la carpeta de descripciones_plan_2026_2.csv, que va fuera de todo repositorio.'; END $$;
+\endif
+
+-- La carpeta debe estar fuera de todo repositorio. El comando lleva :'carpeta' con comillas de psql, que las pone para
+-- el shell de cada sistema, y 2>&1 junta el mensaje de git, que sale por la salida de error, con su respuesta.
+\set dentro `git -C :'carpeta' rev-parse --is-inside-work-tree 2>&1`
+-- git responde en inglés o en español según el idioma de la instalación, y cualquier otra respuesta se niega.
+SELECT (:'dentro' ~ '^fatal: (not a git repository|no es un repositorio git)') AS fuera \gset
+\if :fuera
+\else
+    DO $$ BEGIN RAISE EXCEPTION 'La carpeta de las descripciones debe estar fuera de todo repositorio de git, o no se pudo comprobar. No se leyó el archivo.'; END $$;
+\endif
+
+\cd :carpeta
+
+BEGIN;
+
+-- Marca de entorno. El plan de la prueba se escribe solo en develop de Neon (J-82), así que sin la marca preview, o
+-- con la de la rama principal, no se lee el CSV ni se escribe nada.
+DO $$
+DECLARE
+    v_marca text := coalesce((SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d
+                              WHERE d.datname = current_database()), 'ninguna');
+BEGIN
+    IF v_marca <> 'abet.entorno=preview' THEN
+        RAISE EXCEPTION 'La base debe estar marcada con abet.entorno=preview (marcar_entorno.sql) y tiene «%». No se escribió nada.',
+            v_marca;
+    END IF;
+END
+$$;
+
+CREATE TEMP TABLE _descripcion_csv (asignatura text NOT NULL, pi text NOT NULL, descripcion text,
+                                    PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
+\copy _descripcion_csv (asignatura, pi, descripcion) FROM 'descripciones_plan_2026_2.csv' WITH (FORMAT csv, HEADER match, ENCODING 'UTF8')
+
+-- Los pares curso y PI de D-66 para 2026-2, con el PI provisional de cada curso hasta que cada profesor lo confirme.
+CREATE TEMP TABLE _plan_declarado (asignatura text NOT NULL, pi text NOT NULL, PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
+INSERT INTO _plan_declarado (asignatura, pi)
+VALUES
+    ('450001', '2.1'),
+    ('450001', '7.1'),
+    ('450002', '5.1'),
+    ('450002', '5.2'),
+    ('450002', '5.3'),
+    ('450003', '1.3'),
+    ('450004', '6.2'),
+    ('450046', '1.2');
+
+-- Comprobaciones previas. Ninguna escribe, y la primera que falla detiene todo.
+DO $$
+DECLARE
+    v_texto text;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                   JOIN abet.periodo pe ON pe.periodo_id = v.periodo_id AND pe.codigo = '2026-2'
+                   JOIN abet.carrera c ON c.carrera_id = v.carrera_id AND c.codigo = 'AMB'
+                   JOIN abet.catalogo_version cv ON cv.catalogo_version_id = v.catalogo_version_id AND cv.codigo = 'AMB-2026') THEN
+        RAISE EXCEPTION 'Ambiental no tiene AMB-2026 como versión vigente en 2026-2. No se escribió nada.';
+    END IF;
+
+    -- Cada PI debe ser de un SO que el curso tributa en AMB-2026.
+    SELECT string_agg(d.asignatura || ' PI ' || d.pi, ', ' ORDER BY d.asignatura, d.pi) INTO v_texto
+    FROM _plan_declarado d
+    WHERE NOT EXISTS (SELECT 1 FROM abet.asignatura a
+                      JOIN abet.catalogo_version cv ON cv.codigo = 'AMB-2026'
+                      JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo = d.pi
+                      JOIN abet.asignatura_so aso ON aso.catalogo_version_id = cv.catalogo_version_id
+                                                 AND aso.asignatura_id = a.asignatura_id AND aso.so_id = p.so_id
+                      WHERE a.codigo = d.asignatura);
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'Un PI no es de un SO del curso en abet.asignatura_so de AMB-2026 (curso y PI): %. No se escribió nada.',
+            v_texto;
+    END IF;
+
+    SELECT string_agg(c.asignatura || ' PI ' || c.pi, ', ' ORDER BY c.asignatura, c.pi) INTO v_texto
+    FROM _descripcion_csv c
+    WHERE NOT EXISTS (SELECT 1 FROM _plan_declarado d WHERE d.asignatura = c.asignatura AND d.pi = c.pi);
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'El CSV trae un curso y un PI que el plan no declara (curso y PI): %. No se escribió nada.', v_texto;
+    END IF;
+
+    SELECT string_agg(c.asignatura || ' PI ' || c.pi, ', ' ORDER BY c.asignatura, c.pi) INTO v_texto
+    FROM _descripcion_csv c WHERE length(btrim(c.descripcion, E' \t\r\n')) > 400;
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'La descripción pasa de 400 caracteres (curso y PI): %. No se escribió nada.', v_texto;
+    END IF;
+END
+$$;
+
+-- El plan resuelto contra el catálogo, con la fila que ya tiene la base y la descripción nueva sin blancos a los lados.
+-- Una descripción vacía del CSV cuenta como ausente.
+CREATE TEMP TABLE _plan ON COMMIT DROP AS
+SELECT pe.periodo_id, a.asignatura_id, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id, aso.instrumento_id,
+       d.asignatura AS curso, d.pi AS pi_codigo,
+       nullif(btrim(c.descripcion, E' \t\r\n'), '') AS descripcion_csv,
+       pm.plan_medicion_id, pm.descripcion_instrumento AS descripcion_actual
+FROM _plan_declarado d
+JOIN abet.periodo pe ON pe.codigo = '2026-2'
+JOIN abet.catalogo_version cv ON cv.codigo = 'AMB-2026'
+JOIN abet.asignatura a ON a.codigo = d.asignatura
+JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo = d.pi
+JOIN abet.asignatura_so aso ON aso.catalogo_version_id = cv.catalogo_version_id
+                           AND aso.asignatura_id = a.asignatura_id AND aso.so_id = p.so_id
+LEFT JOIN _descripcion_csv c ON c.asignatura = d.asignatura AND c.pi = d.pi
+LEFT JOIN abet.plan_medicion pm ON pm.periodo_id = pe.periodo_id AND pm.asignatura_id = a.asignatura_id AND pm.pi_id = p.pi_id;
+
+-- Una fila con cargas no cambia, porque cambiaría el instrumento que la evidencia ya declaró.
+DO $$
+DECLARE
+    v_texto text;
+BEGIN
+    SELECT string_agg(DISTINCT x.curso, ', ' ORDER BY x.curso) INTO v_texto
+    FROM _plan x
+    WHERE x.plan_medicion_id IS NOT NULL AND x.descripcion_csv IS NOT NULL
+      AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv
+      AND EXISTS (SELECT 1 FROM abet.carga_columna cc WHERE cc.plan_medicion_id = x.plan_medicion_id);
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'El plan de % ya tiene cargas y su descripción cambiaría. No se escribió nada.', v_texto;
+    END IF;
+END
+$$;
+
+WITH nuevas AS (
+    INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id,
+                                    instrumento_id, descripcion_instrumento)
+    SELECT x.periodo_id, x.asignatura_id, x.carrera_id, x.catalogo_version_id, x.so_id, x.pi_id, x.instrumento_id,
+           x.descripcion_csv
+    FROM _plan x
+    WHERE x.plan_medicion_id IS NULL
+    RETURNING 1
+)
+SELECT count(*) AS plan_nuevas FROM nuevas \gset
+
+WITH cambiadas AS (
+    UPDATE abet.plan_medicion pm SET descripcion_instrumento = x.descripcion_csv
+    FROM _plan x
+    WHERE pm.plan_medicion_id = x.plan_medicion_id AND x.descripcion_csv IS NOT NULL
+      AND pm.descripcion_instrumento IS DISTINCT FROM x.descripcion_csv
+    RETURNING 1
+)
+SELECT count(*) AS plan_cambiadas FROM cambiadas \gset
+
+-- Lo que queda sin descripción y lo que la base tiene de esos cursos sin que el guion lo declare, ya con lo escrito.
+SELECT coalesce(string_agg(x.curso || ' PI ' || x.pi_codigo, ', ' ORDER BY x.curso, x.pi_codigo), '') AS sin_descripcion
+FROM _plan x
+JOIN abet.plan_medicion pm ON pm.periodo_id = x.periodo_id AND pm.asignatura_id = x.asignatura_id AND pm.pi_id = x.pi_id
+WHERE pm.descripcion_instrumento IS NULL \gset
+
+SELECT coalesce(string_agg(a.codigo || ' PI ' || p.codigo, ', ' ORDER BY a.codigo, p.codigo), '') AS no_declaradas
+FROM abet.plan_medicion pm
+JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id AND pe.codigo = '2026-2'
+JOIN abet.asignatura a ON a.asignatura_id = pm.asignatura_id
+JOIN abet.pi p ON p.pi_id = pm.pi_id
+WHERE a.codigo IN (SELECT asignatura FROM _plan_declarado)
+  AND NOT EXISTS (SELECT 1 FROM _plan_declarado d WHERE d.asignatura = a.codigo AND d.pi = p.codigo) \gset
+
+SELECT format('%s %s y %s %s.', :plan_nuevas, CASE WHEN :plan_nuevas = 1 THEN 'fila nueva' ELSE 'filas nuevas' END,
+              :plan_cambiadas, CASE WHEN :plan_cambiadas = 1 THEN 'descripción cambiada' ELSE 'descripciones cambiadas' END)
+       AS plan_resumen \gset
+SELECT (:'sin_descripcion' <> '') AS hay_sin_descripcion, (:'no_declaradas' <> '') AS hay_no_declaradas \gset
+
+\if :aplicar
+    COMMIT;
+    \echo 'Plan de Ambiental en 2026-2 guardado. Registró' :plan_resumen
+\else
+    ROLLBACK;
+    \echo 'Plan de Ambiental en 2026-2 en seco. Registraría' :plan_resumen 'No se guardó nada, y -v aplicar=1 lo guarda.'
+\endif
+\if :hay_sin_descripcion
+    \echo 'Sin descripción en el CSV, queda nula (curso y PI):' :sin_descripcion
+\endif
+\if :hay_no_declaradas
+    \echo 'En la base y no declaradas por el guion, no se borran (curso y PI):' :no_declaradas
+\endif

@@ -16,11 +16,13 @@ targets:
   - ../../../db/datos/alcance_coordinacion_ambiental.sql
   - ../../../db/herramientas/registrar_coordinacion.py
   - ../../../db/plataforma/neon/crear_rol_app.sql
+  - ../../../db/herramientas/asignar_claves.py
+  - ../../../db/herramientas/asignar_claves.sql
 ---
 
 # Acceso
 
-> **Estado al 2026-11-25.** BR-ACCESO-15 llega de la fase 1 de la spec 010 (T010), escrita antes de su código, con los cambios fechados de BR-ACCESO-01 y BR-ACCESO-11. **Estado al 2026-11-23.** BR-ACCESO-12 llega de la etapa B de la spec 007 (FR-014), que construye la spec 008, y BR-ACCESO-13 y BR-ACCESO-14 de la fase 1 de la spec 008 (T010), con los cambios fechados de BR-ACCESO-07 y BR-ACCESO-08, todos escritos antes de su código. **Estado al 2026-11-22.** BR-ACCESO-11 llega con la spec 006 (T010), junto con el guion de la programación docente y sus pruebas, y su línea de Verification con T050. **Estado al 2026-11-18.** BR-ACCESO-10 y los cambios fechados de BR-ACCESO-07 y BR-ACCESO-08 llegan con la fase 1 de la spec 004 (T010), escritos antes de su código. **Estado al 2026-11-17.** BR-ACCESO-07 y BR-ACCESO-08 suman el reemplazo y la lista de cargas del corte 2 (T080), escritos antes de su código, y BR-ACCESO-09 espera a T018. **Estado al 2026-10-30.** Reglas de la fase 1 de contrato (T013), escritas antes del código. Los archivos de `targets` nacen en las fases 2 y 3, y los nombres de tablas, columnas y restricciones de `acceso` salen de `V1_09__crear_acceso.sql` (T024) y los permisos de `abet_app`, de `db/plataforma/neon/crear_rol_app.sql` (T025). La sección Verification se llenó el 2026-10-30 con la corrida del corte 1 (T061); las reglas del corte 2 la reciben con T088.
+> **Estado al 2026-12-03.** BR-ACCESO-16 llega con la fase 1 de la spec 013 (T010), escrita antes de su código. **Estado al 2026-11-25.** BR-ACCESO-15 llega de la fase 1 de la spec 010 (T010), escrita antes de su código, con los cambios fechados de BR-ACCESO-01 y BR-ACCESO-11. **Estado al 2026-11-23.** BR-ACCESO-12 llega de la etapa B de la spec 007 (FR-014), que construye la spec 008, y BR-ACCESO-13 y BR-ACCESO-14 de la fase 1 de la spec 008 (T010), con los cambios fechados de BR-ACCESO-07 y BR-ACCESO-08, todos escritos antes de su código. **Estado al 2026-11-22.** BR-ACCESO-11 llega con la spec 006 (T010), junto con el guion de la programación docente y sus pruebas, y su línea de Verification con T050. **Estado al 2026-11-18.** BR-ACCESO-10 y los cambios fechados de BR-ACCESO-07 y BR-ACCESO-08 llegan con la fase 1 de la spec 004 (T010), escritos antes de su código. **Estado al 2026-11-17.** BR-ACCESO-07 y BR-ACCESO-08 suman el reemplazo y la lista de cargas del corte 2 (T080), escritos antes de su código, y BR-ACCESO-09 espera a T018. **Estado al 2026-10-30.** Reglas de la fase 1 de contrato (T013), escritas antes del código. Los archivos de `targets` nacen en las fases 2 y 3, y los nombres de tablas, columnas y restricciones de `acceso` salen de `V1_09__crear_acceso.sql` (T024) y los permisos de `abet_app`, de `db/plataforma/neon/crear_rol_app.sql` (T025). La sección Verification se llenó el 2026-10-30 con la corrida del corte 1 (T061); las reglas del corte 2 la reciben con T088.
 
 Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secciones alcanza cada rol en la interfaz de programación de aplicaciones (application programming interface, API). Cada regla de negocio (business rule, BR) nombra su fuente en `specs/001-mvp-carga-r17/spec.md`, sean historias de usuario (user stories, US), requisitos funcionales (functional requirements, FR), criterios de éxito (success criteria, SC) o decisiones abiertas (D de la carrera y J de Jefferson). Cada regla nombra también la restricción de la base que la respalda y el escenario que la prueba, citado por su título, casi siempre de `specs/001-mvp-carga-r17/aceptacion/acceso.feature`. Los textos entre «» son literales, y lo marcado «(propuesta)» no está fijado en las decisiones de la spec, como en los `.feature`, aunque algún escenario ya lo compruebe. Las reglas del corte 2 llevan esa marca en su título. Todos los correos de los ejemplos son de prueba, con el dominio reservado `example.invalid`.
 
@@ -44,6 +46,7 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 | US-95 | La base guarda el nombre del profesor en `acceso` (spec 010, propuesta) | spec 010 |
 | US-96 | La programación docente trae el nombre del profesor (spec 010, propuesta) | spec 010 |
 | US-99 | El nombre sale solo en D10 y git solo lleva nombres inventados (spec 010, propuesta) | spec 010 |
+| US-116 | Contraseñas para los correos reales de develop (spec 013, propuesta) | spec 013 |
 
 ## Business Rules
 
@@ -180,6 +183,13 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 - `db/plataforma/neon/profesores_sin_nombre.sql` (propuesta) es una consulta informativa de solo lectura que devuelve dos números, las secciones del periodo con carga PUBLICADA que tienen algún PROFESOR sin nombre y los profesores asignados sin nombre, sin correos, nombres ni números de sección. No es un control de `pruebas.sql` ni de `controles_neon.sql`.
 - **Fuente**: US-95, US-96 y US-99, FR-001 a FR-003, FR-012 a FR-014, J-65, J-66, J-70, J-71, D-58 y AD-57 a AD-62, AD-77, AD-78 y AD-81 de la spec 010.
 - **Prueba** (`specs/010-nombre-del-profesor/aceptacion/nombre_en_la_base.feature`): «Un usuario sin nombre sigue siendo válido», «La base acepta un nombre normalizado con tildes y eñes», «La base rechaza un nombre que no está normalizado o que no parece un nombre», «Q15 encuentra en acceso solo el correo y el nombre del usuario», «Ninguna tabla de abet gana una columna de nombre», «La aplicación lee el nombre y no lo escribe» y «Los roles de lectura no alcanzan el nombre y el rol de respaldo sí lo lee»; y en `privacidad_del_nombre.feature`, «Las semillas solo traen nombres inventados con correos de example.invalid» y «Git no rastrea un archivo de programación con la columna nombre fuera de los datos inventados».
+
+### BR-ACCESO-16: Contraseñas de los correos reales en develop de Neon (spec 013) (propuesta)
+- `db/herramientas/asignar_claves.py` (propuesta), versionada desde `herramientas_neon/asignar_claves.py`, pide cada clave con getpass, guarda en `acceso.credencial` solo su hash Argon2id con los parámetros de `scripts/asignar_clave.py` y nunca escribe la clave en la salida, en un registro ni en un archivo, salvo `--archivo-claves` para correos `@example.invalid`.
+- Un correo que no termina en `@example.invalid` se acepta solo con la marca `abet.entorno=preview`. Con la marca `production` o sin marca, la herramienta termina con error sin escribir.
+- La herramienta no crea cuentas ni reactiva una inactiva. Un correo que no está en `acceso.usuario_autorizado` o que está inactivo termina con error sin escribir.
+- **Fuente**: US-116, FR-009, J-85 y el hallazgo 3 de la lente de verificabilidad de la spec 013.
+- **Prueba** (`specs/013-prueba-ambiental-2026-2/aceptacion/claves_de_correos_reales.feature`): «Con la marca preview asigna la clave de un correo de otro dominio», «Fuera de develop un correo de otro dominio se rechaza» y «La herramienta no crea ni reactiva cuentas».
 
 ## Verification
 

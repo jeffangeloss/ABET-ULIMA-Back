@@ -31,10 +31,14 @@ Característica: P3 dice antes de subir qué debe tener listo el profesor en Bla
     Entonces P3 muestra, antes del campo de archivo, el apartado «Antes de subir» (propuesta) con estas líneas, en este orden
       | Línea                                                                                                                                      |
       | En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.                                                       |
-      | En cada columna, un nivel entero de 1 a 4 por estudiante. El puntaje máximo de la columna es 4, y otro puntaje máximo solo deja un aviso.  |
+      | El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete. |
+      | La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.                                               |
+      | Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante. |
       | Conserve la columna Username y no cambie el nombre de las columnas.                                                                        |
       | Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección. |
-    # Las cuatro líneas son propuestas que siguen el valor provisional de D-43, D-06 y D-04.
+    # Las líneas son propuestas que siguen el valor provisional de D-43, D-06 y D-04. La spec 013 (2026-12-06) cambia
+    # la segunda línea por tres reglas del lector (nombre exacto, tipo puntos con 4 puntos y celda vacía en vez de 0),
+    # así que son seis.
 
   @US-60 @spec007 @corte1 @etapa_a @delegado_a_vitest
   Esquema del escenario: La primera línea nombra los PI de la sección elegida
@@ -62,7 +66,7 @@ Característica: P3 dice antes de subir qué debe tener listo el profesor en Bla
     Y que la ruta 4 responde la sección 410 con tiene_plan "true" y pi "5.1", "5.2" y "5.3"
     Y que la sección 410 tiene la carga 7 en estado "PUBLICADA"
     Cuando el profesor abre P3 desde «Reemplazar carga» de la carga 7 en P5
-    Entonces P3 muestra el apartado «Antes de subir» con las mismas cuatro líneas
+    Entonces P3 muestra el apartado «Antes de subir» con las mismas seis líneas
 
   @US-60 @spec007 @corte1 @etapa_a
   Esquema del escenario: El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones
