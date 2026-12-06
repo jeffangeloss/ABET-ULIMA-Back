@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-03
-- **Rama de trabajo**: `fix/r17-cinco-pi`, corrección del R-17 para secciones con cuatro o cinco indicadores.
+- **Fecha**: 2026-12-05
+- **Rama de trabajo**: `docs/014-identidad-visual-ulima`, spec 014 de la identidad visual de la Universidad de Lima en el Front, en el worktree `wt/back-014`, empujada el 2026-12-05 con el permiso de Jefferson, con el PR #68 en borrador hacia `develop`.
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: El generador del R-17 amplía el plan, los niveles de logro y las frecuencias para incluir hasta cinco PI.
-- **En curso**: la revisión de Jefferson del flujo de Química en la vista previa, con P8 desde la cuenta de la coordinación
-- **Siguiente paso**: Revisar el PR del R-17 y comprobar la descarga en la vista previa de Vercel cuando se publique. Siguen pendientes los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
+- **Último cambio**: La spec 014 está construida en `feat/014-identidad-visual-ulima` del Front (PR #48 en borrador) y su cierre está en `specs/014-identidad-visual-ulima/audit.md`, con los 21 escenarios en verde.
+- **En curso**: los PR en borrador de la spec 014 (#68 del Back y #48 del Front), que esperan el fin de la congelación de `develop` el 12-12-2026 y D-71, y la revisión del flujo de Química en la vista previa
+- **Siguiente paso**: Fusionar los PR #68 y #48 de la spec 014 solo con el permiso de Jefferson, después del 12-12-2026 y en el orden 012, 013 y 014 con rebase (J-56, J-81 y J-94), con D-71 confirmada. Siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,50 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 21:02 (Lima) · docs/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, empuja»). Sin subagentes.
+- Qué cambió: `docs/014-identidad-visual-ulima` está en GitHub y el PR #68 la propone en borrador hacia `develop`, enlazado con el PR #48 del Front, que trae `feat/014-identidad-visual-ulima`. Este archivo actualiza «Punto actual» y `tasks.md` marca T070.
+- Por qué: T070 de `specs/014-identidad-visual-ulima/tasks.md`.
+- Lo que debe hacer, cómo se probó: `gh pr view 68 --json isDraft,author` y `gh pr view 48` del Front dan borrador y autor `jeffangeloss`, y los commits van solo a su nombre. Los checks `secretos`, GitGuardian y Vercel pasan, y `pruebas` corre en la CI.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque es un borrador y `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #68, el PR #48 del Front y este registro.
+- Pendiente y siguiente paso: D-71, T062 después de la 012 y la fusión después del 12-12-2026 en el orden 012, 013 y 014 con rebase (T071).
+
+### 2026-12-05 21:00 (Lima) · docs/014-identidad-visual-ulima · Cierre de la spec 014 (audit.md)
+
+- Quién: Claude Code (Opus) como líder. Un subagente Implementer (Sonnet) construyó el Front con pruebas primero; el líder revisó su diff, le devolvió dos correcciones (la barra superior de Ingreso y las esquinas de 6 px) y corrió de nuevo todas las verificaciones.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/audit.md`, `tasks.md` marca T012, T020 a T028, T032, T040 a T044, T050, T060 y T061, y SC-002, T040 y `revision-historias.md` corrigen la cifra de partida a las 423 pruebas de `develop`.
+- Por qué: fase 6 de la spec 014 y la corrección de una cifra del pedido que no correspondía a `develop`.
+- Lo que debe hacer, cómo se probó: en el Front, `npm run build` sale 0, `npx vitest run` da 440 aprobadas y 1 `todo`, Playwright da 28 passed en `identidad_ulima` y `visual` y `preflight.sh` no falla. En el Back, `matriz_cumplimiento.py --front ../front-014 --comprobar` da 0 huecos y `test_lectura_gherkin_es.py` 203 aprobadas.
+- Lo que no debe hacer, cómo se probó: ningún texto esperado de las specs 007 a 010 cambió y `Avance.tsx` sigue igual. Las 4 pruebas de humo fallan por «falta ABET_CLAVES_ARCHIVO», como antes del cambio, y no corrieron contra la vista previa.
+- Correcciones: la spec decía 473 pruebas de partida, copiadas del pedido sin verificar, y `develop` da 423. Queda corregido en SC-002, T040 y la revisión. Lección: toda cifra de partida se corre antes de escribirla.
+- Cómo se reporta: `audit.md`, este registro, la sesión coordinadora y las capturas en `demo_spec014/` de la carpeta del proyecto. No hay push.
+- Pendiente y siguiente paso: el permiso de Jefferson para empujar `docs/014-identidad-visual-ulima` y `feat/014-identidad-visual-ulima` y abrir los PR en borrador (T070), D-71, T062 después de la 012 y la fusión después del 12-12-2026 (T071).
+
+### 2026-12-05 20:45 (Lima) · docs/014-identidad-visual-ulima · Aprobación de la spec 014
+
+- Quién: Jefferson aprueba en el chat («Apruebo la spec 014»); Claude Code registra la aprobación.
+- Qué cambió: `Status` de `specs/014-identidad-visual-ulima/spec.md`, T003 de su `tasks.md` y la fila de `specs/README.md` pasan a aprobada, con los cuatro cambios al boceto (botones en minúscula normal, ámbar del paso actual, azules de los datos y sin favicon).
+- Por qué: paso 5 del flujo de specs. La aprobación en el chat vale como la del PR mientras `develop` siga congelada.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` sigue en 203 aprobadas, porque los `.feature` no cambian.
+- Lo que no debe hacer, cómo se probó: ningún escenario ni historia cambia con este registro; la misma corrida lo comprueba.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y la sesión coordinadora. No hay push.
+- Pendiente y siguiente paso: la construcción en el Front (T012 y T020 a T062), D-71 antes de fusionar y el permiso de push (T070).
+
+### 2026-12-05 20:30 (Lima) · docs/014-identidad-visual-ulima · Spec 014 de la identidad visual de la Universidad de Lima
+
+- Quién: Claude Code (Opus) por encargo de la sesión que coordina el proyecto, para Jefferson. Tres subagentes Sonnet aplicaron las lentes de necesidad, de solapamiento y tamaño y de verificabilidad contra el Front en `develop` (b0fa302), y un subagente Opus hizo de crítico de arquitectura. Se verificó cada veredicto contra el código citado y se recalcularon los contrastes con la fórmula de `src/servicios/contraste.ts`. La skill `impeccable` revisó la jerarquía de las capturas del boceto siguiendo sus guías a mano, porque su lanzador descargaría un binario.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/` con `revision-historias.md`, `spec.md`, `plan.md`, `tasks.md` y tres `.feature` (21 escenarios, 14 a Vitest y 7 a Playwright, de US-119 a US-123). `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los tres archivos, acepta historias de tres dígitos y cuenta los escenarios de la spec 014. FR-017 de la spec 008 recibe un cambio fechado sin tocar los títulos de sus escenarios, y `specs/README.md` suma la fila de la spec 014.
+- Por qué: pedido de la sesión coordinadora («Mejora la UX/UI de todo el Front de Medición ABET con la identidad visual de la Universidad de Lima…») y aprobación de la dirección del boceto por Jefferson el 2026-12-05 («con el logo tambiém»), con el permiso para descargar el logo oficial.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` pasó 203 pruebas, 16 de ellas de la spec 014 (cinco comprobaciones por archivo y el conteo de 21 escenarios con 32 casos).
+- Lo que no debe hacer, cómo se probó: la misma corrida comprueba que ningún escenario de la spec 014 va a la vez a Vitest y a Playwright ni queda para el Back, y que cada uno lleva una sola historia de su archivo. Ningún título de escenario de la spec 008 cambió, así que la matriz de cumplimiento no cambia.
+- Correcciones: el crítico cambió cuatro decisiones del boceto. El ocre y el paso «Ahora» conservan su ámbar (AD-146), los botones van en minúscula normal (AD-150), la franja es un borde de la página y no un nodo absoluto (AD-152) y el favicon sale de la spec (AD-158). Los azules de los datos se conservan (AD-154), y la línea de la meta de P8 gana un contorno blanco porque da 1,72 a 1 sobre el tramo azul.
+- Cómo se reporta: este registro, la sesión coordinadora y, con el permiso de Jefferson, el PR en borrador. No hay push.
+- Pendiente y siguiente paso: la aprobación de Jefferson de la spec, D-71 y J-88 a J-94. Después, la construcción en el Front (T012 a T062), sin fusionar antes del 12-12-2026.
 
 ### 2026-12-03 · fix/r17-cinco-pi · R-17 de cuatro y cinco PI
 
