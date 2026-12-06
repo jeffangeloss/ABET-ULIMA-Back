@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `docs/015-alumnos-para-la-meta`, spec 015 de cuántos alumnos le faltaron a la sección para la meta, en el worktree `wt/back-015`, empujada el 2026-12-06 con el permiso de Jefferson y fusionada en `develop` con el PR #69.
+- **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (24e1abb), en el worktree `wt/back-015-feat`, con la construcción de la spec 015. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: Jefferson aprueba la spec 015 (EP-15, US-124 a US-128 y J-95 a J-100) en el chat el 2026-12-05 («Apruebo la spec 015»), con `revision-historias.md`, `spec.md`, `plan.md`, `tasks.md` y 41 escenarios en cuatro `.feature`. Antes, la spec 014 quedó construida en `feat/014-identidad-visual-ulima` del Front y cerrada en su `audit.md`.
-- **En curso**: la fase 1 de contrato de la spec 015 (T010 a T014), sin empezar, y la revisión del flujo de Química en la vista previa
-- **Siguiente paso**: La fase 1 de contrato de la spec 015 (T010 a T014) en una rama nueva desde `develop`, y después su construcción (T020 en adelante), cuya fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson. Siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
+- **Último cambio**: la fase 1 de contrato de la spec 015 en el Back (T010 a T012), con el registro de los cuatro `.feature`, BR-RESULTADOS-20 y BR-RESULTADOS-21, BR-MEJORA-15 y BR-MEJORA-16 y la matriz de cumplimiento regenerada
+- **En curso**: la construcción de la spec 015 en `feat/015-alumnos-para-la-meta` del Back y del Front (T020 en adelante), y la revisión del flujo de Química en la vista previa
+- **Siguiente paso**: T020 a T027 del Back con las pruebas primero, en paralelo con el Front. La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson, y siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 02:55 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 en el Back (T010 a T012)
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal para construir la spec 015. Sin subagentes en este cambio.
+- Qué cambió: `tests/aceptacion/pasos/test_lectura_gherkin_es.py` lee los cuatro `.feature` de la spec 015 y suma la prueba de su conteo. `specs/features/resultados/resultados.spec.md` suma US-124 y US-127, BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) y el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11. `specs/features/mejora/mejora.spec.md` suma US-125, US-126 y US-128, BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta) y el cambio fechado de BR-MEJORA-01 y BR-MEJORA-14. `specs/008-ciclo-quimica-industrial/cumplimiento.md` suma las cuatro reglas, y `tasks.md` marca T010 a T012.
+- Por qué: fase 1 de `specs/015-alumnos-para-la-meta/tasks.md`, el contrato antes del código (Principio V). La numeración salta a BR-RESULTADOS-20, porque la rama de la spec 011 reserva BR-RESULTADOS-16 a BR-RESULTADOS-19.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 224 passed, con 41 escenarios, 61 casos, 13 en pytest-bdd, 26 en Vitest y 2 en Playwright. `scripts/matriz_cumplimiento.py --front <Front> --comprobar` sale con 0 (32 historias, 237 escenarios, 93 reglas, 10 pendientes y 0 huecos).
+- Lo que no debe hacer, cómo se probó: el cambio no toca código, migraciones, la vista ni Neon, y `git diff --stat` muestra solo las dos specs vivas, la prueba de lectura, la matriz, `tasks.md` y este archivo. Cada título que citan las cuatro reglas existe en un `.feature`, porque la matriz las da «Con escenario».
+- Correcciones: las copias de trabajo nacieron primero dentro de las carpetas de los repos por una ruta relativa, y se movieron a `wt/` antes de cualquier cambio.
+- Cómo se reporta: este registro. Sin push ni PR.
+- Pendiente y siguiente paso: T020 a T027 con las pruebas primero.
 
 ### 2026-12-06 (Lima) · docs/015-alumnos-para-la-meta · Fusión del PR #69 con la congelación dicha
 

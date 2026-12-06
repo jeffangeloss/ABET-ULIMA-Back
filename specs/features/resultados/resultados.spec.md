@@ -32,6 +32,8 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 | US-92 | P8 muestra el resumen del curso | spec 009 |
 | US-93 | La coordinación de la carrera elige el curso | spec 009 |
 | US-94 | El conciliador compara el curso y sus secciones con la tabla maestra | spec 009 |
+| US-124 | Cuántos alumnos pide la meta en cada indicador | spec 015 |
+| US-127 | La misma frase de la meta en Mis logros por SO | spec 015 |
 
 ## Business Rules
 
@@ -105,8 +107,9 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - Cada sección trae solo `seccion_id`, `asignatura` (con `codigo` y `nombre`), `numero`, `estado`, `carga_id`, `pi`, `conjunto_reglas`, `conjunto_reglas_estado`, `parametros_pendientes`, `provisional` e `indicadores`.
 - Cada indicador trae solo `so`, `pi`, `instrumento`, `nivel_esperado`, `estudiantes_por_nivel`, `logrados`, `calificados`, `sin_evidencia`, `total`, `pct_sobre_calificados`, `pct_sobre_total`, `meta_pct` y `en_meta`. La ruta arma cada objeto campo por campo, sin `SELECT *` ni copias de filas enteras (AD-14).
 - Ninguna parte trae `subida_por`, `nombre_archivo`, `sha256`, `trato_sin_evidencia`, `pct_logro_segun_regla`, un correo ni el código o el nombre de un estudiante. La ruta no consulta `abet.estudiante` ni `abet.archivo_origen`, y de `abet.medicion` recibe solo los conteos que agrega la vista, aunque `abet_app` puede leer las tres tablas (Principio II de la constitución).
-- **Fuente**: US-42, FR-006 y AD-14.
-- **Prueba**: «La respuesta trae solo las claves de la lista cerrada» y «La respuesta no trae códigos, nombres ni correos» (`alcance_y_privacidad.feature`), y «El coordinador ve las cinco secciones del periodo» (`resultados.feature`).
+- Cambio del 2026-12-06 (spec 015, J-96). Cada indicador suma `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, enteros o nulos, que fija BR-RESULTADOS-20, así que la lista cerrada del indicador pasa de 13 a 16 claves y las demás listas no cambian.
+- **Fuente**: US-42, FR-006 y AD-14, y US-124 y FR-003 de la spec 015.
+- **Prueba**: «La respuesta trae solo las claves de la lista cerrada» y «La respuesta no trae códigos, nombres ni correos» (`alcance_y_privacidad.feature`), «El coordinador ve las cinco secciones del periodo» (`resultados.feature`) y «Las rutas 12 y 13 traen solo su lista cerrada de claves con las tres nuevas» (`specs/015-alumnos-para-la-meta/aceptacion/alumnos_para_la_meta.feature`).
 
 ### BR-RESULTADOS-10: El coordinador ve la carrera sin un orden por resultado
 - El coordinador recibe con la misma ruta todas las secciones de la carrera en el periodo, las que `_ALCANCE` de `app/permisos.py` da al rol COORDINADOR sin filas en `acceso.docente_seccion` (BR-ACCESO-07), con las mismas cifras que ve el profesor de cada sección.
@@ -121,6 +124,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - P6 escribe con texto lo que no se mide, que es la sección sin carga, el PI sin calificaciones, los estudiantes sin evidencia, el nivel esperado o la meta sin definir, el PI sin instrumento, la sección sin plan y la lista vacía, y nunca dibuja una barra de 0 % para un nulo (SC-004).
 - P6 muestra la franja provisional de cada sección con el texto que corresponde a `conjunto_reglas_estado`, como `_franja` de `abet_carga/r17.py`, y ofrece el R-17 de cada sección PUBLICADA por la ruta del R-17 de su carga. Cambio del 2026-11-24 (spec 005, J-32, FR-009). P6 ya no ofrece el R-17, porque el R-17 solo sale con la declaración vigente completa (BR-R17-12) y un enlace desde P6 podría abrir un 409 en JSON. Cada sección PUBLICADA con `carga_id` entero positivo ofrece en su lugar «Ver la carga de la sección N de A» (propuesta), que abre P4 de esa carga, el único lugar que ofrece el R-17, y una sección sin `carga_id` válido no ofrece ni el botón ni ningún enlace al R-17. El escenario «P6 ofrece el R-17 de cada sección publicada» conserva su título como clave de las referencias, y su prueba del Front, antes «ofrece el R-17 solo de cada sección publicada, con el carga_id de su carga», dice ahora «ofrece Ver la carga solo de cada sección publicada, con el carga_id de su carga, y ningún enlace al R-17».
 - P6 no ofrece «Subir export», no muestra correos ni nombres de profesores y no escribe en `localStorage` ni en `sessionStorage`. P2 y P4 siguen sin porcentajes (invariante 8 de ADR-008).
+- Cambio del 2026-12-06 (spec 015, J-98). Cada fila con las tres cifras de la meta suma, debajo de su línea vigente y en un elemento propio, la frase de alumnos de BR-RESULTADOS-21. La línea, la barra, los niveles y «Ver la carga de la sección N de A» no cambian.
 - **Fuente**: US-37 a US-44, FR-011 a FR-016, SC-004, SC-007, J-24 y la sección 9 de `docs/01-arquitectura/frontend.md` del Front.
 - **Prueba**: los diez escenarios con `@delegado_a_vitest` de los dos `.feature`, que comprueban `tests/pantallas/MisLogros.test.tsx` y `tests/App.test.tsx` del Front, y la prueba de humo de `e2e/humo.spec.ts` del Front contra la vista previa de `develop` (T043 y T071).
 
@@ -151,6 +155,23 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - Solo la cuenta COORDINADOR ve «Resumen del curso» en el menú.
 - **Fuente**: US-92, FR-009 de la spec 009, J-62, J-63 y D-57.
 - **Prueba**: «P8 no muestra profesores ni ordena por resultado», «P8 trae una fila por sección con su barra y la línea de la meta» y «Solo la coordinación ve el enlace al resumen del curso en el menú» (`pantalla_resumen_del_curso.feature`).
+
+### BR-RESULTADOS-20: Las tres cifras de la meta siguen la regla del R-17 (propuesta)
+- La numeración salta de BR-RESULTADOS-15 a BR-RESULTADOS-20, porque la rama de la spec 011 reserva BR-RESULTADOS-16 a BR-RESULTADOS-19.
+- `alumnos_para_la_meta` es el menor entero n entre 0 y `calificados` cuyo `ROUND(100 × n / calificados, 1)` llega a `meta_pct`. Lo calcula una función pura de `abet_carga/resultados.py`, junto a `en_meta()`, con `Decimal` y el redondeo de la mitad hacia arriba que aplica `numeric` en PostgreSQL. La meta entra como el `Decimal` de `meta_logro_pct` de la vista y nunca como el número de punto flotante de `cifra()`, porque 13 de 16 da 81,25, que `numeric` sube a 81,3 y un número de punto flotante deja en 81,2 (J-96).
+- `faltan_para_la_meta` es el mayor entre 0 y `alumnos_para_la_meta` menos `logrados`, y `pasa_la_meta_por` es el mayor entre 0 y `logrados` menos `alumnos_para_la_meta`. Las tres claves viajan como enteros JSON y son nulas si y solo si `en_meta` es nulo, como en un PI sin calificaciones o en un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definidos, así que un nulo nunca viaja como 0.
+- `faltan_para_la_meta` vale 0 si y solo si `en_meta` es verdadero, porque el porcentaje redondeado crece con los logrados y la función busca el menor n que llega a la meta.
+- `_indicador()` de `app/rutas/resultados.py` suma las tres claves, así que la ruta 12 y la ruta 13 las traen a la vez y con los mismos valores. Ninguna lleva un número de fila, un código, un nombre o un correo, y `abet.v_r17_por_pi`, la base y el R-17 no cambian.
+- Con la 412 de 450002 y R-2026-BORRADOR, 5.1, 5.2 y 5.3 traen `alumnos_para_la_meta` 9, `faltan_para_la_meta` 0, 3 y 0 y `pasa_la_meta_por` 0, 0 y 1.
+- **Fuente**: US-124, FR-001 a FR-003 y FR-005 de la spec 015, J-96 y BR-RESULTADOS-06.
+- **Prueba**: «La 412 de 450002 trae cuántos alumnos pide la meta, cuántos faltan y por cuántos la pasa», «Las rutas 12 y 13 dan las mismas tres cifras de la meta», «Con otro nivel esperado y otra meta la cifra sale del conjunto de reglas», «El número que pide la meta usa el redondeo del R-17», «Con una meta de 0 % la meta pide 0 alumnos y nadie le falta», «La cifra coincide con la meta que decide PostgreSQL en todas las combinaciones», «Un indicador sin calificaciones trae las tres cifras nulas y no un fracaso inventado» y «Con la meta sin definir ningún indicador trae cifras de la meta» (`specs/015-alumnos-para-la-meta/aceptacion/alumnos_para_la_meta.feature`).
+
+### BR-RESULTADOS-21: P6 escribe la frase de alumnos sin recalcularla (propuesta)
+- Cada PI de P6 con las tres cifras de BR-RESULTADOS-20 suma, en un elemento propio y después de su línea vigente, la frase de alumnos, que es «Le faltó 1 alumno: la meta pedía A.», «Le faltaron F alumnos: la meta pedía A.», «Pasó la meta por 1 alumno: la meta pedía A.», «Pasó la meta por S alumnos: la meta pedía A.» o «Llegó justo: la meta pedía A y llegaron L.» (propuestas, J-98).
+- La arma una función pura del Front que comparten P4 y P6. Recibe las cifras del Back sin compararlas ni redondearlas y no devuelve frase si falta una de las tres claves, así que con un Back anterior P6 queda como antes y ninguna parte dice «undefined», «NaN» ni «null».
+- La sección sin carga y el PI sin calificaciones conservan su texto vigente y no llevan frase. P6 no trae el aviso de filas rechazadas, que vive en P4 (C-08 de la spec 015), y las secciones siguen sin un orden por resultado (BR-RESULTADOS-10).
+- **Fuente**: US-127, FR-009 y FR-013 de la spec 015 y J-98.
+- **Prueba**: «Cada PI de la 412 lleva su frase de alumnos debajo de su línea vigente», «P4 y P6 escriben la misma frase con las mismas cifras», «Un Back anterior sin las cifras de la meta deja P6 como antes», «Lo que no se mide no lleva frase de alumnos» y «La coordinación ve la frase en P6 sin un orden por resultado» (`specs/015-alumnos-para-la-meta/aceptacion/meta_en_mis_logros.feature`).
 
 ## Verification
 

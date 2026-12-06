@@ -12,9 +12,9 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 1 · Contrato
 
-- [ ] T010 [Back] Registro de los cuatro `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con el conteo de 41 escenarios, 13 en pytest-bdd, 26 con `@delegado_a_vitest` y 2 con `@playwright` [US-124..US-128] · 0,5 h
-- [ ] T011 [Back] BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) en `specs/features/resultados/resultados.spec.md`, con el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11 [US-124] [US-127] · 0,75 h
-- [ ] T012 [Back] BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta y depende solo de la ruta 13) en `specs/features/mejora/mejora.spec.md`, con el cambio fechado de BR-MEJORA-14 [US-125] [US-126] [US-128] · 0,75 h
+- [x] T010 [Back] Registro de los cuatro `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con el conteo de 41 escenarios, 13 en pytest-bdd, 26 con `@delegado_a_vitest` y 2 con `@playwright` [US-124..US-128] · 0,5 h · 2026-12-06, con 61 casos y la matriz regenerada
+- [x] T011 [Back] BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) en `specs/features/resultados/resultados.spec.md`, con el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11 [US-124] [US-127] · 0,75 h · 2026-12-06
+- [x] T012 [Back] BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta y depende solo de la ruta 13) en `specs/features/mejora/mejora.spec.md`, con el cambio fechado de BR-MEJORA-14 [US-125] [US-126] [US-128] · 0,75 h · 2026-12-06, con el de BR-MEJORA-01 por las claves de la cabecera
 - [ ] T013 [Front] Cambio fechado de las secciones 12.2 y 13.2 de `docs/03-api/contrato.md` con las claves nuevas y su ejemplo, enmienda fechada de ADR-008 y sección de P4 y P6 en `docs/01-arquitectura/frontend.md` [US-124] [US-126] · 0,75 h
 - [ ] T014 [Front] MASTER.md del sistema de diseño desde ADR-013 con `ui-con-nombre` y `ui-ux-pro-max`, sin cambiar tokens, con la tarjeta, la leyenda y la rejilla nombradas [US-125] [US-128] · 0,5 h
 
