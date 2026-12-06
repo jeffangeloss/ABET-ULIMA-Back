@@ -7,8 +7,8 @@ localhost:5432.
 
 - Los Antecedentes arman la siembra de Química en 2026-1 con el plan de 5643 (variante «quimica_plan» de conftest.py).
   Las cargas son las de publicar_seccion_de_quimica(), y la declaración, la de tests/cargas_de_prueba.declarar().
-- Los topes de la plantilla se bajan en la prueba con monkeypatch, como pide el vocabulario del .feature, para no armar
-  143 mediciones.
+- El tope de PI de la plantilla se baja en la prueba con monkeypatch, como pide el vocabulario del .feature, para no
+  armar un plan de seis PI. Desde BR-R17-08 (2026-12-06) las mediciones ya no cuentan, porque la tabla se amplía.
 - El tercer escenario compara la ruta 17 con la ruta 7 y con la ruta 19, que llegó con T023 de la spec 012. Una respuesta
   distinta del 200 de la ruta 19 hace fallar el escenario, y ya no se omite la mitad del .zip.
 """
@@ -127,10 +127,11 @@ def _701_supera_la_plantilla(ctx: Escenario, monkeypatch: pytest.MonkeyPatch) ->
     carga = _publicar(ctx, "701", declarada=True)
     medicion = ctx.cuenta("medicion", "carga_id = %s", carga)
     assert medicion == sum(NIVELES) == 10
-    # Con los topes de la plantilla la carga cabe, y con el tope bajado a menos mediciones ya no.
-    ctx.extras["tope_de_la_plantilla"] = r17.TOPE_DE_MEDICIONES
-    assert medicion <= r17.TOPE_DE_MEDICIONES
-    monkeypatch.setattr(r17, "TOPE_DE_MEDICIONES", medicion - 1)
+    # Con el tope de PI de la plantilla la carga cabe, y con el tope bajado a menos PI de los que mide ya no.
+    pis = ctx.cuenta("carga_columna", "carga_id = %s", carga)
+    ctx.extras["tope_de_pi"] = r17.TOPE_DE_PI
+    assert 1 <= pis <= r17.TOPE_DE_PI
+    monkeypatch.setattr(r17, "TOPE_DE_PI", pis - 1)
 
 
 @given("la 701 de 5643 en 2026-1 con su R-17 listo, la 702 sin declaración vigente y la 704 sin carga")
@@ -184,8 +185,8 @@ def _701_supera(ctx: Escenario, monkeypatch: pytest.MonkeyPatch) -> None:
     carga = ctx.extras["cargas"]["701"]
     respuesta = ctx.sesion(COORDINACION).get(f"/api/cargas/{carga}/r17.xlsx")
     assert (respuesta.status_code, respuesta.json()) == (422, {"detail": r17.SeccionSuperaPlantilla.mensaje})
-    # Con el tope de la plantilla la misma carga está lista, así que el motivo salía del tope y de nada más.
-    monkeypatch.setattr(r17, "TOPE_DE_MEDICIONES", ctx.extras["tope_de_la_plantilla"])
+    # Con el tope de PI de la plantilla la misma carga está lista, así que el motivo salía del tope y de nada más.
+    monkeypatch.setattr(r17, "TOPE_DE_PI", ctx.extras["tope_de_pi"])
     _pide_el_avance(ctx)
     assert _seccion(ctx, "701")["r17"] == {"listo": True, "motivo": None}
 

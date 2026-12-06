@@ -9,8 +9,9 @@
 #
 # Vocabulario de los pasos.
 # - La base y «con su R-17 listo» son los de descarga_del_zip.feature.
-# - «Supera la plantilla» es una carga PUBLICADA del arnés con más PI o más mediciones que las filas fijas de la
-#   plantilla (BR-R17-08), con los topes bajados en la prueba.
+# - «Supera la plantilla» es una carga PUBLICADA del arnés con más PI que los bloques que la plantilla admite, cinco
+#   (BR-R17-08), con el tope de PI bajado en la prueba. Desde el 2026-12-06 (propuesta) más de 142 mediciones ya no la
+#   superan, porque el R-17 amplía la tabla de estudiantes hacia abajo (r17_tabla_ampliada.feature de la spec 001).
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
 
 Característica: El avance del registro dice si el R-17 de cada sección está listo
