@@ -84,8 +84,8 @@ def base_disponible(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str
             # Una carga rechazada de la 410, que no es la PUBLICADA.
             ids["rechazada"] = CARGAS.rechazar(
                 conexion, motivo="PI_DEL_PLAN_AUSENTE", pi="5.2", nombre_archivo="sin_5_2_410.xlsx")
-            # Con tres PI, 142 mediciones caben y 143 no. El plan de 450012 tiene cuatro PI, que caben desde la
-            # ampliación del R-17 a cinco PI (BR-R17-08, 2026-12-03).
+            # Con tres PI, 142 y 143 mediciones salen, porque desde BR-R17-08 (2026-12-06) la tabla se amplía hacia abajo.
+            # El plan de 450012 tiene cuatro PI, que caben desde la ampliación del R-17 a cinco PI (2026-12-03).
             ids["142"] = CARGAS.publicar(
                 conexion, asignatura="450020", numero="302", pis=["1.1"], nombre_archivo="export_450020_302.xlsx",
                 hoja="gc_SINTETICO_20262_450020_302_f", filas=CARGAS.filas_inventadas(142, desde=99000501, niveles=(3,)))
@@ -97,10 +97,12 @@ def base_disponible(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str
                 conexion, asignatura="450012", numero="401", pis=["2.1", "2.2", "7.1", "7.2"],
                 nombre_archivo="export_450012_401.xlsx", hoja="gc_SINTETICO_20262_450012_401_f",
                 filas=CARGAS.filas_inventadas(1, desde=99000421, niveles=(3, 3, 3, 3)))
-            # Las dos que no caben, además sin declaración, para ver qué motivo manda.
+            # Una de seis PI, que la plantilla no admite, y además sin declaración, para ver qué motivo manda.
+            pis_6 = ["2.1", "2.2", "3.1", "3.2", "6.1", "6.2"]
+            CARGAS.plan(conexion, "450026", pis_6)
             ids["supera_sin_declaracion"] = CARGAS.publicar(
-                conexion, asignatura="450020", numero="304", pis=["1.1"], nombre_archivo="export_450020_304.xlsx",
-                hoja="gc_SINTETICO_20262_450020_304_f", filas=CARGAS.filas_inventadas(143, desde=99000901, niveles=(3,)))
+                conexion, asignatura="450026", numero="401", pis=pis_6, nombre_archivo="export_450026_401.xlsx",
+                hoja="gc_SINTETICO_20262_450026_401_f", filas=CARGAS.filas_inventadas(3, desde=99000901, niveles=(3,) * 6))
             for clave in ("142", "143", "cuatro_pi"):
                 CARGAS.declarar(conexion, ids[clave])
         yield base, ids
@@ -113,7 +115,7 @@ def _disponibilidad(base: Any, carga_id: int | None, **opciones: Any) -> r17.Dis
 
 CASOS = {
     "lista": LISTO, "142": LISTO, "sin_nada": PENDIENTE, "solo_borrador": PENDIENTE, "incompleta": PENDIENTE,
-    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": SUPERA, "cuatro_pi": LISTO,
+    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": LISTO, "cuatro_pi": LISTO,
     "supera_sin_declaracion": SUPERA,
 }
 
@@ -129,10 +131,18 @@ def test_br_r17_16_cada_carga_trae_su_listo_y_su_motivo(base_disponible: tuple[A
     assert resultado.listo == (resultado.motivo is None)
 
 
-def test_br_r17_16_142_mediciones_caben_y_143_no_caben(base_disponible: tuple[Any, dict[str, int]]) -> None:
+def test_br_r17_16_mas_de_142_mediciones_ya_no_dan_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
+    """BR-R17-08 (2026-12-06). La tabla se amplía hacia abajo, así que 143 mediciones salen igual que 142."""
     base, ids = base_disponible
-    assert _disponibilidad(base, ids["142"]).listo is True
-    assert _disponibilidad(base, ids["143"]).motivo == "SUPERA_PLANTILLA"
+    assert _disponibilidad(base, ids["142"]) == LISTO
+    assert _disponibilidad(base, ids["143"]) == LISTO
+    assert r17.MEDICIONES_DE_LA_PLANTILLA == 142
+
+
+def test_br_r17_16_seis_pi_no_caben_y_siguen_en_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
+    base, ids = base_disponible
+    assert r17.TOPE_DE_PI == 5
+    assert _disponibilidad(base, ids["supera_sin_declaracion"]) == SUPERA
 
 
 def test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben(
@@ -176,7 +186,7 @@ def test_br_r17_16_sin_exigir_la_declaracion_la_carga_sin_declarar_sale_lista(
     """exigir_declaracion=False es la opción del ensayo de la capacitación, y no cambia los demás motivos."""
     base, ids = base_disponible
     assert _disponibilidad(base, ids["sin_nada"], exigir_declaracion=False) == LISTO
-    assert _disponibilidad(base, ids["143"], exigir_declaracion=False) == SUPERA
+    assert _disponibilidad(base, ids["supera_sin_declaracion"], exigir_declaracion=False) == SUPERA
     assert _disponibilidad(base, ids["rechazada"], exigir_declaracion=False) == SIN_CARGA
     # Por omisión la declaración se exige (BR-R17-12).
     assert _disponibilidad(base, ids["sin_nada"]) == PENDIENTE
@@ -219,7 +229,7 @@ def test_br_r17_16_la_comprobacion_solo_lee_y_no_pide_nombres_ni_correos(
     base, ids = base_disponible
     _CursorQueAnota.anotadas = []
     with psycopg.connect(base.conexion_app, cursor_factory=_CursorQueAnota) as conexion:
-        for caso in ("lista", "sin_nada", "143", "rechazada"):
+        for caso in ("lista", "sin_nada", "143", "supera_sin_declaracion", "rechazada"):
             r17.disponibilidad(conexion, ids[caso])
     anotadas = _CursorQueAnota.anotadas
     assert anotadas, "la comprobación no leyó nada"

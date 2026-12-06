@@ -208,7 +208,7 @@ python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" NEON_HOST,NEON_DB,RESPALD
    "/c/Program Files/PostgreSQL/18/bin/psql" -X -w -v ON_ERROR_STOP=1 -v periodo=2026-2 -f db/plataforma/neon/secciones_sin_docente.sql'
 ```
 
-El informe de la corrida real trae los correos de los avisos y de los rechazos, y vuelve por la salida de `en_windows.py`. Antes de T063, Jefferson decide si ese informe lo lee solo él en su terminal o si puede pasar por un agente. Además, la rama principal de Neon tiene la 410 y la 411 inventadas de 450002, con los cursos `SINTETICO_…` y los usuarios de `@example.invalid` de `datos/periodo_2026_2_inventado.sql`. Una 410 o una 411 real de 450002 quedaría con el profesor inventado y con el real, y su curso real se rechazaría con «ya tiene otro curso de Blackboard en la base». El guion no resuelve ese choque, así que Jefferson decide antes de T063 si esos datos se retiran a mano, con respaldo, o si se aceptan los avisos.
+El informe de la corrida real trae los correos de los avisos y de los rechazos, y vuelve por la salida de `en_windows.py`. Antes de T063, Jefferson decide si ese informe lo lee solo él en su terminal o si puede pasar por un agente. Además, la rama principal de Neon tiene la 410 y la 411 inventadas de 450002, con los cursos `SINTETICO_…` y los usuarios de `@example.invalid` de `datos/periodo_2026_2_inventado.sql`. Una 410 o una 411 real de 450002 quedaría con el profesor inventado y con el real, y su curso real se rechazaría con «ya tiene otro curso de Blackboard en la base». El guion no resuelve ese choque, así que Jefferson decide antes de T063 si esos datos se retiran a mano, con respaldo, o si se aceptan los avisos. En develop de Neon, la spec 013 los retira con `datos/retirar_demo_2026_2.sql`.
 
 ## El nombre del profesor (spec 010)
 
@@ -228,6 +228,29 @@ python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" NEON_HOST,NEON_DB,NEON_DB
   'cd RUTA_DEL_BACK && PGHOST="$NEON_HOST" PGDATABASE="$NEON_DB" PGUSER="$NEON_DB_USER" PGPASSWORD="$NEON_DB_PASSWORD" \
    PGSSLMODE=require PGCHANNELBINDING=require PGCLIENTENCODING=UTF8 PSQL="/c/Program Files/PostgreSQL/18/bin/psql" \
    python -I db/herramientas/cargar_programacion.py --periodo 2026-1 --archivo /c/abet_programacion/programacion_20261.csv'
+```
+
+## La prueba de Ambiental 2026-2 en develop de Neon (spec 013)
+
+La prueba corre solo en develop de Neon, la rama con la marca `abet.entorno=preview`, y nunca en la rama principal (J-82). Cada paso escribe solo en 2026-2, porque develop guarda también la capacitación de Química de 2026-1, y corre primero en seco y después con el permiso de Jefferson, desde el Windows con `en_windows.py` y nunca desde la Mac. El orden es fijo (FR-007), y un paso que falla detiene los siguientes.
+
+1. Respaldo cifrado de develop con `herramientas/respaldar_neon.sh`, `plataforma/neon/controles_neon.sql` con Q01 a Q21 en 0, la huella de Ambiental por partes con `plataforma/neon/huella_ambiental.sql` y `plataforma/neon/alcance_capacitacion.sql` para 5643 en 2026-1.
+2. `datos/retirar_demo_2026_2.sql` retira la demo de 2026-2, las secciones cuyo `curso_blackboard` empieza en `SINTETICO_`, con sus cargas, y desactiva las cuentas de `example.invalid` asignadas a ellas. En seco imprime la huella de conteos, y con `-v aplicar=1` exige `-v esperado` con esa misma huella (BR-PERIODO-07).
+3. `datos/plan_ambiental_2026_2.sql` registra el plan de 2026-2 con los PI de D-66 y las descripciones del CSV `descripciones_plan_2026_2.csv` de la carpeta de `-v carpeta`, fuera de todo repositorio. Corre solo después de que cada profesor confirma su PI, porque una fila con cargas ya no cambia (BR-PERIODO-08).
+4. `herramientas/cargar_programacion.py` con el CSV de la programación de la prueba, fuera de todo repositorio, con la columna `nombre`.
+5. `herramientas/asignar_claves.py` asigna la contraseña de cada profesor real. Un correo que no es de `example.invalid` se acepta solo con la marca `preview` (BR-ACCESO-16).
+6. `plataforma/neon/cursos_listos_prueba.sql` con `-v periodo=2026-2` y `-v asignaturas=450001,450002,450003,450004,450046` dice qué curso está LISTO y qué le falta al resto, sin correos ni nombres.
+
+Después de cada paso que escribe se repiten los controles, la huella por partes y `alcance_capacitacion.sql`. Las partes 1 a 7 y 9 de la huella y la salida de `alcance_capacitacion.sql` no cambian, y las partes de 2026-2 cambian por diseño (AD-138). Antes de escribir en develop, la secuencia completa corre en una rama hija desechable de develop (J-87). Mientras dure la prueba, `herramientas_neon/humo_preview_con_error.sh` y la prueba de la vista previa de la coordinación no sirven en develop, porque esperan la 410 de la demo, y develop no se restablece desde la rama principal hasta que los R-17 de Ambiental estén descargados y respaldados (J-84).
+
+```sh
+# Desde la Mac. Las claves viajan por la entrada estándar de SSH y nunca quedan en un archivo ni en un argumento.
+# RUTA_DEL_BACK se reemplaza por la carpeta del Windows. Sin -v aplicar=1 el retiro corre en seco e imprime la huella.
+ENV_NEON="$HOME/Downloads/ABET_SIS_MED/bd/.env.neon"
+python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" NEON_HOST_DEVELOP,NEON_DB,NEON_DB_USER,NEON_DB_PASSWORD \
+  'cd RUTA_DEL_BACK && PGHOST="$NEON_HOST_DEVELOP" PGDATABASE="$NEON_DB" PGUSER="$NEON_DB_USER" PGPASSWORD="$NEON_DB_PASSWORD" \
+   PGSSLMODE=require PGCHANNELBINDING=require PGCLIENTENCODING=UTF8 \
+   "/c/Program Files/PostgreSQL/18/bin/psql" -X -v ON_ERROR_STOP=1 -f db/datos/retirar_demo_2026_2.sql'
 ```
 
 ## Cómo correr las pruebas hoy, sin Flyway

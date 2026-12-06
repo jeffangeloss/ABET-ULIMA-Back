@@ -4,6 +4,18 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.1] - 2026-12-06
+
+### Cambiado
+
+- El R-17 amplía la tabla de estudiantes (`Tabla26`) hacia abajo cuando la carga trae más de 142 mediciones, en lugar de responder 422 con `SUPERA_PLANTILLA` (BR-R17-08, propuesta del 2026-12-06, para la sección 410 de Ambiental, que con cinco PI solo cabía hasta 28 estudiantes). `r17.ampliar_tabla()` agrega una fila por medición con el estilo y el alto de la última fila de la plantilla y extiende `Tabla26.ref` y su filtro; con 142 mediciones o menos el libro queda igual. `SUPERA_PLANTILLA` queda solo para una carga de más de cinco PI. `r17.disponibilidad()` ya no cuenta mediciones, la consulta de la tabla ya no corta en 143 filas y `TOPE_DE_MEDICIONES` pasa a `MEDICIONES_DE_LA_PLANTILLA`, así que la ruta 7, el campo `r17` de la ruta 17 y el .zip de la ruta 19 coinciden. La plantilla de `plantillas/` no cambia. Ninguna otra pieza de la hoja apunta a la tabla, y `tests/test_plantilla_r17.py` lo comprueba. Con spec viva (`r17_tabla_ampliada.feature`, BR-R17-08 y `plantillas/README.md`) y pruebas de 143, 200 y 300 mediciones, 142 sin cambio y seis PI en 422.
+- La spec 007 dice las seis líneas de «Antes de subir» que P3 muestra desde la spec 013 del Front, y la matriz de cumplimiento enlaza la prueba por su título nuevo.
+
+### Agregado
+
+- Construcción de la spec 013. `db/datos/retirar_demo_2026_2.sql` retira la demo de 2026-2 solo con la marca preview, `db/datos/plan_ambiental_2026_2.sql` registra el plan de la prueba con descripciones desde un CSV fuera de git, `db/plataforma/neon/cursos_listos_prueba.sql` dice qué curso está listo y `db/herramientas/asignar_claves.py` asigna contraseñas a correos reales solo en develop, con BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16.
+- Spec 013 «Prueba real de Ambiental 2026-2 en develop de Neon» (EP-13, US-113 a US-118), en borrador, en seis `.feature` con 23 escenarios. Propone el retiro de la demo de 450002, el plan de los cursos de la prueba, la siembra ordenada con controles, las contraseñas de correos reales con la marca preview, la consulta de cursos listos y la guía del profesor.
+
 ## [0.4.0] - 2026-12-06
 
 ### Agregado
