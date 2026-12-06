@@ -1,6 +1,6 @@
 # Tasks: Cuántos alumnos le faltaron a la sección para la meta
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 015»), en `docs/015-alumnos-para-la-meta` del Back, sin push. Cada tarea lleva su estimación en horas, que suma unas 23
+**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 015»), en `docs/015-alumnos-para-la-meta` del Back, empujada el 2026-12-06 con el PR #69 hacia `develop`. Cada tarea lleva su estimación en horas, que suma unas 23
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
@@ -57,5 +57,5 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Despliegue
 
-- [ ] T070 [Jefferson] Permiso para empujar las ramas y abrir los PR en borrador hacia `develop` · 0,1 h
+- [x] T070 [Jefferson] Permiso para empujar las ramas y abrir los PR en borrador hacia `develop` · 0,1 h · 2026-12-06, «Sube la rama de la spec 015», con el PR #69 del Back
 - [ ] T071 [Jefferson] Fusión después del 12-12-2026, o antes con su permiso expreso sabiendo que los profesores de Química ven las tarjetas nuevas, en orden con las ramas 012 y 013 · 0,25 h

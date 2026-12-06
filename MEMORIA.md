@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-05
-- **Rama de trabajo**: `docs/015-alumnos-para-la-meta`, spec 015 de cuántos alumnos le faltaron a la sección para la meta, en el worktree `wt/back-015`, solo en local y sin push.
+- **Fecha**: 2026-12-06
+- **Rama de trabajo**: `docs/015-alumnos-para-la-meta`, spec 015 de cuántos alumnos le faltaron a la sección para la meta, en el worktree `wt/back-015`, empujada el 2026-12-06 con el permiso de Jefferson, con el PR #69 hacia `develop`.
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: Jefferson aprueba la spec 015 (EP-15, US-124 a US-128 y J-95 a J-100) en el chat el 2026-12-05 («Apruebo la spec 015»), con `revision-historias.md`, `spec.md`, `plan.md`, `tasks.md` y 41 escenarios en cuatro `.feature`. Antes, la spec 014 quedó construida en `feat/014-identidad-visual-ulima` del Front y cerrada en su `audit.md`.
-- **En curso**: la fase 1 de contrato de la spec 015 (T010 a T014), sin empezar; los PR en borrador de la spec 014 (#68 del Back y #48 del Front), que esperan el fin de la congelación de `develop` el 12-12-2026 y D-71, y la revisión del flujo de Química en la vista previa
+- **En curso**: el PR #69 de la spec 015, que se fusiona solo con el permiso expreso de Jefferson mientras `develop` siga congelada hasta el 12-12-2026, y la fase 1 de contrato de la spec 015 (T010 a T014), sin empezar; la revisión del flujo de Química en la vista previa
 - **Siguiente paso**: La fase 1 de contrato de la spec 015 (T010 a T014) y después su construcción (T020 en adelante); empujar `docs/015-alumnos-para-la-meta` solo con el permiso de Jefferson y fusionar después del 12-12-2026 (J-56 y J-81). Fusionar los PR #68 y #48 de la spec 014 solo con su permiso, después del 12-12-2026 y en el orden 012, 013 y 014 con rebase (J-94), con D-71 confirmada. Siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 (Lima) · docs/015-alumnos-para-la-meta · Push y PR de la spec 015
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sube la rama de la spec 015»). Sin subagentes.
+- Qué cambió: `docs/015-alumnos-para-la-meta` está en GitHub y el PR #69 la propone hacia `develop`. Este archivo actualiza «Punto actual» y `tasks.md` marca T070.
+- Por qué: T070 de `specs/015-alumnos-para-la-meta/tasks.md`.
+- Lo que debe hacer, cómo se probó: `git push -u origin docs/015-alumnos-para-la-meta` crea la rama remota y `gh pr create` da el PR #69, con los commits solo a nombre de `Jeffangeloss`.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81) y la fusión antes de esa fecha pide el permiso expreso de Jefferson.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #69 y este registro.
+- Pendiente y siguiente paso: la fusión del PR #69, con el permiso de Jefferson, y la fase 1 de contrato (T010 a T014).
 
 ### 2026-12-05 22:35 (Lima) · docs/015-alumnos-para-la-meta · Aprobación de la spec 015
 
