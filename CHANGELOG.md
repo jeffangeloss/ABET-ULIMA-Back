@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-06
+
 ### Agregado
 
 - Construcción de la spec 015 en el Back (US-124 y US-126, T020 a T050). Cada indicador de las rutas 12 y 13 suma `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, calculadas con el Decimal de la vista y el redondeo de `ROUND(numeric, 1)` y nulas si y solo si `en_meta` lo es (BR-RESULTADOS-20), y la cabecera de la ruta 13 suma `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, contadas por fila distinta en la misma instantánea (BR-MEJORA-15). Sin migraciones. `specs/015-alumnos-para-la-meta/audit.md` cruza los 41 escenarios con su prueba y su resultado, y el R-17 de la 412 y de la 410 sale igual que en `develop` celda por celda.

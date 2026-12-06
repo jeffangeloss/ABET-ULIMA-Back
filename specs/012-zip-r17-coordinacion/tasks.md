@@ -44,4 +44,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 - [ ] T070 [Jefferson] Subir en Staging el .zip inventado de 5643 que da la vista previa, dentro de una carpeta de prueba, y comprobar SC-004 · 0,5 h
 - [x] T071 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de BR-R17-15, BR-R17-16 y BR-AVANCE-06 · 1 h · hecha el 2026-12-04, con `cumplimiento.md` de la spec 008 regenerado · [audit.md](./audit.md)
-- [ ] T072 [Jefferson] Autorizar el despliegue en Production después de `audit.md` · 0,25 h
+- [x] T072 [Jefferson] Autorizar el despliegue en Production después de `audit.md` · 0,25 h · Autorizado el 2026-12-06 con el «Sí, todo» de Jefferson, que pidió el sistema en la página oficial para el lunes 2026-12-07; Back #67 y Front #47 fusionados en `develop` y publicados en la versión 0.4.0. T060 sigue abierta
