@@ -20,7 +20,7 @@ Las pantallas P1 (Ingreso) a P8 del Front toman la identidad visual de la Univer
 - Tres subagentes Sonnet aplican las lentes de necesidad, de solapamiento y tamaño y de verificabilidad contra el código real del Front en `develop` (b0fa302). La lente de verificabilidad recalcula cada contraste con la fórmula de `src/servicios/contraste.ts`.
 - Un subagente Opus hace de crítico de arquitectura sobre AD-145 a AD-158.
 - La skill `impeccable` revisa la jerarquía y el layout de las capturas del boceto en el modo Operate (herramienta de trabajo), con sus guías `layout.md`, `craft-floor.md` y `critique-rubric.md`. Su lanzador no corre, porque descargaría un binario, así que la revisión sigue sus guías a mano.
-- Ningún subagente corre pruebas. Las cifras de contraste son cálculos y la cuenta de 473 pruebas sale de la última corrida registrada en la memoria del Front.
+- Ningún subagente corre pruebas. Las cifras de contraste son cálculos. Cambio del 2026-12-05. La cuenta de 473 pruebas del pedido no corresponde a `develop`, donde la corrida de partida da 423 aprobadas y 1 pendiente.
 
 ## Candidatas por ángulo
 

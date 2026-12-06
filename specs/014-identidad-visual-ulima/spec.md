@@ -173,7 +173,7 @@ Los tokens del bloque `@theme` de `src/index.css`. Las razones las calcula la f�
 ## Success Criteria *(mandatory)*
 
 - **SC-001** Los 21 escenarios de los tres `.feature` tienen su prueba en el Front, 14 en Vitest y 7 en Playwright, y pasan.
-- **SC-002** `npm run build`, `npm test` y `npx playwright test` del Front pasan con al menos las 473 pruebas aprobadas de hoy más las nuevas, sin cambiar ningún texto esperado.
+- **SC-002** `npm run build`, `npm test` y `npx playwright test` del Front pasan con al menos las 423 pruebas aprobadas y 1 pendiente que da `develop` (b0fa302) más las nuevas, sin cambiar ningún texto esperado. Cambio del 2026-12-05. La cifra de 473 del pedido no corresponde a `develop`, y la corrida de partida del worktree de la spec 014 da 423.
 - **SC-003** Ningún par de color en uso queda bajo 4,5 a 1 en el texto ni bajo 3 a 1 en los componentes.
 - **SC-004** Hay capturas de antes (de b0fa302) y después de Ingreso, Ingreso con error y P2 a P8 a 1100 y 375 px, solo con datos inventados, con una nota que dice que salieron de la Mac, donde los títulos usan DIN Alternate y el cuerpo la letra del sistema.
 - **SC-005** El PR del Front queda en borrador y no se fusiona antes del 12-12-2026.

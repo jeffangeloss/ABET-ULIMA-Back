@@ -15,8 +15,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-05
 - **Rama de trabajo**: `docs/014-identidad-visual-ulima`, spec 014 de la identidad visual de la Universidad de Lima en el Front, en el worktree `wt/back-014`, con commit local y sin push.
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: Jefferson aprueba la spec 014 en el chat el 2026-12-05 («Apruebo la spec 014»), con los cuatro cambios al boceto que propone la auditoría.
-- **En curso**: la construcción de la spec 014 en `feat/014-identidad-visual-ulima` del Front, y la revisión del flujo de Química en la vista previa
+- **Último cambio**: La spec 014 está construida en `feat/014-identidad-visual-ulima` del Front (commit local 1f5b9b9) y su cierre está en `specs/014-identidad-visual-ulima/audit.md`, con los 21 escenarios en verde.
+- **En curso**: el permiso de Jefferson para empujar las ramas de la spec 014 y abrir los PR en borrador, y la revisión del flujo de Química en la vista previa
 - **Siguiente paso**: Con la aprobación de la spec 014, construirla en `feat/014-identidad-visual-ulima` del Front con pruebas primero y abrir el PR en borrador solo con permiso, sin fusionar antes del 12-12-2026 (J-56, J-81 y J-94). Siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 21:00 (Lima) · docs/014-identidad-visual-ulima · Cierre de la spec 014 (audit.md)
+
+- Quién: Claude Code (Opus) como líder. Un subagente Implementer (Sonnet) construyó el Front con pruebas primero; el líder revisó su diff, le devolvió dos correcciones (la barra superior de Ingreso y las esquinas de 6 px) y corrió de nuevo todas las verificaciones.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/audit.md`, `tasks.md` marca T012, T020 a T028, T032, T040 a T044, T050, T060 y T061, y SC-002, T040 y `revision-historias.md` corrigen la cifra de partida a las 423 pruebas de `develop`.
+- Por qué: fase 6 de la spec 014 y la corrección de una cifra del pedido que no correspondía a `develop`.
+- Lo que debe hacer, cómo se probó: en el Front, `npm run build` sale 0, `npx vitest run` da 440 aprobadas y 1 `todo`, Playwright da 28 passed en `identidad_ulima` y `visual` y `preflight.sh` no falla. En el Back, `matriz_cumplimiento.py --front ../front-014 --comprobar` da 0 huecos y `test_lectura_gherkin_es.py` 203 aprobadas.
+- Lo que no debe hacer, cómo se probó: ningún texto esperado de las specs 007 a 010 cambió y `Avance.tsx` sigue igual. Las 4 pruebas de humo fallan por «falta ABET_CLAVES_ARCHIVO», como antes del cambio, y no corrieron contra la vista previa.
+- Correcciones: la spec decía 473 pruebas de partida, copiadas del pedido sin verificar, y `develop` da 423. Queda corregido en SC-002, T040 y la revisión. Lección: toda cifra de partida se corre antes de escribirla.
+- Cómo se reporta: `audit.md`, este registro, la sesión coordinadora y las capturas en `demo_spec014/` de la carpeta del proyecto. No hay push.
+- Pendiente y siguiente paso: el permiso de Jefferson para empujar `docs/014-identidad-visual-ulima` y `feat/014-identidad-visual-ulima` y abrir los PR en borrador (T070), D-71, T062 después de la 012 y la fusión después del 12-12-2026 (T071).
 
 ### 2026-12-05 20:45 (Lima) · docs/014-identidad-visual-ulima · Aprobación de la spec 014
 
