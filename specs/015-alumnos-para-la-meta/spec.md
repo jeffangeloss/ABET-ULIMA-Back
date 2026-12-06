@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/015-alumnos-para-la-meta` del Back (spec, sin push), con la implementación en `feat/015-alumnos-para-la-meta` del Back y del Front después de la aprobación
 **Created**: 2026-12-05
-**Status**: Borrador, pendiente de la aprobación de Jefferson. `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81), así que nada de esta spec se fusiona antes sin su permiso
+**Status**: Aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 015»), con J-95 a J-100 en el valor de la tabla de decisiones. `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81), así que nada de esta spec se fusiona antes sin su permiso
 **Input**: Jefferson, el 2026-12-05, después de ver el tablero de Power BI de Stefanny Montaño. «los diagramas si permiten entender mejor los repores, ayudan mucho, el pbi de stefanny es valioso» y «quizá era buscar la forma de cómo mostrarle al profesor algo que el propiamente debería ver para que le ayude a entender cómo son los resultados de su sección que ha subido, por eso entender el PBI que hizo Stefanny». A la pregunta de qué quiere saber primero el profesor, responde «si llegó a la meta y cuántos alumnos le faltaron». Ante las filas rechazadas pide «que vea un aviso de que faltan esos alumnos», elige «la segunda, también en mis logros por SO» y, sobre el dibujo de un cuadrito por alumno, «Entra ahora»
 
 ## Épica

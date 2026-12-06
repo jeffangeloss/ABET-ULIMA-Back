@@ -1,6 +1,6 @@
 # Tasks: Cuántos alumnos le faltaron a la sección para la meta
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec en borrador en `docs/015-alumnos-para-la-meta` del Back, sin push, pendiente de la aprobación de Jefferson. Cada tarea lleva su estimación en horas, que suma unas 23
+**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 015»), en `docs/015-alumnos-para-la-meta` del Back, sin push. Cada tarea lleva su estimación en horas, que suma unas 23
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
@@ -8,7 +8,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T001 Lectura del tablero de Stefanny y de P2, P4 y P6, conversación con Jefferson («si llegó a la meta y cuántos alumnos le faltaron», «que vea un aviso de que faltan esos alumnos», «la segunda, también en mis logros por SO») y boceto en texto · 2026-12-05
 - [x] T002 Candidatas, auditoría con tres lentes y el crítico, decisión de Jefferson sobre el dibujo («Entra ahora»), spec y cuatro `.feature` · 2026-12-05
-- [ ] T003 [Jefferson] Aprobar la spec y J-95 a J-100 · 0,1 h
+- [x] T003 [Jefferson] Aprobar la spec y J-95 a J-100 · 0,1 h · 2026-12-05, «Apruebo la spec 015»
 
 ## Fase 1 · Contrato
 
