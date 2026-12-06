@@ -1,6 +1,6 @@
 # Tasks: Identidad visual de la Universidad de Lima en el Front
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 014») y construida en `feat/014-identidad-visual-ulima` del Front (commit local 1f5b9b9), sin push. Faltan T062, T070 y T071. `develop` sigue congelada hasta el 12-12-2026. Cada tarea lleva su estimación en horas, que suma unas 14
+**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 014») y construida en `feat/014-identidad-visual-ulima` del Front (PR #48 en borrador del Front, con el PR #68 de esta spec). Faltan T062 y T071. `develop` sigue congelada hasta el 12-12-2026. Cada tarea lleva su estimación en horas, que suma unas 14
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
@@ -46,5 +46,5 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Despliegue
 
-- [ ] T070 [Jefferson] Permiso para empujar `feat/014-identidad-visual-ulima` del Front y `docs/014-identidad-visual-ulima` del Back y abrir los PR en borrador hacia `develop`, sabiendo que el push publica el logo en el repositorio público · 0,1 h
+- [x] T070 [Jefferson] Permiso para empujar `feat/014-identidad-visual-ulima` del Front y `docs/014-identidad-visual-ulima` del Back y abrir los PR en borrador hacia `develop`, sabiendo que el push publica el logo en el repositorio público · 0,1 h. Hecha el 2026-12-05 («Sí, empuja»), con el PR #68 y el PR #48 del Front
 - [ ] T071 [Jefferson] Fusión después del 12-12-2026, en el orden 012, 013 y 014 con rebase, y con D-71 cerrada (J-94) · 0,5 h
