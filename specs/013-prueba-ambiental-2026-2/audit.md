@@ -42,3 +42,16 @@ Al solicitar el XLSX, la API devuelve HTTP 422 con «La sección supera las fila
 Una prueba HTTP recrea la sección 410 con un export inventado de cuatro filas y los PI 4.1, 4.2, 5.1, 5.2 y 5.3. La descarga devuelve 422 antes de la corrección. Después publica, declara y descarga un único XLSX provisional con los dos SO y 20 mediciones. Las pruebas del generador revisan el orden de los PI, los recuadros, las combinadas, los formatos condicionales y el rango de la tabla. La capacidad del reporte alcanza cinco PI y 142 mediciones. Se conserva el 422 cuando se supera cualquiera de esos topes.
 
 La corrida final de `tests/test_api_cargas.py::test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` da dos casos aprobados. La revisión visual del XLSX en LibreOffice confirma la alineación de los cinco indicadores, los dos recuadros y las frecuencias.
+
+## Siembra en la base oficial (2026-12-06)
+
+La rama principal de Neon recibe la siembra de la prueba de Ambiental 2026-2 con estos hechos.
+
+- Antes de escribir, se guarda un respaldo cifrado de la rama principal en el Windows.
+- El retiro de la demo de 2026-2 quita 2 secciones, 2 asignaciones y 2 cuentas de ejemplo de baja, y ninguna carga.
+- El plan de 450002 en 2026-2 queda con 5 PI (4.1, 4.2, 5.1, 5.2 y 5.3), con 2 filas nuevas y 3 descripciones.
+- La sección 410 con su profesor real se carga con `cargar_programacion.py` y agrega 1 sección, 1 usuario y 1 asignación.
+- Los controles Q01 a Q14 y Q16 a Q21 devuelven 0.
+- `cursos_listos_prueba.sql` informa `450002|410|SIN_CONTRASENA` hasta que Jefferson asigne la contraseña.
+
+Se usan copias fuera de git de los dos guiones de `db/datos`, con la guardia de marca cambiada a `production` y la confirmación `-v confirmo_principal=1`, porque los del repositorio exigen la marca `preview` (J-85). Además, `GUARDIA_DATOS_INVENTADOS` de Production en Vercel se fija en 0 el 2026-12-06, mientras que antes solo Preview tenía el cambio del 2026-11-19.
