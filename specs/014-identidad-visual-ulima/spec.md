@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/014-identidad-visual-ulima` del Back (spec, sin push), con la implementación en `feat/014-identidad-visual-ulima` del Front después de la aprobación
 **Created**: 2026-12-05
-**Status**: Borrador, a la espera de la aprobación de Jefferson. `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81), así que nada de esta spec se fusiona antes
+**Status**: Aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 014»), con los cuatro cambios al boceto que propone la auditoría (botones en minúscula normal, ámbar del paso actual, azules de los datos y sin favicon) y D-71 y J-88 a J-94 en sus valores provisionales. `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81), así que nada de esta spec se fusiona antes
 **Input**: «Mejora la UX/UI de todo el Front de Medición ABET con la identidad visual de la Universidad de Lima (https://www.ulima.edu.pe/): colores, tipografía, encabezado, botones, tablas, formularios y mensajes, en todas las pantallas (P1 a P8 y las demás).» Jefferson aprueba la dirección visual del boceto el 2026-12-05 («con el logo tambiém») y autoriza descargar el logo oficial
 
 ## Épica

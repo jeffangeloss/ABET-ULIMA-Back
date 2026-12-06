@@ -80,7 +80,7 @@ ABET-ULIMA-Back/
     008-ciclo-quimica-industrial/   ciclo de punta a punta de Química General de Industrial en 2026-1, coordinación por curso, periodo elegido, generador y conciliador, aprobada el 2026-11-23 y en construcción (spec 008)
     009-resumen-del-curso/          resumen del curso para la coordinación como la página «Resumen Curso» del tablero de Stefanny, ruta 20 y P8, aprobada el 2026-11-24 (spec 009)
     010-nombre-del-profesor/        nombre del profesor en acceso.usuario_autorizado, columna opcional de la programación y D10 del R-17 con los profesores asignados, aprobada el 2026-11-24 (spec 010)
-    014-identidad-visual-ulima/     identidad visual de la Universidad de Lima en el Front, con paleta, letra DIN del sistema, logo oficial, botones, mensajes, tablas y gráficos de P1 a P8, borrador (spec 014)
+    014-identidad-visual-ulima/     identidad visual de la Universidad de Lima en el Front, con paleta, letra DIN del sistema, logo oficial, botones, mensajes, tablas y gráficos de P1 a P8, aprobada el 2026-12-05 (spec 014)
     features/<feature>/<feature>.spec.md
   docs/
     devops.md

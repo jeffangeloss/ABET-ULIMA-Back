@@ -1,6 +1,6 @@
 # Tasks: Identidad visual de la Universidad de Lima en el Front
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec en borrador, a la espera de la aprobación de Jefferson. `develop` sigue congelada hasta el 12-12-2026. Cada tarea lleva su estimación en horas, que suma unas 14
+**Input**: spec.md, plan.md · **Estado al 2026-12-05**: spec aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 014»). `develop` sigue congelada hasta el 12-12-2026. Cada tarea lleva su estimación en horas, que suma unas 14
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
@@ -8,7 +8,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T001 Medición del sitio de la universidad, boceto desechable con capturas de P1-error, P2, P6 y P8, y aprobación de la dirección por Jefferson («con el logo tambiém») · 2026-12-05
 - [x] T002 Candidatas, auditoría con tres lentes y el crítico, revisión de `impeccable`, spec y tres `.feature` · 2026-12-05
-- [ ] T003 [Jefferson] Aprobar la spec, D-71 y J-88 a J-94 · 0,5 h
+- [x] T003 [Jefferson] Aprobar la spec, D-71 y J-88 a J-94 · 2026-12-05, «Apruebo la spec 014»
 
 ## Fase 1 · Contrato
 

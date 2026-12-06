@@ -15,8 +15,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-05
 - **Rama de trabajo**: `docs/014-identidad-visual-ulima`, spec 014 de la identidad visual de la Universidad de Lima en el Front, en el worktree `wt/back-014`, con commit local y sin push.
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: La spec 014 queda escrita en borrador, con su revisión por refutación, sus tres `.feature` registrados en la prueba de lectura de Gherkin y el cambio fechado de FR-017 de la spec 008.
-- **En curso**: la aprobación de Jefferson de la spec 014, con D-71 y J-88 a J-94, y la revisión del flujo de Química en la vista previa
+- **Último cambio**: Jefferson aprueba la spec 014 en el chat el 2026-12-05 («Apruebo la spec 014»), con los cuatro cambios al boceto que propone la auditoría.
+- **En curso**: la construcción de la spec 014 en `feat/014-identidad-visual-ulima` del Front, y la revisión del flujo de Química en la vista previa
 - **Siguiente paso**: Con la aprobación de la spec 014, construirla en `feat/014-identidad-visual-ulima` del Front con pruebas primero y abrir el PR en borrador solo con permiso, sin fusionar antes del 12-12-2026 (J-56, J-81 y J-94). Siguen pendientes la revisión del PR del R-17, los humos de las specs 009 y 010 y el paso de V1_12 a V1_16 a la rama principal de Neon.
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 20:45 (Lima) · docs/014-identidad-visual-ulima · Aprobación de la spec 014
+
+- Quién: Jefferson aprueba en el chat («Apruebo la spec 014»); Claude Code registra la aprobación.
+- Qué cambió: `Status` de `specs/014-identidad-visual-ulima/spec.md`, T003 de su `tasks.md` y la fila de `specs/README.md` pasan a aprobada, con los cuatro cambios al boceto (botones en minúscula normal, ámbar del paso actual, azules de los datos y sin favicon).
+- Por qué: paso 5 del flujo de specs. La aprobación en el chat vale como la del PR mientras `develop` siga congelada.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` sigue en 203 aprobadas, porque los `.feature` no cambian.
+- Lo que no debe hacer, cómo se probó: ningún escenario ni historia cambia con este registro; la misma corrida lo comprueba.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y la sesión coordinadora. No hay push.
+- Pendiente y siguiente paso: la construcción en el Front (T012 y T020 a T062), D-71 antes de fusionar y el permiso de push (T070).
 
 ### 2026-12-05 20:30 (Lima) · docs/014-identidad-visual-ulima · Spec 014 de la identidad visual de la Universidad de Lima
 
