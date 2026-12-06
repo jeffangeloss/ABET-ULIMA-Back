@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
+- Quién: Jefferson, con Claude Code como líder, sin subagentes
+- Qué cambió: `CHANGELOG.md` suma en «Sin publicar» la construcción de la spec 015 en las rutas 12 y 13
+- Por qué: la lista del PR pide el CHANGELOG; Jefferson pidió trabajar sin su aprobación mientras duerme, así que la rama se sube y su PR queda en borrador por la congelación de `develop` (J-56 y J-81)
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook, sin fallas
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas
+- Correcciones: el CHANGELOG faltaba en los commits anteriores de la spec 015
+- Cómo se reporta: el PR del Back de la spec 015
+- Pendiente y siguiente paso: la fusión espera al 12-12-2026 o al «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas
+
 ### 2026-12-06 04:35 (Lima) · feat/015-alumnos-para-la-meta · Cierre de la construcción de la spec 015 (T027 y T038 a T050)
 - Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el Back (T027) sin errores importantes y el Front (T039) en dos pasadas, la segunda sobre la corrección de la marca de la meta; el líder hizo T038 con las guías de `impeccable`, corrió las suites, el R-17, la matriz y las capturas, y escribió `audit.md`
 - Qué cambió: `specs/015-alumnos-para-la-meta/audit.md` (41 escenarios con su prueba y resultado, la revisión, las desviaciones y lo no verificado), `tasks.md` (T027, T031 a T044 y T050 marcadas), una línea fechada de Verification en `specs/features/resultados/resultados.spec.md` y en `specs/features/mejora/mejora.spec.md`, y el nombre de una prueba de BR-MEJORA-15 en `tests/test_api_indicadores.py`, que decía «una fila» con dos filas
