@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La spec 007 dice las seis líneas de «Antes de subir» que P3 muestra desde la spec 013 del Front, y la matriz de cumplimiento enlaza la prueba por su título nuevo.
+
 ### Agregado
 
 - Construcción de la spec 013. `db/datos/retirar_demo_2026_2.sql` retira la demo de 2026-2 solo con la marca preview, `db/datos/plan_ambiental_2026_2.sql` registra el plan de la prueba con descripciones desde un CSV fuera de git, `db/plataforma/neon/cursos_listos_prueba.sql` dice qué curso está listo y `db/herramientas/asignar_claves.py` asigna contraseñas a correos reales solo en develop, con BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16.

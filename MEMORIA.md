@@ -14,10 +14,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 - **Fecha**: 2026-12-06
 - **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2`, con `develop` (2615ca6, que ya trae las specs 012 y 015 y la 0.4.0) fusionada el 2026-12-06 y lista para su PR. La rama `chore/version-0.4.0` ya está en `develop`
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231). La 0.4.0 está en preparación
-- **Último cambio**: la fusión de `develop` en la spec 013, con la siembra en la base oficial registrada en su `audit.md`; antes, el número de versión 0.4.0 y la rama principal de Neon en V1_16 (respaldo cifrado previo, alcance AMB de la coordinación de ejemplo, permisos de `abet_app` y controles en 0)
-- **En curso**: el PR de la spec 013 hacia `develop`, sin empujar; y la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06 (`notas_version_040/ESTADO_VERSION_OFICIAL.md` de la carpeta del proyecto)
-- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas, y su decisión sobre los cursos y las cuentas reales de Ambiental en la base oficial (spec 013). Siguen abiertas T060 de la spec 012 y T045 de la 015
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front, por el reintento de `herramientas_neon/publicar_produccion_reintento.sh` tras el cupo diario). Antes, la 0.3.0 (3ff2c06), la 0.2.0 (138dd80) y la 0.1.0 (7325231)
+- **Último cambio**: la línea US-60 de «Antes de subir» al día con el Front de la spec 013 (seis líneas) y la matriz de cumplimiento regenerada; antes, la fusión de `develop` en la spec 013, con la siembra en la base oficial registrada en su `audit.md`
+- **En curso**: los PR de la spec 013 del Back y del Front hacia `develop`, y después el de `fix/r17-mas-de-142-mediciones`, para llevarlos a la 0.4.1 antes de que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial
+- **Siguiente paso**: fusionar los PR de la spec 013 y del R-17 en `develop`, la 0.4.1 de `develop` a `main` y su publicación en Production; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 14:20 (Lima) · feat/013-prueba-ambiental-2026-2 · «Antes de subir» con seis líneas en la spec 007 y la matriz al día
+- Quién: el líder (Claude Code), sin subagentes. El hallazgo vino de la corrida de `scripts/matriz_cumplimiento.py --comprobar` contra la rama `feat/013-prueba-ambiental-2026-2` del Front.
+- Qué cambió: `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` lista las seis líneas que muestra P3 desde la spec 013 del Front, que cambia la segunda línea por tres reglas del lector (nombre exacto, tipo puntos con 4 puntos y celda vacía en vez de 0), y el escenario del modo reemplazo dice «las mismas seis líneas». `specs/008-ciclo-quimica-industrial/cumplimiento_razones.toml` enlaza la prueba de Vitest por su título nuevo («…presenta las seis líneas…»), `specs/007-experiencia-por-cuenta/spec.md` lo anota y `cumplimiento.md` se regenera.
+- Por qué: US-60. El Front renombró la prueba y, sin este cambio, la matriz daba dos huecos y la CI del Back fallaba al clonar la rama del mismo nombre del Front.
+- Lo que debe hacer, cómo se probó: `matriz_cumplimiento.py --comprobar --front ../front-013` sale con 0 (32 historias, 237 escenarios, 99 reglas, 10 pendientes con su razón y 0 huecos); `ABET_FRONT_RAIZ=../front-013 pytest` de `test_experiencia_por_cuenta_feature.py` y `test_matriz_cumplimiento_feature.py` da 46 passed, y `test_ensayo_y_conciliacion_feature.py` con `test_lectura_gherkin_es.py` pasan.
+- Lo que no debe hacer, cómo se probó: los nombres que propone P3 siguen siendo los mismos para el lector (`test_cada_nombre_que_propone_p3_lo_lee_el_lector_como_su_pi`, en la misma corrida), porque solo la primera línea nombra las columnas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; ya está en Production desde el 2026-12-06.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR de la spec 013.
+- Pendiente y siguiente paso: los PR de la spec 013 y del R-17, y la 0.4.1.
 
 ### 2026-12-06 (Lima) · feat/013-prueba-ambiental-2026-2 · Integra develop en la spec 013
 
