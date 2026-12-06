@@ -55,8 +55,11 @@ CLAVES = {"periodo", "so", "secciones"}
 CLAVES_SO = {"numero", "descripcion"}
 CLAVES_SECCION = {"seccion_id", "asignatura", "numero", "estado", "carga_id", "pi", "conjunto_reglas",
                   "conjunto_reglas_estado", "parametros_pendientes", "provisional", "indicadores"}
+# Cambio del 2026-12-06 (spec 015, J-96). Cada indicador suma alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por
+# (BR-RESULTADOS-20), y la lista sigue cerrada: las pruebas comparan el conjunto exacto, ahora de 16 claves.
 CLAVES_INDICADOR = {"so", "pi", "instrumento", "nivel_esperado", "estudiantes_por_nivel", "logrados", "calificados",
-                    "sin_evidencia", "total", "pct_sobre_calificados", "pct_sobre_total", "meta_pct", "en_meta"}
+                    "sin_evidencia", "total", "pct_sobre_calificados", "pct_sobre_total", "meta_pct", "en_meta",
+                    "alumnos_para_la_meta", "faltan_para_la_meta", "pasa_la_meta_por"}
 VENCIDA = {"detail": "La sesión venció. Ingrese otra vez."}
 # Repartos por nivel (niveles 1, 2, 3 y 4 y, si lo hay, un quinto valor con los estudiantes sin evidencia).
 CORRECTO_410 = {"5.1": [1, 3, 4, 3], "5.2": [1, 3, 4, 3], "5.3": [1, 2, 5, 3]}
@@ -130,13 +133,16 @@ def _so_de_amb_2026(api: Any) -> dict[int, str]:
     return dict(filas)
 
 
-def _indicador_esperado(so: int, pi: str, reparto: list[int], pct: float, en_meta: bool, *, nivel: int = 3,
-                        meta: float = 80.0) -> dict[str, Any]:
+def _indicador_esperado(so: int, pi: str, reparto: list[int], pct: float, en_meta: bool, cifras_meta: tuple[int, int, int],
+                        *, nivel: int = 3, meta: float = 80.0) -> dict[str, Any]:
+    """cifras_meta son alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por, escritos a mano (spec 015)."""
     logrados = sum(reparto[nivel - 1:4])
     calificados = sum(reparto[:4])
     return {"so": so, "pi": pi, "instrumento": INSTRUMENTO, "nivel_esperado": nivel, "estudiantes_por_nivel": reparto[:4],
             "logrados": logrados, "calificados": calificados, "sin_evidencia": 0, "total": calificados,
-            "pct_sobre_calificados": pct, "pct_sobre_total": pct, "meta_pct": meta, "en_meta": en_meta}
+            "pct_sobre_calificados": pct, "pct_sobre_total": pct, "meta_pct": meta, "en_meta": en_meta,
+            "alumnos_para_la_meta": cifras_meta[0], "faltan_para_la_meta": cifras_meta[1],
+            "pasa_la_meta_por": cifras_meta[2]}
 
 
 # BR-RESULTADOS-03 y BR-RESULTADOS-04, las cifras de la vista con el catálogo del plan
@@ -156,9 +162,9 @@ def test_br_resultados_03_la_412_de_450002_trae_las_cifras_de_su_carga_campo_por
         "parametros_pendientes": PENDIENTES_BORRADOR,
         "provisional": True,
         "indicadores": [
-            _indicador_esperado(5, "5.1", [1, 1, 5, 4], 81.8, True),
-            _indicador_esperado(5, "5.2", [2, 3, 4, 2], 54.5, False),
-            _indicador_esperado(5, "5.3", [0, 1, 4, 6], 90.9, True),
+            _indicador_esperado(5, "5.1", [1, 1, 5, 4], 81.8, True, (9, 0, 0)),
+            _indicador_esperado(5, "5.2", [2, 3, 4, 2], 54.5, False, (9, 3, 0)),
+            _indicador_esperado(5, "5.3", [0, 1, 4, 6], 90.9, True, (9, 0, 1)),
         ],
     }
 

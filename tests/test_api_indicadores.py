@@ -43,11 +43,15 @@ SEMAFORO = "R-PRUEBA-SEMAFORO"
 NO_PUBLICADA = {"detail": "La carga no está publicada y no tiene semáforo."}
 SIN_ALCANCE = {"detail": "La sección no está a su cargo."}
 VENCIDA = {"detail": "La sesión venció. Ingrese otra vez."}
+# Cambio del 2026-12-06 (spec 015, J-95 y J-96). La cabecera suma alumnos_rechazados_por_nota y filas_rechazadas_por_codigo
+# (BR-MEJORA-15), y cada indicador suma alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por (BR-RESULTADOS-20). La
+# lista sigue cerrada: las pruebas comparan el conjunto exacto de claves, ahora con 11 y 19 claves.
 CLAVES = {"carga_id", "estado", "provisional", "conjunto_reglas", "conjunto_reglas_estado", "parametros_pendientes",
-          "meta_pct", "corte_rojo_pct", "indicadores"}
+          "meta_pct", "corte_rojo_pct", "alumnos_rechazados_por_nota", "filas_rechazadas_por_codigo", "indicadores"}
 CLAVES_INDICADOR = {"so", "pi", "instrumento", "nivel_esperado", "estudiantes_por_nivel", "logrados", "calificados",
                     "sin_evidencia", "total", "pct_sobre_calificados", "pct_sobre_total", "meta_pct", "en_meta",
-                    "semaforo", "hallazgo", "tipo_registro"}
+                    "semaforo", "hallazgo", "tipo_registro", "alumnos_para_la_meta", "faltan_para_la_meta",
+                    "pasa_la_meta_por"}
 # Repartos por nivel (niveles 1 a 4 y, si lo hay, un quinto valor con los estudiantes sin evidencia).
 CORRECTO_410 = {"5.1": [1, 3, 4, 3], "5.2": [1, 3, 4, 3], "5.3": [1, 2, 5, 3]}
 VARIAS_412 = {"5.1": [1, 1, 5, 4], "5.2": [2, 3, 4, 2], "5.3": [0, 1, 4, 6]}
@@ -92,14 +96,17 @@ def _estado(cuerpo: dict[str, Any]) -> list[tuple[str, Any, str, Any]]:
     return [(i["pi"], i["pct_sobre_calificados"], i["semaforo"], i["tipo_registro"]) for i in cuerpo["indicadores"]]
 
 
-def _esperado(pi: str, reparto: list[int], pct: float, semaforo: str, tipo: str) -> dict[str, Any]:
+def _esperado(pi: str, reparto: list[int], pct: float, semaforo: str, tipo: str,
+              meta: tuple[int, int, int]) -> dict[str, Any]:
+    """meta son alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por, escritos a mano en cada caso (spec 015)."""
     calificados = sum(reparto[:4])
     texto = f"{pct:.1f}".replace(".", ",")
     return {"so": 5, "pi": pi, "instrumento": INSTRUMENTO, "nivel_esperado": 3, "estudiantes_por_nivel": reparto[:4],
             "logrados": sum(reparto[2:4]), "calificados": calificados, "sin_evidencia": 0, "total": calificados,
             "pct_sobre_calificados": pct, "pct_sobre_total": pct, "meta_pct": 80.0, "en_meta": semaforo == "VERDE",
             "semaforo": semaforo, "hallazgo": f"{pi}: {texto} % en Satisfactorio o más, meta 80,0 %",
-            "tipo_registro": tipo}
+            "tipo_registro": tipo, "alumnos_para_la_meta": meta[0], "faltan_para_la_meta": meta[1],
+            "pasa_la_meta_por": meta[2]}
 
 
 def _semaforo(api: Any, *, corte: float | None = 0.75) -> None:
@@ -123,10 +130,12 @@ def test_br_mejora_01_la_410_con_el_borrador_trae_tres_rojos_con_oportunidad_de_
         "parametros_pendientes": constancia.armar(api.dueno, carga)["parametros_pendientes"],
         "meta_pct": 80.0,
         "corte_rojo_pct": None,
+        "alumnos_rechazados_por_nota": 0,
+        "filas_rechazadas_por_codigo": 0,
         "indicadores": [
-            _esperado("5.1", [1, 3, 4, 3], 63.6, "ROJO", "OPORTUNIDAD_MEJORA"),
-            _esperado("5.2", [1, 3, 4, 3], 63.6, "ROJO", "OPORTUNIDAD_MEJORA"),
-            _esperado("5.3", [1, 2, 5, 3], 72.7, "ROJO", "OPORTUNIDAD_MEJORA"),
+            _esperado("5.1", [1, 3, 4, 3], 63.6, "ROJO", "OPORTUNIDAD_MEJORA", (9, 2, 0)),
+            _esperado("5.2", [1, 3, 4, 3], 63.6, "ROJO", "OPORTUNIDAD_MEJORA", (9, 2, 0)),
+            _esperado("5.3", [1, 2, 5, 3], 72.7, "ROJO", "OPORTUNIDAD_MEJORA", (9, 1, 0)),
         ],
     }
 
@@ -135,9 +144,9 @@ def test_br_mejora_01_la_412_de_450002_trae_verde_rojo_y_verde_con_dos_buenas_pr
     carga = _publicar(api, VARIAS_412, numero="412", desde=99100001, subida_por=A.VARIAS_CORREO)
     cuerpo = _cuerpo(api.sesion(A.VARIAS_CORREO), carga)
     assert cuerpo["indicadores"] == [
-        _esperado("5.1", [1, 1, 5, 4], 81.8, "VERDE", "BUENA_PRACTICA"),
-        _esperado("5.2", [2, 3, 4, 2], 54.5, "ROJO", "OPORTUNIDAD_MEJORA"),
-        _esperado("5.3", [0, 1, 4, 6], 90.9, "VERDE", "BUENA_PRACTICA"),
+        _esperado("5.1", [1, 1, 5, 4], 81.8, "VERDE", "BUENA_PRACTICA", (9, 0, 0)),
+        _esperado("5.2", [2, 3, 4, 2], 54.5, "ROJO", "OPORTUNIDAD_MEJORA", (9, 3, 0)),
+        _esperado("5.3", [0, 1, 4, 6], 90.9, "VERDE", "BUENA_PRACTICA", (9, 0, 1)),
     ]
 
 
@@ -149,6 +158,59 @@ def test_br_mejora_01_cada_objeto_trae_solo_las_claves_de_la_lista_cerrada_y_nin
     assert all(set(indicador) == CLAVES_INDICADOR for indicador in cuerpo["indicadores"])
     for prohibido in ("subida_por", "nombre_archivo", "sha256", "inventado_", "99000", "@", "trato_sin_evidencia"):
         assert prohibido not in respuesta.text, prohibido
+
+
+# BR-MEJORA-15, los conteos de filas rechazadas de la cabecera (spec 015, J-95)
+
+def _publicar_con_rechazos(api: Any, rechazos: list[tuple[int, str | None, str]],
+                           avisos: tuple[tuple[str | None, str], ...] = (), *, numero: str = "410", desde: int = 99000001,
+                           ) -> int:
+    return C.publicar(api.dueno, asignatura="450002", numero=numero, pis=list(CORRECTO_410),
+                      filas=_filas(CORRECTO_410, desde), nombre_archivo=f"inventado_450002_{numero}_{desde}.xlsx",
+                      subida_por=A.DOCENTE_410, rechazos_de_fila=rechazos, avisos=avisos)
+
+
+def test_br_mejora_15_cuenta_filas_distintas_por_motivo_de_la_nota_y_del_codigo(api: Any) -> None:
+    carga = _publicar_con_rechazos(
+        api,
+        [(20, "5.1", "NIVEL_FUERA_DE_ESCALA"), (20, "5.2", "NIVEL_FUERA_DE_ESCALA"),  # una fila con dos celdas malas
+         (21, "5.3", "NIVEL_NO_NUMERICO"),
+         (22, None, "CODIGO_VACIO"), (23, None, "CODIGO_INVALIDO"), (24, None, "CODIGO_DUPLICADO"),
+         (25, None, "CODIGO_DUPLICADO")],
+        avisos=(("5.1", "PUNTAJE_MAXIMO_DISTINTO"), (None, "SECCION_SIN_DECLARAR")))
+    cuerpo = _cuerpo(api.sesion(A.DOCENTE_410), carga)
+    # Dos alumnos rechazados por la nota, aunque la fila 20 tenga dos celdas malas, y cuatro filas por el código. Los
+    # avisos no son un RECHAZA_FILA y no cuentan.
+    assert (cuerpo["alumnos_rechazados_por_nota"], cuerpo["filas_rechazadas_por_codigo"]) == (2, 4)
+
+
+def test_br_mejora_15_una_fila_con_los_dos_tipos_de_motivo_cuenta_en_cada_conteo_y_el_duplicado_una_fila(api: Any) -> None:
+    carga = _publicar_con_rechazos(api, [(20, "5.1", "NIVEL_FUERA_DE_ESCALA"), (21, None, "CODIGO_DUPLICADO")])
+    cuerpo = _cuerpo(api.sesion(A.DOCENTE_410), carga)
+    assert (cuerpo["alumnos_rechazados_por_nota"], cuerpo["filas_rechazadas_por_codigo"]) == (1, 1)
+
+
+def test_br_mejora_15_sin_rechazos_los_dos_conteos_valen_0_y_no_son_nulos(api: Any) -> None:
+    carga = _publicar(api, CORRECTO_410)
+    cuerpo = _cuerpo(api.sesion(A.DOCENTE_410), carga)
+    assert (cuerpo["alumnos_rechazados_por_nota"], cuerpo["filas_rechazadas_por_codigo"]) == (0, 0)
+    assert all(type(cuerpo[c]) is int for c in ("alumnos_rechazados_por_nota", "filas_rechazadas_por_codigo"))
+
+
+def test_br_mejora_15_cada_carga_cuenta_solo_sus_propios_rechazos(api: Any) -> None:
+    con = _publicar_con_rechazos(api, [(20, "5.1", "NIVEL_NO_NUMERICO"), (21, None, "CODIGO_VACIO")])
+    sin = _publicar(api, CORRECTO_410, numero="411", desde=99000101, subida_por=A.DOCENTE_411)
+    cuerpo_con = _cuerpo(api.sesion(A.DOCENTE_410), con)
+    cuerpo_sin = _cuerpo(api.sesion(A.DOCENTE_411), sin)
+    assert [(c["alumnos_rechazados_por_nota"], c["filas_rechazadas_por_codigo"]) for c in (cuerpo_con, cuerpo_sin)] == [
+        (1, 1), (0, 0)]
+
+
+def test_br_mejora_15_la_cabecera_no_trae_filas_ni_codigos_de_las_filas_rechazadas(api: Any) -> None:
+    carga = _publicar_con_rechazos(api, [(20, "5.1", "NIVEL_FUERA_DE_ESCALA"), (21, None, "CODIGO_VACIO")])
+    respuesta = _pedir(api.sesion(A.DOCENTE_410), carga)
+    assert '"fila_origen"' not in respuesta.text and "motivo" not in respuesta.text
+    assert {c for c in respuesta.json() if "fila" in c} == {"filas_rechazadas_por_codigo"}
 
 
 def test_br_mejora_01_los_porcentajes_viajan_como_numeros_json(api: Any) -> None:

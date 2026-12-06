@@ -545,6 +545,15 @@ def _pi_vacio(ctx: Escenario, nombre: str, pi: str, f: str) -> tuple[bytes, str]
     return _con_celda(ctx, nombre, f, pi, None), nombre
 
 
+def _pi_vacio_en_todas_las_filas(ctx: Escenario, nombre: str, pi: str) -> tuple[bytes, str]:
+    """La columna del PI sin ningún nivel en todas las filas de datos, sea cual sea su número (spec 015, T024)."""
+    export = _export(ctx, nombre)
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in range(2, len(export.filas) + 2):
+        export = ctx.generador.con_celda(export, fila, pi, vacio)
+    return _a_bytes(ctx, nombre, export), nombre
+
+
 def _pi_vacio_en_filas(ctx: Escenario, nombre: str, pi: str, filas: str) -> tuple[bytes, str]:
     """La columna del PI vacía en cada fila de la lista «2 y 6» o «2, 3 y 9», y lo demás sin cambios (spec 005, FR-017)."""
     export = _export(ctx, nombre)
@@ -854,6 +863,7 @@ REGLAS_DE_COPIA: list[tuple[str, Any]] = [
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en la fila (?P<f>[0-9]+)', _pi_vacio),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)* y [0-9]+)', _pi_vacio_en_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en sus (?P<n>[0-9]+) filas', _pi_vacio_en_todas),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en todas las filas', _pi_vacio_en_todas_las_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)? y [0-9]+)',
      _pi_vacio_en_filas),
     (r'con una columna más "(?P<enc>[^"]+)"', _columna_mas),
@@ -1478,6 +1488,13 @@ def pedir_resultados(ctx: Escenario, periodo: str, **parametros: Any) -> Any:
 @when(parsers.re(r'se envía GET /api/resultados\?periodo=(?P<periodo>[0-9]+-[0-9]+)'))
 def _pide_resultados(ctx: Escenario, periodo: str) -> None:
     pedir_resultados(ctx, periodo)
+
+
+@when(parsers.re(r'se envía GET /api/cargas/\{carga_id\}/indicadores'))
+def _pide_indicadores_015(ctx: Escenario) -> None:
+    """La ruta 13 de la carga de la subida, con la cookie de quien inició la sesión al último (spec 015)."""
+    assert ctx.carga_id is not None, "el escenario no tiene carga_id"
+    ctx.pedir(f"/api/cargas/{ctx.carga_id}/indicadores")
 
 
 # Spec 006, los pasos que repiten programacion_docente.feature y secciones_sin_docente.feature

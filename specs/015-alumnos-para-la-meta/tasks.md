@@ -15,23 +15,23 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T010 [Back] Registro de los cuatro `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con el conteo de 41 escenarios, 13 en pytest-bdd, 26 con `@delegado_a_vitest` y 2 con `@playwright` [US-124..US-128] · 0,5 h · 2026-12-06, con 61 casos y la matriz regenerada
 - [x] T011 [Back] BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) en `specs/features/resultados/resultados.spec.md`, con el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11 [US-124] [US-127] · 0,75 h · 2026-12-06
 - [x] T012 [Back] BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta y depende solo de la ruta 13) en `specs/features/mejora/mejora.spec.md`, con el cambio fechado de BR-MEJORA-14 [US-125] [US-126] [US-128] · 0,75 h · 2026-12-06, con el de BR-MEJORA-01 por las claves de la cabecera
-- [ ] T013 [Front] Cambio fechado de las secciones 12.2 y 13.2 de `docs/03-api/contrato.md` con las claves nuevas y su ejemplo, enmienda fechada de ADR-008 y sección de P4 y P6 en `docs/01-arquitectura/frontend.md` [US-124] [US-126] · 0,75 h
-- [ ] T014 [Front] MASTER.md del sistema de diseño desde ADR-013 con `ui-con-nombre` y `ui-ux-pro-max`, sin cambiar tokens, con la tarjeta, la leyenda y la rejilla nombradas [US-125] [US-128] · 0,5 h
+- [x] T013 [Front] Cambio fechado de las secciones 12.2 y 13.2 de `docs/03-api/contrato.md` con las claves nuevas y su ejemplo, enmienda fechada de ADR-008 y sección de P4 y P6 en `docs/01-arquitectura/frontend.md` [US-124] [US-126] · 0,75 h · 2026-12-06, commit dfef6d2 del Front
+- [x] T014 [Front] MASTER.md del sistema de diseño desde ADR-013 con `ui-con-nombre` y `ui-ux-pro-max`, sin cambiar tokens, con la tarjeta, la leyenda y la rejilla nombradas [US-125] [US-128] · 0,5 h · 2026-12-06, commit dfef6d2 del Front; del generador se descartan su paleta y las fuentes de Google
 
 ## Fase 3 · Back
 
-- [ ] T020 [Back] Rama `feat/015-alumnos-para-la-meta` desde `develop` en `wt/back-015-feat` · 0,1 h
-- [ ] T021 [Back] Pruebas del redondeo (3 con 66,7, 16 con 81,3, 21 con 81, 22 y 11 con 80, 10 con 100 y la meta de 0) y después la función pura junto a `en_meta()` [US-124] · 1 h
-- [ ] T022 [Back] Prueba de la comparación con `ROUND(numeric, 1)` de PostgreSQL para calificados de 1 a 60 y metas de 50,0 a 100,0 en pasos de 0,1, en la base desechable de la suite [US-124] · 1 h
-- [ ] T023 [Back] Pruebas de la 412, de las rutas 12 y 13 iguales y de R-PRUEBA-APROBADO, y después las tres claves en `_indicador()`, con las pruebas de lista cerrada de las dos rutas [US-124] · 1,25 h
-- [ ] T024 [Back] Pasos de la copia con la columna 5.3 vacía en todas las filas y del conjunto R-PRUEBA-SIN-META, y los escenarios de nulos [US-124] · 1 h
-- [ ] T025 [Back] Pruebas de la cabecera con los cuatro exports y el duplicado de una fila rechazada por la nota, y después los dos conteos sobre `abet.rechazo_fila` en la misma instantánea [US-126] · 1,25 h
-- [ ] T026 [Back] Escenario del reemplazo de la carga con error y de la lista cerrada de la cabecera [US-126] · 0,5 h
+- [x] T020 [Back] Rama `feat/015-alumnos-para-la-meta` desde `develop` en `wt/back-015-feat` · 0,1 h · 2026-12-06, desde `develop` 24e1abb
+- [x] T021 [Back] Pruebas del redondeo (3 con 66,7, 16 con 81,3, 21 con 81, 22 y 11 con 80, 10 con 100 y la meta de 0) y después la función pura junto a `en_meta()` [US-124] · 1 h · 2026-12-06, 21 pruebas fallaron con `AttributeError` antes de la función
+- [x] T022 [Back] Prueba de la comparación con `ROUND(numeric, 1)` de PostgreSQL para calificados de 1 a 60 y metas de 50,0 a 100,0 en pasos de 0,1, en la base desechable de la suite [US-124] · 1 h · 2026-12-06, 60 × 501 metas contra PostgreSQL sin diferencias; la prueba falla si la función usa `float` (16 con 81,3)
+- [x] T023 [Back] Pruebas de la 412, de las rutas 12 y 13 iguales y de R-PRUEBA-APROBADO, y después las tres claves en `_indicador()`, con las pruebas de lista cerrada de las dos rutas [US-124] · 1,25 h · 2026-12-06, fallaron con `KeyError` antes de las claves
+- [x] T024 [Back] Pasos de la copia con la columna 5.3 vacía en todas las filas y del conjunto R-PRUEBA-SIN-META, y los escenarios de nulos [US-124] · 1 h · 2026-12-06, con R-PRUEBA-SIN-META en `tests/cargas_de_prueba.py`
+- [x] T025 [Back] Pruebas de la cabecera con los cuatro exports y el duplicado de una fila rechazada por la nota, y después los dos conteos sobre `abet.rechazo_fila` en la misma instantánea [US-126] · 1,25 h · 2026-12-06, fallaron con `KeyError` antes de la cabecera, y quitar el `DISTINCT` hace fallar una prueba
+- [x] T026 [Back] Escenario del reemplazo de la carga con error y de la lista cerrada de la cabecera [US-126] · 0,5 h · 2026-12-06
 - [ ] T027 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-124] [US-126] · 0,5 h
 
 ## Fase 4 · Front
 
-- [ ] T030 [Front] Rama `feat/015-alumnos-para-la-meta` desde `develop` en `wt/front-015` · 0,1 h
+- [x] T030 [Front] Rama `feat/015-alumnos-para-la-meta` desde `develop` en `wt/front-015` · 0,1 h · 2026-12-06, desde `develop` 00eec7d
 - [ ] T031 [Front] Pruebas y después la función pura de la frase, con singular y plural, el nivel desde `nivel_esperado`, las cuatro ramas y ninguna frase sin las claves [US-125] [US-127] · 1 h
 - [ ] T032 [Front] Pruebas y después el orden de P4, con «Cómo va su sección» antes de «Rechazos», su propio estado de la ruta 13 y el esqueleto, sin romper las pruebas de la spec 005 [US-125] · 1,5 h
 - [ ] T033 [Front] Pruebas y después la tarjeta por PI, con el estado, la cifra, la frase, el texto vigente sin dato y el de los sin evidencia [US-125] [US-126] · 1,5 h
