@@ -696,7 +696,7 @@ def test_br_r17_07_ninguna_hoja_trae_nombres_del_export(r17_con_error: Path) -> 
     assert not [nombre for nombre in nombres for texto in textos if nombre in texto]
 
 
-# BR-R17-08: tabla de estudiantes y tope de 142 filas.
+# BR-R17-08: tabla de estudiantes, ampliada sobre las 142 filas de la plantilla.
 
 def test_br_r17_08_la_tabla_trae_una_fila_por_medicion_por_pi_y_fila_de_origen(r17_correcto: Path) -> None:
     hoja = _libro(r17_correcto)[HOJA]

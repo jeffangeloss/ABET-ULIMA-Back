@@ -11,8 +11,8 @@
 #
 # Vocabulario de los pasos.
 # - Los Antecedentes son los de r17_industrial.feature de la spec 008, sin la carga de la 701. La 701 de 5643 mide solo
-#   el PI 6.1, así que cada estudiante aporta una medición, y la sección 410 de 450002 mide seis PI con el plan que el
-#   escenario registra en plan_medicion para ese ensayo.
+#   el PI 6.1, así que cada estudiante aporta una medición, y la sección 410 de 450002 mide cinco o seis PI, según el
+#   escenario, con el plan que el escenario registra en plan_medicion para ese ensayo.
 # - «descarga el R-17 de esa carga» es GET /api/cargas/{carga_id}/r17.xlsx. Desde US-49 el R-17 sale solo con la
 #   declaración vigente, que el paso de la descarga registra antes con declarar() de tests/cargas_de_prueba.py.
 # - «el libro» es el .xlsx de la respuesta leído con openpyxl, y la tabla de estudiantes es Tabla26, con su rango y el de
