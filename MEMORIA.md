@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `feat/015-alumnos-para-la-meta` en el worktree `wt/back-015-feat`, puesta al día con `develop` después de la fusión de la spec 012 (PR #67, d63b031), con el PR jeffangeloss/ABET-ULIMA-Back#70 hacia `develop`
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: la spec 012 (el .zip de los R-17 del curso para la coordinación) entró a `develop` con el PR #67 y el Front #47, y la rama de la 015 se puso al día con ella, con `cumplimiento.md` de la spec 008 regenerado
-- **En curso**: la fusión de la 015 antes del 12-12-2026 con el «Sí, todo» de Jefferson del 2026-12-06, que también cubre la versión 0.4.0 y la migración de la rama principal de Neon a V1_16, para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial (`notas_version_040/ESTADO_VERSION_OFICIAL.md` de la carpeta del proyecto)
-- **Siguiente paso**: fusionar este PR y después el #50 del Front; la versión 0.4.0 (`chore/version-0.4.0`), la migración de la rama principal de Neon y el PR de `develop` a `main`. Siguen abiertos T060 de la spec 012 (medir la ruta 19 con 30 secciones en la vista previa y decidir J-80) y T045 de la 015 (humo de P4 y P6 en la vista previa)
+- **Rama de trabajo**: `chore/version-0.4.0` desde `develop` (9a33cb8, con las specs 012 y 015 fusionadas el mismo día), en el worktree `wt/back-version-040`
+- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231). La 0.4.0 está en preparación
+- **Último cambio**: el número de versión 0.4.0 y la rama principal de Neon en V1_16 (respaldo cifrado previo, alcance AMB de la coordinación de ejemplo, permisos de `abet_app` y controles en 0)
+- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06 (`notas_version_040/ESTADO_VERSION_OFICIAL.md` de la carpeta del proyecto)
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas, y su decisión sobre los cursos y las cuentas reales de Ambiental en la base oficial (spec 013). Siguen abiertas T060 de la spec 012 y T045 de la 015
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0 y base oficial en V1_16
+
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes.
+- Qué cambió: el número de versión pasa a 0.4.0 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.0] - 2026-12-06» con lo que estaba en «Sin publicar». T063 de la spec 005, T071 de la 015 y T072 de la 012 quedan hechas, y T073 de la spec 010 anota V1_16 en la rama principal. Fuera del repositorio, la rama principal de Neon pasó de V1_11 a V1_16 el mismo día.
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07, con Ambiental 2026-2, y respondió «Sí, todo» a unir la 012 y la 015 antes del 12-12, actualizar la base oficial con respaldo previo y publicar la versión nueva. La 0.4.0 lleva a Production las specs 008 a 012, 014 y 015 que están en `develop`.
+- Lo que debe hacer, cómo se probó: en la rama principal, desde el Windows, respaldo cifrado `principal_antes_v1_16` (pg_restore lo lee, sin datos de credenciales), `migrar_neon.sh principal origin/develop --confirmo-principal` (d63b031) con V1_12 a V1_16 en Success y la marca production, `alcance_coordinacion_ambiental.sql` en seco y después con aplicar (1 fila de AMB para la coordinación de ejemplo), `crear_rol_app.sql` sin `APP_DB_CLAVE` y `controles_neon.sql` con «Q01 a Q14 y Q16 a Q21 devuelven 0 filas». En solo lectura, `abet_app` lee `abet.mejora_borrador` y `acceso.coordinacion_alcance`. `bash scripts/preflight.sh --staged` pasa y la CI del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: la huella de Ambiental (`huella_ambiental.sql`) da 256 filas y 6571374c… antes y después de la migración; la contraseña de `abet_app` no cambia (el guion avisa «falta APP_DB_CLAVE»); `abet_lectura` y `powerbi_lectura` no leen `acceso.usuario_autorizado.nombre`. La rama principal sigue con 0 cargas y sus 3 cuentas de ejemplo. Ningún dato real entra al repositorio. El commit no cambia código ni escenarios.
+- Correcciones: la primera corrida de `controles_neon.sql` dentro de `migrar_neon.sh` dio Q20 en 1 fila (la coordinación de ejemplo sin alcance después de V1_14), como pasó en develop el 2026-11-24, y quedó en 0 con el alcance de Ambiental.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.0», el humo de Production (`herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas), y la decisión de Jefferson sobre los cursos y las cuentas reales de Ambiental en la base oficial (spec 013). Siguen abiertas T060 de la spec 012 y T045 de la 015.
 
 ### 2026-12-06 (Lima) · feat/015-alumnos-para-la-meta · Fusión de la spec 012 e integración de `develop` en la 015
 
