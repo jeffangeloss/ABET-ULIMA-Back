@@ -16,8 +16,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (24e1abb), en el worktree `wt/back-015-feat`, con la construcción de la spec 015. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
 - **Último cambio**: el cierre de la construcción de la spec 015 (T027 y T038 a T050), con `audit.md`, las líneas de Verification de BR-RESULTADOS y BR-MEJORA y las tareas marcadas; T010 a T050 hechas salvo T045
-- **En curso**: nada; la spec 015 espera el permiso de Jefferson para empujar las dos ramas y, aparte, para fusionarlas
-- **Siguiente paso**: con el permiso de Jefferson, empujar `feat/015-alumnos-para-la-meta` del Back y del Front; fusionar en `develop` después del 12-12-2026 (J-56 y J-81) o antes solo con otro permiso, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas; después, T045 (humo en la vista previa de `develop`) y T071
+- **En curso**: la rama `feat/015-alumnos-para-la-meta` está subida, con el PR jeffangeloss/ABET-ULIMA-Back#70 en borrador hacia `develop` (y jeffangeloss/ABET-ULIMA-Front#50 en el otro repo), con la CI vigilada
+- **Siguiente paso**: fusionar en `develop` después del 12-12-2026 (J-56 y J-81), primero el Back, o antes solo con el «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas; después, T045 (humo de P4 y P6 en la vista previa de `develop`) y T071
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 05:05 (Lima) · feat/015-alumnos-para-la-meta · Rama subida y PR en borrador
+- Quién: Jefferson, con Claude Code como líder, sin subagentes. Jefferson escribió «me iré a dormir trabaja sin aprobación mia por favor»
+- Qué cambió: solo «Punto actual», con el PR jeffangeloss/ABET-ULIMA-Back#70 abierto en borrador hacia `develop`
+- Por qué: el pedido de Jefferson de trabajar sin su aprobación cubre subir la rama y abrir el PR; la fusión no, porque `develop` está congelada hasta el 12-12-2026 y su «sí» para fusionar antes debe darse sabiendo que los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR queda en borrador y sin fusión automática
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#70
+- Pendiente y siguiente paso: la fusión, con la fecha o el «sí» de Jefferson
 
 ### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
 - Quién: Jefferson, con Claude Code como líder, sin subagentes
