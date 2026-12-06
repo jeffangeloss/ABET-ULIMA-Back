@@ -26,7 +26,7 @@ from typing import Any
 
 import pytest
 
-from abet_carga import avance, r17, resultados
+from abet_carga import avance, r17, r17_zip, resultados
 from app import permisos
 from app.rutas import resumen_curso
 
@@ -430,6 +430,18 @@ def test_fr_002_la_ruta_19_trae_exactamente_las_secciones_con_listo_verdadero_de
 def test_fr_006_un_zip_del_tamano_del_tope_se_entrega_y_uno_de_un_byte_mas_responde_413(
         api: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     _publicar_y_declarar(api, "450002", "410", 99000301)
+    # El libro lleva la hora de su armado, y esa hora cambia por unos bytes lo que comprime el .zip (28 347 contra
+    # 28 351 en la CI del 2026-12-05), así que cada pedido arma su .zip de verdad y entrega los bytes del primero.
+    real = r17_zip.armar_zip
+    primero: list[bytes] = []
+
+    def armar_igual(r17_listos: Any) -> bytes:
+        contenido = real(r17_listos)
+        if not primero:
+            primero.append(contenido)
+        return primero[0]
+
+    monkeypatch.setattr(r17_zip, "armar_zip", armar_igual)
     cliente = api.sesion(A.COORDINACION)
     parametros = {"periodo": A.PERIODO, "asignatura": "450002"}
     assert resumen_curso.TOPE_DEL_ZIP == 4_000_000
@@ -439,7 +451,6 @@ def test_fr_006_un_zip_del_tamano_del_tope_se_entrega_y_uno_de_un_byte_mas_respo
     en_el_tope = cliente.get(ZIP, params=parametros)
     assert en_el_tope.status_code == 200 and en_el_tope.headers["content-type"] == "application/zip"
     assert len(en_el_tope.content) == tamano
-    # El libro lleva la hora de su armado, y esa hora no cambia su tamaño, así que el mismo .zip pesa lo mismo.
     monkeypatch.setattr(resumen_curso, "TOPE_DEL_ZIP", tamano - 1)
     respuesta = cliente.get(ZIP, params=parametros)
     assert (respuesta.status_code, respuesta.json()) == (413, ZIP_GRANDE)
