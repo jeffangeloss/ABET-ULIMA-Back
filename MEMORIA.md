@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `fix/r17-mas-de-142-mediciones` desde `origin/develop` (2615ca6, versión 0.4.0), con la spec 013 (`feat/013-prueba-ambiental-2026-2`, PR #73) fusionada el 2026-12-06, en el worktree `wt/back-r17`
-- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front, por el reintento de `herramientas_neon/publicar_produccion_reintento.sh` tras el cupo diario). Antes, la 0.3.0 (3ff2c06), la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: la fusión de la spec 013 en la rama del R-17; antes, el R-17 amplía la tabla de estudiantes con más de 142 mediciones (BR-R17-08, propuesta) y la spec 007 con las seis líneas de «Antes de subir»
-- **En curso**: el PR de `fix/r17-mas-de-142-mediciones` hacia `develop`, después del PR #73 de la spec 013, para llevar los dos a la 0.4.1 antes de que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial
-- **Siguiente paso**: la 0.4.1 de `develop` a `main` y su publicación en Production; después, el humo de Production con `herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas, y la prueba en Excel del Windows del R-17 de la 410 con más de 142 mediciones
+- **Rama de trabajo**: `chore/version-0.4.1` desde `develop` (c54ff26, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74))
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
+- **Último cambio**: el número de versión 0.4.1, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74)
+- **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,7 +37,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
-### 2026-12-06 14:40 (Lima) · fix/r17-mas-de-142-mediciones · Integra la spec 013 en la rama del R-17
+### 2026-12-06 14:00 (Lima) · chore/version-0.4.1 · Número de versión 0.4.1
+- Quién: el líder (Claude Code), sin subagentes, con el permiso global de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»).
+- Qué cambió: el número de versión pasa a 0.4.1 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.1] - 2026-12-06» con lo que estaba en «Sin publicar».
+- Por qué: la 0.4.1 lleva a Production la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74), para la sección 410 de Ambiental del lunes 2026-12-07.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; está en Production desde el 2026-12-06. El líder había puesto 14:20, 14:40 y 15:00 en las entradas «"Antes de subir" con seis líneas…», «Integra la spec 013 en la rama del R-17» y esta, horas que no eran las de sus commits; se corrigen a 13:55, 13:57 y 14:00, antes de que la 0.4.1 llegue a `main`.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.1» y el humo de Production con las contraseñas de Jefferson.
+
+### 2026-12-06 13:57 (Lima) · fix/r17-mas-de-142-mediciones · Integra la spec 013 en la rama del R-17
 - Quién: el líder (Claude Code), sin subagentes.
 - Qué cambió: fusión de `origin/feat/013-prueba-ambiental-2026-2` (PR #73) en la rama. Conflictos solo en `CHANGELOG.md` y `MEMORIA.md`, resueltos con las dos partes: en «Sin publicar», el R-17 ampliado y la spec 007 con seis líneas bajo «Cambiado» y la spec 013 bajo «Agregado»; en el «Registro», las entradas de las dos ramas. `specs/008-ciclo-quimica-industrial/cumplimiento.md` se fusionó sin conflicto y se comprueba abajo.
 - Por qué: llevar el R-17 ampliado a `develop` después de la spec 013, para la 0.4.1.
@@ -47,7 +57,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada y el PR de la rama.
 - Pendiente y siguiente paso: el PR a `develop` y la 0.4.1.
 
-### 2026-12-06 14:20 (Lima) · feat/013-prueba-ambiental-2026-2 · «Antes de subir» con seis líneas en la spec 007 y la matriz al día
+### 2026-12-06 13:55 (Lima) · feat/013-prueba-ambiental-2026-2 · «Antes de subir» con seis líneas en la spec 007 y la matriz al día
 - Quién: el líder (Claude Code), sin subagentes. El hallazgo vino de la corrida de `scripts/matriz_cumplimiento.py --comprobar` contra la rama `feat/013-prueba-ambiental-2026-2` del Front.
 - Qué cambió: `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` lista las seis líneas que muestra P3 desde la spec 013 del Front, que cambia la segunda línea por tres reglas del lector (nombre exacto, tipo puntos con 4 puntos y celda vacía en vez de 0), y el escenario del modo reemplazo dice «las mismas seis líneas». `specs/008-ciclo-quimica-industrial/cumplimiento_razones.toml` enlaza la prueba de Vitest por su título nuevo («…presenta las seis líneas…»), `specs/007-experiencia-por-cuenta/spec.md` lo anota y `cumplimiento.md` se regenera.
 - Por qué: US-60. El Front renombró la prueba y, sin este cambio, la matriz daba dos huecos y la CI del Back fallaba al clonar la rama del mismo nombre del Front.
