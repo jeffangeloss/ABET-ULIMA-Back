@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- El R-17 amplía la tabla de estudiantes (`Tabla26`) hacia abajo cuando la carga trae más de 142 mediciones, en lugar de responder 422 con `SUPERA_PLANTILLA` (BR-R17-08, propuesta del 2026-12-06, para la sección 410 de Ambiental, que con cinco PI solo cabía hasta 28 estudiantes). `r17.ampliar_tabla()` agrega una fila por medición con el estilo y el alto de la última fila de la plantilla y extiende `Tabla26.ref` y su filtro; con 142 mediciones o menos el libro queda igual. `SUPERA_PLANTILLA` queda solo para una carga de más de cinco PI. `r17.disponibilidad()` ya no cuenta mediciones, la consulta de la tabla ya no corta en 143 filas y `TOPE_DE_MEDICIONES` pasa a `MEDICIONES_DE_LA_PLANTILLA`, así que la ruta 7, el campo `r17` de la ruta 17 y el .zip de la ruta 19 coinciden. La plantilla de `plantillas/` no cambia. Ninguna otra pieza de la hoja apunta a la tabla, y `tests/test_plantilla_r17.py` lo comprueba. Con spec viva (`r17_tabla_ampliada.feature`, BR-R17-08 y `plantillas/README.md`) y pruebas de 143, 200 y 300 mediciones, 142 sin cambio y seis PI en 422.
 - La spec 007 dice las seis líneas de «Antes de subir» que P3 muestra desde la spec 013 del Front, y la matriz de cumplimiento enlaza la prueba por su título nuevo.
 
 ### Agregado

@@ -31,9 +31,14 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
 5. El autor y el último autor dicen «ABET_SIS_MED», y la fecha de creación es la de la generación
    (BR-R17-07). El correo de quien sube la carga va solo en la hoja «Constancia» (valor provisional
    de D-12).
-6. El libro amplía los bloques y las frecuencias cuando la carga tiene cuatro o cinco PI. Una carga con más de
-   142 mediciones o más de cinco PI lanza SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado
-   (BR-R17-08).
+6. El libro amplía los bloques y las frecuencias cuando la carga tiene cuatro o cinco PI, y la tabla de estudiantes
+   (Tabla26, 142 filas en la plantilla) hacia abajo cuando la carga tiene más de 142 mediciones, con el formato de su
+   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06). Solo una carga con más de
+   cinco PI lanza SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones
+   corta la consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a cinco PI, que
+   suman 25 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
+   tiene otro objeto que apunte a las filas de la tabla, que es el último bloque de la hoja, y plantillas/README.md lo
+   documenta.
 7. B6 dice «Carrera de» más abet.carrera.nombre de la carrera de la carga, leída por abet.carga.carrera_id, y es
    la única celda de la plantilla que nombra una carrera (BR-R17-13, spec 008).
 8. La hoja «Constancia» va al final y repite la constancia de constancia.armar(), con la frase fija
@@ -93,6 +98,7 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.drawing.image import Image
 from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter, range_boundaries
 from openpyxl.worksheet.cell_range import CellRange
 from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.pq import TransactionStatus
@@ -109,7 +115,9 @@ FILAS_DEL_BLOQUE_I = (17, 18, 19)
 FILAS_DEL_BLOQUE_II = (24, 25, 26)
 FILAS_DE_FRECUENCIAS = (29, 30, 31)
 PRIMERA_FILA_DE_LA_TABLA = 43
-TOPE_DE_MEDICIONES = 142
+# Las filas de la tabla que trae la plantilla, de la 43 a la 184. Una carga con más mediciones la amplía hacia abajo.
+MEDICIONES_DE_LA_PLANTILLA = 142
+TABLA = "Tabla26"
 TOPE_DE_PI = 5
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
@@ -198,10 +206,7 @@ SELECT c.estado, (SELECT count(*) FROM abet.v_r17_por_pi v WHERE v.carga_id = c.
 FROM abet.carga c
 WHERE c.carga_id = %s
 """
-# Una medición más que el tope basta para saber que la tabla no cabe.
-_CUENTA_DE_MEDICIONES = "SELECT count(*) AS n FROM (SELECT 1 FROM abet.medicion WHERE carga_id = %s LIMIT %s) AS m"
-
-# Una fila más que el tope basta para saber que la tabla no cabe.
+# BR-R17-08. Todas las mediciones de la carga, sin tope, porque la tabla se amplía hacia abajo.
 _MEDICIONES = """
 SELECT p.so_numero, p.codigo AS pi, e.codigo AS estudiante, m.nivel_original
 FROM abet.medicion m
@@ -209,7 +214,6 @@ JOIN abet.pi p         ON p.pi_id = m.pi_id
 JOIN abet.estudiante e ON e.estudiante_id = m.estudiante_id
 WHERE m.carga_id = %s
 ORDER BY p.so_numero, p.numero, m.fila_origen
-LIMIT %s
 """
 
 
@@ -265,8 +269,8 @@ def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
     """Dice si el R-17 de la carga sale, sin cargar la plantilla ni armar el libro (BR-R17-16, spec 012, US-111).
 
     carga_id es el de la carga PUBLICADA de una sección, o None si no la tiene. Comprueba en el orden de _generar() que
-    la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08) y
-    que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
+    la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08, solo
+    por tener más de cinco PI, porque la tabla de mediciones se amplía) y que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
     posterior. exigir_declaracion falso no lee la declaración, como en generar(). Solo lee, sin nombres ni correos, con
     la conexión y la transacción de quien llama, así que la ruta 17 y la ruta 19 la corren dentro de su transacción READ
     ONLY con REPEATABLE READ.
@@ -277,9 +281,6 @@ def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
     if not carga or carga[0]["estado"] != "PUBLICADA" or not carga[0]["pi"]:
         return Disponibilidad(False, "SIN_CARGA_PUBLICADA")
     if carga[0]["pi"] > TOPE_DE_PI:
-        return Disponibilidad(False, "SUPERA_PLANTILLA")
-    [mediciones] = _leer(conexion, _CUENTA_DE_MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
-    if mediciones["n"] > TOPE_DE_MEDICIONES:
         return Disponibilidad(False, "SUPERA_PLANTILLA")
     if exigir_declaracion and _analisis_vigente(conexion, carga_id) is None:
         return Disponibilidad(False, "DECLARACION_PENDIENTE")
@@ -309,7 +310,7 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
     if razon is not None:
         raise RAZONES[razon]()
     filas = _leer(conexion, _VISTA, carga_id)
-    mediciones = _leer(conexion, _MEDICIONES, carga_id, TOPE_DE_MEDICIONES + 1)
+    mediciones = _leer(conexion, _MEDICIONES, carga_id)
     recuadros = _recuadros(conexion, carga_id) if exigir_declaracion else None
     plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
@@ -417,6 +418,7 @@ def _libro(
     _frecuencias(hoja, filas, filas_extra)
     if recuadros is not None:
         aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
+    ampliar_tabla(hoja, len(mediciones))
     _tabla(hoja, mediciones, desplazamiento=2 * filas_extra)
     _hoja_constancia(libro.create_sheet("Constancia"), cuerpo, provisional)
     _propiedades(libro, filas[0], provisional)
@@ -472,8 +474,34 @@ def _insertar_filas(hoja: Worksheet, inicio: int, cantidad: int) -> None:
         destinos = [_rango_desplazado(str(rango), inicio, cantidad) for rango in formato.sqref.ranges]
         for regla in reglas:
             formatos.add(" ".join(destinos), regla)
-    tabla = hoja.tables["Tabla26"]
+    tabla = hoja.tables[TABLA]
     tabla.ref = _rango_desplazado(tabla.ref, inicio, cantidad)
+    if tabla.autoFilter is not None:
+        tabla.autoFilter.ref = tabla.ref
+
+
+def ampliar_tabla(hoja: Worksheet, mediciones: int) -> None:
+    """Amplía Tabla26 hacia abajo hasta que quepan las mediciones, sin tocar una tabla que ya cabe (BR-R17-08).
+
+    La tabla es el último bloque de la hoja, así que sus filas nuevas no desplazan nada. Cada fila nueva copia el estilo
+    de las celdas con estilo de la última fila de la tabla en la plantilla, de la columna A a la última de la hoja, y su
+    alto, y Tabla26.ref y su filtro pasan a cubrirlas. Ningún formato condicional, validación, área de impresión, nombre
+    definido o fórmula de la plantilla llega a esas filas (tests/test_plantilla_r17.py lo comprueba), así que ninguno se
+    extiende.
+    """
+    tabla = hoja.tables[TABLA]
+    primera_columna, encabezado, ultima_columna, ultima = range_boundaries(tabla.ref)
+    nueva_ultima = encabezado + mediciones
+    if nueva_ultima <= ultima:
+        return
+    modelo = [celda for celda in hoja[ultima] if celda.has_style]
+    alto = hoja.row_dimensions[ultima].height if ultima in hoja.row_dimensions else None
+    for fila in range(ultima + 1, nueva_ultima + 1):
+        if alto is not None:
+            hoja.row_dimensions[fila].height = alto
+        for celda in modelo:
+            hoja.cell(fila, celda.column)._style = copy(celda._style)
+    tabla.ref = f"{get_column_letter(primera_columna)}{encabezado}:{get_column_letter(ultima_columna)}{nueva_ultima}"
     if tabla.autoFilter is not None:
         tabla.autoFilter.ref = tabla.ref
 
