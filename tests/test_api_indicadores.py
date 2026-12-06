@@ -184,7 +184,7 @@ def test_br_mejora_15_cuenta_filas_distintas_por_motivo_de_la_nota_y_del_codigo(
     assert (cuerpo["alumnos_rechazados_por_nota"], cuerpo["filas_rechazadas_por_codigo"]) == (2, 4)
 
 
-def test_br_mejora_15_una_fila_con_los_dos_tipos_de_motivo_cuenta_en_cada_conteo_y_el_duplicado_una_fila(api: Any) -> None:
+def test_br_mejora_15_una_fila_por_la_nota_y_otra_por_el_codigo_cuentan_una_en_cada_conteo(api: Any) -> None:
     carga = _publicar_con_rechazos(api, [(20, "5.1", "NIVEL_FUERA_DE_ESCALA"), (21, None, "CODIGO_DUPLICADO")])
     cuerpo = _cuerpo(api.sesion(A.DOCENTE_410), carga)
     assert (cuerpo["alumnos_rechazados_por_nota"], cuerpo["filas_rechazadas_por_codigo"]) == (1, 1)

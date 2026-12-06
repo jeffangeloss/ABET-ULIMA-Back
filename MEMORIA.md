@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-06
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (24e1abb), en el worktree `wt/back-015-feat`, con la construcción de la spec 015. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: T020 a T026 de la spec 015, con las tres cifras de la meta por indicador en las rutas 12 y 13 y los dos conteos de rechazos en la cabecera de la ruta 13, con las pruebas primero
-- **En curso**: la revisión del Back por un modelo distinto del autor (T027) y la corrección de la marca de la meta en el Front (T039)
-- **Siguiente paso**: T027, T040 a T044 y T050 (`audit.md`). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas
+- **Último cambio**: el cierre de la construcción de la spec 015 (T027 y T038 a T050), con `audit.md`, las líneas de Verification de BR-RESULTADOS y BR-MEJORA y las tareas marcadas; T010 a T050 hechas salvo T045
+- **En curso**: nada; la spec 015 espera el permiso de Jefferson para empujar las dos ramas y, aparte, para fusionarlas
+- **Siguiente paso**: con el permiso de Jefferson, empujar `feat/015-alumnos-para-la-meta` del Back y del Front; fusionar en `develop` después del 12-12-2026 (J-56 y J-81) o antes solo con otro permiso, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas; después, T045 (humo en la vista previa de `develop`) y T071
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 04:35 (Lima) · feat/015-alumnos-para-la-meta · Cierre de la construcción de la spec 015 (T027 y T038 a T050)
+- Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el Back (T027) sin errores importantes y el Front (T039) en dos pasadas, la segunda sobre la corrección de la marca de la meta; el líder hizo T038 con las guías de `impeccable`, corrió las suites, el R-17, la matriz y las capturas, y escribió `audit.md`
+- Qué cambió: `specs/015-alumnos-para-la-meta/audit.md` (41 escenarios con su prueba y resultado, la revisión, las desviaciones y lo no verificado), `tasks.md` (T027, T031 a T044 y T050 marcadas), una línea fechada de Verification en `specs/features/resultados/resultados.spec.md` y en `specs/features/mejora/mejora.spec.md`, y el nombre de una prueba de BR-MEJORA-15 en `tests/test_api_indicadores.py`, que decía «una fila» con dos filas
+- Por qué: T027 y T040 a T050 de la spec 015
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<wt/front-015> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider`, 3026 aprobadas y 15 omitidas (2956 de partida); `bash db/pruebas/correr_pruebas.sh`, «RESULTADO: todo pasó»; matriz con `--comprobar`, 93 reglas y 0 huecos; `test_lectura_gherkin_es.py`, 224 aprobadas; en el Front, build sin errores, Vitest 506 aprobadas y 1 `todo` (441 de partida) y Playwright 31 aprobadas (29 de partida)
+- Lo que no debe hacer, cómo se probó: el R-17 de la 412 y de la 410 de 450002, generado con `develop` y con la rama en un clúster desechable, da las mismas 516 celdas salvo el inicio y el fin de la corrida; las 4 pruebas de humo de Playwright fallan como antes, por falta de `ABET_CLAVES_ARCHIVO`; las bases de localhost:5432 no se tocan
+- Correcciones: la primera revisión del Front halló que la marca de la meta no se veía sobre un cuadrito lleno, corregida en el commit 61d7cb7 del Front con una barra en el hueco y registrada como desviación de FR-014 en `audit.md`
+- Cómo se reporta: `audit.md` y el informe a la sesión principal; las capturas de antes y después de P4 y P6 quedan fuera del repositorio, en `notas_spec015/capturas/`
+- Pendiente y siguiente paso: empujar con el permiso de Jefferson; T045 y T071 después de la fusión, que pide otro permiso
 
 ### 2026-12-06 03:40 (Lima) · feat/015-alumnos-para-la-meta · Cifras de la meta y conteos de rechazos en el Back (T020 a T026)
 - Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff de producción, comprobó que `cifras_de_la_meta()` usa el Decimal de la vista y que `faltan` y `pasa` coinciden con `en_meta()` porque el redondeo es monótono, y que los conteos van en la misma transacción de la ruta 13
