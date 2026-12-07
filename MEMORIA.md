@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `docs/011-historico-y-competencias`, al día con `develop` (054ef76) para fusionar el PR #64
+- **Rama de trabajo**: `fix/ingreso-sin-espera`, desde `develop` (176fe12), sin push
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **Último cambio**: la cookie compañera `abet_hay_sesion` avisa al Front si hay sesión sin pedir nada a la API. Antes, la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
 - **En curso**: la construcción de las specs 016 y 011, aprobadas por fusión de sus PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
 - **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; después, la construcción de la 011 (P9 y P10, rutas 23 a 25), y pedir a la carrera la plantilla del R-18 (D-72)
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 14:30 (Lima) · fix/ingreso-sin-espera · Cookie compañera abet_hay_sesion
+- Quién: Claude Code (Sonnet), como agente back-cookie-aviso del equipo «Ingreso», sin subagentes.
+- Qué cambió: `app/sesion.py` suma `COOKIE_AVISO` y `fijar_aviso()`, que `fijar_cookie()` llama, así el ingreso la fija y el cierre la borra. En `app/rutas/sesion.py`, `GET /api/sesion` comprueba la sesión en la función y su 401, con el mismo cuerpo, la devuelve con Max-Age 0. Se ponen al día `specs/features/acceso/acceso.spec.md` (BR-ACCESO-03, 06 y 10), `specs/README.md`, `CHANGELOG.md` y el paso que lee Set-Cookie en `test_acceso_feature.py`, porque ahora llegan dos cabeceras.
+- Por qué: pedido del orquestador: el Front abre con `GET /api/sesion`, que en frío tarda 2,3 s aun sin cookie, y muestra «Cargando» antes del ingreso.
+- Lo que debe hacer, cómo se probó: `python -m pytest -q`: 3299 passed y 18 skipped. Casos nuevos en `tests/test_api_sesion.py` con los atributos al ingresar, al cerrar y en el 401. La revisión de Copilot pidió además comprobar `Cache-Control: no-store` en ese 401, y la prueba lo comprueba.
+- Lo que no debe hacer, cómo se probó: el ingreso con 401 o 429 no trae Set-Cookie (pruebas de BR-ACCESO-04 y 05), y ni las demás rutas protegidas ni el GET con sesión tocan las cookies. Sin cambios en `db/`.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el informe al orquestador. Sin push ni PR.
+- Pendiente y siguiente paso: el Front debe leer `abet_hay_sesion`. Las sesiones abiertas antes del despliegue no la tienen, así que no debe tratar su ausencia como sesión cerrada sin prever ese caso. `GET /api/sesion` sin cookie sigue abriendo la conexión a la base.
 
 ### 2026-12-07 11:57 (Lima) · docs/011-historico-y-competencias · La spec 011 se pone al día y se aprueba por fusión
 - Quién: Claude Code (Opus) en la sesión principal. Un flujo de agentes escribió por error una spec 017 de las mismas dos páginas, y OpenCode (DeepSeek) la redactó; su crítico de arquitectura halló el PR #64 abierto y Claude Code descartó la 017, cuyo borrador quedó fuera de git.

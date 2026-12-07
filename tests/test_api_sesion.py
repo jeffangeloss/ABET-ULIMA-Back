@@ -58,8 +58,13 @@ def _sesiones(api: object, correo: str) -> int:
                        " WHERE u.correo = %s", correo))
 
 
-def _cookie(respuesta: object) -> str:
-    return respuesta.headers["set-cookie"]
+def _cookie(respuesta: object, nombre: str = "abet_sesion") -> str:
+    (cabecera,) = [c for c in respuesta.headers.get_list("set-cookie") if c.startswith(f"{nombre}=")]
+    return cabecera
+
+
+def _atributos(cookie: str) -> set[str]:
+    return {parte.strip().lower() for parte in cookie.split(";")[1:]}
 
 
 # BR-ACCESO-03: ingreso y cookie abet_sesion
@@ -73,7 +78,7 @@ def test_br_acceso_03_un_usuario_autorizado_entra_con_su_contrasena(api: object,
     assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR"}
     cookie = _cookie(respuesta)
     token = re.match(r"abet_sesion=([^;]+)", cookie).group(1)
-    atributos = {parte.strip().lower() for parte in cookie.split(";")[1:]}
+    atributos = _atributos(cookie)
     assert {"httponly", "secure", "samesite=lax", "max-age=43200", "path=/"} <= atributos
     assert not any(atributo.startswith("domain") for atributo in atributos)
     fila = api.dueno.execute(
@@ -101,6 +106,16 @@ def test_br_acceso_03_sin_https_local_la_cookie_va_sin_secure(api: object) -> No
     cliente = api.cliente(replace(api.ajustes, cookie_segura=False))
     cookie = _cookie(_ingresar(cliente, A.DOCENTE_410, clave)).lower()
     assert "httponly" in cookie and "secure" not in cookie
+
+
+@pytest.mark.parametrize("segura", [True, False])
+def test_br_acceso_03_el_ingreso_fija_la_cookie_companera_legible_y_sin_datos(api: object, segura: bool) -> None:
+    clave = api.asignar(A.DOCENTE_410)
+    cliente = api.cliente(replace(api.ajustes, cookie_segura=segura))
+    aviso = _cookie(_ingresar(cliente, A.DOCENTE_410, clave), "abet_hay_sesion")
+    assert aviso.split(";")[0] == "abet_hay_sesion=1"
+    esperados = {"max-age=43200", "path=/", "samesite=lax"} | ({"secure"} if segura else set())
+    assert _atributos(aviso) == esperados
 
 
 # BR-ACCESO-04: un solo 401 para todo intento fallido
@@ -215,7 +230,9 @@ def test_br_acceso_06_cerrar_la_sesion_vence_la_cookie_y_la_fila(api: object) ->
     token = cliente.cookies.get("abet_sesion")
     cierre = cliente.delete("/api/sesion")
     assert cierre.status_code == 204 and cierre.content == b""
-    assert "max-age=0" in _cookie(cierre).lower()
+    assert "max-age=0" in _atributos(_cookie(cierre))
+    assert {"max-age=0", "path=/", "samesite=lax"} <= _atributos(_cookie(cierre, "abet_hay_sesion"))
+    assert "httponly" not in _atributos(_cookie(cierre, "abet_hay_sesion"))
     fila = api.dueno.execute("SELECT expira_en <= clock_timestamp() FROM acceso.sesion WHERE hash_token = %s",
                              (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
     assert fila == (True,)
@@ -246,6 +263,22 @@ def test_br_acceso_06_un_usuario_dado_de_baja_deja_de_entrar(api: object) -> Non
     assert cliente.get("/api/secciones", params={"periodo": A.PERIODO}).status_code == 401
     otra = _ingresar(api.cliente(), A.DOCENTE_410, api.claves[A.DOCENTE_410])
     assert otra.status_code == 401 and otra.json() == INCORRECTOS
+
+
+@pytest.mark.parametrize("cabeceras", [{}, {"cookie": "abet_sesion=inventada; abet_hay_sesion=1"}])
+def test_br_acceso_06_el_401_de_la_sesion_borra_solo_la_cookie_companera(api: object, cabeceras: dict) -> None:
+    respuesta = api.cliente().get("/api/sesion", headers=cabeceras)
+    assert respuesta.status_code == 401 and respuesta.json() == VENCIDA
+    assert respuesta.headers["cache-control"] == "no-store"
+    (aviso,) = respuesta.headers.get_list("set-cookie")
+    assert aviso.startswith("abet_hay_sesion=")
+    assert {"max-age=0", "path=/", "samesite=lax", "secure"} <= _atributos(aviso)
+    assert "httponly" not in _atributos(aviso)
+
+
+def test_br_acceso_06_las_demas_rutas_y_el_get_con_sesion_no_tocan_la_cookie_companera(api: object) -> None:
+    assert "set-cookie" not in api.cliente().get("/api/secciones").headers
+    assert "set-cookie" not in api.sesion(A.DOCENTE_410).get("/api/sesion").headers
 
 
 @pytest.mark.parametrize("ruta", ["/api/sesion", "/api/secciones", "/api/cargas/1", "/api/cargas/1/r17.xlsx"])
