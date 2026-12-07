@@ -78,11 +78,13 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-13 | acceso | 11 | Ninguna | Con escenario |
 | BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
 | BR-ACCESO-15 | acceso | 9 | Ninguna | Con escenario |
+| BR-ACCESO-16 | acceso | 3 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
 | BR-AVANCE-04 | avance | 2 | Ninguna | Con escenario |
 | BR-AVANCE-05 | avance | 1 | Ninguna | Con escenario |
+| BR-AVANCE-06 | avance | 4 | Ninguna | Con escenario |
 | BR-CARGA-01 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-02 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-03 | carga-export | 8 | Ninguna | Con escenario |
@@ -98,7 +100,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-13 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-14 | carga-export | 9 | Ninguna | Con escenario |
 | BR-CARGA-15 | carga-export | 9 | Ninguna | Con escenario |
-| BR-CARGA-16 | carga-export | 6 | Ninguna | Con escenario |
+| BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
 | BR-CARGA-17 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-18 | carga-export | 6 | Ninguna | Con escenario |
 | BR-CARGA-19 | carga-export | 11 | Ninguna | Con escenario |
@@ -116,27 +118,33 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-11 | mejora | 3 | Ninguna | Con escenario |
 | BR-MEJORA-12 | mejora | 1 | Ninguna | Con escenario |
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
-| BR-MEJORA-14 | mejora | 8 | Ninguna | Con escenario |
+| BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
+| BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-16 | mejora | 13 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
 | BR-PERIODO-04 | periodo | 9 | Ninguna | Con escenario |
 | BR-PERIODO-05 | periodo | 8 | Ninguna | Con escenario |
 | BR-PERIODO-06 | periodo | 7 | Ninguna | Con escenario |
+| BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
+| BR-PERIODO-08 | periodo | 12 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
-| BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta | Con escenario |
+| BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
-| BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py | Con escenario |
+| BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py, test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre | Con escenario |
 | BR-R17-05 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |
-| BR-R17-08 | r17 | 2 | Ninguna | Con escenario |
+| BR-R17-08 | r17 | 6 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_mas_de_cinco_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
 | BR-R17-09 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-10 | r17 | 7 | Ninguna | Con escenario |
 | BR-R17-11 | r17 | 4 | tests/test_r17.py, tests/test_descripcion_instrumento.py | Con escenario |
 | BR-R17-12 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-13 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-14 | r17 | 14 | Ninguna | Con escenario |
+| BR-R17-15 | r17 | 15 | Ninguna | Con escenario |
+| BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
@@ -145,13 +153,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-06 | resultados | 2 | tests/test_resultados.py | Con escenario |
 | BR-RESULTADOS-07 | resultados | 6 | Ninguna | Con escenario |
 | BR-RESULTADOS-08 | resultados | 3 | Ninguna | Con escenario |
-| BR-RESULTADOS-09 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-09 | resultados | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-10 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-11 | resultados | 0 | tests/pantallas/MisLogros.test.tsx, tests/App.test.tsx, e2e/humo.spec.ts | Con prueba nombrada |
 | BR-RESULTADOS-12 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-13 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-14 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-15 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-20 | resultados | 8 | Ninguna | Con escenario |
+| BR-RESULTADOS-21 | resultados | 5 | Ninguna | Con escenario |
 
 ## Escenarios
 
@@ -163,10 +173,10 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-59 | siguiente_paso.feature | Si la ruta 8 falla, P2 sigue con la ruta 4 y no muestra error | Vitest tests/pantallas/MisSecciones.test.tsx › conserva las secciones y permite subir si la ruta 8 da 500 | Con prueba |
 | US-59 | siguiente_paso.feature | Sin secciones asignadas, P2 dice a quién acudir y no pide la ruta 8 | Vitest tests/pantallas/MisSecciones.test.tsx › sin secciones muestra un texto y no una lista vacía | Con prueba |
 | US-59 | siguiente_paso.feature | La coordinación no recibe las líneas del profesor | Vitest tests/pantallas/MisSecciones.test.tsx › el coordinador no ve Subir export, ve Ver resultado y P2 ya no ofrece Descargar R-17 | Con prueba |
-| US-60 | antes_de_subir.feature | P3 lista antes del campo de archivo lo que el profesor debe tener listo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo | Con prueba |
+| US-60 | antes_de_subir.feature | P3 lista antes del campo de archivo lo que el profesor debe tener listo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo | Con prueba |
 | US-60 | antes_de_subir.feature | La primera línea nombra los PI de la sección elegida | Vitest tests/pantallas/SubirExport.test.tsx › US-60: la primera línea usa los PI de la sección y dice $nombres | Con prueba |
 | US-60 | antes_de_subir.feature | El apartado sale solo del plan y no lee el archivo | Vitest tests/pantallas/SubirExport.test.tsx › US-60: elegir un archivo conserva el apartado del plan y no envía peticiones hasta Subir | Con prueba |
-| US-60 | antes_de_subir.feature | El modo reemplazo muestra el mismo apartado | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo | Con prueba |
+| US-60 | antes_de_subir.feature | El modo reemplazo muestra el mismo apartado | Vitest tests/pantallas/SubirExport.test.tsx › US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo | Con prueba |
 | US-60 | antes_de_subir.feature | El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones | pytest-bdd tests/aceptacion/pasos/test_experiencia_por_cuenta_feature.py::test_el_lector_reconoce_el_nombre_que_propone_p3 | Con prueba |
 | US-61 | que_corregir.feature | Cada motivo de rechazo de toda la carga trae su forma de corregir | Vitest tests/pantallas/ResultadoCarga.test.tsx › la tabla de J-43 tiene un consejo para cada uno de los siete motivos RECHAZA_CARGA del contrato; Vitest tests/pantallas/ResultadoCarga.test.tsx › %s con %s conserva el mensaje de la API, muestra debajo qué corregir y los conteos | Con prueba |
 | US-61 | que_corregir.feature | Si ninguna fila se acepta, P4 remite a la tabla de rechazos y conserva los conteos | Vitest tests/pantallas/ResultadoCarga.test.tsx › sin filas aceptadas muestra el mensaje de la API junto con la tabla de rechazos | Con prueba |

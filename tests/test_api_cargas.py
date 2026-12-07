@@ -22,6 +22,8 @@ from types import ModuleType
 import pytest
 from openpyxl import load_workbook
 
+from abet_carga.__main__ import _logros
+
 
 def _modulo(nombre: str) -> ModuleType:
     """Módulo de tests/ cargado por su ruta, porque tests/ no es un paquete."""
@@ -359,6 +361,59 @@ def test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo(api: object) 
     respuesta = cliente.get(f"/api/cargas/{carga_id}/r17.xlsx")
     assert respuesta.status_code == 200
     assert respuesta.headers.get("x-content-type-options") == "nosniff"
+
+
+@pytest.mark.parametrize("pis", [
+    ("4.1", "4.2", "5.1", "5.2", "5.3"),
+    ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3"),
+])
+def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
+    api: object, pis: tuple[str, ...], tmp_path: Path,
+) -> None:
+    C.plan(api.dueno, "450002", pis)
+    nombre = "gc_SINTETICO_20262_450002_410_fullgc_2026-12-03.csv"
+    encabezado = ",".join(("Username", *(f"ABET SO{pi} [Total Pts: 4 Score]" for pi in pis)))
+    filas = [",".join((str(99000101 + i), *(str(1 + (i + j) % 4) for j in range(len(pis)))))
+             for i in range(4)]
+    cliente = api.sesion(A.DOCENTE_410)
+    subida = A.subir(cliente, api.seccion("410"), "\n".join((encabezado, *filas)).encode(), nombre)
+    assert subida.status_code == 201
+    cuerpo = subida.json()
+    assert (cuerpo["estado"], cuerpo["filas_aceptadas"], cuerpo["filas_rechazadas"]) == ("PUBLICADA", 4, 0)
+    carga = cuerpo["carga_id"]
+    indicadores = [{"pi": pi, "tipo": "OPORTUNIDAD_MEJORA",
+                    "causa": f"Causa inventada de {pi}.", "accion": f"Acción inventada de {pi}."} for pi in pis]
+    borrador = cliente.put(f"/api/cargas/{carga}/mejora/borrador", json={"version": 0, "indicadores": indicadores})
+    assert borrador.status_code == 200
+    declaracion = cliente.post(f"/api/cargas/{carga}/mejora/declaracion", json={"version": borrador.json()["version"]})
+    assert declaracion.status_code == 201
+    respuesta = cliente.get(f"/api/cargas/{carga}/r17.xlsx")
+    if len(pis) == 6:
+        assert respuesta.status_code == 422
+        assert respuesta.json() == {"detail": "La sección supera las filas de la plantilla del R-17."}
+        assert "content-disposition" not in respuesta.headers
+        return
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-disposition"] == 'attachment; filename="R017_450002_410_2026-2_PROVISIONAL.xlsx"'
+    ruta = tmp_path / "R017_450002_410_2026-2_PROVISIONAL.xlsx"
+    ruta.write_bytes(respuesta.content)
+    assert _logros(ruta) == ", ".join(f"{pi} 50,0 %" for pi in pis)
+    with io.BytesIO(respuesta.content) as datos:
+        libro = load_workbook(datos)
+    hoja = libro["Cursos de Carrera"]
+    assert hoja["B15"].value == "Student Outcome (SO) 4 y 5"
+    for columna, filas_del_bloque in (("B", range(17, 22)), ("B", range(26, 31)), ("K", range(31, 36))):
+        assert tuple(hoja[f"{columna}{fila}"].value for fila in filas_del_bloque) == pis
+    combinadas = {str(rango) for rango in hoja.merged_cells.ranges}
+    for fila in range(25, 31):
+        assert {f"C{fila}:D{fila}", f"E{fila}:F{fila}", f"H{fila}:I{fila}"} <= combinadas
+    assert all(f"PI {pi}" in hoja["B33"].value and f"PI {pi}" in hoja["B38"].value for pi in pis)
+    assert (hoja["M26"].value, hoja["M27"].value, hoja["M28"].value) == (10, 10, 0.5)
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B46:F188", "B46:F188")
+    assert all(hoja[f"D{fila}"].value is None for fila in range(47, 67))
+    assert [hoja[f"C{fila}"].value for fila in range(47, 67)] == [pi for pi in pis for _ in range(4)]
+    assert hoja["E67"].value is None and libro.sheetnames[-1] == "Constancia"
+    assert all(celda.data_type != "f" for pagina in libro for fila in pagina.iter_rows() for celda in fila)
 
 
 def test_br_r17_01_una_carga_rechazada_no_tiene_r17(api: object) -> None:

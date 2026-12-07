@@ -753,9 +753,11 @@ ENCABEZADO_CSV = (
 )
 
 
-def _csv(filas: tuple[tuple[str, ...], ...], nombre: str = CSV_410) -> LibroLeido:
+def _csv(
+    filas: tuple[tuple[str, ...], ...], nombre: str = CSV_410, encabezado: tuple[str, ...] = ENCABEZADO_CSV
+) -> LibroLeido:
     """Export de texto inventado con la fila 2 en adelante, leído por el lector como un .csv con BOM."""
-    lineas = [ENCABEZADO_CSV, *filas]
+    lineas = [encabezado, *filas]
     texto = "".join(",".join(f'"{campo}"' for campo in fila) + "\r\n" for fila in lineas)
     return leer(b"\xef\xbb\xbf" + texto.encode("utf-8"), nombre_archivo=nombre)
 
@@ -874,12 +876,83 @@ def test_br_carga_16_spec003_filas_aceptadas_sin_ningun_nivel_rechazan_la_carga(
     assert not validacion.publicable
 
 
-def test_br_carga_16_spec003_sin_calificaciones_tambien_con_filas_rechazadas() -> None:
-    # La fila 3 se rechaza por su nivel, y las aceptadas no traen ningún nivel en los PI del plan.
+def test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones() -> None:
+    # Cambio del 2026-12-07. La fila 3 trae un 5, que es un nivel del archivo fuera de la escala, y las aceptadas no
+    # traen ninguno: la carga no se publica, pero con su rechazo de fila y no con SIN_CALIFICACIONES.
     filas = (_fila("99000001", "", "", ""), _fila("99000002", "5", "", ""), _fila("99000003", "", "", ""))
+    validacion = _validar(_csv(filas))
+    assert validacion.rechazo_de_carga is None
+    assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.1"),)
+    assert _cuentas(validacion) == (3, 2, 1)
+    assert not validacion.publicable
+
+
+ENCABEZADO_CSV_SOBRE_100 = tuple(encabezado.replace("Total Pts: 4 ", "Total Pts: 100 ") for encabezado in ENCABEZADO_CSV)
+
+
+@pytest.mark.parametrize(
+    ("valor", "motivo", "encabezado"),
+    [
+        ("75", Motivo.NIVEL_FUERA_DE_ESCALA, ENCABEZADO_CSV_SOBRE_100),
+        ("3,5", Motivo.NIVEL_NO_NUMERICO, ENCABEZADO_CSV),
+        ("Needs Grading", Motivo.NIVEL_NO_NUMERICO, ENCABEZADO_CSV),
+    ],
+)
+def test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila(
+    valor: str, motivo: Motivo, encabezado: tuple[str, ...]
+) -> None:
+    # Diez estudiantes con un nivel que no vale y uno retirado con las celdas vacías (cambio del 2026-12-07).
+    filas = (*(_fila(f"990000{i:02d}", valor, valor, valor) for i in range(1, 11)), _fila("99000011", "", "", ""))
+    validacion = _validar(_csv(filas, encabezado=encabezado))
+    assert validacion.rechazo_de_carga is None
+    assert validacion.rechazos_de_fila == tuple(
+        Rechazo(motivo, Efecto.RECHAZA_FILA, fila, "5.1") for fila in range(2, 12)
+    )
+    assert _cuentas(validacion) == (11, 1, 10)
+    assert [columna.pi_codigo for columna in validacion.columnas] == ["5.1", "5.2", "5.3"]
+    # La carga no se publica, y el aviso de puntaje diría que se cargó con notas entre 1 y 4: no se emite.
+    assert validacion.avisos == ()
+    # Lo que no debe pasar: la fila aceptada no trae niveles, así que la carga no se publica (D-31).
+    assert not validacion.publicable
+
+
+def _avisos_de_puntaje(validacion: Validacion) -> list[str | None]:
+    return [aviso.pi_codigo for aviso in validacion.avisos if aviso.motivo == Motivo.PUNTAJE_MAXIMO_DISTINTO]
+
+
+def test_br_carga_14_columna_de_100_con_notas_de_1_a_4_avisa_y_se_publica() -> None:
+    # Lo que debe pasar (cambio del 2026-12-07): el aviso dice la verdad, así que sigue como antes.
+    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "1", "", "3"))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert validacion.publicable
+    assert _avisos_de_puntaje(validacion) == ["5.1", "5.2", "5.3"]
+
+
+def test_br_carga_14_columna_de_100_con_notas_de_75_a_90_no_avisa_que_se_cargo() -> None:
+    # Lo que no debe pasar: el aviso «sus notas están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
+    filas = (*(_fila(f"990000{i:02d}", "75", "80", "90") for i in range(1, 11)), _fila("99000011", "", "", ""))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert not validacion.publicable
+    assert _avisos_de_puntaje(validacion) == []
+
+
+def test_br_carga_14_con_la_carga_publicada_el_pi_con_notas_fuera_de_escala_no_avisa() -> None:
+    # Mezcla: 5.2 trae un 75 en la fila 3 y sus demás notas valen 1 a 4. La carga se publica, y el aviso queda
+    # solo en los PI cuyas notas están entre 1 y 4.
+    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "3", "75", "2"), _fila("99000003", "2", "1", "4"))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert validacion.publicable
+    assert [r.pi_codigo for r in validacion.rechazos_de_fila] == ["5.2"]
+    assert _avisos_de_puntaje(validacion) == ["5.1", "5.3"]
+
+
+def test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones() -> None:
+    # Un código repetido no es un nivel del archivo: las aceptadas sin niveles siguen dando SIN_CALIFICACIONES.
+    filas = (_fila("99000001", "", "", ""), _fila("99000001", "3", "", ""), _fila("99000003", "", "", ""))
     validacion = _validar(_csv(filas))
     assert validacion.rechazo_de_carga == _de_carga(Motivo.SIN_CALIFICACIONES)
     assert _sin_nada_mas(validacion)
+    assert not validacion.publicable
 
 
 def test_br_carga_16_spec003_un_solo_nivel_basta_para_publicar() -> None:

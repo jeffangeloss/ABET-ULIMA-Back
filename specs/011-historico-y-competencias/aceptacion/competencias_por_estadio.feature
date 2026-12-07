@@ -2,7 +2,7 @@
 #
 # Escenarios de aceptación de US-102 y US-104 de la spec 011-historico-y-competencias (épica EP-11, propuesta). La ruta
 # 23 da a la coordinación de una carrera, para un periodo, las mediciones con nivel esperado o superior de cada
-# competencia en cada estadío, y la ruta 24 da la misma cifra de una competencia en cada periodo visible, como la página
+# competencia en cada estadío, y la ruta 25 da la misma cifra de una competencia en cada periodo visible, como la página
 # «Resumen Competencias - Nivel» del tablero de Stefanny Montaño, con las cifras de la base y sin Power BI.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes del rango
@@ -137,7 +137,7 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
   Escenario: La respuesta de las competencias trae solo las claves de su lista cerrada
     Dado las cargas del oráculo de Ambiental en 2026-2
     Cuando coordinacion@example.invalid pide las competencias de 2026-2
-    Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 23 del contrato
+    Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 24 del contrato
     Y no trae correos, nombres de personas, usuario_id, subida_por, nombre_archivo ni sha256
     Y ni el texto «Profesor Inventado» ni un número de 8 cifras aparecen en el cuerpo de la respuesta
 
@@ -197,7 +197,7 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Y docente413@example.invalid recibe 403 con «Esta página es de la Coordinación.» en la misma ruta
 
   @spec011 @corte1 @US-104
-  Escenario: La evolución de las competencias trata el alcance y la carrera como la ruta 23
+  Escenario: La evolución de las competencias trata el alcance y la carrera como la ruta 24
     Dado las cargas del oráculo de Ambiental en 2024-2 y 2026-2
     Cuando coordinador.quimica@example.invalid, con alcance solo de la asignatura 5643, pide GET /api/resumen-carrera/competencias/evolucion?competencia=G4
     Entonces la respuesta es 200 con periodos vacía

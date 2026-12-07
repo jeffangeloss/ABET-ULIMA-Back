@@ -134,7 +134,7 @@ Los conteos de M24 y M25 tampoco siguen `NIVEL_ESPERADO`, porque sus rótulos de
 | E43 a E184 | Código del estudiante | `abet.estudiante.codigo` |
 | F43 a F184 | Calificación, vacía en una medición SIN_EVIDENCIA (propuesta) | `abet.medicion.nivel_original` |
 
-La tabla tiene 142 filas, de la 43 a la 184, una por medición de la carga, ordenadas por PI y por fila de origen, así que con 3 PI caben 47 estudiantes (BR-R17-08). Una carga con más de 142 mediciones recibe la respuesta 422 en lugar de una tabla truncada (propuesta de BR-R17-08), y el rango de la tabla no cambia.
+La plantilla trae la tabla con 142 filas, de la 43 a la 184, una por medición de la carga, ordenadas por PI y por fila de origen, así que con 3 PI caben 47 estudiantes sin ampliarla (BR-R17-08). Una carga con más de 142 mediciones amplía la tabla hacia abajo (propuesta del 2026-12-06) y no recibe la respuesta 422. `r17.ampliar_tabla()` agrega una fila por medición, que copia el estilo de las celdas con estilo de la última fila de la plantilla, la 184 (la 186 con cuatro PI y la 188 con cinco PI), y su alto de fila, y `Tabla26.ref` y su filtro cubren todas las mediciones. La tabla es el último bloque de la hoja, y revisada la plantilla el 2026-12-06 no hay nada más que apunte a sus filas: los dos formatos condicionales son E24:F26 y M26, y no trae validaciones de datos, área de impresión, títulos por imprimir, saltos de página, nombres definidos ni fórmulas, así que no hay nada más que extender (`tests/test_plantilla_r17.py` falla si eso cambia). La plantilla en `plantillas/` no se modifica.
 
 ### Cualquier asignatura del plan
 
@@ -146,8 +146,10 @@ Ninguna celda del mapa depende de 450002. La cabecera sale de `v_r17_por_pi` par
 | PI sin instrumento en el plan (`plan_medicion.instrumento_id` nulo) | Deja vacías en su fila E:F del bloque I y C:D del bloque II |
 | PI sin mediciones calificadas | Escribe el PI y sus conteos y deja vacío el porcentaje, porque la vista lo da nulo y nunca como logrado (H80 de `R__vista_r17_por_pi.sql`) |
 | Plan con PI de varios SO | El rótulo de B15 lleva los números de los SO, como «Student Outcome (SO) 2 y 7» (propuesta), y la columna B de la tabla, el SO de cada PI |
-| Plan de más de 3 PI | No cabe en las filas fijas, y ninguna regla de la spec lo resuelve. La salida queda para T035 y para la coordinación (D-08), sin truncar los bloques, como BR-R17-08 pide para la tabla (propuesta) |
-| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo, que son 142 con 1 PI, 71 con 2 y 47 con 3 |
+| Plan de 4 o 5 PI | El generador agrega una o dos filas en cada bloque y en las frecuencias. Con cinco PI, los bloques van de 17 a 21 y de 26 a 30, las frecuencias de 31 a 35 y la tabla de mediciones de 47 a 188. El libro conserva los recuadros y los rangos del reporte. |
+| Plan de más de 5 PI | La API devuelve 422 para evitar un reporte truncado (BR-R17-08). Es el único caso que queda con 422 por el tamaño de la sección. |
+| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo, sin ampliar la tabla: con uno, dos, tres, cuatro y cinco PI, 142, 71, 47, 35 y 28 estudiantes, respectivamente. |
+| Más de 142 mediciones (por ejemplo, cinco PI con 40 estudiantes, 200 mediciones, o un PI con 300) | El generador amplía `Tabla26` hacia abajo, una fila por medición, con el formato de la última fila de la plantilla. Con cinco PI y 200 mediciones la tabla va de la 46 a la 246, y con un PI y 300 mediciones, de la 42 a la 342 (BR-R17-08, propuesta del 2026-12-06). |
 
 ### Lo que la hoja no trae
 

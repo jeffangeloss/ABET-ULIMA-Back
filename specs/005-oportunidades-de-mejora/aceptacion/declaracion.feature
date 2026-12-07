@@ -327,6 +327,21 @@ Característica: Análisis por indicador, con la oportunidad de mejora o la buen
     Entonces P4 muestra los bloques de 5.1 y 5.2 con sus campos
     Y P4 muestra para 5.3 solo «5.3: sin calificaciones en esta carga.» (propuesta), sin campos
 
+  # Cambio del 2026-12-07 (decidido sin Jefferson, revisable). D-37 deja el R-17 con la declaración anterior hasta
+  # declarar la nueva, y P4 lo dice mientras haya cambios guardados después de la declaración. El enlace «Descargar
+  # R-17» sigue disponible, porque D-37 quiere que el R-17 anterior se pueda descargar.
+  @US-47 @spec005 @corte1 @delegado_a_vitest
+  Escenario: P4 avisa que hay cambios sin declarar
+    Dado una respuesta de la ruta 14 de la 410 con la declaración vigente, un borrador posterior con la causa de 5.1 corregida, borrador_pendiente verdadero y puede_editar verdadero
+    Cuando "docente410@example.invalid" abre la pantalla P4 de esa carga
+    Entonces P4 muestra junto a «Declarado el …» el aviso «Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.»
+    Y el enlace «Descargar R-17» sigue disponible
+    Cuando el profesor pulsa «Guardar declaración» y la ruta 16 responde 201
+    Entonces el aviso desaparece y «Declarado el …» toma la fecha de la declaración nueva
+    Cuando con la declaración vigente y borrador_pendiente falso el profesor corrige la causa de 5.1, sale del campo y la ruta 15 responde 200
+    Entonces P4 vuelve a mostrar el mismo aviso
+    Y P4 no muestra el aviso sin declaración vigente, con borrador_pendiente falso y sin cambios, al coordinador con puede_editar falso ni después de un guardado que la ruta 15 responde con 500
+
   # US-48: El borrador se guarda solo y no se pierde
   # La ruta 15 lleva una sola version por carga, y un PUT guarda todos los registros. Un PUT con una versión que
   # no es la guardada responde 409, y P4 ofrece elegir cuál conservar.

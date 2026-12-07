@@ -12,8 +12,8 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 ## Fase 1 · Contrato
 
-- [ ] T010 [Back] BR-RESULTADOS-16 a BR-RESULTADOS-19 (propuestas) en `specs/features/resultados/resultados.spec.md`, con la ruta 22, las rutas 23 y 24, la unidad «mediciones» y P9 y P10 sin profesores ni orden por resultado, y el cambio fechado de BR-RESULTADOS-10 [US-100] [US-102] [US-104] · 1,5 h
-- [ ] T011 [Front] §17 de `docs/03-api/contrato.md` con las rutas 22, 23 y 24, su lista cerrada de claves y un ejemplo inventado, la tabla general con la ruta 19 reservada, `docs/specs/api-contracts.md` y `docs/specs/feature-index.md` [US-100] [US-102] [US-104] · 2 h
+- [ ] T010 [Back] BR-RESULTADOS-16 a BR-RESULTADOS-19 (propuestas) en `specs/features/resultados/resultados.spec.md`, con la ruta 23, las rutas 24 y 25, la unidad «mediciones» y P9 y P10 sin profesores ni orden por resultado, y el cambio fechado de BR-RESULTADOS-10 [US-100] [US-102] [US-104] · 1,5 h
+- [ ] T011 [Front] §17 de `docs/03-api/contrato.md` con las rutas 23, 24 y 25, su lista cerrada de claves y un ejemplo inventado, la tabla general con la ruta 19 reservada, `docs/specs/api-contracts.md` y `docs/specs/feature-index.md` [US-100] [US-102] [US-104] · 2 h
 - [ ] T012 [Front] ADR-011 «Evolución del curso y competencias por estadío», que enmienda ADR-010 y la §16.4 del contrato, y la sección 14 de `docs/01-arquitectura/frontend.md` con P9 y P10 [US-101] [US-103] · 1,5 h
 
 ## Fase 2 · Base y datos
@@ -27,16 +27,16 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 ## Fase 3 · Back
 
-- [ ] T030 [Back] Escribir primero los escenarios de US-100 y después la ruta 22 en `app/rutas/resumen_curso.py`, que recorre `periodos_visibles()` y llama a `resumen_del_curso()` por periodo en una transacción READ ONLY con REPEATABLE READ, con el guardián, el orden 401, 403 y 422, la lista cerrada de claves y la ruta en `test_rutas_protegidas.py` y `tests/rutas_registradas.py` [US-100] · 4 h
-- [ ] T031 [Back] Escribir primero los escenarios de US-102 y después la consulta de competencias en `abet_carga/resultados.py` y la ruta 23 en `app/rutas/resumen_carrera.py` (propuesta), con la carrera de `alcance_de()`, las secciones de cada celda de FR-005 con las que no tienen carga PUBLICADA en `sin_dato`, el `estado` de cada sección, el 422 de la carrera, la lista vacía para el alcance CURSO, la lista cerrada de claves y la aserción de 0 mediciones sin estadío [US-102] · 6 h
-- [ ] T032 [Back] Escribir primero los escenarios de US-104 y después la ruta 24, con la consulta de T031 por periodo visible, el parámetro opcional `carrera`, la lista vacía para el alcance CURSO y el 422 de la competencia y de la carrera [US-104] · 2,5 h
+- [ ] T030 [Back] Escribir primero los escenarios de US-100 y después la ruta 23 en `app/rutas/resumen_curso.py`, que recorre `periodos_visibles()` y llama a `resumen_del_curso()` por periodo en una transacción READ ONLY con REPEATABLE READ, con el guardián, el orden 401, 403 y 422, la lista cerrada de claves y la ruta en `test_rutas_protegidas.py` y `tests/rutas_registradas.py` [US-100] · 4 h
+- [ ] T031 [Back] Escribir primero los escenarios de US-102 y después la consulta de competencias en `abet_carga/resultados.py` y la ruta 24 en `app/rutas/resumen_carrera.py` (propuesta), con la carrera de `alcance_de()`, las secciones de cada celda de FR-005 con las que no tienen carga PUBLICADA en `sin_dato`, el `estado` de cada sección, el 422 de la carrera, la lista vacía para el alcance CURSO, la lista cerrada de claves y la aserción de 0 mediciones sin estadío [US-102] · 6 h
+- [ ] T032 [Back] Escribir primero los escenarios de US-104 y después la ruta 25, con la consulta de T031 por periodo visible, el parámetro opcional `carrera`, la lista vacía para el alcance CURSO y el 422 de la competencia y de la carrera [US-104] · 2,5 h
 
 ## Fase 4 · Front
 
 - [ ] T040 [Front] Escribir primero los Vitest de los escenarios `@delegado_a_vitest` de US-101 y después P9 en `src/pantallas/EvolucionCurso.tsx`, con una fila por periodo, su barra de dos tramos, su promedio, su conteo de secciones, el detalle por sección, la franja provisional y el periodo sin cargas, y las piezas exportadas de `ResumenCurso.tsx` [US-101] · 5 h
-- [ ] T041 [Front] La vista `evolucion` en `src/App.tsx` con `#/evolucion?asignatura=`, el menú de la coordinación, el enlace desde P7 y P8, el selector de curso con la ruta 21 del periodo de la cabecera y la ruta 22 en `src/servicios/api.ts` y `tipos.ts` [US-101] · 2 h
+- [ ] T041 [Front] La vista `evolucion` en `src/App.tsx` con `#/evolucion?asignatura=`, el menú de la coordinación, el enlace desde P7 y P8, el selector de curso con la ruta 21 del periodo de la cabecera y la ruta 23 en `src/servicios/api.ts` y `tipos.ts` [US-101] · 2 h
 - [ ] T042 [Front] Escribir primero los Vitest de los escenarios `@delegado_a_vitest` de US-103 y después P10 en `src/pantallas/CompetenciasEstadio.tsx`, con la matriz en la región «Matriz de competencias», el detalle de cada celda, la unidad «mediciones», «Sin SO asociado», «Sin medición en el periodo», los estados vacíos de Industrial y de la coordinación de un curso, la vista `competencias` y el menú solo para el alcance CARRERA [US-103] · 6 h
-- [ ] T043 [Front] Escribir primero el Vitest del escenario de US-104 y después el selector «Competencia» de P10 con la tabla de periodos por estadío, y las rutas 23 y 24 en `src/servicios/api.ts` y `tipos.ts` [US-104] · 2,5 h
+- [ ] T043 [Front] Escribir primero el Vitest del escenario de US-104 y después el selector «Competencia» de P10 con la tabla de periodos por estadío, y las rutas 24 y 25 en `src/servicios/api.ts` y `tipos.ts` [US-104] · 2,5 h
 - [ ] T044 [Front] P9 y P10 en la lista `PANTALLAS` de `e2e/visual.spec.ts` con su caso de `api_simulada.ts`, a 375 px y con teclado [US-101] [US-103] · 1,5 h
 - [ ] T045 [Front] Pruebas de humo con Playwright `e2e/humo_evolucion.spec.ts` y `e2e/humo_competencias.spec.ts`, primero contra `scripts/api_local.sh` con los datos de la demostración, donde `coordinador.quimica@example.invalid` ve en P9 60,0 %, 66,7 % y 80,0 % en ese orden y `coordinacion@example.invalid` ve en P10 60,0 %, 80,0 % y 90,0 % para G4, y después contra la vista previa de la demostración, donde solo afirma 2025-1 y 2025-2 en P9 y 2024-2 en P10, y 2026-2 solo si la siembra no omitió esas asignaturas (SC-003), sin afirmar la fila de 2026-1 ni guardar capturas [US-101] [US-103] · 2,5 h
 

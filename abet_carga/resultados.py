@@ -24,12 +24,19 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
    distintos, la meta, el nivel esperado y lo que depende de ellos del curso quedan en None.
 6. cursos_con_plan() es la consulta de la ruta 21 GET /api/resumen-curso/cursos (spec 009, US-93). Da el código y el nombre
    de cada curso de las secciones dadas que tiene plan de medición en el periodo de la sección, en orden de código.
+7. alumnos_para_la_meta() y cifras_de_la_meta() son las tres cifras de la meta de las rutas 12 y 13 (spec 015, US-124,
+   BR-RESULTADOS-20). alumnos_para_la_meta() da el menor número de alumnos n, entre 0 y los calificados, cuyo
+   ROUND(100 × n / calificados, 1) llega a la meta, con Decimal y la mitad hacia arriba, que es el redondeo de numeric de
+   PostgreSQL en abet.v_r17_por_pi. La meta entra como el Decimal de la vista y nunca como el float de cifra(), porque 13 de
+   16 da 81,25, que numeric sube a 81,3 y un float deja en 81,2. cifras_de_la_meta() devuelve, en este orden,
+   alumnos_para_la_meta, faltan_para_la_meta (el mayor entre 0 y lo que pide la meta menos los logrados) y pasa_la_meta_por
+   (el mayor entre 0 y los logrados menos lo que pide la meta), y las tres son None si y solo si en_meta() es None.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from psycopg import Connection
@@ -43,6 +50,27 @@ def en_meta(logro: Decimal | None, meta: Decimal | None) -> bool | None:
     if logro is None or meta is None:
         return None
     return logro >= meta
+
+
+def alumnos_para_la_meta(calificados: int, meta: Decimal) -> int:
+    """Menor n entre 0 y calificados con ROUND(100 × n / calificados, 1) mayor o igual que la meta (BR-RESULTADOS-20).
+
+    meta es el Decimal meta_logro_pct de la vista, en porcentaje. Con calificados mayores que 0 y una meta de hasta 100,
+    como las deja ck_parametro_valor_meta_logro, n = calificados siempre llega, así que la búsqueda termina.
+    """
+    n = 0
+    while (Decimal(100) * n / calificados).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) < meta:
+        n += 1
+    return n
+
+
+def cifras_de_la_meta(logrados: int | None, calificados: int, logro: Decimal | None,
+                      meta: Decimal | None) -> tuple[int | None, int | None, int | None]:
+    """(alumnos_para_la_meta, faltan_para_la_meta, pasa_la_meta_por), nulas si y solo si en_meta() es None."""
+    if en_meta(logro, meta) is None or logrados is None or meta is None:
+        return None, None, None
+    pide = alumnos_para_la_meta(calificados, meta)
+    return pide, max(0, pide - logrados), max(0, logrados - pide)
 
 
 def cifra(valor: Decimal | None) -> float | None:

@@ -258,7 +258,11 @@ def _claves_de_cada_seccion(ctx: Escenario, lista: str) -> None:
 @then(parsers.re(r'cada indicador trae solo (?P<lista>.+)'))
 def _claves_de_cada_indicador(ctx: Escenario, lista: str) -> None:
     indicadores = [i for s in _cuerpo(ctx)["secciones"] for i in s["indicadores"]]
-    assert indicadores and all(set(i) == set(_lista(lista)) for i in indicadores)
+    # Cambio del 2026-12-06 (spec 015, J-96). El .feature de la spec 004 lista las 13 claves de entonces, y cada indicador
+    # suma ahora las tres de la meta (BR-RESULTADOS-20), así que la lista sigue cerrada con esas 16 y ninguna otra.
+    esperadas = set(_lista(lista)) | {"alumnos_para_la_meta", "faltan_para_la_meta", "pasa_la_meta_por"}
+    assert len(esperadas) == 16
+    assert indicadores and all(set(i) == esperadas for i in indicadores)
 
 
 @then(parsers.re(r'ninguna parte del cuerpo trae (?P<lista>.+)'))

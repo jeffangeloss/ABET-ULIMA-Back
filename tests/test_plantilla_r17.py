@@ -591,6 +591,27 @@ def test_br_r17_08_la_tabla_de_estudiantes_tiene_142_filas_vacias_de_la_43_a_la_
     assert (encabezado, ultima, ultima - encabezado) == (42, 184, 142)
 
 
+def test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango() -> None:
+    """La ampliación hacia abajo (2026-12-06) solo mueve Tabla26 porque ningún otro objeto de la hoja llega a su zona.
+
+    Si un cambio de la plantilla agrega un formato condicional, una validación, un área de impresión, un nombre definido
+    o una fórmula que toque las filas 42 en adelante, esta prueba falla y r17.ampliar_tabla() debe extenderlo también.
+    """
+    libro = openpyxl.load_workbook(PLANTILLA)
+    hoja = libro[HOJA]
+    primera = openpyxl.utils.range_boundaries(hoja.tables[TABLA].ref)[1]
+    assert not list(libro.defined_names) and not hoja.defined_names
+    assert not (hoja.print_area or hoja.print_title_rows or hoja.print_title_cols)
+    assert not hoja.data_validations.dataValidation and hoja.auto_filter.ref is None
+    assert not hoja.row_breaks.brk and not hoja.col_breaks.brk
+    assert [str(rango) for formato in hoja.conditional_formatting for rango in formato.sqref.ranges
+            if rango.max_row >= primera] == []
+    assert [celda.coordinate for fila in hoja.iter_rows() for celda in fila
+            if celda.data_type == "f" or (isinstance(celda.value, str) and celda.value.startswith("="))] == []
+    assert [str(rango) for rango in hoja.merged_cells.ranges if rango.max_row >= primera] == []
+    assert list(hoja.tables) == [TABLA]
+
+
 def test_br_r17_08_una_tabla_mas_corta_o_con_datos_se_detecta(tmp_path: Path) -> None:
     def acortar(hoja: Worksheet) -> None:
         hoja.tables[TABLA].ref = "B42:F183"

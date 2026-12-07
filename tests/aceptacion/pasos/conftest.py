@@ -545,6 +545,15 @@ def _pi_vacio(ctx: Escenario, nombre: str, pi: str, f: str) -> tuple[bytes, str]
     return _con_celda(ctx, nombre, f, pi, None), nombre
 
 
+def _pi_vacio_en_todas_las_filas(ctx: Escenario, nombre: str, pi: str) -> tuple[bytes, str]:
+    """La columna del PI sin ningún nivel en todas las filas de datos, sea cual sea su número (spec 015, T024)."""
+    export = _export(ctx, nombre)
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in range(2, len(export.filas) + 2):
+        export = ctx.generador.con_celda(export, fila, pi, vacio)
+    return _a_bytes(ctx, nombre, export), nombre
+
+
 def _pi_vacio_en_filas(ctx: Escenario, nombre: str, pi: str, filas: str) -> tuple[bytes, str]:
     """La columna del PI vacía en cada fila de la lista «2 y 6» o «2, 3 y 9», y lo demás sin cambios (spec 005, FR-017)."""
     export = _export(ctx, nombre)
@@ -738,6 +747,17 @@ def _pi_vacios(ctx: Escenario, nombre: str, n: str, v: str | None, pi: str | Non
     return _a_bytes(ctx, nombre, export), nombre
 
 
+def _nivel_en_los_pi_salvo_una_fila(ctx: Escenario, nombre: str, v: str, n: str, f: str) -> tuple[bytes, str]:
+    """Copia con v en 5.1, 5.2 y 5.3 de todas las filas de datos y las tres vacías en la fila f (cambio del 2026-12-07)."""
+    export = _export(ctx, nombre)
+    assert len(export.filas) == int(n), f"el export trae {len(export.filas)} filas de datos y no {n}"
+    vacio = "" if es_de_texto(nombre) else None
+    for fila in range(2, len(export.filas) + 2):
+        for columna in ("5.1", "5.2", "5.3"):
+            export = ctx.generador.con_celda(export, fila, columna, vacio if fila == int(f) else _valor_de_celda(v))
+    return _a_bytes(ctx, nombre, export), nombre
+
+
 def _en_codificacion(ctx: Escenario, nombre: str, cual: str) -> tuple[bytes, str]:
     texto, _ = _texto_base(ctx, nombre)
     if cual == "Windows-1252":
@@ -854,6 +874,7 @@ REGLAS_DE_COPIA: list[tuple[str, Any]] = [
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en la fila (?P<f>[0-9]+)', _pi_vacio),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)* y [0-9]+)', _pi_vacio_en_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en sus (?P<n>[0-9]+) filas', _pi_vacio_en_todas),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en todas las filas', _pi_vacio_en_todas_las_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)? y [0-9]+)',
      _pi_vacio_en_filas),
     (r'con una columna más "(?P<enc>[^"]+)"', _columna_mas),
@@ -898,6 +919,8 @@ REGLAS_DE_COPIA: list[tuple[str, Any]] = [
      r'(?P<f>[0-9]+)', _dos_celdas),
     (r'con las columnas 5\.1, 5\.2 y 5\.3 vacías en sus (?P<n>[0-9]+) filas'
      r'(?: salvo "(?P<v>[^"]*)" en la columna (?P<pi>[0-9]\.[0-9]) de la fila (?P<f>[0-9]+))?', _pi_vacios),
+    (r'con "(?P<v>[^"]*)" en las columnas 5\.1, 5\.2 y 5\.3 de sus (?P<n>[0-9]+) filas salvo la fila (?P<f>[0-9]+), '
+     r'que las trae vacías', _nivel_en_los_pi_salvo_una_fila),
     (r'en (?P<cual>Windows-1252|UTF-16 BE con BOM|UTF-16 LE sin BOM)', _en_codificacion),
     (r'con dos BOM al comienzo', _dos_bom),
     (r'con solo el BOM', _solo_bom),
@@ -1478,6 +1501,13 @@ def pedir_resultados(ctx: Escenario, periodo: str, **parametros: Any) -> Any:
 @when(parsers.re(r'se envía GET /api/resultados\?periodo=(?P<periodo>[0-9]+-[0-9]+)'))
 def _pide_resultados(ctx: Escenario, periodo: str) -> None:
     pedir_resultados(ctx, periodo)
+
+
+@when(parsers.re(r'se envía GET /api/cargas/\{carga_id\}/indicadores'))
+def _pide_indicadores_015(ctx: Escenario) -> None:
+    """La ruta 13 de la carga de la subida, con la cookie de quien inició la sesión al último (spec 015)."""
+    assert ctx.carga_id is not None, "el escenario no tiene carga_id"
+    ctx.pedir(f"/api/cargas/{ctx.carga_id}/indicadores")
 
 
 # Spec 006, los pasos que repiten programacion_docente.feature y secciones_sin_docente.feature

@@ -20,6 +20,9 @@ META_LOGRO 0,80, NIVEL_ESPERADO 3 y CORTE_ROJO 0,75, cada uno cambiable, y decla
 causa y la acción de prueba de cada PI con calificados de una carga PUBLICADA, como la ruta 16, porque desde
 US-49 el R-17 sale solo con la declaración vigente completa.
 
+Para la spec 015 (T024), conjunto_sin_meta() registra R-PRUEBA-SIN-META, en BORRADOR, con NIVEL_ESPERADO 3 DEFINIDO y
+META_LOGRO PENDIENTE, para que ningún indicador traiga las cifras de la meta.
+
 Para la spec 006, base_de_partida_006() siembra la base de partida de la programación docente, sin
 secciones ni profesores, y entorno_de_programacion() y correr_programacion() corren
 db/herramientas/cargar_programacion.py como proceso aparte contra una base desechable, siempre con las
@@ -48,6 +51,7 @@ PERIODO = "2026-2"
 BORRADOR = "R-2026-BORRADOR"
 APROBADO = "R-PRUEBA-APROBADO"
 SEMAFORO = "R-PRUEBA-SEMAFORO"
+SIN_META = "R-PRUEBA-SIN-META"
 
 
 @dataclass(frozen=True)
@@ -193,6 +197,11 @@ def conjunto_semaforo(conexion: psycopg.Connection, version: str = SEMAFORO, **c
     desconocidos = set(cambios) - set(valores)
     assert not desconocidos, f"R-PRUEBA-SEMAFORO no tiene {sorted(desconocidos)}"
     conjunto_aprobado(conexion, version, **{**valores, **cambios})
+
+
+def conjunto_sin_meta(conexion: psycopg.Connection, version: str = SIN_META) -> None:
+    """R-PRUEBA-SIN-META de la spec 015, en BORRADOR, con NIVEL_ESPERADO 3 DEFINIDO y META_LOGRO PENDIENTE."""
+    conjunto_aprobado(conexion, version, aprobado=False, meta_logro=None, nivel_esperado=3)
 
 
 def conjunto_pendiente(conexion: psycopg.Connection, version: str) -> None:

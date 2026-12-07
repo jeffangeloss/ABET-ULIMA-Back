@@ -15,9 +15,12 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
+import subprocess
 import sys
 import zipfile
 from collections import Counter
+from copy import copy
 from collections.abc import Iterator
 from datetime import datetime
 from decimal import Decimal
@@ -53,6 +56,8 @@ HOJA = "Cursos de Carrera"
 HUELLA_CORRECTO = "c92c5056de54d0bb3500ce84bf3f991027741f32ec0e0432dc697ecabee5578f"
 HUELLA_CON_ERROR = "2b94db8d8abfd5ff24425584172de7942383c480f25ee0a8cacf927e17df2d15"
 PIS_410 = ("5.1", "5.2", "5.3")
+PIS_5 = ("2.1", "2.2", "5.1", "5.2", "5.3")
+PIS_6 = ("2.1", "2.2", "3.1", "3.2", "6.1", "6.2")
 # Fila del archivo y niveles en 5.1, 5.2 y 5.3 de cada estudiante de la 410, de db/pruebas/datos_sinteticos.sql.
 NIVELES_410 = {
     "99000001": (2, 3, 4, 3), "99000002": (3, 4, 3, 4), "99000003": (4, 2, 3, 3), "99000004": (5, 3, 2, 3),
@@ -100,6 +105,13 @@ def _tabla(hoja: Worksheet) -> list[tuple[Any, ...]]:
     """Filas ocupadas de la tabla de estudiantes, de B a F."""
     filas = [tuple(hoja.cell(fila, columna).value for columna in range(2, 7)) for fila in FILAS_DE_LA_TABLA]
     return [fila for fila in filas if any(valor is not None for valor in fila)]
+
+
+def _filas(hoja: Worksheet, desde: int, hasta: int) -> list[tuple[Any, ...]]:
+    """Filas de la tabla de estudiantes de la `desde` a la `hasta`, de B a F y sin la columna D, la del profesor."""
+    filas = [tuple(hoja.cell(fila, columna).value for columna in range(2, 7)) for fila in range(desde, hasta + 1)]
+    assert all(fila[2] is None for fila in filas), "la columna del profesor sigue vacía (D-12)"
+    return filas
 
 
 def _tabla_esperada(sin: str | None = None) -> list[tuple[Any, ...]]:
@@ -171,6 +183,24 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
         conexion, asignatura="450020", numero="303", pis=["1.1"], nombre_archivo="export_450020_303.xlsx",
         hoja="gc_SINTETICO_20262_450020_303_f", filas=CARGAS.filas_inventadas(143, desde=99000701, niveles=(3,)),
     )
+    # BR-R17-08, 2026-12-06. Más de 142 mediciones amplían la tabla. 450010 mide cinco PI (SO 2 y 5) con 40 estudiantes y
+    # 450020 mide uno con 300, y 450026 mide seis PI (SO 2, 3 y 6), que la plantilla no admite.
+    CARGAS.plan(conexion, "450010", PIS_5)
+    ids["cinco_pi_40"] = publicar(
+        conexion, asignatura="450010", numero="490", pis=list(PIS_5), nombre_archivo="export_450010_490.xlsx",
+        hoja="gc_SINTETICO_20262_450010_490_f",
+        filas=[fila(2 + i, str(99001401 + i), tuple(1 + (i + j) % 4 for j in range(5))) for i in range(40)],
+    )
+    ids["un_pi_300"] = publicar(
+        conexion, asignatura="450020", numero="308", pis=["1.1"], nombre_archivo="export_450020_308.xlsx",
+        hoja="gc_SINTETICO_20262_450020_308_f",
+        filas=[fila(2 + i, str(99001001 + i), (1 + i % 4,)) for i in range(300)],
+    )
+    CARGAS.plan(conexion, "450026", PIS_6)
+    ids["seis_pi"] = publicar(
+        conexion, asignatura="450026", numero="401", pis=list(PIS_6), nombre_archivo="export_450026_401.xlsx",
+        hoja="gc_SINTETICO_20262_450026_401_f", filas=[fila(2, "99001451", (3, 3, 3, 3, 3, 3))],
+    )
     # Un PI con todas sus mediciones SIN_EVIDENCIA y otro con un conjunto sin nivel esperado ni meta.
     ids["sin_evidencia"] = publicar(
         conexion, asignatura="450020", numero="304", pis=["1.1"], nombre_archivo="export_450020_304.xlsx",
@@ -200,7 +230,8 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
         filas=[fila(2, "99000461", (3,)), fila(3, "99000462", (4,))],
     )
     # Desde US-49 el R-17 sale solo con la declaración vigente completa (T037).
-    for clave in ("correcta", "un_pi", "dos_so", "cuatro_pi", "142", "143", "sin_evidencia", "sin_reglas", "en_la_meta",
+    for clave in ("correcta", "un_pi", "dos_so", "cuatro_pi", "142", "143", "cinco_pi_40", "un_pi_300", "seis_pi",
+                  "sin_evidencia", "sin_reglas", "en_la_meta",
                   "hostil", "texto"):
         CARGAS.declarar(conexion, ids[clave])
     return ids
@@ -564,6 +595,20 @@ def test_br_r17_04_un_texto_de_la_peticion_que_empieza_por_igual_queda_como_text
     assert not [nombre for nombre, datos in _partes(ruta).items() if b"<f>" in datos]
 
 
+def test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre(tmp_path: Path) -> None:
+    # Un texto pegado de un PDF puede traer U+FFFE, U+FFFF o un sustituto suelto, que XML 1.0 no admite.
+    hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    normal = "Ñandú y acción con tildes, un emoji 😀, U+FDD0 ﷐, U+007F \x7f y un � ya presente."
+    r17.aplicar_recuadros(hoja, "a￿b￾c\ud800d\udfffe\x01f", normal)
+    ruta = tmp_path / "r17.xlsx"
+    hoja.parent.save(ruta)
+    releida = openpyxl.load_workbook(ruta)[HOJA]
+    assert releida["B29"].value == "a�b�c�d�e�f"
+    # Lo que XML sí admite no cambia.
+    assert releida["B34"].value == normal
+    assert not [nombre for nombre, datos in _partes(ruta).items() if b"\xef\xbf\xbf" in datos or b"\xef\xbf\xbe" in datos]
+
+
 # BR-R17-05: franja PROVISIONAL si y solo si la vista lo dice.
 
 def test_br_r17_05_con_reglas_en_borrador_el_r17_lleva_la_franja_el_sufijo_y_el_titulo(
@@ -665,7 +710,7 @@ def test_br_r17_07_ninguna_hoja_trae_nombres_del_export(r17_con_error: Path) -> 
     assert not [nombre for nombre in nombres for texto in textos if nombre in texto]
 
 
-# BR-R17-08: tabla de estudiantes y tope de 142 filas.
+# BR-R17-08: tabla de estudiantes, ampliada sobre las 142 filas de la plantilla.
 
 def test_br_r17_08_la_tabla_trae_una_fila_por_medicion_por_pi_y_fila_de_origen(r17_correcto: Path) -> None:
     hoja = _libro(r17_correcto)[HOJA]
@@ -703,24 +748,117 @@ def test_br_r17_08_142_mediciones_llenan_la_tabla_hasta_la_fila_184(
     assert hoja.tables["Tabla26"].ref == "B42:F184" and hoja["E185"].value is None
 
 
-def test_br_r17_08_143_mediciones_no_caben_y_el_r17_no_se_trunca(
+def test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    hoja = _libro(_generar(base, ids["143"], tmp_path))[HOJA]
+    assert len(_filas(hoja, 43, 185)) == 143
+    assert (hoja["E43"].value, hoja["E185"].value, hoja["E186"].value) == ("99000701", "99000843", None)
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F185", "B42:F185")
+
+
+def _estilo(celda: Any) -> tuple[Any, ...]:
+    """Formato de una celda como texto, porque los estilos de openpyxl no se comparan entre sí con ==."""
+    return tuple(repr(parte) for parte in (celda.number_format, celda.font, celda.fill, celda.border, celda.alignment,
+                                           celda.protection))
+
+
+def test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    ruta = _generar(base, ids["cinco_pi_40"], tmp_path)
+    libro = _libro(ruta)
+    hoja = libro[HOJA]
+    # Con cinco PI, la tabla de la plantilla baja cuatro filas, así que va de la 46 a la 188 y se amplía hasta la 246.
+    tabla = hoja.tables["Tabla26"]
+    assert (tabla.ref, tabla.autoFilter.ref) == ("B46:F246", "B46:F246")
+    esperada = [(int(pi[0]), pi, None, str(99001401 + i), 1 + (i + j) % 4)
+                for j, pi in enumerate(PIS_5) for i in range(40)]
+    assert _filas(hoja, 47, 246) == esperada
+    assert hoja["E247"].value is None and not hoja["E247"].has_style
+    # Las filas nuevas, de la 189 a la 246, copian el formato de la última fila de la plantilla, la 188.
+    for fila in (189, 190, 217, 246):
+        for columna in range(2, 7):
+            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(188, columna)), (fila, columna)
+    assert hoja["B189"].border.bottom.style is None and hoja["B189"].border.top.style == "thin"
+    # Las filas de la plantilla conservan el suyo y el libro vuelve a abrirse y a guardarse sin error.
+    assert hoja["B47"].border.bottom.style == "thin" and hoja["B188"].border.bottom.style is None
+    libro.save(tmp_path / "otra_vez.xlsx")
+    assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B46:F246"
+    assert libro.sheetnames[-1] == "Constancia"
+
+
+def test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    hoja = _libro(_generar(base, ids["un_pi_300"], tmp_path))[HOJA]
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F342", "B42:F342")
+    esperada = [(1, "1.1", None, str(99001001 + i), 1 + i % 4) for i in range(300)]
+    assert _filas(hoja, 43, 342) == esperada
+    assert hoja["E343"].value is None and not hoja["E343"].has_style
+    for fila in (185, 342):
+        for columna in range(2, 7):
+            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(184, columna)), (fila, columna)
+
+
+def test_br_r17_08_mas_de_cinco_pi_no_caben_y_el_r17_no_se_trunca(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
     with pytest.raises(r17.SeccionSuperaPlantilla) as error:
-        _generar(base, ids["143"], tmp_path)
+        _generar(base, ids["seis_pi"], tmp_path)
     assert (error.value.mensaje, error.value.codigo_http) == (
         "La sección supera las filas de la plantilla del R-17.", 422)
     assert list(tmp_path.iterdir()) == []
 
 
-def test_br_r17_08_un_plan_de_mas_de_3_pi_no_cabe_en_las_filas_fijas_y_no_se_trunca(
+@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice no está instalado")
+def test_br_r17_08_libreoffice_abre_y_convierte_un_libro_con_la_tabla_ampliada(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
-    with pytest.raises(r17.SeccionSuperaPlantilla):
-        _generar(base, ids["cuatro_pi"], tmp_path)
-    assert list(tmp_path.iterdir()) == []
+    ruta = _generar(base, ids["cinco_pi_40"], tmp_path)
+    salida = tmp_path / "convertido"
+    comando = ["soffice", f"-env:UserInstallation={(tmp_path / 'perfil').as_uri()}", "--headless", "--convert-to",
+               "xlsx", "--outdir", str(salida), str(ruta)]
+    resultado = subprocess.run(comando, capture_output=True, text=True, timeout=180, check=False)
+    assert resultado.returncode == 0, resultado.stderr
+    convertido = openpyxl.load_workbook(salida / ruta.name)[HOJA]
+    assert [convertido.cell(fila, 5).value for fila in (47, 246)] == ["99001401", "99001440"]
+
+
+def test_br_r17_08_un_plan_de_cuatro_pi_amplia_los_bloques_y_la_tabla(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    hoja = _libro(_generar(base, ids["cuatro_pi"], tmp_path))[HOJA]
+    pis = ("2.1", "2.2", "7.1", "7.2")
+    assert tuple(hoja[f"B{fila}"].value for fila in range(17, 21)) == pis
+    assert tuple(hoja[f"B{fila}"].value for fila in range(25, 29)) == pis
+    assert tuple(hoja[f"K{fila}"].value for fila in range(30, 34)) == pis
+    assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E25:F28", "M27"}
+    assert hoja.tables["Tabla26"].ref == "B44:F186"
+
+
+def test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe() -> None:
+    hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    hoja.row_dimensions[184].height = 21.0
+    hoja["H184"]._style = copy(hoja["H43"]._style)
+    r17.ampliar_tabla(hoja, 142)
+    assert hoja.tables["Tabla26"].ref == "B42:F184" and 185 not in hoja.row_dimensions and not hoja["B185"].has_style
+    r17.ampliar_tabla(hoja, 145)
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F187", "B42:F187")
+    for fila in (185, 186, 187):
+        assert hoja.row_dimensions[fila].height == 21.0
+        assert _estilo(hoja[f"H{fila}"]) == _estilo(hoja["H43"]) and _estilo(hoja[f"B{fila}"]) == _estilo(hoja["B184"])
+        assert not hoja[f"A{fila}"].has_style and not hoja[f"G{fila}"].has_style
+    assert 188 not in hoja.row_dimensions and not hoja["B188"].has_style
+    # Pedir menos mediciones después no recorta una tabla que ya se amplió.
+    r17.ampliar_tabla(hoja, 10)
+    assert hoja.tables["Tabla26"].ref == "B42:F187"
 
 
 # BR-R17-09: hoja «Constancia».
@@ -1017,13 +1155,14 @@ def _ocultas(hoja: Worksheet, filas: tuple[int, ...]) -> list[int]:
     return [fila for fila in filas if hoja.row_dimensions[fila].hidden]
 
 
-def test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques(
+def test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i(
     base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_pendiente
     hoja = _libro(_generar(base, ids["sin_calificados"], tmp_path))[HOJA]
     assert hoja["B17"].value == "1.1" and hoja["B24"].value == "1.1"
-    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == [18, 19, 25, 26]
+    # Desde el 2026-12-07 solo se ocultan las del bloque I: las filas 25 y 26 llevan el conteo de K25:M26.
+    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == [18, 19]
     # No se borran filas ni se ocultan las de las frecuencias, que comparten filas con el recuadro A.
     assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
     assert hoja["B18"].value is None and hoja["B25"].value is None
@@ -1033,6 +1172,55 @@ def test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta(r17_corr
     hoja = _libro(r17_correcto)[HOJA]
     assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == []
     assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
+
+
+def _libro_inventado(cantidad_de_pi: int, mediciones: int) -> openpyxl.Workbook:
+    """Un R-17 armado con r17._libro() y datos inventados, sin base: los PI 5.1 en adelante y niveles de 1 a 4."""
+    pis = [f"5.{i + 1}" for i in range(cantidad_de_pi)]
+    medidas = [{"so_numero": 5, "pi": pis[k % cantidad_de_pi], "estudiante": str(99000000 + k),
+                "nivel_original": 1 + k % 4} for k in range(mediciones)]
+    filas = []
+    for pi in pis:
+        niveles = [m["nivel_original"] for m in medidas if m["pi"] == pi]
+        cuenta = [niveles.count(nivel) for nivel in (1, 2, 3, 4)]
+        logro = Decimal(100 * (cuenta[2] + cuenta[3])) / len(niveles)
+        filas.append({"periodo": "2026-2", "codigo_asignatura": "450002", "asignatura": "Asignatura Inventada",
+                      "seccion": "410", "carga_id": 1, "provisional": False, "so": 5, "pi": pi,
+                      "n_nivel_1": cuenta[0], "n_nivel_2": cuenta[1], "n_nivel_3": cuenta[2], "n_nivel_4": cuenta[3],
+                      "n_esperado_o_superior": cuenta[2] + cuenta[3], "n_sin_evidencia": 0, "n_total": len(niveles),
+                      "pct_logro_sobre_calificados": logro, "pct_logro_sobre_total_con_sin_evidencia": logro,
+                      "meta_logro_pct": Decimal("70.00")})
+    plan = {pi: {"codigo": pi, "descripcion": f"PI {pi} inventado", "instrumento": "Examen",
+                 "descripcion_instrumento": None} for pi in pis}
+    cuerpo = {"carga_id": 1, "seccion": {"numero": "410", "asignatura": "Asignatura Inventada", "periodo": "2026-2"},
+              "nombre_archivo": "export.xlsx", "hoja": "Hoja1", "filas_de_datos": mediciones,
+              "filas_leidas": mediciones, "filas_aceptadas": mediciones, "filas_rechazadas": 0, "sha256": "ab" * 32,
+              "estado": "PUBLICADA", "programa_version": "0.4.1", "conjunto_reglas": "R-2026-BORRADOR",
+              "conjunto_reglas_estado": "BORRADOR", "parametros_pendientes": [],
+              "columnas": [{"pi": pi, "puntaje_maximo_declarado": Decimal("4.0")} for pi in pis],
+              "iniciada_en": "2026-12-07 10:00", "terminada_en": "2026-12-07 10:01",
+              "subida_por": "profesor@example.com", "avisos": [], "rechazos": []}
+    recuadros = r17.componer_recuadros([(pi, "OPORTUNIDAD_MEJORA", "causa", "acción") for pi in pis])
+    return r17._libro(filas, plan, medidas, cuerpo, False, "Ingeniería Ambiental", recuadros, None)
+
+
+@pytest.mark.parametrize("mediciones", [40, 300])
+@pytest.mark.parametrize("cantidad_de_pi", [1, 2, 3])
+def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(
+    cantidad_de_pi: int, mediciones: int, tmp_path: Path,
+) -> None:
+    ruta = tmp_path / "r17.xlsx"
+    _libro_inventado(cantidad_de_pi, mediciones).save(ruta)
+    hoja = _libro(ruta)[HOJA]
+    ocultas = sorted(fila for fila, datos in hoja.row_dimensions.items() if datos.hidden)
+    assert not [fila for fila in ocultas if any(hoja.cell(fila, columna).value is not None for columna in range(11, 18))]
+    # El conteo de frecuencias, K24:M26, se ve entero con su rótulo y su valor.
+    assert hoja["K25"].value == "Número de alumnos que obtuvieron 3 y 4"
+    assert hoja["K26"].value == "Porcentaje de cumplimiento del PI"
+    assert hoja["M25"].value == mediciones // 2 and hoja["M26"].value == 0.5
+    assert _ocultas(hoja, (24, 25, 26)) == []
+    # Lo que no debe pasar: las filas de PI sin uso del bloque I siguen ocultas, y nada más.
+    assert ocultas == [17 + i for i in range(cantidad_de_pi, 3)]
 
 
 def test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva() -> None:

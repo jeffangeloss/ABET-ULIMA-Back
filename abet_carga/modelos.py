@@ -350,7 +350,7 @@ class Validacion:
     Con rechazo_de_carga, la carga queda RECHAZADA con efecto RECHAZA_CARGA, filas_leidas 0 y sin
     columnas, filas, mediciones ni avisos (BR-CARGA-13). Sin él, filas_leidas es filas_de_datos, las
     filas aceptadas y las rechazadas suman las leídas, y la carga es publicable si acepta al menos una
-    fila (BR-CARGA-16).
+    fila (BR-CARGA-16) y alguna de sus filas aceptadas trae un nivel (D-31, cambio del 2026-12-07).
     """
 
     filas_de_datos: int
@@ -370,4 +370,6 @@ class Validacion:
 
     @property
     def publicable(self) -> bool:
-        return self.rechazo_de_carga is None and bool(self.filas_aceptadas)
+        return self.rechazo_de_carga is None and any(
+            medicion.nivel is not None for fila in self.filas_aceptadas for medicion in fila.mediciones
+        )

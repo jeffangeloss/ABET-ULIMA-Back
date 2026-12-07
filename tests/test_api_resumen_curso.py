@@ -5,20 +5,30 @@ specs/features/acceso/acceso.spec.md que comprueba, con lo que debe pasar y lo q
 desechable de tests/api_de_prueba.py, con los datos de 2026-2, en el clúster desechable y nunca en localhost:5432. Los
 escenarios de resumen_del_curso.feature, con las cifras de Química General, viven en
 tests/aceptacion/pasos/test_resumen_del_curso_feature.py.
+
+Desde T023 de la spec 012 trae también las pruebas de la ruta 19 GET /api/resumen-curso/r17.zip que los escenarios de
+descarga_del_zip.feature no cubren con la base de Ambiental, como el tope exacto del .zip, el curso con la misma sección en
+otro código y la línea del registro. Los escenarios de esa ruta, con la siembra de Química, viven en
+tests/aceptacion/pasos/test_descarga_del_zip_feature.py.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import io
+import logging
+import re
 import sys
+import zipfile
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
 
-from abet_carga import resultados
+from abet_carga import avance, r17, r17_zip, resultados
 from app import permisos
+from app.rutas import resumen_curso
 
 
 def _modulo(nombre: str) -> ModuleType:
@@ -33,6 +43,7 @@ def _modulo(nombre: str) -> ModuleType:
 
 
 A = _modulo("api_de_prueba")
+C = _modulo("cargas_de_prueba")
 R = _modulo("rutas_registradas")
 plantilla, base, api = A.plantilla, A.base, A.api
 RUTA = "/api/resumen-curso"
@@ -292,3 +303,198 @@ def test_br_resultados_12_el_422_de_la_ruta_21_no_lee_secciones(api: Any, monkey
 
     monkeypatch.setattr(permisos, "secciones_visibles", no_debe_leer)
     assert api.sesion(A.COORDINACION).get(CURSOS, params={"periodo": "2026"}).status_code == 422
+
+
+# La ruta 19, los R-17 listos del curso en un .zip (spec 012, US-109, T023)
+
+ZIP = "/api/resumen-curso/r17.zip"
+SIN_R17_LISTO = {"detail": "Ninguna sección del curso tiene R-17 listo en el periodo."}
+ZIP_GRANDE = {"detail": "El .zip del curso supera el tamaño que el servidor puede entregar. "
+                        "Descargue los R-17 de cada sección en Cargas."}
+
+
+PLANES = {"450002": ("5.1", "5.2", "5.3"), "450010": ("2.1", "2.2", "5.1")}
+
+
+def _publicar_y_declarar(api: Any, asignatura: str, numero: str, desde: int, *, declarar: bool = True) -> int:
+    carga = C.publicar(api.dueno, asignatura=asignatura, numero=numero, pis=PLANES[asignatura],
+                       filas=C.filas_inventadas(3, desde=desde, niveles=(3, 3, 3)),
+                       nombre_archivo=f"zip_{asignatura}_{numero}.xlsx")
+    if declarar:
+        C.declarar(api.dueno, carga)
+    return carga
+
+
+def _entradas(respuesta: Any) -> list[str]:
+    assert respuesta.status_code == 200, respuesta.text
+    return zipfile.ZipFile(io.BytesIO(respuesta.content)).namelist()
+
+
+def test_br_acceso_10_la_ruta_19_figura_en_las_rutas_registradas_y_sin_cookie_responde_401(api: Any) -> None:
+    cliente = api.cliente()
+    assert ("GET", ZIP) in R.operaciones(cliente) and ("GET", ZIP) not in R.PUBLICAS
+    for consulta in ({"periodo": A.PERIODO, "asignatura": "450002"}, {}, {"periodo": "2026", "asignatura": "Q43"}):
+        sin_sesion = cliente.get(ZIP, params=consulta)
+        assert (sin_sesion.status_code, sin_sesion.json()) == (401, R.VENCIDA), consulta
+        assert sin_sesion.headers["cache-control"] == "no-store"
+    assert ("GET", ZIP) not in R.con_identificador_ajeno(api.sesion(A.DOCENTE_411), {"seccion": 1, "carga": 1})
+
+
+def test_br_acceso_12_el_profesor_recibe_403_en_la_ruta_19_antes_del_422_y_sin_zip(api: Any) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    cliente = api.sesion(A.DOCENTE_410)
+    for parametros in ({"periodo": A.PERIODO, "asignatura": "450002"}, {"periodo": "2026", "asignatura": "450002"},
+                       {"periodo": A.PERIODO, "asignatura": "Q43"}, {}):
+        respuesta = cliente.get(ZIP, params=parametros)
+        assert (respuesta.status_code, respuesta.json()) == (403, SOLO_COORDINACION), parametros
+        assert respuesta.headers["cache-control"] == "no-store" and "content-disposition" not in respuesta.headers
+
+
+def test_br_acceso_06_una_coordinacion_dada_de_baja_no_descarga_el_zip(api: Any) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    cliente = api.sesion(A.COORDINACION)
+    assert cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}).status_code == 200
+    api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (A.COORDINACION,))
+    respuesta = cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"})
+    assert respuesta.status_code in (401, 403), respuesta.text
+    assert respuesta.headers["content-type"].startswith("application/json")
+
+
+@pytest.mark.parametrize("periodo", ["2026", "26-1", "2026-3", "2026-12", "2026-", "20261", "abcd-1", "2026-1 "])
+def test_fr_001_un_periodo_mal_formado_responde_422_en_la_ruta_19_sin_leer_la_base(
+        api: Any, monkeypatch: pytest.MonkeyPatch, periodo: str) -> None:
+    def no_debe_leer(*_: object, **__: object) -> None:
+        raise AssertionError("la ruta 19 leyó secciones, etapas o cargas con una petición mal formada")
+
+    monkeypatch.setattr(permisos, "secciones_visibles", no_debe_leer)
+    monkeypatch.setattr(avance, "etapas", no_debe_leer)
+    monkeypatch.setattr(r17, "generar", no_debe_leer)
+    cliente = api.sesion(A.COORDINACION)
+    respuesta = cliente.get(ZIP, params={"periodo": periodo, "asignatura": "Q43"})
+    # El periodo se dice primero, y la asignatura mal formada no lo tapa.
+    assert (respuesta.status_code, respuesta.json()) == (422, PERIODO_MAL)
+    assert cliente.get(ZIP, params={"periodo": periodo, "asignatura": "450002"}).json() == PERIODO_MAL
+
+
+@pytest.mark.parametrize("asignatura", ["Q43", "123", "12345", "1234567", "45000A", "4500 2", "-45002", ""])
+def test_fr_001_una_asignatura_mal_formada_responde_422_en_la_ruta_19_sin_leer_la_base(
+        api: Any, monkeypatch: pytest.MonkeyPatch, asignatura: str) -> None:
+    def no_debe_leer(*_: object, **__: object) -> None:
+        raise AssertionError("la ruta 19 leyó secciones, etapas o cargas con una petición mal formada")
+
+    monkeypatch.setattr(permisos, "secciones_visibles", no_debe_leer)
+    monkeypatch.setattr(avance, "etapas", no_debe_leer)
+    monkeypatch.setattr(r17, "generar", no_debe_leer)
+    cliente = api.sesion(A.COORDINACION)
+    respuesta = cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": asignatura})
+    assert (respuesta.status_code, respuesta.json()) == (422, ASIGNATURA_MAL)
+    # Sin el parámetro, la respuesta es la misma.
+    assert cliente.get(ZIP, params={"periodo": A.PERIODO}).json() == ASIGNATURA_MAL
+
+
+def test_fr_003_un_curso_sin_r17_listo_o_fuera_del_alcance_responde_el_mismo_409_y_ningun_zip(api: Any) -> None:
+    # La 410 de 450002 está publicada, pero sin declaración, así que su R-17 no está listo.
+    _publicar_y_declarar(api, "450002", "410", 99000301, declarar=False)
+    cliente = api.sesion(A.COORDINACION)
+    casos = [("450002", A.PERIODO), ("450010", A.PERIODO), ("5643", A.PERIODO), ("450002", "2025-2"), ("999999", A.PERIODO)]
+    for asignatura, periodo in casos:
+        respuesta = cliente.get(ZIP, params={"periodo": periodo, "asignatura": asignatura})
+        assert (respuesta.status_code, respuesta.json()) == (409, SIN_R17_LISTO), (asignatura, periodo)
+        assert respuesta.headers["content-type"].startswith("application/json")
+        assert respuesta.headers["cache-control"] == "no-store" and "content-disposition" not in respuesta.headers
+
+
+def test_fr_002_el_zip_trae_solo_las_secciones_del_curso_pedido_con_su_r17_listo(api: Any) -> None:
+    # La 410 existe en 450002 y en 450010. Solo la de 450002 entra al .zip de 450002.
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    _publicar_y_declarar(api, "450010", "410", 99000401)
+    _publicar_y_declarar(api, "450002", "411", 99000311, declarar=False)
+    nombre = api.uno("SELECT nombre FROM abet.asignatura WHERE codigo = '450002'")
+    respuesta = api.sesion(A.COORDINACION).get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"})
+    assert _entradas(respuesta) == [f"{A.PERIODO}/450002 {nombre}/Sección 410/R017_450002_410_{A.PERIODO}_PROVISIONAL.xlsx"]
+    assert respuesta.headers["content-type"] == "application/zip"
+    assert respuesta.headers["content-disposition"] == f'attachment; filename="R017_450002_{A.PERIODO}.zip"'
+    assert (respuesta.headers["cache-control"], respuesta.headers["x-content-type-options"]) == ("no-store", "nosniff")
+
+
+def test_fr_002_la_ruta_19_trae_exactamente_las_secciones_con_listo_verdadero_de_la_ruta_17(api: Any) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    _publicar_y_declarar(api, "450002", "411", 99000311, declarar=False)
+    cliente = api.sesion(A.COORDINACION)
+    secciones = cliente.get("/api/avance", params={"periodo": A.PERIODO}).json()["secciones"]
+    listas = [s["numero"] for s in secciones if s["asignatura"]["codigo"] == "450002" and s["r17"]["listo"]]
+    entradas = _entradas(cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}))
+    assert listas == ["410"] and [e.split("/")[2] for e in entradas] == ["Sección 410"]
+
+
+def test_fr_006_un_zip_del_tamano_del_tope_se_entrega_y_uno_de_un_byte_mas_responde_413(
+        api: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    # El libro lleva la hora de su armado, y esa hora cambia por unos bytes lo que comprime el .zip (28 347 contra
+    # 28 351 en la CI del 2026-12-05), así que cada pedido arma su .zip de verdad y entrega los bytes del primero.
+    real = r17_zip.armar_zip
+    primero: list[bytes] = []
+
+    def armar_igual(r17_listos: Any) -> bytes:
+        contenido = real(r17_listos)
+        if not primero:
+            primero.append(contenido)
+        return primero[0]
+
+    monkeypatch.setattr(r17_zip, "armar_zip", armar_igual)
+    cliente = api.sesion(A.COORDINACION)
+    parametros = {"periodo": A.PERIODO, "asignatura": "450002"}
+    assert resumen_curso.TOPE_DEL_ZIP == 4_000_000
+    tamano = len(cliente.get(ZIP, params=parametros).content)
+    assert 0 < tamano < 4_000_000
+    monkeypatch.setattr(resumen_curso, "TOPE_DEL_ZIP", tamano)
+    en_el_tope = cliente.get(ZIP, params=parametros)
+    assert en_el_tope.status_code == 200 and en_el_tope.headers["content-type"] == "application/zip"
+    assert len(en_el_tope.content) == tamano
+    monkeypatch.setattr(resumen_curso, "TOPE_DEL_ZIP", tamano - 1)
+    respuesta = cliente.get(ZIP, params=parametros)
+    assert (respuesta.status_code, respuesta.json()) == (413, ZIP_GRANDE)
+    assert respuesta.headers["content-type"].startswith("application/json") and "content-disposition" not in respuesta.headers
+
+
+def test_fr_002_la_ruta_19_lee_en_solo_lectura_y_no_escribe(api: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    visto: dict[str, str] = {}
+    real = r17.generar
+
+    def espia(conexion: Any, carga_id: int, *args: Any, **kwargs: Any) -> Any:
+        visto["solo_lectura"] = conexion.execute("SHOW transaction_read_only").fetchone()[0]
+        visto["aislamiento"] = conexion.execute("SHOW transaction_isolation").fetchone()[0]
+        return real(conexion, carga_id, *args, **kwargs)
+
+    monkeypatch.setattr(r17, "generar", espia)
+    cliente = api.sesion(A.COORDINACION)
+    antes = api.conteos()
+    assert cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}).status_code == 200
+    assert visto == {"solo_lectura": "on", "aislamiento": "repeatable read"}
+    assert api.conteos() == antes
+
+
+def test_fr_001_sin_periodo_la_ruta_19_usa_el_periodo_vigente(api: Any) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    cliente = api.sesion(A.COORDINACION)
+    sin_periodo = cliente.get(ZIP, params={"asignatura": "450002"})
+    assert api.ajustes.periodo_vigente == A.PERIODO
+    assert sin_periodo.headers["content-disposition"] == f'attachment; filename="R017_450002_{A.PERIODO}.zip"'
+    assert _entradas(sin_periodo) == _entradas(cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}))
+
+
+def test_fr_007_la_descarga_deja_una_linea_con_evento_y_sin_datos_de_personas(
+        api: Any, caplog: pytest.LogCaptureFixture) -> None:
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    _publicar_y_declarar(api, "450002", "411", 99000311, declarar=False)
+    caplog.set_level(logging.INFO, logger="abet.api")
+    assert api.sesion(A.COORDINACION).get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}).status_code == 200
+    [linea] = [r.getMessage() for r in caplog.records if "evento=descarga_r17" in r.getMessage()]
+    for esperado in ("periodo=2026-2", "asignatura=450002", "incluidas=410", "omitidas=411,412"):
+        assert esperado in linea.split(), (esperado, linea)
+    assert "@" not in linea and not re.search(r"(?<![0-9])[0-9]{8}(?![0-9])", linea), linea
+    # Un 409 no entrega ningún .zip, y no deja la línea de una descarga.
+    caplog.clear()
+    assert api.sesion(A.COORDINACION).get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450010"}).status_code == 409
+    assert "evento=descarga_r17" not in caplog.text

@@ -1,6 +1,6 @@
 # language: es
 #
-# Escenarios de aceptación de US-100 de la spec 011-historico-y-competencias (épica EP-11, propuesta). La ruta 22 da a
+# Escenarios de aceptación de US-100 de la spec 011-historico-y-competencias (épica EP-11, propuesta). La ruta 23 da a
 # la coordinación, para un curso, las cifras del curso y de cada sección en cada periodo visible, como la página
 # «Histórico por Profesor» del tablero de Stefanny Montaño sin el segmentador de profesor (D-57 y D-59).
 #
@@ -112,7 +112,7 @@ Característica: Evolución del curso para su coordinación
   Escenario: La respuesta de la evolución trae solo las claves de su lista cerrada
     Dado las cargas del oráculo de 5643 con «Profesor Inventado Setecientos Uno» en la 701 de cada periodo
     Cuando coordinador.quimica@example.invalid pide la evolución de 5643
-    Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 22 del contrato
+    Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 23 del contrato
     Y no trae correos, nombres de personas, usuario_id, subida_por, nombre_archivo ni sha256
     Y ni el texto «Profesor Inventado» ni un número de 8 cifras aparecen en el cuerpo de la respuesta
 

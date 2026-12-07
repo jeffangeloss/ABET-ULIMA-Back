@@ -137,8 +137,8 @@ Característica: Datos inventados de la demostración de punta a punta
   @spec011 @corte1 @US-107
   Escenario: El oráculo escrito a mano coincide con las tablas maestras y con las rutas
     Dado el oráculo con 6 de 10, 8 de 12 y 12 de 15 para 5643, con 3 de 5, 12 de 15 y 9 de 10 para G4 en 2026-2 y con 9 de 15 para G4 en REFUERZO de 2024-2
-    Cuando la prueba cuenta los niveles de las tablas maestras inventadas y pide las rutas 22, 23 y 24 sobre la base cargada
-    Entonces los conteos de las tablas maestras y de las rutas 22, 23 y 24 coinciden con el oráculo
+    Cuando la prueba cuenta los niveles de las tablas maestras inventadas y pide las rutas 23, 24 y 25 sobre la base cargada
+    Entonces los conteos de las tablas maestras y de las rutas 23, 24 y 25 coinciden con el oráculo
     Y el conteo de secciones de cada celda coincide con el del oráculo, con 6 secciones y 5 sin dato en G4 en REFUERZO de 2026-2
 
   @spec011 @corte1 @US-108

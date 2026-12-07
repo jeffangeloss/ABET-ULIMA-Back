@@ -1,7 +1,7 @@
 # language: es
 #
 # Escenarios de aceptación de US-101 de la spec 011-historico-y-competencias (épica EP-11, propuesta). P9 «Evolución
-# del curso» dibuja lo que trae la ruta 22, con una fila por periodo y el detalle de sus secciones, sin profesores y sin
+# del curso» dibuja lo que trae la ruta 23, con una fila por periodo y el detalle de sus secciones, sin profesores y sin
 # biblioteca de gráficos (J-24 de la spec 004, que recogen ADR-008 y ADR-010, y ADR-011, propuesta).
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
@@ -19,7 +19,7 @@ Característica: Pantalla de la evolución del curso
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: P9 escribe una fila por periodo en orden cronológico con su cifra
-    Dado la respuesta de la ruta 22 con 5643 en 2025-1, 2025-2 y 2026-1
+    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
     Entonces P9 trae las filas 2025-1, 2025-2 y 2026-1 en ese orden
     Y la fila de 2025-1 dice «6 de 10 alumnos en el nivel esperado o superior (60,0 %)» y «Debajo de la meta»
@@ -28,7 +28,7 @@ Característica: Pantalla de la evolución del curso
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: Cada fila escribe su promedio, sus alumnos sin evidencia y sus secciones en la meta
-    Dado la respuesta de la ruta 22 con 5643 en 2025-1, 2025-2 y 2026-1
+    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
     Entonces la fila de 2025-1 dice «Promedio de calificación 2,70 de 4» y «1 de 2 secciones publicadas en la meta»
     Y la fila de 2025-2 dice «1 alumno sin evidencia» y «1 de 3 secciones publicadas en la meta»
@@ -36,28 +36,28 @@ Característica: Pantalla de la evolución del curso
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: La barra de cada periodo lleva su cifra escrita
-    Dado la respuesta de la ruta 22 con 5643 en 2025-1, 2025-2 y 2026-1
+    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
     Entonces la barra de 2025-1 dice «Nivel esperado o superior, 6 alumnos, 60,0 %» y «Debajo del nivel esperado, 4 alumnos, 40,0 %»
     Y cada barra marca «Meta 80 %» y lleva aria-hidden, con su cifra escrita en la fila
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: El detalle de un periodo trae sus secciones en orden de número con la meta absoluta
-    Dado la respuesta de la ruta 22 con 5643 en 2025-1, 2025-2 y 2026-1
+    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación despliega el periodo 2025-2 y después el 2026-1
     Entonces 2025-2 trae la 701 con «75,0 %» y «Debajo de la meta», la 702 con «80,0 %» y «En la meta» y la 703 con «33,3 %» y «Debajo de la meta»
     Y en 2026-1 la 702 dice «80,0 %» y «En la meta» aunque sea el menor porcentaje en la meta de la tabla
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: Un periodo sin cargas publicadas no dibuja una barra de 0 %
-    Dado la respuesta de la ruta 22 con el periodo 2025-1 en calificados 0 y nulos
+    Dado la respuesta de la ruta 23 con el periodo 2025-1 en calificados 0 y nulos
     Cuando la coordinación abre P9 de 5643
     Entonces la fila de 2025-1 dice «Sin carga publicada» y no dibuja barra ni porcentaje
     Y las filas de 2025-2 y 2026-1 conservan su barra
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: P9 no muestra profesores ni ordena por resultado
-    Dado la respuesta de la ruta 22 con 5643 en 2025-1, 2025-2 y 2026-1
+    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
     Entonces las filas van en orden de periodo y no de porcentaje, y ningún control ordena por porcentaje
     Y ninguna celda trae un correo ni el texto «Profesor Inventado»
@@ -65,7 +65,7 @@ Característica: Pantalla de la evolución del curso
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: P9 marca las cifras provisionales
-    Dado la respuesta de la ruta 22 con provisional verdadero en cada periodo
+    Dado la respuesta de la ruta 23 con provisional verdadero en cada periodo
     Cuando la coordinación abre P9 de 5643
     Entonces P9 muestra la franja «Cifras provisionales.» sobre la tabla
 

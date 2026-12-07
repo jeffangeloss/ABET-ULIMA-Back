@@ -12,14 +12,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-25
-- **Rama de trabajo**: `docs/011-historico-y-competencias`, con la spec 011 (histórico del curso y competencias por estadío con datos inventados) en borrador, sin empujar
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main` (PR #46) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (138dd80) y la 0.1.0 (7325231)
-- **Último cambio**: develop de Neon en V1_16 con los nombres inventados de los 20 profesores, y el R-17 de la 301 en la vista previa con D10 llena. Antes, la fusión de las specs 009 y 010 en `develop`
-- **En curso**: la aprobación de la spec 011 por Jefferson, con D-59 y D-60 para la coordinación
-- **Siguiente paso**: Jefferson corre los humos de las specs 009 y 010 con sus contraseñas, y decide cuándo llevar V1_12 a V1_16 a la rama principal de Neon
-- **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
+- **Fecha**: 2026-12-07
+- **Rama de trabajo**: `docs/011-historico-y-competencias`, al día con `develop` (054ef76) para fusionar el PR #64
+- **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
+- **Último cambio**: la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **En curso**: la construcción de las specs 016 y 011, aprobadas por fusión de sus PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
+- **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; después, la construcción de la 011 (P9 y P10, rutas 23 a 25), y pedir a la carrera la plantilla del R-18 (D-72)
+- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+
 
 ## Plantilla de una entrada
 
@@ -37,15 +38,516 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
-### 2026-11-25 13:05 (Lima) · docs/011-historico-y-competencias · Spec 011 en borrador, histórico del curso y competencias por estadío
-- Quién: Jefferson pide replicar las páginas «Histórico por Profesor» y «Resumen Competencias - Nivel» del tablero con datos inventados («Si falta data, genera data»). Claude Code lanza tres flujos de agentes. El primero tiene tres exploradores (tablero, base y pantallas), un redactor de candidatas desde cuatro ángulos, tres lentes y el crítico de arquitectura, un redactor y un revisor. El segundo tiene un corrector de los seis puntos del revisor y una segunda revisión independiente que recalcula el oráculo a mano. Claude Code decide los tres puntos que quedan y los registra en Clarifications.
-- Qué cambió: `specs/011-historico-y-competencias/` nueva, con `spec.md` (EP-11, US-100 a US-108, FR-001 a FR-016, SC-001 a SC-005, D-59, D-60 y J-72 a J-77), `revision-historias.md`, cinco `.feature` con 84 escenarios, `plan.md` y `tasks.md` (T001 a T054, unas 62,5 h).
-- Por qué: P9 y P10 replican las dos páginas del tablero sin profesores (D-57, D-59 y BR-RESULTADOS-10), y la demostración siembra Química en 2025-1 y 2025-2 y Ambiental en 2024-2 y 2026-2 con códigos 99500000 a 99599999 en la rama demo-011 de Neon (J-72 y J-75).
-- Lo que debe hacer, cómo se probó: el analizador de pytest-bdd lee los cinco `.feature` sin errores con 84 escenarios, `tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 187 passed y las dos revisiones recalculan a mano las cifras del oráculo sin diferencias.
-- Lo que no debe hacer, cómo se probó: la spec no trae datos reales (códigos solo 99, correos solo de example.invalid) y no toca código, migraciones ni Neon. El preflight sale sin fallas.
-- Correcciones: la primera revisión encuentra seis contradicciones (celdas de la ruta 23, rango de códigos, siembra en Neon, ruta 24, decisiones heredadas y J-24), y la segunda, seis más y tres puntos de orden y alcance de la siembra.
-- Cómo se reporta: esta entrada y `CHANGELOG.md`. La aprobación es de Jefferson.
-- Pendiente y siguiente paso: la aprobación de la spec 011, D-59 a Claudia León, D-60 a la coordinación de Industrial y el registro de los `.feature` en `test_lectura_gherkin_es.py` al implementar.
+### 2026-12-07 11:57 (Lima) · docs/011-historico-y-competencias · La spec 011 se pone al día y se aprueba por fusión
+- Quién: Claude Code (Opus) en la sesión principal. Un flujo de agentes escribió por error una spec 017 de las mismas dos páginas, y OpenCode (DeepSeek) la redactó; su crítico de arquitectura halló el PR #64 abierto y Claude Code descartó la 017, cuyo borrador quedó fuera de git.
+- Qué cambió: la rama de la 011 se fusiona con `develop`, las rutas 22, 23 y 24 de sus nueve archivos pasan a 23, 24 y 25 con un guion que cambia 89 tramos solo junto a «ruta» o «rutas», el estado de `spec.md` pasa a aprobada y `specs/README.md` suma su fila.
+- Por qué: la 011 ya cubre «Histórico por Profesor» y «Resumen Competencias - Nivel», pasó dos revisiones con el oráculo recalculado a mano, y las specs 012 a 016 le reservan US-100 a US-108, BR-RESULTADOS-16 a 19, AD-83 a AD-109 y la sección 17 del contrato. Solo choca la ruta 22, que la 016 toma para el R-18.
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` y `scripts/preflight.sh` pasan, y ninguna ruta 22 queda en la carpeta de la 011 (grep).
+- Lo que no debe hacer, cómo se probó: no cambia ningún otro número de la 011 ni toca código, migraciones o Neon. El grep de las referencias C-22 y BR-RESULTADOS confirma que el guion no las tocó.
+- Correcciones: escribir la 017 sin revisar los PR abiertos fue un error de la sesión. La lección queda en la memoria del proyecto (antes de abrir una spec, listar los PR abiertos de specs con `gh pr list`).
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR #64. Pendiente y siguiente paso: los `.feature` de la 011 se registran en `test_lectura_gherkin_es.py` al implementar, como dice su tasks.md; D-59 y D-60 siguen abiertas para la carrera.
+
+### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
+- Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.
+- Qué cambió: nace `specs/016-r18-y-doble-rol/` con `revision-historias.md`, `spec.md`, `plan.md` (fases 0 a 7), `tasks.md` (unas 44 horas) y siete `.feature` con 66 escenarios y 77 casos (56 para pytest-bdd, 7 delegados a Vitest y 3 a Playwright). `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los siete archivos y suma su prueba de conteo, y `specs/README.md` y `CHANGELOG.md` suman la spec. No cambia código de producto, migraciones, rutas, reglas vivas ni el contrato del Front.
+- Por qué: el pedido de Jefferson del 2026-12-07 («Deseo que se use la cuenta real de todos, el sistema tiene que estar listo para usarse y generar el R17 y R18 por favor») y sus respuestas «Propuesta desde el R-17 (Recomendado)», «Solo coordinación», «Darla de baja (Recomendado)» y «Solo los 5 de Ambiental (Recomendado)».
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 260 passed, con los 66 escenarios de US-129 a US-142, cada uno con @spec016, @corte1 y una sola historia de su archivo. `bash scripts/preflight.sh` da «Revisión previa sin fallas (todo)», sin la variable de huellas, y `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos sin cambiar `cumplimiento.md`.
+- Lo que no debe hacer, cómo se probó: los escenarios usan solo cuentas de `example.invalid` y `ejemplo.test` y códigos 99, ninguno escribe un correo, un nombre o una clave reales, y la misma prueba falla si un escenario lleva a la vez @delegado_a_vitest y @playwright o una historia ajena a su archivo.
+- Correcciones: la cifra del curso del escenario de los niveles decía 18 calificados y logro 55,6, y se corrige a 17 y 58,8 al recalcular 11 más 6. Dos líneas del registro de la prueba pasaban de 120 caracteres y se parten. El crítico de completitud convierte el escenario de la baja sin otra coordinación en un esquema de tres casos (sin cuenta del Director, con ella sin credencial y con ella dada de baja), por eso los casos pasan de 75 a 77; nombra por su título los escenarios de la spec 008 que T036 reescribe, que antes iban por un número de línea corrido en uno; ubica `guardarArchivo` en `src/servicios/archivo.ts` y `etapas()` en `abet_carga/avance.py`; parte tres oraciones de más de 55 palabras; y suma a SC-005 el R-18 de cada uno de los cinco cursos con carga publicada.
+- Cómo se reporta: este registro, `specs/README.md`, `CHANGELOG.md` y el informe al flujo de la sesión principal. Sin commit, push ni PR.
+- Pendiente y siguiente paso: la aprobación de Jefferson (T003), D-72 a D-76 con la carrera y la fase 1 de contrato. No se corrió la suite completa.
+
+### 2026-12-07 02:12 (Lima) · chore/version-0.4.2 · El aviso de puntaje solo sale si es verdad
+- Quién: el implementador (Sonnet), sin subagentes; decidido sin Jefferson, revisable.
+- Qué cambió: `abet_carga/validacion.py` (`validar`) no emite PUNTAJE_MAXIMO_DISTINTO de un PI con rechazo NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO ni en una carga no publicable; se corta en la validación porque así la base no guarda un aviso falso y la constancia no cambia. Pruebas y escenarios de 003 y 008 ajustados; specs `carga-export.spec.md` (BR-CARGA-14), 003 y 008 al día; CHANGELOG en [0.4.2].
+- Por qué: una carga RECHAZADA con «Total Pts: 100» y notas de 75 a 90 mostraba por cada PI «sus notas están entre 1 y 4. Se cargó igual.», falso dos veces. Corrige lo que dejó 09bc5bc.
+- Lo que debe hacer, cómo se probó: columna de 100 con notas 1 a 4 sigue con aviso y carga publicada, y en la mezcla (un PI con un 75) el aviso queda solo en los PI limpios (`tests/test_validacion.py`, tres pruebas nuevas BR-CARGA-14).
+- Lo que no debe hacer, cómo se probó: notas 75 a 90 sin aviso en `test_validacion.py`, `test_carga.py` (BD) y los escenarios de 003 y 008.
+- Correcciones: la prueba de 09bc5bc esperaba los tres avisos; ahora ninguno.
+- Cómo se reporta: esta entrada, CHANGELOG [0.4.2] y el PR #79.
+- Pendiente y siguiente paso: las cargas ya guardadas conservan su aviso; el Front (spec 008 FR-012, consejo del aviso) no cambia, pero revisar que sus pruebas no esperen el aviso junto a NIVEL_FUERA_DE_ESCALA.
+
+### 2026-12-07 02:00 (Lima) · chore/version-0.4.2 · Número de versión 0.4.2
+- Quién: el líder (Claude Code), sin subagentes.
+- Qué cambió: el número de versión pasa a 0.4.2 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.2] - 2026-12-07» con lo que estaba en «Sin publicar», dejando «Sin publicar» vacía.
+- Por qué: la 0.4.2 reúne los arreglos de bugs del 2026-12-07 (R-17 con 1 o 2 PI, rechazos por fila, caracteres XML, escrituras simultáneas del análisis de mejora). No trae migraciones.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh`: «Revisión previa sin fallas (todo)».
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR de esta rama.
+- Pendiente y siguiente paso: fusionar a `develop`, llevar la 0.4.2 a `main` y publicarla.
+
+### 2026-12-07 01:47 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Docstring de carga.py al día con publicable
+- Quién: el revisor (agente) de los commits a52127d, 6a91957, 09bc5bc y b842f04; sin subagentes.
+- Qué cambió: el docstring de módulo de `abet_carga/carga.py` decía que la carga se publica «solo si acepta al menos una fila»; ahora dice además que alguna fila aceptada debe traer un nivel, como `Validacion.publicable` desde 09bc5bc. Sin cambio de código.
+- Por qué: BR-CARGA-16 y D-31, cambio del 2026-12-07; el docstring quedó desactualizado en 09bc5bc.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_validacion.py tests/test_carga.py tests/test_r17.py` da 453 passed.
+- Lo que no debe hacer, cómo se probó: solo cambia texto de un docstring; la misma corrida no cambia.
+- Correcciones: el docstring de la entrada «Niveles inválidos con un estudiante sin nota guardan sus rechazos por fila» (2026-12-07 01:31).
+- Cómo se reporta: esta entrada y la nota del revisor en el tablero; el PR queda al líder.
+- Pendiente y siguiente paso: el de «Punto actual».
+
+### 2026-12-07 01:34 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Escenario «P4 avisa que hay cambios sin declarar» en US-47
+- Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h10 de la ronda 2 de verificación, que lo reprodujo con Vitest y rutas simuladas en el Front; sin otros subagentes. Solo spec: el aviso lo construye otro agente en el Front.
+- Qué cambió: `specs/005-oportunidades-de-mejora/aceptacion/declaracion.feature` suma a US-47 el escenario `@delegado_a_vitest` «P4 avisa que hay cambios sin declarar», con el aviso literal «Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.», lo que debe pasar (al abrir con `borrador_pendiente` verdadero, tras un PUT correcto después de declarar, y su salida al declarar, con «Descargar R-17» siempre disponible) y lo que no (sin declaración, sin cambios, el coordinador y un PUT con 500). `specs/005-oportunidades-de-mejora/spec.md` lo suma como escenario 15 de US-47 y en su «Pantalla», `specs/features/mejora/mejora.spec.md` suma el cambio del 2026-12-07 en BR-MEJORA-14, y `test_lectura_gherkin_es.py` pasa la cuenta de la spec 005 a 86 escenarios, 119 casos y 24 a Vitest, y `cumplimiento.md` de la spec 008 se regenera. `CHANGELOG.md` lo anota.
+- Por qué: US-47 y D-37. El R-17 usa la declaración anterior hasta declarar la nueva, pero P4 no lo decía: tras corregir, el profesor veía su texto nuevo, «Borrador guardado» y «Declarado el …», y descargaba un R-17 con el texto anterior. La regla 3 de AGENTS.md del Front pide la historia antes del aviso.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py tests/aceptacion/pasos/test_declaracion_feature.py` da 282 passed: el escenario se lee en español, lleva `@US-47`, `@spec005`, `@corte1` y `@delegado_a_vitest` (nombra P4) y la cuenta da 86, 119 y 24.
+- Lo que no debe hacer, cómo se probó: ningún escenario sin `@delegado_a_vitest` queda sin paso de pytest-bdd (misma corrida), y `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos con `cumplimiento.md` regenerado (BR-MEJORA-14 pasa de 8 a 9 escenarios). Las pruebas del Back no exigen que el título exista en el Front.
+- Correcciones: ninguna.
+- Cómo se reporta: CHANGELOG, las specs y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: decidido sin Jefferson, revisable: el texto del aviso es el que propuso el verificador y lo fijó el líder. El Front implementa el aviso en `src/componentes/AnalisisPorIndicador.tsx` con una prueba de Vitest del mismo título, y actualiza `docs/01-arquitectura/frontend.md` (sección 10); como texto de interfaz pasa por ui-con-nombre, ui-ux-pro-max y el MASTER.md.
+
+### 2026-12-07 01:31 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Niveles inválidos con un estudiante sin nota guardan sus rechazos por fila
+- Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h1 de la ronda 2 de verificación, que lo reprodujo en memoria con datos inventados; sin otros subagentes.
+- Qué cambió: `abet_carga/validacion.py` da SIN_CALIFICACIONES solo si además ningún rechazo de fila es NIVEL_FUERA_DE_ESCALA ni NIVEL_NO_NUMERICO (`_MOTIVOS_DE_NIVEL`), y `abet_carga/modelos.py` hace que `Validacion.publicable` exija un nivel entre las filas aceptadas. Los docstrings de `validacion.py`, `carga.py` (`mensaje_de_carga_rechazada`) y `constancia.py` (punto 5) lo dicen. Pruebas: `tests/test_validacion.py` reescribe la que fijaba lo contrario (pasa a `test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones`) y suma dos; `tests/test_carga.py` suma dos con base desechable; `exports_blackboard.feature` suma el escenario 4 de US-36 con su regla de copia en `tests/aceptacion/pasos/conftest.py` y dos pasos en `test_exports_blackboard_feature.py`. `specs/003-exports-blackboard/spec.md` (US-36) y `specs/features/carga-export/carga-export.spec.md` (BR-CARGA-16 y Verification) suman el cambio del 2026-12-07, `cumplimiento.md` se regenera (0 huecos) y `CHANGELOG.md` lo anota.
+- Por qué: BR-CARGA-16, D-31 y la spec 013 («Un export con la columna del PI calificada sobre 20 o sobre 100 da NIVEL_FUERA_DE_ESCALA por fila»). Diez filas con niveles inválidos más una vacía daban SIN_CALIFICACIONES con un mensaje falso y sin los rechazos por fila ni los avisos que explican la causa.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_carga.py tests/test_validacion.py tests/test_constancia.py` da 382 passed, y `ABET_FRONT_RAIZ=<Front> … tests/aceptacion/pasos/test_exports_blackboard_feature.py tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 329 passed. Con 75 sobre 100, «3,5» o «Needs Grading» en diez filas y una vacía: rechazo_de_carga nulo, diez rechazos de fila con su fila y su PI, los tres avisos PUNTAJE_MAXIMO_DISTINTO (sobre 100), RECHAZADA 11 / 1 / 10 en la base, sin `carga_fila` ni `medicion`, y la constancia con los diez rechazos y los tres avisos. Las pruebas nuevas y el escenario fallaban con el código anterior.
+- Lo que no debe hacer, cómo se probó: no publica (D-31; `publicable` falso y ninguna carga PUBLICADA), no guarda SIN_CALIFICACIONES, las consultas de control de `controles_neon.sql` siguen sin filas y la sección queda libre para el export bueno. Todo vacío sigue en SIN_CALIFICACIONES con un solo rechazo, y una fila rechazada solo por CODIGO_DUPLICADO junto a aceptadas vacías también.
+- Correcciones: el hallazgo daba por no verificado si alguna consulta de control comparaba `filas_aceptadas` con `carga_fila` en una RECHAZADA. Se revisaron `ck_carga_filas`, `ck_carga_publicable`, `ck_carga_conciliada`, Q01 a Q21 de `controles_neon.sql` (solo PUBLICADA o REEMPLAZADA), `huella_ambiental.sql`, `app/rutas/secciones.py`, `abet_carga/avance.py` (CON_RECHAZO por estado, sin contar filas) y `herramientas_auditoria/`: ninguna se rompe y no hace falta migración.
+- Cómo se reporta: CHANGELOG, las specs y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: decidido sin Jefferson, revisable. Conflicto del mensaje: ningún texto existente es verdadero para una carga RECHAZADA con una fila aceptada sin niveles y diez rechazadas por su nivel; se usa el más cercano, «Ninguna fila se pudo aceptar. La carga no se publicó.», que la ruta 7 y la constancia ya dan sin RECHAZA_CARGA, aunque una fila sí se aceptó. El texto propio queda para Jefferson y la coordinación. En el Front, `queCorregir()` de `src/servicios/ayudas.ts` no da consejo a una RECHAZADA sin RECHAZA_CARGA con `filas_aceptadas` mayor que 0, y `docs/03-api/contrato.md` (línea 244) y `docs/01-arquitectura/frontend.md` siguen diciendo la regla anterior: los cambia otro agente en el Front.
+
+### 2026-12-07 01:23 (Lima) · fix/r17-conteo-y-rechazos-por-fila · El conteo de frecuencias del R-17 se ve con 1 y 2 PI
+- Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h2 de la ronda 2 de verificación, que lo reprodujo con datos inventados; sin otros subagentes.
+- Qué cambió: `abet_carga/r17.py`, en `_bloques()`, ya no oculta las filas de PI sin uso del bloque II, solo las del bloque I (18 y 19); el docstring (punto 11) lo dice. `tests/test_r17.py` cambia `test_br_r17_02_con_un_solo_pi_…`, que pasa a llamarse `…_que_sobran_del_bloque_i` y espera [18, 19], y suma `_libro_inventado()` y `test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve`, sin base, con 1, 2 y 3 PI y con 40 y 300 mediciones. `specs/features/r17/r17.spec.md` suma el cambio del 2026-12-07 en BR-R17-02, renombra la prueba en el cambio del 2026-11-24 y suma su línea de Verification; `cumplimiento.md` de la spec 008 se regenera (0 huecos) y `CHANGELOG.md` lo anota.
+- Por qué: BR-R17-02 (cambio del 2026-11-18, M24 a M26) y US-78 de la spec 008. Las filas 25 y 26 llevan K25:M25 «Número de alumnos que obtuvieron 3 y 4» y K26:M26 «Porcentaje de cumplimiento del PI», y ocultarlas con 1 o 2 PI escondía esos valores en todos los R-17 de Química General (un solo PI).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_r17.py tests/test_r17_recuadro.py tests/test_plantilla_r17.py` da 144 passed. La prueba nueva comprueba que ninguna fila oculta de la hoja tiene valor en K a Q y que K25, K26, M25 y M26 traen su rótulo y su valor en filas visibles; con 1 y 2 PI fallaba antes del arreglo (fila 26 oculta con valor), con 3 PI ya pasaba.
+- Lo que no debe hacer, cómo se probó: la misma prueba exige que las filas sin uso del bloque I sigan ocultas y que no se oculte ninguna otra (con 300 mediciones, la tabla ampliada tampoco); la de tres PI sigue sin filas ocultas.
+- Correcciones: ninguna.
+- Cómo se reporta: CHANGELOG, la spec viva y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: decidido sin Jefferson, revisable: el arreglo mínimo revierte la mitad del pedido del 2026-11-24 (entrada «Recuadros del R-17 con el rótulo en su línea y filas de PI ocultas»): las filas vacías de PI del bloque II (B25:I26 con un PI, B26:I26 con dos) vuelven a verse. La alternativa que quedó sin hacer es seguir ocultando 25 y 26 y escribir los rótulos y los valores de M25 y M26 en filas visibles libres de K:M (con un PI, K30:M31); mueve celdas que US-78 de la spec 008 y el conciliador leen en M25 y M26, así que pediría ajustar ambos.
+
+### 2026-12-07 01:20 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Lo que XML 1.0 no admite pasa a U+FFFD en el R-17
+- Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h3 de la ronda 2 de verificación, que lo reprodujo con datos inventados; sin otros subagentes.
+- Qué cambió: `abet_carga/r17.py` deja `ILLEGAL_CHARACTERS_RE` de openpyxl y `_escribir()` usa `_NO_ADMITE_XML`, que cubre los controles salvo `\t`, `\n` y `\r`, los sustitutos sueltos, U+FFFE y U+FFFF; el docstring (punto 3) lo dice. `tests/test_r17.py` suma una prueba sin base. `specs/features/r17/r17.spec.md` suma el cambio del 2026-12-07 en BR-R17-04 y su línea de Verification, `specs/008-ciclo-quimica-industrial/cumplimiento.md` se regenera con `scripts/matriz_cumplimiento.py --front <Front>` (0 huecos) y `CHANGELOG.md` lo anota en «Sin publicar».
+- Por qué: BR-R17-04. Un U+FFFF en la causa o la acción (que `normalizar()` acepta, porque es Cn y no Cc) llegaba crudo al XML de la hoja y el R-17 de la ruta 7 y el del .zip de la ruta 19 no abrían.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_r17.py -k xml_no_admite`: con la plantilla real, B29 con U+FFFF, U+FFFE, U+D800, U+DFFF y U+0001 se guarda, el libro vuelve a abrir con openpyxl, B29 trae U+FFFD en cada uno y ninguna parte del .xlsx contiene los bytes de U+FFFF ni de U+FFFE. Antes del arreglo fallaba con `ParseError: not well-formed`.
+- Lo que no debe hacer, cómo se probó: en la misma prueba, B34 con tildes, «ñ», un emoji, U+FDD0, U+007F y un U+FFFD ya presente sale igual. `tests/test_r17.py`, `tests/test_r17_recuadro.py` y `tests/test_plantilla_r17.py` dan 138 passed.
+- Correcciones: ninguna.
+- Cómo se reporta: CHANGELOG, la spec viva y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: decidido sin Jefferson, revisable: el arreglo va solo en la salida. La defensa en la entrada (`normalizar()` de `app/rutas/mejora.py` rechazando U+FFFE, U+FFFF y los sustitutos con el 422 CON_CONTROL), que el verificador propuso como opcional, queda sin hacer; un sustituto suelto en el cuerpo de la ruta 16 podría dar 500 antes de la base, sin verificar.
+
+### 2026-12-07 00:40 (Lima) · fix/mejora-escrituras-simultaneas · Escrituras simultáneas del borrador y la declaración
+- Quién: el implementador (subagente Sonnet) por encargo del líder, que verificó el bug con guiones de reproducción antes del pedido; sin otros subagentes.
+- Qué cambió: `app/rutas/mejora.py` suma `_una_vez_mas()`, que repite una vez `_guardar` o `_declarar` completos si salen con `SerializationFailure` (40001), y el PUT y el POST lo usan en su `run_in_threadpool`. `tests/test_api_mejora.py` suma `_solapadas()` y tres pruebas. `specs/features/mejora/mejora.spec.md` suma el cambio del 2026-12-07 bajo BR-MEJORA-06 y `CHANGELOG.md` lo anota en «Sin publicar».
+- Por qué: BR-MEJORA-06. Dos escrituras con la misma versión daban un 500 (`error_interno`, sqlstate 40001) a la segunda en lugar del 409 del contrato. El aislamiento no cambia y no se captura `UniqueViolation`.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_api_mejora.py -k "simultaneos or a_la_vez"`. La conexión del dueño retiene un bloqueo, las dos peticiones esperan en `pg_locks` y se suelta: dos PUT con versión 1 dan 200 (versión 2) y 409 «Otra pestaña…» con `borrador.version` 2; con versión 0 queda una sola fila; PUT y declaración con la misma versión dan 200 y 409 `BORRADOR_CAMBIO` sin filas en `mejora_declaracion`. Las tres daban 500 antes del arreglo.
+- Lo que no debe hacer, cómo se probó: las mismas pruebas comprueban que ninguna respuesta es 500 y que no se crea una declaración; el resto de `tests/test_api_mejora.py` (88 pruebas) sigue verde.
+- Correcciones: el pedido proponía esperar a las sesiones en `pg_stat_activity`, pero el rol dueño no ve las de `abet_app` (columnas nulas), así que se espera en `pg_locks`. Para la prueba de la declaración, el bloqueo de tabla `SHARE` no frena el `SELECT ... FOR UPDATE`; se usa un `SELECT ... FOR UPDATE` de la fila y, para la versión 0, `LOCK TABLE ... IN EXCLUSIVE MODE`.
+- Cómo se reporta: CHANGELOG y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: PR a `develop`. La repetición sirve para dos escrituras; con tres simultáneas la tercera podría repetirse y volver a fallar (suben 500), riesgo que se acepta por ser un solo profesor por sección.
+
+### 2026-12-06 14:00 (Lima) · chore/version-0.4.1 · Número de versión 0.4.1
+- Quién: el líder (Claude Code), sin subagentes, con el permiso global de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»).
+- Qué cambió: el número de versión pasa a 0.4.1 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.1] - 2026-12-06» con lo que estaba en «Sin publicar».
+- Por qué: la 0.4.1 lleva a Production la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74), para la sección 410 de Ambiental del lunes 2026-12-07.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; está en Production desde el 2026-12-06. El líder había puesto 14:20, 14:40 y 15:00 en las entradas «"Antes de subir" con seis líneas…», «Integra la spec 013 en la rama del R-17» y esta, horas que no eran las de sus commits; se corrigen a 13:55, 13:57 y 14:00, antes de que la 0.4.1 llegue a `main`.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.1» y el humo de Production con las contraseñas de Jefferson.
+
+### 2026-12-06 13:57 (Lima) · fix/r17-mas-de-142-mediciones · Integra la spec 013 en la rama del R-17
+- Quién: el líder (Claude Code), sin subagentes.
+- Qué cambió: fusión de `origin/feat/013-prueba-ambiental-2026-2` (PR #73) en la rama. Conflictos solo en `CHANGELOG.md` y `MEMORIA.md`, resueltos con las dos partes: en «Sin publicar», el R-17 ampliado y la spec 007 con seis líneas bajo «Cambiado» y la spec 013 bajo «Agregado»; en el «Registro», las entradas de las dos ramas. `specs/008-ciclo-quimica-industrial/cumplimiento.md` se fusionó sin conflicto y se comprueba abajo.
+- Por qué: llevar el R-17 ampliado a `develop` después de la spec 013, para la 0.4.1.
+- Lo que debe hacer, cómo se probó: `scripts/matriz_cumplimiento.py --comprobar` contra el Front de `develop` (con la spec 013 del Front, PR #53) y la suite con `ABET_FRONT_RAIZ`; las cifras van en el PR.
+- Lo que no debe hacer, cómo se probó: `git diff origin/feat/013-prueba-ambiental-2026-2` sobre `db/` no muestra diferencias, así que la siembra de Ambiental queda como en la spec 013.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR de la rama.
+- Pendiente y siguiente paso: el PR a `develop` y la 0.4.1.
+
+### 2026-12-06 13:55 (Lima) · feat/013-prueba-ambiental-2026-2 · «Antes de subir» con seis líneas en la spec 007 y la matriz al día
+- Quién: el líder (Claude Code), sin subagentes. El hallazgo vino de la corrida de `scripts/matriz_cumplimiento.py --comprobar` contra la rama `feat/013-prueba-ambiental-2026-2` del Front.
+- Qué cambió: `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` lista las seis líneas que muestra P3 desde la spec 013 del Front, que cambia la segunda línea por tres reglas del lector (nombre exacto, tipo puntos con 4 puntos y celda vacía en vez de 0), y el escenario del modo reemplazo dice «las mismas seis líneas». `specs/008-ciclo-quimica-industrial/cumplimiento_razones.toml` enlaza la prueba de Vitest por su título nuevo («…presenta las seis líneas…»), `specs/007-experiencia-por-cuenta/spec.md` lo anota y `cumplimiento.md` se regenera.
+- Por qué: US-60. El Front renombró la prueba y, sin este cambio, la matriz daba dos huecos y la CI del Back fallaba al clonar la rama del mismo nombre del Front.
+- Lo que debe hacer, cómo se probó: `matriz_cumplimiento.py --comprobar --front ../front-013` sale con 0 (32 historias, 237 escenarios, 99 reglas, 10 pendientes con su razón y 0 huecos); `ABET_FRONT_RAIZ=../front-013 pytest` de `test_experiencia_por_cuenta_feature.py` y `test_matriz_cumplimiento_feature.py` da 46 passed, y `test_ensayo_y_conciliacion_feature.py` con `test_lectura_gherkin_es.py` pasan.
+- Lo que no debe hacer, cómo se probó: los nombres que propone P3 siguen siendo los mismos para el lector (`test_cada_nombre_que_propone_p3_lo_lee_el_lector_como_su_pi`, en la misma corrida), porque solo la primera línea nombra las columnas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; ya está en Production desde el 2026-12-06.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR de la spec 013.
+- Pendiente y siguiente paso: los PR de la spec 013 y del R-17, y la 0.4.1.
+
+### 2026-12-06 (Lima) · fix/r17-mas-de-142-mediciones · Correcciones de la revisión: matriz de cumplimiento, Punto actual y redacción
+
+- Quién: Claude Code (Sonnet), como `Implementer` del líder, con la identidad de git `Jeffangeloss`. Sin subagentes. Corrige tres hallazgos confirmados por revisores independientes sobre la entrada «El R-17 amplía la tabla de estudiantes con más de 142 mediciones» de esta misma fecha. Nada se empujó, ni se abrió PR, ni se tocó Neon ni Vercel.
+- Qué cambió: `specs/008-ciclo-quimica-industrial/cumplimiento.md` se regeneró con `scripts/matriz_cumplimiento.py --front` (la línea de BR-R17-08 pasa de 2 escenarios con «Ninguna» prueba a 6 pruebas nombradas, por la línea **Prueba** que la entrada anterior agregó a r17.spec.md). «Punto actual» de este archivo ya dice 0.4.0 publicada (tag `v0.4.0` sobre 6a8d744 de `main`) y el siguiente paso real. `r17_tabla_ampliada.feature` dice «cinco o seis PI, según el escenario», `r17.spec.md` y `plantillas/README.md` suman el caso de cuatro PI (la 186) y el comentario de `tests/test_r17.py` ya no habla de un tope de 142 filas. No cambia código ni comportamiento, y por eso no entra al CHANGELOG.
+- Por qué: la CI corre `matriz_cumplimiento.py --comprobar` y, con `ABET_FRONT_RAIZ`, `test_cumplimiento_md_esta_al_dia_con_el_front_real`; ambos fallaban porque el commit anterior no regeneró la matriz, y la entrada anterior solo corrió pytest sin `ABET_FRONT_RAIZ` y `preflight.sh`, que no corren la matriz (`AGENTS.md`, regla 8).
+- Lo que debe hacer, cómo se probó: antes del arreglo, `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front ../ABET-ULIMA-Front --comprobar` salía con 1 («cumplimiento.md no está al día») y `ABET_FRONT_RAIZ=../ABET-ULIMA-Front pytest -q tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py` daba 1 failed, 40 passed. Después, el mismo `--comprobar` sale con 0 y dice «32 historias, 237 escenarios, 96 reglas, 10 escenarios pendientes con su razón, 0 huecos», y la suite completa con `ABET_FRONT_RAIZ=../ABET-ULIMA-Front uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3182 passed y 15 skipped (incluye `test_cumplimiento_md_esta_al_dia_con_el_front_real`), con `bash scripts/preflight.sh` sin fallas. El Front es `develop` en a452b44 (versión 0.4.0).
+- Lo que no debe hacer, cómo se probó: la regeneración cambió una sola línea (`git diff --stat` de `cumplimiento.md`: 1 inserción y 1 eliminación), así que ninguna otra regla perdió ni ganó pruebas. Las entradas anteriores de este archivo no se reescribieron.
+- Correcciones: la cifra «3179 passed y 18 skipped» de la entrada anterior se tomó sin `ABET_FRONT_RAIZ`, por lo que omitía los escenarios que nombran el Front; la cifra con `ABET_FRONT_RAIZ` es 3182 passed y 15 skipped.
+- Cómo se reporta: esta entrada y la rama local, sin PR.
+- Pendiente y siguiente paso: el PR a `develop` lo decide el líder; sigue pendiente que Jefferson confirme con la 410 real, en el Windows, que Excel abre el libro con más de 142 mediciones.
+
+### 2026-12-06 (Lima) · fix/r17-mas-de-142-mediciones · El R-17 amplía la tabla de estudiantes con más de 142 mediciones
+
+- Quién: Claude Code (Sonnet), como `Implementer` del líder, con la identidad de git `Jeffangeloss`. Sin subagentes. Nada se empujó, ni se abrió PR, ni se tocó Neon ni Vercel.
+- Qué cambió: `abet_carga/r17.py` agrega `ampliar_tabla()`, que `_libro()` llama antes de escribir la tabla. Agrega una fila por medición, de la última de `Tabla26` en adelante, con el estilo de las celdas con estilo de la última fila de la plantilla (la 184, o la 188 con cinco PI) y su alto de fila, y extiende `Tabla26.ref` y su filtro. `disponibilidad()` ya no cuenta mediciones, `_MEDICIONES` ya no tiene `LIMIT` y `TOPE_DE_MEDICIONES` pasa a `MEDICIONES_DE_LA_PLANTILLA` (142, solo informativa). `SUPERA_PLANTILLA` queda para una carga de más de cinco PI. No se agrega un tope de cordura, porque el lector ya limita cada archivo a 5 000 filas (J-20) y una carga mide hasta cinco PI, así que la tabla llega a 25 000 filas como máximo. Spec viva: `specs/001-mvp-carga-r17/aceptacion/r17_tabla_ampliada.feature` (4 escenarios y 5 casos), BR-R17-08 y BR-R17-16 en `specs/features/r17/r17.spec.md` (propuesta), el vocabulario de `r17_listo_en_el_avance.feature`, `plantillas/README.md`, el punto 6 del docstring de `r17.py` y `CHANGELOG.md`. La plantilla `plantillas/R017_ambiental_general.xlsx` no cambia.
+- Por qué: con un plan de cinco PI solo caben 28 estudiantes en las 142 filas, y la sección 410 de Ambiental (450002, cinco PI) puede tener más. Pedido del líder el 2026-12-06 (rama `fix/r17-mas-de-142-mediciones`, desde `origin/develop` 0.4.0). Revisión de la plantilla: la tabla es el último bloque de la hoja, y los únicos formatos condicionales (E24:F26 y M26) están arriba de la fila 42. No trae validaciones de datos, área de impresión, títulos por imprimir, saltos de página, nombres definidos ni fórmulas, así que no hay nada más que extender.
+- Lo que debe hacer, cómo se probó: primero fallaron 9 pruebas (`pytest -q tests/test_r17.py tests/test_r17_disponibilidad.py tests/aceptacion/pasos/test_r17_listo_en_el_avance_feature.py` sobre el `r17.py` anterior). Después pasan con 143, 200 (5 PI × 40 estudiantes) y 300 mediciones (1 PI × 300) con `Tabla26.ref` y su filtro correctos (B42:F185, B46:F246 y B42:F342), todas las filas en orden, el estilo de las filas nuevas igual al de la última de la plantilla y el libro vuelto a abrir y a guardar con openpyxl, y con 142 mediciones la tabla queda en B42:F184 y la fila 185 sin valores ni formato. `soffice --headless --convert-to xlsx` abre y convierte el libro de 200 filas (prueba que se omite si no hay LibreOffice). Los 4 escenarios de `r17_tabla_ampliada.feature` pasan por la ruta 7 con la API y la base desechable.
+- Lo que no debe hacer, cómo se probó: una carga de seis PI (450026 en las pruebas de la base, 450002 con seis PI en el escenario) sigue en `SeccionSuperaPlantilla` con 422 y el mismo mensaje, sin escribir ningún archivo; `disponibilidad()` sigue leyendo solo (`test_br_r17_16_la_comprobacion_solo_lee_y_no_pide_nombres_ni_correos`) y la columna D queda vacía. `tests/test_plantilla_r17.py` falla si la plantilla suma algo que apunte a las filas de la tabla.
+- Correcciones: el escenario «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA» de la spec 012 bajaba `TOPE_DE_MEDICIONES` con monkeypatch, y ahora baja `TOPE_DE_PI`, sin cambiar su título. Las pruebas de 143 mediciones de `test_r17.py` y `test_r17_disponibilidad.py`, que esperaban el 422, pasan a esperar el libro. Los estilos de openpyxl no se comparan con `==` aunque sean iguales, así que las pruebas comparan su `repr`.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` («Sin publicar»), BR-R17-08 de la spec y la rama local, sin PR.
+- Pendiente y siguiente paso: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3179 passed y 18 skipped (sin `ABET_FRONT_RAIZ`, así que los escenarios que nombran el Front se omiten) y `bash scripts/preflight.sh` termina sin fallas. `db/` no cambia, así que `correr_pruebas.sh` no corrió. Falta el PR a `develop`, que el líder decide, y que Jefferson confirme con la 410 de Ambiental real, en el Windows, que el libro con más de 142 mediciones abre en Excel (aquí se comprobó solo con LibreOffice y openpyxl). `develop` sigue congelada hasta el 12-12 (J-56 y J-81) salvo que el líder diga otra cosa.
+
+### 2026-12-06 (Lima) · feat/013-prueba-ambiental-2026-2 · Integra develop en la spec 013
+
+- Quién: Claude Code (agente Implementer, por encargo del líder), sin push ni PR.
+- Qué cambió: fusión de `origin/develop` (2615ca6) en la rama. Conflictos en `abet_carga/r17.py` y `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, resueltos con la versión de `develop` (el R-17 de cuatro y cinco PI es el mismo código que 6e21173); en `CHANGELOG.md`, las líneas de la 013 pasan a «Sin publicar» porque la 0.4.0 ya salió sin ellas; en `specs/README.md`, quedan los dos estados; en `MEMORIA.md`, «Punto actual» de `develop` actualizado a esta fusión y el Registro con las entradas de ambos lados por fecha. `specs/013-prueba-ambiental-2026-2/audit.md` suma «Siembra en la base oficial (2026-12-06)».
+- Por qué: dejar la spec 013 lista para fusionarse en `develop`.
+- Lo que debe hacer, cómo se probó: suite completa como la CI (ver el informe del commit), con `git diff origin/develop` sobre `abet_carga/`, `app/` y `plantillas/` sin diferencias.
+- Lo que no debe hacer, cómo se probó: no se tocó Neon, Vercel ni datos reales; solo clústeres desechables de los scripts del repositorio.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y `audit.md` de la spec 013.
+- Pendiente y siguiente paso: PR de la rama hacia `develop` cuando Jefferson lo permita; descarga del R-17 de cinco PI con el export real de la sección 410 (SC-004 y T073).
+
+### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0 y base oficial en V1_16
+
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes.
+- Qué cambió: el número de versión pasa a 0.4.0 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.0] - 2026-12-06» con lo que estaba en «Sin publicar». T063 de la spec 005, T071 de la 015 y T072 de la 012 quedan hechas, y T073 de la spec 010 anota V1_16 en la rama principal. Fuera del repositorio, la rama principal de Neon pasó de V1_11 a V1_16 el mismo día.
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07, con Ambiental 2026-2, y respondió «Sí, todo» a unir la 012 y la 015 antes del 12-12, actualizar la base oficial con respaldo previo y publicar la versión nueva. La 0.4.0 lleva a Production las specs 008 a 012, 014 y 015 que están en `develop`.
+- Lo que debe hacer, cómo se probó: en la rama principal, desde el Windows, respaldo cifrado `principal_antes_v1_16` (pg_restore lo lee, sin datos de credenciales), `migrar_neon.sh principal origin/develop --confirmo-principal` (d63b031) con V1_12 a V1_16 en Success y la marca production, `alcance_coordinacion_ambiental.sql` en seco y después con aplicar (1 fila de AMB para la coordinación de ejemplo), `crear_rol_app.sql` sin `APP_DB_CLAVE` y `controles_neon.sql` con «Q01 a Q14 y Q16 a Q21 devuelven 0 filas». En solo lectura, `abet_app` lee `abet.mejora_borrador` y `acceso.coordinacion_alcance`. `bash scripts/preflight.sh --staged` pasa y la CI del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: la huella de Ambiental (`huella_ambiental.sql`) da 256 filas y 6571374c… antes y después de la migración; la contraseña de `abet_app` no cambia (el guion avisa «falta APP_DB_CLAVE»); `abet_lectura` y `powerbi_lectura` no leen `acceso.usuario_autorizado.nombre`. La rama principal sigue con 0 cargas y sus 3 cuentas de ejemplo. Ningún dato real entra al repositorio. El commit no cambia código ni escenarios.
+- Correcciones: la primera corrida de `controles_neon.sql` dentro de `migrar_neon.sh` dio Q20 en 1 fila (la coordinación de ejemplo sin alcance después de V1_14), como pasó en develop el 2026-11-24, y quedó en 0 con el alcance de Ambiental.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.0», el humo de Production (`herramientas_neon/comprobar_version_040.sh`, que corre Jefferson con las contraseñas), y la decisión de Jefferson sobre los cursos y las cuentas reales de Ambiental en la base oficial (spec 013). Siguen abiertas T060 de la spec 012 y T045 de la 015.
+
+### 2026-12-06 (Lima) · feat/015-alumnos-para-la-meta · Fusión de la spec 012 e integración de `develop` en la 015
+
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes.
+- Qué cambió: el PR #67 (spec 012) se marcó listo y se fusionó en `develop` (d63b031), y después el #47 del Front. Esta rama fusiona `origin/develop`: choca solo `MEMORIA.md`, que conserva las entradas de las dos specs, y `specs/008-ciclo-quimica-industrial/cumplimiento.md` se une sin choque y se regenera con `scripts/matriz_cumplimiento.py`.
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07 y respondió «Sí, todo» a una pregunta que nombraba la congelación de `develop` hasta el 12-12 (J-56 y J-81) y que los profesores de Química verían ya las tarjetas de la meta y el .zip. Cubre unir la 012 y la 015, migrar la rama principal de Neon con respaldo previo y publicar la versión.
+- Lo que debe hacer, cómo se probó: `scripts/matriz_cumplimiento.py --front <wt/front-015 al día> --comprobar` da 32 historias, 237 escenarios, 96 reglas y 0 huecos, así que `cumplimiento.md` ya está al día sin regenerarlo; `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 224 passed y `bash scripts/preflight.sh` termina sin fallas. La suite completa corre en la CI del PR #70 y, en local, en el clúster desechable.
+- Lo que no debe hacer, cómo se probó: la fusión no toca `db/` (`git diff --stat origin/develop origin/feat/015-alumnos-para-la-meta -- db/` vacío), así que la migración de la rama principal no depende de la 015. Ningún dato real entra al repositorio.
+- Correcciones: la 012 se fusionó sin T060 (medir la ruta 19 con 30 secciones en la vista previa, J-80), que sigue abierta; la carrera de Ambiental tiene pocas secciones por curso.
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#67, jeffangeloss/ABET-ULIMA-Back#70 y esta entrada.
+- Pendiente y siguiente paso: la fusión del PR #70 y del #50 del Front, y la versión 0.4.0.
+
+### 2026-12-06 05:20 (Lima) · feat/015-alumnos-para-la-meta · Permiso de Jefferson para subir y unir el 12
+- Quién: Jefferson, por la sesión principal, con sus palabras «Súbela, únela el 12» y después «me iré a dormir trabaja sin aprobación mia por favor»; Claude Code como líder, sin subagentes
+- Qué cambió: «Punto actual» con el PR jeffangeloss/ABET-ULIMA-Back#70 listo, y no en borrador, y la fusión fijada para el 12-12-2026
+- Por qué: Jefferson ya sabía que `develop` está congelada hasta el 12-12 (J-56 y J-81) y que, si la spec entra antes, los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR no lleva fusión automática y nadie lo fusiona antes del 12-12-2026. Al ponerlo al día con `develop` después de la 012 y la 013 chocan `CHANGELOG.md` y `MEMORIA.md` (se conservan las dos entradas), `specs/008-ciclo-quimica-industrial/cumplimiento.md` (se regenera con `scripts/matriz_cumplimiento.py`) y, con la 013, `tests/aceptacion/pasos/test_lectura_gherkin_es.py` (se conservan los dos registros)
+- Correcciones: el PR se abrió primero en borrador y se marcó listo con este permiso
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#70 y T070 y T071 de `specs/015-alumnos-para-la-meta/tasks.md` del Back
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
+
+### 2026-12-06 05:05 (Lima) · feat/015-alumnos-para-la-meta · Rama subida y PR en borrador
+- Quién: Jefferson, con Claude Code como líder, sin subagentes. Jefferson escribió «me iré a dormir trabaja sin aprobación mia por favor»
+- Qué cambió: solo «Punto actual», con el PR jeffangeloss/ABET-ULIMA-Back#70 abierto en borrador hacia `develop`
+- Por qué: el pedido de Jefferson de trabajar sin su aprobación cubre subir la rama y abrir el PR; la fusión no, porque `develop` está congelada hasta el 12-12-2026 y su «sí» para fusionar antes debe darse sabiendo que los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR queda en borrador y sin fusión automática
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Back#70
+- Pendiente y siguiente paso: la fusión, con la fecha o el «sí» de Jefferson
+
+### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
+- Quién: Jefferson, con Claude Code como líder, sin subagentes
+- Qué cambió: `CHANGELOG.md` suma en «Sin publicar» la construcción de la spec 015 en las rutas 12 y 13
+- Por qué: la lista del PR pide el CHANGELOG; Jefferson pidió trabajar sin su aprobación mientras duerme, así que la rama se sube y su PR queda en borrador por la congelación de `develop` (J-56 y J-81)
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook, sin fallas
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas
+- Correcciones: el CHANGELOG faltaba en los commits anteriores de la spec 015
+- Cómo se reporta: el PR del Back de la spec 015
+- Pendiente y siguiente paso: la fusión espera al 12-12-2026 o al «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas
+
+### 2026-12-06 04:35 (Lima) · feat/015-alumnos-para-la-meta · Cierre de la construcción de la spec 015 (T027 y T038 a T050)
+- Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el Back (T027) sin errores importantes y el Front (T039) en dos pasadas, la segunda sobre la corrección de la marca de la meta; el líder hizo T038 con las guías de `impeccable`, corrió las suites, el R-17, la matriz y las capturas, y escribió `audit.md`
+- Qué cambió: `specs/015-alumnos-para-la-meta/audit.md` (41 escenarios con su prueba y resultado, la revisión, las desviaciones y lo no verificado), `tasks.md` (T027, T031 a T044 y T050 marcadas), una línea fechada de Verification en `specs/features/resultados/resultados.spec.md` y en `specs/features/mejora/mejora.spec.md`, y el nombre de una prueba de BR-MEJORA-15 en `tests/test_api_indicadores.py`, que decía «una fila» con dos filas
+- Por qué: T027 y T040 a T050 de la spec 015
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<wt/front-015> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider`, 3026 aprobadas y 15 omitidas (2956 de partida); `bash db/pruebas/correr_pruebas.sh`, «RESULTADO: todo pasó»; matriz con `--comprobar`, 93 reglas y 0 huecos; `test_lectura_gherkin_es.py`, 224 aprobadas; en el Front, build sin errores, Vitest 506 aprobadas y 1 `todo` (441 de partida) y Playwright 31 aprobadas (29 de partida)
+- Lo que no debe hacer, cómo se probó: el R-17 de la 412 y de la 410 de 450002, generado con `develop` y con la rama en un clúster desechable, da las mismas 516 celdas salvo el inicio y el fin de la corrida; las 4 pruebas de humo de Playwright fallan como antes, por falta de `ABET_CLAVES_ARCHIVO`; las bases de localhost:5432 no se tocan
+- Correcciones: la primera revisión del Front halló que la marca de la meta no se veía sobre un cuadrito lleno, corregida en el commit 61d7cb7 del Front con una barra en el hueco y registrada como desviación de FR-014 en `audit.md`
+- Cómo se reporta: `audit.md` y el informe a la sesión principal; las capturas de antes y después de P4 y P6 quedan fuera del repositorio, en `notas_spec015/capturas/`
+- Pendiente y siguiente paso: empujar con el permiso de Jefferson; T045 y T071 después de la fusión, que pide otro permiso
+
+### 2026-12-06 03:40 (Lima) · feat/015-alumnos-para-la-meta · Cifras de la meta y conteos de rechazos en el Back (T020 a T026)
+- Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff de producción, comprobó que `cifras_de_la_meta()` usa el Decimal de la vista y que `faltan` y `pasa` coinciden con `en_meta()` porque el redondeo es monótono, y que los conteos van en la misma transacción de la ruta 13
+- Qué cambió: `abet_carga/resultados.py` (`alumnos_para_la_meta()` con Decimal y la mitad hacia arriba, y `cifras_de_la_meta()`), `app/rutas/resultados.py` (tres claves en `_indicador()` y la consulta `_RECHAZOS` en la cabecera de la ruta 13), `tests/aceptacion/pasos/test_alumnos_para_la_meta_feature.py` (9 escenarios), `test_alumnos_que_no_cuentan_feature.py` (4 escenarios), el paso de la columna vacía en todas las filas, el paso de la ruta 13, R-PRUEBA-SIN-META en `tests/cargas_de_prueba.py`, y las listas cerradas de claves de `test_resultados.py`, `test_api_indicadores.py`, `test_api_resultados.py` y `test_alcance_resultados_feature.py`, con su comentario «Cambio del 2026-12-06 (spec 015)». `tasks.md` marca T013, T014, T020 a T026 y T030
+- Por qué: US-124 y US-126 de la spec 015, BR-RESULTADOS-20, BR-MEJORA-15, J-95 y J-96
+- Lo que debe hacer, cómo se probó: suite completa con `ABET_FRONT_RAIZ` en `wt/front-015`, 3026 aprobadas y 15 omitidas (2956 de partida, 70 nuevas); `bash scripts/preflight.sh` sin fallas; matriz con `--front` y `--comprobar`, 93 reglas y 0 huecos, según el subagente
+- Lo que no debe hacer, cómo se probó: las pruebas fallaron antes del código (`AttributeError` y `KeyError`); la comparación con `ROUND(numeric, 1)` de PostgreSQL falla si la función usa `float`, y quitar el `DISTINCT` hace fallar una prueba nueva. Las pruebas corren en el clúster desechable y nunca en localhost:5432
+- Correcciones: los `.feature` de la 015 no tienen Antecedentes, así que cada módulo nuevo arma la base y la API con una fixture propia. El paso de la spec 004 que lista 13 claves ahora exige 16. Unas pocas líneas nuevas pasan de 125 caracteres, sin linter instalado
+- Cómo se reporta: `audit.md` de la spec 015 (T050)
+- Pendiente y siguiente paso: T027 (revisión de Opus), T040 a T044 y T050; sin push ni fusión
+
+### 2026-12-06 02:55 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 en el Back (T010 a T012)
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal para construir la spec 015. Sin subagentes en este cambio.
+- Qué cambió: `tests/aceptacion/pasos/test_lectura_gherkin_es.py` lee los cuatro `.feature` de la spec 015 y suma la prueba de su conteo. `specs/features/resultados/resultados.spec.md` suma US-124 y US-127, BR-RESULTADOS-20 (las tres cifras de la meta) y BR-RESULTADOS-21 (P6 escribe la frase sin recalcular) y el cambio fechado de BR-RESULTADOS-09 y BR-RESULTADOS-11. `specs/features/mejora/mejora.spec.md` suma US-125, US-126 y US-128, BR-MEJORA-15 (los conteos de la cabecera de la ruta 13) y BR-MEJORA-16 (P4 abre con la respuesta de la meta) y el cambio fechado de BR-MEJORA-01 y BR-MEJORA-14. `specs/008-ciclo-quimica-industrial/cumplimiento.md` suma las cuatro reglas, y `tasks.md` marca T010 a T012.
+- Por qué: fase 1 de `specs/015-alumnos-para-la-meta/tasks.md`, el contrato antes del código (Principio V). La numeración salta a BR-RESULTADOS-20, porque la rama de la spec 011 reserva BR-RESULTADOS-16 a BR-RESULTADOS-19.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 224 passed, con 41 escenarios, 61 casos, 13 en pytest-bdd, 26 en Vitest y 2 en Playwright. `scripts/matriz_cumplimiento.py --front <Front> --comprobar` sale con 0 (32 historias, 237 escenarios, 93 reglas, 10 pendientes y 0 huecos).
+- Lo que no debe hacer, cómo se probó: el cambio no toca código, migraciones, la vista ni Neon, y `git diff --stat` muestra solo las dos specs vivas, la prueba de lectura, la matriz, `tasks.md` y este archivo. Cada título que citan las cuatro reglas existe en un `.feature`, porque la matriz las da «Con escenario».
+- Correcciones: las copias de trabajo nacieron primero dentro de las carpetas de los repos por una ruta relativa, y se movieron a `wt/` antes de cualquier cambio.
+- Cómo se reporta: este registro. Sin push ni PR.
+- Pendiente y siguiente paso: T020 a T027 con las pruebas primero.
+
+### 2026-12-06 01:38 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la spec 015
+- Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #67, que tenía conflictos con `develop` después del PR #69. Sin subagentes.
+- Qué cambió: fusiona `origin/develop` (24e1abb) en la rama, con `specs/015-alumnos-para-la-meta/` y su fila en `specs/README.md`. Chocan `CHANGELOG.md`, que suma la línea de la 015 antes de las de la 012, y `MEMORIA.md`, que conserva el «Punto actual» de la 012 y junta las entradas de las dos ramas por hora.
+- Por qué: mantener el PR #67 fusionable sobre `develop`, que ya trae la spec 015.
+- Lo que debe hacer, cómo se probó: `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` lee los `.feature` de la 015 junto con los de la 012 y da 203 passed; `ABET_FRONT_RAIZ=../front-012 uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion` da 1122 passed y 14 skipped en 317 s, y `tests/test_comando.py` da 19 passed; `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` da 0 huecos con 92 reglas. La suite completa queda para la CI, porque la fusión no toca código.
+- Lo que no debe hacer, cómo se probó: `git diff HEAD^1 --stat` solo toca `specs/`, `CHANGELOG.md` y `MEMORIA.md`, sin código, pruebas, migraciones ni cambios en Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: los mismos de la entrada del 2026-12-04; el PR #67 no se fusiona antes del 12-12-2026 (J-56 y J-81).
+
+### 2026-12-06 (Lima) · docs/015-alumnos-para-la-meta · Fusión del PR #69 con la congelación dicha
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, únelo ahora»). Sin subagentes.
+- Qué cambió: este archivo actualiza «Punto actual», y el PR #69 se fusiona en `develop` con la fusión automática de GitHub apenas pasa el check `pruebas`.
+- Por qué: T071 de `specs/015-alumnos-para-la-meta/tasks.md`. La pregunta dijo que `develop` está congelada hasta el 12-12-2026 (J-56 y J-81) mientras los profesores de Química registran sus cargas reales, y que el PR trae solo documentos, sin cambiar lo que ellos ven ni la base.
+- Lo que debe hacer, cómo se probó: `gh pr view 69 --json state,mergeCommit` da MERGED después de la fusión automática.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop...HEAD` muestra solo `specs/`, `MEMORIA.md` y `CHANGELOG.md`, sin código, migraciones ni cambios en Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #69 y este registro.
+- Pendiente y siguiente paso: la fase 1 de contrato (T010 a T014).
+
+### 2026-12-06 (Lima) · docs/015-alumnos-para-la-meta · Push y PR de la spec 015
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sube la rama de la spec 015»). Sin subagentes.
+- Qué cambió: `docs/015-alumnos-para-la-meta` está en GitHub y el PR #69 la propone hacia `develop`. Este archivo actualiza «Punto actual» y `tasks.md` marca T070.
+- Por qué: T070 de `specs/015-alumnos-para-la-meta/tasks.md`.
+- Lo que debe hacer, cómo se probó: `git push -u origin docs/015-alumnos-para-la-meta` crea la rama remota y `gh pr create` da el PR #69, con los commits solo a nombre de `Jeffangeloss`.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81) y la fusión antes de esa fecha pide el permiso expreso de Jefferson.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #69 y este registro.
+- Pendiente y siguiente paso: la fusión del PR #69, con el permiso de Jefferson, y la fase 1 de contrato (T010 a T014).
+
+### 2026-12-05 22:35 (Lima) · docs/015-alumnos-para-la-meta · Aprobación de la spec 015
+
+- Quién: Jefferson, en el chat, con Claude Code (Opus) que registra la aprobación. Sin subagentes.
+- Qué cambió: `spec.md` pasa a «Aprobada», `tasks.md` marca T003, y `specs/README.md`, `CHANGELOG.md` y este archivo dicen la aprobación del 2026-12-05.
+- Por qué: Jefferson escribe «Apruebo la spec 015» después de leer qué ve el profesor, lo que la spec no hace y las seis decisiones J-95 a J-100, que quedan en el valor de la tabla de decisiones de `spec.md`.
+- Lo que debe hacer, cómo se probó: `grep` de «Borrador» y de «pendiente de la aprobación» en `specs/015-alumnos-para-la-meta/` no da coincidencias después del cambio.
+- Lo que no debe hacer, cómo se probó: no se escribe código ni se empuja la rama, y `git status` muestra solo los cinco archivos de este registro.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el informe a la sesión principal. Sin push ni PR.
+- Pendiente y siguiente paso: la fase 1 de contrato (T010 a T014), el permiso de Jefferson para empujar (T070) y la fusión después del 12-12-2026 (T071).
+
+### 2026-12-05 22:25 (Lima) · docs/015-alumnos-para-la-meta · Spec 015 de cuántos alumnos le faltaron a la sección para la meta
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal, con Jefferson en el chat. Tres subagentes de solo lectura auditaron las 18 candidatas: uno Sonnet con esfuerzo medio pasó las lentes de necesidad y de solapamiento y tamaño, uno Sonnet con esfuerzo alto pasó la de verificabilidad contra la vista `abet.v_r17_por_pi`, las rutas 12 y 13 y los exports inventados, y uno Opus con esfuerzo medio hizo el crítico de arquitectura de AD-159 a AD-169. Sus hallazgos se cotejaron con el código y los exports antes de aceptarlos, y uno se descartó porque nacía de un error de las notas, ya corregido.
+- Qué cambió: nace `specs/015-alumnos-para-la-meta/` con `revision-historias.md`, `spec.md`, `plan.md` (fases 0 a 7), `tasks.md` (unas 23 horas) y cuatro `.feature` con 41 escenarios (13 para pytest-bdd, 26 delegados a Vitest y 2 a Playwright). `specs/README.md` y `CHANGELOG.md` suman la spec. No cambia código, migraciones, rutas ni reglas vivas.
+- Por qué: el pedido de la sesión principal de hallar con Jefferson lo que el profesor necesita para entender el resultado de su sección, tomando del tablero de Stefanny Montaño lo que ayude. Jefferson pidió que vea «si llegó a la meta y cuántos alumnos le faltaron», «que vea un aviso de que faltan esos alumnos», la frase también en P6 («la segunda, también en mis logros por SO») y el dibujo de un cuadrito por alumno («Entra ahora»).
+- Lo que debe hacer, cómo se probó: `get_feature` de pytest-bdd lee los cuatro `.feature` con 41 escenarios, cada uno con una sola etiqueta de historia y una de corte, y US-124 a US-128 están en `spec.md`. Las cifras de la 412 y la 410 de los ejemplos se recalcularon desde los exports inventados con la regla de la vista. `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 203 passed y `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos.
+- Lo que no debe hacer, cómo se probó: la spec no compara profesores ni ordena por resultado (BR-RESULTADOS-10 y D-57) y no muestra al profesor cifras del curso mientras D-33 siga abierta, con escenarios que lo comprueban en P4 y P6. Las claves nuevas son enteros sin datos de personas, y los escenarios usan solo códigos 99 y cuentas `@example.invalid`.
+- Correcciones: las notas listaban las dos opciones de la tercera pregunta en el orden inverso al del chat, y la lente de necesidad leyó por eso como ambigua la respuesta de Jefferson; las notas quedaron con el orden del chat. El plan sumaba 22 horas y las tareas dan 23,15, así que pasa a unas 23.
+- Cómo se reporta: este registro, `specs/README.md`, `CHANGELOG.md` y el informe a la sesión principal. Sin push ni PR.
+- Pendiente y siguiente paso: la aprobación de Jefferson (T003) y, con ella, la fase 1 de contrato. La fusión en `develop` espera al 12-12-2026 (J-56 y J-81).
+
+### 2026-12-05 21:40 (Lima) · feat/012-zip-r17-coordinacion · La prueba del tope del .zip deja de fallar por azar
+- Quién: Claude Code (Opus), por la corrección automática de la app, que avisó el check `pruebas` en rojo en d1c84c9. Sin subagentes.
+- Qué cambió: `test_fr_006_un_zip_del_tamano_del_tope_se_entrega_y_uno_de_un_byte_mas_responde_413` de `tests/test_api_resumen_curso.py` envuelve `r17_zip.armar_zip`: cada pedido arma su .zip de verdad y la ruta entrega los bytes del primero. Se quita el comentario que decía que la hora del libro no cambia el tamaño. El código de la ruta 19 no cambia.
+- Por qué: la CI dio `assert 28347 == 28351`. El libro lleva la hora de su armado en sus propiedades, y esa hora cambia por unos bytes lo que comprime el .zip, así que dos pedidos seguidos no siempre pesan lo mismo. La falla era de la prueba, no del tope (FR-006).
+- Lo que debe hacer, cómo se probó: la prueba pasa tres veces seguidas sola; `ABET_FRONT_RAIZ=../front-012 uv run --frozen --no-build pytest -q -p no:cacheprovider`, sobre la fusión con la spec 014, da 3100 passed y 15 skipped en 413 s; `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` da 0 huecos con 92 reglas.
+- Lo que no debe hacer, cómo se probó: con la ruta cambiada a mano de `>` a `>=` contra `TOPE_DEL_ZIP`, la prueba falla (1 failed), y el cambio se revierte con `git checkout`.
+- Correcciones: el comentario falso de la prueba, que venía de la construcción del 2026-12-02.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: los mismos de la entrada del 2026-12-04; el PR #67 no se fusiona antes del 12-12-2026 (J-56 y J-81).
+
+### 2026-12-05 21:35 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la spec 014
+- Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #67, que tenía conflictos con `develop` después del PR #68. Sin subagentes.
+- Qué cambió: fusiona `origin/develop` (1ab65c5) en la rama, con `specs/014-identidad-visual-ulima/`, su fila en `specs/README.md` y los pasos de Gherkin de la 014. Solo choca `MEMORIA.md`, que conserva el «Punto actual» de la 012 y junta las entradas de las dos ramas por hora.
+- Por qué: mantener el PR #67 fusionable sobre `develop`, que ya trae la spec 014.
+- Lo que debe hacer, cómo se probó: la corrida completa de la entrada de las 21:40, que incluye esta fusión.
+- Lo que no debe hacer, cómo se probó: `git diff HEAD^1 --stat` no toca `abet_carga/` ni las pruebas de la 012.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: la prueba de FR-006 que falló en la CI de d1c84c9, en la entrada de las 21:40.
+
+### 2026-12-05 21:15 (Lima) · feat/012-zip-r17-coordinacion · Referencia a la sección 15 de `frontend.md` del Front
+- Quién: Claude Code (Opus), al resolver con la corrección automática de la app el conflicto del PR #47 del Front con `develop`. Sin subagentes.
+- Qué cambió: `specs/012-zip-r17-coordinacion/audit.md` cita la §15.4 de `docs/01-arquitectura/frontend.md` del Front en vez de la §14.4. En el Front (c08f7c8), la spec 014 ya en `develop` (PR #48) se quedó con la sección 14 y la de la 012 pasó a la 15. Este archivo actualiza «Punto actual».
+- Por qué: que la auditoría de la spec 012 apunte al lugar donde el Front anota la franja de provisionales.
+- Lo que debe hacer, cómo se probó: `grep -n '§15.4' specs/012-zip-r17-coordinacion/audit.md` da la línea 86, y la sección 15.4 del Front es «Lo que esta sección deja abierto», con el punto 2 sobre los provisionales.
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas, y `grep -rn '14.4' specs/012-zip-r17-coordinacion` no deja otra referencia a la sección vieja.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #67.
+- Pendiente y siguiente paso: los mismos de la entrada del 2026-12-04; el PR #67 no se fusiona antes del 12-12-2026 (J-56 y J-81).
+
+### 2026-12-05 21:02 (Lima) · docs/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, empuja»). Sin subagentes.
+- Qué cambió: `docs/014-identidad-visual-ulima` está en GitHub y el PR #68 la propone en borrador hacia `develop`, enlazado con el PR #48 del Front, que trae `feat/014-identidad-visual-ulima`. Este archivo actualiza «Punto actual» y `tasks.md` marca T070.
+- Por qué: T070 de `specs/014-identidad-visual-ulima/tasks.md`.
+- Lo que debe hacer, cómo se probó: `gh pr view 68 --json isDraft,author` y `gh pr view 48` del Front dan borrador y autor `jeffangeloss`, y los commits van solo a su nombre. Los checks `secretos`, GitGuardian y Vercel pasan, y `pruebas` corre en la CI.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque es un borrador y `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #68, el PR #48 del Front y este registro.
+- Pendiente y siguiente paso: D-71, T062 después de la 012 y la fusión después del 12-12-2026 en el orden 012, 013 y 014 con rebase (T071).
+
+### 2026-12-05 21:00 (Lima) · docs/014-identidad-visual-ulima · Cierre de la spec 014 (audit.md)
+
+- Quién: Claude Code (Opus) como líder. Un subagente Implementer (Sonnet) construyó el Front con pruebas primero; el líder revisó su diff, le devolvió dos correcciones (la barra superior de Ingreso y las esquinas de 6 px) y corrió de nuevo todas las verificaciones.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/audit.md`, `tasks.md` marca T012, T020 a T028, T032, T040 a T044, T050, T060 y T061, y SC-002, T040 y `revision-historias.md` corrigen la cifra de partida a las 423 pruebas de `develop`.
+- Por qué: fase 6 de la spec 014 y la corrección de una cifra del pedido que no correspondía a `develop`.
+- Lo que debe hacer, cómo se probó: en el Front, `npm run build` sale 0, `npx vitest run` da 440 aprobadas y 1 `todo`, Playwright da 28 passed en `identidad_ulima` y `visual` y `preflight.sh` no falla. En el Back, `matriz_cumplimiento.py --front ../front-014 --comprobar` da 0 huecos y `test_lectura_gherkin_es.py` 203 aprobadas.
+- Lo que no debe hacer, cómo se probó: ningún texto esperado de las specs 007 a 010 cambió y `Avance.tsx` sigue igual. Las 4 pruebas de humo fallan por «falta ABET_CLAVES_ARCHIVO», como antes del cambio, y no corrieron contra la vista previa.
+- Correcciones: la spec decía 473 pruebas de partida, copiadas del pedido sin verificar, y `develop` da 423. Queda corregido en SC-002, T040 y la revisión. Lección: toda cifra de partida se corre antes de escribirla.
+- Cómo se reporta: `audit.md`, este registro, la sesión coordinadora y las capturas en `demo_spec014/` de la carpeta del proyecto. No hay push.
+- Pendiente y siguiente paso: el permiso de Jefferson para empujar `docs/014-identidad-visual-ulima` y `feat/014-identidad-visual-ulima` y abrir los PR en borrador (T070), D-71, T062 después de la 012 y la fusión después del 12-12-2026 (T071).
+
+### 2026-12-05 20:45 (Lima) · docs/014-identidad-visual-ulima · Aprobación de la spec 014
+
+- Quién: Jefferson aprueba en el chat («Apruebo la spec 014»); Claude Code registra la aprobación.
+- Qué cambió: `Status` de `specs/014-identidad-visual-ulima/spec.md`, T003 de su `tasks.md` y la fila de `specs/README.md` pasan a aprobada, con los cuatro cambios al boceto (botones en minúscula normal, ámbar del paso actual, azules de los datos y sin favicon).
+- Por qué: paso 5 del flujo de specs. La aprobación en el chat vale como la del PR mientras `develop` siga congelada.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` sigue en 203 aprobadas, porque los `.feature` no cambian.
+- Lo que no debe hacer, cómo se probó: ningún escenario ni historia cambia con este registro; la misma corrida lo comprueba.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y la sesión coordinadora. No hay push.
+- Pendiente y siguiente paso: la construcción en el Front (T012 y T020 a T062), D-71 antes de fusionar y el permiso de push (T070).
+
+### 2026-12-05 20:30 (Lima) · docs/014-identidad-visual-ulima · Spec 014 de la identidad visual de la Universidad de Lima
+
+- Quién: Claude Code (Opus) por encargo de la sesión que coordina el proyecto, para Jefferson. Tres subagentes Sonnet aplicaron las lentes de necesidad, de solapamiento y tamaño y de verificabilidad contra el Front en `develop` (b0fa302), y un subagente Opus hizo de crítico de arquitectura. Se verificó cada veredicto contra el código citado y se recalcularon los contrastes con la fórmula de `src/servicios/contraste.ts`. La skill `impeccable` revisó la jerarquía de las capturas del boceto siguiendo sus guías a mano, porque su lanzador descargaría un binario.
+- Qué cambió: nace `specs/014-identidad-visual-ulima/` con `revision-historias.md`, `spec.md`, `plan.md`, `tasks.md` y tres `.feature` (21 escenarios, 14 a Vitest y 7 a Playwright, de US-119 a US-123). `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los tres archivos, acepta historias de tres dígitos y cuenta los escenarios de la spec 014. FR-017 de la spec 008 recibe un cambio fechado sin tocar los títulos de sus escenarios, y `specs/README.md` suma la fila de la spec 014.
+- Por qué: pedido de la sesión coordinadora («Mejora la UX/UI de todo el Front de Medición ABET con la identidad visual de la Universidad de Lima…») y aprobación de la dirección del boceto por Jefferson el 2026-12-05 («con el logo tambiém»), con el permiso para descargar el logo oficial.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` pasó 203 pruebas, 16 de ellas de la spec 014 (cinco comprobaciones por archivo y el conteo de 21 escenarios con 32 casos).
+- Lo que no debe hacer, cómo se probó: la misma corrida comprueba que ningún escenario de la spec 014 va a la vez a Vitest y a Playwright ni queda para el Back, y que cada uno lleva una sola historia de su archivo. Ningún título de escenario de la spec 008 cambió, así que la matriz de cumplimiento no cambia.
+- Correcciones: el crítico cambió cuatro decisiones del boceto. El ocre y el paso «Ahora» conservan su ámbar (AD-146), los botones van en minúscula normal (AD-150), la franja es un borde de la página y no un nodo absoluto (AD-152) y el favicon sale de la spec (AD-158). Los azules de los datos se conservan (AD-154), y la línea de la meta de P8 gana un contorno blanco porque da 1,72 a 1 sobre el tramo azul.
+- Cómo se reporta: este registro, la sesión coordinadora y, con el permiso de Jefferson, el PR en borrador. No hay push.
+- Pendiente y siguiente paso: la aprobación de Jefferson de la spec, D-71 y J-88 a J-94. Después, la construcción en el Front (T012 a T062), sin fusionar antes del 12-12-2026.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: `feat/012-zip-r17-coordinacion` del Back (72a55c9) y del Front (af4b508) suben a GitHub, sin PR. En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo de la construcción y de la auditoría de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Lo que debe hacer, cómo se probó: `git status -sb` sigue a `origin/feat/012-zip-r17-coordinacion` en los dos repos, y Vercel construye la vista previa del Back de 72a55c9 con `success`.
+- Lo que no debe hacer, cómo se probó: antes de subir, el diff contra `develop` trae solo código y documentos, ningún correo fuera de `example.invalid` ni enlaces xid de la Colección, y ningún commit lleva líneas de Claude. La CI de `pruebas` corre en un PR, así que no corre con el push.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: abrir el PR a `develop` pide el permiso de Jefferson y no se fusiona antes del 12-12-2026.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Auditoría de la spec 012 (T071)
+- Quién: Claude Code, a pedido de Jefferson («Sí, prepáralo»), sin subagentes. El texto sigue las reglas de estilo de la skill redaccion-ieee-q1 que valen para un documento técnico, y su revisión mecánica (`revisar_borrador.py`) deja solo falsos positivos de identificadores y de código.
+- Qué cambió: nace `specs/012-zip-r17-coordinacion/audit.md`, que cruza US-109 a US-112 con los 29 escenarios (39 casos), su prueba y su resultado; `specs/features/r17/r17.spec.md` y `specs/features/avance/avance.spec.md` suman su línea Verification y su estado del 2026-12-04; `tasks.md` marca T071; `CHANGELOG.md` suma su línea; `specs/008-ciclo-quimica-industrial/cumplimiento.md` suma BR-AVANCE-06, BR-R17-15 y BR-R17-16.
+- Por qué: T071 de la spec 012.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=../front-012 uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3084 passed y 15 skipped en 405 s; los siete archivos de la spec 012 dan 196 passed; `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` da 0 huecos; `preflight.sh` sin fallas y `probar_preflight.sh` con 83 bien. En el Front, `npm run build` y `npx tsc --noEmit` sin errores, `npm test` con 473 aprobadas y 1 pendiente, y `npx vitest run tests/spec012` con 50 aprobadas.
+- Lo que no debe hacer, cómo se probó: un guion compara los 29 títulos de la auditoría con sus `.feature` y con el `@scenario` o el título de su prueba en el Front, con 0 fallas. El informe no da por cumplidos SC-003 ni SC-004, que esperan a T060 y a T070, ni el humo de Playwright, que no se repite y queda con su corrida del 2026-12-02.
+- Correcciones: `scripts/matriz_cumplimiento.py --front ../front-012 --comprobar` marcaba `cumplimiento.md` desactualizado, porque la construcción del 2026-12-02 no lo regeneró con las tres reglas nuevas. Se regenera y el escenario de la matriz con `ABET_FRONT_RAIZ` pasa (41 passed).
+- Cómo se reporta: `audit.md`, esta entrada y `CHANGELOG.md`; la rama sigue sin push.
+- Pendiente y siguiente paso: T060 después del 12-12-2026, las capturas de T040 y las tareas de Jefferson T003 a T005, T070 y T072.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · Integra develop con el R-17 de cinco PI
+- Quién: Claude Code, a pedido de Jefferson («Sí, el .zip»), sin subagentes
+- Qué cambió: `develop` (373b7e4, PR #66) entra a la rama. Los choques de `abet_carga/r17.py` (docstring e imports) y de esta memoria se resuelven a mano, conservando los dos lados. `disponibilidad()` ya usa `TOPE_DE_PI = 5`, así que `tests/test_r17_disponibilidad.py` pasa la carga de cuatro PI de SUPERA_PLANTILLA a lista y suma `test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben`. `specs/features/r17/r17.spec.md` dice el tope de BR-R17-16 con cifras: más de cinco PI o más de 142 mediciones.
+- Por qué: la spec 012 debe decir del .zip lo mismo que la ruta 7 dice de cada R-17 (FR-009), y la ruta 7 ya acepta cuatro y cinco PI.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 3081 passed y 18 skipped en 7 min, con las pruebas del R-17 de cinco PI que trae `develop` y la nueva de `disponibilidad()`. La carga de cuatro PI sale lista.
+- Lo que no debe hacer, cómo se probó: con el tope bajado a tres PI, la misma carga de cuatro PI dice SUPERA_PLANTILLA; 143 mediciones siguen fuera. Las pruebas corren en clústeres desechables, nunca en localhost:5432 ni en Neon. El PR #66 entró a `develop` el 2026-12-04, dentro de la congelación de J-56; para uno a tres PI el R-17 no cambia, porque sus pruebas no se tocaron y pasaron en la CI.
+- Correcciones: ninguna. El escenario «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA» baja el tope de mediciones, no el de PI, y no cambia.
+- Cómo se reporta: esta entrada; la rama sigue sin push y sin fusionar a `develop` antes del 12-12-2026 (J-81).
+- Pendiente y siguiente paso: T060, T071 y las tareas de Jefferson T003 a T005 y T070.
+
+### 2026-12-04 · feat/013-prueba-ambiental-2026-2 · R-17 de cinco PI publicado en develop
+
+- Quién: Claude Code, con el «Sí, publícalo» de Jefferson.
+- Qué cambió: el PR #66 (`fix/r17-cinco-pi`) se fusiona en `develop` como 373b7e4. Su rama se borra en GitHub y en local, junto con su copia de trabajo temporal. En esta rama solo cambia `MEMORIA.md`.
+- Por qué: la sección 410 de 450002 tiene cinco PI y el R-17 anterior la rechazaba con HTTP 422.
+- Lo que debe hacer, cómo se probó: los checks del PR (`pruebas`, `secretos`, GitGuardian, SonarCloud y Vercel) estaban en verde antes de fusionar. El estado de Vercel para 373b7e4 es `success`. `git diff 6e21173 373b7e4` sobre `abet_carga/`, las pruebas y `plantillas/README.md` no muestra diferencias.
+- Lo que no debe hacer, cómo se probó: no se escribe en develop de Neon. La descarga de cinco PI no se prueba en la vista previa porque ninguna carga de develop tiene cinco PI.
+- Correcciones: ninguna.
+- Cómo se reporta: PR #66 y esta entrada.
+- Pendiente y siguiente paso: la descarga en la vista previa con el export real de la sección 410 (SC-004 y T073). Al integrar esta rama con `develop`, `MEMORIA.md` va a dar conflicto con la entrada del PR #66.
+
+### 2026-12-03 · fix/r17-cinco-pi · R-17 de cuatro y cinco PI
+
+- Jefferson autorizó corregir el R-17 y abrir un PR hacia `develop` para la descarga con los cinco PI de la sección 410.
+- El generador amplía los bloques I y II y las frecuencias, conserva las referencias de la tabla y adapta la lectura del bloque II en la consola.
+- La prueba HTTP `test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410` verificó la carga, declaración y descarga con cinco PI y cuatro filas inventadas. El caso de seis PI comprobó el 422. La corrida `python -m pytest -q tests/test_r17.py tests/test_api_cargas.py` pasó 152 pruebas.
+- La spec viva y el README de la plantilla registran el alcance. La descarga en la vista previa queda pendiente de publicación.
+
+### 2026-12-03 · feat/013-prueba-ambiental-2026-2 · R-17 de cuatro y cinco PI
+
+- Jefferson autoriza continuar el trabajo para descargar un solo R-17 con los cinco PI de ambos SO de la sección 410.
+- El generador agrega filas a los bloques I y II y al conteo de frecuencias. Desplaza las combinadas, los recuadros, los formatos condicionales y la tabla sin perder referencias. La herramienta de línea de comandos lee todos los PI del resultado.
+- La prueba HTTP reproduce el 422 con cinco PI antes del cambio. Tras la corrección comprueba la carga, la declaración y la descarga de un único XLSX con 20 mediciones de cuatro alumnos inventados.
+- Los casos de uno a tres PI se siguen comprobando con sus coordenadas originales. El caso de seis PI conserva el 422 y el de 143 mediciones conserva el rechazo de la tabla.
+- La vista previa sigue pendiente de publicación. Los resultados de verificación quedan en la auditoría de la spec 013.
+
+### 2026-12-03 11:04 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de carga con cinco PI en la sección 410
+
+- Playwright publica el export sintético y declara los cinco PI en una copia temporal de develop. La base registra cuatro filas aceptadas, cero rechazadas y 20 mediciones.
+- La ruta del XLSX devuelve HTTP 422 al superar las tres filas de PI de la plantilla. Se verifica el mismo resultado al solicitar el R-17 directamente a la API.
+- Se elimina la rama temporal y se confirma por una lectura que la sección 410 real sigue sin carga. El resultado queda en `specs/013-prueba-ambiental-2026-2/audit.md`.
+
+### 2026-12-03 10:49 (Lima) · feat/013-prueba-ambiental-2026-2 · Habilitación de la sección 410 en develop
+
+- Jefferson autoriza el cambio de la sección 410 de Principios de Ingeniería Sostenible y el retiro de las cargas de demo de ese curso.
+- El respaldo cifrado de develop pasa la comprobación SHA-256. La corrida en seco y la aplicación coinciden en dos secciones sintéticas, tres cargas y dos cuentas de demo. Se registra una sección real, una asignación y la credencial en la misma transacción.
+- El plan del curso queda con los PI 4.1, 4.2, 5.1, 5.2 y 5.3 que aparecen en los encabezados recibidos. La consulta devuelve LISTO y la vista previa de Vercel permite iniciar sesión y ver únicamente la sección 410.
+- Los controles de integridad devuelven cero filas y las huellas de catálogo y del alcance de Química 2026-1 coinciden. El detalle queda en `specs/013-prueba-ambiental-2026-2/audit.md`.
+- Queda pendiente entregar el acceso a la vista previa y verificar el R-17 con un export que incluya niveles de logro.
+
+### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Ensayo de la siembra en la rama hija (T051)
+
+- Jefferson autoriza el ensayo con datos inventados y Codex lo ejecuta desde Windows.
+- `retirar_demo_2026_2.sql`, `plan_ambiental_2026_2.sql` y `cargar_programacion.py` pasan en seco y aplicados. `asignar_claves.py` guarda por SSH las cuatro claves inventadas y la consulta marca cuatro cursos LISTO.
+- Los controles Q01 a Q14 y Q16 a Q21 devuelven cero filas y las huellas que cubren los datos fuera de la siembra coinciden con la lectura inicial. Tras borrar la rama hija, develop conserva las dos secciones de la demo.
+- Los resultados del Back y el humo de Química Ambiental quedan en `specs/013-prueba-ambiental-2026-2/audit.md` y `tasks.md`. El humo en Vercel queda pendiente.
+
+### 2026-12-03 20:45 (Lima) · feat/013-prueba-ambiental-2026-2 · Construcción de la spec 013 de la prueba de Ambiental
+- Quién: Claude Code, en la sesión principal, escribe BR-PERIODO-07, BR-PERIODO-08 y BR-ACCESO-16, la sección de `db/README.md`, el registro de los seis `.feature` en `test_lectura_gherkin_es.py` y las correcciones de la revisión. Tres agentes Implementer (Sonnet) construyen con pruebas primero: uno el retiro, el plan y la siembra (T020, T021 y T023), otro la consulta de cursos listos y `asignar_claves.py` (T022 y T030) y otro la guía del Front (T040 y T041). Un revisor Opus de solo lectura revisa el cambio sin hallazgos bloqueantes, y cada hallazgo importante se corrige y se prueba aquí.
+- Qué cambió: nacen `db/datos/retirar_demo_2026_2.sql` (en seco por omisión, marca preview, huella de conteos exigida con `-v esperado`, borrado de hijos a padres y desactivación de las cuentas inventadas), `db/datos/plan_ambiental_2026_2.sql` (PI de D-66 en VALUES, descripciones por `\copy` desde `-v carpeta` fuera de git, par SO comprobado, negativa con cargas y marca preview), `db/plataforma/neon/cursos_listos_prueba.sql`, `db/herramientas/asignar_claves.py` y `.sql`, y cinco módulos de pasos. Los seis `.feature` suman `@corte1`, el de las claves suma la cuenta inactiva en los Antecedentes y el del plan la marca preview.
+- Por qué: US-113 a US-118 de la spec 013, aprobada por Jefferson el 2026-12-03 («Sí, apruebo»).
+- Lo que debe hacer, cómo se probó: la suite completa da 3019 passed y 18 skipped, `bash db/pruebas/correr_pruebas.sh` da «RESULTADO: todo pasó», y después de las correcciones los seis módulos de la 013 con la lectura del Gherkin dan 274 passed. La matriz de cumplimiento da 0 huecos con BR-ACCESO-16, BR-PERIODO-07 y BR-PERIODO-08 con escenario.
+- Lo que no debe hacer, cómo se probó: el retiro y el plan no escriben sin la marca preview ni fuera de 2026-2, y un conteo distinto deshace todo. El plan no lee un CSV dentro de un repositorio y no cambia una fila con cargas. La herramienta de claves no crea ni reactiva cuentas, ni imprime la clave. La consulta corre en solo lectura y no muestra correos, nombres ni códigos. Los agentes comprueban esas negativas con mutaciones que las pruebas detectan.
+- Correcciones: la revisión pide la marca preview en el plan, aceptar también el mensaje de git en español, detener la consulta ante un periodo inexistente, exigir la causa del rechazo en las claves y alinear FR-003, FR-004 y BR-PERIODO-07 con el guion, que desactiva las cuentas COORDINADOR inventadas y conserva su alcance porque quitarlo rompe Q20. Queda sin cambio el aviso de que el retiro borraría una carga subida por una cuenta real en una sección `SINTETICO_`, que en develop no ocurre.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y `tasks.md`. Commits locales sin empujar en el Back y en el Front (b1cc58c).
+- Pendiente y siguiente paso: el backtick de git del plan y la ruta por SSH de `asignar_claves.py` no corrieron todavía en el Windows, y se prueban en el ensayo de la rama hija (T051). El hash viaja en el texto de una sentencia, como en la herramienta anterior, así que un `log_statement` activo en Neon lo dejaría en su registro.
+
+### 2026-12-03 18:30 (Lima) · docs/013-prueba-ambiental-2026-2 · Aprobación de la spec 013
+- Quién: Jefferson aprueba en el chat con «Sí, apruebo». Claude Code registra la aprobación, sin subagentes.
+- Qué cambió: `spec.md` pasa a aprobada y `tasks.md` marca T002.
+- Por qué: AGENTS.md, regla 3, pide la spec aprobada antes de implementar.
+- Lo que debe hacer, cómo se probó: el estado de `spec.md` y T002 citan la frase de la aprobación.
+- Lo que no debe hacer, cómo se probó: ningún valor provisional de D-66 a D-70 ni de J-83 a J-87 cambia, y nada se escribe en Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada. Commit local sin empujar.
+- Pendiente y siguiente paso: la implementación en `feat/013-prueba-ambiental-2026-2`.
+
+### 2026-12-03 18:00 (Lima) · docs/013-prueba-ambiental-2026-2 · Spec 013 de la prueba real de Ambiental 2026-2 en develop de Neon
+- Quién: Jefferson pide la prueba en los cursos de Ambiental y responde «Sí, en develop». Claude Code escribe las candidatas y la spec en la sesión principal. Tres lentes (Sonnet) y el crítico de arquitectura (Opus), en subagentes de solo lectura, auditan las 13 candidatas contra el código de 5d9c107, y sus hallazgos se cotejan con el archivo y la línea citados antes de entrar a la spec.
+- Qué cambió: nace `specs/013-prueba-ambiental-2026-2/` con `spec.md` (US-113 a US-118, FR-001 a FR-012, SC-001 a SC-005, D-66 a D-70 y J-82 a J-87), `revision-historias.md`, `plan.md`, `tasks.md` y seis `.feature` en `aceptacion/`. No cambia código ni base.
+- Por qué: develop de Neon solo tiene la demo inventada de 450002 en la 410 y la 411, que chocaría con la 410 real, y solo el plan de 450002.
+- Lo que debe hacer, cómo se probó: `get_features` de pytest-bdd lee los seis `.feature` en español con 23 escenarios.
+- Lo que no debe hacer, cómo se probó: los `.feature` y la spec traen solo `example.invalid`, `ejemplo.test`, «Profesor Inventado» y códigos 99, y el preflight del hook revisa el commit.
+- Correcciones: la auditoría corrige que la huella de Ambiental no cambie (se compara por partes), que la demo deje intacta la 410 (su curso de Blackboard `SINTETICO_` rechazaría la programación) y que `asignar_claves.py` sirva para correos reales (solo acepta `example.invalid`).
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: aprobación de la spec, correos reales y PI confirmados de cada profesor, y el sílabo y el docente de 450046 (D-70).
+
+### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Construcción del Back de la spec 012 (T010 y T020 a T024)
+- Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra. Un revisor (Sonnet, solo lectura) compara el diff del Back y del Front con la spec, los `.feature`, BR-R17-15, BR-R17-16 y BR-AVANCE-06, y encuentra cuatro hallazgos menores, sin importantes.
+- Qué cambió: `abet_carga/r17.py` suma `disponibilidad()` y `RAZONES` (BR-R17-16), que `_generar()` usa antes de armar el libro; `abet_carga/avance.py` y `app/rutas/avance.py` suman el campo `r17` de cada sección (BR-AVANCE-06); `abet_carga/r17_zip.py` arma las entradas y el .zip en memoria; `app/rutas/resumen_curso.py` suma la ruta 19 (BR-R17-15); `scripts/preflight.sh` y `probar_preflight.sh` rechazan un .zip con un .xlsx dentro de `tests/datos_inventados/` (FR-014); `scripts/api_local.sh --quimica` siembra la 701 a la 704 inventadas de 5643 en 2026-1 para el humo de P7; las specs vivas `r17` y `avance`, los `.feature` de la spec 012 y sus pruebas.
+- Por qué: US-109 a US-111 de la spec 012, aprobada por Jefferson el 2026-12-02.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q` da 3078 passed y 18 skipped en 7 min; las pruebas que leen las specs vivas, repetidas después de las correcciones, dan 1088 passed; `bash scripts/probar_preflight.sh` da 83 bien y 0 mal. El humo de P7 del Front (`e2e/humo_zip.spec.ts`) da 5 passed contra `scripts/api_local.sh --sin-https --quimica` y exports inventados de la 701 y la 702 generados fuera de los repositorios; el .zip trae «2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx» y la de la 702.
+- Lo que no debe hacer, cómo se probó: la ruta 7 conserva sus mensajes y códigos (prueba de `RAZONES`); un error que no es `R17NoDisponible` aborta con 500 sin .zip parcial; una coordinación sin alcance recibe el 409; la línea del registro no trae correos, nombres ni números de ocho cifras; el profesor recibe 403 y sin sesión 401 (humo). Las pruebas corren en clústeres desechables, nunca en localhost:5432 ni en Neon, y al cortar `api_local.sh` se borran el clúster y el archivo de contraseñas.
+- Correcciones: por el revisor, `r17.spec.md` suma a sus `targets` `abet_carga/r17_zip.py` y `app/rutas/resumen_curso.py`, y la Prueba de BR-R17-15 cita los escenarios «Una coordinación sin alcance sobre el curso no recibe sus R-17 listos» y «La ruta responde 401, 403 y 422 antes de leer la base». El humo necesita `URL_FRONT=http://localhost:5199`, que `scripts/humo_quimica.sh` del Front fija y la corrida directa no.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y `tasks.md`; el PR espera el permiso de Jefferson.
+- Pendiente y siguiente paso: T060 y T071; la franja de provisionales de P7 se muestra siempre mientras todos los conjuntos estén en BORRADOR (hallazgo menor del revisor, ya anotado en `frontend.md` §14.4 del Front).
+
+### 2026-12-02 10:24 (Lima) · docs/012-zip-r17-coordinacion · Aprobación de la spec 012 y cierre de J-81
+- Quién: Jefferson aprueba en el chat con «Apruebo la 012»; Claude registra la aprobación, sin subagentes
+- Qué cambió: `specs/012-zip-r17-coordinacion/spec.md` pasa a aprobada y cierra J-81; `tasks.md` marca T002 y actualiza su estado
+- Por qué: Jefferson necesita mostrar el flujo del .zip esa semana y aprueba la spec 012 sin esperar la spec 011. La construcción no se fusiona a `develop` antes del 12-12-2026, porque `develop` sigue congelada por J-56
+- Lo que debe hacer, cómo se probó: cambio solo de documentación; el hook `pre-commit` revisa la memoria
+- Lo que no debe hacer, cómo se probó: no cambia código ni la base; `git diff --stat` muestra solo `spec.md`, `tasks.md` y `MEMORIA.md`
+- Correcciones: ninguna
+- Cómo se reporta: PR #65 y esta entrada
+- Pendiente y siguiente paso: T010 a T071 en `feat/012-zip-r17-coordinacion`; empujar la rama y comentar el PR #65 piden el permiso de Jefferson
+
+### 2026-11-30 15:24 (Lima) · docs/012-zip-r17-coordinacion · Spec 012 en borrador, los R-17 del curso en un .zip
+- Quién: Jefferson elige el trabajo con «Spec del .zip» en la sesión de Blackboard. Claude Code, en una sesión aparte, escribe las candidatas, la spec, los `.feature`, el plan y las tareas. Un agente Explore (Haiku) lee el R-17, los permisos y los IDs de `develop` sin cambiar nada, y su informe se contrasta con `app/rutas/cargas.py`, `abet_carga/r17.py` y `abet_carga/avance.py`. Un auditor (Sonnet) aplica las tres lentes a las 25 candidatas y un crítico de arquitectura (Opus) juzga trece decisiones, cada uno sin ver el informe del otro y en solo lectura. Antes de aceptar sus hallazgos se comprueban en el código la ruta 19 reservada (§15 del contrato del Front y J-55 de la spec 008), la D-42 de la spec 005, BR-AVANCE-04 y la hora de `properties.created`.
+- Qué cambió: nace `specs/012-zip-r17-coordinacion/` con `spec.md` (EP-12, US-109 a US-112, FR-001 a FR-015, SC-001 a SC-005, D-61 a D-65 y J-78 a J-81), `revision-historias.md` (veredictos de las lentes y AD-120 a AD-132 del crítico), `plan.md`, `tasks.md` (T001 a T072, unas 30,5 h) y cuatro `.feature` en `aceptacion/`. `CHANGELOG.md` suma su línea. No cambia código, migraciones ni `db/`.
+- Por qué: Claudia León pide que cada R-17 llegue al Portafolio de Medición de la Colección de Blackboard, que la API REST pública solo lee. La prueba del 2026-11-26 en Staging muestra que «Cargar paquete ZIP» reproduce las carpetas de un .zip y sobrescribe por nombre, así que el sistema entrega el .zip y la coordinación lo sube.
+- Lo que debe hacer, cómo se probó: `pytest_bdd.feature.get_features` lee los cuatro `.feature` en español con 28 escenarios y 39 casos, y `bash scripts/preflight.sh --staged` pasa en el commit.
+- Lo que no debe hacer, cómo se probó: ningún archivo trae un correo fuera de `example.invalid`, un número de ocho cifras fuera del rango 99, un enlace xid real de la Colección ni un .zip, como revisa el preflight. Ninguna tarea escribe en Neon.
+- Correcciones: la auditoría cambia la ruta propuesta 25 por la 19 reservada, la D-42 del estado del 2026-11-30 por D-61, porque en `develop` D-42 es de la spec 005, el LEEME dentro del .zip por el campo `r17` de la ruta 17, la tabla de descargas por una línea del registro, y el .zip determinista por los mismos nombres en el mismo orden. Dos ejemplos de la limpieza de nombres se ajustan a FR-005 antes del commit.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama a `develop`, que espera la aprobación de Jefferson.
+- Pendiente y siguiente paso: T002 a T005 de Jefferson, y después el contrato (T010 a T012) y la construcción en `feat/012-zip-r17-coordinacion`.
+
 
 ### 2026-11-25 12:40 (Lima) · docs/009-cierre-d56 · D-56 cerrada con las fórmulas del tablero
 - Quién: Jefferson pide en el chat sacar las fórmulas del archivo de Stefanny y aprueba cerrar D-56 («Sí, ciérrala»). Claude Code, en la sesión principal y sin subagentes, lee el modelo del `.pbix` con `pbixray` (`uv run --no-project --with pbixray`) en la carpeta temporal de la sesión, fuera del repositorio, e imprime solo las medidas, las columnas calculadas y el esquema, sin las filas.
@@ -56,7 +558,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: «% Profesores Aprobados» cuenta secciones y no profesores, lo que confirma la razón de quitarla de P8 (D-51 y D-57).
 - Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama.
 - Pendiente y siguiente paso: SC-003, la comparación de P8 con el tablero que hace Stefanny, y D-57 y D-32 con la coordinación.
-
 
 ### 2026-11-25 08:10 (Lima) · docs/010-neon-develop · V1_16 y nombres inventados en develop de Neon, y R-17 de la 301 comprobado
 - Quién: Claude Code en la sesión principal, sin subagentes ni Codex, con el «sigue trabajando sin mí» de Jefferson.

@@ -41,7 +41,8 @@ carga RECHAZADA entera, también la de SIN_CALIFICACIONES, que no acepta ningún
 D-31), con el pi_id del indicador de desempeño (performance indicator, PI) que falta o que se repite,
 o bien las columnas del plan, los rechazos de fila, los avisos, los estudiantes,
 carga_fila y medicion. Un UPDATE cierra la carga con su estado, sus tres cuentas y
-terminada_en = clock_timestamp(), y la publica solo si acepta al menos una fila (BR-CARGA-16). Una
+terminada_en = clock_timestamp(), y la publica solo si acepta al menos una fila y alguna de sus filas
+aceptadas trae un nivel (BR-CARGA-16, cambio del 2026-12-07). Una
 huella que solo tiene cargas RECHAZADA o REEMPLAZADA presta su archivo_id a la carga nueva, que se
 coteja con el nombre que ese archivo ya tiene registrado. Así la constancia leída después nombra la
 misma sección que la respuesta, porque el archivo es su huella (BR-CARGA-09). El nombre se corta en
@@ -362,7 +363,8 @@ def mensaje_de_carga_rechazada(
     """Mensaje del contrato para una carga RECHAZADA (BR-CARGA-11 a BR-CARGA-13 y BR-CARGA-16).
 
     rechazo es el RECHAZA_CARGA de la carga, o None si la carga queda RECHAZADA porque no acepta
-    ninguna fila. La sección, la asignatura y el periodo del archivo salen de lo que declaran su hoja o
+    ninguna fila o porque sus filas aceptadas no traen niveles y otras se rechazan por su nivel (cambio del
+    2026-12-07, con el mismo texto). La sección, la asignatura y el periodo del archivo salen de lo que declaran su hoja o
     su nombre, y los elegidos, del contexto de la sección.
     """
     if rechazo is None:
