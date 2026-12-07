@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `docs/016-r18-y-doble-rol` desde `develop` (d7f0aca), sin push
+- **Rama de trabajo**: `docs/011-historico-y-competencias`, al día con `develop` (054ef76) para fusionar el PR #64
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
-- **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
-- **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; en paralelo, la spec 017 de las páginas 2 y 3 del tablero de Stefanny para la coordinación, y pedir a la carrera la plantilla del R-18 (D-72)
+- **Último cambio**: la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **En curso**: la construcción de las specs 016 y 011, aprobadas por fusión de sus PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
+- **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; después, la construcción de la 011 (P9 y P10, rutas 23 a 25), y pedir a la carrera la plantilla del R-18 (D-72)
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 11:57 (Lima) · docs/011-historico-y-competencias · La spec 011 se pone al día y se aprueba por fusión
+- Quién: Claude Code (Opus) en la sesión principal. Un flujo de agentes escribió por error una spec 017 de las mismas dos páginas, y OpenCode (DeepSeek) la redactó; su crítico de arquitectura halló el PR #64 abierto y Claude Code descartó la 017, cuyo borrador quedó fuera de git.
+- Qué cambió: la rama de la 011 se fusiona con `develop`, las rutas 22, 23 y 24 de sus nueve archivos pasan a 23, 24 y 25 con un guion que cambia 89 tramos solo junto a «ruta» o «rutas», el estado de `spec.md` pasa a aprobada y `specs/README.md` suma su fila.
+- Por qué: la 011 ya cubre «Histórico por Profesor» y «Resumen Competencias - Nivel», pasó dos revisiones con el oráculo recalculado a mano, y las specs 012 a 016 le reservan US-100 a US-108, BR-RESULTADOS-16 a 19, AD-83 a AD-109 y la sección 17 del contrato. Solo choca la ruta 22, que la 016 toma para el R-18.
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` y `scripts/preflight.sh` pasan, y ninguna ruta 22 queda en la carpeta de la 011 (grep).
+- Lo que no debe hacer, cómo se probó: no cambia ningún otro número de la 011 ni toca código, migraciones o Neon. El grep de las referencias C-22 y BR-RESULTADOS confirma que el guion no las tocó.
+- Correcciones: escribir la 017 sin revisar los PR abiertos fue un error de la sesión. La lección queda en la memoria del proyecto (antes de abrir una spec, listar los PR abiertos de specs con `gh pr list`).
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR #64. Pendiente y siguiente paso: los `.feature` de la 011 se registran en `test_lectura_gherkin_es.py` al implementar, como dice su tasks.md; D-59 y D-60 siguen abiertas para la carrera.
 
 ### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
 - Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.
