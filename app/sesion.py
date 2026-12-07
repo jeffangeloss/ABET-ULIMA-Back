@@ -46,6 +46,7 @@ from psycopg.rows import class_row
 from app.configuracion import ajustes_de, conexion
 
 COOKIE = "abet_sesion"
+COOKIE_AVISO = "abet_hay_sesion"
 DURACION = 12 * 60 * 60
 MAXIMO_DE_FALLOS = 5
 ETIQUETA_DE_INTENTOS = b"acceso.intento_fallido"
@@ -181,6 +182,13 @@ def usuario_actual(request: Request, abierta: psycopg.Connection[Any] = Depends(
 
 
 def fijar_cookie(request: Request, respuesta: Any, token: str, *, vigencia: int = DURACION) -> None:
-    """Cookie abet_sesion de primera parte, HttpOnly, Secure salvo en local, SameSite=Lax y Path=/."""
+    """Cookie abet_sesion de primera parte, HttpOnly, Secure salvo en local, SameSite=Lax y Path=/, con su aviso."""
     respuesta.set_cookie(COOKIE, token, max_age=vigencia, httponly=True, secure=ajustes_de(request).cookie_segura,
+                         samesite="lax", path="/")
+    fijar_aviso(request, respuesta, vigencia=vigencia)
+
+
+def fijar_aviso(request: Request, respuesta: Any, *, vigencia: int) -> None:
+    """Cookie abet_hay_sesion, legible por el Front: solo dice que existe una sesión, sin token ni dato personal."""
+    respuesta.set_cookie(COOKIE_AVISO, "1", max_age=vigencia, secure=ajustes_de(request).cookie_segura,
                          samesite="lax", path="/")

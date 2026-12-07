@@ -1,6 +1,8 @@
 """POST, GET y DELETE /api/sesion (T036, BR-ACCESO-03 a BR-ACCESO-06).
 
-POST valida el correo y la contraseña con app/sesion.py y fija la cookie abet_sesion. Un fallo
+POST valida el correo y la contraseña con app/sesion.py y fija la cookie abet_sesion, junto con su compañera
+abet_hay_sesion, que el Front lee para saber sin pedir nada si hay sesión. DELETE borra las dos y el 401 de GET borra
+la compañera. Un fallo
 responde 401 con «Correo o contraseña incorrectos.» sin la cabecera Set-Cookie, y el sexto intento
 de una serie de fallos responde 429. GET devuelve el correo y el rol de la sesión vigente, o 401, y desde la
 spec 008 el campo aditivo alcance, con tipo SECCIONES, CARRERA o CURSO y los códigos de carrera y de asignatura de
@@ -68,8 +70,12 @@ def iniciar(entrada: IngresoEntrada, request: Request, abierta: psycopg.Connecti
 
 
 @router.get("/sesion", response_model=SesionSalida)
-def actual(usuario: sesion.Usuario = Depends(sesion.usuario_actual),
-           abierta: psycopg.Connection[Any] = Depends(conexion)) -> SesionSalida:
+def actual(request: Request, abierta: psycopg.Connection[Any] = Depends(conexion)) -> SesionSalida | Response:
+    usuario = sesion.usuario_del_token(abierta, request.cookies.get(sesion.COOKIE))
+    if usuario is None:
+        respuesta = error(401, sesion.VENCIDA)
+        sesion.fijar_aviso(request, respuesta, vigencia=0)
+        return respuesta
     alcance = permisos.alcance_de(abierta, usuario.usuario_id)
     return SesionSalida(correo=usuario.correo, rol=usuario.rol,
                         alcance=AlcanceSalida(tipo=alcance.tipo, carreras=list(alcance.carreras),
