@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), sin push
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
+- **Último cambio**: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
 - **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
-- **Siguiente paso**: el Front de la 016 (T040 a T049 y T051), la revisión del líder y, con permiso de Jefferson, las tareas [Base] y [Jefferson] desde el Windows (T080 a T086)
+- **Siguiente paso**: fusionar `develop` en la rama, abrir el PR del Back y después el del Front, sacar la versión a `main` y, con la 016 en Production, registrar el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (T080 a T086) y correr el humo T087
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 16:00 (Lima) · feat/016-r18-y-doble-rol · Cierre de la 016: audit.md y matriz de cumplimiento al día
+- Quién: el líder (Claude) con agentes externos de orchestra. Gemini (agy-3) escribió `audit.md`; Codex (codex-2) revisó `3f3f9bc` y halló dos frases erradas; Codex (codex-3) revisó `audit.md` y pidió dos referencias. El líder verificó cada hallazgo contra el archivo antes de corregirlo.
+- Qué cambió: `specs/016-r18-y-doble-rol/audit.md` (nuevo, T060), `tasks.md` (T060 hecha), la premisa de D-66 en `spec.md` (la base de prueba ya trae los 3 PI de 5.x de 450002), una frase contradictoria del CHANGELOG y `specs/008-ciclo-quimica-industrial/cumplimiento.md` regenerado.
+- Por qué: T060 de la spec 016 y los hallazgos de las revisiones de Codex; la comprobación de la matriz contra el Front real fallaba en BR-ACCESO-11 y BR-CARGA-13.
+- Lo que debe hacer, cómo se probó: `uv run --offline pytest -q -rs` completo dio 3422 aprobadas y 18 omitidas; con `ABET_FRONT_RAIZ` en `wt/front-016`, `test_guia_y_privacidad_feature.py` y `test_matriz_cumplimiento_feature.py` dieron 56 aprobadas tras regenerar la matriz, y `scripts/matriz_cumplimiento.py --front ... --comprobar` sale con 0.
+- Lo que no debe hacer, cómo se probó: antes de regenerar, la misma comprobación dio 1 falla (matriz atrasada), y `audit.md` no deja escenarios sin prueba localizada (69 de 69, según Gemini y Codex).
+- Correcciones: las omitidas pasaron de 15 a 18 sin cambiar el total (3440), porque 3 pruebas solo corren con `ABET_FRONT_RAIZ`; una de ellas escondía la matriz atrasada.
+- Cómo se reporta: `audit.md`, CHANGELOG (Sin publicar, Corregido) y el PR de la 016 hacia `develop`.
+- Pendiente y siguiente paso: fusión con `develop`, PR del Back y del Front, versión a `main`, PI 4.3 en la principal desde el Windows y humo T087.
 
 ### 2026-12-07 15:28 (Lima) · feat/016-r18-y-doble-rol · Hallazgos de la revisión: mensaje de COLUMNA_CODIGO_AUSENTE y docs de la 016
 - Quién: el implementador (Sonnet), por encargo del líder. Sin subagentes. Cada afirmación sobre `cargar_programacion.sql`, `secciones_sin_docente.sql` y `profesores_sin_nombre.sql` se comprobó contra el .sql.

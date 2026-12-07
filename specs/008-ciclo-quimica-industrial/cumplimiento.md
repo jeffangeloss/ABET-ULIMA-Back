@@ -73,7 +73,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-08 | acceso | 18 | Ninguna | Con escenario |
 | BR-ACCESO-09 | acceso | 5 | Ninguna | Con escenario |
 | BR-ACCESO-10 | acceso | 1 | tests/test_rutas_protegidas.py | Con escenario |
-| BR-ACCESO-11 | acceso | 29 | tests/test_cargar_programacion.py | Con escenario |
+| BR-ACCESO-11 | acceso | 30 | tests/test_cargar_programacion.py | Con escenario |
 | BR-ACCESO-12 | acceso | 2 | Ninguna | Con escenario |
 | BR-ACCESO-13 | acceso | 14 | Ninguna | Con escenario |
 | BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
@@ -101,7 +101,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-10 | carga-export | 4 | Ninguna | Con escenario |
 | BR-CARGA-11 | carga-export | 9 | Ninguna | Con escenario |
 | BR-CARGA-12 | carga-export | 1 | Ninguna | Con escenario |
-| BR-CARGA-13 | carga-export | 3 | Ninguna | Con escenario |
+| BR-CARGA-13 | carga-export | 3 | tests/test_carga.py, tests/test_constancia.py | Con escenario |
 | BR-CARGA-14 | carga-export | 10 | tests/test_lector.py | Con escenario |
 | BR-CARGA-15 | carga-export | 10 | tests/test_lector.py | Con escenario |
 | BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
