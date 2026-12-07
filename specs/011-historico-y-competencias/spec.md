@@ -2,12 +2,12 @@
 
 **Feature Branch**: `docs/011-historico-y-competencias` del Back (PR a `develop`), con el contrato en el Front y la implementación en `feat/011-historico-y-competencias` después de la aprobación
 **Created**: 2026-11-25
-**Status**: Aprobada el 2026-12-07 por la fusión del PR #64, con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07
-**Input**: «Si falta data, genera data, todo para que se pueda ver que el sistema funciona de punta a punta :)», en respuesta al resumen de las páginas «Histórico por Profesor» y «Resumen Competencias - Nivel» del tablero de Stefanny Montaño que el sistema todavía no replica, donde la primera necesita al menos dos periodos y choca con D-57, y la segunda necesita la «Base cursos - Nivel» de Industrial (D-60) o mediciones de Ambiental
+**Status**: Aprobada el 2026-12-07 por la fusión del PR #64 y enmendada por la decisión de Jefferson del mismo día a las 13:13 (Lima)
+**Input**: «Si falta data, genera data, todo para que se pueda ver que el sistema funciona de punta a punta :)». El 2026-12-07 a las 13:13 (Lima), Jefferson elige «idéntica con profesor» para P9 y P10.
 
 ## Épica
 
-> **EP-11. Evolución del curso y competencias por estadío (propuesta).** El tablero `Resumen de indicadores ABET - Cursos de Carrera.pbix` de Stefanny Montaño trae dos páginas que el sistema no replica. «Histórico por Profesor» muestra por periodo el promedio de la calificación y los alumnos que aprueban y que no, y «Resumen Competencias - Nivel» muestra lo mismo por competencia y por nivel de la asignatura, con las secciones en la meta y una tabla por sección. Hoy la base tiene un solo periodo con cargas, Química General (5643) de Industrial en 2026-1, y Ambiental tiene en la base el mapeo de competencias y estadíos (V1_03, 95 pares) sin mediciones. Esta épica lleva al sistema la evolución del curso y de sus secciones a lo largo de los periodos, sin profesores, y el logro de cada competencia en los estadíos INICIAL, REFUERZO y LOGRADO, y genera los datos inventados que faltan para verlas de punta a punta, desde el export hasta la pantalla, con el flujo normal de carga.
+> **EP-11. Evolución del curso y competencias por estadío (propuesta).** El tablero `Resumen de indicadores ABET - Cursos de Carrera.pbix` de Stefanny Montaño trae dos páginas que el sistema no replica. «Histórico por Profesor» muestra por periodo el promedio de la calificación y los alumnos que aprueban y que no, y «Resumen Competencias - Nivel» muestra lo mismo por competencia y por nivel de la asignatura, con las secciones en la meta y una tabla por sección. Hoy la base tiene un solo periodo con cargas, Química General (5643) de Industrial en 2026-1, y Ambiental tiene en la base el mapeo de competencias y estadíos (V1_03, 95 pares) sin mediciones. Esta épica lleva al sistema la evolución del curso y de sus secciones a lo largo de los periodos, con filtro y detalle por profesor, y el logro de cada competencia en los estadíos INICIAL, REFUERZO y LOGRADO, y genera los datos inventados que faltan para verlas de punta a punta, desde el export hasta la pantalla, con el flujo normal de carga.
 
 Convenciones de esta spec. Todos los datos de los escenarios son inventados y se recalculan a mano. Los estudiantes de la demostración usan el rango propio 99500000 a 99599999, fuera de los 99000001 a 99000055 de las pruebas. Los correos son del dominio reservado `example.invalid`, los profesores se llaman «Profesor Inventado» seguido de palabras con letras (AD-61 de la spec 010) y las secciones nuevas llevan el curso SINTETICO_AAAAC_ASIGNATURA_NUMERO. La siembra de Química de la spec 008 (`db/datos/quimica_2026_1_inventado.sql`) sigue igual, con la 701 a la 704 de 5643 en 2026-1, `docente701@example.invalid` a `docente703@example.invalid`, la 704 sin profesor y `coordinador.quimica@example.invalid`, y la coordinación de Ambiental es `coordinacion@example.invalid`, con la fila de la carrera AMB. Ningún escenario toma un valor de las filas del tablero, y el tablero y las tablas maestras reales viven fuera de todo repositorio.
 
@@ -31,7 +31,7 @@ Química General (5643) de Industrial, PI 6.1, con la meta de 80 % y el nivel es
 | 2026-1 | 701 | [0, 0, 3, 2] | 0 | 5 | 5 | 100,0 | 3,40 |
 | 2026-1 | 702 | [0, 1, 2, 2] | 0 | 5 | 4 | 80,0 | 3,20 |
 | 2026-1 | 703 | [1, 1, 2, 1] | 0 | 5 | 3 | 60,0 | 2,60 |
-| 2026-1 | 704 | sin carga | — | — | — | — | — |
+| 2026-1 | 704 | sin carga | sin dato | sin dato | sin dato | sin dato | sin dato |
 
 El curso queda así en cada periodo.
 
@@ -81,9 +81,11 @@ Las celdas con secciones quedan así, con `conteo_secciones` en el orden total, 
 - En 2024-2 solo G4 en REFUERZO tiene secciones, así que G4 en INICIAL y en LOGRADO dicen «Sin medición en el periodo».
 - G1, G2, G5 y G7 no tienen SO en AMB-2026.
 
-Las cifras exactas viven en el oráculo escrito a mano `tests/datos_inventados/oraculo_011.md` (propuesta), que copia las tablas de esta sección con su cuenta, junto a las tablas maestras inventadas de las que salen los exports (US-107). En el clúster desechable las tres filas de Química y todas las celdas de Ambiental coinciden con el oráculo. En la rama `demo-011` de Neon la siembra excluye 5643 en 2026-1, que develop ya tiene, así que la fila de 2026-1 de P9 muestra lo que develop tenga, y las celdas de 2026-2 coinciden con el oráculo solo si develop no tiene cargas de 450002, 6511 ni 5674 en 2026-2 (SC-003 y J-72).
+Las cifras del escenario sin filtro viven en el oráculo escrito a mano `tests/datos_inventados/oraculo_011.md` (propuesta), que copia las tablas de esta sección con su cuenta, junto a las tablas maestras inventadas de las que salen los exports (US-107). En el clúster desechable las tres filas de Química y todas las celdas de Ambiental coinciden con el oráculo. En la rama `demo-011` de Neon la siembra excluye 5643 en 2026-1, que develop ya tiene, así que la fila de 2026-1 de P9 muestra lo que develop tenga, y las celdas de 2026-2 coinciden con el oráculo solo si develop no tiene cargas de 450002, 6511 ni 5674 en 2026-2 (SC-003 y J-72).
 
 ## Equivalencias con el tablero
+
+La decisión del 2026-12-07 extiende a P9 y P10 el filtro por profesor de «Histórico por Profesor» y la tabla de secciones de «Resumen Competencias - Nivel». Las referencias visuales son las páginas 2 y 3 de `tablero_stefanny_3_paginas.pdf` y las capturas `2_historico_por_profesor.png` y `3_resumen_competencias_nivel.png`. Sus datos quedan fuera de git.
 
 ### «Histórico por Profesor» en P9
 
@@ -92,11 +94,12 @@ Las cifras exactas viven en el oráculo escrito a mano `tests/datos_inventados/o
 | Segmentador de año y ciclo, con 2026 guardado | Sin filtro. P9 muestra todos los periodos visibles de la ruta 18 | La evolución necesita todos los periodos (US-100) |
 | Segmentador de curso | Selector de curso con la ruta 21 del periodo de la cabecera y la asignatura del fragmento | AD-89, como en P8 |
 | Segmentador de PI | Un bloque por PI del plan en la misma respuesta | Como en la spec 009, sin recalcular en el Front (BR-RESULTADOS-11) |
-| Segmentador de profesor | Se omite y la página pasa a ser del curso y de sus secciones | D-57, D-59 y BR-RESULTADOS-10 |
+| Segmentador de profesor | Selector «Profesor» con «Todos» como valor inicial. Los gráficos y la tabla reflejan la selección | D-57, FR-002 y BR-RESULTADOS-10 |
 | Segmentadores de competencia y de nivel | Se llevan a P10 | Pertenecen a las competencias por estadío (US-103 y US-104) |
-| Gráfico de área del promedio de la calificación por periodo | «Promedio de calificación» de cada periodo | US-100 y US-101, con D-56, cerrada el 2026-11-25 en la spec 009 |
-| Gráfico de líneas de alumnos aprobados y desaprobados por periodo | Una barra de dos tramos por periodo con sus dos conteos escritos | J-24 de la spec 004, sin una línea que una periodos sin carga (AD-108) |
-| Orden por valor descendente de los dos gráficos | Orden por año y ciclo | BR-RESULTADOS-10 y AD-109 |
+| Gráfico de área del promedio de la calificación por periodo | Área del promedio por periodo para cada PI, con sus valores escritos | US-100, US-101 y D-56 |
+| Gráfico de líneas de alumnos aprobados y desaprobados por periodo | Barras de aprobados y desaprobados por periodo según la decisión del 2026-12-07 | FR-011 y J-114 |
+| Orden por valor descendente en los dos gráficos | Promedio descendente en el área y aprobados descendentes en las barras | AD-109 |
+| Tabla de sección, profesor, aprobados, promedio y % de la página 3 | Detalle por periodo con las mismas columnas en porcentaje descendente y color relativo al rango de su tabla | D-57, AD-109 y FR-011 |
 
 ### «Resumen Competencias - Nivel» en P10
 
@@ -105,19 +108,23 @@ Las cifras exactas viven en el oráculo escrito a mano `tests/datos_inventados/o
 | Drillthrough por periodo y segmentador de periodo | Periodo de la cabecera, como en P2 a P8 | La ruta 18 ya existe (US-73) y C-08 sale |
 | Segmentador de SO | Rótulo de la fila de cada competencia | En AMB-2026 cada competencia tiene un solo SO |
 | Segmentador de PI | Desglose por PI en el detalle de cada celda | Sin recalcular en el Front (BR-RESULTADOS-11) |
+| Segmentador de profesor de la página 2 | Selector «Profesor» con «Todos» como valor inicial. Filtra la matriz, el detalle y la evolución | D-57 y FR-004 a FR-009 |
 | Segmentador de nivel de asignatura | Las tres columnas INICIAL, REFUERZO y LOGRADO | US-103 |
 | Segmentador de competencia | Una fila por competencia y, para la evolución, el selector de competencia | US-103 y US-104 |
-| Gráfico de área del promedio por periodo | Promedio de cada celda y evolución por periodo de una competencia | US-102 y US-104 |
-| Barras de secciones aprobadas y no aprobadas por periodo | Conteo escrito de secciones en la meta de cada celda | J-62 de la spec 009 |
-| Barra al 100 % de alumnos aprobados y desaprobados | Barra de dos tramos de cada celda, en mediciones | AD-104 y D-32 |
-| Tabla de sección, profesor, aprobados, promedio y % | Detalle de cada celda por asignatura y sección, sin profesor y en orden de código y número | D-57 y BR-RESULTADOS-10 |
-| Color del porcentaje relativo al rango de la tabla | «En la meta» o «Debajo de la meta» con la meta absoluta del conjunto de reglas | BR-RESULTADOS-06 y BR-RESULTADOS-14 |
+| Gráfico de área del promedio por periodo | Área del promedio por periodo de la competencia y el estadío consultados | US-102 y US-104 |
+| Barras de secciones aprobadas y no aprobadas por periodo | Barras de secciones en la meta y debajo de la meta, con sus conteos escritos | FR-011 y D-56 |
+| Barra al 100 % de alumnos aprobados y desaprobados | Barras al 100 % de mediciones aprobadas y desaprobadas por periodo | AD-104 y D-32 |
+| Tabla de sección, profesor, aprobados, promedio y % | Detalle por celda con esas columnas y la asignatura. La tabla ordena por porcentaje descendente | D-57 y AD-109 |
+| Color del porcentaje relativo al rango de la tabla | Fondo del porcentaje según el mínimo y máximo visibles tras filtrar, con la meta absoluta escrita aparte | FR-011 y BR-RESULTADOS-06 |
 
 ## Clarifications
 
+### Decisión del 2026-12-07 a las 13:13 (Lima)
+
+Jefferson elige «idéntica con profesor» para P9 y P10. En la spec 011 la coordinación sí ve vistas por profesor (D-57). BR-RESULTADOS-10 incorpora una excepción solo para P9 y P10 y sus rutas. P6 y P8 conservan el orden por sección y la omisión de los nombres de docentes. La excepción amplía la visibilidad de nombres prevista por FR-012 de la spec 010 solo a estas dos pantallas y sus tres rutas. En el libro R-17 los nombres siguen solo en D10.
+
 ### Session 2026-11-25
 
-- Q: ¿Por qué P9 no es «por profesor»? → A: D-57 sigue abierta con el valor «no las ve», BR-RESULTADOS-10 prohíbe un orden de docentes y la «evolución histórica» que pide Claudia León se responde por curso y por sección. D-59 le pregunta si eso basta. El único corte por persona de la página es el segmentador de profesor, así que sin él los gráficos no cambian.
 - Q: ¿Por qué P10 no se demuestra con Industrial? → A: IND-2026 no tiene rúbricas por nivel (D-50 de la spec 008) ni competencias ni estadíos (D-60), y las aserciones de `V1_12:246-264` exigen 0 filas en `rubrica_nivel`, `competencia` y `asignatura_competencia`. Inventar ese mapeo sería una migración con datos curriculares falsos. P10 se demuestra con Ambiental y dice con texto que Industrial aún no tiene el mapeo.
 - Q: ¿Por qué el segundo periodo de Ambiental es 2024-2? → A: La coordinación de una carrera ve toda sección de una asignatura de su plan de estudios en un periodo con vigencia, y 5643 está en el plan de AMB-2026. Una vigencia de AMB en 2025-1, 2025-2 o 2026-1 deja a la coordinación de Ambiental ver las secciones de Química General de la demostración, así que la semilla crea el periodo 2024-2, que no tiene secciones de 5643 (J-75).
 - Q: ¿Por qué la demostración no va a develop de Neon? → A: develop ya tiene 18 secciones de 5643 en 2026-1 con cargas de la capacitación, el ensayo se niega a cargar una asignatura con cargas en el periodo y J-52 pide una base aparte. La demostración vive en una rama de Neon creada desde develop, y retirarla es borrar esa rama (J-72).
@@ -138,55 +145,57 @@ Decisiones del dueño técnico del 2026-11-25. Cada una queda como valor provisi
 
 ### US-100: La coordinación recibe la evolución del curso en la ruta 23 (Priority: P1)
 
-Como coordinación de un curso o de una carrera, quiero recibir de una sola vez las cifras del curso y de cada sección en cada periodo con carga, para saber si el curso mejora entre ciclos sin abrir un resumen por periodo.
+La coordinación de un curso o de una carrera recibe las cifras de cada periodo y sección, con el profesor asignado, y puede filtrar el histórico por profesor.
 
-**Why this priority**: sin estas cifras P9 no tiene qué mostrar, y hoy ninguna ruta da más de un periodo. La historia no calcula nada nuevo, porque llama a `resumen_del_curso()` de la spec 009 una vez por periodo visible.
+**Why this priority**: P9 necesita resultados de varios periodos y por profesor. La ruta reutiliza la agregación de la spec 009 después de aplicar el alcance y el filtro.
 
-**Independent Test**: en una base desechable con las semillas de US-105 y las cargas de US-107, `GET /api/resumen-curso/evolucion?asignatura=5643` da al PI 6.1 tres periodos en el orden 2025-1, 2025-2 y 2026-1, con 60,0, 66,7 y 80,0, y solo 2026-1 en la meta.
+**Independent Test**: en el clúster desechable, la ruta 23 devuelve para el PI 6.1 los periodos 2026-1, 2025-2 y 2025-1 con 80,0 %, 66,7 % y 60,0 %. Al filtrar por el profesor inventado de la 701, vuelven a calcularse los tres totales solo sobre esa sección de cada periodo.
 
-**Base**: `abet.v_r17_por_pi`, `abet.seccion`, `abet.carga`, `abet.plan_medicion`, `abet.pi`, `abet.so`, `abet.periodo` (`anio` y `ciclo`) y `acceso.coordinacion_alcance` por `app/permisos.periodos_visibles()`, `secciones_visibles()` y `puede_ver_avance()`, con `abet_carga/resultados.resumen_del_curso()`. Sin migración.
+**Base**: `abet.v_r17_por_pi`, `abet.seccion`, `abet.carga`, `abet.plan_medicion`, `abet.pi`, `abet.so`, `abet.periodo` (`anio` y `ciclo`) y `acceso.coordinacion_alcance` por `app/permisos.periodos_visibles()`, `secciones_visibles()` y `puede_ver_avance()`, con `abet_carga/resultados.resumen_del_curso()`. Los nombres salen de `acceso.docente_seccion` y `acceso.usuario_autorizado` (FR-010). Sin migración.
 **Pantalla**: ninguna propia. P9 la consume (US-101).
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/evolucion_del_curso.feature`):
 
-1. **La evolución trae un elemento por periodo en orden cronológico**, con 6 de 10, 8 de 12 y 12 de 15 y solo 2026-1 en la meta.
+1. **La evolución trae un elemento por periodo en porcentaje descendente**, con 12 de 15, 8 de 12 y 6 de 10 y solo 2026-1 en la meta.
 2. **Cada periodo suma alumnos y no promedia porcentajes**, con 66,7 y no 62,8 en 2025-2.
 3. **Cada periodo trae sus niveles, su promedio y sus alumnos sin evidencia.**
 4. **El conteo de secciones de cada periodo cuenta la meta solo sobre las publicadas.**
-5. **Las secciones van dentro de su periodo y en orden de número.**
+5. **Las secciones van dentro de su periodo en porcentaje descendente y con su profesor.**
 6. **Un periodo con secciones y sin cargas publicadas trae nulos y no ceros.**
 7. **Metas distintas dentro de un periodo dejan nula solo la meta de ese periodo.**
-8. **Los periodos siguen el año y el ciclo y no el resultado.**
+8. **Los periodos desempatan por año y ciclo.**
 9. **La coordinación del curso ve solo los periodos de su alcance.**
 10. **Cada periodo trae las mismas cifras que la ruta 20 de ese periodo.**
 11. **Con un conjunto de reglas provisional cada periodo sale provisional.**
-12. **La respuesta de la evolución trae solo las claves de su lista cerrada**, sin profesores ni estudiantes.
+12. **La respuesta de la evolución trae solo las claves de su lista cerrada**, con los nombres de docentes acotados a las claves `profesores`.
 13. **El profesor recibe 403 en la evolución del curso.**
 14. **Sin sesión la evolución responde 401.**
 15. **Una asignatura mal formada responde 422 sin leer la base.**
 16. **La coordinación de Ambiental recibe la evolución de 5643 sin indicadores.**
+17. **La ruta 23 filtra por profesor antes de calcular.**
+18. **Un profesor fuera del alcance y uno inexistente reciben la misma respuesta vacía.**
 
 ---
 
 ### US-101: P9 muestra la evolución del curso (Priority: P1)
 
-Como coordinación de Química General, quiero ver en una página una fila por periodo con la cifra del curso, su barra, su promedio y sus secciones en la meta, y abrir cada periodo para ver sus secciones, para saber si el curso mejora entre ciclos, que es la «evolución histórica» que pidió Claudia León.
+La coordinación de Química General filtra P9 por profesor y ve el promedio, los aprobados y desaprobados y las cifras de cada sección por periodo.
 
-**Why this priority**: es lo que la coordinación ve de la página «Histórico por Profesor». Sin P9 la ruta 23 no llega a nadie.
+**Why this priority**: P9 presenta las cifras de la ruta 23 con los gráficos y el filtro de «Histórico por Profesor».
 
-**Independent Test**: con la respuesta simulada del primer escenario de US-100, Vitest encuentra en P9 tres filas en el orden 2025-1, 2025-2 y 2026-1 con «6 de 10 alumnos en el nivel esperado o superior (60,0 %)», «Promedio de calificación 2,70 de 4» y ninguna celda con un profesor.
+**Independent Test**: Vitest comprueba el filtro «Profesor», el área del promedio, las barras de aprobados y desaprobados y la tabla de 2025-2 en el orden 702, 701 y 703 con sus profesores inventados.
 
 **Base**: ninguna directa. P9 escribe lo que traen las rutas 23 y 21 (BR-RESULTADOS-11).
-**Pantalla**: P9 «Evolución del curso» (propuesta), solo para la cuenta COORDINADOR, en el menú después de «Resumen del curso», enlazada desde cada curso de P7 y desde P8, con el fragmento `#/evolucion?asignatura=` y montada con `key` por asignatura. Reutiliza `BarraDelCurso`, `LineaDeMeta`, `TablaDeSecciones`, `Franja` y `SelectorDeCurso` de `src/pantallas/ResumenCurso.tsx`, exportados.
+**Pantalla**: P9 «Evolución del curso» (propuesta), solo para la cuenta COORDINADOR, en el menú después de «Resumen del curso», enlazada desde cada curso de P7 y desde P8, con el fragmento `#/evolucion?asignatura=` y montada con `key` por asignatura. Reutiliza `Franja` y `SelectorDeCurso` de `src/pantallas/ResumenCurso.tsx`. El gráfico y la tabla siguen FR-011.
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantalla_evolucion_del_curso.feature`):
 
-1. **P9 escribe una fila por periodo en orden cronológico con su cifra.**
+1. **P9 escribe una fila por periodo en porcentaje descendente con su cifra.**
 2. **Cada fila escribe su promedio, sus alumnos sin evidencia y sus secciones en la meta.**
-3. **La barra de cada periodo lleva su cifra escrita.**
-4. **El detalle de un periodo trae sus secciones en orden de número con la meta absoluta.**
+3. **P9 dibuja el área del promedio y las barras de aprobados y desaprobados.**
+4. **El detalle de un periodo ordena las secciones y colorea el porcentaje por rango.**
 5. **Un periodo sin cargas publicadas no dibuja una barra de 0 %.**
-6. **P9 no muestra profesores ni ordena por resultado.**
+6. **P9 filtra gráficos y tabla por profesor.**
 7. **P9 marca las cifras provisionales.**
 8. **La coordinación de la carrera elige el curso de la evolución.**
 9. **Solo la coordinación ve la evolución y la abre desde P7 y P8.**
@@ -196,11 +205,11 @@ Como coordinación de Química General, quiero ver en una página una fila por p
 
 ### US-102: La coordinación de la carrera recibe el logro por competencia y estadío en la ruta 24 (Priority: P1)
 
-Como coordinación de Ambiental, quiero recibir, para un periodo, las mediciones con nivel esperado o superior de cada competencia en cada estadío, con las asignaturas, las secciones y los PI que las componen, para saber si la carrera progresa a lo largo de la malla.
+La coordinación de Ambiental recibe las cifras de cada competencia y estadío en un periodo, con las asignaturas, las secciones, sus profesores y los PI que componen cada celda. El filtro de profesor aplica a sus agregados.
 
 **Why this priority**: sin estas cifras P10 no tiene qué mostrar, y hoy ningún módulo de `abet_carga` ni de `app` lee `asignatura_competencia` ni `competencia_so`.
 
-**Independent Test**: en una base desechable con las semillas de US-106 y las cargas de US-107, `GET /api/resumen-carrera/competencias?periodo=2026-2` da a G4 3 de 5 (60,0 %) en INICIAL, 12 de 15 (80,0 %) en REFUERZO y 9 de 10 (90,0 %) en LOGRADO, con REFUERZO y LOGRADO en la meta y 5 de las 6 secciones de REFUERZO sin dato.
+**Independent Test**: en el clúster desechable, la ruta 24 da a G4 3 de 5 en INICIAL, 12 de 15 en REFUERZO y 9 de 10 en LOGRADO. Con «Profesor Inventado Uno» asignado solo a 450002-413 quedan 12 de 15 en REFUERZO y sin mediciones en INICIAL y LOGRADO.
 
 **Base**: `abet.seccion` de `secciones_visibles()` unida a `abet.catalogo_vigencia` y `abet.plan_estudios` de la carrera en el periodo, a `abet.asignatura_competencia` por versión y asignatura (`pk_asignatura_competencia`, `ck_asignatura_competencia_estadio`), a `abet.competencia_so` por competencia y versión y a `abet.plan_medicion` de la carrera por periodo, asignatura y SO, con `abet.pi` por `pm.pi_id` y su código, y `abet.v_r17_por_pi` de las cargas PUBLICADA de esas secciones por `carga_id` con `abet.carga` (`carrera_id` y `seccion_id`). La carrera sale de `app/permisos.alcance_de()` y las secciones de `secciones_visibles()`. `abet_app` ya lee esas tablas (`crear_rol_app.sql:82-91`). Sin migración ni vista nueva (AD-84).
 **Pantalla**: ninguna propia. P10 la consume (US-103).
@@ -225,46 +234,48 @@ Como coordinación de Ambiental, quiero recibir, para un periodo, las mediciones
 16. **El profesor recibe 403 en las competencias y sin sesión la ruta responde 401.**
 17. **Un periodo o una carrera mal formados responden 422 sin leer la base.**
 18. **Una carrera fuera del alcance responde 200 con la lista vacía.**
+19. **La ruta 24 filtra por profesor antes de calcular.**
 
 ---
 
 ### US-103: P10 muestra las competencias por estadío (Priority: P1)
 
-Como coordinación de Ambiental, quiero ver una matriz de competencia por estadío con la cifra escrita en cada celda y abrir cada celda para ver sus asignaturas, sus secciones y sus PI, para llevar al comité el logro de la carrera a lo largo de la malla, como en la página «Resumen Competencias - Nivel».
+La coordinación de Ambiental filtra por profesor la matriz de competencia por estadío y ve las asignaturas, las secciones y los PI de cada celda.
 
 **Why this priority**: es lo que la coordinación ve de la página 3 del tablero. Sin P10 la ruta 24 no llega a nadie.
 
 **Independent Test**: con la respuesta simulada del primer escenario de US-102, Vitest encuentra en P10 la fila «G4 · SO 5 · PI 5.1, 5.2 y 5.3» con «12 de 15 mediciones en el nivel esperado o superior (80,0 %)» en REFUERZO, la fila G1 con «Sin SO asociado» y ninguna celda con la palabra «alumnos».
 
 **Base**: ninguna directa. P10 escribe lo que trae la ruta 24 (BR-RESULTADOS-11).
-**Pantalla**: P10 «Competencias por estadío» (propuesta), en el menú solo de la cuenta COORDINADOR con alcance CARRERA, con el fragmento `#/competencias` y el periodo de la cabecera. La matriz va en una región desplazable con nombre «Matriz de competencias», con barras HTML de dos tramos, `LineaDeMeta` y la cifra escrita, sin radar (AD-107).
+**Pantalla**: P10 «Competencias por estadío» (propuesta), en el menú solo de la cuenta COORDINADOR con alcance CARRERA, con el fragmento `#/competencias` y el periodo de la cabecera. La matriz va en una región desplazable con nombre «Matriz de competencias», con las cifras escritas y un detalle por celda que muestra la tabla de FR-011.
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantalla_competencias.feature`):
 
 1. **P10 escribe la matriz de G4 con una cifra por estadío.**
 2. **La fila de cada competencia dice su SO y sus PI medidos.**
-3. **El detalle de una celda trae sus asignaturas, secciones y PI sin profesores.**
+3. **El detalle de una celda trae sus asignaturas, secciones, profesores y PI.**
 4. **Una celda sin medición no dibuja una barra de 0 %.**
 5. **Las competencias sin SO lo dicen en la fila.**
 6. **P10 rotula mediciones y marca las cifras provisionales.**
 7. **Una carrera sin el mapeo de competencias lo dice con texto.**
 8. **La coordinación de un curso lee que la página es de la carrera.**
-9. **P10 no ordena por resultado.**
+9. **P10 ordena y colorea el detalle sin reordenar la matriz.**
 10. **Solo la coordinación de la carrera ve las competencias en el menú.**
-11. **P10 a 375 px solo desplaza a lo ancho la matriz y se recorre con teclado** (Playwright).
+11. **P10 a 375 px desplaza a lo ancho la matriz y el detalle dentro de sus regiones** (Playwright).
+12. **P10 aplica el mismo filtro de profesor a las rutas 24 y 25.**
 
 ---
 
 ### US-104: La coordinación de la carrera ve la evolución de una competencia (Priority: P2)
 
-Como coordinación de Ambiental, quiero elegir una competencia y ver sus tres estadíos en cada periodo con mediciones, para replicar los gráficos por periodo de la página «Resumen Competencias - Nivel».
+La coordinación de Ambiental elige una competencia y consulta sus tres estadíos mediante gráficos y una tabla por periodo, con el filtro de profesor de P10.
 
 **Why this priority**: los tres gráficos de la página 3 usan el periodo como eje, pero la matriz de US-103 ya responde la pregunta principal de la coordinación en un periodo, así que la evolución va después.
 
 **Independent Test**: `GET /api/resumen-carrera/competencias/evolucion?competencia=G4` (propuesta) da a la coordinación de Ambiental 2024-2 y 2026-2 en ese orden, con REFUERZO en 60,0 y 80,0 e INICIAL sin medición en 2024-2.
 
 **Base**: la consulta de US-102 una vez por periodo de `periodos_visibles()`, en la misma transacción de solo lectura.
-**Pantalla**: P10, con el selector «Competencia» y la tabla de periodos por estadío.
+**Pantalla**: P10, con el selector «Competencia», los gráficos por estadío y su tabla de valores por periodo.
 
 **Acceptance Scenarios** (`competencias_por_estadio.feature` y `pantalla_competencias.feature`):
 
@@ -272,7 +283,8 @@ Como coordinación de Ambiental, quiero elegir una competencia y ver sus tres es
 2. **Un periodo sin la vigencia de la carrera no aparece en la evolución.**
 3. **Una competencia mal formada responde 422 y el profesor recibe 403.**
 4. **La evolución de las competencias trata el alcance y la carrera como la ruta 24.**
-5. **P10 escribe la evolución de G4 con una fila por periodo.**
+5. **P10 dibuja el promedio y las barras de evolución de G4 por estadío.**
+6. **La ruta 25 filtra los periodos por el mismo profesor que la ruta 24.**
 
 ---
 
@@ -372,22 +384,29 @@ Como Jefferson, quiero que las semillas y las cargas de la demostración corran 
 - Un alumno sin evidencia no cuenta en los calificados ni en el promedio de su periodo, y una medición sin evidencia no cuenta en los calificados de su celda.
 - Toda medición de AMB-2026 tiene estadío, porque los 61 pares asignatura-SO de AMB-2026 tienen su competencia y su estadío. Una prueba afirma que la consulta de US-102 deja 0 mediciones sin estadío con las semillas de la demostración.
 - Un SO con dos competencias en una versión futura hace que una medición sume a las dos filas, y ninguna pantalla suma filas de competencias distintas (AD-85).
-- El periodo de verano (ciclo 0) va antes del ciclo 1 del mismo año.
+- El periodo de verano (ciclo 0) desempata antes del ciclo 1 del mismo año en los órdenes por valor.
 - Una cuenta COORDINADOR con varias carreras pide la carrera con el parámetro opcional `carrera` de las rutas 24 y 25. Sin el parámetro, cada ruta usa la primera en orden de código (propuesta).
 
 ## Requirements *(mandatory)*
 
-- **FR-001** La ruta 23, `GET /api/resumen-curso/evolucion?asignatura=CODIGO` (propuesta), atiende solo a la cuenta COORDINADOR con el guardián de la ruta 20 y responde 401 sin sesión, 403 `SOLO_COORDINACION` al PROFESOR y 422 `ASIGNATURA_MAL_FORMADA` sin leer la base, en ese orden.
-- **FR-002** La ruta 23 recorre `periodos_visibles()` y, en cada periodo, toma las secciones de la asignatura dentro de `secciones_visibles()` y llama a `resultados.resumen_del_curso()` sin copiar su suma, su redondeo ni su trato de metas, todo en una sola transacción READ ONLY con REPEATABLE READ. Un periodo sin secciones visibles de la asignatura no aparece, y fuera del alcance la ruta responde 200 con `indicadores` vacío y el nombre en `null`.
-- **FR-003** La respuesta de la ruta 23 trae `asignatura` (`codigo` y `nombre`) e `indicadores`, con un elemento por PI en orden de SO y PI con `so`, `pi` y `periodos`. Cada periodo trae `periodo`, `nivel_esperado`, `meta_pct`, `provisional`, `curso`, `conteo_secciones` y `secciones`, con el mismo contenido de la §16.2 del contrato, en orden de año y ciclo ascendente, y nada más (lista cerrada, propuesta).
-- **FR-004** La ruta 24, `GET /api/resumen-carrera/competencias?periodo=AAAA-C[&carrera=CODIGO]` (propuesta), atiende solo a la cuenta COORDINADOR, toma la carrera de `alcance_de()` y responde 401, 403 `SOLO_COORDINACION` y 422 con `PERIODO_MAL_FORMADO` o con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» (propuesta, según `ck_carrera_codigo`) sin leer la base. Sin periodo usa PERIODO_VIGENTE. Una cuenta con alcance CURSO, una carrera fuera de sus filas de alcance y una carrera sin mapeo reciben 200 con `competencias` vacío.
-- **FR-005** La consulta de la ruta 24 vive en `abet_carga/resultados.py` (AD-84). Las secciones de una celda (competencia, estadío y periodo) son las de `secciones_visibles()` cuya asignatura está en el plan de estudios de la versión vigente de la carrera en el periodo, tiene ese estadío para esa competencia en `abet.asignatura_competencia` de esa versión y tiene en el periodo un `plan_medicion` de la carrera con un PI de un SO de esa competencia según `abet.competencia_so`. Las secciones con carga PUBLICADA de la carrera suman a la celda sus mediciones de esos PI desde `abet.v_r17_por_pi`, unida por `carga_id` con `abet.carga`, `abet.plan_medicion` y `abet.pi` dentro de la versión del plan. Las demás, sin carga o con una carga RECHAZADA, cuentan en `conteo_secciones.sin_dato`, igual que en la ruta 20. No nace vista ni GRANT.
-- **FR-006** La respuesta de la ruta 24 trae `periodo`, `carrera` (`codigo` y `nombre`) y `competencias`, en el orden de las genéricas G1 a G8 y después las específicas E1 a E3, cada una con `codigo`, `nombre`, `so`, `pis` y `estadios`, donde `pis` son los PI del plan de medición que aportan a sus celdas en el periodo, en orden de código. Una competencia sin SO trae `so` en `null` y `estadios` vacío. Una con SO trae los tres estadios en el orden INICIAL, REFUERZO y LOGRADO, cada uno con `estadio`, `nivel_esperado`, `meta_pct`, `provisional`, `mediciones_por_nivel`, `logrados`, `calificados`, `sin_evidencia`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta`, `conteo_secciones` (con `total`, `publicadas`, `en_meta`, `debajo_de_la_meta` y `sin_dato`, como la ruta 20), `pis` (con `pi`, `logrados`, `calificados` y `pct_sobre_calificados`) y `asignaturas` (con `codigo`, `nombre` y `secciones`, en orden de código, y cada sección con `numero`, `estado`, que es PUBLICADA o SIN_CARGA como en la ruta 20, `logrados`, `calificados`, `pct_sobre_calificados` y `en_meta`, en orden de número y con los cuatro últimos en `null` sin carga publicada), y nada más (lista cerrada, propuesta).
+- **FR-001** `GET /api/resumen-curso/evolucion?asignatura=CODIGO[&profesor=NOMBRE]` (propuesta) usa el guardián de coordinación de la ruta 20. Responde 401 sin sesión y 403 `SOLO_COORDINACION` al PROFESOR. Tras el guardián, una asignatura o un filtro mal formados dan 422 sin leer resultados.
+- **FR-002** La ruta 23 recorre `periodos_visibles()` y toma las secciones de la asignatura que devuelve `secciones_visibles()` para cada periodo. FR-010 define cómo obtiene los profesores y filtra las secciones antes de llamar a `resultados.resumen_del_curso()`. Todas las lecturas comparten una transacción de solo lectura con aislamiento de lectura repetible (`READ ONLY`, `REPEATABLE READ`). Un periodo sin secciones coincidentes se omite. Fuera del alcance la ruta responde 200, con `indicadores` y `profesores` vacíos y el nombre de la asignatura en `null`.
+- **FR-003** La ruta 23 devuelve `asignatura` (`codigo` y `nombre`), `profesores` e `indicadores`. Cada indicador trae `so`, `pi` y `periodos`, en orden de SO y PI. Cada periodo trae `periodo`, `nivel_esperado`, `meta_pct`, `provisional`, `curso`, `conteo_secciones` y `secciones`, como en la §16.2 del contrato. `curso` suma `desaprobados` y cada sección suma `profesores`. Los periodos van por porcentaje del curso descendente, con nulos al final y empate por año y ciclo ascendente. Las secciones van por porcentaje descendente, con nulos al final y empate por número ascendente.
+- **FR-004** La ruta 24, `GET /api/resumen-carrera/competencias?periodo=AAAA-C[&carrera=CODIGO][&profesor=NOMBRE]` (propuesta), atiende solo a la cuenta COORDINADOR, toma la carrera de `alcance_de()` y responde 401, 403 `SOLO_COORDINACION` y 422 con `PERIODO_MAL_FORMADO` o con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» (propuesta, según `ck_carrera_codigo`) sin leer la base. Sin periodo usa PERIODO_VIGENTE. La ruta valida `profesor` como indica FR-010. Una cuenta con alcance CURSO, una carrera fuera de sus filas de alcance y una carrera sin mapeo reciben 200 con `competencias` y `profesores` vacíos.
+- **FR-005** La consulta de la ruta 24 vive en `abet_carga/resultados.py` (AD-84). Las secciones de una celda (competencia, estadío y periodo) son las de `secciones_visibles()` cuya asignatura está en el plan de estudios de la versión vigente de la carrera en el periodo, tiene ese estadío para esa competencia en `abet.asignatura_competencia` de esa versión y tiene en el periodo un `plan_medicion` de la carrera con un PI de un SO de esa competencia según `abet.competencia_so`. Las secciones con carga PUBLICADA de la carrera suman a la celda sus mediciones de esos PI desde `abet.v_r17_por_pi`, unida por `carga_id` con `abet.carga`, `abet.plan_medicion` y `abet.pi` dentro de la versión del plan. Las demás, sin carga o con una carga RECHAZADA, cuentan en `conteo_secciones.sin_dato`, igual que en la ruta 20. FR-010 aplica el filtro sobre las secciones de cada celda antes de agregar. La consulta usa los permisos de lectura vigentes.
+- **FR-006** La respuesta de la ruta 24 trae `periodo`, `carrera` (`codigo` y `nombre`), `profesores` y `competencias`. Las competencias van en el orden de las genéricas G1 a G8 y después las específicas E1 a E3, cada una con `codigo`, `nombre`, `so`, `pis` y `estadios`, donde `pis` son los PI del plan de medición que aportan a sus celdas en el periodo, en orden de código. Una competencia sin SO trae `so` en `null` y `estadios` vacío. Una con SO trae los tres estadios en el orden INICIAL, REFUERZO y LOGRADO.
+  - Cada estadío trae `estadio`, `nivel_esperado`, `meta_pct`, `provisional`, `mediciones_por_nivel`, `logrados`, `desaprobados`, `calificados`, `sin_evidencia`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta`, `conteo_secciones` (con `total`, `publicadas`, `en_meta`, `debajo_de_la_meta` y `sin_dato`, como la ruta 20), `pis` y `asignaturas`. Los elementos de `pis` traen `pi`, `logrados`, `calificados` y `pct_sobre_calificados`.
+  - Cada elemento de `asignaturas` trae `codigo`, `nombre` y `secciones` en orden de código de asignatura. Cada sección trae `numero`, `estado`, `profesores`, `logrados`, `calificados`, `promedio_nivel`, `pct_sobre_calificados` y `en_meta`. El estado es PUBLICADA o SIN_CARGA, con las cinco cifras en `null` sin carga publicada. Las secciones de cada asignatura van por porcentaje descendente, con nulos al final y empate por número ascendente. La lista de claves es cerrada (propuesta).
 - **FR-007** Cada celda suma mediciones de estudiante por PI de las cargas PUBLICADA y nunca promedia porcentajes. El porcentaje es la suma de logrados entre la suma de calificados con `ROUND(numeric, 1)`, el promedio es la suma de cada nivel por su conteo entre la suma de los conteos con `ROUND(numeric, 2)` y `en_meta` sale de `en_meta()` sobre el porcentaje redondeado. Una celda sin mediciones trae `calificados` 0 y el porcentaje, el promedio y `en_meta` en `null`, y una celda sin secciones trae además `conteo_secciones` en 0 y `asignaturas` vacío. Si las metas de sus cargas difieren, `meta_pct` y `en_meta` de la celda quedan en `null`.
 - **FR-008** El estadío solo agrupa, y el nivel esperado de cada celda es el NIVEL_ESPERADO del conjunto de reglas de sus cargas (D-38).
-- **FR-009** La ruta 25, `GET /api/resumen-carrera/competencias/evolucion?competencia=CODIGO[&carrera=CODIGO]` (propuesta), atiende solo a la cuenta COORDINADOR, responde 401 y 403 `SOLO_COORDINACION` como la ruta 24, toma la carrera de `alcance_de()` con el mismo parámetro opcional `carrera` y valida sin leer la base `competencia` con «La competencia no tiene la forma de una letra G o E seguida de su número.» (propuesta, según `ck_competencia_codigo`) y `carrera` con el mensaje de FR-004. Devuelve `carrera`, `competencia` (`codigo`, `nombre` y `so`) y `periodos`, con un elemento por periodo de `periodos_visibles()` en orden ascendente, y cada uno con `periodo` y los tres estadios de esa competencia con las claves de FR-006 salvo `asignaturas`. Una cuenta con alcance CURSO, una carrera fuera de sus filas de alcance y una carrera sin mapeo reciben 200 con `periodos` vacío, igual que la ruta 24.
-- **FR-010** Ninguna respuesta de las rutas 23, 24 y 25 trae correos, nombres de personas, `usuario_id`, códigos de estudiantes, `subida_por`, `nombre_archivo` ni `sha256`, y las tres rutas entran a la lista de rutas con sesión de la prueba de J-25 y a `tests/rutas_registradas.py`.
-- **FR-011** P9 y P10 escriben las cifras de sus rutas sin recalcularlas, dibujan las barras con HTML y Tailwind, con el ancho en `style` y `aria-hidden`, sin biblioteca de gráficos, en un orden que no depende de la cifra, sin profesores y con la franja «Cifras provisionales.» cuando la respuesta trae `provisional` verdadero. P10 rotula su unidad «mediciones» y nunca «alumnos».
+- **FR-009** La ruta 25, `GET /api/resumen-carrera/competencias/evolucion?competencia=CODIGO[&carrera=CODIGO][&profesor=NOMBRE]` (propuesta), atiende solo a la cuenta COORDINADOR, responde 401 y 403 `SOLO_COORDINACION` como la ruta 24, toma la carrera de `alcance_de()` con el mismo parámetro opcional `carrera` y valida sin leer la base `competencia` con «La competencia no tiene la forma de una letra G o E seguida de su número.» (propuesta, según `ck_competencia_codigo`) y `carrera` con el mensaje de FR-004. Valida y aplica `profesor` como las rutas 23 y 24. Devuelve `carrera`, `profesores`, `competencia` (`codigo`, `nombre` y `so`) y `periodos`, con un elemento por periodo de `periodos_visibles()` en orden ascendente, y cada uno con `periodo` y los tres estadios de esa competencia con las claves de FR-006 salvo `asignaturas`. Una cuenta con alcance CURSO, una carrera fuera de sus filas de alcance y una carrera sin mapeo reciben 200 con `periodos` y `profesores` vacíos, igual que en la ruta 24.
+- **FR-010** Las rutas 23, 24 y 25 obtienen los nombres de las cuentas asignadas en `acceso.docente_seccion` y `acceso.usuario_autorizado` solo para las secciones de su alcance. Siguen el criterio de equipos docentes de D10 del R-17 (J-67 y J-103), incluidas las cuentas de coordinación que dictan y las cuentas dadas de baja que conservan su asignación. Una sección sin nombre asignado trae `profesores` vacío. Las listas `profesores` reúnen nombres no vacíos, únicos y en orden alfabético. En la raíz ofrecen las opciones de las secciones de la consulta antes del filtro de profesor. La ruta 23 las toma del curso en sus periodos visibles, la 24 de sus celdas del periodo y la 25 de la competencia elegida en sus periodos visibles. La lista de cada sección muestra todos sus docentes. El parámetro opcional `profesor` coincide con el nombre exacto. Un nombre compartido selecciona todas sus coincidencias visibles. Una sección con varios docentes cuenta una sola vez. La ausencia del parámetro incluye todas las secciones. Un filtro que no cumple el formato de `ck_usuario_autorizado_nombre` o excede 120 caracteres da 422 sin leer resultados. El mensaje de validación y los registros de las rutas excluyen el valor del filtro. Un nombre válido sin coincidencia en el alcance devuelve los mismos agregados vacíos que uno inexistente.
+  - Los nombres solo aparecen bajo las claves `profesores`. Las rutas excluyen correos, identificadores de cuenta, datos de estudiantes, `subida_por`, `nombre_archivo` y `sha256`. Entran a la lista de rutas con sesión de J-25 y a `tests/rutas_registradas.py`.
+- **FR-011** P9 y P10 muestran «Profesor» con «Todos» y actualizan sus gráficos y tablas con las cifras del Back. Dibujan el área del promedio por periodo y barras de aprobados y desaprobados. P10 usa barras al 100 % para las mediciones y suma barras de secciones en la meta y debajo de la meta. `desaprobados` equivale a `calificados` menos `logrados` y excluye los registros sin evidencia. Vale `null` si `logrados` es nulo. El Back entrega los conteos y el Front los representa sin recalcular los indicadores.
+  - El área ordena por promedio descendente, las barras de aprobados por su conteo descendente y las barras de secciones por el conteo en la meta descendente. Cada gráfico deja los valores nulos al final y desempata por año y ciclo ascendente. Un periodo con promedio nulo deja un hueco en el área. Sin calificados o sin nivel esperado definido, el periodo queda sin barra de alumnos o mediciones.
+  - La tabla de P9 agrupa por periodo y la de P10 por la celda elegida. Ambas muestran sección, profesor, aprobados, promedio y porcentaje. P10 incluye la asignatura y ordena las filas de toda la celda en una sola tabla. El porcentaje va de mayor a menor, con nulos al final y empate por código de asignatura y número de sección.
+  - El fondo del porcentaje usa una escala de coral a verde azulado entre el menor y el mayor porcentaje visible de cada tabla tras el filtro. Valores iguales reciben el mismo color y cuando el rango se reduce a un solo valor se usa un fondo neutro. Los nulos quedan sin color y la meta absoluta conserva su texto.
+  - Los gráficos tienen valores y leyendas en texto, la tabla escribe todos los porcentajes y ningún estado depende solo del color. P9 rotula alumnos y P10 rotula mediciones. La franja «Cifras provisionales.» aparece si alguna cifra de la respuesta es provisional. J-114 propone gráficos vectoriales escalables (Scalable Vector Graphics, SVG) dibujados en el Front.
 - **FR-012** La semilla de US-105 y la de US-106 corren en seco salvo con `-v aplicar=1`, son idempotentes, entran a `SEMILLAS` de `tests/semillas_inventadas.py` y dejan iguales las partes 1 a 6 de `huella_ambiental.sql` y las aserciones de `V1_12:246-264`.
 - **FR-013** `generar_exports_desde_maestra.py` acepta varios `--pi` y escribe un export por sección con todos sus PI, con bytes fijos y salida fuera de todo repositorio. `ensayar_capacitacion.py` acepta un manifiesto con varios PI y corre el conciliador una vez por PI, y no comprueba el rango de códigos de la demostración, que es de `sembrar_demostracion.py` (FR-014).
 - **FR-014** `db/herramientas/sembrar_demostracion.py` (propuesta) corre en orden respaldo, huella, comprobación del rango, semillas, ensayo por periodo y asignatura y consultas de control de `controles_neon.sql`, en seco sin `--aplicar`, con `--rama demo|develop|principal` y con `--confirmo-principal` exigido antes de conectarse para la principal.
@@ -397,14 +416,14 @@ Como Jefferson, quiero que las semillas y las cargas de la demostración corran 
   - Se detiene sin escribir ante un periodo que escribe con cargas de secciones sin el prefijo SINTETICO_. Una asignatura que ya tiene en el periodo cargas de secciones SINTETICO_ que no son de la demostración se informa con «ASIGNATURA en PERIODO ya tiene cargas que no son de la demostración. Se omite su ensayo.» (propuesta) y su ensayo no corre, y un export cuya carga ya existe por su huella se informa como cargado y no se sube.
   - Se lanza desde el Windows con `en_windows.py`, y sus comandos y salidas esperadas quedan en `db/README.md`.
 - **FR-015** Las cargas de la demostración quedan con `tipo_fuente` BLACKBOARD_EXPORT, y R17_HISTORICO sigue reservado para el lector de H34 (AD-98).
-- **FR-016** La §17 del contrato del Front describe las rutas 23, 24 y 25 con su lista cerrada de claves y un ejemplo inventado, la tabla general las suma y conserva la ruta 19 como reservada, y ADR-011 enmienda ADR-010 y la §16.4 para la evolución por curso y sección y las competencias por estadío, sin vistas por profesor.
+- **FR-016** La §17 del contrato del Front describe las rutas 23 a 25 con sus listas cerradas y ejemplos inventados. La tabla general las suma y conserva la ruta 19 como reservada. El registro de decisión de arquitectura (Architecture Decision Record, ADR) 011 enmienda ADR-010 y la §16.4 para el filtro y la tabla por profesor.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001** Los escenarios de los cinco `.feature` tienen su prueba en pytest-bdd, en Vitest o en Playwright, y pasan.
-- **SC-002** En el clúster desechable de `scripts/api_local.sh` con las semillas y las cargas de la demostración, el humo con Playwright ve en P9 60,0 %, 66,7 % y 80,0 % en ese orden y en P10 60,0 %, 80,0 % y 90,0 % para G4.
+- **SC-002** En el clúster desechable de `scripts/api_local.sh` con las semillas y las cargas de la demostración, el humo con Playwright ve en P9 80,0 %, 66,7 % y 60,0 % en ese orden y en P10 60,0 %, 80,0 % y 90,0 % para G4. En ambas pantallas comprueba el filtro de profesor con datos inventados, el orden de la tabla y los gráficos.
 - **SC-003** En la vista previa que apunta a la rama `demo-011`, P9 de 5643 muestra 2025-1 y 2025-2 con las cifras del oráculo y P10 de Ambiental muestra la celda del oráculo de 2024-2. Las celdas de 2026-2 se comprueban en el clúster desechable (SC-002), y en `demo-011` solo si develop no tiene cargas de 450002, 6511 ni 5674 en 2026-2. Si las tiene, la siembra las informa y omite su ensayo, y SC-003 no compara esas celdas. En `demo-011` se comparan logrados, calificados, porcentaje y promedio, y no `conteo_secciones`, que depende de las secciones de 2026-2 que develop tenga. La fila de 2026-1 de P9 muestra los datos reales de develop (D-10), que el humo no afirma ni captura.
-- **SC-004** Ninguna respuesta ni pantalla de esta spec trae un dato de personas, como comprueban los escenarios de las listas cerradas y el barrido de privacidad de la spec 008.
+- **SC-004** Las listas cerradas permiten nombres de docentes solo en las rutas 23 a 25 y en P9 y P10, dentro del alcance de coordinación. Los escenarios y el barrido de privacidad de la spec 008 comprueban la ausencia de datos de estudiantes, correos y datos de cuenta.
 - **SC-005** Develop y la rama principal de Neon quedan sin filas de la demostración, como muestra la huella de develop antes y después de la siembra.
 
 ## Decisiones abiertas
@@ -413,13 +432,14 @@ De la carrera, de la Oficina de Calidad, de Claudia León y de Stefanny (D). Mie
 
 | ID | Decisión | Valor provisional | Quién decide |
 | --- | --- | --- | --- |
-| D-59 | Si la «evolución histórica» que pide Claudia León es la del curso y de sus secciones por periodo, en lugar de la del profesor | Curso y secciones por periodo, sin profesores, mientras D-57 siga con «no las ve» | Claudia León y la coordinación de la carrera |
+| D-59 | Si la «evolución histórica» de P9 cubre lo que pide Claudia León | Curso y secciones por periodo con filtro de profesor, según D-57 para la 011 | Claudia León y la coordinación de la carrera |
 | D-32 | Cómo se resume un PI medido en varias secciones y un SO a partir de sus PI (D-32 de la spec 004, H06 y P14) y, en esta spec, una competencia medida por varios PI y asignaturas | Suma de mediciones de estudiante por PI en cada celda, rotulada «mediciones», con la franja provisional | Coordinación de Ambiental y Oficina de Calidad |
 | D-38 | Si cada estadío tiene su propio nivel esperado | Un solo NIVEL_ESPERADO por conjunto de reglas, y el estadío solo agrupa | Coordinación de Ambiental |
 | D-50 | Rúbricas por nivel de los PI de Industrial (spec 008) | IND-2026 en BORRADOR sin filas en `abet.rubrica_nivel` hasta la «Plantilla Base - Final» de Industrial, como en la spec 008 | Stefanny Montaño |
 | D-56 | Fórmulas DAX de «Alumnos Aprobados», «Alumnos Desaprobados», «Secciones No Aprobadas» y «Promedio Nota» | Cerrada el 2026-11-25 en la spec 009, porque las medidas del tablero coinciden con el valor provisional, sobre los calificados (rama `docs/009-cierre-d56`) | Stefanny Montaño |
-| D-57 | Si la coordinación ve vistas por profesor | No las ve | Coordinación de la carrera y Oficina de Calidad |
 | D-60 | La «Base cursos - Nivel» de Industrial, con las competencias y el estadío de cada asignatura de IND-2026 | P10 muestra solo Ambiental, y P10 de Industrial dice con texto que la carrera aún no tiene el mapeo | Coordinación de Industrial |
+
+D-57 se enmienda para la spec 011 por decisión de Jefferson del 2026-12-07 a las 13:13 (Lima). La coordinación sí ve vistas por profesor en P9 y P10. La decisión general sigue con su valor provisional fuera de estas dos pantallas.
 
 De Jefferson (J).
 
@@ -430,7 +450,8 @@ De Jefferson (J).
 | J-74 | Consulta de las competencias en `resultados.py` o vista R__ nueva | Consulta en `resultados.py`, y una vista nace solo si Power BI la pide, con su decisión |
 | J-75 | Ficciones del catálogo de la demostración | IND-2026 en 2025-1 y 2025-2 y AMB-2026 en el periodo nuevo 2024-2, solo en la rama de la demostración y en el clúster desechable, declaradas en cada semilla |
 | J-76 | Construir P9 y P10 con D-32 y D-59 abiertas, con D-56 ya cerrada en la spec 009 | Sí, con la franja provisional, como J-60 de la spec 009 |
-| J-77 | Cuándo se construye | Después de construir la spec 010 y fuera de la ventana congelada de la capacitación (J-56), con unas 62,5 h con el contrato, el humo, la carga en Neon y el cierre |
+| J-77 | Cuándo se construye | Después de construir la spec 010 y fuera de la ventana congelada de la capacitación (J-56), con unas 74,5 h con el contrato, el humo, la carga en Neon y el cierre |
+| J-114 | Técnica de los gráficos de área y barras de P9 y P10 | SVG dibujado en el Front sin dependencias nuevas. Una biblioteca queda como alternativa si la revisión muestra una necesidad que el SVG no cubre |
 
 ## Fuera de alcance
 
@@ -439,7 +460,7 @@ De Jefferson (J).
 - Un guion de retiro que borre filas en develop (C-49), porque el retiro es borrar la rama de la demostración.
 - El umbral de celda pequeña (C-66), que pediría una decisión de la carrera para las rutas 20, 23, 24 y 25 a la vez.
 - El aviso de datos de demostración (C-67). Si hiciera falta, la alternativa del crítico es un aviso por entorno en la vista previa, sin tocar el contrato.
-- Las vistas por profesor del tablero, hasta D-57.
+- Las vistas por profesor fuera de P9 y P10.
 - El lector de los R-17 de periodos anteriores (H34) y la conciliación con datos reales de periodos anteriores, que esperan esos R-17.
 - El mapeo de competencias y estadíos de Industrial, hasta D-60, y sus rúbricas por nivel, hasta D-50 de la spec 008.
 - Ningún valor de las filas del tablero entra a git, ni como oráculo ni como ejemplo (C-69 como restricción), y la igualdad con el tablero se prueba fuera del repositorio, como en el cierre de D-56 de la spec 009.

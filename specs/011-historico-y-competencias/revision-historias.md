@@ -16,7 +16,7 @@ Los veredictos de las lentes son SOBREVIVE (S), CORREGIR (C), FUSIONAR (F), PART
 
 El tablero usa el formato PBIR (Power BI Enhanced Report), así que cada visual se lee en `Report/definition/pages/*/visuals/*/visual.json`. Ninguna de las dos páginas trae tarjetas ni radar, y ningún visual tiene filtros propios.
 
-- **«Histórico por Profesor».** Un gráfico de área con el promedio de la calificación por periodo, un gráfico de líneas con «Alumnos Aprobados» y «Alumnos Desaprobados» por periodo y seis segmentadores de año y ciclo (con 2026 guardado), curso, PI, profesor (con un profesor guardado), competencia y nivel de asignatura. Los dos gráficos ordenan por valor descendente y no por periodo. El único corte por persona es el segmentador de profesor, así que la página sin él queda como evolución del curso por periodo.
+- **«Histórico por Profesor».** Un gráfico de área con el promedio de la calificación por periodo, un gráfico de líneas con «Alumnos Aprobados» y «Alumnos Desaprobados» por periodo y seis segmentadores de año y ciclo (con 2026 guardado), curso, PI, profesor (con un profesor guardado), competencia y nivel de asignatura. Los dos gráficos ordenan por valor descendente y no por periodo. El segmentador de profesor aplica a los dos gráficos.
 - **«Resumen Competencias - Nivel».** Es la página de destino de un drillthrough por periodo. Trae un gráfico de área con el promedio de la calificación por periodo, barras de «Secciones Aprobadas» y «Secciones No Aprobadas» por periodo, una barra al 100 % de alumnos aprobados y desaprobados por periodo, una tabla de sección, profesor, «Alumnos Aprobados», «Promedio Nota» y «% Alumnos 3-4» con un color de fondo relativo al rango de la tabla, y segmentadores de periodo, SO, PI, nivel de asignatura y competencia. Las competencias y los niveles entran solo por la tabla «Competencia - Nivel» de los segmentadores.
 
 Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumnos Desaprobados» y «Secciones No Aprobadas» viven en el `DataModel` comprimido y esta revisión no las leyó. D-56 se cierra el 2026-11-25 en la spec 009, porque las medidas del tablero coinciden con el valor provisional (rama `docs/009-cierre-d56`).
@@ -31,16 +31,16 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 | C-02 | Alumnos que alcanzan y que no, por periodo | S, el gráfico de líneas de la página 2 cruza los dos conteos | F con C-01, el objeto `curso` de la §16.2 ya los trae | S, `calificados` es `n_total` menos `n_sin_evidencia` y da 12 y no 13 | Escenarios de US-100 y US-101 |
 | C-03 | Promedio de nivel por periodo | S, los gráficos de área promedian la calificación | F con C-01 y C-21, US-91 ya lo calcula | S, 27 / 10 da 2,70 con `ROUND(numeric, 2)` | Escenarios de US-100 y US-101, con la duda del crítico (AD-106) |
 | C-04 | Secciones en la meta por periodo | S, las barras de la página 3 cuentan secciones por periodo | F con C-01, `conteo_secciones` ya existe | S, `_conteo_de_secciones()` da 4, 3, 2, 1 y 1 en 2026-1 | Escenarios de US-100 y US-101 |
-| C-05 | Detalle por sección dentro de cada periodo | S, la tabla de la página 3 lista secciones, sin la columna de profesor | F con C-01, es `TablaDeSecciones` repetida | S, la 703 de 2025-2 da 33,3 con 1 de 3 | Escenario de US-101, con C-25 y C-33 |
+| C-05 | Detalle por sección dentro de cada periodo | S, la tabla de la página 3 lista secciones y profesores | F con C-01, comparte las columnas de FR-011 | S, la 703 de 2025-2 da 33,3 con 1 de 3 | Escenario de US-101, con C-25 y C-33 |
 | C-06 | Elegir el curso de la evolución | S, el segmentador de curso de la página 2 | F con C-01, con la ruta 21 del periodo de la cabecera | C, un plan sin secciones no sale, así que el Dado suma secciones | Escenario de US-101, con la ruta 21 del periodo de la cabecera (AD-89) |
 | C-07 | Llegar a P9 desde P7 y P8 y volver | F, el menú basta y `ir()` ya resuelve «Atrás» | F con C-01, sigue el patrón de J-63 | S, `Vista`, `vistaDe` e `ir()` existen | Escenario de US-101 |
 | C-08 | Pasar de un periodo de P9 al resumen de ese periodo | M, el drillthrough del tablero va a la página de competencias | M, el selector de la cabecera ya abre P8 en cualquier periodo | C, con dos periodos la cabecera muestra un selector y no un texto | Sale por dos lentes, a «Fuera de alcance» |
 | C-09 | Logro por competencia y estadío | S, núcleo de la página 3 y del pedido para Ambiental | S, es la historia de P10 | C, la 410 de 450002 ya tiene una carga de 11 estudiantes en `datos_sinteticos.sql`, así que la demostración usa la 413 | US-103 |
-| C-10 | Qué cursos componen cada celda | C, pasa a ser el detalle por sección de una competencia y un estadío, sin profesor | F con C-09, asignaturas y secciones de cada celda en la misma respuesta | C, la 413 en lugar de la 410 y la lista cerrada suma `asignaturas` y `conteo_secciones` | Escenarios de US-102 y US-103 |
+| C-10 | Qué cursos componen cada celda | C, pasa a ser el detalle por sección de una competencia y un estadío, con su profesor y promedio | F con C-09, asignaturas y secciones de cada celda en la misma respuesta | C, la 413 en lugar de la 410 y la lista cerrada suma `asignaturas` y `conteo_secciones` | Escenarios de US-102 y US-103 |
 | C-11 | Una competencia por SO y por PI | C, la página filtra por PI y el SO queda como rótulo | F con C-09, en AMB-2026 cada competencia tiene un solo SO | S, la unión de los PI medidos de G4 da 5.1, 5.2 y 5.3 | Escenarios de US-102 y US-103. El desglose por PI de cada celda reemplaza el segmentador, como el bloque por PI de la spec 009 |
 | C-12 | Evolución de una competencia por periodo | S, los tres gráficos de la página 3 usan el periodo como eje | M, Ambiental tendría un solo periodo medido | C, una vigencia de AMB en 2026-1 deja a la coordinación de Ambiental ver las secciones de 5643 | US-104, con un segundo periodo de Ambiental (J-75) |
 | C-13 | Industrial dice por qué no tiene competencias | F con C-09, es un estado vacío | F con C-09 | S, `V1_12:246-264` exige 0 filas para IND-2026 | Escenarios de US-102 y US-103 |
-| C-14 | Barra de dos tramos por periodo | F con C-02 | F con C-01, es `BarraDelCurso` (J-24 y J-62) | S, 6 y 4 de 10 dan 60,0 y 40,0 | Escenario de US-101 |
+| C-14 | Barra de dos tramos por periodo | F con C-02 | F con C-01, se integra a los gráficos de FR-011 | S, 6 y 4 de 10 dan 60,0 y 40,0 | Escenario de US-101 |
 | C-15 | Franja provisional en P9 y P10 | S, D-32 sigue abierta y J-60 exige la franja | F con C-01 y C-09, `Franja` ya existe | S, R-2026-BORRADOR tiene parámetros PENDIENTE | Escenarios de US-100 a US-103 |
 | C-16 | Un periodo sin cargas no inventa cifras | F con C-01 | F con C-21 | S, `_curso_del_resumen(None)` ya da nulos | Escenarios de US-100 y US-101 |
 
@@ -52,7 +52,7 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 | C-21 | Ruta 23 con lista cerrada de claves | F con C-01 | C, es el ancla del Back y recorre `periodos_visibles()` y `resumen_del_curso()` | C, la lista suma `nivel_esperado`, `meta_pct` y `provisional` por periodo | US-100 |
 | C-22 | Cada periodo suma alumnos | F, BR-RESULTADOS-13 ya lo exige | F con C-21 | S, 8 / 12 da 66,7 y el promedio de porcentajes daría 62,8 | Escenario de US-100 |
 | C-23 | Meta y nivel esperado por periodo | M, la demostración usa un solo conjunto por carrera | F con C-21, la regla de `resultados.py:111-128` por periodo | C, una meta de 0,70 pide un segundo conjunto de IND | Escenario de US-100 con R-2025-INVENTADO solo en la prueba |
-| C-24 | Orden cronológico por año y ciclo | F con C-61 | F con C-21, usar los periodos de la demostración | C, 2025-0 no existe en `V1_03` | Escenario de US-100 con 2025-0 creado solo en la prueba (AD-109) |
+| C-24 | Orden de periodos | C, prevalece el valor descendente de los gráficos | F con C-61 | S, el año y ciclo desempatan | US-100 y AD-109 |
 | C-25 | La sección no es una serie entre periodos | F con C-05 | F con C-01 | S, `uq_seccion` hace distinta cada 701 | Escenarios de US-100 y US-101 |
 | C-26 | Unión de la medición con la competencia y el estadío | F con C-09 | S, es el ancla del Back de las competencias | C, la vista no expone `so_id` ni `catalogo_version_id`, así que la unión pasa por `carga`, `seccion`, `plan_medicion` y `pi` | US-102, con la consulta en `resultados.py` (AD-84) |
 | C-27 | La unidad es la medición estudiante por PI | F con C-09 | F con C-26 | C, la 413 en lugar de la 410 | Escenarios de US-102 y US-103 |
@@ -91,8 +91,8 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 
 | Candidata | Título | Necesidad | Solapamiento y tamaño | Verificabilidad | Destino |
 | --- | --- | --- | --- | --- | --- |
-| C-60 | Ningún profesor en P9, P10 ni en sus rutas | S, D-57 y BR-RESULTADOS-10 | F con C-21 y C-26 | S, «Profesor Inventado Setecientos Uno» sirve de prueba | Escenarios de US-100 a US-103 |
-| C-61 | Sin orden por resultado | S, el tablero ordena por valor | F con C-01 y C-09 | S, los órdenes por periodo, número y código son fijos | Escenarios de US-100 a US-103 |
+| C-60 | Filtro y nombres de profesores en P9 y P10 | S, decisión del 2026-12-07 sobre D-57 | F con C-21 y C-26 | S, solo secciones visibles y nombres inventados en las pruebas | US-100 a US-104 |
+| C-61 | Orden por resultado en P9 y P10 | S, el tablero ordena por valor | F con C-01 y C-09 | S, porcentajes descendentes, empates deterministas y nulos al final | US-100 a US-104 y AD-109 |
 | C-62 | Solo la coordinación | S, D-33 | F con C-21 y C-26 | S, `SOLO_COORDINACION` existe | Escenarios de US-100 a US-104 |
 | C-63 | La coordinación del curso ve solo sus periodos | F con C-62 | F con C-21 | S, `_ALCANCE` une la fila por periodo | Escenario de US-100 |
 | C-64 | La coordinación de un curso no ve la matriz | F con C-62 | F con C-26 | S, `alcance_de()` distingue CURSO de CARRERA | Escenarios de US-102 y US-103 |
@@ -133,9 +133,9 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 | AD-104 | La cifra por competencia suma mediciones y no promedia porcentajes (C-22 y C-27) | SE_SOSTIENE | Cumple BR-RESULTADOS-13 y el invariante 1 del registro de decisión de arquitectura (Architecture Decision Record, ADR) 010 | Rótulo «mediciones» con la franja provisional mientras D-32 siga abierta |
 | AD-105 | El estadío solo agrupa (C-36) | SE_SOSTIENE | NIVEL_ESPERADO es uno por conjunto | Ninguna |
 | AD-106 | Promedio de nivel por periodo calculado desde los conteos (C-03 y C-34) | DUDOSA | Promediar una escala ordinal agrega una cifra que ninguna regla define | Se mantiene, porque la spec 009 ya lo publica en la ruta 20 y la ruta 23 reutiliza ese objeto. Su definición sigue en D-56 |
-| AD-107 | P10 no lleva radar | SE_SOSTIENE | J-24 descarta bibliotecas y un radar dibujaría ceros en G1, G2, G5 y G7 | Matriz de competencia por estadío con barras HTML y la cifra escrita |
-| AD-108 | P9 dibuja una barra por periodo en lugar de una polilínea | SE_SOSTIENE | Una polilínea sugiere continuidad entre periodos sin carga | `BarraDelCurso` y `LineaDeMeta` por periodo |
-| AD-109 | Los periodos van por año y ciclo (C-24) | SE_SOSTIENE | `periodos_visibles()` ya ordena así | El periodo 2025-0 solo en la prueba |
+| AD-107 | P10 no lleva radar | SE_SOSTIENE | El tablero usa área y barras y un radar dibujaría ceros donde falta información | Matriz, área y barras con valores escritos (FR-011) |
+| AD-108 | P9 muestra el promedio y las dos series de alumnos | CAMBIAR | La enmienda pide un área del promedio y barras de aprobados y desaprobados | Gráficos de FR-011 con huecos para los promedios nulos (J-114) |
+| AD-109 | Orden por valor descendente en P9 y P10 (C-24 y C-61) | CAMBIAR | Jefferson elige «idéntica con profesor» el 2026-12-07 a las 13:13 (Lima) | Tabla por porcentaje descendente, área por promedio descendente y barras por aprobados descendentes o por secciones en la meta descendentes. Año y ciclo desempatan los periodos (FR-003 y FR-011) |
 | AD-110 | La sección no forma una serie entre periodos (C-25) | SE_SOSTIENE | `uq_seccion` identifica la sección por periodo | Ninguna |
 | AD-111 | La meta y el nivel esperado se resuelven dentro de cada periodo (C-23) | SE_SOSTIENE | La regla de `resultados.py:111-128` ya vacía la meta si difiere | La misma regla por periodo, sin copiarla |
 | AD-112 | Ruta 24 `GET /api/competencias?periodo=&carrera=` (C-30 y C-64) | CAMBIAR | Recibir la carrera por parámetro abre el caso de una carrera ajena | `GET /api/resumen-carrera/competencias?periodo=`, con la carrera tomada del alcance y un parámetro opcional solo para una cuenta con varias carreras |
@@ -145,7 +145,7 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 | AD-116 | Las cifras esperadas viven en un oráculo a mano (C-51) | SE_SOSTIENE | Evita comparar el sistema consigo mismo | Ninguna |
 | AD-117 | Los humos corren en un clúster desechable (C-50) | SE_SOSTIENE | El clúster de localhost:5432 aloja bases de otros proyectos | Ninguna |
 | AD-118 | Los periodos antiguos aparecen en la ruta 18 solo con secciones (C-32) | SE_SOSTIENE | Es la §15.2 del contrato | Ninguna |
-| AD-119 | La §17 del contrato y ADR-011 antes del código (C-37) | SE_SOSTIENE | ADR-010 y la §16.4 dejan fuera las vistas por profesor | Ninguna |
+| AD-119 | La §17 del contrato y ADR-011 antes del código (C-37) | SE_SOSTIENE | ADR-010 y la §16.4 dejan fuera las vistas por profesor | La excepción de BR-RESULTADOS-10 queda circunscrita a P9 y P10 |
 
 ## Hechos del código que corrigen supuestos de las candidatas
 
@@ -163,7 +163,7 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 ## Faltantes que la spec cubre
 
 - Una tabla de equivalencias de cada visual de las dos páginas con P9 y P10, con lo que se omite y por qué.
-- El orden cronológico de los periodos, en lugar del orden por valor de los gráficos del tablero.
+- El orden por valor descendente de tablas y gráficos alcanza solo a P9 y P10. El criterio cronológico desempata los periodos (AD-109).
 - La regla de la meta absoluta, en lugar del color relativo al rango de la tabla del tablero.
 - La unidad «mediciones» de P10 frente a los «alumnos» de P8 y P9.
 - La negativa de la siembra ante un periodo con cargas de secciones sin el prefijo SINTETICO_.
@@ -172,23 +172,23 @@ Las fórmulas DAX (Data Analysis Expressions) de «Alumnos Aprobados», «Alumno
 
 | Historia | Prioridad | Candidatas | Estimación |
 | --- | --- | --- | --- |
-| US-100 La coordinación recibe la evolución del curso en la ruta 23 | P1 | C-21, C-20, C-02, C-03, C-04, C-16, C-22, C-23, C-24, C-25, C-34, C-60, C-61, C-62, C-63 y C-65 | 4 h |
-| US-101 P9 muestra la evolución del curso | P1 | C-01, C-02, C-04, C-05, C-06, C-07, C-14, C-15, C-25, C-33, C-61, C-62 y C-70 | 7 h |
-| US-102 La coordinación de la carrera recibe el logro por competencia y estadío en la ruta 24 | P1 | C-26, C-10, C-11, C-13, C-27, C-28, C-29, C-30, C-36, C-60, C-62, C-64 y C-65 | 6 h |
-| US-103 P10 muestra las competencias por estadío | P1 | C-09, C-10, C-11, C-13, C-15, C-27, C-29, C-61, C-64 y C-70 | 6 h |
-| US-104 La coordinación de la carrera ve la evolución de una competencia | P2 | C-12 | 5 h |
+| US-100 La coordinación recibe la evolución del curso en la ruta 23 | P1 | C-21, C-20, C-02, C-03, C-04, C-16, C-22, C-23, C-24, C-25, C-34, C-60, C-61, C-62, C-63 y C-65 | 6 h |
+| US-101 P9 muestra la evolución del curso | P1 | C-01, C-02, C-04, C-05, C-06, C-07, C-14, C-15, C-25, C-33, C-61, C-62 y C-70 | 10,5 h |
+| US-102 La coordinación de la carrera recibe el logro por competencia y estadío en la ruta 24 | P1 | C-26, C-10, C-11, C-13, C-27, C-28, C-29, C-30, C-36, C-60, C-62, C-64 y C-65 | 8 h |
+| US-103 P10 muestra las competencias por estadío | P1 | C-09, C-10, C-11, C-13, C-15, C-27, C-29, C-61, C-64 y C-70 | 7,5 h |
+| US-104 La coordinación de la carrera ve la evolución de una competencia | P2 | C-12 | 7,5 h |
 | US-105 La semilla de Química suma 2025-1 y 2025-2 | P1 | C-40, C-32, C-46 y C-68 | 3 h |
 | US-106 La semilla de Ambiental cubre los tres estadíos y un segundo periodo | P1 | C-44, C-46, C-52 y C-68 | 3 h |
 | US-107 Las tablas maestras inventadas suben por el flujo normal de carga | P1 | C-41, C-42, C-43, C-45, C-51 y C-53 | 7 h |
 | US-108 La demostración se siembra en una rama de Neon aparte desde el Windows | P1 | C-47, C-48, C-54 y C-72 | 6 h |
 
-C-37 queda como las tareas del contrato y del ADR-011, C-50 como las tareas del humo y del clúster y C-71 como el cierre. La estimación de las historias suma unas 47 h, y con el contrato, el humo, la carga en Neon y el cierre `tasks.md` suma unas 62,5 h.
+C-37 queda como las tareas del contrato y del ADR-011, C-50 como las tareas del humo y del clúster y C-71 como el cierre. La estimación actualizada de T003 a T054 suma 74,5 h con T010.
 
 ## Decisiones que salen de la revisión
 
-- D-59 a Claudia León y a la coordinación de la carrera, si la «evolución histórica» que pide es la del curso y de sus secciones por periodo, en lugar de la del profesor.
-- D-32, D-38 y D-57 siguen abiertas con el valor provisional de sus specs, y la spec dice cómo las toca. D-50 sigue en la spec 008 con Stefanny Montaño, D-56 se cierra el 2026-11-25 en la spec 009 y la falta de la «Base cursos - Nivel» de Industrial pasa a D-60, de la coordinación de Industrial (corrección del 2026-11-25).
-- J-72 a J-77 a Jefferson, que la spec lista con su valor provisional.
+- D-59 a Claudia León y a la coordinación de la carrera para validar si P9, con el filtro de profesor, cubre la «evolución histórica».
+- D-32 y D-38 siguen abiertas con el valor provisional de sus specs, y la spec dice cómo las toca. D-50 sigue en la spec 008 con Stefanny Montaño, D-56 se cierra el 2026-11-25 en la spec 009 y la falta de la «Base cursos - Nivel» de Industrial pasa a D-60, de la coordinación de Industrial (corrección del 2026-11-25).
+- J-72 a J-77 figuran en la spec y J-114 propone SVG sin dependencias para los gráficos de P9 y P10.
 
 ## Correcciones del 2026-11-25
 
@@ -230,3 +230,9 @@ Lo que queda abierto para la aprobación.
 ## Segunda revisión del 2026-11-25
 
 La revisión independiente que sigue a las correcciones recalcula a mano el oráculo de Química y de Ambiental y no encuentra diferencias. Corrige seis puntos en los archivos de la spec, que son el nivel de la 701 de 2026-1 en el escenario de E3, la ruta 21 de 2026-2 con 450010 en el selector de P9, la atribución de J-24 en `pantalla_competencias.feature`, la descripción de `ensayar_capacitacion.py` en `plan.md`, las asignaturas de G3 en REFUERZO (450006, 450009 y 560046) y la cuenta `coordinador.quimica@example.invalid` en T025. Deja tres puntos que el dueño técnico decide el mismo día y que la sesión de Clarifications registra, que son la negativa de la siembra por periodo creado o existente, el orden de `api_local.sh` con `DESCRIPCION_INSTRUMENTO` y la segunda corrida del ensayo, que termina con 1 por CON_CARGAS. Siguen como propuestas de la revisión la regla de uso del rango, la clave `estado` de la ruta 24 y las claves `carrera`, `competencia` y `periodos` de la ruta 25, y el registro de los `.feature` de la spec 011 en `test_lectura_gherkin_es.py` queda para la implementación.
+
+## Enmienda del 2026-12-07
+
+Jefferson elige «idéntica con profesor» a las 13:13 (Lima). La página 2 sustenta el filtro y el área del promedio. La página 3 sustenta la tabla con profesor, el orden por porcentaje, el color de fondo según el rango y las barras. La decisión aplica el filtro y la tabla a ambas pantallas y pide barras de aprobados y desaprobados en P9, donde la referencia muestra las series como líneas.
+
+La revisión de necesidad conserva las cifras y exige que el filtro cambie también los agregados. La de solapamiento conserva el cálculo de la ruta 20 y la consulta común de las rutas 24 y 25. La de verificabilidad sigue las asignaciones de `acceso.docente_seccion` y el nombre de `acceso.usuario_autorizado`, con las reglas de D10 del R-17. Las pruebas cubren que dos asignaciones de una sección no multipliquen sus cifras y que un docente fuera del alcance no se revele. Los valores de las capturas quedan fuera de los escenarios.

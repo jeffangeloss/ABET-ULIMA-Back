@@ -1,7 +1,7 @@
 # language: es
 #
 # Escenarios de aceptación de US-102 y US-104 de la spec 011-historico-y-competencias (épica EP-11, propuesta). La ruta
-# 23 da a la coordinación de una carrera, para un periodo, las mediciones con nivel esperado o superior de cada
+# 24 da a la coordinación de una carrera, para un periodo, las mediciones con nivel esperado o superior de cada
 # competencia en cada estadío, y la ruta 25 da la misma cifra de una competencia en cada periodo visible, como la página
 # «Resumen Competencias - Nivel» del tablero de Stefanny Montaño, con las cifras de la base y sin Power BI.
 #
@@ -50,7 +50,7 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Cuando coordinacion@example.invalid pide las competencias de 2026-2
     Entonces G4 trae so 5 y pis 5.1, 5.2 y 5.3
     Y G4 en REFUERZO trae asignaturas 450002 y 450010 en ese orden
-    Y 450002 trae las secciones 410, 411, 412 y 413 en ese orden, con la 413 en estado PUBLICADA, logrados 12, calificados 15 y pct_sobre_calificados 80.0
+    Y 450002 trae las secciones 413, 410, 411 y 412 en ese orden, con la 413 en estado PUBLICADA, logrados 12, calificados 15, promedio_nivel 3.07 y pct_sobre_calificados 80.0
     Y la 410, la 411 y la 412 de 450002 y la 410 y la 412 de 450010 traen estado SIN_CARGA con logrados, calificados, pct_sobre_calificados y en_meta en null
     Y G4 en REFUERZO trae pis 5.1, 5.2 y 5.3 con 4 de 5 y pct_sobre_calificados 80.0 cada uno
     Y G4 en REFUERZO trae conteo_secciones con total 6, publicadas 1, en_meta 1, debajo_de_la_meta 0 y sin_dato 5
@@ -116,7 +116,7 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Cuando coordinacion@example.invalid pide las competencias de 2026-2
     Entonces competencias trae G1 a G8 y después E1 a E3, cada grupo en orden de número
     Y cada competencia con SO trae los estadios INICIAL, REFUERZO y LOGRADO en ese orden
-    Y las asignaturas de cada celda van en orden de código y sus secciones en orden de número
+    Y las asignaturas de cada celda van en orden de código y sus secciones por porcentaje descendente, con nulos al final
 
   @spec011 @corte1 @US-102
   Escenario: Cada celda trae sus mediciones por nivel y su promedio
@@ -138,8 +138,8 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Dado las cargas del oráculo de Ambiental en 2026-2
     Cuando coordinacion@example.invalid pide las competencias de 2026-2
     Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 24 del contrato
-    Y no trae correos, nombres de personas, usuario_id, subida_por, nombre_archivo ni sha256
-    Y ni el texto «Profesor Inventado» ni un número de 8 cifras aparecen en el cuerpo de la respuesta
+    Y los nombres de los docentes inventados aparecen solo en profesores de la raíz y de sus secciones
+    Y no trae correos, datos de estudiantes, usuario_id, subida_por, nombre_archivo ni sha256
 
   @spec011 @corte1 @US-102
   Escenario: La coordinación de un curso recibe la lista de competencias vacía
@@ -181,7 +181,8 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Entonces la respuesta trae los periodos 2024-2 y 2026-2 en ese orden
     Y 2024-2 trae REFUERZO con logrados 9, calificados 15, pct_sobre_calificados 60.0, promedio_nivel 2.73 y conteo_secciones con total 1, e INICIAL y LOGRADO con calificados 0 y conteo_secciones con total 0
     Y 2026-2 trae INICIAL con 60.0, REFUERZO con 80.0 y conteo_secciones con total 6 y sin_dato 5, y LOGRADO con 90.0
-    Y ningún periodo trae la clave asignaturas
+    Y ningún periodo trae la clave asignaturas ni datos de cuenta
+    Y la lista de profesores de la raíz se limita a los docentes visibles de G4
 
   @spec011 @corte1 @US-104
   Escenario: Un periodo sin la vigencia de la carrera no aparece en la evolución
@@ -204,3 +205,19 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Y coordinacion@example.invalid con competencia=G4&carrera=IND recibe 200 con periodos vacía
     Y coordinacion@example.invalid con competencia=G4&carrera=AMB recibe los periodos 2024-2 y 2026-2
     Y con competencia=G4&carrera=amb la respuesta es 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» (propuesta)
+
+  @spec011 @corte1 @US-102
+  Escenario: La ruta 24 filtra por profesor antes de calcular
+    Dado las cargas del oráculo de Ambiental en 2026-2 y «Profesor Inventado Uno» asignado solo a 450002-413
+    Cuando la coordinación pide las competencias de 2026-2 con profesor igual a «Profesor Inventado Uno»
+    Entonces G4 en REFUERZO trae 12 de 15, 3 desaprobadas y solo 450002-413 con su profesor
+    Y G4 en INICIAL y LOGRADO trae cero calificados y porcentaje nulo
+    Y un nombre válido sin coincidencias visibles deja las celdas sin mediciones y sin secciones
+
+  @spec011 @corte1 @US-104
+  Escenario: La ruta 25 filtra los periodos por el mismo profesor que la ruta 24
+    Dado las cargas del oráculo de Ambiental en 2024-2 y 2026-2 y «Profesor Inventado Uno» asignado solo a 450002-413 en 2026-2
+    Cuando la coordinación pide la evolución de G4 con profesor igual a «Profesor Inventado Uno»
+    Entonces 2026-2 trae 12 logradas y 3 desaprobadas en REFUERZO, igual que la ruta 24 con el mismo filtro
+    Y 2024-2 queda sin mediciones para el profesor elegido
+    Y un filtro de profesor vacío responde 422 sin leer la base

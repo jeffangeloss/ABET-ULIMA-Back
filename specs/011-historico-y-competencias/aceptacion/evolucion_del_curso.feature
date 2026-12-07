@@ -2,7 +2,7 @@
 #
 # Escenarios de aceptación de US-100 de la spec 011-historico-y-competencias (épica EP-11, propuesta). La ruta 23 da a
 # la coordinación, para un curso, las cifras del curso y de cada sección en cada periodo visible, como la página
-# «Histórico por Profesor» del tablero de Stefanny Montaño sin el segmentador de profesor (D-57 y D-59).
+# «Histórico por Profesor» del tablero de Stefanny Montaño con filtro de profesor (D-57).
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes del rango
 # 99500000 a 99599999.
@@ -26,13 +26,13 @@ Característica: Evolución del curso para su coordinación
     Dado una base desechable de la spec 011 con la siembra de Química de 2026-1 y la semilla histórica de 2025-1 y 2025-2
 
   @spec011 @corte1 @US-100
-  Escenario: La evolución trae un elemento por periodo en orden cronológico
+  Escenario: La evolución trae un elemento por periodo en porcentaje descendente
     Dado las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/evolucion?asignatura=5643 (propuesta)
     Entonces la respuesta es 200
-    Y el PI 6.1 trae periodos 2025-1, 2025-2 y 2026-1 en ese orden
-    Y en curso trae logrados 6, 8 y 12 y calificados 10, 12 y 15 en ese orden
-    Y en curso trae pct_sobre_calificados 60.0, 66.7 y 80.0 y en_meta falso, falso y verdadero en ese orden
+    Y el PI 6.1 trae periodos 2026-1, 2025-2 y 2025-1 en ese orden
+    Y en curso trae logrados 12, 8 y 6, desaprobados 3, 4 y 4 y calificados 15, 12 y 10 en ese orden
+    Y en curso trae pct_sobre_calificados 80.0, 66.7 y 60.0 y en_meta verdadero, falso y falso en ese orden
 
   @spec011 @corte1 @US-100
   Escenario: Cada periodo suma alumnos y no promedia porcentajes
@@ -58,10 +58,11 @@ Característica: Evolución del curso para su coordinación
     Y conteo_secciones de 2026-1 trae total 4, publicadas 3, en_meta 2, debajo_de_la_meta 1 y sin_dato 1
 
   @spec011 @corte1 @US-100
-  Escenario: Las secciones van dentro de su periodo y en orden de número
+  Escenario: Las secciones van dentro de su periodo en porcentaje descendente y con su profesor
     Dado las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
     Cuando coordinador.quimica@example.invalid pide la evolución de 5643
-    Entonces secciones de 2025-2 trae la 701, la 702 y la 703 en ese orden
+    Entonces secciones de 2025-2 trae la 702, la 701 y la 703 en ese orden, con sus profesores inventados
+    Y secciones de 2026-1 deja al final la 704 con profesores vacío y porcentaje nulo
     Y la 703 de 2025-2 trae pct_sobre_calificados 33.3 y en_meta falso
     Y la 701 de 2025-1 y la 701 de 2025-2 traen seccion_id distintos y cada una aparece solo dentro de su periodo
 
@@ -82,25 +83,28 @@ Característica: Evolución del curso para su coordinación
     Y los periodos 2025-2 y 2026-1 traen meta_pct 80.0
 
   @spec011 @corte1 @US-100
-  Escenario: Los periodos siguen el año y el ciclo y no el resultado
-    Dado el periodo 2025-0 creado en la prueba con la vigencia de IND-2026, la 701 de 5643, su fila de alcance y una carga con los niveles [0, 0, 0, 5]
-    Y las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
+  Escenario: Los periodos desempatan por año y ciclo
+    Dado el periodo 2025-0 creado en la prueba con la vigencia de IND-2026, la 701 de 5643, su fila de alcance y una carga con los niveles [0, 1, 4, 0]
+    Y las cargas del oráculo de 5643 en 2025-1 y 2026-1
+    Y en 2025-2 solo una carga de cinco alumnos, cuatro en el nivel esperado
     Cuando coordinador.quimica@example.invalid pide la evolución de 5643
-    Entonces el PI 6.1 trae periodos 2025-0, 2025-1, 2025-2 y 2026-1 en ese orden
-    Y el orden no cambia aunque 2025-0 tenga el porcentaje más alto
+    Entonces el PI 6.1 trae periodos 2025-0, 2025-2, 2026-1 y 2025-1 en ese orden
+    Y 2025-0, 2025-2 y 2026-1 empatan con 80.0
 
   @spec011 @corte1 @US-100
   Escenario: La coordinación del curso ve solo los periodos de su alcance
     Dado coordinador.quimica@example.invalid sin la fila de alcance de 5643 en 2025-1
     Y las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
     Cuando pide la evolución de 5643
-    Entonces el PI 6.1 trae solo los periodos 2025-2 y 2026-1
+    Entonces el PI 6.1 trae solo los periodos 2026-1 y 2025-2 en ese orden
 
   @spec011 @corte1 @US-100
   Escenario: Cada periodo trae las mismas cifras que la ruta 20 de ese periodo
     Dado las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
     Cuando coordinador.quimica@example.invalid pide la evolución de 5643 y GET /api/resumen-curso?periodo=2025-2&asignatura=5643
-    Entonces curso, conteo_secciones y secciones del periodo 2025-2 son iguales a los del PI 6.1 de la ruta 20
+    Entonces las claves compartidas de curso y de cada sección de 2025-2 tienen las mismas cifras por seccion_id que el PI 6.1 de la ruta 20
+    Y conteo_secciones coincide
+    Y la ruta 20 conserva su orden por número y no trae profesores
 
   @spec011 @corte1 @US-100
   Escenario: Con un conjunto de reglas provisional cada periodo sale provisional
@@ -113,8 +117,8 @@ Característica: Evolución del curso para su coordinación
     Dado las cargas del oráculo de 5643 con «Profesor Inventado Setecientos Uno» en la 701 de cada periodo
     Cuando coordinador.quimica@example.invalid pide la evolución de 5643
     Entonces la respuesta trae solo las claves de la lista cerrada de la ruta 23 del contrato
-    Y no trae correos, nombres de personas, usuario_id, subida_por, nombre_archivo ni sha256
-    Y ni el texto «Profesor Inventado» ni un número de 8 cifras aparecen en el cuerpo de la respuesta
+    Y «Profesor Inventado Setecientos Uno» aparece solo en profesores de la raíz y de su sección
+    Y no aparecen correos, datos de estudiantes, usuario_id, subida_por, nombre_archivo ni sha256
 
   @spec011 @corte1 @US-100
   Escenario: El profesor recibe 403 en la evolución del curso
@@ -132,6 +136,8 @@ Característica: Evolución del curso para su coordinación
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/evolucion?asignatura=56A3
     Entonces la respuesta es 422 con «La asignatura no tiene la forma de un código de 4 o 6 cifras.»
     Y sin asignatura la respuesta también es 422
+    Y con asignatura=5643 y profesor vacío la respuesta es 422 sin leer resultados
+    Y con un correo inventado como filtro también responde 422 sin repetirlo en el mensaje ni en el registro
 
   @spec011 @corte1 @US-100
   Escenario: La coordinación de Ambiental recibe la evolución de 5643 sin indicadores
@@ -139,3 +145,19 @@ Característica: Evolución del curso para su coordinación
     Y las cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1
     Cuando pide GET /api/resumen-curso/evolucion?asignatura=5643
     Entonces la respuesta es 200 con indicadores vacío y el nombre de la asignatura en null
+
+  @spec011 @corte1 @US-100
+  Escenario: La ruta 23 filtra por profesor antes de calcular
+    Dado las cargas del oráculo de 5643 con «Profesor Inventado Setecientos Uno» en la 701 de cada periodo
+    Y la 701 de 2025-2 tiene un segundo profesor inventado
+    Cuando la coordinación pide la evolución de 5643 con profesor igual a «Profesor Inventado Setecientos Uno»
+    Entonces 2026-1, 2025-1 y 2025-2 traen 5 de 5, 4 de 5 y 3 de 4 en ese orden
+    Y cada periodo tiene solo la 701 y cuenta sus alumnos una sola vez
+    Y la 701 de 2025-2 trae sus dos profesores y las opciones del selector conservan los demás nombres visibles
+
+  @spec011 @corte1 @US-100
+  Escenario: Un profesor fuera del alcance y uno inexistente reciben la misma respuesta vacía
+    Dado «Profesor Inventado Fuera» asignado solo a secciones fuera del alcance de la coordinación
+    Cuando la coordinación pide la evolución de 5643 con ese nombre y con «Profesor Inventado Inexistente»
+    Entonces ambas respuestas son 200 con indicadores vacío y las mismas opciones de profesores visibles
+    Y ningún nombre fuera del alcance aparece en la respuesta

@@ -32,6 +32,11 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 | US-92 | P8 muestra el resumen del curso | spec 009 |
 | US-93 | La coordinación de la carrera elige el curso | spec 009 |
 | US-94 | El conciliador compara el curso y sus secciones con la tabla maestra | spec 009 |
+| US-100 | Recibir el histórico filtrado por profesor en la ruta 23 | spec 011 |
+| US-101 | Consultar el histórico por profesor en P9 | spec 011 |
+| US-102 | Recibir las competencias por estadío y profesor en la ruta 24 | spec 011 |
+| US-103 | Consultar las competencias por profesor en P10 | spec 011 |
+| US-104 | Consultar la evolución de una competencia en P10 y la ruta 25 | spec 011 |
 | US-124 | Cuántos alumnos pide la meta en cada indicador | spec 015 |
 | US-127 | La misma frase de la meta en Mis logros por SO | spec 015 |
 
@@ -115,7 +120,8 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - El coordinador recibe con la misma ruta todas las secciones de la carrera en el periodo, las que `_ALCANCE` de `app/permisos.py` da al rol COORDINADOR sin filas en `acceso.docente_seccion` (BR-ACCESO-07), con las mismas cifras que ve el profesor de cada sección.
 - Las secciones van por código de asignatura y número de sección, nunca por su porcentaje, y la respuesta no trae correos ni nombres de profesores, para que P6 no arme un ranking de docentes (H05 y J-28).
 - La comparación entre secciones de N9, el consolidado por PI y la cifra por SO (D-32) y el agregado del curso o de la carrera (D-33) quedan fuera de esta ruta. Cambio del 2026-11-24 (spec 009, J-61). El agregado del curso para la coordinación sale de la ruta 20 (BR-RESULTADOS-12 a BR-RESULTADOS-15), y la ruta 12 sigue sin él.
-- **Fuente**: US-44, AD-09 y J-28.
+- Cambio del 2026-12-07 a las 13:13 (Lima), spec 011. Jefferson elige «idéntica con profesor». La excepción abarca solo P9 y P10 y sus rutas 23 a 25. La coordinación puede filtrar por docente y ver los nombres de las secciones de su alcance. Las tablas ordenan por porcentaje descendente y los gráficos por su valor. P6, P8 y las rutas 12 y 20 mantienen su orden y excluyen nombres docentes.
+- **Fuente**: US-44, AD-09 y J-28, y D-57, AD-109 y FR-011 de la spec 011.
 - **Prueba**: «El coordinador ve las cinco secciones del periodo» y «P6 del coordinador agrupa por asignatura y no ordena por resultado» (`resultados.feature`).
 
 ### BR-RESULTADOS-11: P6 escribe lo que trae la API y no lo recalcula
@@ -152,13 +158,36 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 
 ### BR-RESULTADOS-15: P8 escribe el resumen sin profesores y sin recalcular (propuesta)
 - P8 escribe las cifras de la ruta 20 tal como llegan y dibuja las barras con HTML y Tailwind, con el ancho en `style` y `aria-hidden`, sin biblioteca de gráficos y sin torta (J-24 y J-62).
-- Las filas y las barras van en orden de número de sección, sin correos ni nombres de profesores y sin la tarjeta de porcentaje de profesores (BR-RESULTADOS-10 y D-57).
+- Las filas y las barras van en orden de número de sección, sin correos ni nombres de profesores y sin la tarjeta de porcentaje de profesores (BR-RESULTADOS-10 y valor general de D-57).
 - Solo la cuenta COORDINADOR ve «Resumen del curso» en el menú.
 - **Fuente**: US-92, FR-009 de la spec 009, J-62, J-63 y D-57.
 - **Prueba**: «P8 no muestra profesores ni ordena por resultado», «P8 trae una fila por sección con su barra y la línea de la meta» y «Solo la coordinación ve el enlace al resumen del curso en el menú» (`pantalla_resumen_del_curso.feature`).
 
+### BR-RESULTADOS-16: La ruta 23 devuelve el histórico del curso por profesor (propuesta)
+- `GET /api/resumen-curso/evolucion?asignatura=CODIGO[&profesor=NOMBRE]` atiende a la coordinación, con los mismos límites de alcance que la ruta 20 y los periodos visibles. Responde 401 sin sesión, 403 para el profesor y 422 ante parámetros mal formados.
+- Aplica el filtro de BR-RESULTADOS-18 antes de usar el cálculo de la ruta 20 por periodo. Devuelve sus cifras, suma `desaprobados` en el curso y `profesores` en la raíz y cada sección. El orden de los periodos y de las secciones de cada periodo es por porcentaje descendente, con nulos al final y empates por año y ciclo o número de sección.
+- **Fuente**: US-100 y FR-001 a FR-003 de la spec 011.
+- **Prueba**: «Las secciones van dentro de su periodo en porcentaje descendente y con su profesor» y «La ruta 23 filtra por profesor antes de calcular» (`evolucion_del_curso.feature`). La implementación y su verificación quedan en T030.
+
+### BR-RESULTADOS-17: Las rutas 24 y 25 agregan mediciones por competencia y estadío (propuesta)
+- `GET /api/resumen-carrera/competencias` devuelve una matriz del periodo y `GET /api/resumen-carrera/competencias/evolucion` devuelve los periodos de una competencia visible. Ambas rutas aceptan `profesor` y `carrera` y conservan el alcance CARRERA. El filtro se aplica antes de agregar.
+- Cada celda suma solo mediciones de los PI del plan de su competencia y estadío, en cargas publicadas de la carrera. El porcentaje y el promedio usan los conteos agregados, con los redondeos de FR-007. La ruta 24 añade el detalle de sección con nombres y promedio. La ruta 25 comparte la consulta, devuelve opciones de profesor y omite el detalle por asignatura.
+- **Fuente**: US-102, US-104 y FR-004 a FR-009 de la spec 011.
+- **Prueba**: «La ruta 24 filtra por profesor antes de calcular» y «La ruta 25 filtra los periodos por el mismo profesor que la ruta 24» (`competencias_por_estadio.feature`). La implementación y su verificación quedan en T031 y T032.
+
+### BR-RESULTADOS-18: Los nombres de docentes se limitan a las secciones visibles (propuesta)
+- En las rutas 23 a 25, las opciones de profesor salen de las asignaciones de las secciones de alcance visible de cada consulta. El filtro opcional compara el nombre exacto y cuenta la sección una sola vez aunque tenga varios docentes.
+- El nombre solo aparece en las listas `profesores`. Las listas cerradas excluyen identificadores de cuenta, correos y cualquier dato de estudiantes. Un filtro mal formado responde 422 sin reproducir su valor en mensajes ni registros. Un nombre fuera del alcance recibe el mismo resultado que uno inexistente.
+- **Fuente**: D-57, FR-010 y SC-004 de la spec 011, con la excepción fechada a la visibilidad de nombres de FR-012 de la spec 010. En el R-17 los nombres salen solo en D10.
+- **Prueba**: «La respuesta de la evolución trae solo las claves de su lista cerrada» y «Un profesor fuera del alcance y uno inexistente reciben la misma respuesta vacía» (`evolucion_del_curso.feature`), y «La respuesta de las competencias trae solo las claves de su lista cerrada» (`competencias_por_estadio.feature`). La implementación y su verificación quedan en T030 a T032.
+
+### BR-RESULTADOS-19: P9 y P10 replican los gráficos y la tabla por profesor (propuesta)
+- P9 y P10 ofrecen el filtro «Profesor» con «Todos» y muestran el área del promedio y barras de aprobados y desaprobados. P10 añade barras de secciones en la meta y rotula «mediciones». Los gráficos ordenan por el valor de FR-011, con sus cifras escritas y sin recalcular los indicadores.
+- La tabla muestra sección, profesores, aprobados, promedio y porcentaje de mayor a menor, con fondo relativo al rango de los porcentajes visibles y meta absoluta en texto. Aplica solo a P9 y P10. J-114 propone gráficos vectoriales escalables (Scalable Vector Graphics, SVG) sin dependencias nuevas.
+- **Fuente**: US-101, US-103, US-104, FR-011, AD-109 y J-114 de la spec 011.
+- **Prueba**: «P9 filtra gráficos y tabla por profesor» (`pantalla_evolucion_del_curso.feature`), «P10 ordena y colorea el detalle sin reordenar la matriz» y «P10 aplica el mismo filtro de profesor a las rutas 24 y 25» (`pantalla_competencias.feature`). La implementación y su verificación quedan en T040 a T045.
+
 ### BR-RESULTADOS-20: Las tres cifras de la meta siguen la regla del R-17 (propuesta)
-- La numeración salta de BR-RESULTADOS-15 a BR-RESULTADOS-20, porque la rama de la spec 011 reserva BR-RESULTADOS-16 a BR-RESULTADOS-19.
 - `alumnos_para_la_meta` es el menor entero n entre 0 y `calificados` cuyo `ROUND(100 × n / calificados, 1)` llega a `meta_pct`. Lo calcula una función pura de `abet_carga/resultados.py`, junto a `en_meta()`, con `Decimal` y el redondeo de la mitad hacia arriba que aplica `numeric` en PostgreSQL. La meta entra como el `Decimal` de `meta_logro_pct` de la vista y nunca como el número de punto flotante de `cifra()`, porque 13 de 16 da 81,25, que `numeric` sube a 81,3 y un número de punto flotante deja en 81,2 (J-96).
 - `faltan_para_la_meta` es el mayor entre 0 y `alumnos_para_la_meta` menos `logrados`, y `pasa_la_meta_por` es el mayor entre 0 y `logrados` menos `alumnos_para_la_meta`. Las tres claves viajan como enteros JSON y son nulas si y solo si `en_meta` es nulo, como en un PI sin calificaciones o en un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definidos, así que un nulo nunca viaja como 0.
 - `faltan_para_la_meta` vale 0 si y solo si `en_meta` es verdadero, porque el porcentaje redondeado crece con los logrados y la función busca el menor n que llega a la meta.

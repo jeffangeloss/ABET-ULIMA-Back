@@ -1,20 +1,20 @@
 # Tasks: Evolución del curso y competencias por estadío
 
-**Input**: spec.md, plan.md · **Estado al 2026-11-25**: borrador, espera la aprobación de Jefferson, con D-32, D-38, D-57, D-59, D-60 y J-72 a J-77 en sus valores provisionales, D-50 en la spec 008 y D-56 cerrada el 2026-11-25 en la spec 009. La construcción empieza después de construir la spec 010 (J-77). Cada tarea lleva su estimación en horas, que suma unas 62,5
+**Input**: spec.md, plan.md · **Estado al 2026-12-07**: spec aprobada por la fusión del PR #64 y enmendada a las 13:13 (Lima) por la decisión «idéntica con profesor». D-32, D-38, D-59, D-60 y J-114 conservan sus valores provisionales. Las estimaciones de T003 a T054 suman 74,5 h e incluyen T010.
 
 Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[Base]` es la base como código de `db/` con sus pruebas en el clúster desechable o su corrida en Neon desde el Windows, y `[Jefferson]` marca lo que solo él decide, autoriza o corre. Mientras J-72 conserve su valor provisional, ninguna tarea escribe en develop ni en la rama principal de Neon. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar.
 
 ## Fase 0 · Descubrimiento
 
 - [x] T001 Candidatas, auditoría con tres lentes y el crítico, spec y cinco `.feature` · 2026-11-25
-- [ ] T002 [Jefferson] Aprobar la spec y J-72 a J-77 · 0,5 h
-- [ ] T003 [Jefferson] Llevar D-59 a Claudia León y a la coordinación, recordar D-32, D-38 y D-57 a la coordinación de Ambiental y a la Oficina de Calidad y llevar D-60 a la coordinación de Industrial [US-100] [US-102] [US-103] · 0,5 h
+- [x] T002 [Jefferson] Aprobación de la spec mediante la fusión del PR #64 y decisión «idéntica con profesor» para P9 y P10 · 2026-12-07
+- [ ] T003 [Jefferson] Llevar D-59 a Claudia León y a la coordinación, recordar D-32 y D-38 a la coordinación de Ambiental y a la Oficina de Calidad y llevar D-60 a la coordinación de Industrial [US-100] [US-102] [US-103] · 0,5 h
 
 ## Fase 1 · Contrato
 
-- [ ] T010 [Back] BR-RESULTADOS-16 a BR-RESULTADOS-19 (propuestas) en `specs/features/resultados/resultados.spec.md`, con la ruta 23, las rutas 24 y 25, la unidad «mediciones» y P9 y P10 sin profesores ni orden por resultado, y el cambio fechado de BR-RESULTADOS-10 [US-100] [US-102] [US-104] · 1,5 h
-- [ ] T011 [Front] §17 de `docs/03-api/contrato.md` con las rutas 23, 24 y 25, su lista cerrada de claves y un ejemplo inventado, la tabla general con la ruta 19 reservada, `docs/specs/api-contracts.md` y `docs/specs/feature-index.md` [US-100] [US-102] [US-104] · 2 h
-- [ ] T012 [Front] ADR-011 «Evolución del curso y competencias por estadío», que enmienda ADR-010 y la §16.4 del contrato, y la sección 14 de `docs/01-arquitectura/frontend.md` con P9 y P10 [US-101] [US-103] · 1,5 h
+- [x] T010 [Back] BR-RESULTADOS-16 a BR-RESULTADOS-19 (propuestas) en `specs/features/resultados/resultados.spec.md`, con las rutas 23 a 25, la unidad «mediciones» y la excepción fechada de BR-RESULTADOS-10 para P9 y P10 [US-100..US-104] · 1,5 h
+- [ ] T011 [Front] §17 de `docs/03-api/contrato.md` con las rutas 23, 24 y 25, sus listas cerradas, el filtro de profesor y un ejemplo inventado, la tabla general con la ruta 19 reservada, `docs/specs/api-contracts.md` y `docs/specs/feature-index.md` [US-100] [US-102] [US-104] · 2 h
+- [ ] T012 [Front] ADR-011 «Evolución del curso y competencias por estadío», que enmienda ADR-010 y la §16.4 del contrato, y la sección 14 de `docs/01-arquitectura/frontend.md` con P9 y P10, su excepción y el valor provisional de J-114 [US-101] [US-103] · 1,5 h
 
 ## Fase 2 · Base y datos
 
@@ -27,18 +27,18 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 ## Fase 3 · Back
 
-- [ ] T030 [Back] Escribir primero los escenarios de US-100 y después la ruta 23 en `app/rutas/resumen_curso.py`, que recorre `periodos_visibles()` y llama a `resumen_del_curso()` por periodo en una transacción READ ONLY con REPEATABLE READ, con el guardián, el orden 401, 403 y 422, la lista cerrada de claves y la ruta en `test_rutas_protegidas.py` y `tests/rutas_registradas.py` [US-100] · 4 h
-- [ ] T031 [Back] Escribir primero los escenarios de US-102 y después la consulta de competencias en `abet_carga/resultados.py` y la ruta 24 en `app/rutas/resumen_carrera.py` (propuesta), con la carrera de `alcance_de()`, las secciones de cada celda de FR-005 con las que no tienen carga PUBLICADA en `sin_dato`, el `estado` de cada sección, el 422 de la carrera, la lista vacía para el alcance CURSO, la lista cerrada de claves y la aserción de 0 mediciones sin estadío [US-102] · 6 h
-- [ ] T032 [Back] Escribir primero los escenarios de US-104 y después la ruta 25, con la consulta de T031 por periodo visible, el parámetro opcional `carrera`, la lista vacía para el alcance CURSO y el 422 de la competencia y de la carrera [US-104] · 2,5 h
+- [ ] T030 [Back] Escribir primero las pruebas de US-100 y después la ruta 23 en `app/rutas/resumen_curso.py`. Leer los docentes de las secciones visibles, aplicar el filtro de FR-010, reutilizar `resumen_del_curso()` por periodo en una sola transacción y devolver `desaprobados` y periodos y secciones por porcentaje descendente. Probar el alcance, la lista cerrada, los nulos y los empates. Registrar la ruta y los pasos [US-100] · 6 h
+- [ ] T031 [Back] Escribir primero las pruebas de US-102 y después la consulta de competencias y la ruta 24. Aplicar el filtro a las secciones visibles de FR-005 antes de agregarlas, tomar los docentes sin multiplicar mediciones y devolver nombres, promedio de sección y desaprobados. Probar orden descendente de secciones, nulos, alcance, validación, lista cerrada y 0 mediciones sin estadío [US-102] · 8 h
+- [ ] T032 [Back] Escribir primero las pruebas de US-104 y después la ruta 25 con la consulta filtrada de T031 por periodo visible, las opciones de profesor de la competencia y las listas cerradas. Probar su concordancia con la ruta 24 y la validación de competencia, carrera y profesor [US-104] · 3,5 h
 
 ## Fase 4 · Front
 
-- [ ] T040 [Front] Escribir primero los Vitest de los escenarios `@delegado_a_vitest` de US-101 y después P9 en `src/pantallas/EvolucionCurso.tsx`, con una fila por periodo, su barra de dos tramos, su promedio, su conteo de secciones, el detalle por sección, la franja provisional y el periodo sin cargas, y las piezas exportadas de `ResumenCurso.tsx` [US-101] · 5 h
-- [ ] T041 [Front] La vista `evolucion` en `src/App.tsx` con `#/evolucion?asignatura=`, el menú de la coordinación, el enlace desde P7 y P8, el selector de curso con la ruta 21 del periodo de la cabecera y la ruta 23 en `src/servicios/api.ts` y `tipos.ts` [US-101] · 2 h
-- [ ] T042 [Front] Escribir primero los Vitest de los escenarios `@delegado_a_vitest` de US-103 y después P10 en `src/pantallas/CompetenciasEstadio.tsx`, con la matriz en la región «Matriz de competencias», el detalle de cada celda, la unidad «mediciones», «Sin SO asociado», «Sin medición en el periodo», los estados vacíos de Industrial y de la coordinación de un curso, la vista `competencias` y el menú solo para el alcance CARRERA [US-103] · 6 h
-- [ ] T043 [Front] Escribir primero el Vitest del escenario de US-104 y después el selector «Competencia» de P10 con la tabla de periodos por estadío, y las rutas 24 y 25 en `src/servicios/api.ts` y `tipos.ts` [US-104] · 2,5 h
-- [ ] T044 [Front] P9 y P10 en la lista `PANTALLAS` de `e2e/visual.spec.ts` con su caso de `api_simulada.ts`, a 375 px y con teclado [US-101] [US-103] · 1,5 h
-- [ ] T045 [Front] Pruebas de humo con Playwright `e2e/humo_evolucion.spec.ts` y `e2e/humo_competencias.spec.ts`, primero contra `scripts/api_local.sh` con los datos de la demostración, donde `coordinador.quimica@example.invalid` ve en P9 60,0 %, 66,7 % y 80,0 % en ese orden y `coordinacion@example.invalid` ve en P10 60,0 %, 80,0 % y 90,0 % para G4, y después contra la vista previa de la demostración, donde solo afirma 2025-1 y 2025-2 en P9 y 2024-2 en P10, y 2026-2 solo si la siembra no omitió esas asignaturas (SC-003), sin afirmar la fila de 2026-1 ni guardar capturas [US-101] [US-103] · 2,5 h
+- [ ] T040 [Front] Escribir primero las pruebas de Vitest de US-101 y después P9. Dibujar el área y las barras de FR-011 según J-114, con el orden de AD-109, sus cifras escritas, nulos y franja provisional. Mostrar la tabla de sección y profesor con color relativo al rango [US-101] · 7,5 h
+- [ ] T041 [Front] Integrar P9 en el menú de coordinación con el fragmento `#/evolucion?asignatura=`, el enlace desde P7 y P8 y el selector de curso de la ruta 21. Tipar la ruta 23 e incorporar «Profesor» con «Todos», nueva consulta y actualización de las cifras y el detalle [US-101] · 3 h
+- [ ] T042 [Front] Escribir primero las pruebas de Vitest de US-103 y después P10. Mostrar la matriz con su orden curricular y el detalle por celda con una tabla de secciones y profesores en porcentaje descendente y con color relativo al rango. Conservar «mediciones», los estados vacíos, el menú de alcance CARRERA y la franja provisional [US-103] · 7,5 h
+- [ ] T043 [Front] Escribir primero las pruebas de Vitest de US-103 y US-104 y después tipar las rutas 24 y 25. Compartir «Profesor» entre matriz, detalle y evolución, y dibujar el área y las barras por competencia y estadío según FR-011, AD-109 y J-114 [US-103] [US-104] · 4 h
+- [ ] T044 [Front] P9 y P10 en la lista `PANTALLAS` de `e2e/visual.spec.ts` con su caso de `api_simulada.ts`, a 375 px, con foco en el filtro «Profesor» y en los detalles, y sin desborde de página [US-101] [US-103] · 2 h
+- [ ] T045 [Front] Pruebas de humo con Playwright `e2e/humo_evolucion.spec.ts` y `e2e/humo_competencias.spec.ts`, primero contra `scripts/api_local.sh` con los datos de la demostración, donde `coordinador.quimica@example.invalid` ve en P9 80,0 %, 66,7 % y 60,0 % en ese orden y `coordinacion@example.invalid` ve en P10 60,0 %, 80,0 % y 90,0 % para G4, con verificación local del filtro de profesor, el orden y los gráficos, y después contra la vista previa de la demostración, donde solo afirma 2025-1 y 2025-2 en P9 y 2024-2 en P10, y 2026-2 solo si la siembra no omitió esas asignaturas (SC-003), sin afirmar la fila de 2026-1 ni guardar capturas [US-101] [US-103] · 3 h
 
 ## Fase 5 a 7 · Pruebas, auditoría y despliegue
 

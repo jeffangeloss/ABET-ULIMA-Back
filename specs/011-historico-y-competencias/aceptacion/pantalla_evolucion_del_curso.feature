@@ -1,8 +1,8 @@
 # language: es
 #
 # Escenarios de aceptación de US-101 de la spec 011-historico-y-competencias (épica EP-11, propuesta). P9 «Evolución
-# del curso» dibuja lo que trae la ruta 23, con una fila por periodo y el detalle de sus secciones, sin profesores y sin
-# biblioteca de gráficos (J-24 de la spec 004, que recogen ADR-008 y ADR-010, y ADR-011, propuesta).
+# del curso» dibuja lo que trae la ruta 23, con filtro «Profesor», área del promedio, barras de
+# aprobados y desaprobados y detalle de secciones con sus profesores (FR-011 y J-114).
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
 #
@@ -14,14 +14,13 @@
 #   los de P6 y P8.
 
 Característica: Pantalla de la evolución del curso
-  Como coordinación de Química General, quiero ver una fila por periodo con la cifra del curso y abrir cada periodo
-  para ver sus secciones, para saber si el curso mejora entre ciclos.
+  La coordinación de Química General filtra la evolución por profesor y consulta las cifras de cada periodo y sección.
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
-  Escenario: P9 escribe una fila por periodo en orden cronológico con su cifra
+  Escenario: P9 escribe una fila por periodo en porcentaje descendente con su cifra
     Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
-    Entonces P9 trae las filas 2025-1, 2025-2 y 2026-1 en ese orden
+    Entonces P9 trae las filas 2026-1, 2025-2 y 2025-1 en ese orden
     Y la fila de 2025-1 dice «6 de 10 alumnos en el nivel esperado o superior (60,0 %)» y «Debajo de la meta»
     Y la fila de 2025-2 dice «8 de 12 alumnos en el nivel esperado o superior (66,7 %)» y «Debajo de la meta»
     Y la fila de 2026-1 dice «12 de 15 alumnos en el nivel esperado o superior (80,0 %)» y «En la meta»
@@ -35,33 +34,35 @@ Característica: Pantalla de la evolución del curso
     Y la fila de 2026-1 dice «2 de 3 secciones publicadas en la meta» y «1 sección sin carga publicada»
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
-  Escenario: La barra de cada periodo lleva su cifra escrita
+  Escenario: P9 dibuja el área del promedio y las barras de aprobados y desaprobados
     Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación abre P9 de 5643
-    Entonces la barra de 2025-1 dice «Nivel esperado o superior, 6 alumnos, 60,0 %» y «Debajo del nivel esperado, 4 alumnos, 40,0 %»
-    Y cada barra marca «Meta 80 %» y lleva aria-hidden, con su cifra escrita en la fila
+    Entonces el área escribe 3,07, 2,75 y 2,70 por promedio descendente
+    Y las barras escriben 12 y 3, 8 y 4 y 6 y 4 como aprobados y desaprobados en ese orden
+    Y la leyenda permite distinguir cada serie sin depender del color
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
-  Escenario: El detalle de un periodo trae sus secciones en orden de número con la meta absoluta
+  Escenario: El detalle de un periodo ordena las secciones y colorea el porcentaje por rango
     Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
     Cuando la coordinación despliega el periodo 2025-2 y después el 2026-1
-    Entonces 2025-2 trae la 701 con «75,0 %» y «Debajo de la meta», la 702 con «80,0 %» y «En la meta» y la 703 con «33,3 %» y «Debajo de la meta»
-    Y en 2026-1 la 702 dice «80,0 %» y «En la meta» aunque sea el menor porcentaje en la meta de la tabla
+    Entonces en 2025-2 la 702, la 701 y la 703 aparecen en ese orden y cada fila trae su profesor inventado, aprobados, promedio y porcentaje
+    Y 80,0 % usa el extremo superior de esa tabla y 33,3 % el inferior
+    Y en 2026-1 el mismo 80,0 % usa un color intermedio y conserva «En la meta»
+    Y la 704 queda al final con «Sin profesor asignado» y sin color de porcentaje
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: Un periodo sin cargas publicadas no dibuja una barra de 0 %
     Dado la respuesta de la ruta 23 con el periodo 2025-1 en calificados 0 y nulos
     Cuando la coordinación abre P9 de 5643
-    Entonces la fila de 2025-1 dice «Sin carga publicada» y no dibuja barra ni porcentaje
+    Entonces la fila de 2025-1 dice «Sin carga publicada» y no dibuja punto de promedio, barra ni porcentaje
     Y las filas de 2025-2 y 2026-1 conservan su barra
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
-  Escenario: P9 no muestra profesores ni ordena por resultado
-    Dado la respuesta de la ruta 23 con 5643 en 2025-1, 2025-2 y 2026-1
-    Cuando la coordinación abre P9 de 5643
-    Entonces las filas van en orden de periodo y no de porcentaje, y ningún control ordena por porcentaje
-    Y ninguna celda trae un correo ni el texto «Profesor Inventado»
-    Y ninguna línea ni fila une la 701 de un periodo con la 701 de otro
+  Escenario: P9 filtra gráficos y tabla por profesor
+    Dado la respuesta de la ruta 23 con «Profesor Inventado Setecientos Uno» y otra opción visible
+    Cuando la coordinación elige «Profesor Inventado Setecientos Uno» en el selector «Profesor»
+    Entonces P9 pide la ruta 23 con ese filtro y actualiza las dos gráficas y la tabla con la respuesta filtrada
+    Y al volver a «Todos» pide la evolución sin el parámetro profesor
 
   @spec011 @corte1 @US-101 @delegado_a_vitest
   Escenario: P9 marca las cifras provisionales
@@ -90,4 +91,4 @@ Característica: Pantalla de la evolución del curso
   Escenario: P9 a 375 px no se desplaza a lo ancho y se recorre con teclado
     Dado la coordinación en P9 con la API simulada a 375 px de ancho
     Entonces la página no se desplaza a lo ancho
-    Y cada barra tiene su cifra en texto y el foco recorre los periodos y sus secciones en orden
+    Y cada barra tiene su cifra en texto y el foco alcanza el selector «Profesor» y los detalles de los periodos

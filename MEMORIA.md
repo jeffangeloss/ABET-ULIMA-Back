@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `chore/version-0.4.4` desde `develop`, con la spec 016 del PR #86
+- **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 a las 15:51 (PR #85)
-- **Último cambio**: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
-- **En curso**: la versión 0.4.4 hacia `main`; el Back sale antes o junto con el Front. Sin migraciones
-- **Siguiente paso**: el PR «Versión 0.4.4» de `develop` a `main` y el tag `v0.4.4`; con la 016 en Production, el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (en seco ya dio `nuevas:1,cambiadas:0,iguales:17`) y el humo T087
+- **Último cambio**: enmienda de la spec 011 para P9 y P10 «idéntica con profesor» y cierre documental de T010
+- **En curso**: el contrato de P9 y P10, con T010 terminada y T011 y T012 pendientes
+- **Siguiente paso**: completar el contrato del Front y verificar la suite completa en un entorno que pueda iniciar PostgreSQL antes del trabajo de implementación
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 17:49 (Lima) · feat/011-historico-y-competencias · Enmienda de P9 y P10 con profesor
+- Quién: Codex, sin subagentes.
+- Qué cambió: la spec, el plan, las tareas, la revisión y cuatro archivos Gherkin de la 011 documentan el filtro, la tabla con profesor y los gráficos de P9 y P10. T010 incorpora BR-RESULTADOS-16 a BR-RESULTADOS-19 y la excepción fechada de BR-RESULTADOS-10.
+- Por qué: Jefferson elige «idéntica con profesor» el 2026-12-07 a las 13:13 (Lima). La enmienda aplica D-57, el orden de AD-109 y la propuesta J-114 de gráficos SVG.
+- Lo que debe hacer, cómo se probó: `uv run --offline pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas. El analizador de Gherkin lee directamente los cinco archivos de la 011 y reconoce 89 escenarios en español.
+- Lo que no debe hacer, cómo se probó: `grep -rn '—' specs/011-historico-y-competencias specs/features/resultados` no encuentra guiones largos. La revisión del diff confirma que los ejemplos llevan solo docentes inventados y que el cambio no alcanza el código.
+- Correcciones: los escenarios de privacidad permiten nombres docentes solo en las claves de FR-010. Los de orden distinguen las listas por resultado del orden curricular de la matriz.
+- Cómo se reporta: `CHANGELOG.md` y un commit documental local en la rama de trabajo, sobre la copia aislada del mismo commit base.
+- Pendiente y siguiente paso: aplicar el commit al worktree del equipo, que el entorno deja en solo lectura. `uv run --offline pytest -q -x tests` queda pendiente de un entorno con memoria compartida para PostgreSQL. `initdb` devuelve «could not create shared memory segment: Operation not permitted» tanto en la base como con la enmienda. Siguen T011 y T012 en el Front.
 
 ### 2026-12-07 17:13 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
 - Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.
