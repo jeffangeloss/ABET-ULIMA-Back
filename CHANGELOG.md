@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta y pendiente de la aprobación de Jefferson, en siete `.feature` con 66 escenarios y 77 casos. Propone la ruta 22 `GET /api/resumen-curso/r18.xlsx` con un libro de cinco hojas marcado como propuesta y su botón en P8, la J-51 ligera para que una cuenta COORDINADOR suba y declare en la sección que dicta dentro de su alcance, su nombre en D10 del R-17, el campo `puede_subir` de la ruta 4, Q20 con la condición de fuera de alcance, `registrar_coordinacion.py --carrera`, el plan de Ambiental y las claves de las cuentas reales en la rama principal con un pedido explícito, la baja de coordinacion@example.invalid con el control Q22 y un humo de solo lectura con la cuenta del Director, sin migraciones. Registra los `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`.
+
 ## [0.4.2] - 2026-12-07
 
 ### Corregido

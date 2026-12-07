@@ -13,13 +13,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `chore/version-0.4.2` desde `develop` (926cbab)
-- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.2 está en preparación
-- **Último cambio**: la spec 005 suma a US-47 el escenario `@delegado_a_vitest` «P4 avisa que hay cambios sin declarar», que construye el Front. Antes, en la misma rama, los rechazos por fila de un export con niveles inválidos y un estudiante sin nota (BR-CARGA-16), el conteo de frecuencias del R-17 con 1 y 2 PI (BR-R17-02) y lo que XML 1.0 no admite en U+FFFD (BR-R17-04)
-- **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
-- **Siguiente paso**: la suite completa de la rama y el PR a `develop`; en el Front, el aviso de «P4 avisa que hay cambios sin declarar» con su prueba de Vitest del mismo título y el consejo de P4 para una carga RECHAZADA con filas aceptadas sin niveles
-- **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
+- **Rama de trabajo**: `docs/016-r18-y-doble-rol` desde `develop` (d7f0aca), sin push
+- **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
+- **Último cambio**: nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
+- **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; en paralelo, la spec 017 de las páginas 2 y 3 del tablero de Stefanny para la coordinación, y pedir a la carrera la plantilla del R-18 (D-72)
+- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+
 
 ## Plantilla de una entrada
 
@@ -36,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
+- Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.
+- Qué cambió: nace `specs/016-r18-y-doble-rol/` con `revision-historias.md`, `spec.md`, `plan.md` (fases 0 a 7), `tasks.md` (unas 44 horas) y siete `.feature` con 66 escenarios y 77 casos (56 para pytest-bdd, 7 delegados a Vitest y 3 a Playwright). `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los siete archivos y suma su prueba de conteo, y `specs/README.md` y `CHANGELOG.md` suman la spec. No cambia código de producto, migraciones, rutas, reglas vivas ni el contrato del Front.
+- Por qué: el pedido de Jefferson del 2026-12-07 («Deseo que se use la cuenta real de todos, el sistema tiene que estar listo para usarse y generar el R17 y R18 por favor») y sus respuestas «Propuesta desde el R-17 (Recomendado)», «Solo coordinación», «Darla de baja (Recomendado)» y «Solo los 5 de Ambiental (Recomendado)».
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 260 passed, con los 66 escenarios de US-129 a US-142, cada uno con @spec016, @corte1 y una sola historia de su archivo. `bash scripts/preflight.sh` da «Revisión previa sin fallas (todo)», sin la variable de huellas, y `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos sin cambiar `cumplimiento.md`.
+- Lo que no debe hacer, cómo se probó: los escenarios usan solo cuentas de `example.invalid` y `ejemplo.test` y códigos 99, ninguno escribe un correo, un nombre o una clave reales, y la misma prueba falla si un escenario lleva a la vez @delegado_a_vitest y @playwright o una historia ajena a su archivo.
+- Correcciones: la cifra del curso del escenario de los niveles decía 18 calificados y logro 55,6, y se corrige a 17 y 58,8 al recalcular 11 más 6. Dos líneas del registro de la prueba pasaban de 120 caracteres y se parten. El crítico de completitud convierte el escenario de la baja sin otra coordinación en un esquema de tres casos (sin cuenta del Director, con ella sin credencial y con ella dada de baja), por eso los casos pasan de 75 a 77; nombra por su título los escenarios de la spec 008 que T036 reescribe, que antes iban por un número de línea corrido en uno; ubica `guardarArchivo` en `src/servicios/archivo.ts` y `etapas()` en `abet_carga/avance.py`; parte tres oraciones de más de 55 palabras; y suma a SC-005 el R-18 de cada uno de los cinco cursos con carga publicada.
+- Cómo se reporta: este registro, `specs/README.md`, `CHANGELOG.md` y el informe al flujo de la sesión principal. Sin commit, push ni PR.
+- Pendiente y siguiente paso: la aprobación de Jefferson (T003), D-72 a D-76 con la carrera y la fase 1 de contrato. No se corrió la suite completa.
 
 ### 2026-12-07 02:12 (Lima) · chore/version-0.4.2 · El aviso de puntaje solo sale si es verdad
 - Quién: el implementador (Sonnet), sin subagentes; decidido sin Jefferson, revisable.
