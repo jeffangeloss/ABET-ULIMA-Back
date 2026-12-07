@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `fix/ingreso-sin-espera`, desde `develop` (176fe12), sin push
+- **Rama de trabajo**: `chore/version-0.4.3` desde `develop` (4d4d9be)
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: la cookie compañera `abet_hay_sesion` avisa al Front si hay sesión sin pedir nada a la API. Antes, la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **Último cambio**: el número de versión 0.4.3, con el ingreso sin espera (entrada del 2026-12-07 15:00). Antes: la cookie compañera `abet_hay_sesion` avisa al Front si hay sesión sin pedir nada a la API. Antes, la spec 011 queda aprobada por fusión, con sus rutas renumeradas a 23, 24 y 25. Antes, la spec 016 entra a `develop` con el PR #82. Antes, nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
 - **En curso**: la construcción de las specs 016 y 011, aprobadas por fusión de sus PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
 - **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; después, la construcción de la 011 (P9 y P10, rutas 23 a 25), y pedir a la carrera la plantilla del R-18 (D-72)
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -37,6 +37,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 15:00 (Lima) · chore/version-0.4.3 · Número de versión 0.4.3
+- Quién: Claude Code (Opus), orquestador de la sesión del ingreso sin espera, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.3 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.3] - 2026-12-07» con lo que estaba en «Sin publicar».
+- Por qué: Jefferson pidió que el sistema abra sin «Cargando» ni transiciones; la 0.4.3 lleva a Production la cookie compañera `abet_hay_sesion` del Back y el ingreso sin espera del Front. No trae migraciones.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest -q` antes del commit.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código.
+- Pendiente y siguiente paso: el PR «Versión 0.4.3» de `develop` a `main`; el Back se publica antes que el Front.
 
 ### 2026-12-07 14:30 (Lima) · fix/ingreso-sin-espera · Cookie compañera abet_hay_sesion
 - Quién: Claude Code (Sonnet), como agente back-cookie-aviso del equipo «Ingreso», sin subagentes.
