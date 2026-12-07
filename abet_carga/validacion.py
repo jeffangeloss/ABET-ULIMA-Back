@@ -47,9 +47,12 @@ validar(libro, contexto) sigue los pasos 8 y 9 de BR-CARGA-03.
    más de cuatro cifras significativas queda fuera de la escala sin convertirse a entero, porque
    int() lanza ValueError desde las 4 300 cifras. Una celda de PI vacía no rechaza la fila y se
    guarda SIN_EVIDENCIA.
-5. Si hay filas aceptadas y ninguna trae un nivel en las columnas de los PI del plan, la carga entera
-   queda rechazada con SIN_CALIFICACIONES y RECHAZA_CARGA, con la forma del paso 2 (spec 003, US-36 y
-   D-31). Si ninguna fila se acepta, la carga sigue sin ser publicable, con sus rechazos de fila.
+5. Si hay filas aceptadas, ninguna trae un nivel en las columnas de los PI del plan y ninguna fila se
+   rechaza por NIVEL_FUERA_DE_ESCALA ni NIVEL_NO_NUMERICO, la carga entera queda rechazada con
+   SIN_CALIFICACIONES y RECHAZA_CARGA, con la forma del paso 2 (spec 003, US-36 y D-31). Si alguna fila
+   se rechaza por su nivel, la carga no es publicable y guarda sus rechazos de fila y sus avisos
+   (cambio del 2026-12-07). Si ninguna fila se acepta, la carga sigue sin ser publicable, con sus
+   rechazos de fila.
 
 Ningún Rechazo lleva el valor leído, y las filas aceptadas ocultan su código y sus niveles en la
 representación (BR-CARGA-17).
@@ -90,6 +93,8 @@ _ENTERO = re.compile(r"[+-]?(?P<cifras>[0-9]+)(?:[.,]0{1,2})?")
 # lanza ValueError desde las 4 300 cifras.
 _CIFRAS_SIGNIFICATIVAS = 4
 _FUERA_DE_ESCALA = 10_000
+# Motivos de una fila rechazada por el nivel que trae, que no cuentan como un archivo sin calificaciones (BR-CARGA-16).
+_MOTIVOS_DE_NIVEL = frozenset({Motivo.NIVEL_FUERA_DE_ESCALA, Motivo.NIVEL_NO_NUMERICO})
 _CURSO = re.compile(r"(?:^|_)(?P<periodo>[0-9]{4}[0-2])_(?P<asignatura>[0-9]{6}|[0-9]{4})_(?P<seccion>[0-9]{1,5})$")
 _NOMBRE_DE_BLACKBOARD = re.compile(r"gc_(?P<curso>.+)_fullgc_[^/\\]*\.(?i:xlsx|csv|xls)")
 
@@ -141,7 +146,11 @@ def validar(libro: LibroLeido, contexto: ContextoSeccion, *, confirmar_seccion: 
     if declarada is None:
         avisos = (*avisos, Rechazo(Motivo.SECCION_SIN_DECLARAR, Efecto.AVISO, None, None))
     aceptadas, rechazos = _filas(libro, columnas)
-    if aceptadas and not any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones):
+    # Cambio del 2026-12-07. Una fila rechazada por su nivel trae un nivel del archivo fuera de la escala o que no es un
+    # número, así que no es SIN_CALIFICACIONES: la carga queda sin publicar con sus rechazos de fila y sus avisos.
+    sin_niveles = not any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones)
+    niveles_rechazados = any(rechazo.motivo in _MOTIVOS_DE_NIVEL for rechazo in rechazos)
+    if aceptadas and sin_niveles and not niveles_rechazados:
         return Validacion(filas_de_datos=libro.filas_de_datos, rechazo_de_carga=_de_carga(Motivo.SIN_CALIFICACIONES))
     return Validacion(
         filas_de_datos=libro.filas_de_datos,

@@ -34,9 +34,10 @@ Lo que fija esta función, con lo que la spec viva o el contrato marcan como (pr
    con la lectura de validacion.seccion_declarada(). SIN_CALIFICACIONES, el rechazo de una carga
    cuyas filas aceptadas no traen ningún nivel, tiene el mensaje de la spec 003 (US-36 y D-31), con
    fila y pi nulos.
-5. mensaje resume el motivo de una carga RECHAZADA, que es el de su RECHAZA_CARGA o, si la carga
-   rechaza todas sus filas, «Ninguna fila se pudo aceptar. La carga no se publicó.». En los demás
-   estados es nulo.
+5. mensaje resume el motivo de una carga RECHAZADA, que es el de su RECHAZA_CARGA o, si no lo tiene
+   (la carga rechaza todas sus filas o, desde el 2026-12-07, sus filas aceptadas no traen niveles y
+   otras se rechazan por su nivel), «Ninguna fila se pudo aceptar. La carga no se publicó.». En los
+   demás estados es nulo.
 6. hoja es archivo_origen.hoja tal como está, nula en un export de texto (spec 003, US-34). La
    constancia no la reemplaza por ningún texto, y es el R-17 el que muestra «Sin hoja (export de
    texto)» en su hoja «Constancia».

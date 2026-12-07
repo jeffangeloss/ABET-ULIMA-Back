@@ -362,7 +362,8 @@ def mensaje_de_carga_rechazada(
     """Mensaje del contrato para una carga RECHAZADA (BR-CARGA-11 a BR-CARGA-13 y BR-CARGA-16).
 
     rechazo es el RECHAZA_CARGA de la carga, o None si la carga queda RECHAZADA porque no acepta
-    ninguna fila. La sección, la asignatura y el periodo del archivo salen de lo que declaran su hoja o
+    ninguna fila o porque sus filas aceptadas no traen niveles y otras se rechazan por su nivel (cambio del
+    2026-12-07, con el mismo texto). La sección, la asignatura y el periodo del archivo salen de lo que declaran su hoja o
     su nombre, y los elegidos, del contexto de la sección.
     """
     if rechazo is None:
