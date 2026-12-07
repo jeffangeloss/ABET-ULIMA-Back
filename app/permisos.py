@@ -3,18 +3,24 @@
 Las reglas de negocio (business rules, BR) viven en specs/features/acceso/acceso.spec.md. El
 profesor ve, sube, reemplaza y lee solo en las secciones que acceso.docente_seccion le asigna. El
 coordinador lee todas las secciones de la carrera sin filas propias en acceso.docente_seccion, no sube
-una carga nueva y, desde el corte 2, reemplaza la carga publicada de cualquiera de ellas (valor
+una carga nueva (salvo en la sección que dicta, abajo) y, desde el corte 2, reemplaza la carga publicada de cualquiera de ellas (valor
 provisional de D-11, BR-CARGA-19). Un usuario inactivo, o que no existe, no ve ni alcanza ninguna sección.
 
 Desde la spec 008 (BR-ACCESO-13, T030), el alcance del coordinador sale de sus filas de
 acceso.coordinacion_alcance (V1_14), y una cuenta COORDINADOR sin filas no ve nada. Una fila de carrera da las
 secciones del periodo cuya asignatura está en el plan de estudios del catálogo vigente de esa carrera en ese
 periodo (valor provisional de J-50 para un curso compartido), y una fila de asignatura, las secciones de esa
-asignatura en el periodo de la fila. _ALCANCE une las filas de la cuenta. puede_subir() no cambia, así que el
-coordinador sigue sin subir una carga nueva, y puede_reemplazar() sigue el alcance de la lectura (D-52).
+asignatura en el periodo de la fila. _ALCANCE une las filas de la cuenta. El
+coordinador no sube una carga nueva, salvo en la sección que dicta, y puede_reemplazar() sigue el alcance de la lectura (D-52).
 alcance_de() resume el alcance para GET /api/sesion y periodos_visibles() da los periodos de la ruta 18.
-puede_declarar() deja escribir el análisis por indicador de las rutas 15 y 16 de la spec 005 solo al profesor asignado
-(BR-MEJORA-05). puede_ver_avance() deja leer la ruta 17 solo a una cuenta activa con rol COORDINADOR (BR-ACCESO-12) y no da secciones
+puede_declarar() deja escribir el análisis por indicador de las rutas 15 y 16 de la spec 005 al profesor asignado
+(BR-MEJORA-05).
+
+Desde la spec 016 (J-51 ligera, BR-ACCESO-17), puede_subir() y puede_declarar() admiten también a una cuenta COORDINADOR en
+la sección donde tiene fila en acceso.docente_seccion y que está en su alcance de coordinación (parámetro docente_alcanza
+de _ALCANCE). La lectura, el reemplazo, la lista de secciones visibles y los periodos no cambian, y una fila de
+docente_seccion fuera del alcance no da escritura ni lectura. secciones_donde_sube() da el campo puede_subir de la ruta 4.
+puede_ver_avance() deja leer la ruta 17 solo a una cuenta activa con rol COORDINADOR (BR-ACCESO-12) y no da secciones
 nuevas, porque las del avance son las de secciones_visibles() (BR-AVANCE-02).
 
 Las rutas de secciones, cargas, constancia y R-17 y el comando python -m abet_carga preguntan aquí
@@ -52,23 +58,31 @@ class SeccionVisible:
     numero: str
 
 
-# Una sola condición de alcance para las tres funciones. %(usuario)s y %(rol)s son parámetros de psycopg.
-_ALCANCE = """
-FROM abet.seccion s
-JOIN abet.periodo pe     ON pe.periodo_id = s.periodo_id
-JOIN abet.asignatura a   ON a.asignatura_id = s.asignatura_id
-JOIN acceso.usuario_autorizado u ON u.usuario_id = %(usuario)s AND u.activo
-WHERE ((u.rol = 'PROFESOR'
-       AND EXISTS (SELECT 1 FROM acceso.docente_seccion d
-                   WHERE d.usuario_id = u.usuario_id AND d.seccion_id = s.seccion_id))
-   OR (u.rol = 'COORDINADOR' AND %(coordinador_alcanza)s
-       AND EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+# Una sola condición de alcance para todas las funciones. %(usuario)s, %(coordinador_alcanza)s y %(docente_alcanza)s son
+# parámetros de psycopg. La coordinación lee y reemplaza en su alcance (coordinador_alcanza). Con docente_alcanza, una cuenta
+# COORDINADOR cuenta como profesor solo en la sección donde tiene fila en acceso.docente_seccion y que además está en su
+# alcance, así que una fila fuera de su alcance no da nada (J-51 ligera, spec 016, BR-ACCESO-17 y BR-ACCESO-18).
+_EN_EL_ALCANCE = """EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
                    WHERE ca.usuario_id = u.usuario_id
                      AND ((ca.asignatura_id = s.asignatura_id AND ca.periodo_id = s.periodo_id)
                           OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
                                      JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
                                      WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = s.periodo_id
-                                       AND pl.asignatura_id = s.asignatura_id)))))
+                                       AND pl.asignatura_id = s.asignatura_id)))"""
+_ASIGNADA = """EXISTS (SELECT 1 FROM acceso.docente_seccion d
+                   WHERE d.usuario_id = u.usuario_id AND d.seccion_id = s.seccion_id)"""
+_ALCANCE = f"""
+FROM abet.seccion s
+JOIN abet.periodo pe     ON pe.periodo_id = s.periodo_id
+JOIN abet.asignatura a   ON a.asignatura_id = s.asignatura_id
+JOIN acceso.usuario_autorizado u ON u.usuario_id = %(usuario)s AND u.activo
+WHERE ((u.rol = 'PROFESOR'
+       AND {_ASIGNADA})
+   OR (u.rol = 'COORDINADOR' AND %(coordinador_alcanza)s
+       AND {_EN_EL_ALCANCE})
+   OR (u.rol = 'COORDINADOR' AND %(docente_alcanza)s
+       AND {_ASIGNADA}
+       AND {_EN_EL_ALCANCE}))
 """
 
 _VISIBLES = (
@@ -77,6 +91,7 @@ _VISIBLES = (
     + " AND pe.codigo = %(periodo)s ORDER BY a.codigo, s.numero"
 )
 _UNA = "SELECT 1" + _ALCANCE + " AND s.seccion_id = %(seccion)s"
+_ALGUNAS = "SELECT s.seccion_id" + _ALCANCE + " AND s.seccion_id = ANY(CAST(%(secciones)s AS int[]))"
 _PERIODOS = ("SELECT pe.codigo" + _ALCANCE
              + " GROUP BY pe.codigo, pe.anio, pe.ciclo ORDER BY pe.anio DESC, pe.ciclo DESC")
 # Las carreras y las asignaturas de las filas de alcance de una cuenta COORDINADOR, sin repetidos y en orden.
@@ -110,14 +125,14 @@ class Alcance:
 
 def secciones_visibles(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[SeccionVisible]:
     """Secciones del periodo que el usuario ve, por asignatura y número (BR-ACCESO-07)."""
-    parametros = {"usuario": usuario_id, "periodo": periodo, "coordinador_alcanza": True}
+    parametros = {"usuario": usuario_id, "periodo": periodo, "coordinador_alcanza": True, "docente_alcanza": False}
     with conexion.transaction(), conexion.cursor(row_factory=class_row(SeccionVisible)) as cursor:
         return cursor.execute(_VISIBLES, parametros).fetchall()
 
 
 def periodos_visibles(conexion: Connection[Any], usuario_id: int) -> list[str]:
     """Periodos con al menos una sección que el usuario ve, del más reciente al más antiguo (BR-PERIODO-05)."""
-    parametros = {"usuario": usuario_id, "coordinador_alcanza": True}
+    parametros = {"usuario": usuario_id, "coordinador_alcanza": True, "docente_alcanza": False}
     with conexion.transaction():
         return [fila[0] for fila in conexion.execute(_PERIODOS, parametros).fetchall()]
 
@@ -139,8 +154,24 @@ def puede_ver_avance(conexion: Connection[Any], usuario_id: int) -> bool:
 
 
 def puede_subir(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:
-    """Si el usuario sube un export en la sección. En el corte 1 solo sube el profesor asignado (BR-ACCESO-08)."""
-    return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False)
+    """Si el usuario sube un export en la sección (BR-ACCESO-08 y BR-ACCESO-17).
+
+    Sube el profesor asignado y, desde la spec 016 (J-51 ligera), una cuenta COORDINADOR con fila en
+    acceso.docente_seccion en una sección que está también en su alcance de coordinación. La coordinación sin esa fila sigue
+    sin subir una carga nueva.
+    """
+    return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False, docente_alcanza=True)
+
+
+def secciones_donde_sube(conexion: Connection[Any], usuario_id: int, secciones: list[int]) -> set[int]:
+    """Las secciones dadas donde puede_subir() es verdadero para el usuario, en una sola consulta (BR-ACCESO-17).
+
+    Usa la misma condición de _ALCANCE que puede_subir(), así que el campo puede_subir de la ruta 4 y la ruta 5 nunca
+    discrepan.
+    """
+    parametros = {"usuario": usuario_id, "secciones": secciones, "coordinador_alcanza": False, "docente_alcanza": True}
+    with conexion.transaction():
+        return {fila[0] for fila in conexion.execute(_ALGUNAS, parametros).fetchall()}
 
 
 def puede_reemplazar(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:
@@ -160,14 +191,17 @@ def puede_leer(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> b
 def puede_declarar(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:
     """Si el usuario escribe el borrador y la declaración del análisis por indicador de la sección (BR-MEJORA-05).
 
-    Solo escribe el profesor asignado en acceso.docente_seccion, y el coordinador lee con puede_leer() sin escribir
-    (J-33 y AD-09). Vive aparte de puede_subir(), aunque hoy tenga su mismo alcance, porque la escritura del coordinador
-    de curso o de área queda para el R-18 (D-42).
+    Escribe el profesor asignado en acceso.docente_seccion y, desde la spec 016 (J-51 ligera, BR-ACCESO-17), una cuenta
+    COORDINADOR en la sección donde tiene esa fila dentro de su alcance. El resto de la coordinación lee con puede_leer() sin
+    escribir (J-33 y AD-09). Vive aparte de puede_subir(), aunque hoy tenga su mismo alcance, porque la escritura del
+    coordinador de curso o de área queda para el R-18 (D-42).
     """
-    return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False)
+    return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False, docente_alcanza=True)
 
 
-def _alcanza(conexion: Connection[Any], usuario_id: int, seccion_id: int, *, coordinador_alcanza: bool) -> bool:
-    parametros = {"usuario": usuario_id, "seccion": seccion_id, "coordinador_alcanza": coordinador_alcanza}
+def _alcanza(conexion: Connection[Any], usuario_id: int, seccion_id: int, *, coordinador_alcanza: bool,
+             docente_alcanza: bool = False) -> bool:
+    parametros = {"usuario": usuario_id, "seccion": seccion_id, "coordinador_alcanza": coordinador_alcanza,
+                  "docente_alcanza": docente_alcanza}
     with conexion.transaction():
         return conexion.execute(_UNA, parametros).fetchone() is not None

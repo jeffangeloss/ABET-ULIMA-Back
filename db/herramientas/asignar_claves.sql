@@ -7,8 +7,9 @@
 --
 -- Tres reglas, todas dentro de una sola transacción, así que un rechazo no escribe nada.
 --   1. Un correo que no termina en @example.invalid solo se acepta si la base lleva la marca «abet.entorno=preview»
---      (db/plataforma/neon/marcar_entorno.sql), que es la de develop. Con la marca de la rama principal o sin marca, la
---      transacción se detiene con CLAVES_DOMINIO.
+--      (db/plataforma/neon/marcar_entorno.sql), que es la de develop, o si lleva la marca «abet.entorno=production» de la
+--      rama principal y la corrida trae -v produccion=1 (spec 016, US-139, que pide --produccion a asignar_claves.py).
+--      Con la marca de la rama principal sin ese permiso, o sin marca, la transacción se detiene con CLAVES_DOMINIO.
 --   2. El correo debe existir en acceso.usuario_autorizado y estar activo, y esta herramienta nunca crea ni reactiva una
 --      cuenta. Si no, la transacción se detiene con CLAVES_SIN_CUENTA.
 --   3. Solo se guarda el hash, en acceso.credencial, con el reemplazo del anterior si existe, como en
@@ -22,6 +23,10 @@
     \echo 'CLAVES_DATOS: falta el correo, por ejemplo -v correo=docente410@example.invalid.'
     SELECT CAST('falta el correo' AS integer);
 \endif
+\if :{?produccion}
+\else
+    \set produccion 0
+\endif
 \getenv hash ABET_HASH_CLAVE
 \if :{?hash}
 \else
@@ -31,14 +36,16 @@
 
 BEGIN;
 SELECT set_config('abet.correo_pedido', lower(btrim(:'correo')), true),
-       set_config('abet.hash_pedido', :'hash', true) \gset
+       set_config('abet.hash_pedido', :'hash', true),
+       set_config('abet.produccion_pedida', :'produccion', true) \gset
 DO $$
 DECLARE
     pedido text := current_setting('abet.correo_pedido');
     marca  text := (SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database());
 BEGIN
-    IF pedido !~ '@example\.invalid$' AND marca IS DISTINCT FROM 'abet.entorno=preview' THEN
-        RAISE EXCEPTION 'CLAVES_DOMINIO: un correo que no es de example.invalid exige la marca preview y no se escribió nada.';
+    IF pedido !~ '@example\.invalid$' AND marca IS DISTINCT FROM 'abet.entorno=preview'
+       AND NOT (marca IS NOT DISTINCT FROM 'abet.entorno=production' AND current_setting('abet.produccion_pedida') = '1') THEN
+        RAISE EXCEPTION 'CLAVES_DOMINIO: un correo que no es de example.invalid exige la marca preview, o la marca production con --produccion, y no se escribió nada.';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM acceso.usuario_autorizado WHERE correo = pedido AND activo) THEN
         RAISE EXCEPTION 'CLAVES_SIN_CUENTA: el correo no existe o está inactivo y no se escribió nada.';

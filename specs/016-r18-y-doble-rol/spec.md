@@ -15,7 +15,7 @@ Prefijos e identificadores. La épica continúa la numeración (EP-16). Las hist
 
 Siglas y términos. Las de las specs 001 a 015 valen aquí. El R-18 es el reporte de medición por asignatura que pide el requisito N7 del cliente, y en esta spec es una propuesta armada desde el R-17, no la plantilla oficial (D-72). La rama principal es la rama de Neon con la marca `abet.entorno=production`, y develop es la de la marca `preview`. J-51 ligera es la regla por la que una cuenta COORDINADOR escribe en la sección donde tiene fila en `acceso.docente_seccion`, si esa sección también está en su alcance de coordinación, sin un segundo rol por correo.
 
-Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`# language: es`), en siete archivos. `r18_descarga.feature` contiene US-129, `r18_hojas.feature` US-130, US-131 y US-142, `r18_en_p8.feature` US-132, `coordinacion_que_dicta.feature` US-133, US-134 y US-136, `subir_desde_p2.feature` US-135, `puesta_en_marcha_ambiental.feature` US-137 a US-140 y `humo_con_la_cuenta_del_director.feature` US-141. Suman 66 escenarios con 77 casos, 56 en pytest-bdd, 7 delegados a Vitest y 3 a Playwright. La revisión por refutación está en `revision-historias.md`.
+Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`# language: es`), en siete archivos. `r18_descarga.feature` contiene US-129, `r18_hojas.feature` US-130, US-131 y US-142, `r18_en_p8.feature` US-132, `coordinacion_que_dicta.feature` US-133, US-134 y US-136, `subir_desde_p2.feature` US-135, `puesta_en_marcha_ambiental.feature` US-137 a US-140 y `humo_con_la_cuenta_del_director.feature` US-141. Suman 69 escenarios con 80 casos, 59 en pytest-bdd (con el de la cuenta de baja que suma la revisión del 2026-12-07), 7 delegados a Vitest y 3 a Playwright. La revisión por refutación está en `revision-historias.md`.
 
 ## Qué cambia y qué no
 
@@ -25,7 +25,7 @@ Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`#
 | `abet_carga/resultados.py` | `cifras_del_curso()`, la función interna con las cifras crudas en `Decimal` y los niveles por sección, sobre la que se arma `resumen_del_curso()` | La lista cerrada de claves de la ruta 20 y la regla de BR-RESULTADOS-13 y BR-RESULTADOS-14 |
 | `abet_carga/r18.py` (nuevo) y un escritor de celdas común con `abet_carga/r17.py` | El libro del R-18 propuesto con cinco hojas | El libro del R-17 y su plantilla |
 | `app/permisos.py` | `_ALCANCE` suma la condición de docente para la cuenta COORDINADOR, usada solo por `puede_subir()` y `puede_declarar()` | `secciones_visibles()`, `periodos_visibles()`, `puede_leer()`, `puede_reemplazar()` y `puede_ver_avance()` |
-| `abet_carga/r17.py` (`_PROFESORES`) | D10 toma toda cuenta activa con fila en `acceso.docente_seccion` y nombre | El resto del R-17 |
+| `abet_carga/r17.py` (`_PROFESORES`) | D10 toma toda cuenta, activa o dada de baja, con fila en `acceso.docente_seccion` y nombre | El resto del R-17 |
 | Ruta 4 `GET /api/secciones` | El campo aditivo `puede_subir` por sección | Las claves vigentes |
 | P8 y P2 del Front | El botón del R-18 en P8 y «Subir export» según `puede_subir` en P2 | La llegada por rol, P4, P7 y el .zip de la ruta 19 |
 | `db/herramientas/` | `registrar_coordinacion.py --carrera`, `asignar_claves.py --produccion`, el nombre de la cuenta COORDINADOR que dicta en `cargar_programacion` y la herramienta nueva de la baja | `cerrar_capacitacion.py`, `respaldar_neon.sh` y la regla de no cambiar `rol` ni reactivar cuentas |
@@ -170,7 +170,7 @@ Como administrador, quiero que el control Q20 y el informe de `cargar_programaci
 
 **Pantalla**: ninguna. Un control y una herramienta.
 
-**Acceptance Scenarios** (`coordinacion_que_dicta.feature`): Q20 no lista a una coordinación que dicta dentro de su alcance; Q20 lista a una coordinación con una fila de docente_seccion fuera de su alcance; la programación avisa según el alcance de la cuenta COORDINADOR que asigna.
+**Acceptance Scenarios** (`coordinacion_que_dicta.feature`): Q20 no lista a una coordinación que dicta dentro de su alcance; Q20 lista a una coordinación con una fila de docente_seccion fuera de su alcance; la programación avisa según el alcance de la cuenta COORDINADOR que asigna; la programación avisa que una cuenta COORDINADOR dada de baja no podrá subir ni declarar aunque su alcance cubra la sección.
 
 ---
 
@@ -196,7 +196,7 @@ Como administrador, quiero escribir en la rama principal el plan de medición co
 
 **Why this priority**: `cargar_programacion` no escribe planes y `plan_ambiental_2026_2.sql` exige la marca preview, así que hoy ninguna herramienta deja en la rama principal el plan de D-66, y una sección sin plan no recibe exports.
 
-**Independent Test**: con la marca production, el guion sin `-v principal=1` termina con error sin escribir, con el permiso y la huella escribe el PI 1.3 de 450003 y el PI 6.2 de 450004, una huella distinta deshace todo y la ruta 4 trae `tiene_plan` true en la sección nueva.
+**Independent Test**: con la marca production, el guion sin `-v principal=1` termina con error sin escribir, con el permiso y la huella escribe los 18 pares confirmados de D-66, una huella distinta deshace todo y la ruta 4 trae `tiene_plan` true en la sección nueva.
 
 **Base**: `abet.plan_medicion`, `abet.asignatura_so` y la vigencia AMB-2026. `db/datos/plan_ambiental_2026_2.sql`, BR-PERIODO-08, D-66, D-76 y AD-140.
 
@@ -273,7 +273,7 @@ Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y po
 - Secciones de un mismo curso con distinto nivel esperado o distinta meta. El curso deja vacíos los logrados, el logro y «En la meta», y «Por sección» los conserva (D-73).
 - Una sección con carga publicada y sin declaración. Entran sus cifras, su fila de acciones dice «Pendiente» y la Constancia la anota con DECLARACION_PENDIENTE (D-74).
 - TRATO_SIN_EVIDENCIA sigue pendiente. El logro es sobre calificados, como BR-RESULTADOS-13, y la hoja trae aparte los sin evidencia (D-75).
-- Una sección con más de cinco PI. El R-18 no tiene plantilla y no aplica SUPERA_PLANTILLA.
+- Una sección con muchos PI, por ejemplo los seis de 450002 (4.1 a 5.3) o más. El R-18 no tiene plantilla y no aplica SUPERA_PLANTILLA, que el R-17 reserva para más de seis PI (BR-R17-08, cambio del 2026-12-07).
 - Una causa o una acción que empieza por «=», «+», «-» o «@». La celda sale como texto con el escritor de celdas común.
 - Una cuenta COORDINADOR con fila de docente en una sección fuera de su alcance. No sube ni declara ahí, no ve esa sección y Q20 la lista.
 - La cuenta del Director ya existe como PROFESOR en la rama principal. `registrar_coordinacion.py` la rechaza con 1 y la historia de C-79 se reabre (J-104).
@@ -302,7 +302,7 @@ Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y po
 - **FR-015** `_PROFESORES` de `abet_carga/r17.py` toma a toda cuenta activa con fila en `acceso.docente_seccion` de la sección y con nombre, sin filtrar por rol. `cargar_programacion.sql` completa con `WHERE nombre IS NULL` el nombre de una cuenta COORDINADOR que el archivo asigna a una sección, sin cambiar `rol` ni `activo` (J-113).
 - **FR-016** La ruta 4 suma `puede_subir` booleano por sección, calculado en la misma consulta con la regla de `puede_subir()`. Para un PROFESOR vale true en sus secciones.
 - **FR-017** P2 pinta «Subir export» según `puede_subir`. Si la ruta 4 no trae el campo, P2 decide con el rol, como hoy.
-- **FR-018** Q20 lista cada cuenta COORDINADOR activa sin fila de alcance o con una fila de `acceso.docente_seccion` en una sección que su alcance no cubre, con `usuario_id` y rol y sin el correo. El aviso de tipo COORDINADOR de `cargar_programacion` dice «podrá subir y declarar» dentro del alcance y «no podrá subir ni declarar» fuera de él (AD-175 y AD-176).
+- **FR-018** Q20 lista cada cuenta COORDINADOR activa sin fila de alcance o con una fila de `acceso.docente_seccion` en una sección que su alcance no cubre, con `usuario_id` y rol y sin el correo. El aviso de tipo COORDINADOR de `cargar_programacion` dice «podrá subir y declarar» dentro del alcance con la cuenta activa y «no podrá subir ni declarar» fuera de él y también cuando la cuenta está dada de baja, aunque su alcance cubra la sección (AD-175 y AD-176).
 - **FR-019** `registrar_coordinacion.py` suma `--carrera CODIGO`, excluyente con `--asignatura` y `--periodo` (salida 2). Con una carrera inexistente sale con 1. Escribe la fila (usuario, carrera) con asignatura y periodo nulos con `ON CONFLICT DO NOTHING` en la misma transacción que la cuenta, conserva la corrida en seco, el correo de CORREO_COORDINACION y el rechazo de un rol distinto, y nunca cambia `rol` ni `activo` (BR-ACCESO-18).
 - **FR-020** `plan_ambiental_2026_2.sql` admite la marca production solo con `-v principal=1`. Con esa marca y `-v aplicar=1` exige `-v esperado` con la huella de la corrida en seco, la recalcula en la transacción y la deshace si difiere. Sin `-v principal=1` termina con error antes de leer el CSV (BR-PERIODO-08).
 - **FR-021** `asignar_claves.py` suma `--produccion`. Con la marca production, solo esa bandera admite un correo ajeno a `example.invalid`, la clave llega por getpass, se guarda solo su hash Argon2id y nunca sale en la salida ni en un archivo. `--produccion` con `--archivo-claves` sale con 2 antes de pedir claves, y CLAVES_SIN_CUENTA sigue para un correo inexistente o inactivo (BR-ACCESO-19).
@@ -311,6 +311,12 @@ Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y po
 - **FR-024** `e2e/humo_r18.spec.ts` del Front lee el correo y la clave del Director de HUMO_CORREO_DIRECTOR y HUMO_CLAVE_DIRECTOR, termina antes de abrir el navegador si falta una, apaga la traza en el paso de ingreso y solo lee (ingreso, P7, P8 y la descarga del R-18).
 - **FR-025** El contrato del Front suma la sección 19 con la ruta 22 y sus errores, el cambio fechado de la ruta 4 por `puede_subir` y la fila de la ruta 22 en `docs/specs/api-contracts.md`, antes del código.
 - **FR-026** Ningún correo real, nombre real ni clave entra a git, a un registro o a una salida. Toda escritura y toda lectura en Neon corre desde el Windows con `en_windows.py`, y el CSV de la programación y del plan vive fuera de todo repositorio.
+
+### Cambios fechados del 2026-12-07 (14:01)
+
+- **D-66 resuelta por Stefanny el 2026-12-07: cada curso mide todos los PI de cada SO.** `db/datos/plan_ambiental_2026_2.sql` declara, para 2026-2, 450001 con 2.1, 2.2, 7.1 y 7.2, 450002 con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3, 450003 con 1.1, 1.2 y 1.3, 450004 con 6.1 y 6.2, y 450046 con 1.1, 1.2 y 1.3 (18 pares, y no los 8 provisionales). En la base de prueba, que ya trae solo los 3 PI de 5.x de 450002, la corrida registra 15 filas nuevas (los 18 pares menos esos 3). En la rama principal de Neon, que ya tiene 17 de los 18 pares (todos menos el 4.3 de 450002), la corrida registra 1 fila nueva (450002 con 4.3), cifra que confirma la corrida en seco. D-76 deja de ser provisional en lo que toca a los PI y sigue en lo que toca al retiro de la demo y a las descripciones.
+- **El R-17 admite hasta seis PI (BR-R17-08).** Con esa regla, 450002 queda con seis PI, y `SUPERA_PLANTILLA` y `SeccionSuperaPlantilla` quedan solo para más de seis. El R-18 no tiene tope ni plantilla y trae los seis PI en «Indicadores del curso», «Por sección» y «Acciones de mejora» (escenario «Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones»).
+- **El lector acepta los encabezados del export de Blackboard Ultra con el idioma del usuario en español (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15).** «Nombre de usuario» vale lo mismo que Username, «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el puntaje se reconoce también como «[Puntos totales: 4 Puntuación]». Una prueba en el Blackboard Ultra de staging mostró que ese export se rechazaba entero con COLUMNA_CODIGO_AUSENTE.
 
 ### Reglas de las specs vivas (propuestas)
 
@@ -328,7 +334,7 @@ Ninguna nueva. La spec lee `abet.v_r17_por_pi`, `abet.mejora_declaracion`, `abet
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001** Los 66 escenarios de los siete `.feature` tienen su prueba y pasan, 56 en pytest-bdd del Back, 7 en Vitest y 3 en Playwright del Front, dos de estos en la corrida manual de US-141.
+- **SC-001** Los 69 escenarios de los siete `.feature` tienen su prueba y pasan, 59 en pytest-bdd del Back, 7 en Vitest y 3 en Playwright del Front, dos de estos en la corrida manual de US-141.
 - **SC-002** La suite del Back, `correr_pruebas.sh`, `npm run build`, `npm test` y `npx playwright test` del Front pasan con las cifras de partida que den sus corridas de `develop` antes del cambio más las pruebas nuevas.
 - **SC-003** La ruta 20 devuelve las mismas claves y cifras que antes del cambio, y el R-17 de una sección de un PROFESOR sale igual celda por celda, salvo el inicio y el fin de la corrida en «Constancia».
 - **SC-004** En la rama principal, los cinco cursos de Ambiental del 2026-2 (450001 sección 304 y 450002, 450003, 450004 y 450046 sección 410) tienen sección, plan confirmado y docente, salvo los que D-76 o D-70 dejen sin confirmar, que se informan.

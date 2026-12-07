@@ -22,6 +22,9 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
    conteo entre la suma de los conteos con ROUND(numeric, 2), los dos en PostgreSQL. en_meta() decide la meta del curso y de
    cada sección sobre el porcentaje ya redondeado. Si las cargas del PI traen metas distintas, o niveles esperados
    distintos, la meta, el nivel esperado y lo que depende de ellos del curso quedan en None.
+   cifras_del_curso() (spec 016, BR-R18-03) es la parte que lee: da el plan y las filas crudas, con Decimal y los niveles 1 a 4 de
+   cada sección, y resumen_del_curso() se arma sobre ella sin cambiar la lista cerrada de claves de la ruta 20. El R-18
+   propuesto de abet_carga/r18.py usa la misma función y no repite su SQL.
 6. cursos_con_plan() es la consulta de la ruta 21 GET /api/resumen-curso/cursos (spec 009, US-93). Da el código y el nombre
    de cada curso de las secciones dadas que tiene plan de medición en el periodo de la sección, en orden de código.
 7. alumnos_para_la_meta() y cifras_de_la_meta() son las tres cifras de la meta de las rutas 12 y 13 (spec 015, US-124,
@@ -36,6 +39,7 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -128,7 +132,7 @@ SELECT c.seccion_id, c.carga_id, v.so, v.pi, v.n_nivel_1, v.n_nivel_2, v.n_nivel
        v.n_esperado_o_superior, v.n_sin_evidencia, v.n_total, v.pct_logro_sobre_calificados,
        ROUND(CAST(v.n_nivel_1 + 2 * v.n_nivel_2 + 3 * v.n_nivel_3 + 4 * v.n_nivel_4 AS numeric)
              / NULLIF(v.n_nivel_1 + v.n_nivel_2 + v.n_nivel_3 + v.n_nivel_4, 0), 2) AS promedio_nivel,
-       v.meta_logro_pct
+       v.meta_logro_pct, v.nivel_esperado, v.provisional
 FROM abet.carga c
 JOIN abet.v_r17_por_pi v ON v.carga_id = c.carga_id
 WHERE c.seccion_id = ANY(CAST(%(secciones)s AS int[])) AND c.estado = 'PUBLICADA'
@@ -201,13 +205,26 @@ def _curso_del_resumen(fila: dict[str, Any] | None) -> dict[str, Any]:
             "en_meta": en_meta(logro, fila["meta_logro_pct"])}
 
 
-def resumen_del_curso(conexion: Connection[Any], secciones: Sequence[tuple[int, str]]) -> list[dict[str, Any]]:
-    """Indicadores de la ruta 20 de las secciones dadas, que son las que la cuenta ve de un curso en un periodo.
+@dataclass(frozen=True)
+class CifrasDelCurso:
+    """Filas crudas de un curso en una instantánea, con Decimal tal como las da PostgreSQL (spec 016, AD-177).
 
-    secciones trae el seccion_id y el número de cada una, en el orden en que salen en la respuesta. Se llama dentro de la
-    transacción READ ONLY y REPEATABLE READ de la ruta, así que el plan, las cifras de cada sección y las del curso salen de
-    la misma instantánea (BR-RESULTADOS-13). Trae un elemento por PI del plan en orden de SO y PI, también sin cargas
-    publicadas, y una lista vacía si las secciones no tienen plan.
+    plan trae un elemento por PI del plan con so, numero y pi, en orden de SO y PI. por_seccion trae la fila de la vista de cada
+    carga PUBLICADA, con los niveles 1 a 4, y su clave es (seccion_id, so, pi), sin fila para una sección sin carga publicada.
+    del_curso trae la suma del curso en cada PI, con clave (so, pi), sin fila si ninguna carga publicada lo mide.
+    """
+
+    plan: list[dict[str, Any]]
+    por_seccion: dict[tuple[int, int, str], dict[str, Any]]
+    del_curso: dict[tuple[int, str], dict[str, Any]]
+
+
+def cifras_del_curso(conexion: Connection[Any], secciones: Sequence[tuple[int, str]]) -> CifrasDelCurso:
+    """Plan, cifras de cada sección y cifras del curso de las secciones dadas, sin redondear ni convertir nada.
+
+    Es la consulta que comparten resumen_del_curso(), de la ruta 20, y el R-18 propuesto de abet_carga/r18.py (spec 016,
+    BR-R18-03), así que las dos sacan sus cifras de las mismas filas. Se llama dentro de la transacción READ ONLY y
+    REPEATABLE READ de la ruta, y no escribe. Sin secciones, o sin plan, el resultado viene vacío.
     """
     ids = [seccion_id for seccion_id, _ in secciones]
     with conexion.cursor(row_factory=dict_row) as cursor:
@@ -215,10 +232,30 @@ def resumen_del_curso(conexion: Connection[Any], secciones: Sequence[tuple[int, 
         por_seccion = {(f["seccion_id"], f["so"], f["pi"]): f
                        for f in cursor.execute(_CIFRAS_POR_SECCION, {"secciones": ids}).fetchall()}
         del_curso = {(f["so"], f["pi"]): f for f in cursor.execute(_CIFRAS_DEL_CURSO, {"secciones": ids}).fetchall()}
+    return CifrasDelCurso(plan, por_seccion, del_curso)
+
+
+def resumen_del_curso(conexion: Connection[Any], secciones: Sequence[tuple[int, str]]) -> list[dict[str, Any]]:
+    """Indicadores de la ruta 20 de las secciones dadas, que son las que la cuenta ve de un curso en un periodo.
+
+    secciones trae el seccion_id y el número de cada una, en el orden en que salen en la respuesta. Se llama dentro de la
+    transacción READ ONLY y REPEATABLE READ de la ruta, así que el plan, las cifras de cada sección y las del curso salen de
+    la misma instantánea (BR-RESULTADOS-13). Trae un elemento por PI del plan en orden de SO y PI, también sin cargas
+    publicadas, y una lista vacía si las secciones no tienen plan. Se arma sobre cifras_del_curso().
+    """
+    return resumen_sobre(cifras_del_curso(conexion, secciones), secciones)
+
+
+def resumen_sobre(cifras: CifrasDelCurso, secciones: Sequence[tuple[int, str]]) -> list[dict[str, Any]]:
+    """Los indicadores de la ruta 20 armados sobre unas cifras ya leídas, sin tocar la base (spec 016, BR-R18-03).
+
+    Los usa resumen_del_curso() y el R-18 propuesto, que lee una sola vez y saca de las mismas filas los conteos de
+    secciones, los porcentajes y la meta de cada PI.
+    """
     indicadores = []
-    for pi in plan:
-        curso = del_curso.get((pi["so"], pi["pi"]))
-        del_pi = [_seccion_del_resumen(seccion_id, numero, por_seccion.get((seccion_id, pi["so"], pi["pi"])))
+    for pi in cifras.plan:
+        curso = cifras.del_curso.get((pi["so"], pi["pi"]))
+        del_pi = [_seccion_del_resumen(seccion_id, numero, cifras.por_seccion.get((seccion_id, pi["so"], pi["pi"])))
                   for seccion_id, numero in secciones]
         meta = curso["meta_logro_pct"] if curso is not None else None
         indicadores.append({

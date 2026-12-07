@@ -100,13 +100,17 @@ def _rol_app_inserta(ctx: Escenario) -> None:
                  " SELECT %s, carrera_id FROM abet.carrera WHERE codigo = 'IND'", usuario)
 
 
-@given(parsers.re(r'"(?P<correo>[^"]+)" asignado también a la (?P<numero>[0-9]+) en acceso\.docente_seccion'))
-def _asignado_tambien(ctx: Escenario, correo: str, numero: str) -> None:
+@given(parsers.re(r'"(?P<correo>[^"]+)" asignado también a la (?P<numero>[0-9]+)(?: de "(?P<asignatura>[0-9]+)")? en '
+                  r'acceso\.docente_seccion(?:, fuera de su alcance de [0-9]+)?'))
+def _asignado_tambien(ctx: Escenario, correo: str, numero: str, asignatura: str | None) -> None:
+    # Sin asignatura es la sección de 5643 en 2026-1. Con asignatura, la única sección con ese número de ese curso, que la
+    # spec 016 usa para una fila de docente_seccion fuera del alcance de la coordinación (Q20).
     ctx.api.dueno.execute(
         "INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)"
         " SELECT u.usuario_id, s.seccion_id FROM acceso.usuario_autorizado u, abet.seccion s"
         " JOIN abet.asignatura a USING (asignatura_id) JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id"
-        " WHERE u.correo = %s AND s.numero = %s AND a.codigo = '5643' AND pe.codigo = '2026-1'", (correo, numero))
+        " WHERE u.correo = %s AND s.numero = %s AND a.codigo = %s AND (%s OR pe.codigo = '2026-1')",
+        (correo, numero, asignatura or "5643", asignatura is not None))
 
 
 # Entonces

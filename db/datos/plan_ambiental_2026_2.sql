@@ -1,7 +1,7 @@
 -- Plan de medición de los cursos de Ambiental en 2026-2 (script de datos, no migración; spec 013, US-114, FR-004 y
--- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, el PI de cada curso de la prueba y la
--- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado, con el valor provisional de
--- D-66 que cada profesor confirma antes de armar su columna en Blackboard, y las descripciones salen de un CSV de
+-- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, los PI de cada curso de la prueba y la
+-- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado: todos los PI de cada SO del
+-- curso (D-66, resuelta por Stefanny el 2026-12-07; spec 016), y las descripciones salen de un CSV de
 -- UTF-8 con encabezado (asignatura,pi,descripcion) que vive fuera de todo repositorio. Las descripciones reales nunca
 -- entran a git.
 --
@@ -16,6 +16,14 @@
 -- fila del CSV vacía deja la descripción nula, y una fila existente que el CSV no trae conserva la suya. Las filas de la
 -- base de esos cursos que el guion no declara se informan y no se borran.
 --
+-- Marca de entorno (spec 016, US-138, FR-020, BR-PERIODO-08). Con la marca abet.entorno=preview de develop corre como
+-- siempre. Con la marca abet.entorno=production de la rama principal corre solo con -v principal=1, y sin ese permiso
+-- termina con error antes de leer el CSV. Con esa marca y -v aplicar=1 exige además -v esperado con la huella que informa
+-- la corrida en seco (la línea «esperado=»), la recalcula dentro de la transacción y la deshace entera si difiere. La
+-- huella resume cuántas filas del plan son nuevas, cuántas cambian de descripción y cuántas quedan iguales, con un resumen
+-- md5 de cada curso, PI, estado y descripción, y nunca muestra una descripción. Cualquier otra marca, o ninguna, termina
+-- con error sin escribir.
+--
 -- Corre en seco salvo con -v aplicar=1. En seco hace lo mismo en una transacción que se deshace al final. Repetirlo no
 -- duplica ni cambia filas, y la segunda corrida informa 0 filas nuevas y 0 descripciones cambiadas. Se corre con el usuario
 -- dueño de la base y la conexión directa. En Neon lo corre Jefferson desde el Windows con en_windows.py, primero en seco,
@@ -23,6 +31,7 @@
 --
 --   psql "host=$NEON_HOST dbname=$NEON_DB user=$NEON_DB_USER sslmode=verify-full sslrootcert=system" \
 --        -X -v ON_ERROR_STOP=1 -v carpeta=RUTA_DE_LA_CARPETA -v aplicar=1 -f db/datos/plan_ambiental_2026_2.sql
+--   En la rama principal: -v principal=1 y, para escribir, -v aplicar=1 -v esperado=HUELLA_DE_LA_CORRIDA_EN_SECO.
 
 \set ON_ERROR_STOP 1
 \set QUIET on
@@ -31,6 +40,10 @@
 \if :{?aplicar}
 \else
     \set aplicar 0
+\endif
+\if :{?principal}
+\else
+    \set principal 0
 \endif
 \if :{?carpeta}
 \else
@@ -51,36 +64,44 @@ SELECT (:'dentro' ~ '^fatal: (not a git repository|no es un repositorio git)') A
 
 BEGIN;
 
--- Marca de entorno. El plan de la prueba se escribe solo en develop de Neon (J-82), así que sin la marca preview, o
--- con la de la rama principal, no se lee el CSV ni se escribe nada.
-DO $$
-DECLARE
-    v_marca text := coalesce((SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d
-                              WHERE d.datname = current_database()), 'ninguna');
-BEGIN
-    IF v_marca <> 'abet.entorno=preview' THEN
-        RAISE EXCEPTION 'La base debe estar marcada con abet.entorno=preview (marcar_entorno.sql) y tiene «%». No se escribió nada.',
-            v_marca;
-    END IF;
-END
-$$;
+-- Marca de entorno. La marca preview de develop basta. La marca production de la rama principal exige -v principal=1, y
+-- cualquier otra marca, o ninguna, termina con error antes de leer el CSV sin escribir nada (J-82, D-76).
+SELECT coalesce((SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d
+                 WHERE d.datname = current_database()), 'ninguna') AS marca \gset
+SELECT (:'marca' = 'abet.entorno=production') AS es_principal,
+       (:'marca' = 'abet.entorno=preview' OR (:'marca' = 'abet.entorno=production' AND :'principal' = '1')) AS marca_admitida \gset
+\if :marca_admitida
+\else
+    DO $$ BEGIN RAISE EXCEPTION 'La base debe estar marcada con abet.entorno=preview (marcar_entorno.sql) o, con la marca abet.entorno=production de la rama principal, correr con -v principal=1. No se escribió nada.'; END $$;
+\endif
 
 CREATE TEMP TABLE _descripcion_csv (asignatura text NOT NULL, pi text NOT NULL, descripcion text,
                                     PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
 \copy _descripcion_csv (asignatura, pi, descripcion) FROM 'descripciones_plan_2026_2.csv' WITH (FORMAT csv, HEADER match, ENCODING 'UTF8')
 
--- Los pares curso y PI de D-66 para 2026-2, con el PI provisional de cada curso hasta que cada profesor lo confirme.
+-- Los pares curso y PI de D-66 para 2026-2. D-66 la resolvió Stefanny el 2026-12-07: cada curso mide todos los PI de cada
+-- SO que tributa en abet.asignatura_so de AMB-2026, así que el plan lleva los dos o tres PI de cada SO del curso.
 CREATE TEMP TABLE _plan_declarado (asignatura text NOT NULL, pi text NOT NULL, PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
 INSERT INTO _plan_declarado (asignatura, pi)
 VALUES
     ('450001', '2.1'),
+    ('450001', '2.2'),
     ('450001', '7.1'),
+    ('450001', '7.2'),
+    ('450002', '4.1'),
+    ('450002', '4.2'),
+    ('450002', '4.3'),
     ('450002', '5.1'),
     ('450002', '5.2'),
     ('450002', '5.3'),
+    ('450003', '1.1'),
+    ('450003', '1.2'),
     ('450003', '1.3'),
+    ('450004', '6.1'),
     ('450004', '6.2'),
-    ('450046', '1.2');
+    ('450046', '1.1'),
+    ('450046', '1.2'),
+    ('450046', '1.3');
 
 -- Comprobaciones previas. Ninguna escribe, y la primera que falla detiene todo.
 DO $$
@@ -155,6 +176,35 @@ BEGIN
     END IF;
 END
 $$;
+
+-- Huella de la corrida en seco. Cuenta las filas nuevas, las de descripción cambiada y las iguales, y resume con md5 el
+-- curso, el PI, el estado y la descripción de cada una, sin mostrar ninguna descripción.
+SELECT format('nuevas:%s,cambiadas:%s,iguales:%s,md5:%s',
+              count(*) FILTER (WHERE estado = 'nueva'), count(*) FILTER (WHERE estado = 'cambia'),
+              count(*) FILTER (WHERE estado = 'igual'),
+              left(md5(coalesce(string_agg(curso || '|' || pi_codigo || '|' || estado || '|' || coalesce(descripcion_csv, ''), E'\n'
+                                           ORDER BY curso, pi_codigo), '')), 12)) AS huella
+FROM (SELECT x.curso, x.pi_codigo, x.descripcion_csv,
+             CASE WHEN x.plan_medicion_id IS NULL THEN 'nueva'
+                  WHEN x.descripcion_csv IS NOT NULL AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv THEN 'cambia'
+                  ELSE 'igual' END AS estado
+      FROM _plan x) estados \gset
+\echo 'esperado=':huella
+
+-- En la rama principal, escribir exige la huella de la corrida en seco. Una diferencia deshace la transacción entera.
+\if :aplicar
+    \if :es_principal
+        \if :{?esperado}
+        \else
+            DO $$ BEGIN RAISE EXCEPTION 'Falta -v esperado, con la huella de la línea esperado= de la corrida en seco. No se escribió nada.'; END $$;
+        \endif
+        SELECT (:'esperado' = :'huella') AS coincide \gset
+        \if :coincide
+        \else
+            DO $$ BEGIN RAISE EXCEPTION 'La huella de hoy no coincide con -v esperado. Repita la corrida en seco. No se escribió nada.'; END $$;
+        \endif
+    \endif
+\endif
 
 WITH nuevas AS (
     INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id,

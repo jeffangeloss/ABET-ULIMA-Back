@@ -1,5 +1,5 @@
--- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005 y Q18 a Q21 desde la spec 008 para la base de Neon
--- (US-01, FR-001, SC-002, T027, FR-018 de la spec 005 y FR-021 de la spec 008). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
+-- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008 y Q22 desde la spec 016 para la base de
+-- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008 y FR-018 y FR-023 de la spec 016). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
 -- db/pruebas/correr_pruebas.sh comprueba que no se aparten de ellas. Cada consulta debe devolver 0 filas.
 -- Se corre con el usuario abet_respaldo, de solo lectura, y la conexión directa, en cada rama de Neon.
 --
@@ -8,7 +8,9 @@
 --
 -- La sesión pasa a solo lectura antes de la primera consulta, así que el script no escribe aunque lo corra el dueño
 -- de la base. Q16 y Q17 leen las tablas de V1_15 y corren solo si la base ya las tiene, así que el archivo sigue
--- sirviendo en una rama anterior a V1_15. Al final informa si las veinte consultas devuelven 0 filas; si alguna devuelve filas, termina con
+-- sirviendo en una rama anterior a V1_15. Q22 lista las cuentas activas de example.invalid solo si la base lleva la marca abet.entorno=production, así que en develop
+-- no avisa. Al final informa si las veintiuna consultas devuelven 0 filas, con Q22 en la suma, y el texto del RESULTADO sigue
+-- nombrando Q01 a Q14 y Q16 a Q21; si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra
 -- una consulta con falla son identificadores internos y nombres de columnas, nunca códigos ni nombres de estudiantes.
 
@@ -139,11 +141,19 @@ SELECT to_regclass('abet.mejora_borrador') IS NOT NULL AS con_v1_15 \gset
  WHERE NOT EXISTS (SELECT 1 FROM abet.conjunto_reglas cr WHERE cr.carrera_id = pm.carrera_id);
 \set q19 :ROW_COUNT
 
-\echo 'Q20. Cuenta COORDINADOR activa sin alcance o con secciones propias en acceso.docente_seccion (spec 008).'
+\echo 'Q20. Cuenta COORDINADOR activa sin alcance o con una fila de acceso.docente_seccion fuera de su alcance (spec 008 y spec 016).'
  SELECT u.usuario_id, u.rol FROM acceso.usuario_autorizado u
  WHERE u.rol = 'COORDINADOR' AND u.activo
    AND (NOT EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca WHERE ca.usuario_id = u.usuario_id)
-        OR EXISTS (SELECT 1 FROM acceso.docente_seccion d WHERE d.usuario_id = u.usuario_id));
+        OR EXISTS (SELECT 1 FROM acceso.docente_seccion d JOIN abet.seccion s ON s.seccion_id = d.seccion_id
+                   WHERE d.usuario_id = u.usuario_id
+                     AND NOT EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                                     WHERE ca.usuario_id = u.usuario_id
+                                       AND ((ca.asignatura_id = s.asignatura_id AND ca.periodo_id = s.periodo_id)
+                                            OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                                                       JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
+                                                       WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = s.periodo_id
+                                                         AND pl.asignatura_id = s.asignatura_id)))));
 \set q20 :ROW_COUNT
 
 \echo 'Q21. Sección cuyo curso de Blackboard no declara su periodo, su asignatura y su número (spec 008).'
@@ -153,7 +163,14 @@ SELECT to_regclass('abet.mejora_borrador') IS NOT NULL AS con_v1_15 \gset
    AND s.curso_blackboard !~ ('(^|_)' || pe.anio || pe.ciclo || '_' || a.codigo || '_' || s.numero || '$');
 \set q21 :ROW_COUNT
 
-SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21) = 0
+\echo 'Q22. Cuenta de example.invalid activa en una base con la marca abet.entorno=production (spec 016).'
+ SELECT u.usuario_id FROM acceso.usuario_autorizado u
+ WHERE u.activo AND u.correo ~ '@example[.]invalid$'
+   AND (SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d WHERE d.datname = current_database())
+       = 'abet.entorno=production';
+\set q22 :ROW_COUNT
+
+SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22) = 0
        AS controles_en_cero \gset
 \if :controles_en_cero
     \if :con_v1_15

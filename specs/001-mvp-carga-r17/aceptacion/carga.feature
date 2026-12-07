@@ -380,7 +380,7 @@ Característica: Carga del export de Blackboard en la base
 
     Ejemplos: Motivos que agrega V1_09
       | defecto                                            | motivo                 | mensaje                                                |
-      | sin las columnas Username ni Student ID            | COLUMNA_CODIGO_AUSENTE | El archivo no tiene la columna Username ni Student ID. |
+      | sin las columnas Username ni Student ID            | COLUMNA_CODIGO_AUSENTE | El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español). |
       | con una segunda columna "5.1 [Total Pts: 4 Score]" | PI_REPETIDO            | El PI 5.1 aparece en dos columnas del archivo.         |
 
   @US-12 @corte1

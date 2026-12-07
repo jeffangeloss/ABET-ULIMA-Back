@@ -2,8 +2,9 @@
 
 POST /api/secciones/{seccion_id}/cargas sigue el orden fijo de BR-CARGA-03.
 1. La sesión y el alcance, con app/permisos.puede_subir() o, si la petición trae el parámetro
-   reemplaza, con app/permisos.puede_reemplazar() (corte 2, BR-CARGA-19). Solo sube una carga nueva el
-   profesor asignado, así que el coordinador recibe el mismo 403 que un profesor ajeno, y reemplaza
+   reemplaza, con app/permisos.puede_reemplazar() (corte 2, BR-CARGA-19). Sube una carga nueva el
+   profesor asignado y, desde la spec 016, la cuenta COORDINADOR que dicta la sección dentro de su alcance (BR-ACCESO-17),
+   así que el resto de la coordinación recibe el mismo 403 que un profesor ajeno, y reemplaza
    la carga publicada en cualquier sección de la carrera (BR-ACCESO-08 y D-11).
 2. La forma de reemplaza, un solo entero positivo, y recién entonces el cuerpo multipart. Sin el campo
    archivo, o con un reemplaza mal formado, responde 422 con «La petición no tiene la forma

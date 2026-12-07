@@ -177,7 +177,7 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
     Ejemplos:
       | defecto                                  | motivo                 | mensaje                                                                     |
       | con el encabezado y ninguna fila de datos | ARCHIVO_SIN_FILAS      | El archivo no trae filas de estudiantes.                                    |
-      | sin las columnas Username ni Student ID  | COLUMNA_CODIGO_AUSENTE | El archivo no tiene la columna Username ni Student ID.                      |
+      | sin las columnas Username ni Student ID  | COLUMNA_CODIGO_AUSENTE | El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).                      |
       | sin la columna del PI 5.2                | PI_DEL_PLAN_AUSENTE    | Falta la columna del PI 5.2 que el plan de medición pide para esta sección. |
 
   @US-27 @corte1 @spec003

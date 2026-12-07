@@ -517,7 +517,7 @@ def _cada_control_en_cero(ctx: Escenario, lista: str) -> None:
     consultas = _consultas_de_control()
     # Q16 y Q17 llegan con la spec 005 y Q18 a Q21 con la spec 008 (FR-021), y estos escenarios nombran solo
     # consultas de Q01 a Q14.
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 22))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 23))]
     for nombre in lista.replace(" y ", ", ").split(", "):
         assert ctx.filas(consultas[nombre]) == [], f"{nombre} devuelve filas"
 

@@ -15,6 +15,8 @@ from types import ModuleType
 
 import pytest
 
+from app import permisos
+
 
 def _modulo(nombre: str) -> ModuleType:
     """Módulo de tests/ cargado por su ruta, porque tests/ no es un paquete."""
@@ -28,6 +30,7 @@ def _modulo(nombre: str) -> ModuleType:
 
 
 A = _modulo("api_de_prueba")
+C = _modulo("cargas_de_prueba")
 plantilla, base, api = A.plantilla, A.base, A.api
 TODAS = {("450002", "410"), ("450002", "411"), ("450002", "412"), ("450010", "410"), ("450010", "412")}
 
@@ -51,6 +54,7 @@ def test_br_acceso_07_el_profesor_ve_unicamente_su_seccion_sin_carga(api: object
         "carga_id": None,
         "filas_leidas": None,
         "filas_aceptadas": None,
+        "puede_subir": True,
     }]
 
 
@@ -112,3 +116,37 @@ def test_br_periodo_01_un_periodo_mal_formado_responde_422(api: object, periodo:
 def test_br_acceso_06_sin_sesion_no_hay_lista(api: object) -> None:
     respuesta = api.cliente().get("/api/secciones", params={"periodo": A.PERIODO})
     assert respuesta.status_code == 401 and "seccion_id" not in respuesta.text
+
+
+# BR-ACCESO-17 (spec 016, T037, US-135). puede_subir sale de la misma regla de permisos.puede_subir().
+
+def test_br_acceso_17_la_ruta_4_marca_puede_subir_solo_en_la_seccion_que_dicta_la_coordinacion(api: object) -> None:
+    C.base_de_direccion(api.dueno)
+    secciones = {(s["asignatura"]["codigo"], s["numero"]): s for s in _secciones(api.sesion(C.DIRECCION))}
+    assert secciones[("450004", "410")]["puede_subir"] is True
+    assert {clave for clave, s in secciones.items() if s["puede_subir"]} == {("450004", "410")}
+    assert {("450002", "410"), ("450002", "411")} <= set(secciones)
+
+
+def test_br_acceso_17_el_profesor_trae_puede_subir_verdadero_y_ninguna_clave_fuera_de_la_lista_cerrada(api: object) -> None:
+    for correo in (A.DOCENTE_410, A.VARIAS_CORREO):
+        secciones = _secciones(api.sesion(correo))
+        assert secciones and all(s["puede_subir"] is True for s in secciones)
+        assert all(set(s) == {"seccion_id", "asignatura", "numero", "periodo", "pi", "tiene_plan", "estado", "carga_id",
+                              "filas_leidas", "filas_aceptadas", "puede_subir"} for s in secciones)
+
+
+def test_br_acceso_17_puede_subir_coincide_con_permisos_puede_subir_en_cada_seccion(api: object) -> None:
+    C.base_de_direccion(api.dueno)
+    for correo in (C.DIRECCION, C.COORD_450010, A.COORDINACION, A.DOCENTE_410):
+        usuario_id = C.usuario(api.dueno, correo)
+        for s in _secciones(api.sesion(correo)):
+            assert s["puede_subir"] is permisos.puede_subir(api.dueno, usuario_id, s["seccion_id"]), (correo, s["numero"])
+
+
+def test_br_acceso_17_una_fila_de_docente_fuera_del_alcance_no_trae_la_seccion_ni_puede_subir(api: object) -> None:
+    C.base_de_direccion(api.dueno)
+    C.cuenta_coordinador(api.dueno, C.COORD_450010, dicta=("450004", "410"))
+    secciones = _secciones(api.sesion(C.COORD_450010))
+    assert {(s["asignatura"]["codigo"], s["numero"]) for s in secciones} == {("450010", "410"), ("450010", "412")}
+    assert not any(s["puede_subir"] for s in secciones)

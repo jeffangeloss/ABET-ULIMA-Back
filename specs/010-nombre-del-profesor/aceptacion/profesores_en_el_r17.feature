@@ -2,7 +2,9 @@
 #
 # Escenarios de aceptación de US-97 y US-98 de la spec 010-nombre-del-profesor (épica EP-10, propuesta). La celda
 # D10 del R-17, valor del rótulo «Profesor:» de B10:C10, sale con los nombres de los profesores asignados a la
-# sección, y un profesor sin nombre o una sección sin profesor no rompen el libro.
+# sección, y un profesor sin nombre o una sección sin profesor no rompen el libro. Desde la spec 016 (2026-12-07, US-134)
+# la consulta no filtra por rol, así que una cuenta COORDINADOR con nombre y fila en acceso.docente_seccion de la sección
+# sale como cualquier profesor, y el escenario «Solo los profesores de la sección salen en D10» lo recoge.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y los nombres
 # inventados de las convenciones de spec.md.
@@ -65,9 +67,8 @@ Característica: El R-17 nombra a los profesores de la sección
     Dado la 701 de 5643 publicada con su análisis declarado
     Y una cuenta COORDINADOR inactiva "coordinador.anterior@example.invalid" con el nombre "Profesor Inventado Coordinador" asignada a la 701 de 5643
     Cuando se genera el R-17 de esa carga
-    Entonces D10 vale "Profesor Inventado Setecientos Uno"
+    Entonces D10 vale "Profesor Inventado Coordinador, Profesor Inventado Setecientos Uno"
     Y D10 no contiene "Profesor Inventado Setecientos Dos", que dicta solo la 702
-    Y D10 no contiene "Profesor Inventado Coordinador"
 
   @spec010 @corte1 @US-97
   Escenario: Un nombre que parece fórmula queda como texto

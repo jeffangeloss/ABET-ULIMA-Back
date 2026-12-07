@@ -8,6 +8,10 @@ cuando la sección tiene una carga en ese estado, y SIN_CARGA en otro caso, con 
 null, también si sus cargas están todas RECHAZADA o REEMPLAZADA (propuesta). tiene_plan es falso, y
 pi viene vacío, cuando abet.plan_medicion no tiene filas de la asignatura en el periodo.
 
+puede_subir (spec 016, BR-ACCESO-17, campo aditivo) dice si permisos.puede_subir() deja a la cuenta subir un export en la
+sección: verdadero para el profesor en cada sección suya y, para una cuenta COORDINADOR, solo en la sección que dicta dentro
+de su alcance.
+
 Sin periodo, la ruta usa PERIODO_VIGENTE. Un periodo con otra forma que AAAA-C responde 422 con «El
 periodo no tiene la forma AAAA-C.» (propuesta), y uno bien formado sin secciones da una lista vacía.
 """
@@ -54,10 +58,13 @@ def listar(
     with abierta.cursor(row_factory=dict_row) as cursor:
         filas = cursor.execute(_DETALLE, ([s.seccion_id for s in visibles],)).fetchall()
     detalle = {fila["seccion_id"]: fila for fila in filas}
-    return JSONResponse([_seccion(visible, detalle[visible.seccion_id]) for visible in visibles])
+    # puede_subir sale de la misma regla que la ruta 5 (BR-ACCESO-17), con una sola consulta para todas las secciones.
+    suben = permisos.secciones_donde_sube(abierta, usuario.usuario_id, [s.seccion_id for s in visibles])
+    return JSONResponse([_seccion(visible, detalle[visible.seccion_id], visible.seccion_id in suben)
+                         for visible in visibles])
 
 
-def _seccion(visible: permisos.SeccionVisible, detalle: dict[str, Any]) -> dict[str, Any]:
+def _seccion(visible: permisos.SeccionVisible, detalle: dict[str, Any], puede_subir: bool) -> dict[str, Any]:
     publicada = detalle["carga_id"] is not None
     return {
         "seccion_id": visible.seccion_id,
@@ -70,4 +77,5 @@ def _seccion(visible: permisos.SeccionVisible, detalle: dict[str, Any]) -> dict[
         "carga_id": detalle["carga_id"],
         "filas_leidas": detalle["filas_leidas"],
         "filas_aceptadas": detalle["filas_aceptadas"],
+        "puede_subir": puede_subir,
     }

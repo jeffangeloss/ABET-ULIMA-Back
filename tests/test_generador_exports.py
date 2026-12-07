@@ -59,19 +59,24 @@ EXPORT_450002_412 = "sintetico_20262_450002_412.xlsx"
 EXPORT_450010_410 = "sintetico_20262_450010_410.xlsx"
 EXPORT_450010_412 = "sintetico_20262_450010_412.xlsx"
 VARIAS = (EXPORT_450002_412, EXPORT_450010_410, EXPORT_450010_412)
+# Spec 016 (T020). La 410 de 450004, con el PI 6.2 de D-66, que sube una cuenta COORDINADOR que también dicta.
+EXPORT_450004_410 = "sintetico_20262_450004_410.xlsx"
 
 # Los cuatro exports con la forma real de Blackboard de la spec 003.
 REAL_CSV = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv"
 REAL_XLS = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-54.xls"
 REAL_XLSX = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
 REAL_XLS_411 = "gc_SINTETICO_20262_450002_411_fullgc_2026-11-04-14-40-10.xls"
+# Spec 016 (2026-12-07). El export de Ultra con el idioma en español, de la 410 de 450004.
+REAL_CSV_ES = "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv"
 REALES_DE_TEXTO = (REAL_CSV, REAL_XLS, REAL_XLS_411)
 REALES = (*REALES_DE_TEXTO, REAL_XLSX)
 
 VERSIONADOS = (
-    CORRECTO, CON_ERROR, EXPORT_411, DANADO, PROTEGIDO, PDF, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, *REALES
+    CORRECTO, CON_ERROR, EXPORT_411, DANADO, PROTEGIDO, PDF, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS,
+    EXPORT_450004_410, *REALES, REAL_CSV_ES
 )
-LIBROS = (CORRECTO, CON_ERROR, EXPORT_411, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, REAL_XLSX)
+LIBROS = (CORRECTO, CON_ERROR, EXPORT_411, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, EXPORT_450004_410, REAL_XLSX)
 NO_ABREN = (DANADO, PROTEGIDO, PDF)
 PI = ("5.1", "5.2", "5.3")
 PLAN_450010 = ("2.1", "2.2", "5.1")
@@ -125,7 +130,9 @@ def _niveles(nombre: str, pis: tuple[str, ...] = PI) -> list[tuple[int, object, 
 
 
 def _plan(nombre: str) -> tuple[str, ...]:
-    """PI del plan de la asignatura que declara el nombre del export, 450010 o, en otro caso, 450002."""
+    """PI del plan de la asignatura que declara el nombre del export, 450010, 450004 o, en otro caso, 450002."""
+    if "_450004_" in nombre:
+        return ("6.2",)
     return PLAN_450010 if "_450010_" in nombre else PI
 
 
@@ -288,7 +295,7 @@ def test_la_carpeta_versionada_es_la_salida_del_generador(generado: Path) -> Non
     # deflate puede dar otros bytes con otra versión de zlib, así que los .xlsx se comparan parte por
     # parte, con su contenido y sus metadatos, y los demás archivos byte a byte.
     assert sorted(p.name for p in CARPETA.glob("*.xlsx")) == sorted(n for n in VERSIONADOS if n.endswith(".xlsx"))
-    for nombre in REALES_DE_TEXTO:
+    for nombre in (*REALES_DE_TEXTO, REAL_CSV_ES):
         assert (CARPETA / nombre).read_bytes() == (generado / nombre).read_bytes(), nombre
     for nombre in LIBROS:
         assert _partes((CARPETA / nombre).read_bytes()) == _partes((generado / nombre).read_bytes()), nombre
@@ -441,6 +448,30 @@ def test_cada_seccion_tiene_sus_codigos_su_huella_y_sus_porcentajes() -> None:
             por_pi.setdefault(pi, []).append(porcentaje)
     assert sorted(por_pi) == ["2.1", "2.2", "5.1", "5.2", "5.3"]
     assert all(len(set(porcentajes)) == len(porcentajes) for porcentajes in por_pi.values()), por_pi
+
+
+def test_el_export_de_la_410_de_450004_trae_su_hoja_su_pi_6_2_y_codigos_propios() -> None:
+    # T020 de la spec 016. El export lleva el curso de Blackboard de 450004 sección 410, solo la columna 6.2 de 4 puntos
+    # con los ids de su bloque, y los códigos 99000056 a 99000066, que ningún otro export usa (Q08).
+    hoja, encabezado, filas = _libro(EXPORT_450004_410)
+    assert hoja == "gc_SINTETICO_20262_450004_410_f"
+    assert len(filas) == 11
+    de_pi = [e for e in encabezado if re.match(r"[0-9]+\.[0-9]+ \[", e)]
+    assert de_pi == ["6.2 [Total Pts: 4 Score] |9004062"]
+    codigos = [c for _, c, _ in _niveles(EXPORT_450004_410, ("6.2",))]
+    assert codigos == list(range(99000056, 99000067))
+    otros = {c for nombre in (CORRECTO, EXPORT_411, *VARIAS) for _, c, _ in _niveles(nombre, _plan(nombre))}
+    assert otros.isdisjoint(codigos)
+    leidas, aceptadas, rechazadas, porcentajes, conteos = _resultado(EXPORT_450004_410, ("6.2",))
+    assert (leidas, aceptadas, rechazadas, porcentajes) == (11, 11, 0, (Decimal("72.7"),))
+    assert tuple(conteos[0][n] for n in (1, 2, 3, 4)) == (1, 2, 5, 3)
+
+
+def test_el_readme_anota_el_export_de_la_410_de_450004() -> None:
+    filas = [linea for linea in README.read_text(encoding="utf-8").splitlines()
+             if linea.startswith(f"| `{EXPORT_450004_410}` |")]
+    assert len(filas) == 1
+    assert "72,7 % (8 de 11) en 6.2" in filas[0]
 
 
 def test_la_seccion_9_de_pruebas_sql_carga_las_columnas_y_los_niveles_de_cada_export() -> None:
@@ -926,3 +957,26 @@ def test_los_nombres_son_genericos_y_las_propiedades_no_nombran_personas(nombre:
         assert libro.properties.lastModifiedBy is None
     finally:
         libro.close()
+
+
+# Spec 016 (2026-12-07). El export de Ultra con el idioma del usuario en español.
+
+ENCABEZADO_ES = [
+    "Apellidos", "Nombre", "Nombre de usuario", "ID de estudiante", "Último acceso", "Disponibilidad",
+    "ABET SO6.2 [Puntos totales: 4 Puntuación] |208381", "ABET SO6.1 [Puntos totales: 4 Puntuación] |208380",
+    "Asistencia [Puntos totales: 100 Puntuación] |208356",
+]
+
+
+def test_el_export_en_espanol_tiene_la_forma_del_de_ultra_y_solo_datos_inventados() -> None:
+    datos = (CARPETA / REAL_CSV_ES).read_bytes()
+    assert datos.startswith(b"\xef\xbb\xbf") and datos.endswith(b"\n")
+    texto = datos[3:].decode("utf-8")
+    # Todo va entre comillas dobles, también el encabezado, y las notas llevan coma decimal.
+    assert texto.splitlines()[0] == ",".join(f'"{columna}"' for columna in ENCABEZADO_ES)
+    filas = list(csv.reader(io.StringIO(texto, newline="")))
+    assert filas[0] == ENCABEZADO_ES and len(filas) == 5
+    assert all(len(fila) == len(ENCABEZADO_ES) for fila in filas)
+    assert all(re.fullmatch(r"99\d{6}", fila[2]) and fila[3] == "" for fila in filas[1:])
+    assert all(re.fullmatch(r"[1-4],00", fila[6]) and re.fullmatch(r"[1-4],00", fila[7]) for fila in filas[1:])
+    assert all(fila[0].startswith("Inventado ") and fila[1] == "Estudiante" for fila in filas[1:])

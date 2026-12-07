@@ -61,7 +61,9 @@ def _correo(asignatura: str, sufijo: str = "") -> str:
 
 def sembrar_curso(ctx: Escenario, asignatura: str, *, seccion: bool = True, profesor: str = "activo", nombre: bool = True,
                   clave: bool = True, plan: bool = True, descripcion: bool = True) -> None:
-    """Curso de 2026-2 con lo que pide cada argumento. profesor es «activo», «inactivo», «coordinador» o «ninguno»."""
+    """Curso de 2026-2 con lo que pide cada argumento. profesor es «activo», «inactivo», «coordinador», «coordinador_con_alcance» o «ninguno». Un «coordinador» dicta la sección
+    sin alcance sobre ella, y uno «coordinador_con_alcance» la dicta con el alcance de esa asignatura en 2026-2 (J-51 ligera,
+    spec 016)."""
     dueno = ctx.api.dueno
     if seccion:
         dueno.execute("INSERT INTO abet.seccion (periodo_id, asignatura_id, numero) SELECT pe.periodo_id,"
@@ -82,13 +84,19 @@ def sembrar_curso(ctx: Escenario, asignatura: str, *, seccion: bool = True, prof
                        " WHERE a.codigo = %s", asignatura) == 1, f"el catálogo no admite un plan para {asignatura}"
     if profesor == "ninguno" or not seccion:
         return
-    rol, activo = ("COORDINADOR", True) if profesor == "coordinador" else ("PROFESOR", profesor != "inactivo")
+    coordinador = profesor in ("coordinador", "coordinador_con_alcance")
+    rol, activo = ("COORDINADOR", True) if coordinador else ("PROFESOR", profesor != "inactivo")
     dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol, activo, nombre) VALUES (%s, %s, %s, %s)",
                   (_correo(asignatura), rol, activo, NOMBRES[asignatura] if nombre else None))
     dueno.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) SELECT u.usuario_id, s.seccion_id"
                   " FROM acceso.usuario_autorizado u, abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
                   " WHERE u.correo = %s AND a.codigo = %s AND s.numero = %s",
                   (_correo(asignatura), asignatura, _numero(asignatura)))
+    if profesor == "coordinador_con_alcance":
+        dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                      " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
+                      " abet.asignatura a, abet.periodo pe WHERE u.correo = %s AND a.codigo = %s AND pe.codigo = '2026-2'",
+                      (_correo(asignatura), asignatura))
     if clave:
         dueno.execute("INSERT INTO acceso.credencial (usuario_id, hash_clave) SELECT usuario_id, %s"
                       " FROM acceso.usuario_autorizado WHERE correo = %s", (HASH_INVENTADO, _correo(asignatura)))
@@ -229,7 +237,10 @@ def _termina_sin_error(ctx: Escenario) -> None:
     pytest.param({"seccion": False, "plan": False}, "SIN_SECCION", id="sin_seccion"),
     pytest.param({"profesor": "ninguno"}, "SIN_PROFESOR", id="sin_profesor"),
     pytest.param({"profesor": "inactivo"}, "SIN_PROFESOR", id="profesor_inactivo_no_cuenta"),
-    pytest.param({"profesor": "coordinador"}, "SIN_PROFESOR", id="coordinador_no_es_profesor"),
+    # J-51 ligera (spec 016): la coordinación que dicta cuenta como docente solo con la sección dentro de su alcance.
+    pytest.param({"profesor": "coordinador_con_alcance"}, "LISTO", id="coordinador_dentro_del_alcance_es_docente"),
+    pytest.param({"profesor": "coordinador"}, "SIN_PROFESOR", id="coordinador_fuera_del_alcance_no_es_docente"),
+    pytest.param({"profesor": "coordinador_con_alcance", "nombre": False}, "SIN_NOMBRE", id="coordinador_dentro_sin_nombre"),
     pytest.param({"nombre": False}, "SIN_NOMBRE", id="sin_nombre"),
     pytest.param({"clave": False}, "SIN_CONTRASENA", id="sin_contrasena"),
     pytest.param({"plan": False}, "SIN_PLAN", id="sin_plan"),

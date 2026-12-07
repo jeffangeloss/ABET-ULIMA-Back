@@ -58,6 +58,7 @@ HUELLA_CON_ERROR = "2b94db8d8abfd5ff24425584172de7942383c480f25ee0a8cacf927e17df
 PIS_410 = ("5.1", "5.2", "5.3")
 PIS_5 = ("2.1", "2.2", "5.1", "5.2", "5.3")
 PIS_6 = ("2.1", "2.2", "3.1", "3.2", "6.1", "6.2")
+PIS_7 = ("1.1", "1.2", "1.3", "2.1", "2.2", "7.1", "7.2")
 # Fila del archivo y niveles en 5.1, 5.2 y 5.3 de cada estudiante de la 410, de db/pruebas/datos_sinteticos.sql.
 NIVELES_410 = {
     "99000001": (2, 3, 4, 3), "99000002": (3, 4, 3, 4), "99000003": (4, 2, 3, 3), "99000004": (5, 3, 2, 3),
@@ -183,8 +184,9 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
         conexion, asignatura="450020", numero="303", pis=["1.1"], nombre_archivo="export_450020_303.xlsx",
         hoja="gc_SINTETICO_20262_450020_303_f", filas=CARGAS.filas_inventadas(143, desde=99000701, niveles=(3,)),
     )
-    # BR-R17-08, 2026-12-06. Más de 142 mediciones amplían la tabla. 450010 mide cinco PI (SO 2 y 5) con 40 estudiantes y
-    # 450020 mide uno con 300, y 450026 mide seis PI (SO 2, 3 y 6), que la plantilla no admite.
+    # BR-R17-08, 2026-12-06 y 2026-12-07. Más de 142 mediciones amplían la tabla. 450010 mide cinco PI (SO 2 y 5) con 40
+    # estudiantes, 450020 mide uno con 300, 450026 mide seis PI (SO 2, 3 y 6) con 40 estudiantes, y 450024 mide siete (SO
+    # 1, 2 y 7, con el SO 2 agregado al catálogo de esta base desechable), que la plantilla no admite.
     CARGAS.plan(conexion, "450010", PIS_5)
     ids["cinco_pi_40"] = publicar(
         conexion, asignatura="450010", numero="490", pis=list(PIS_5), nombre_archivo="export_450010_490.xlsx",
@@ -199,7 +201,19 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
     CARGAS.plan(conexion, "450026", PIS_6)
     ids["seis_pi"] = publicar(
         conexion, asignatura="450026", numero="401", pis=list(PIS_6), nombre_archivo="export_450026_401.xlsx",
-        hoja="gc_SINTETICO_20262_450026_401_f", filas=[fila(2, "99001451", (3, 3, 3, 3, 3, 3))],
+        hoja="gc_SINTETICO_20262_450026_401_f",
+        filas=[fila(2 + i, str(99001451 + i), tuple(1 + (i + j) % 4 for j in range(6))) for i in range(40)],
+    )
+    conexion.execute(
+        "INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id, instrumento_id) "
+        "SELECT o.catalogo_version_id, d.asignatura_id, o.so_id, o.instrumento_id "
+        "FROM abet.asignatura_so o JOIN abet.asignatura x ON x.asignatura_id = o.asignatura_id AND x.codigo = '450026' "
+        "JOIN abet.so s ON s.so_id = o.so_id AND s.numero = 2, abet.asignatura d WHERE d.codigo = '450024' "
+        "ON CONFLICT DO NOTHING")
+    CARGAS.plan(conexion, "450024", PIS_7)
+    ids["siete_pi"] = publicar(
+        conexion, asignatura="450024", numero="401", pis=list(PIS_7), nombre_archivo="export_450024_401.xlsx",
+        hoja="gc_SINTETICO_20262_450024_401_f", filas=[fila(2, "99001551", (3, 3, 3, 3, 3, 3, 3))],
     )
     # Un PI con todas sus mediciones SIN_EVIDENCIA y otro con un conjunto sin nivel esperado ni meta.
     ids["sin_evidencia"] = publicar(
@@ -231,6 +245,7 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
     )
     # Desde US-49 el R-17 sale solo con la declaración vigente completa (T037).
     for clave in ("correcta", "un_pi", "dos_so", "cuatro_pi", "142", "143", "cinco_pi_40", "un_pi_300", "seis_pi",
+                  "siete_pi",
                   "sin_evidencia", "sin_reglas", "en_la_meta",
                   "hostil", "texto"):
         CARGAS.declarar(conexion, ids[clave])
@@ -804,15 +819,46 @@ def test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden(
             assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(184, columna)), (fila, columna)
 
 
-def test_br_r17_08_mas_de_cinco_pi_no_caben_y_el_r17_no_se_trunca(
+def test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
+    assert r17.TOPE_DE_PI == 6
     with pytest.raises(r17.SeccionSuperaPlantilla) as error:
-        _generar(base, ids["seis_pi"], tmp_path)
+        _generar(base, ids["siete_pi"], tmp_path)
     assert (error.value.mensaje, error.value.codigo_http) == (
         "La sección supera las filas de la plantilla del R-17.", 422)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    """BR-R17-08 (2026-12-07). El 450002 de Ambiental mide seis PI (4.1 a 5.3) y el libro los trae completos."""
+    base, ids = base_410
+    ruta = _generar(base, ids["seis_pi"], tmp_path)
+    libro = _libro(ruta)
+    hoja = libro[HOJA]
+    assert tuple(hoja[f"B{fila}"].value for fila in range(17, 23)) == PIS_6
+    assert tuple(hoja[f"B{fila}"].value for fila in range(27, 33)) == PIS_6
+    assert tuple(hoja[f"K{fila}"].value for fila in range(32, 38)) == PIS_6
+    assert not any(hoja.row_dimensions[fila].hidden for fila in range(17, 23))
+    assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E27:F32", "M29"}
+    # La tabla de la plantilla baja seis filas, así que va de la 48 a la 190 y se amplía hasta la 288.
+    tabla = hoja.tables["Tabla26"]
+    assert (tabla.ref, tabla.autoFilter.ref) == ("B48:F288", "B48:F288")
+    esperada = [(int(pi[0]), pi, None, str(99001451 + i), 1 + (i + j) % 4)
+                for j, pi in enumerate(PIS_6) for i in range(40)]
+    assert _filas(hoja, 49, 288) == esperada
+    assert hoja["E289"].value is None and not hoja["E289"].has_style
+    for fila in (191, 192, 288):
+        for columna in range(2, 7):
+            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(190, columna)), (fila, columna)
+    # Los recuadros de causas y de acciones bajan seis filas y siguen alineados con las frecuencias, que acaban en la 37.
+    assert str(hoja["B35"].value).startswith("PI 2.1 ·") and str(hoja["B40"].value).startswith("PI 2.1 ·")
+    libro.save(tmp_path / "otra_vez.xlsx")
+    assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B48:F288"
+    assert libro.sheetnames[-1] == "Constancia"
 
 
 @pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice no está instalado")
@@ -1313,7 +1359,7 @@ def test_br_r17_14_un_nombre_que_empieza_por_igual_queda_como_texto_con_prefijo_
     assert hoja["D10"].data_type == "s" and hoja["D10"].quotePrefix is True
 
 
-def test_br_r17_14_solo_salen_los_profesores_de_la_seccion_con_nombre_y_sin_filtro_de_baja(
+def test_br_r17_14_salen_las_cuentas_de_la_seccion_con_nombre_sea_cual_sea_su_rol_y_sin_filtro_de_baja(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
@@ -1331,9 +1377,12 @@ def test_br_r17_14_solo_salen_los_profesores_de_la_seccion_con_nombre_y_sin_filt
                       " OR (u.correo = 'docente742@example.invalid' AND s.numero = '411'))")
     try:
         ruta = _generar(base, ids["correcta"], tmp_path)
-        assert _libro(ruta)[HOJA]["D10"].value == "Profesor Inventado Ángel, Profesor Inventado Cuatrocientos Diez"
+        # Spec 016 (T038, BR-R17-14, J-103). La cuenta COORDINADOR con nombre y fila en docente_seccion sale como cualquier
+        # otra, y la cuenta sin nombre y la de otra sección siguen sin salir.
+        assert _libro(ruta)[HOJA]["D10"].value == (
+            "Profesor Inventado Ángel, Profesor Inventado Coordinador, Profesor Inventado Cuatrocientos Diez")
         todo = " ".join(_textos(_libro(ruta)))
-        assert "docente74" not in todo and "Coordinador" not in todo and "De Otra Seccion" not in todo
+        assert "docente74" not in todo and "coordinador.anterior" not in todo and "De Otra Seccion" not in todo
     finally:
         with psycopg.connect(base.conexion, autocommit=True) as dueno:
             dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id IN (SELECT usuario_id"

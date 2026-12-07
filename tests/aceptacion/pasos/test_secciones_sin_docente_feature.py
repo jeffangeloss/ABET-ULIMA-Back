@@ -41,9 +41,10 @@ def _salida(ctx: Escenario) -> list[str]:
 
 @given(parsers.re(r'la (?P<numero>[0-9]+) de "(?P<asignatura>[0-9]+)" en "(?P<periodo>[^"]+)" '
                   r'(?P<asignacion>sin ninguna asignación|asignada solo a "(?P<correo>[^"]+)"'
-                  r'(?P<baja>, con rol "PROFESOR" y activo falso)?), sembrada por el dueño de la base'))
+                  r'(?P<baja>, con rol "PROFESOR" y activo falso)?(?P<sin_alcance>, con su alcance retirado)?),'
+                  r' sembrada por el dueño de la base'))
 def _seccion_sembrada(ctx: Escenario, numero: str, asignatura: str, periodo: str, asignacion: str,
-                      correo: str | None, baja: str | None) -> None:
+                      correo: str | None, baja: str | None, sin_alcance: str | None) -> None:
     dueno = ctx.api.dueno
     dueno.execute("INSERT INTO abet.seccion (periodo_id, asignatura_id, numero) SELECT pe.periodo_id, a.asignatura_id, %s"
                   " FROM abet.periodo pe, abet.asignatura a WHERE pe.codigo = %s AND a.codigo = %s",
@@ -68,6 +69,11 @@ def _seccion_sembrada(ctx: Escenario, numero: str, asignatura: str, periodo: str
                           " JOIN acceso.usuario_autorizado u USING (usuario_id) JOIN abet.seccion s USING (seccion_id)"
                           " JOIN abet.asignatura a USING (asignatura_id) WHERE s.numero = %s AND a.codigo = %s",
                           numero, asignatura)
+    if sin_alcance is not None:
+        dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id IN"
+                      " (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s)", (correo,))
+        assert ctx.uno("SELECT count(*) FROM acceso.coordinacion_alcance ca JOIN acceso.usuario_autorizado u"
+                       " USING (usuario_id) WHERE u.correo = %s", correo) == 0
     esperado = ("PROFESOR", False) if baja else ("COORDINADOR", True)
     assert asignados == [(correo, *esperado)], asignados
 

@@ -4,6 +4,26 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.4] - 2026-12-07
+
+### Corregido
+
+- `specs/008-ciclo-quimica-industrial/cumplimiento.md` queda al día con los escenarios y las pruebas nuevas de BR-ACCESO-11 y BR-CARGA-13, que su comprobación contra el Front real había marcado como atrasado, y `specs/016-r18-y-doble-rol/audit.md` cierra la spec 016 con sus 69 escenarios y 80 casos (T060).
+- El mensaje de COLUMNA_CODIGO_AUSENTE pasa a «El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).», y las specs de la 016, del R-17, de la carga y del acceso quedan al día con el código.
+- El lector de exports reconoce los encabezados de Blackboard Ultra con el idioma del usuario en español: «Nombre de usuario» vale lo mismo que Username, «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el puntaje se reconoce también como «[Puntos totales: 4 Puntuación]», con la coma o el punto decimal (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15, cambio del 2026-12-07). Antes, una prueba en el Blackboard Ultra de staging mostró que ese export se rechazaba entero con COLUMNA_CODIGO_AUSENTE. Suma el export inventado `gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv`.
+
+### Cambiado
+
+- El R-17 admite hasta seis PI (BR-R17-08, cambio del 2026-12-07): `r17.TOPE_DE_PI` pasa de 5 a 6, y `SUPERA_PLANTILLA` y el 422 quedan solo para más de seis. D-66 la resolvió Stefanny el 2026-12-07: cada curso de Ambiental mide todos los PI de cada SO, así que 450002 queda con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3. `db/datos/plan_ambiental_2026_2.sql` declara 18 pares (450001: 2.1, 2.2, 7.1 y 7.2; 450002: 4.1 a 5.3; 450003: 1.1 a 1.3; 450004: 6.1 y 6.2; 450046: 1.1 a 1.3) y registra 15 filas nuevas. El R-18 ya trae seis PI sin cambios de código, y una prueba lo comprueba.
+
+- Revisión de la spec 016. La etapa SIN_PROFESOR de la ruta 17 y las consultas `cursos_listos_prueba.sql`, `secciones_sin_docente.sql` y `profesores_sin_nombre.sql` cuentan como docente a la cuenta COORDINADOR activa con la sección dentro de su alcance, así que la sección que dicta el Director da SIN_CARGA y CON_RECHAZO después de un rechazo, y la fila fuera de su alcance sigue sin contar (BR-AVANCE-03, BR-ACCESO-17). El aviso COORDINADOR de la programación dice «no podrá subir ni declarar» a una cuenta dada de baja. BR-R18-03 y la tabla de la spec 016 dicen lo que hace el código.
+
+### Agregado
+
+- Spec 016, parte de la base (T021 a T027). `registrar_coordinacion.py --carrera` registra la coordinación de una carrera, `plan_ambiental_2026_2.sql` admite la marca production con `-v principal=1` y la huella de la corrida en seco, `asignar_claves.py --produccion` guarda la clave de una cuenta real ya autorizada sin archivo de claves, y la herramienta nueva `baja_coordinacion_de_prueba.py` da de baja coordinacion@example.invalid en seco por omisión, con otra coordinación de AMB exigida y las sesiones cerradas. Q20 lista la fila de `acceso.docente_seccion` fuera del alcance de la cuenta, nace Q22 con la marca production, la programación completa el nombre nulo de la cuenta COORDINADOR que dicta y su aviso dice si podrá subir y declarar según su alcance.
+- Spec 016, parte del Back que sirve la API (T020 y T030 a T038). Ruta 22 `GET /api/resumen-curso/r18.xlsx` con el libro del R-18 propuesto de un curso (hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora» y «Constancia», con la marca de propuesta, 409 si el curso es de varias carreras o sin R-18 listo, y la línea `descarga_r18`). La cuenta COORDINADOR sube y declara en la sección que dicta dentro de su alcance (J-51 ligera, `docente_alcanza` en `app/permisos.py`), la ruta 4 trae `puede_subir` por sección, el R-17 de esa sección lleva su nombre en D10 y `cifras_del_curso()` sirve a la ruta 20 sin cambiar sus claves. Nace el escritor de celdas común `abet_carga/celdas.py` y el export inventado de 450004 sección 410.
+- Fase 1 de contrato de la spec 016 (T011 a T013). Nace la spec viva `specs/features/r18/r18.spec.md` con BR-R18-01 a BR-R18-07, `acceso.spec.md` suma BR-ACCESO-17 a BR-ACCESO-20 con los cambios fechados de BR-ACCESO-08, 11, 13 y 16, y `r17`, `mejora`, `resultados` y `periodo` suman el cambio fechado de BR-R17-14, BR-MEJORA-05, BR-RESULTADOS-12 y BR-PERIODO-08. Sin cambios de código.
+
 ## [0.4.3] - 2026-12-07
 
 ### Agregado
