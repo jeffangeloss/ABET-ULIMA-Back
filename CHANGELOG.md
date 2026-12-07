@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- Dos escrituras simultáneas del análisis de mejora con la misma versión responden 200 a una y 409 a la otra, en lugar de un 500 para la segunda (BR-MEJORA-06). `_guardar` (PUT del borrador) y `_declarar` (POST de la declaración) corren en REPEATABLE READ y la segunda recibía `SerializationFailure` (40001); `_una_vez_mas()` repite una vez la transacción completa y, si vuelve a fallar, el error sube, con el mismo criterio de BR-CARGA-03. El aislamiento no cambia. Con tres pruebas deterministas en `tests/test_api_mejora.py` (PUT y PUT con las versiones 1 y 0, y PUT y declaración con la misma versión).
+
 ## [0.4.1] - 2026-12-06
 
 ### Cambiado

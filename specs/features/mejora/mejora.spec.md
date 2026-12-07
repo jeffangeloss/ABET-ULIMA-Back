@@ -83,6 +83,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - `abet.mejora_borrador` guarda una fila por carga con su `version`, y `abet.mejora_borrador_pi` un registro por PI con `causa` y `accion` nulas. La ruta 15 reemplaza el conjunto de registros de la carga en la misma transacción que sube la versión, así que un PI ausente del arreglo queda con los dos campos nulos por UPDATE.
 - Un borrador parcial se acepta. Un PUT con una versión distinta de la guardada responde 409 con «Otra pestaña guardó un texto más reciente.», los registros guardados y su versión, y el borrador no cambia.
 - La ruta 14 responde `declaracion`, `borrador`, `borrador_pendiente`, `heredado_de` y `puede_editar`, y una carga sin texto trae `declaracion` y `borrador` nulos.
+- Cambio del 2026-12-07. Dos escrituras simultáneas con la misma versión responden 200 a una y 409 a la otra, nunca 500: si la base responde 40001 (SerializationFailure) a una de ellas, la ruta repite una vez su transacción completa y la repetición cae en el 409 que corresponde («Otra pestaña guardó un texto más reciente.» o «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.»).
 - **Fuente**: US-47, US-48, J-30, AD-19 y AD-38 de la spec 005.
 - **Prueba**: «Un borrador parcial se acepta», «Dos pestañas no se pisan el borrador» y «Una carga sin texto responde con la declaración y el borrador nulos» (`declaracion.feature`).
 
