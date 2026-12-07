@@ -1,10 +1,12 @@
 -- Cursos listos para la prueba de Ambiental, de solo lectura (spec 013, US-117, FR-010 y T022). Da una fila por curso y
 -- sección del periodo con LISTO o con el primer faltante, en este orden:
 --   SIN_SECCION      el curso no tiene sección en el periodo (o la asignatura no existe), y su fila trae la sección vacía.
---   SIN_PROFESOR     la sección no tiene ninguna cuenta PROFESOR activa asignada en acceso.docente_seccion. Una cuenta
---                    dada de baja o con rol COORDINADOR no cuenta.
---   SIN_NOMBRE       alguna cuenta PROFESOR activa de la sección tiene el nombre nulo (V1_16).
---   SIN_CONTRASENA   alguna cuenta PROFESOR activa de la sección no tiene fila en acceso.credencial. La tabla se lee solo
+--   SIN_PROFESOR     la sección no tiene ninguna cuenta activa que la dicte en acceso.docente_seccion. Dicta una cuenta
+--                    PROFESOR, o una cuenta COORDINADOR con la sección dentro de su alcance, la misma condición de
+--                    app/permisos._EN_EL_ALCANCE (J-51 ligera, spec 016). Una cuenta dada de baja, o una COORDINADOR con su
+--                    fila fuera de su alcance, no cuenta.
+--   SIN_NOMBRE       algún docente activo de la sección tiene el nombre nulo (V1_16).
+--   SIN_CONTRASENA   algún docente activo de la sección no tiene fila en acceso.credencial. La tabla se lee solo
 --                    con EXISTS, así que el hash nunca sale en una columna.
 --   SIN_PLAN         el curso no tiene plan de medición en el periodo.
 --   SIN_DESCRIPCION  algún PI del plan del curso en el periodo tiene la descripción del instrumento nula.
@@ -64,7 +66,16 @@ profesor AS (
            EXISTS (SELECT 1 FROM acceso.credencial cr WHERE cr.usuario_id = u.usuario_id) AS con_clave
     FROM filas f
     JOIN acceso.docente_seccion d ON d.seccion_id = f.seccion_id
-    JOIN acceso.usuario_autorizado u ON u.usuario_id = d.usuario_id AND u.rol = 'PROFESOR' AND u.activo
+    JOIN acceso.usuario_autorizado u ON u.usuario_id = d.usuario_id AND u.activo
+                                      AND (u.rol = 'PROFESOR'
+                                         OR (u.rol = 'COORDINADOR'
+                                             AND EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                                                         WHERE ca.usuario_id = u.usuario_id
+                                                           AND ((ca.asignatura_id = f.asignatura_id AND ca.periodo_id = (SELECT periodo_id FROM periodo))
+                                                                OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                                                                           JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
+                                                                           WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = (SELECT periodo_id FROM periodo)
+                                                                             AND pl.asignatura_id = f.asignatura_id)))))
 ),
 plan AS (
     SELECT c.codigo, count(pm.plan_medicion_id) AS pi_del_plan,

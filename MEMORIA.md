@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), sin push
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification. El Back de la 016 queda completo y verde (3394 passed y 15 skipped)
+- **Último cambio**: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
 - **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
 - **Siguiente paso**: el Front de la 016 (T040 a T049 y T051), la revisión del líder y, con permiso de Jefferson, las tareas [Base] y [Jefferson] desde el Windows (T080 a T086)
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 14:13 (Lima) · feat/016-r18-y-doble-rol · Corrección de los hallazgos confirmados de la revisión de la spec 016
+- Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero. Sin subagentes. Del archivo de hallazgos se tomaron solo los 6 con veredicto CONFIRMED (permisos F1 y F2, base H2, r18 F2 y F4, front F1); los REFUTED no se tocaron.
+- Qué cambió: `abet_carga/avance.py` (SIN_PROFESOR cuenta a la PROFESOR activa o a la COORDINADOR activa con la sección en su alcance, condición copiada en línea de `app/permisos._EN_EL_ALCANCE` en `_DICTA`), `cursos_listos_prueba.sql`, `secciones_sin_docente.sql` y `profesores_sin_nombre.sql` con la misma condición y sus cabeceras, `cargar_programacion.sql` (`bool_or(u.activo AND EXISTS …)`), BR-AVANCE-03 con su cambio fechado, BR-R18-03 y la tabla de `specs/016-r18-y-doble-rol/spec.md` (solo texto), y los .feature de las specs 006, 007, 008 y 016 que afirmaban lo viejo.
+- Por qué: la 016 dejó a la coordinación que dicta sin contar como docente en el avance y en las consultas, y el aviso de la programación contradecía al de BAJA (BR-ACCESO-17, BR-ACCESO-06, BR-AVANCE-03).
+- Lo que debe hacer, cómo se probó: `test_api_avance.py` da SIN_CARGA y luego CON_RECHAZO para el Director en 450004 sección 410 (falló antes con SIN_PROFESOR). `test_cursos_listos_feature.py`: dentro del alcance da LISTO y SIN_NOMBRE. Escenario nuevo de `secciones_sin_docente.feature`, `test_profesores_sin_nombre.py` dentro del alcance (1, 1) y escenario nuevo de la cuenta de baja con «no podrá subir ni declarar». Todos fallaron antes del cambio.
+- Lo que no debe hacer, cómo se probó: la COORDINADOR con su fila fuera del alcance (o sin alcance) sigue en SIN_PROFESOR en el avance, en `cursos_listos_prueba.sql`, en `secciones_sin_docente.sql` y no cuenta en `profesores_sin_nombre.sql`.
+- Correcciones: el escenario de `avance_del_registro.feature` con `coordinacion@example.invalid` esperaba SIN_PROFESOR y ahora SIN_CARGA, porque esa cuenta tiene alcance AMB. Los conteos de `test_lectura_gherkin_es.py` pasan a 20 y 30 (spec 006) y a 67, 78 y 57 (spec 016). El texto de P4 de `alcance_coordinacion.feature` y `que_corregir.feature` sigue el cambio del Front. Los títulos de escenario no cambian, por el enlace con el Front.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el reporte al líder. Sin push ni PR.
+- Pendiente y siguiente paso: queda la nota de `frontend.md` del Front, línea 486, que aún dice que la coordinación del curso no ve «Subir export», y lo mismo en las specs 008 anteriores a la 016. No se tocó, porque cae fuera de los 6 hallazgos.
 
 ### 2026-12-07 13:45 (Lima) · feat/016-r18-y-doble-rol · Herramientas de la base de Ambiental, Q20 y Q22 (T021 a T027, T039, T050, T053)
 - Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero. Un revisor Opus de solo lectura leyó el diff entero. Antes de aceptar su informe se cotejó cada hallazgo con el código: el 1 era cierto y se corrigió, el 6 era cierto y se corrigió, y los demás se dejan como riesgo anotado abajo.

@@ -19,8 +19,8 @@
 -- spec 010 (FR-005), el nombre nulo de un usuario PROFESOR que ya existe y, desde la spec 016 (US-134, BR-ACCESO-11), el de
 -- una cuenta COORDINADOR que el archivo asigna a una sección, sin cambiar su rol ni su estado. Un nombre ya guardado no
 -- cambia, y el informe lo avisa sin escribir ningún nombre, y una cuenta COORDINADOR que el archivo no trae no recibe
--- nombre. El aviso de tipo COORDINADOR dice «podrá subir y declarar» si la sección está en su alcance y «no podrá subir ni
--- declarar» si no lo está (spec 016, US-136). Con
+-- nombre. El aviso de tipo COORDINADOR dice «podrá subir y declarar» si la cuenta está activa y la sección en su alcance, y
+-- «no podrá subir ni declarar» si no lo está o la cuenta está dada de baja (spec 016, US-136). Con
 -- el objetivo nombrado, un choque de uq_seccion_curso_bb que la revisión no ve, por otra carga que corre a la vez,
 -- llega como error de la base y no se salta en silencio. Nunca borra, nunca cambia rol ni activo y no toca
 -- acceso.credencial, abet.plan_medicion ni ninguna tabla de cargas.
@@ -233,8 +233,9 @@ SELECT (EXISTS (SELECT 1 FROM programacion_archivo WHERE con_error)
     avisos AS (
         SELECT 1 AS grupo, min(ar.fila) AS fila, ar.asignatura, ar.numero, 1 AS tipo, u.correo,
                json_build_array('A', 'COORDINADOR', u.correo, ar.numero, ar.asignatura,
-                                -- Dentro de su alcance la cuenta sube y declara (J-51 ligera, spec 016, BR-ACCESO-17).
-                                bool_or(EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                                -- Dentro de su alcance y activa la cuenta sube y declara (J-51 ligera, spec 016, BR-ACCESO-17). Una
+                                -- cuenta de baja no escribe (BR-ACCESO-06), y su aviso de BAJA dice que no verá la sección.
+                                bool_or(u.activo AND EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
                                                 WHERE ca.usuario_id = u.usuario_id
                                                   AND ((ca.asignatura_id = ar.asignatura_id AND ca.periodo_id = ar.periodo_id)
                                                        OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v

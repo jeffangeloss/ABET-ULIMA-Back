@@ -200,3 +200,34 @@ def test_br_avance_06_la_lectura_con_r17_no_escribe_y_el_profesor_sigue_sin_leer
     assert api.conteos() == antes
     respuesta = api.sesion(A.DOCENTE_410).get("/api/avance", params={"periodo": A.PERIODO})
     assert respuesta.status_code == 403 and "r17" not in respuesta.text
+
+
+def _etapas_de(cuerpo: dict[str, Any]) -> dict[str, str]:
+    """La etapa de cada sección por asignatura y número."""
+    return {f"{seccion['asignatura']['codigo']}-{seccion['numero']}": seccion["etapa"] for seccion in cuerpo["secciones"]}
+
+
+# BR-AVANCE-03, cambio del 2026-12-07 (spec 016, J-51 ligera): la coordinación que dicta cuenta como docente de la sección.
+
+def test_br_avance_03_la_coordinacion_que_dicta_su_seccion_da_sin_carga_y_luego_con_rechazo(api: Any) -> None:
+    C.base_de_direccion(api.dueno)
+    cliente = api.sesion(C.DIRECCION)
+    # Es el único docente de 450004 sección 410, y puede subir, así que la sección no está «sin profesor».
+    assert _etapas_de(_avance(cliente))["450004-410"] == "SIN_CARGA"
+    # Una subida suya rechazada no queda tapada por SIN_PROFESOR.
+    C.rechazar(api.dueno, motivo="SECCION_NO_COINCIDE", asignatura="450004", numero="410",
+               nombre_archivo="avance_direccion_rechazada_410.xlsx")
+    assert _etapas_de(_avance(cliente))["450004-410"] == "CON_RECHAZO"
+
+
+def test_br_avance_03_la_coordinacion_con_su_fila_fuera_del_alcance_o_de_baja_sigue_dando_sin_profesor(api: Any) -> None:
+    C.base_de_direccion(api.dueno)
+    # coord.450010 tiene alcance solo de 450010 y su fila de docente cae en 450004 410, fuera de su alcance.
+    C.cuenta_coordinador(api.dueno, C.COORD_450010, dicta=("450004", "410"))
+    C.cuenta_coordinador(api.dueno, C.DIRECCION)
+    api.dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id = %s", (C.usuario(api.dueno, C.DIRECCION),))
+    api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (C.COORD_450010,))
+    assert _etapas_de(_avance(api.sesion(A.COORDINACION)))["450004-410"] == "SIN_PROFESOR"
+    # Con la cuenta activa pero su fila fuera de alcance, la etapa es la misma.
+    api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = true WHERE correo = %s", (C.COORD_450010,))
+    assert _etapas_de(_avance(api.sesion(A.COORDINACION)))["450004-410"] == "SIN_PROFESOR"

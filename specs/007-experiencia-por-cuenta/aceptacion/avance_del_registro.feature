@@ -54,6 +54,9 @@ Característica: Avance del registro de la carrera para la coordinación
     Y el conteo trae 5 secciones, 1 PUBLICADA, 1 CON_RECHAZO, 1 SIN_CARGA, 1 SIN_PROFESOR y 1 SIN_PLAN
     Y ninguna sección trae un porcentaje de logro, un nivel ni un dato de estudiantes
 
+  # Cambio del 2026-12-07 (spec 016, J-51 ligera, BR-AVANCE-03): "coordinacion@example.invalid" tiene la 415 dentro de su
+  # alcance de coordinación, así que dicta la sección y la etapa es SIN_CARGA. Con la fila fuera de su alcance seguiría en
+  # SIN_PROFESOR, que prueba tests/test_api_avance.py.
   @US-64 @spec007 @corte1 @etapa_b
   Esquema del escenario: La precedencia de J-48 decide la etapa de cada sección
     Dado la <seccion> de "<asignatura>" <estado>
@@ -64,7 +67,7 @@ Característica: Avance del registro de la carrera para la coordinación
       | seccion | asignatura | estado                                                           | etapa        |
       | 417     | 450020     | sin plan de medición y sin profesor                              | SIN_PLAN     |
       | 415     | 450010     | con un profesor dado de baja y sin otro activo                   | SIN_PROFESOR |
-      | 415     | 450010     | asignada solo a "coordinacion@example.invalid"                   | SIN_PROFESOR |
+      | 415     | 450010     | asignada solo a "coordinacion@example.invalid"                   | SIN_CARGA    |
       | 415     | 450010     | con una carga PUBLICADA y su único profesor dado de baja después | PUBLICADA    |
       | 415     | 450010     | con un profesor activo y una carga EN_CURSO                      | SIN_CARGA    |
       | 415     | 450010     | con una carga RECHAZADA y después una PUBLICADA                  | PUBLICADA    |

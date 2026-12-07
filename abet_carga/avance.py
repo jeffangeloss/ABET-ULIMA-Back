@@ -9,8 +9,9 @@ Recibe los seccion_id ya visibles y deriva la etapa de cada una en una sola cons
    ruta 4.
 2. PUBLICADA, con una carga PUBLICADA, aunque su profesor ya no esté activo. Una carga REEMPLAZADA con su sucesora
    PUBLICADA deja la sección en PUBLICADA.
-3. SIN_PROFESOR, sin un usuario activo con rol PROFESOR en acceso.docente_seccion, la condición de
-   secciones_sin_docente.sql de la spec 006. Una cuenta COORDINADOR asignada a la sección no cuenta como profesor.
+3. SIN_PROFESOR, sin una cuenta activa que dicte la sección en acceso.docente_seccion, la condición de
+   secciones_sin_docente.sql de la spec 006. Dicta una cuenta PROFESOR, o una cuenta COORDINADOR con la sección dentro de su
+   alcance (J-51 ligera, spec 016, BR-AVANCE-03 del 2026-12-07). Una COORDINADOR con su fila fuera de su alcance no cuenta.
 4. CON_RECHAZO, con al menos una carga RECHAZADA.
 5. SIN_CARGA en otro caso, también con una carga EN_CURSO.
 
@@ -34,7 +35,20 @@ from abet_carga import r17
 # Las etapas en el orden del conteo de la respuesta (contrato del Front, sección 14.2).
 ETAPAS = ("PUBLICADA", "CON_RECHAZO", "SIN_CARGA", "SIN_PROFESOR", "SIN_PLAN")
 
-_ETAPAS = """
+# Quién dicta la sección: una cuenta PROFESOR, o una COORDINADOR con la sección dentro de su alcance. La condición de alcance
+# se copia en línea de app/permisos._EN_EL_ALCANCE (J-51 ligera, BR-ACCESO-17 y BR-ACCESO-18), con los alias u y s de _ETAPAS,
+# porque este módulo no importa app.
+_DICTA = """(u.rol = 'PROFESOR'
+   OR (u.rol = 'COORDINADOR'
+       AND EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                   WHERE ca.usuario_id = u.usuario_id
+                     AND ((ca.asignatura_id = s.asignatura_id AND ca.periodo_id = s.periodo_id)
+                          OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                                     JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
+                                     WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = s.periodo_id
+                                       AND pl.asignatura_id = s.asignatura_id)))))"""
+
+_ETAPAS = f"""
 SELECT s.seccion_id,
        CASE
          WHEN NOT EXISTS (SELECT 1 FROM abet.plan_medicion pm
@@ -42,7 +56,7 @@ SELECT s.seccion_id,
          WHEN publicada.carga_id IS NOT NULL THEN 'PUBLICADA'
          WHEN NOT EXISTS (SELECT 1 FROM acceso.docente_seccion d
                           JOIN acceso.usuario_autorizado u ON u.usuario_id = d.usuario_id
-                          WHERE d.seccion_id = s.seccion_id AND u.activo AND u.rol = 'PROFESOR') THEN 'SIN_PROFESOR'
+                          WHERE d.seccion_id = s.seccion_id AND u.activo AND {_DICTA}) THEN 'SIN_PROFESOR'
          WHEN EXISTS (SELECT 1 FROM abet.carga c
                       WHERE c.seccion_id = s.seccion_id AND c.estado = 'RECHAZADA') THEN 'CON_RECHAZO'
          ELSE 'SIN_CARGA'

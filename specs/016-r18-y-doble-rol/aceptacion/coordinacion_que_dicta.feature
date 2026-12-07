@@ -121,3 +121,12 @@ Característica: Una cuenta COORDINADOR que también dicta
       | cuenta                        | aviso                        |
       | direccion.amb@example.invalid | podrá subir y declarar       |
       | coord.450010@example.invalid  | no podrá subir ni declarar   |
+
+  # Revisión del 2026-12-07 (H2). Una cuenta de baja no escribe (401, BR-ACCESO-06), así que el aviso de COORDINADOR no
+  # le promete subir aunque su alcance cubra la sección, y el aviso de BAJA dice que no verá la sección.
+  @spec016 @corte1 @US-136
+  Escenario: La programación avisa que una cuenta COORDINADOR dada de baja no podrá subir ni declarar aunque su alcance cubra la sección
+    Dado un CSV inventado que asigna "direccion.amb@example.invalid" a 450004 sección 410, con la cuenta dada de baja
+    Cuando corre cargar_programacion.py con --aplicar
+    Entonces nace la fila en acceso.docente_seccion y el rol sigue siendo COORDINADOR
+    Y el aviso de tipo COORDINADOR dice que la cuenta no podrá subir ni declarar en esa sección

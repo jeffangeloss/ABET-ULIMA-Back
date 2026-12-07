@@ -133,7 +133,7 @@ Como coordinación de la carrera, quiero listar las secciones del periodo con pl
 
 **Acceptance Scenarios** (`specs/006-programacion-docente/aceptacion/secciones_sin_docente.feature`):
 
-1. **La consulta encuentra la sección sin profesor activo (esquema).** **Dado** el archivo base aplicado y la 412 de 450010 sin asignación, asignada solo a un profesor dado de baja o asignada solo a `coordinacion@example.invalid`, **Cuando** corre la consulta con `-v periodo=2026-2`, **Entonces** lista la 412 de 450010 y ninguna sección de 450002, y cuenta 1.
+1. **La consulta encuentra la sección sin profesor activo (esquema).** **Dado** el archivo base aplicado y la 412 de 450010 sin asignación, asignada solo a un profesor dado de baja o asignada solo a `coordinacion@example.invalid` con su alcance retirado, **Cuando** corre la consulta con `-v periodo=2026-2`, **Entonces** lista la 412 de 450010 y ninguna sección de 450002, y cuenta 1. Cambio del 2026-12-07 (spec 016, J-51 ligera): con su alcance, esa coordinación dicta la sección y la consulta cuenta 0.
 2. **Una sección sin plan de medición no aparece.** **Dado** el archivo base aplicado y una sección 413 de una asignatura sin plan de medición en 2026-2, **Cuando** corre la consulta, **Entonces** cuenta 0.
 3. **La consulta no escribe.** **Dado** la consulta corrida por el usuario dueño de la base desechable, **Entonces** la sesión queda en solo lectura antes de la primera consulta y ninguna tabla de `abet` ni de `acceso` cambia su número de filas.
 4. **La consulta pide el periodo.** **Dado** una corrida sin `-v periodo`, **Entonces** se detiene antes de consultar con «Falta el periodo, por ejemplo -v periodo=2026-2.», el texto de `pi_sin_descripcion_instrumento.sql`.

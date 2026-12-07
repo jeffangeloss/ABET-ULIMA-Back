@@ -756,6 +756,12 @@ def test_aviso_segun_el_alcance() -> None:
     """T026."""
 
 
+@scenario(FEATURE_DICTA, "La programación avisa que una cuenta COORDINADOR dada de baja no podrá subir ni declarar aunque su "
+                         "alcance cubra la sección")
+def test_aviso_de_la_cuenta_de_baja() -> None:
+    """Revisión de la spec 016 (H2)."""
+
+
 def _conftest(ctx: Escenario) -> Any:
     """Módulo conftest.py de esta carpeta, que pytest registra como plugin, para reutilizar sus ayudas."""
     for plugin in ctx.request.config.pluginmanager.get_plugins():
@@ -805,11 +811,14 @@ def _csv_con_nombre(ctx: Escenario, nombre: str) -> None:
     archivo_de_programacion(ctx, ctx.extras["correo"], nombre)
 
 
-@given(parsers.re(r'un CSV inventado que asigna "(?P<correo>[^"]+)" a 450004 sección 410'))
-def _csv_de_una_cuenta(ctx: Escenario, correo: str) -> None:
+@given(parsers.re(r'un CSV inventado que asigna "(?P<correo>[^"]+)" a 450004 sección 410(?P<baja>, con la cuenta dada de baja)?'))
+def _csv_de_una_cuenta(ctx: Escenario, correo: str, baja: str | None) -> None:
     ctx.crear_base("doble_rol")
     for cuenta in (CP.DIRECCION, COORD_450010):
         sin_fila_de_docente(ctx, cuenta)
+    if baja is not None:
+        ctx.api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (correo,))
+        assert un_alcance_de_carrera(ctx, correo) == [("AMB", None, None)]
     archivo_de_programacion(ctx, correo)
     ctx.extras["correo"] = correo
 

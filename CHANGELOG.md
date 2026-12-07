@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- Revisión de la spec 016. La etapa SIN_PROFESOR de la ruta 17 y las consultas `cursos_listos_prueba.sql`, `secciones_sin_docente.sql` y `profesores_sin_nombre.sql` cuentan como docente a la cuenta COORDINADOR activa con la sección dentro de su alcance, así que la sección que dicta el Director da SIN_CARGA y CON_RECHAZO después de un rechazo, y la fila fuera de su alcance sigue sin contar (BR-AVANCE-03, BR-ACCESO-17). El aviso COORDINADOR de la programación dice «no podrá subir ni declarar» a una cuenta dada de baja. BR-R18-03 y la tabla de la spec 016 dicen lo que hace el código.
+
 ### Agregado
 
 - Spec 016, parte de la base (T021 a T027). `registrar_coordinacion.py --carrera` registra la coordinación de una carrera, `plan_ambiental_2026_2.sql` admite la marca production con `-v principal=1` y la huella de la corrida en seco, `asignar_claves.py --produccion` guarda la clave de una cuenta real ya autorizada sin archivo de claves, y la herramienta nueva `baja_coordinacion_de_prueba.py` da de baja coordinacion@example.invalid en seco por omisión, con otra coordinación de AMB exigida y las sesiones cerradas. Q20 lista la fila de `acceso.docente_seccion` fuera del alcance de la cuenta, nace Q22 con la marca production, la programación completa el nombre nulo de la cuenta COORDINADOR que dicta y su aviso dice si podrá subir y declarar según su alcance.

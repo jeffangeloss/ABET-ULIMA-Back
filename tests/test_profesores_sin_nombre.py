@@ -100,10 +100,22 @@ def test_un_profesor_dado_de_baja_sin_nombre_cuenta_como_en_el_r17(base: Any) ->
     assert _cifras(base) == (1, 1)
 
 
-def test_una_cuenta_coordinador_asignada_y_sin_nombre_no_cuenta(base: Any) -> None:
+def _asignar_la_coordinacion_a_la_410(base: Any) -> None:
     _sql(base, "INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)"
               " SELECT u.usuario_id, s.seccion_id FROM acceso.usuario_autorizado u, abet.seccion s"
               " WHERE u.correo = 'coordinacion@example.invalid' AND s.numero = '410'")
+
+
+def test_una_cuenta_coordinador_asignada_dentro_de_su_alcance_y_sin_nombre_cuenta(base: Any) -> None:
+    """J-51 ligera (spec 016): la coordinación que dicta dentro de su alcance es docente, como en _PROFESORES del R-17."""
+    _asignar_la_coordinacion_a_la_410(base)
+    assert _cifras(base) == (1, 1)
+
+
+def test_una_cuenta_coordinador_asignada_fuera_de_su_alcance_y_sin_nombre_no_cuenta(base: Any) -> None:
+    _asignar_la_coordinacion_a_la_410(base)
+    _sql(base, "DELETE FROM acceso.coordinacion_alcance WHERE usuario_id ="
+              " (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'coordinacion@example.invalid')")
     assert _cifras(base) == (0, 0)
 
 

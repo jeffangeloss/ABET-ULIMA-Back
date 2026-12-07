@@ -31,7 +31,8 @@
 # tiene esa fila y la sección está en su alcance (coordinacion_que_dicta.feature). «P2 rotula el curso y no ofrece subir» sigue
 # valiendo porque la ruta 4 trae puede_subir por sección y la cuenta de ese escenario no tiene fila de docente. Los títulos no
 # cambian, para no romper el enlace con las pruebas del Front. Q20 lista ahora la fila de acceso.docente_seccion fuera del
-# alcance de la cuenta.
+# alcance de la cuenta. El texto de «El consejo de una sección cruzada…» cambia el 2026-12-07 (revisión de la 016) a uno que sirve a la
+# coordinación que dicta la sección y a la que no, sin cambiar el título.
 Característica: Alcance de la coordinación por carrera y por curso
   Como coordinación de una carrera o de un curso, quiero ver todas las secciones que me tocan y ninguna otra,
   para seguir el registro sin leer lo que mide otra carrera u otro curso.
@@ -214,7 +215,7 @@ Característica: Alcance de la coordinación por carrera y por curso
     Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" y alcance "CURSO"
     Y que la ruta 6 responde la carga 8 de la sección 701 de "5643" en "2026-1" RECHAZADA por SECCION_NO_COINCIDE
     Cuando abre P4 de la carga 8
-    Entonces ve «Qué corregir. El archivo no es de 5643, sección 701. Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez.»
+    Entonces ve «Qué corregir. El archivo no es de 5643, sección 701. Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.»
 
   @spec008 @corte1 @US-72
   Escenario: La corrida en seco del registro de la coordinación informa sin repetir el correo

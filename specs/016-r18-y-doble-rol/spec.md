@@ -15,7 +15,7 @@ Prefijos e identificadores. La épica continúa la numeración (EP-16). Las hist
 
 Siglas y términos. Las de las specs 001 a 015 valen aquí. El R-18 es el reporte de medición por asignatura que pide el requisito N7 del cliente, y en esta spec es una propuesta armada desde el R-17, no la plantilla oficial (D-72). La rama principal es la rama de Neon con la marca `abet.entorno=production`, y develop es la de la marca `preview`. J-51 ligera es la regla por la que una cuenta COORDINADOR escribe en la sección donde tiene fila en `acceso.docente_seccion`, si esa sección también está en su alcance de coordinación, sin un segundo rol por correo.
 
-Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`# language: es`), en siete archivos. `r18_descarga.feature` contiene US-129, `r18_hojas.feature` US-130, US-131 y US-142, `r18_en_p8.feature` US-132, `coordinacion_que_dicta.feature` US-133, US-134 y US-136, `subir_desde_p2.feature` US-135, `puesta_en_marcha_ambiental.feature` US-137 a US-140 y `humo_con_la_cuenta_del_director.feature` US-141. Suman 66 escenarios con 77 casos, 56 en pytest-bdd, 7 delegados a Vitest y 3 a Playwright. La revisión por refutación está en `revision-historias.md`.
+Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`# language: es`), en siete archivos. `r18_descarga.feature` contiene US-129, `r18_hojas.feature` US-130, US-131 y US-142, `r18_en_p8.feature` US-132, `coordinacion_que_dicta.feature` US-133, US-134 y US-136, `subir_desde_p2.feature` US-135, `puesta_en_marcha_ambiental.feature` US-137 a US-140 y `humo_con_la_cuenta_del_director.feature` US-141. Suman 67 escenarios con 78 casos, 57 en pytest-bdd (con el de la cuenta de baja que suma la revisión del 2026-12-07), 7 delegados a Vitest y 3 a Playwright. La revisión por refutación está en `revision-historias.md`.
 
 ## Qué cambia y qué no
 
@@ -25,7 +25,7 @@ Los escenarios viven en `specs/016-r18-y-doble-rol/aceptacion/`, en español (`#
 | `abet_carga/resultados.py` | `cifras_del_curso()`, la función interna con las cifras crudas en `Decimal` y los niveles por sección, sobre la que se arma `resumen_del_curso()` | La lista cerrada de claves de la ruta 20 y la regla de BR-RESULTADOS-13 y BR-RESULTADOS-14 |
 | `abet_carga/r18.py` (nuevo) y un escritor de celdas común con `abet_carga/r17.py` | El libro del R-18 propuesto con cinco hojas | El libro del R-17 y su plantilla |
 | `app/permisos.py` | `_ALCANCE` suma la condición de docente para la cuenta COORDINADOR, usada solo por `puede_subir()` y `puede_declarar()` | `secciones_visibles()`, `periodos_visibles()`, `puede_leer()`, `puede_reemplazar()` y `puede_ver_avance()` |
-| `abet_carga/r17.py` (`_PROFESORES`) | D10 toma toda cuenta activa con fila en `acceso.docente_seccion` y nombre | El resto del R-17 |
+| `abet_carga/r17.py` (`_PROFESORES`) | D10 toma toda cuenta, activa o dada de baja, con fila en `acceso.docente_seccion` y nombre | El resto del R-17 |
 | Ruta 4 `GET /api/secciones` | El campo aditivo `puede_subir` por sección | Las claves vigentes |
 | P8 y P2 del Front | El botón del R-18 en P8 y «Subir export» según `puede_subir` en P2 | La llegada por rol, P4, P7 y el .zip de la ruta 19 |
 | `db/herramientas/` | `registrar_coordinacion.py --carrera`, `asignar_claves.py --produccion`, el nombre de la cuenta COORDINADOR que dicta en `cargar_programacion` y la herramienta nueva de la baja | `cerrar_capacitacion.py`, `respaldar_neon.sh` y la regla de no cambiar `rol` ni reactivar cuentas |
@@ -328,7 +328,7 @@ Ninguna nueva. La spec lee `abet.v_r17_por_pi`, `abet.mejora_declaracion`, `abet
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001** Los 66 escenarios de los siete `.feature` tienen su prueba y pasan, 56 en pytest-bdd del Back, 7 en Vitest y 3 en Playwright del Front, dos de estos en la corrida manual de US-141.
+- **SC-001** Los 67 escenarios de los siete `.feature` tienen su prueba y pasan, 57 en pytest-bdd del Back, 7 en Vitest y 3 en Playwright del Front, dos de estos en la corrida manual de US-141.
 - **SC-002** La suite del Back, `correr_pruebas.sh`, `npm run build`, `npm test` y `npx playwright test` del Front pasan con las cifras de partida que den sus corridas de `develop` antes del cambio más las pruebas nuevas.
 - **SC-003** La ruta 20 devuelve las mismas claves y cifras que antes del cambio, y el R-17 de una sección de un PROFESOR sale igual celda por celda, salvo el inicio y el fin de la corrida en «Constancia».
 - **SC-004** En la rama principal, los cinco cursos de Ambiental del 2026-2 (450001 sección 304 y 450002, 450003, 450004 y 450046 sección 410) tienen sección, plan confirmado y docente, salvo los que D-76 o D-70 dejen sin confirmar, que se informan.
