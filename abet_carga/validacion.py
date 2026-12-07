@@ -31,7 +31,9 @@ validar(libro, contexto) sigue los pasos 8 y 9 de BR-CARGA-03.
    está en el plan no rechaza la carga aunque se repita, porque su columna no entra.
 3. Las columnas de los PI del plan entran a la carga con su posición, su encabezado, su número de
    Blackboard y su Total Pts. Un Total Pts distinto de 4 deja el aviso PUNTAJE_MAXIMO_DISTINTO y la
-   carga sigue (valor provisional de D-04). El aviso compara el valor que guarda la base, así que
+   carga sigue (valor provisional de D-04), salvo que el PI tenga un rechazo NIVEL_FUERA_DE_ESCALA o
+   NIVEL_NO_NUMERICO o que la carga no sea publicable: entonces no hay aviso, porque diría que sus
+   notas están entre 1 y 4 y que se cargó (cambio del 2026-12-07). El aviso compara el valor que guarda la base, así que
    4,004 pasa como 4,00, y un Total Pts que la base no guarda, como 0, deja la columna sin puntaje y
    el aviso igual. Una columna de un PI fuera del plan se ignora con el aviso
    COLUMNA_PI_FUERA_DEL_PLAN.
@@ -152,6 +154,14 @@ def validar(libro: LibroLeido, contexto: ContextoSeccion, *, confirmar_seccion: 
     niveles_rechazados = any(rechazo.motivo in _MOTIVOS_DE_NIVEL for rechazo in rechazos)
     if aceptadas and sin_niveles and not niveles_rechazados:
         return Validacion(filas_de_datos=libro.filas_de_datos, rechazo_de_carga=_de_carga(Motivo.SIN_CALIFICACIONES))
+    # Cambio del 2026-12-07. «La columna declara N puntos y sus notas están entre 1 y 4. Se cargó igual» solo es verdad
+    # de un PI sin rechazos de nivel y en una carga que se publica.
+    con_nivel_invalido = {rechazo.pi_codigo for rechazo in rechazos if rechazo.motivo in _MOTIVOS_DE_NIVEL}
+    publicable = any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones)
+    avisos = tuple(
+        aviso for aviso in avisos
+        if aviso.motivo != Motivo.PUNTAJE_MAXIMO_DISTINTO or (publicable and aviso.pi_codigo not in con_nivel_invalido)
+    )
     return Validacion(
         filas_de_datos=libro.filas_de_datos,
         columnas=columnas,

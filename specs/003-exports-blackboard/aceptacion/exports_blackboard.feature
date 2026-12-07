@@ -468,6 +468,6 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
     Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA" y el mensaje "Ninguna fila se pudo aceptar. La carga no se publicó."
     Y la carga queda en estado "RECHAZADA" con filas_leidas 11, filas_aceptadas 1, filas_rechazadas 10 y terminada_en no nulo
     Y abet.rechazo_fila tiene las filas 2 a 11 de esa carga con motivo "NIVEL_FUERA_DE_ESCALA", efecto "RECHAZA_FILA" y la columna del PI 5.1
-    Y abet.rechazo_fila tiene los avisos PUNTAJE_MAXIMO_DISTINTO de los PI 5.1, 5.2 y 5.3 de esa carga y ninguna fila SIN_CALIFICACIONES
+    Y abet.rechazo_fila no tiene avisos PUNTAJE_MAXIMO_DISTINTO ni ninguna fila SIN_CALIFICACIONES de esa carga
     Y abet.carga_fila y abet.medicion no tienen filas de esa carga
     Y la sección 410 no tiene ninguna carga "PUBLICADA"

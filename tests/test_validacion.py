@@ -910,13 +910,40 @@ def test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos
     )
     assert _cuentas(validacion) == (11, 1, 10)
     assert [columna.pi_codigo for columna in validacion.columnas] == ["5.1", "5.2", "5.3"]
-    avisos = [(aviso.motivo, aviso.pi_codigo) for aviso in validacion.avisos]
-    if encabezado is ENCABEZADO_CSV_SOBRE_100:
-        assert avisos == [(Motivo.PUNTAJE_MAXIMO_DISTINTO, pi) for pi in ("5.1", "5.2", "5.3")]
-    else:
-        assert avisos == []
+    # La carga no se publica, y el aviso de puntaje diría que se cargó con notas entre 1 y 4: no se emite.
+    assert validacion.avisos == ()
     # Lo que no debe pasar: la fila aceptada no trae niveles, así que la carga no se publica (D-31).
     assert not validacion.publicable
+
+
+def _avisos_de_puntaje(validacion: Validacion) -> list[str | None]:
+    return [aviso.pi_codigo for aviso in validacion.avisos if aviso.motivo == Motivo.PUNTAJE_MAXIMO_DISTINTO]
+
+
+def test_br_carga_14_columna_de_100_con_notas_de_1_a_4_avisa_y_se_publica() -> None:
+    # Lo que debe pasar (cambio del 2026-12-07): el aviso dice la verdad, así que sigue como antes.
+    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "1", "", "3"))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert validacion.publicable
+    assert _avisos_de_puntaje(validacion) == ["5.1", "5.2", "5.3"]
+
+
+def test_br_carga_14_columna_de_100_con_notas_de_75_a_90_no_avisa_que_se_cargo() -> None:
+    # Lo que no debe pasar: el aviso «sus notas están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
+    filas = (*(_fila(f"990000{i:02d}", "75", "80", "90") for i in range(1, 11)), _fila("99000011", "", "", ""))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert not validacion.publicable
+    assert _avisos_de_puntaje(validacion) == []
+
+
+def test_br_carga_14_con_la_carga_publicada_el_pi_con_notas_fuera_de_escala_no_avisa() -> None:
+    # Mezcla: 5.2 trae un 75 en la fila 3 y sus demás notas valen 1 a 4. La carga se publica, y el aviso queda
+    # solo en los PI cuyas notas están entre 1 y 4.
+    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "3", "75", "2"), _fila("99000003", "2", "1", "4"))
+    validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
+    assert validacion.publicable
+    assert [r.pi_codigo for r in validacion.rechazos_de_fila] == ["5.2"]
+    assert _avisos_de_puntaje(validacion) == ["5.1", "5.3"]
 
 
 def test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones() -> None:

@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-07 02:12 (Lima) · chore/version-0.4.2 · El aviso de puntaje solo sale si es verdad
+- Quién: el implementador (Sonnet), sin subagentes; decidido sin Jefferson, revisable.
+- Qué cambió: `abet_carga/validacion.py` (`validar`) no emite PUNTAJE_MAXIMO_DISTINTO de un PI con rechazo NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO ni en una carga no publicable; se corta en la validación porque así la base no guarda un aviso falso y la constancia no cambia. Pruebas y escenarios de 003 y 008 ajustados; specs `carga-export.spec.md` (BR-CARGA-14), 003 y 008 al día; CHANGELOG en [0.4.2].
+- Por qué: una carga RECHAZADA con «Total Pts: 100» y notas de 75 a 90 mostraba por cada PI «sus notas están entre 1 y 4. Se cargó igual.», falso dos veces. Corrige lo que dejó 09bc5bc.
+- Lo que debe hacer, cómo se probó: columna de 100 con notas 1 a 4 sigue con aviso y carga publicada, y en la mezcla (un PI con un 75) el aviso queda solo en los PI limpios (`tests/test_validacion.py`, tres pruebas nuevas BR-CARGA-14).
+- Lo que no debe hacer, cómo se probó: notas 75 a 90 sin aviso en `test_validacion.py`, `test_carga.py` (BD) y los escenarios de 003 y 008.
+- Correcciones: la prueba de 09bc5bc esperaba los tres avisos; ahora ninguno.
+- Cómo se reporta: esta entrada, CHANGELOG [0.4.2] y el PR #79.
+- Pendiente y siguiente paso: las cargas ya guardadas conservan su aviso; el Front (spec 008 FR-012, consejo del aviso) no cambia, pero revisar que sus pruebas no esperen el aviso junto a NIVEL_FUERA_DE_ESCALA.
+
 ### 2026-12-07 02:00 (Lima) · chore/version-0.4.2 · Número de versión 0.4.2
 - Quién: el líder (Claude Code), sin subagentes.
 - Qué cambió: el número de versión pasa a 0.4.2 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.2] - 2026-12-07» con lo que estaba en «Sin publicar», dejando «Sin publicar» vacía.

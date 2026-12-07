@@ -410,6 +410,13 @@ def _constancia_trae(ctx: Escenario, n: str, motivo: str, aviso: str, pi: str | 
     assert [(elemento["motivo"], elemento["pi"]) for elemento in constancia["avisos"]] == [(aviso, pi or "6.1")]
 
 
+@then(parsers.re(r'la constancia trae (?P<n>[0-9]+) rechazos (?P<motivo>[A-Z_]+) y ningún aviso'))
+def _constancia_sin_avisos(ctx: Escenario, n: str, motivo: str) -> None:
+    constancia = _constancia(ctx)
+    assert [rechazo["motivo"] for rechazo in constancia["rechazos"]] == [motivo] * int(n)
+    assert constancia["avisos"] == []
+
+
 @then("ningún rechazo trae el valor de la celda")
 def _sin_valores(ctx: Escenario) -> None:
     rechazos = _constancia(ctx)["rechazos"]
