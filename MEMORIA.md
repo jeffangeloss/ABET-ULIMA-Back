@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-07 01:47 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Docstring de carga.py al día con publicable
+- Quién: el revisor (agente) de los commits a52127d, 6a91957, 09bc5bc y b842f04; sin subagentes.
+- Qué cambió: el docstring de módulo de `abet_carga/carga.py` decía que la carga se publica «solo si acepta al menos una fila»; ahora dice además que alguna fila aceptada debe traer un nivel, como `Validacion.publicable` desde 09bc5bc. Sin cambio de código.
+- Por qué: BR-CARGA-16 y D-31, cambio del 2026-12-07; el docstring quedó desactualizado en 09bc5bc.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_validacion.py tests/test_carga.py tests/test_r17.py` da 453 passed.
+- Lo que no debe hacer, cómo se probó: solo cambia texto de un docstring; la misma corrida no cambia.
+- Correcciones: el docstring de la entrada «Niveles inválidos con un estudiante sin nota guardan sus rechazos por fila» (2026-12-07 01:31).
+- Cómo se reporta: esta entrada y la nota del revisor en el tablero; el PR queda al líder.
+- Pendiente y siguiente paso: el de «Punto actual».
+
 ### 2026-12-07 01:34 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Escenario «P4 avisa que hay cambios sin declarar» en US-47
 - Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h10 de la ronda 2 de verificación, que lo reprodujo con Vitest y rutas simuladas en el Front; sin otros subagentes. Solo spec: el aviso lo construye otro agente en el Front.
 - Qué cambió: `specs/005-oportunidades-de-mejora/aceptacion/declaracion.feature` suma a US-47 el escenario `@delegado_a_vitest` «P4 avisa que hay cambios sin declarar», con el aviso literal «Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.», lo que debe pasar (al abrir con `borrador_pendiente` verdadero, tras un PUT correcto después de declarar, y su salida al declarar, con «Descargar R-17» siempre disponible) y lo que no (sin declaración, sin cambios, el coordinador y un PUT con 500). `specs/005-oportunidades-de-mejora/spec.md` lo suma como escenario 15 de US-47 y en su «Pantalla», `specs/features/mejora/mejora.spec.md` suma el cambio del 2026-12-07 en BR-MEJORA-14, y `test_lectura_gherkin_es.py` pasa la cuenta de la spec 005 a 86 escenarios, 119 casos y 24 a Vitest, y `cumplimiento.md` de la spec 008 se regenera. `CHANGELOG.md` lo anota.
