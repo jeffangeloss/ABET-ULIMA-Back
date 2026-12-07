@@ -595,6 +595,20 @@ def test_br_r17_04_un_texto_de_la_peticion_que_empieza_por_igual_queda_como_text
     assert not [nombre for nombre, datos in _partes(ruta).items() if b"<f>" in datos]
 
 
+def test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre(tmp_path: Path) -> None:
+    # Un texto pegado de un PDF puede traer U+FFFE, U+FFFF o un sustituto suelto, que XML 1.0 no admite.
+    hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    normal = "Ñandú y acción con tildes, un emoji 😀, U+FDD0 ﷐, U+007F \x7f y un � ya presente."
+    r17.aplicar_recuadros(hoja, "a￿b￾c\ud800d\udfffe\x01f", normal)
+    ruta = tmp_path / "r17.xlsx"
+    hoja.parent.save(ruta)
+    releida = openpyxl.load_workbook(ruta)[HOJA]
+    assert releida["B29"].value == "a�b�c�d�e�f"
+    # Lo que XML sí admite no cambia.
+    assert releida["B34"].value == normal
+    assert not [nombre for nombre, datos in _partes(ruta).items() if b"\xef\xbf\xbf" in datos or b"\xef\xbf\xbe" in datos]
+
+
 # BR-R17-05: franja PROVISIONAL si y solo si la vista lo dice.
 
 def test_br_r17_05_con_reglas_en_borrador_el_r17_lleva_la_franja_el_sufijo_y_el_titulo(

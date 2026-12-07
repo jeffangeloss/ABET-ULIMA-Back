@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `fix/mejora-escrituras-simultaneas` desde `develop` (68de291, la 0.4.1)
+- **Rama de trabajo**: `fix/r17-conteo-y-rechazos-por-fila` desde `develop` (b037a38)
 - **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
-- **Último cambio**: dos escrituras simultáneas del borrador o la declaración de mejora con la misma versión responden 200 y 409 y no 500 (BR-MEJORA-06). Antes, el número de versión 0.4.1, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74)
+- **Último cambio**: el R-17 cambia por U+FFFD todo lo que XML 1.0 no admite (U+FFFE, U+FFFF y los sustitutos sueltos, además de los controles), así que un libro con esos caracteres abre (BR-R17-04). Antes, dos escrituras simultáneas del borrador o la declaración de mejora con la misma versión responden 200 y 409 y no 500 (BR-MEJORA-06)
 - **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
 - **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 01:20 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Lo que XML 1.0 no admite pasa a U+FFFD en el R-17
+- Quién: el implementador (subagente) por encargo del líder, a partir del hallazgo h3 de la ronda 2 de verificación, que lo reprodujo con datos inventados; sin otros subagentes.
+- Qué cambió: `abet_carga/r17.py` deja `ILLEGAL_CHARACTERS_RE` de openpyxl y `_escribir()` usa `_NO_ADMITE_XML`, que cubre los controles salvo `\t`, `\n` y `\r`, los sustitutos sueltos, U+FFFE y U+FFFF; el docstring (punto 3) lo dice. `tests/test_r17.py` suma una prueba sin base. `specs/features/r17/r17.spec.md` suma el cambio del 2026-12-07 en BR-R17-04 y su línea de Verification, `specs/008-ciclo-quimica-industrial/cumplimiento.md` se regenera con `scripts/matriz_cumplimiento.py --front <Front>` (0 huecos) y `CHANGELOG.md` lo anota en «Sin publicar».
+- Por qué: BR-R17-04. Un U+FFFF en la causa o la acción (que `normalizar()` acepta, porque es Cn y no Cc) llegaba crudo al XML de la hoja y el R-17 de la ruta 7 y el del .zip de la ruta 19 no abrían.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python -m pytest -q -p no:cacheprovider tests/test_r17.py -k xml_no_admite`: con la plantilla real, B29 con U+FFFF, U+FFFE, U+D800, U+DFFF y U+0001 se guarda, el libro vuelve a abrir con openpyxl, B29 trae U+FFFD en cada uno y ninguna parte del .xlsx contiene los bytes de U+FFFF ni de U+FFFE. Antes del arreglo fallaba con `ParseError: not well-formed`.
+- Lo que no debe hacer, cómo se probó: en la misma prueba, B34 con tildes, «ñ», un emoji, U+FDD0, U+007F y un U+FFFD ya presente sale igual. `tests/test_r17.py`, `tests/test_r17_recuadro.py` y `tests/test_plantilla_r17.py` dan 138 passed.
+- Correcciones: ninguna.
+- Cómo se reporta: CHANGELOG, la spec viva y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: decidido sin Jefferson, revisable: el arreglo va solo en la salida. La defensa en la entrada (`normalizar()` de `app/rutas/mejora.py` rechazando U+FFFE, U+FFFF y los sustitutos con el 422 CON_CONTROL), que el verificador propuso como opcional, queda sin hacer; un sustituto suelto en el cuerpo de la ruta 16 podría dar 500 antes de la base, sin verificar.
 
 ### 2026-12-07 00:40 (Lima) · fix/mejora-escrituras-simultaneas · Escrituras simultáneas del borrador y la declaración
 - Quién: el implementador (subagente Sonnet) por encargo del líder, que verificó el bug con guiones de reproducción antes del pedido; sin otros subagentes.
