@@ -63,7 +63,7 @@ ABET-ULIMA-Back/
     resultados.py                   regla de la meta y conversión de cifras de la ruta 12 (spec 004)
   app/                              API FastAPI con prefijo /api
     main.py
-    sesion.py                       cookie abet_sesion, Argon2id, límite de intentos
+    sesion.py                       cookies abet_sesion y abet_hay_sesion, Argon2id, límite de intentos
     permisos.py                     dueño único de la regla de visibilidad
     rutas/                          sesion, secciones, cargas y resultados (spec 004)
   plantillas/R017_ambiental_general.xlsx   copia vaciada de la hoja «Cursos de Carrera», sin #REF!

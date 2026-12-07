@@ -48,8 +48,9 @@ def _token(cliente: Any) -> str:
 
 
 def _atributos(respuesta: Any) -> set[str]:
-    """Atributos de la cabecera Set-Cookie en minúscula, sin el par nombre y valor."""
-    return {parte.strip().lower() for parte in respuesta.headers["set-cookie"].split(";")[1:]}
+    """Atributos de la cabecera Set-Cookie de abet_sesion en minúscula, sin el par nombre y valor."""
+    (cookie,) = [c for c in respuesta.headers.get_list("set-cookie") if c.startswith(f"{COOKIE}=")]
+    return {parte.strip().lower() for parte in cookie.split(";")[1:]}
 
 
 # Cada paso de pantalla y la prueba de Vitest del Front que lo cubre, en tests/pantallas/MisSecciones.test.tsx
