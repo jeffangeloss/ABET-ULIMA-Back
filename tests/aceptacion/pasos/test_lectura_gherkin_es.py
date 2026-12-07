@@ -564,8 +564,9 @@ def test_cada_escenario_de_la_spec_004_lleva_su_etiqueta_y_la_pantalla_va_a_vite
         assert pantalla == ("delegado_a_vitest" in escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
 
 
-def test_la_spec_005_trae_85_escenarios_con_118_casos_y_23_van_a_vitest() -> None:
-    # T003 y T012 de specs/005-oportunidades-de-mejora/tasks.md, con los cuatro .feature definitivos del 2026-11-24.
+def test_la_spec_005_trae_86_escenarios_con_119_casos_y_24_van_a_vitest() -> None:
+    # T003 y T012 de specs/005-oportunidades-de-mejora/tasks.md, con los cuatro .feature definitivos del 2026-11-24 y el
+    # escenario «P4 avisa que hay cambios sin declarar» del 2026-12-07.
     # Cada escenario lleva @spec005, @corte1 y una sola historia de las que spec.md asigna a su archivo. Un escenario
     # que nombra una pantalla, de P1 a P7, lleva @delegado_a_vitest y ninguno más, porque lo prueba Vitest en el Front.
     # Los Antecedentes de los tres archivos con base piden V1_15, la migración de la spec (FR-004 de la spec 008).
@@ -587,7 +588,7 @@ def test_la_spec_005_trae_85_escenarios_con_118_casos_y_23_van_a_vitest() -> Non
             [base] = [p.name for p in feature.background.steps if p.name.startswith("una base PostgreSQL 18")]
             assert "con las migraciones V1_01 a V1_15" in base, f"{nombre}: {base}"
         assert "V1_12" not in " ".join(e.name for e in feature.scenarios.values()), nombre
-    assert (escenarios, casos, delegados) == (85, 118, 23)
+    assert (escenarios, casos, delegados) == (86, 119, 24)
     assert historias == {f"US-{n}" for n in range(45, 55)}
 
 

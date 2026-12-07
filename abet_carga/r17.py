@@ -18,8 +18,8 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    abet.plan_medicion.descripcion_instrumento y queda vacía si no la hay (BR-R17-11). Nada se
    recalcula del archivo subido, que la base no conserva.
 3. Cada celda recibe un valor y nunca una fórmula (BR-R17-04). Un texto que llega de la petición,
-   como el nombre del archivo o de la hoja, queda como texto aunque empiece por «=», y un carácter
-   de control, que una hoja de Excel no admite, pasa a U+FFFD, el carácter de reemplazo. El
+   como el nombre del archivo o de la hoja, queda como texto aunque empiece por «=», y lo que XML 1.0
+   no admite (un carácter de control, un sustituto suelto, U+FFFE o U+FFFF) pasa a U+FFFD, el carácter de reemplazo. El
    logotipo vuelve desde plantillas/R017_logotipo.png con el ancla de la hoja original, y sin Pillow
    openpyxl lanza ImportError antes de escribir el archivo. Tres formatos condicionales de E24:F26
    perdieron patternType="none" al vaciar la plantilla, y su relleno automático se ve negro bajo la
@@ -61,8 +61,9 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    lineas_del_recuadro() y alto_de_fila_final() (cabida determinista, tope de 409 puntos) y aplicar_recuadros(). El
    tipo de cada bloque sale de la foto de la declaración y no del semáforo de hoy, y un PI sin calificaciones lleva
    la línea «PI 5.3 · Sin calificaciones en esta carga.» (J-40, D-40).
-11. Con menos de 3 PI, las filas de PI sin uso de los bloques I y II (18 y 19, 25 y 26 con un PI) quedan ocultas, sin
-   borrarlas, y las filas 29 a 31 de las frecuencias nunca se ocultan (BR-R17-02).
+11. Con menos de 3 PI, las filas de PI sin uso del bloque I (18 y 19 con un PI) quedan ocultas, sin borrarlas. Las del
+   bloque II se ven, porque las filas 25 y 26 llevan el conteo de K25:M26, y las filas 29 a 31 de las frecuencias nunca
+   se ocultan (BR-R17-02, cambio del 2026-12-07).
 
 12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
    (BR-R17-14, spec 010). Son los usuarios con rol PROFESOR y nombre, activos o dados de baja y sin corte temporal (J-67),
@@ -84,6 +85,7 @@ distribución de tres PI, y M24 a M26 repiten los conteos originales. La ampliac
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from copy import copy
 from dataclasses import dataclass
@@ -94,7 +96,6 @@ from typing import Any
 
 import psycopg
 from openpyxl import Workbook, load_workbook
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.drawing.image import Image
 from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -134,6 +135,9 @@ FUENTE = "Calibri"
 BLANCO = "FFFFFFFF"
 # Primeros caracteres con que Excel empieza una fórmula si alguien edita la celda.
 _PREFIJOS_DE_FORMULA = ("=", "+", "-", "@")
+# Lo que XML 1.0 no admite: los controles salvo \t, \n y \r, los sustitutos sueltos, U+FFFE y U+FFFF. El patrón de
+# openpyxl (ILLEGAL_CHARACTERS_RE) cubre solo los controles, y un U+FFFF crudo deja el libro sin abrir.
+_NO_ADMITE_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 # Ancho, en caracteres, con que se estima cuántas líneas ocupa D10:I10. Las columnas D a I suman 158,2, pero se toman
 # 120, porque los nombres propios llevan mayúsculas, Excel y LibreOffice no ajustan el texto igual, y sobrar una línea
 # cuesta menos que cortar el nombre de un profesor (BR-R17-14).
@@ -517,7 +521,7 @@ def _escribir(hoja: Worksheet, referencia: str, valor: object, formato: str | No
     """Escribe un valor, nunca una fórmula, en la celda."""
     celda = hoja[referencia]
     if isinstance(valor, str):
-        celda.value = ILLEGAL_CHARACTERS_RE.sub("\ufffd", valor)
+        celda.value = _NO_ADMITE_XML.sub("\ufffd", valor)
         # openpyxl toma como fórmula un texto que empieza por «=», así que el tipo vuelve a texto.
         celda.data_type = "s"
         if valor.startswith(_PREFIJOS_DE_FORMULA):
@@ -653,10 +657,10 @@ def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[
         _escribir(hoja, f"E{bloque_ii}", _fraccion(fila["pct_logro_sobre_calificados"]), "0.0%")
         _escribir(hoja, f"G{bloque_ii}", _fraccion(fila["meta_logro_pct"]))
         _escribir(hoja, f"H{bloque_ii}", _plan_de_accion(fila))
-    # Las filas de PI que la carga no usa se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02, 2026-11-24).
+    # Las filas de PI que la carga no usa en el bloque I se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02,
+    # 2026-11-24). Las del bloque II no, porque las filas 25 y 26 llevan el conteo de K25:M26 (2026-12-07).
     for indice in range(len(filas), len(FILAS_DEL_BLOQUE_I)):
         hoja.row_dimensions[FILAS_DEL_BLOQUE_I[indice]].hidden = True
-        hoja.row_dimensions[FILAS_DEL_BLOQUE_II[indice]].hidden = True
 
 
 def _plan_de_accion(fila: dict[str, Any]) -> str | None:

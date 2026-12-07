@@ -100,7 +100,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-13 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-14 | carga-export | 9 | Ninguna | Con escenario |
 | BR-CARGA-15 | carga-export | 9 | Ninguna | Con escenario |
-| BR-CARGA-16 | carga-export | 6 | Ninguna | Con escenario |
+| BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
 | BR-CARGA-17 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-18 | carga-export | 6 | Ninguna | Con escenario |
 | BR-CARGA-19 | carga-export | 11 | Ninguna | Con escenario |
@@ -118,7 +118,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-11 | mejora | 3 | Ninguna | Con escenario |
 | BR-MEJORA-12 | mejora | 1 | Ninguna | Con escenario |
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
-| BR-MEJORA-14 | mejora | 8 | Ninguna | Con escenario |
+| BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
 | BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-16 | mejora | 13 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
@@ -130,9 +130,9 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
 | BR-PERIODO-08 | periodo | 12 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
-| BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta | Con escenario |
+| BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
-| BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py | Con escenario |
+| BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py, test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre | Con escenario |
 | BR-R17-05 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |

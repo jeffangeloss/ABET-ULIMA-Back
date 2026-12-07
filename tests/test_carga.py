@@ -38,6 +38,7 @@ from psycopg.rows import dict_row
 
 import abet_carga
 import abet_carga.carga as modulo_carga
+from abet_carga import constancia
 from abet_carga.lector import leer
 from abet_carga.modelos import ContextoSeccion, Efecto, Motivo, PiDelPlan, Rechazo
 
@@ -794,10 +795,10 @@ def test_br_carga_11_un_export_que_no_declara_su_seccion_se_detiene_sin_rastro(
 CSV_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-10-00-00.csv"
 
 
-def _csv_410(*niveles: tuple[str, str, str]) -> bytes:
+def _csv_410(*niveles: tuple[str, str, str], total: str = "4") -> bytes:
     """.csv inventado de la 410, en UTF-8 con BOM, con una fila por cada terna de niveles de 5.1, 5.2 y 5.3."""
-    encabezado = ("Last Name", "First Name", "Username", "ABET SO5.1 [Total Pts: 4 Score] |9000051",
-                  "ABET SO 5.2 [Total Pts: 4 Score] |9000052", "ABET SO 5.3 [Total Pts: 4 Score] |9000053")
+    encabezado = ("Last Name", "First Name", "Username", f"ABET SO5.1 [Total Pts: {total} Score] |9000051",
+                  f"ABET SO 5.2 [Total Pts: {total} Score] |9000052", f"ABET SO 5.3 [Total Pts: {total} Score] |9000053")
     filas = [encabezado, *(("Inventado", "Estudiante", f"990000{i:02d}", *terna) for i, terna in enumerate(niveles, 1))]
     texto = "".join(",".join(f'"{campo}"' for campo in fila) + "\r\n" for fila in filas)
     return b"\xef\xbb\xbf" + texto.encode("utf-8")
@@ -863,6 +864,51 @@ def test_br_carga_16_spec003_un_export_sin_ningun_nivel_queda_rechazado_con_sin_
     # La sección queda libre, así que el export con niveles se publica después.
     publicada = _subir(conexion, revision, _csv_410(("", "3", "")), CSV_410.replace("10-00-00", "11-00-00"))
     assert (publicada.resultado, publicada.codigo_http) == ("PUBLICADA", 201)
+
+
+def test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila(
+    conexion: psycopg.Connection, revision: psycopg.Connection
+) -> None:
+    # Cambio del 2026-12-07. Diez estudiantes calificados sobre 100 y uno retirado con las celdas vacías.
+    contenido = _csv_410(*(("75", "80", "90"),) * 10, ("", "", ""), total="100")
+    resultado = _subir(conexion, revision, contenido, CSV_410)
+
+    assert (resultado.resultado, resultado.codigo_http) == ("RECHAZADA", 201)
+    # El texto existente más cercano; el de SIN_CALIFICACIONES diría que el archivo no trae niveles, y sí los trae.
+    assert resultado.mensaje == "Ninguna fila se pudo aceptar. La carga no se publicó."
+    assert _cuentas(revision, resultado.carga_id) == ("RECHAZADA", 11, 1, 10, 0, 0)
+    rechazos = _rechazos(revision, resultado.carga_id)
+    assert sorted(r for r in rechazos if r[1] == "RECHAZA_FILA") == [
+        ("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", fila, "5.1", None) for fila in range(2, 12)
+    ]
+    assert sorted(r for r in rechazos if r[1] == "AVISO") == [
+        ("PUNTAJE_MAXIMO_DISTINTO", "AVISO", None, pi, None) for pi in ("5.1", "5.2", "5.3")
+    ]
+    # Lo que no debe pasar: ni SIN_CALIFICACIONES, ni una carga publicada con la fila sin niveles (D-31), ni un
+    # control de la base que la cuente.
+    assert "SIN_CALIFICACIONES" not in {r[0] for r in rechazos}
+    # La constancia de la ruta 6 dice lo mismo, con sus diez rechazos por fila y sus tres avisos.
+    cuerpo = constancia.armar(revision, resultado.carga_id)
+    assert (cuerpo["mensaje"], len(cuerpo["rechazos"]), len(cuerpo["avisos"])) == (resultado.mensaje, 10, 3)
+    assert {r["motivo"] for r in cuerpo["rechazos"]} == {"NIVEL_FUERA_DE_ESCALA"}
+    assert _uno(revision, "SELECT count(*) FROM abet.carga WHERE estado = 'PUBLICADA'") == 0
+    assert _controles_con_filas(revision) == {}
+    # La sección queda libre, así que el export con niveles de 1 a 4 se publica después.
+    publicada = _subir(conexion, revision, _csv_410(("3", "4", "2")), CSV_410.replace("10-00-00", "11-00-00"))
+    assert (publicada.resultado, publicada.codigo_http) == ("PUBLICADA", 201)
+
+
+@pytest.mark.parametrize("valor", ["3,5", "Needs Grading"])
+def test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila(
+    conexion: psycopg.Connection, revision: psycopg.Connection, valor: str
+) -> None:
+    resultado = _subir(conexion, revision, _csv_410(*((valor, valor, valor),) * 10, ("", "", "")), CSV_410)
+
+    assert (resultado.resultado, resultado.mensaje) == ("RECHAZADA", "Ninguna fila se pudo aceptar. La carga no se publicó.")
+    assert _cuentas(revision, resultado.carga_id) == ("RECHAZADA", 11, 1, 10, 0, 0)
+    assert sorted(_rechazos(revision, resultado.carga_id)) == [
+        ("NIVEL_NO_NUMERICO", "RECHAZA_FILA", fila, "5.1", None) for fila in range(2, 12)
+    ]
 
 
 def test_br_carga_01_03_una_seccion_sin_plan_responde_422_antes_de_leer_el_archivo(

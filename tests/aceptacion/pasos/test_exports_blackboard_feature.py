@@ -255,6 +255,23 @@ def _rechazo_de_la_carga(ctx: Escenario, n: str, motivo: str, efecto: str) -> No
     assert all(f[:4] == (motivo, efecto, None, None) for f in filas), filas
 
 
+@then(parsers.re(r'abet\.rechazo_fila tiene las filas (?P<desde>[0-9]+) a (?P<hasta>[0-9]+) de esa carga con motivo '
+                 r'"(?P<motivo>[A-Z_]+)", efecto "(?P<efecto>[A-Z_]+)" y la columna del PI (?P<pi>[0-9]\.[0-9]+)'))
+def _rechazos_de_fila_seguidos(ctx: Escenario, desde: str, hasta: str, motivo: str, efecto: str, pi: str) -> None:
+    filas = [f for f in _rechazos(ctx) if f[1] != "AVISO"]
+    assert sorted((f[0], f[1], f[2], f[5]) for f in filas) == [
+        (motivo, efecto, fila, pi) for fila in range(int(desde), int(hasta) + 1)], filas
+
+
+@then(parsers.re(r'abet\.rechazo_fila tiene los avisos PUNTAJE_MAXIMO_DISTINTO de los PI (?P<pis>.+) de esa carga y '
+                 r'ninguna fila SIN_CALIFICACIONES'))
+def _avisos_de_puntaje_sin_rechazo_de_carga(ctx: Escenario, pis: str) -> None:
+    filas = _rechazos(ctx)
+    puntajes = sorted(f[5] for f in filas if f[0] == "PUNTAJE_MAXIMO_DISTINTO" and f[1] == "AVISO")
+    assert puntajes == sorted(re.split(r", | y ", pis)), filas
+    assert not [f for f in filas if f[0] == "SIN_CALIFICACIONES" or f[1] == "RECHAZA_CARGA"], filas
+
+
 @then(parsers.re(r'esa fila guarda en pi_id el PI (?P<pi>[0-9]\.[0-9]+)'))
 def _rechazo_con_pi(ctx: Escenario, pi: str) -> None:
     filas = _rechazos(ctx)
