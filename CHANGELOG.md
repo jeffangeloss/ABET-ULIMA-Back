@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.4] - 2026-12-07
+
 ### Corregido
 
 - `specs/008-ciclo-quimica-industrial/cumplimiento.md` queda al día con los escenarios y las pruebas nuevas de BR-ACCESO-11 y BR-CARGA-13, que su comprobación contra el Front real había marcado como atrasado, y `specs/016-r18-y-doble-rol/audit.md` cierra la spec 016 con sus 69 escenarios y 80 casos (T060).

@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), con `develop` (58afe6f, versión 0.4.3) fusionada el 2026-12-07 a las 16:15
+- **Rama de trabajo**: `chore/version-0.4.4` desde `develop`, con la spec 016 del PR #86
 - **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 a las 15:51 (PR #85)
-- **Último cambio**: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
-- **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
-- **Siguiente paso**: fusionar `develop` en la rama, abrir el PR del Back y después el del Front, sacar la versión a `main` y, con la 016 en Production, registrar el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (T080 a T086) y correr el humo T087
+- **Último cambio**: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
+- **En curso**: la versión 0.4.4 hacia `main`; el Back sale antes o junto con el Front. Sin migraciones
+- **Siguiente paso**: el PR «Versión 0.4.4» de `develop` a `main` y el tag `v0.4.4`; con la 016 en Production, el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (en seco ya dio `nuevas:1,cambiadas:0,iguales:17`) y el humo T087
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 17:13 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
+- Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.4 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.4.4] - 2026-12-07» con lo que estaba en «Sin publicar».
+- Por qué: Jefferson pidió el sistema listo con las cuentas reales para generar el R-17 y el R-18. La 0.4.4 lleva a Production la spec 016 (R-18 propuesto de la ruta 22, la coordinación que dicta, el export de Ultra en español y hasta seis PI en el R-17). No trae migraciones.
+- Lo que debe hacer, cómo se probó: `uv run --offline pytest -q` antes del commit.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código; la prueba del número de versión compara `VERSION`, `pyproject.toml` y `__version__`.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR «Número de versión 0.4.4» y `CHANGELOG.md`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.4» de `develop` a `main`, el tag `v0.4.4`, el PI 4.3 de 450002 en la principal y el humo de Production.
 
 ### 2026-12-07 16:15 (Lima) · feat/016-r18-y-doble-rol · Fusión de develop con la versión 0.4.3
 - Quién: el líder (Claude), sin subagentes.
