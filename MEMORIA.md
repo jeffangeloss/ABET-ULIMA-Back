@@ -14,11 +14,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
-- **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 a las 15:51 (PR #85)
-- **Último cambio**: enmienda de la spec 011 para P9 y P10 «idéntica con profesor» y cierre documental de T010
+- **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
+- **Último cambio**: correcciones de la revisión de la enmienda de la spec 011 (el profesor de la 413 en P10 y `promedio_nivel` en null sin carga)
 - **En curso**: el contrato de P9 y P10, con T010 terminada y T011 y T012 pendientes
-- **Siguiente paso**: completar el contrato del Front y verificar la suite completa en un entorno que pueda iniciar PostgreSQL antes del trabajo de implementación
-- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
+- **Siguiente paso**: verificar la suite completa en la CI del PR de esta rama y completar el contrato del Front (T011 y T012) antes del código, que no se fusiona antes del 12-12
+- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 17:54 (Lima) · feat/011-historico-y-competencias · Correcciones de la revisión de la enmienda 011
+- Quién: Claude Code (Opus), orquestador. Gemini (agy-4) revisa la enmienda de Codex y encuentra tres observaciones; Claude Code aplica el parche de Codex en este worktree (6bac58d) y las correcciones.
+- Qué cambió: `pantalla_competencias.feature` nombra a «Profesor Inventado Cuatrocientos Trece» en la primera fila de G4, como `datos_de_demostracion.feature`, y `competencias_por_estadio.feature` suma `promedio_nivel` a las cifras en null de las secciones SIN_CARGA, como FR-006. También cambian esta entrada y «Punto actual».
+- Por qué: la entrada «2026-12-07 17:49 (Lima) · Enmienda de P9 y P10 con profesor» deja para la 413 de 450002 un profesor distinto del de los datos de demostración, nombra cuatro de las cinco cifras nulas de FR-006 y pide aplicar el commit en el worktree.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas y `bash scripts/preflight.sh --pr origin/develop` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -n 'Inventado Uno' specs/011-historico-y-competencias/aceptacion/pantalla_competencias.feature` ya no lista la fila de la ruta 24, y los escenarios que asignan su profesor en el Dado conservan su nombre.
+- Correcciones: esta entrada corrige la de las 17:49 sin reescribirla, como pide la regla 3.
+- Cómo se reporta: el PR de esta rama hacia `develop`, solo con documentos; `CHANGELOG.md` ya registra la enmienda.
+- Pendiente y siguiente paso: la suite completa en la CI del PR, T011 y T012 del contrato del Front y el código de la 011 por fases, sin fusionar antes del 12-12.
 
 ### 2026-12-07 17:49 (Lima) · feat/011-historico-y-competencias · Enmienda de P9 y P10 con profesor
 - Quién: Codex, sin subagentes.

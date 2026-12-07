@@ -35,7 +35,7 @@ Característica: Pantalla de las competencias por estadío
   Escenario: El detalle de una celda trae sus asignaturas, secciones, profesores y PI
     Dado la respuesta de la ruta 24 de AMB en 2026-2
     Cuando la coordinación despliega G4 en REFUERZO
-    Entonces la primera fila muestra 450002, sección 413, «Profesor Inventado Uno», 12 de 15 mediciones (80,0 %) y promedio 3,07
+    Entonces la primera fila muestra 450002, sección 413, «Profesor Inventado Cuatrocientos Trece», 12 de 15 mediciones (80,0 %) y promedio 3,07
     Y ve la 410, la 411 y la 412 de 450002 y la 410 y la 412 de 450010 con «Sin carga publicada» y sin barra de 0 %
     Y ve «PI 5.1, 4 de 5 (80,0 %)», «PI 5.2, 4 de 5 (80,0 %)» y «PI 5.3, 4 de 5 (80,0 %)»
     Y ve «Promedio de calificación 3,07 de 4», «1 de 1 sección publicada en la meta» y «5 secciones sin carga publicada»

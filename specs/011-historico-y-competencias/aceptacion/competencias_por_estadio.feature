@@ -51,7 +51,7 @@ Característica: Logro por competencia y estadío para la coordinación de la ca
     Entonces G4 trae so 5 y pis 5.1, 5.2 y 5.3
     Y G4 en REFUERZO trae asignaturas 450002 y 450010 en ese orden
     Y 450002 trae las secciones 413, 410, 411 y 412 en ese orden, con la 413 en estado PUBLICADA, logrados 12, calificados 15, promedio_nivel 3.07 y pct_sobre_calificados 80.0
-    Y la 410, la 411 y la 412 de 450002 y la 410 y la 412 de 450010 traen estado SIN_CARGA con logrados, calificados, pct_sobre_calificados y en_meta en null
+    Y la 410, la 411 y la 412 de 450002 y la 410 y la 412 de 450010 traen estado SIN_CARGA con logrados, calificados, promedio_nivel, pct_sobre_calificados y en_meta en null
     Y G4 en REFUERZO trae pis 5.1, 5.2 y 5.3 con 4 de 5 y pct_sobre_calificados 80.0 cada uno
     Y G4 en REFUERZO trae conteo_secciones con total 6, publicadas 1, en_meta 1, debajo_de_la_meta 0 y sin_dato 5
 
