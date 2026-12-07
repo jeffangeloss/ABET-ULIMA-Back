@@ -13,8 +13,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `fix/r17-conteo-y-rechazos-por-fila` desde `develop` (b037a38)
-- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
+- **Rama de trabajo**: `chore/version-0.4.2` desde `develop` (926cbab)
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.2 está en preparación
 - **Último cambio**: la spec 005 suma a US-47 el escenario `@delegado_a_vitest` «P4 avisa que hay cambios sin declarar», que construye el Front. Antes, en la misma rama, los rechazos por fila de un export con niveles inválidos y un estudiante sin nota (BR-CARGA-16), el conteo de frecuencias del R-17 con 1 y 2 PI (BR-R17-02) y lo que XML 1.0 no admite en U+FFFD (BR-R17-04)
 - **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
 - **Siguiente paso**: la suite completa de la rama y el PR a `develop`; en el Front, el aviso de «P4 avisa que hay cambios sin declarar» con su prueba de Vitest del mismo título y el consejo de P4 para una carga RECHAZADA con filas aceptadas sin niveles
@@ -36,6 +36,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 02:12 (Lima) · chore/version-0.4.2 · El aviso de puntaje solo sale si es verdad
+- Quién: el implementador (Sonnet), sin subagentes; decidido sin Jefferson, revisable.
+- Qué cambió: `abet_carga/validacion.py` (`validar`) no emite PUNTAJE_MAXIMO_DISTINTO de un PI con rechazo NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO ni en una carga no publicable; se corta en la validación porque así la base no guarda un aviso falso y la constancia no cambia. Pruebas y escenarios de 003 y 008 ajustados; specs `carga-export.spec.md` (BR-CARGA-14), 003 y 008 al día; CHANGELOG en [0.4.2].
+- Por qué: una carga RECHAZADA con «Total Pts: 100» y notas de 75 a 90 mostraba por cada PI «sus notas están entre 1 y 4. Se cargó igual.», falso dos veces. Corrige lo que dejó 09bc5bc.
+- Lo que debe hacer, cómo se probó: columna de 100 con notas 1 a 4 sigue con aviso y carga publicada, y en la mezcla (un PI con un 75) el aviso queda solo en los PI limpios (`tests/test_validacion.py`, tres pruebas nuevas BR-CARGA-14).
+- Lo que no debe hacer, cómo se probó: notas 75 a 90 sin aviso en `test_validacion.py`, `test_carga.py` (BD) y los escenarios de 003 y 008.
+- Correcciones: la prueba de 09bc5bc esperaba los tres avisos; ahora ninguno.
+- Cómo se reporta: esta entrada, CHANGELOG [0.4.2] y el PR #79.
+- Pendiente y siguiente paso: las cargas ya guardadas conservan su aviso; el Front (spec 008 FR-012, consejo del aviso) no cambia, pero revisar que sus pruebas no esperen el aviso junto a NIVEL_FUERA_DE_ESCALA.
+
+### 2026-12-07 02:00 (Lima) · chore/version-0.4.2 · Número de versión 0.4.2
+- Quién: el líder (Claude Code), sin subagentes.
+- Qué cambió: el número de versión pasa a 0.4.2 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.2] - 2026-12-07» con lo que estaba en «Sin publicar», dejando «Sin publicar» vacía.
+- Por qué: la 0.4.2 reúne los arreglos de bugs del 2026-12-07 (R-17 con 1 o 2 PI, rechazos por fila, caracteres XML, escrituras simultáneas del análisis de mejora). No trae migraciones.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh`: «Revisión previa sin fallas (todo)».
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR de esta rama.
+- Pendiente y siguiente paso: fusionar a `develop`, llevar la 0.4.2 a `main` y publicarla.
 
 ### 2026-12-07 01:47 (Lima) · fix/r17-conteo-y-rechazos-por-fila · Docstring de carga.py al día con publicable
 - Quién: el revisor (agente) de los commits a52127d, 6a91957, 09bc5bc y b842f04; sin subagentes.

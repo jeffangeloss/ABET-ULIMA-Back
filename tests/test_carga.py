@@ -881,15 +881,14 @@ def test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rech
     assert sorted(r for r in rechazos if r[1] == "RECHAZA_FILA") == [
         ("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", fila, "5.1", None) for fila in range(2, 12)
     ]
-    assert sorted(r for r in rechazos if r[1] == "AVISO") == [
-        ("PUNTAJE_MAXIMO_DISTINTO", "AVISO", None, pi, None) for pi in ("5.1", "5.2", "5.3")
-    ]
+    # Lo que no debe pasar: el aviso «sus notas están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
+    assert [r for r in rechazos if r[1] == "AVISO"] == []
     # Lo que no debe pasar: ni SIN_CALIFICACIONES, ni una carga publicada con la fila sin niveles (D-31), ni un
     # control de la base que la cuente.
     assert "SIN_CALIFICACIONES" not in {r[0] for r in rechazos}
-    # La constancia de la ruta 6 dice lo mismo, con sus diez rechazos por fila y sus tres avisos.
+    # La constancia de la ruta 6 dice lo mismo, con sus diez rechazos por fila y ningún aviso.
     cuerpo = constancia.armar(revision, resultado.carga_id)
-    assert (cuerpo["mensaje"], len(cuerpo["rechazos"]), len(cuerpo["avisos"])) == (resultado.mensaje, 10, 3)
+    assert (cuerpo["mensaje"], len(cuerpo["rechazos"]), len(cuerpo["avisos"])) == (resultado.mensaje, 10, 0)
     assert {r["motivo"] for r in cuerpo["rechazos"]} == {"NIVEL_FUERA_DE_ESCALA"}
     assert _uno(revision, "SELECT count(*) FROM abet.carga WHERE estado = 'PUBLICADA'") == 0
     assert _controles_con_filas(revision) == {}

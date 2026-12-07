@@ -315,7 +315,7 @@ Como profesor de química en la capacitación, quiero que el archivo de otra sec
 **Base**: `abet.rechazo_fila` (`ck_rechazo_fila_motivo`, sin columna de valor), `abet.carga` (RECHAZADA), `abet.archivo_origen` (`uq_archivo_origen_sha256`), `abet.carga_columna` (`ck_carga_columna_puntaje`), BR-CARGA-08, BR-CARGA-09 y BR-CARGA-10, y la consulta Q04.
 **Pantalla**: P3 y P4.
 
-**Acceptance Scenarios** (`carga_quimica.feature`): el archivo de otra sección (SECCION_NO_COINCIDE con 0 filas leídas), una columna que el lector no reconoce (esquema, PI_DEL_PLAN_AUSENTE), la nota sobre 20 entre filas válidas (PUBLICADA con 4 de 34 y el aviso PUNTAJE_MAXIMO_DISTINTO), el Excel con todas las notas sobre 20 (RECHAZADA sin campo de valor), el medio punto (NIVEL_NO_NUMERICO), el libro sin Username ni Student ID (COLUMNA_CODIGO_AUSENTE), el mismo archivo dos veces (200 con la constancia existente), los nombres que no llegan a la base (Q04 en 0) y el registro sin códigos ni notas fuera del campo `sha256`.
+**Acceptance Scenarios** (`carga_quimica.feature`): el archivo de otra sección (SECCION_NO_COINCIDE con 0 filas leídas), una columna que el lector no reconoce (esquema, PI_DEL_PLAN_AUSENTE), la nota sobre 20 entre filas válidas (PUBLICADA con 4 de 34 y sus 30 rechazos, sin el aviso PUNTAJE_MAXIMO_DISTINTO desde el 2026-12-07), el Excel con todas las notas sobre 20 (RECHAZADA sin campo de valor ni aviso), el medio punto (NIVEL_NO_NUMERICO), el libro sin Username ni Student ID (COLUMNA_CODIGO_AUSENTE), el mismo archivo dos veces (200 con la constancia existente), los nombres que no llegan a la base (Q04 en 0) y el registro sin códigos ni notas fuera del campo `sha256`.
 
 ---
 

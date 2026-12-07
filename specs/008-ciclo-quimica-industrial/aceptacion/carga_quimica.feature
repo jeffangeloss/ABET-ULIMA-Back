@@ -80,13 +80,15 @@ Característica: El export de Química General se publica en Ingeniería Industr
       | Portafolio 3 [Total Pts: 20 Score] |
       | 6.1 Portafolio                     |
 
+  # Cambio del 2026-12-07 (decidido sin Jefferson, revisable): el aviso PUNTAJE_MAXIMO_DISTINTO dice que las notas están
+  # entre 1 y 4, así que un PI con rechazos NIVEL_FUERA_DE_ESCALA o una carga rechazada ya no lo traen.
   @spec008 @corte1 @US-76
   Escenario: La nota sobre 20 entre otras filas válidas publica solo los niveles
     Dado el export inventado de la 701 con "ABET SO6.1 [Total Pts: 20 Score] |9000061"
     Y 30 filas con notas de 10 a 20 y 4 filas con nivel 3
     Cuando el profesor lo sube en la sección 701
     Entonces la carga queda PUBLICADA con 4 de 34 filas aceptadas
-    Y la constancia trae 30 rechazos NIVEL_FUERA_DE_ESCALA y el aviso PUNTAJE_MAXIMO_DISTINTO del PI 6.1
+    Y la constancia trae 30 rechazos NIVEL_FUERA_DE_ESCALA y ningún aviso
     Y ningún rechazo trae el valor de la celda
 
   @spec008 @corte1 @US-76
@@ -94,7 +96,7 @@ Característica: El export de Química General se publica en Ingeniería Industr
     Dado el export inventado de la 701 con "ABET SO6.1 [Total Pts: 20 Score] |9000061" y las notas 17, 19 y 12
     Cuando el profesor lo sube en la sección 701
     Entonces la carga queda RECHAZADA con «Ninguna fila se pudo aceptar. La carga no se publicó.»
-    Y la constancia trae 3 rechazos NIVEL_FUERA_DE_ESCALA y el aviso PUNTAJE_MAXIMO_DISTINTO
+    Y la constancia trae 3 rechazos NIVEL_FUERA_DE_ESCALA y ningún aviso
     Y ni la respuesta de la ruta 5 ni la constancia de la ruta 6 traen un campo valor ni valor_leido
 
   @spec008 @corte1 @US-76
