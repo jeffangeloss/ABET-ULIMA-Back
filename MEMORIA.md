@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), sin push
-- **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
+- **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), con `develop` (58afe6f, versión 0.4.3) fusionada el 2026-12-07 a las 16:15
+- **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 a las 15:51 (PR #85)
+- **Último cambio**: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
 - **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
 - **Siguiente paso**: fusionar `develop` en la rama, abrir el PR del Back y después el del Front, sacar la versión a `main` y, con la 016 en Production, registrar el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (T080 a T086) y correr el humo T087
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 16:15 (Lima) · feat/016-r18-y-doble-rol · Fusión de develop con la versión 0.4.3
+- Quién: el líder (Claude), sin subagentes.
+- Qué cambió: entran a la rama la cookie `abet_hay_sesion` (ingreso sin espera), la spec 011 aprobada y el número de versión 0.4.3. Los conflictos de `CHANGELOG.md` y `MEMORIA.md` se resuelven con las dos partes; la línea de la spec 016 «propuesta» sale de «Sin publicar», porque 0.4.3 ya la trae como aprobada, y el Registro queda en orden de hora.
+- Por qué: abrir el PR de la 016 hacia `develop` sin conflictos.
+- Lo que debe hacer, cómo se probó: `uv run --offline pytest -q` completo tras la fusión, con el resultado en el PR.
+- Lo que no debe hacer, cómo se probó: ningún marcador de conflicto queda en el repositorio (`git grep -n "^<<<<<<<"` sin resultados).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR de la 016 hacia `develop`.
+- Pendiente y siguiente paso: PR del Back, PR del Front, versión a `main`, PI 4.3 de 450002 en la principal desde el Windows y humo.
 
 ### 2026-12-07 16:00 (Lima) · feat/016-r18-y-doble-rol · Cierre de la 016: audit.md y matriz de cumplimiento al día
 - Quién: el líder (Claude) con agentes externos de orchestra. Gemini (agy-3) escribió `audit.md`; Codex (codex-2) revisó `3f3f9bc` y halló dos frases erradas; Codex (codex-3) revisó `audit.md` y pidió dos referencias. El líder verificó cada hallazgo contra el archivo antes de corregirlo.
@@ -66,6 +76,24 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: al subir el tope, cinco pruebas que daban por supuesto que seis PI no caben cambiaron: `test_api_cargas.py` (la descarga de seis PI ahora sale y se mide con las filas de cada bloque), `test_plan_ambiental_feature.py` (el par ajeno del CSV pasa a 450003 con 7.1, y la fila de la base que el guion no declara a 450003 con 2.1 y el SO 2 sumado a la base desechable), `test_puesta_en_marcha_ambiental_feature.py`, `test_lectura_gherkin_es.py` (la spec 016 pasa a 69 escenarios, 80 casos y 59 de pytest-bdd) y el título del escenario de la spec 001. El export en español no entra por el patrón `REALES` de `test_generador_exports.py`, que exige las 31 columnas del export real en inglés, sino por su prueba propia.
 - Cómo se reporta: este registro, `CHANGELOG.md` y el reporte al líder. Sin push ni PR.
 - Pendiente y siguiente paso: (1) El plan de 18 pares se escribe en Neon solo desde el Windows, con permiso de Jefferson, primero en seco (T080 a T086), y el CSV de descripciones fuera de git debe traer ahora las de los 15 pares nuevos, o esas filas quedan con descripción nula y el informe las nombra. (2) La forma exacta de «Último acceso» y «Disponibilidad» del export en español es inventada, porque solo se conoce el encabezado de staging: el lector no las lee. (3) «hasta» en lugar de «up to» dentro del puntaje no se probó con un export real y no se agregó.
+
+### 2026-12-07 15:00 (Lima) · chore/version-0.4.3 · Número de versión 0.4.3
+- Quién: Claude Code (Opus), orquestador de la sesión del ingreso sin espera, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.3 (`VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`) y `CHANGELOG.md` abre «[0.4.3] - 2026-12-07» con lo que estaba en «Sin publicar».
+- Por qué: Jefferson pidió que el sistema abra sin «Cargando» ni transiciones; la 0.4.3 lleva a Production la cookie compañera `abet_hay_sesion` del Back y el ingreso sin espera del Front. No trae migraciones.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest -q` antes del commit.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código.
+- Pendiente y siguiente paso: el PR «Versión 0.4.3» de `develop` a `main`; el Back se publica antes que el Front.
+
+### 2026-12-07 14:30 (Lima) · fix/ingreso-sin-espera · Cookie compañera abet_hay_sesion
+- Quién: Claude Code (Sonnet), como agente back-cookie-aviso del equipo «Ingreso», sin subagentes.
+- Qué cambió: `app/sesion.py` suma `COOKIE_AVISO` y `fijar_aviso()`, que `fijar_cookie()` llama, así el ingreso la fija y el cierre la borra. En `app/rutas/sesion.py`, `GET /api/sesion` comprueba la sesión en la función y su 401, con el mismo cuerpo, la devuelve con Max-Age 0. Se ponen al día `specs/features/acceso/acceso.spec.md` (BR-ACCESO-03, 06 y 10), `specs/README.md`, `CHANGELOG.md` y el paso que lee Set-Cookie en `test_acceso_feature.py`, porque ahora llegan dos cabeceras.
+- Por qué: pedido del orquestador: el Front abre con `GET /api/sesion`, que en frío tarda 2,3 s aun sin cookie, y muestra «Cargando» antes del ingreso.
+- Lo que debe hacer, cómo se probó: `python -m pytest -q`: 3299 passed y 18 skipped. Casos nuevos en `tests/test_api_sesion.py` con los atributos al ingresar, al cerrar y en el 401. La revisión de Copilot pidió además comprobar `Cache-Control: no-store` en ese 401, y la prueba lo comprueba.
+- Lo que no debe hacer, cómo se probó: el ingreso con 401 o 429 no trae Set-Cookie (pruebas de BR-ACCESO-04 y 05), y ni las demás rutas protegidas ni el GET con sesión tocan las cookies. Sin cambios en `db/`.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el informe al orquestador. Sin push ni PR.
+- Pendiente y siguiente paso: el Front debe leer `abet_hay_sesion`. Las sesiones abiertas antes del despliegue no la tienen, así que no debe tratar su ausencia como sesión cerrada sin prever ese caso. `GET /api/sesion` sin cookie sigue abriendo la conexión a la base.
 
 ### 2026-12-07 14:13 (Lima) · feat/016-r18-y-doble-rol · Corrección de los hallazgos confirmados de la revisión de la spec 016
 - Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero. Sin subagentes. Del archivo de hallazgos se tomaron solo los 6 con veredicto CONFIRMED (permisos F1 y F2, base H2, r18 F2 y F4, front F1); los REFUTED no se tocaron.
@@ -106,6 +134,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro, `CHANGELOG.md` y `specs/README.md`.
 - Pendiente y siguiente paso: las líneas de Verification de las reglas nuevas llegan con T039, T050 y T053.
+
+### 2026-12-07 11:57 (Lima) · docs/011-historico-y-competencias · La spec 011 se pone al día y se aprueba por fusión
+- Quién: Claude Code (Opus) en la sesión principal. Un flujo de agentes escribió por error una spec 017 de las mismas dos páginas, y OpenCode (DeepSeek) la redactó; su crítico de arquitectura halló el PR #64 abierto y Claude Code descartó la 017, cuyo borrador quedó fuera de git.
+- Qué cambió: la rama de la 011 se fusiona con `develop`, las rutas 22, 23 y 24 de sus nueve archivos pasan a 23, 24 y 25 con un guion que cambia 89 tramos solo junto a «ruta» o «rutas», el estado de `spec.md` pasa a aprobada y `specs/README.md` suma su fila.
+- Por qué: la 011 ya cubre «Histórico por Profesor» y «Resumen Competencias - Nivel», pasó dos revisiones con el oráculo recalculado a mano, y las specs 012 a 016 le reservan US-100 a US-108, BR-RESULTADOS-16 a 19, AD-83 a AD-109 y la sección 17 del contrato. Solo choca la ruta 22, que la 016 toma para el R-18.
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` y `scripts/preflight.sh` pasan, y ninguna ruta 22 queda en la carpeta de la 011 (grep).
+- Lo que no debe hacer, cómo se probó: no cambia ningún otro número de la 011 ni toca código, migraciones o Neon. El grep de las referencias C-22 y BR-RESULTADOS confirma que el guion no las tocó.
+- Correcciones: escribir la 017 sin revisar los PR abiertos fue un error de la sesión. La lección queda en la memoria del proyecto (antes de abrir una spec, listar los PR abiertos de specs con `gh pr list`).
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR #64. Pendiente y siguiente paso: los `.feature` de la 011 se registran en `test_lectura_gherkin_es.py` al implementar, como dice su tasks.md; D-59 y D-60 siguen abiertas para la carrera.
+
 
 ### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
 - Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.
