@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -390,9 +391,22 @@ async def guardar_borrador(
         return error(403, permisos.SIN_ALCANCE)
     try:
         version, elementos = _pedido_de_borrador(await _cuerpo_json(request))
-        return await run_in_threadpool(_guardar, abierta, usuario.usuario_id, carga_id, version, elementos)
+        return await run_in_threadpool(_una_vez_mas, _guardar, abierta, usuario.usuario_id, carga_id, version, elementos)
     except Rechazo as rechazo:
         return rechazo.respuesta()
+
+
+def _una_vez_mas(escritura: Callable[..., Response], *argumentos: Any) -> Response:
+    """Repite una vez la transacción completa si otra escritura simultánea la hizo fallar con 40001 (BR-MEJORA-06).
+
+    En REPEATABLE READ la segunda escritura sobre la misma fila falla con SerializationFailure cuando la primera ya
+    confirmó. La repetición abre transacción e instantánea nuevas, ve lo que la otra confirmó y cae en el 409 que
+    corresponde. Si falla otra vez, el error sube, como en BR-CARGA-03.
+    """
+    try:
+        return escritura(*argumentos)
+    except psycopg.errors.SerializationFailure:
+        return escritura(*argumentos)
 
 
 def _guardar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, version: int,
@@ -440,7 +454,7 @@ async def declarar(
         return error(403, permisos.SIN_ALCANCE)
     try:
         version = _pedido_de_declaracion(await _cuerpo_json(request))
-        return await run_in_threadpool(_declarar, abierta, usuario.usuario_id, carga_id, version)
+        return await run_in_threadpool(_una_vez_mas, _declarar, abierta, usuario.usuario_id, carga_id, version)
     except Rechazo as rechazo:
         return rechazo.respuesta()
 

@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-06
-- **Rama de trabajo**: `chore/version-0.4.1` desde `develop` (c54ff26, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74))
+- **Fecha**: 2026-12-07
+- **Rama de trabajo**: `fix/mejora-escrituras-simultaneas` desde `develop` (68de291, la 0.4.1)
 - **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 6a8d744 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
-- **Último cambio**: el número de versión 0.4.1, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74)
+- **Último cambio**: dos escrituras simultáneas del borrador o la declaración de mejora con la misma versión responden 200 y 409 y no 500 (BR-MEJORA-06). Antes, el número de versión 0.4.1, con la spec 013 (PR #73) y el R-17 con la tabla de estudiantes ampliada sobre 142 mediciones (PR #74)
 - **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
 - **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson)
 - **Bloqueos**: US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-30 (escala de las columnas ABET de 100 puntos), el nombre estándar de la evaluación en Blackboard (el lector no acepta guiones, como «ABET-SO4-PI4.1»), D-38 (nivel esperado según el estadio del curso), D-08 (qué muestran M24 a M26 del R-17 cuando un curso espera un nivel distinto de 3, que se pregunta solo si D-38 fija otro nivel), D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a Stefanny Montaño, a la Coordinación de Ambiental o a la Oficina de Calidad, y el texto real de la descripción del instrumento espera a D-34; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md`); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070); los escenarios pendientes de US-17 siguen en `audit.md`; D-48 a D-55 de la spec 008 y la fecha de la capacitación (J-56) esperan a Stefanny Montaño
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 00:40 (Lima) · fix/mejora-escrituras-simultaneas · Escrituras simultáneas del borrador y la declaración
+- Quién: el implementador (subagente Sonnet) por encargo del líder, que verificó el bug con guiones de reproducción antes del pedido; sin otros subagentes.
+- Qué cambió: `app/rutas/mejora.py` suma `_una_vez_mas()`, que repite una vez `_guardar` o `_declarar` completos si salen con `SerializationFailure` (40001), y el PUT y el POST lo usan en su `run_in_threadpool`. `tests/test_api_mejora.py` suma `_solapadas()` y tres pruebas. `specs/features/mejora/mejora.spec.md` suma el cambio del 2026-12-07 bajo BR-MEJORA-06 y `CHANGELOG.md` lo anota en «Sin publicar».
+- Por qué: BR-MEJORA-06. Dos escrituras con la misma versión daban un 500 (`error_interno`, sqlstate 40001) a la segunda en lugar del 409 del contrato. El aislamiento no cambia y no se captura `UniqueViolation`.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_api_mejora.py -k "simultaneos or a_la_vez"`. La conexión del dueño retiene un bloqueo, las dos peticiones esperan en `pg_locks` y se suelta: dos PUT con versión 1 dan 200 (versión 2) y 409 «Otra pestaña…» con `borrador.version` 2; con versión 0 queda una sola fila; PUT y declaración con la misma versión dan 200 y 409 `BORRADOR_CAMBIO` sin filas en `mejora_declaracion`. Las tres daban 500 antes del arreglo.
+- Lo que no debe hacer, cómo se probó: las mismas pruebas comprueban que ninguna respuesta es 500 y que no se crea una declaración; el resto de `tests/test_api_mejora.py` (88 pruebas) sigue verde.
+- Correcciones: el pedido proponía esperar a las sesiones en `pg_stat_activity`, pero el rol dueño no ve las de `abet_app` (columnas nulas), así que se espera en `pg_locks`. Para la prueba de la declaración, el bloqueo de tabla `SHARE` no frena el `SELECT ... FOR UPDATE`; se usa un `SELECT ... FOR UPDATE` de la fila y, para la versión 0, `LOCK TABLE ... IN EXCLUSIVE MODE`.
+- Cómo se reporta: CHANGELOG y esta entrada; el PR queda al líder.
+- Pendiente y siguiente paso: PR a `develop`. La repetición sirve para dos escrituras; con tres simultáneas la tercera podría repetirse y volver a fallar (suben 500), riesgo que se acepta por ser un solo profesor por sección.
 
 ### 2026-12-06 14:00 (Lima) · chore/version-0.4.1 · Número de versión 0.4.1
 - Quién: el líder (Claude Code), sin subagentes, con el permiso global de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»).

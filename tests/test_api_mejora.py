@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import threading
+import time
 import unicodedata
 from pathlib import Path
 from types import ModuleType
@@ -165,6 +167,83 @@ def test_br_mejora_06_el_coordinador_lee_sin_borrador_y_sin_poder_editar(api: An
     assert cuerpo == {"declaracion": None, "borrador": None, "borrador_pendiente": True, "heredado_de": None,
                       "puede_editar": False}
     assert "Causa inventada" not in _leer(api.sesion(A.COORDINACION), carga).text
+
+
+# BR-MEJORA-06, dos escrituras simultáneas con la misma versión
+
+def _solapadas(api: Any, bloqueo: str, *peticiones: Any) -> list[Any]:
+    """Corre las peticiones en hilos, una tras otra, y las deja esperando en un bloqueo del dueño.
+
+    La conexión del dueño toma «bloqueo» en una transacción. Cada petición lee su instantánea de REPEATABLE READ y se
+    detiene en su escritura. Cuando pg_locks muestra a todas esperando un bloqueo sin conceder (pg_stat_activity no deja ver
+    las sesiones de otro rol), el dueño suelta y la
+    primera en la cola escribe antes que la otra, que debe fallar con 40001 (SerializationFailure).
+    """
+    salidas: list[Any] = [None] * len(peticiones)
+    def correr(i: int, peticion: Any) -> None:
+        try:
+            salidas[i] = peticion()
+        except Exception as falla:  # se muestra en la aserción, no se pierde en el hilo
+            salidas[i] = falla
+
+    hilos = [threading.Thread(target=correr, args=(i, p)) for i, p in enumerate(peticiones)]
+    try:
+        with api.dueno.transaction():
+            api.dueno.execute(bloqueo)
+            for esperando, hilo in enumerate(hilos, start=1):
+                hilo.start()
+                limite = time.monotonic() + 30
+                while api.uno("SELECT count(DISTINCT pid) FROM pg_locks WHERE NOT granted") < esperando:
+                    assert time.monotonic() < limite, "la petición no llegó a esperar el bloqueo"
+                    time.sleep(0.05)
+    finally:
+        for hilo in hilos:
+            if hilo.ident is not None:
+                hilo.join(60)
+    assert all(salida is not None for salida in salidas)
+    return salidas
+
+
+BLOQUEO_DE_LA_FILA = "SELECT 1 FROM abet.mejora_borrador FOR UPDATE"
+BLOQUEO_DE_LA_TABLA = "LOCK TABLE abet.mejora_borrador IN EXCLUSIVE MODE"
+
+
+@pytest.mark.parametrize(("version", "bloqueo"), [(1, BLOQUEO_DE_LA_FILA), (0, BLOQUEO_DE_LA_TABLA)])
+def test_br_mejora_06_dos_guardados_simultaneos_con_la_misma_version_dan_200_y_409_y_una_sola_fila(
+        api: Any, version: int, bloqueo: str) -> None:
+    carga = _publicar(api)
+    a, b = api.sesion(A.DOCENTE_410), api.sesion(A.DOCENTE_410)
+    if version:
+        assert _guardar(a, carga, [_registro("5.1", causa="Texto base.")]).status_code == 200
+    salidas = _solapadas(
+        api, bloqueo,
+        lambda: _guardar(a, carga, [_registro("5.1", causa="Texto de A.")], version),
+        lambda: _guardar(b, carga, [_registro("5.1", causa="Texto de B.")], version))
+    assert sorted(salida.status_code for salida in salidas) == [200, 409], [s.text for s in salidas]
+    ganadora, perdedora = sorted(salidas, key=lambda salida: salida.status_code)
+    assert ganadora.json()["version"] == version + 1
+    _error(perdedora, 409, "Otra pestaña guardó un texto más reciente.")
+    borrador = perdedora.json()["borrador"]
+    texto = "Texto de A." if borrador["indicadores"][0]["causa"] == "Texto de A." else "Texto de B."
+    assert borrador["version"] == version + 1 and borrador["indicadores"][0]["causa"] == texto
+    assert api.dueno.execute("SELECT version FROM abet.mejora_borrador").fetchall() == [(version + 1,)]
+    assert api.uno("SELECT causa FROM abet.mejora_borrador_pi WHERE carga_id = %s AND causa IS NOT NULL", carga) == texto
+
+
+def test_br_mejora_06_guardar_y_declarar_a_la_vez_con_la_misma_version_dan_200_y_409_sin_declaracion(api: Any) -> None:
+    carga = _publicar(api)
+    a, b = api.sesion(A.DOCENTE_410), api.sesion(A.DOCENTE_410)
+    assert _guardar(a, carga, _completo({"5.1": OM, "5.2": OM, "5.3": OM})).status_code == 200
+    salidas = _solapadas(
+        api, BLOQUEO_DE_LA_FILA,
+        lambda: _guardar(a, carga, [_registro("5.1", causa="Texto nuevo.")], version=1),
+        lambda: _declarar(b, carga, 1))
+    guardado, declarado = salidas
+    assert guardado.status_code == 200 and guardado.json()["version"] == 2, guardado.text
+    _error(declarado, 409, "El borrador cambió después de este guardado. Guarde otra vez antes de declarar.")
+    assert declarado.json()["borrador"]["version"] == 2
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion_pi") == 0
 
 
 # BR-MEJORA-05, el alcance y el orden 401, 403, 422 y 409
