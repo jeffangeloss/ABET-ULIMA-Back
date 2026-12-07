@@ -134,6 +134,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - La respuesta trae solo las claves de la lista cerrada de la ruta 20 del contrato, sin datos de personas.
 - **Fuente**: US-91, FR-001 a FR-003 y FR-008 de la spec 009, D-33 y J-61.
 - **Prueba**: «El profesor recibe 403 en el resumen del curso», «La coordinación de Ambiental recibe el resumen de 5643 sin indicadores» y «La respuesta del resumen trae solo las claves de su lista cerrada» (`resumen_del_curso.feature`).
+- **Cambio del 2026-12-07 (spec 016, US-130, propuesta).** La ruta 20 se arma sobre `cifras_del_curso()` de `abet_carga/resultados.py`, la función interna que comparte con la ruta 22 (BR-R18-03), sin cambiar la lista cerrada de claves ni las cifras. **Prueba** (`specs/016-r18-y-doble-rol/aceptacion/r18_hojas.feature`): «La hoja de indicadores del curso trae las mismas cifras que la ruta 20», y las pruebas de la ruta 20 de `resumen_del_curso.feature` siguen iguales.
 
 ### BR-RESULTADOS-13: El curso suma alumnos y no promedia porcentajes (propuesta)
 - Las cifras del curso suman los conteos de las cargas PUBLICADA de `abet.v_r17_por_pi`. El porcentaje es la suma de logrados entre la suma de calificados y el promedio de calificación es la suma de cada nivel por su conteo entre la suma de los conteos, con `ROUND(numeric, 1)` y `ROUND(numeric, 2)` en PostgreSQL, nunca en float.

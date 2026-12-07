@@ -37,6 +37,11 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    una respuesta de Vercel. Cada descarga entregada deja una línea en el registro abet.api con evento=descarga_r17, el
    usuario_id, el periodo, la asignatura y los números de las secciones incluidas y omitidas, sin correos, nombres ni
    códigos de estudiantes (FR-007). La ruta no escribe nada en la base.
+7. La ruta 22 (propuesta, spec 016, BR-R18-01 a BR-R18-07) entrega en un libro de Excel el R-18 propuesto del curso, con el mismo
+   guardián y el mismo orden 401, 403 y 422 que la ruta 20, y después los 409 CURSO_DE_VARIAS_CARRERAS y SIN_R18_LISTO. Las
+   secciones salen solo de app/permisos.secciones_visibles() filtradas por la asignatura, y abet_carga.r18.armar() arma el
+   libro en una sola transacción READ ONLY con REPEATABLE READ, sin escribir. Cada descarga entregada deja una línea WARNING con
+   evento=descarga_r18, el usuario_id, el periodo, la asignatura y las secciones incluidas y omitidas, sin correos ni nombres.
 """
 
 from __future__ import annotations
@@ -50,7 +55,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
-from abet_carga import avance, r17, r17_zip, resultados
+from abet_carga import avance, r17, r17_zip, r18, resultados
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.configuracion import (
@@ -73,6 +78,11 @@ _SOLO_LECTURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
 ZIP = "application/zip"
 TOPE_DEL_ZIP = 4_000_000
 SIN_R17_LISTO = "Ninguna sección del curso tiene R-17 listo en el periodo."
+# Ruta 22 (spec 016). Los dos 409 son propuestas de la sección 19 del contrato, con el mismo detail para un curso fuera del
+# alcance y para uno sin cargas publicadas.
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+SIN_R18_LISTO = "Ninguna sección del curso tiene una carga publicada para el R-18."
+CURSO_DE_VARIAS_CARRERAS = "El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla."
 ZIP_DEMASIADO_GRANDE = ("El .zip del curso supera el tamaño que el servidor puede entregar. "
                         "Descargue los R-17 de cada sección en Cargas.")
 
@@ -171,6 +181,49 @@ def r17_del_curso(
         "X-Content-Type-Options": "nosniff",
     }
     return Response(contenido, media_type=ZIP, headers=cabeceras)
+
+
+@router.get("/resumen-curso/r18.xlsx", response_class=Response, responses={200: {"content": {XLSX: {}}}})
+def r18_del_curso(
+    request: Request,
+    periodo: str | None = None,
+    asignatura: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> Response:
+    if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
+        return error(403, permisos.SOLO_COORDINACION)
+    periodo = ajustes_de(request).periodo_vigente if periodo is None else periodo
+    if not PERIODO.fullmatch(periodo):
+        return error(422, PERIODO_MAL_FORMADO)
+    if asignatura is None or not ASIGNATURA.fullmatch(asignatura):
+        return error(422, ASIGNATURA_MAL_FORMADA)
+    try:
+        with abierta.transaction():
+            abierta.execute(_SOLO_LECTURA)
+            visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
+                        if v.asignatura == asignatura]
+            nombre = visibles[0].asignatura_nombre if visibles else ""
+            libro = r18.armar(abierta, periodo, asignatura, nombre, [(v.seccion_id, v.numero) for v in visibles])
+    except r18.CursoDeVariasCarreras:
+        return error(409, CURSO_DE_VARIAS_CARRERAS)
+    except r18.SinR18Listo:
+        # El mismo mensaje para un curso fuera del alcance, sin secciones o sin ninguna carga publicada (J-106).
+        return error(409, SIN_R18_LISTO)
+    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas)
+    cabeceras = {
+        "Content-Disposition": f'attachment; filename="R018_{asignatura}_{periodo}_PROPUESTA.xlsx"',
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+    return Response(libro.contenido, media_type=XLSX, headers=cabeceras)
+
+
+def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:
+    """Línea de la descarga del R-18, con solo el identificador de la cuenta y los números de sección, como descarga_r17."""
+    REGISTRO.warning(f"evento=descarga_r18 hora={datetime.now(HORA_DE_LIMA).isoformat()} usuario_id={usuario_id}"
+                     f" periodo={periodo} asignatura={asignatura} incluidas={','.join(incluidas) or '-'}"
+                     f" omitidas={','.join(omitidas) or '-'}")
 
 
 def _registrar(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:

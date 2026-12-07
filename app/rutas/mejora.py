@@ -7,7 +7,7 @@ specs/features/mejora/mejora.spec.md y la forma de cada respuesta en las seccion
 docs/03-api/contrato.md del Front.
 
 1. El alcance sale solo de app/permisos.py. La lectura usa puede_leer() y la escritura puede_declarar(), que admite
-   solo al profesor asignado (BR-MEJORA-05). Una carga que no existe recibe el mismo 403 que una ajena, y el router
+   al profesor asignado y a la cuenta COORDINADOR que dicta la sección dentro de su alcance (BR-MEJORA-05 y BR-ACCESO-17). Una carga que no existe recibe el mismo 403 que una ajena, y el router
    exige la sesión (BR-ACCESO-10).
 2. Las rutas 15 y 16 leen el cuerpo a mano después del alcance, así que un usuario sin permiso recibe 403 aunque su
    cuerpo no sea JSON (AD-23). El orden es 401, 403, los 422 del cuerpo (que no es JSON, claves fuera del contrato,
@@ -351,7 +351,7 @@ def leer_mejora(
         puede_editar = permisos.puede_declarar(abierta, usuario.usuario_id, seccion)
         declaracion, declarada = _declaracion(abierta, carga_id)
         [cabecera] = _filas(abierta, _CABECERA_DEL_BORRADOR, carga_id) or [None]
-        # El coordinador nunca recibe el texto del borrador (BR-MEJORA-05).
+        # El coordinador que no edita la sección nunca recibe el texto del borrador (BR-MEJORA-05).
         borrador = _borrador(abierta, carga_id) if puede_editar else None
         heredado_de = None
         if declaracion is None and cabecera is None:

@@ -1313,7 +1313,7 @@ def test_br_r17_14_un_nombre_que_empieza_por_igual_queda_como_texto_con_prefijo_
     assert hoja["D10"].data_type == "s" and hoja["D10"].quotePrefix is True
 
 
-def test_br_r17_14_solo_salen_los_profesores_de_la_seccion_con_nombre_y_sin_filtro_de_baja(
+def test_br_r17_14_salen_las_cuentas_de_la_seccion_con_nombre_sea_cual_sea_su_rol_y_sin_filtro_de_baja(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
@@ -1331,9 +1331,12 @@ def test_br_r17_14_solo_salen_los_profesores_de_la_seccion_con_nombre_y_sin_filt
                       " OR (u.correo = 'docente742@example.invalid' AND s.numero = '411'))")
     try:
         ruta = _generar(base, ids["correcta"], tmp_path)
-        assert _libro(ruta)[HOJA]["D10"].value == "Profesor Inventado Ángel, Profesor Inventado Cuatrocientos Diez"
+        # Spec 016 (T038, BR-R17-14, J-103). La cuenta COORDINADOR con nombre y fila en docente_seccion sale como cualquier
+        # otra, y la cuenta sin nombre y la de otra sección siguen sin salir.
+        assert _libro(ruta)[HOJA]["D10"].value == (
+            "Profesor Inventado Ángel, Profesor Inventado Coordinador, Profesor Inventado Cuatrocientos Diez")
         todo = " ".join(_textos(_libro(ruta)))
-        assert "docente74" not in todo and "Coordinador" not in todo and "De Otra Seccion" not in todo
+        assert "docente74" not in todo and "coordinador.anterior" not in todo and "De Otra Seccion" not in todo
     finally:
         with psycopg.connect(base.conexion, autocommit=True) as dueno:
             dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id IN (SELECT usuario_id"

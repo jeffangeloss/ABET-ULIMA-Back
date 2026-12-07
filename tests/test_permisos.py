@@ -267,3 +267,80 @@ def test_br_mejora_05_un_usuario_inactivo_o_que_no_existe_no_declara(conexion: p
     assert not permisos.puede_declarar(conexion, _usuario(conexion, DOCENTE_410), ids[("450002", "410")])
     assert not permisos.puede_declarar(conexion, 2_000_000_000, ids[("450002", "410")])
     assert not permisos.puede_declarar(conexion, _usuario(conexion, VARIAS_CORREO), 2_000_000_000)
+
+
+# BR-ACCESO-17 (spec 016, T036, J-51 ligera): una cuenta COORDINADOR sube, declara y se ve reemplazar solo en
+# la sección donde tiene fila en acceso.docente_seccion y que además está en su alcance de coordinación.
+
+DIRECCION = "direccion.amb@example.invalid"
+COORD_450010 = "coord.450010@example.invalid"
+
+
+@pytest.fixture
+def dicta(dueno: psycopg.Connection) -> Iterator[dict[str, int]]:
+    """Dos cuentas COORDINADOR inventadas. direccion.amb tiene alcance de la carrera AMB y coord.450010 solo el de 450010
+    en 2026-2, y las dos tienen fila en acceso.docente_seccion en 450002 sección 410. Se borran al salir."""
+    ids = _secciones(dueno)
+    cuentas = {}
+    for correo in (DIRECCION, COORD_450010):
+        cuentas[correo] = int(dueno.execute(
+            "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR') RETURNING usuario_id",
+            (correo,)).fetchone()[0])
+        dueno.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                      (cuentas[correo], ids[("450002", "410")]))
+    dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id) SELECT %s, carrera_id FROM abet.carrera"
+                  " WHERE codigo = 'AMB'", (cuentas[DIRECCION],))
+    dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                  " SELECT %s, a.asignatura_id, p.periodo_id FROM abet.asignatura a, abet.periodo p"
+                  " WHERE a.codigo = '450010' AND p.codigo = %s", (cuentas[COORD_450010], PERIODO))
+    try:
+        yield cuentas
+    finally:
+        usuarios = list(cuentas.values())
+        dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id = ANY(%s)", (usuarios,))
+        dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = ANY(%s)", (usuarios,))
+        dueno.execute("DELETE FROM acceso.usuario_autorizado WHERE usuario_id = ANY(%s)", (usuarios,))
+
+
+def test_br_acceso_17_la_coordinacion_que_dicta_dentro_de_su_alcance_sube_declara_y_reemplaza(
+    conexion: psycopg.Connection, dicta: dict[str, int]
+) -> None:
+    ids = _secciones(conexion)
+    propia, ajena = ids[("450002", "410")], ids[("450002", "411")]
+    usuario = dicta[DIRECCION]
+    assert permisos.puede_subir(conexion, usuario, propia)
+    assert permisos.puede_declarar(conexion, usuario, propia)
+    assert permisos.puede_reemplazar(conexion, usuario, propia)
+    assert permisos.puede_leer(conexion, usuario, propia)
+    # Sin fila en docente_seccion no sube ni declara en la otra sección de su alcance, y la lee y reemplaza como antes.
+    assert not permisos.puede_subir(conexion, usuario, ajena)
+    assert not permisos.puede_declarar(conexion, usuario, ajena)
+    assert permisos.puede_leer(conexion, usuario, ajena) and permisos.puede_reemplazar(conexion, usuario, ajena)
+
+
+def test_br_acceso_17_una_fila_de_docente_seccion_fuera_del_alcance_no_da_escritura_ni_lectura(
+    conexion: psycopg.Connection, dicta: dict[str, int]
+) -> None:
+    propia = _secciones(conexion)[("450002", "410")]
+    usuario = dicta[COORD_450010]
+    for regla in (permisos.puede_subir, permisos.puede_declarar, permisos.puede_reemplazar, permisos.puede_leer):
+        assert not regla(conexion, usuario, propia), regla.__name__
+    assert not {(s.asignatura, s.numero) for s in permisos.secciones_visibles(conexion, usuario, PERIODO)} & {("450002", "410")}
+
+
+def test_br_acceso_17_la_lectura_de_la_coordinacion_no_cambia_con_su_fila_de_docente_seccion(
+    conexion: psycopg.Connection, dicta: dict[str, int]
+) -> None:
+    assert {(s.asignatura, s.numero) for s in permisos.secciones_visibles(conexion, dicta[DIRECCION], PERIODO)} == TODAS
+    assert {(s.asignatura, s.numero) for s in permisos.secciones_visibles(conexion, dicta[COORD_450010], PERIODO)} == {
+        ("450010", "410"), ("450010", "412")}
+    assert permisos.periodos_visibles(conexion, dicta[DIRECCION]) == [PERIODO]
+
+
+def test_br_acceso_17_una_cuenta_coordinadora_dada_de_baja_no_sube_aunque_conserve_su_fila(
+    conexion: psycopg.Connection, dueno: psycopg.Connection, dicta: dict[str, int]
+) -> None:
+    propia = _secciones(conexion)[("450002", "410")]
+    dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = %s", (dicta[DIRECCION],))
+    assert not permisos.puede_subir(conexion, dicta[DIRECCION], propia)
+    assert not permisos.puede_declarar(conexion, dicta[DIRECCION], propia)

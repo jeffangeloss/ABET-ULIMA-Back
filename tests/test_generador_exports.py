@@ -59,6 +59,8 @@ EXPORT_450002_412 = "sintetico_20262_450002_412.xlsx"
 EXPORT_450010_410 = "sintetico_20262_450010_410.xlsx"
 EXPORT_450010_412 = "sintetico_20262_450010_412.xlsx"
 VARIAS = (EXPORT_450002_412, EXPORT_450010_410, EXPORT_450010_412)
+# Spec 016 (T020). La 410 de 450004, con el PI 6.2 de D-66, que sube una cuenta COORDINADOR que también dicta.
+EXPORT_450004_410 = "sintetico_20262_450004_410.xlsx"
 
 # Los cuatro exports con la forma real de Blackboard de la spec 003.
 REAL_CSV = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv"
@@ -69,9 +71,10 @@ REALES_DE_TEXTO = (REAL_CSV, REAL_XLS, REAL_XLS_411)
 REALES = (*REALES_DE_TEXTO, REAL_XLSX)
 
 VERSIONADOS = (
-    CORRECTO, CON_ERROR, EXPORT_411, DANADO, PROTEGIDO, PDF, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, *REALES
+    CORRECTO, CON_ERROR, EXPORT_411, DANADO, PROTEGIDO, PDF, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS,
+    EXPORT_450004_410, *REALES
 )
-LIBROS = (CORRECTO, CON_ERROR, EXPORT_411, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, REAL_XLSX)
+LIBROS = (CORRECTO, CON_ERROR, EXPORT_411, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, EXPORT_450004_410, REAL_XLSX)
 NO_ABREN = (DANADO, PROTEGIDO, PDF)
 PI = ("5.1", "5.2", "5.3")
 PLAN_450010 = ("2.1", "2.2", "5.1")
@@ -125,7 +128,9 @@ def _niveles(nombre: str, pis: tuple[str, ...] = PI) -> list[tuple[int, object, 
 
 
 def _plan(nombre: str) -> tuple[str, ...]:
-    """PI del plan de la asignatura que declara el nombre del export, 450010 o, en otro caso, 450002."""
+    """PI del plan de la asignatura que declara el nombre del export, 450010, 450004 o, en otro caso, 450002."""
+    if "_450004_" in nombre:
+        return ("6.2",)
     return PLAN_450010 if "_450010_" in nombre else PI
 
 
@@ -441,6 +446,30 @@ def test_cada_seccion_tiene_sus_codigos_su_huella_y_sus_porcentajes() -> None:
             por_pi.setdefault(pi, []).append(porcentaje)
     assert sorted(por_pi) == ["2.1", "2.2", "5.1", "5.2", "5.3"]
     assert all(len(set(porcentajes)) == len(porcentajes) for porcentajes in por_pi.values()), por_pi
+
+
+def test_el_export_de_la_410_de_450004_trae_su_hoja_su_pi_6_2_y_codigos_propios() -> None:
+    # T020 de la spec 016. El export lleva el curso de Blackboard de 450004 sección 410, solo la columna 6.2 de 4 puntos
+    # con los ids de su bloque, y los códigos 99000056 a 99000066, que ningún otro export usa (Q08).
+    hoja, encabezado, filas = _libro(EXPORT_450004_410)
+    assert hoja == "gc_SINTETICO_20262_450004_410_f"
+    assert len(filas) == 11
+    de_pi = [e for e in encabezado if re.match(r"[0-9]+\.[0-9]+ \[", e)]
+    assert de_pi == ["6.2 [Total Pts: 4 Score] |9004062"]
+    codigos = [c for _, c, _ in _niveles(EXPORT_450004_410, ("6.2",))]
+    assert codigos == list(range(99000056, 99000067))
+    otros = {c for nombre in (CORRECTO, EXPORT_411, *VARIAS) for _, c, _ in _niveles(nombre, _plan(nombre))}
+    assert otros.isdisjoint(codigos)
+    leidas, aceptadas, rechazadas, porcentajes, conteos = _resultado(EXPORT_450004_410, ("6.2",))
+    assert (leidas, aceptadas, rechazadas, porcentajes) == (11, 11, 0, (Decimal("72.7"),))
+    assert tuple(conteos[0][n] for n in (1, 2, 3, 4)) == (1, 2, 5, 3)
+
+
+def test_el_readme_anota_el_export_de_la_410_de_450004() -> None:
+    filas = [linea for linea in README.read_text(encoding="utf-8").splitlines()
+             if linea.startswith(f"| `{EXPORT_450004_410}` |")]
+    assert len(filas) == 1
+    assert "72,7 % (8 de 11) en 6.2" in filas[0]
 
 
 def test_la_seccion_9_de_pruebas_sql_carga_las_columnas_y_los_niveles_de_cada_export() -> None:

@@ -162,6 +162,9 @@ VARIANTES = {
     # Spec 009. Química con el plan de 5643 en 2026-1 y, en 2026-2, el plan de 450002 y el de 450010, para el resumen del
     # curso y la lista de cursos de la coordinación.
     "resumen_curso": {},
+    # Spec 016. Los datos de 2026-2 con 450004 sección 410 y su plan (PI 6.2), direccion.amb con alcance de la carrera AMB
+    # y fila de docente en esa sección, y coord.450010 con alcance solo de 450010 (tests/cargas_de_prueba.base_de_direccion).
+    "doble_rol": {},
 }
 
 
@@ -215,7 +218,7 @@ def sembrar_resumen_curso(conexion: psycopg.Connection) -> None:
 # Siembra en Python de una variante, que corre una sola vez sobre su plantilla con la conexión del dueño.
 SIEMBRAS = {"programacion": C.base_de_partida_006, "quimica": sembrar_quimica, "quimica_plan": sembrar_quimica_con_plan,
             "quimica_plan_sin_secciones": sembrar_plan_sin_secciones, "avance": C.base_del_avance_007,
-            "resumen_curso": sembrar_resumen_curso}
+            "resumen_curso": sembrar_resumen_curso, "doble_rol": C.base_de_direccion}
 
 
 class Plantillas:
@@ -1069,6 +1072,24 @@ def _sesion_iniciada(ctx: Escenario, correo: str, rol: str, numero: str | None, 
         ctx.profesor = correo
 
 
+# Spec 016. Las cuentas COORDINADOR de la base «doble_rol», que varios .feature de la spec nombran con las mismas frases.
+
+@given(parsers.re(r'que "(?P<correo>[^"]+)" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB'))
+def _sesion_de_la_direccion(ctx: Escenario, correo: str) -> None:
+    assert ctx.filas("SELECT rol, activo FROM acceso.usuario_autorizado WHERE correo = %s", correo) == [("COORDINADOR", True)]
+    assert ctx.filas("SELECT c.codigo FROM acceso.coordinacion_alcance ca JOIN abet.carrera c USING (carrera_id)"
+                     " WHERE ca.usuario_id = %s", ctx.usuario_id(correo)) == [("AMB",)]
+    ctx.sesion(correo)
+    ctx.extras["con_sesion"] = correo
+
+
+@given(parsers.re(r'que "(?P<correo>(?:coord\.450010|direccion\.amb)@example\.invalid)" tiene la sesión iniciada con rol "COORDINADOR"'))
+def _sesion_de_una_coordinacion(ctx: Escenario, correo: str) -> None:
+    assert ctx.filas("SELECT rol, activo FROM acceso.usuario_autorizado WHERE correo = %s", correo) == [("COORDINADOR", True)]
+    ctx.sesion(correo)
+    ctx.extras["con_sesion"] = correo
+
+
 @given(parsers.re(r'la sección (?P<numero>[0-9]+) no tiene ninguna carga'))
 def _seccion_sin_carga(ctx: Escenario, numero: str) -> None:
     assert ctx.cuenta("carga", "seccion_id = %s", ctx.seccion_id(numero)) == 0
@@ -1321,7 +1342,7 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
 # controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005 y Q18 a Q21 de la spec 008 (FR-021).
 # Q15 vive solo en db/pruebas/pruebas.sql.
 CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
-CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 22)}
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 23)}
 CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
 
 

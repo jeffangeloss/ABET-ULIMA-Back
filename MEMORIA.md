@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `docs/016-r18-y-doble-rol` desde `develop` (d7f0aca), sin push
+- **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (054ef76), sin push
 - **Versión publicada**: 0.4.2, con el tag `v0.4.2`, en Production de Vercel desde el 2026-12-07 a las 07:28 (Back y Front)
-- **Último cambio**: nace la spec 016 «R-18 propuesto por curso y la coordinación que dicta, con las cuentas reales de Ambiental» (EP-16, US-129 a US-142), propuesta, con siete `.feature` y 66 escenarios registrados en `test_lectura_gherkin_es.py`. Antes, la 0.4.2 con los arreglos del 2026-12-07 (PR #79)
+- **Último cambio**: el R-18 por curso, la J-51 ligera y el nombre en D10 de la spec 016 (T020 y T030 a T038), con la ruta 22, `cifras_del_curso()`, `puede_subir` y la variante «doble_rol» de las pruebas. Siguen las herramientas de la base de Ambiental, Q20 y Q22 (T021 a T027)
 - **En curso**: la spec 016, aprobada por fusión de su PR con la autorización global de Jefferson del 2026-12-06 y su «tienes control total, no me pidas confirmación» del 2026-12-07; J-101 a J-113 y D-72 a D-76 rigen con su valor provisional
-- **Siguiente paso**: la fase 1 de contrato (T011 a T015) y la construcción de la 016 con pruebas primero; en paralelo, la spec 017 de las páginas 2 y 3 del tablero de Stefanny para la coordinación, y pedir a la carrera la plantilla del R-18 (D-72)
+- **Siguiente paso**: las herramientas de la base de la 016 en el Back con pruebas primero (T021 a T027), después T050, T052 y T053
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 13:45 (Lima) · feat/016-r18-y-doble-rol · R-18 por curso, J-51 ligera y nombre en D10 (T020, T030 a T038)
+- Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero. Un revisor de otro modelo (Opus), de solo lectura, leyó el diff completo antes del segundo commit y no halló regresiones del permiso; sus hallazgos están en la entrada siguiente.
+- Qué cambió: nacen `abet_carga/celdas.py` (escritor de celdas común, con los signos «=», «+», «-» y «@»), `abet_carga/r18.py` (libro de cinco hojas marcado como propuesta, con constancia) y la ruta 22 `GET /api/resumen-curso/r18.xlsx` en `app/rutas/resumen_curso.py`. `abet_carga/resultados.py` suma `cifras_del_curso()` y `resumen_sobre()`, y la ruta 20 se arma sobre ellas sin cambiar sus claves. `app/permisos.py` suma `docente_alcanza` a `_ALCANCE` y `secciones_donde_sube()`, y `app/rutas/secciones.py` suma `puede_subir`. `abet_carga/r17.py` ya no filtra por rol los profesores de D10. Suma el export inventado `sintetico_20262_450004_410.xlsx` y la variante «doble_rol» de las pruebas.
+- Por qué: US-129 a US-135 y US-142 de la spec 016, BR-R18-01 a BR-R18-07, BR-ACCESO-17 y BR-ACCESO-18, BR-R17-14, BR-MEJORA-05 y BR-RESULTADOS-12.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_r18_feature.py tests/aceptacion/pasos/test_coordinacion_que_dicta_feature.py tests/test_permisos.py tests/test_api_secciones.py tests/test_cifras_del_curso.py tests/test_celdas.py tests/test_r17.py tests/test_rutas_protegidas.py` en verde, con los 27 escenarios del R-18 y los 11 de la coordinación que dicta. La suite completa queda en la entrada siguiente.
+- Lo que no debe hacer, cómo se probó: la lectura, el reemplazo, las secciones visibles, los periodos y el avance de una cuenta COORDINADOR no cambian con la fila de `acceso.docente_seccion`, y una fila fuera de su alcance no da nada (`test_permisos.py`, «La lectura de la coordinación no cambia con la fila de docente_seccion»). Un curso de varias carreras da 409 y el R-18 nunca sale sin su marca de propuesta.
+- Correcciones: la carga de una segunda carrera para el 409 chocaba con `ck_carga_publicable` y con la clave foránea de la columna, y se arma ahora con un ayudante de `tests/cargas_de_prueba.py`. Una expresión de paso que terminaba en dígito tomaba «R-18» como número. El registro de la descarga salía duplicado y se deja una sola línea `descarga_r18`.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el reporte final al líder. Sin push ni PR.
+- Pendiente y siguiente paso: las herramientas de la base de Ambiental, Q20 y Q22 (T021 a T027) en el commit siguiente, y T050 y T053 al final. Duda abierta: la etapa del avance (`abet_carga/avance.py`) cuenta solo a cuentas PROFESOR, así que la sección que dicta la coordinación sale SIN_PROFESOR hasta su primera carga. La 016 no lo pide y no se cambia.
+
+### 2026-12-07 12:10 (Lima) · feat/016-r18-y-doble-rol · Reglas vivas de la spec 016
+- Quién: el implementador (Sonnet), por encargo del líder, sin subagentes.
+- Qué cambió: nace `specs/features/r18/r18.spec.md` con BR-R18-01 a BR-R18-07. `acceso.spec.md` suma BR-ACCESO-17 a BR-ACCESO-20 y los cambios fechados de BR-ACCESO-08, BR-ACCESO-11, BR-ACCESO-13 y BR-ACCESO-16. `r17`, `mejora`, `resultados` y `periodo` suman el cambio fechado de BR-R17-14, BR-MEJORA-05, BR-RESULTADOS-12 y BR-PERIODO-08. `specs/README.md` y `CHANGELOG.md` los anotan.
+- Por qué: T011, T012 y T013 de `specs/016-r18-y-doble-rol/tasks.md`, la regla antes del código.
+- Lo que debe hacer, cómo se probó: cada regla nombra los escenarios de los siete `.feature` que la prueban. `bash scripts/preflight.sh` y la lectura de los `.feature` (`test_lectura_gherkin_es.py`) siguen en verde.
+- Lo que no debe hacer, cómo se probó: el cambio no toca código ni pruebas, así que la suite no cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y `specs/README.md`.
+- Pendiente y siguiente paso: las líneas de Verification de las reglas nuevas llegan con T039, T050 y T053.
 
 ### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
 - Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.

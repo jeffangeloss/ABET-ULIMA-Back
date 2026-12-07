@@ -66,7 +66,8 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    se ocultan (BR-R17-02, cambio del 2026-12-07).
 
 12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
-   (BR-R17-14, spec 010). Son los usuarios con rol PROFESOR y nombre, activos o dados de baja y sin corte temporal (J-67),
+   (BR-R17-14, spec 010). Son las cuentas con nombre, sea cual sea su rol, activas o dadas de baja y sin corte temporal (J-67 y, desde la spec 016,
+   J-103: una cuenta COORDINADOR que dicta la sección sale como cualquier profesor),
    leídos en la misma transacción READ ONLY del libro. profesores_de_d10(), una función aislada para revertir el valor
    provisional de D-12 sin tocar el resto de la cabecera, los ordena en Python por clave_de_orden() (NFD sin marcas
    diacríticas y casefold(), con usuario_id de desempate), los une con «, » y devuelve None si ninguno tiene nombre,
@@ -85,7 +86,6 @@ distribución de tres PI, y M24 a M26 repiten los conteos originales. La ampliac
 
 from __future__ import annotations
 
-import re
 import unicodedata
 from copy import copy
 from dataclasses import dataclass
@@ -105,7 +105,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
-from abet_carga import constancia, resultados
+from abet_carga import celdas, constancia, resultados
 
 RAIZ = Path(__file__).resolve().parent.parent
 PLANTILLA = RAIZ / "plantillas" / "R017_ambiental_general.xlsx"
@@ -133,11 +133,6 @@ ENCABEZADOS_DE_FRECUENCIAS = (
 # La fuente de la plantilla, que también nombran las celdas que r17.py resalta.
 FUENTE = "Calibri"
 BLANCO = "FFFFFFFF"
-# Primeros caracteres con que Excel empieza una fórmula si alguien edita la celda.
-_PREFIJOS_DE_FORMULA = ("=", "+", "-", "@")
-# Lo que XML 1.0 no admite: los controles salvo \t, \n y \r, los sustitutos sueltos, U+FFFE y U+FFFF. El patrón de
-# openpyxl (ILLEGAL_CHARACTERS_RE) cubre solo los controles, y un U+FFFF crudo deja el libro sin abrir.
-_NO_ADMITE_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 # Ancho, en caracteres, con que se estima cuántas líneas ocupa D10:I10. Las columnas D a I suman 158,2, pero se toman
 # 120, porque los nombres propios llevan mayúsculas, Excel y LibreOffice no ajustan el texto igual, y sobrar una línea
 # cuesta menos que cortar el nombre de un profesor (BR-R17-14).
@@ -175,14 +170,15 @@ JOIN abet.carrera cr ON cr.carrera_id = c.carrera_id
 WHERE c.carga_id = %s
 """
 
-# BR-R17-14. Los profesores con nombre asignados a la sección de la carga, activos o dados de baja, sin corte temporal
-# (J-67). Una cuenta COORDINADOR asignada y un profesor sin nombre no salen.
+# BR-R17-14. Las cuentas con nombre asignadas a la sección de la carga, activas o dadas de baja, sin corte temporal (J-67) y
+# sin filtrar por rol, así que una cuenta COORDINADOR que dicta la sección sale como cualquier profesor (spec 016, J-103).
+# Una cuenta sin nombre no sale.
 _PROFESORES = """
 SELECT u.usuario_id, u.nombre
 FROM abet.carga c
 JOIN acceso.docente_seccion d      ON d.seccion_id = c.seccion_id
 JOIN acceso.usuario_autorizado u   ON u.usuario_id = d.usuario_id
-WHERE c.carga_id = %s AND u.rol = 'PROFESOR' AND u.nombre IS NOT NULL
+WHERE c.carga_id = %s AND u.nombre IS NOT NULL
 """
 # Una base anterior a V1_16 no tiene la columna nombre, así que su R-17 sale con D10 vacía en lugar de un 500.
 _TIENE_NOMBRE = """
@@ -517,19 +513,8 @@ def _rango_desplazado(referencia: str, inicio: int, cantidad: int) -> str:
     return str(rango)
 
 
-def _escribir(hoja: Worksheet, referencia: str, valor: object, formato: str | None = None) -> None:
-    """Escribe un valor, nunca una fórmula, en la celda."""
-    celda = hoja[referencia]
-    if isinstance(valor, str):
-        celda.value = _NO_ADMITE_XML.sub("\ufffd", valor)
-        # openpyxl toma como fórmula un texto que empieza por «=», así que el tipo vuelve a texto.
-        celda.data_type = "s"
-        if valor.startswith(_PREFIJOS_DE_FORMULA):
-            celda.quotePrefix = True
-    else:
-        celda.value = valor
-    if formato is not None:
-        celda.number_format = formato
+# El escritor de celdas es el de abet_carga/celdas.py, que comparte con el R-18 propuesto (spec 016, BR-R18-05).
+_escribir = celdas.escribir
 
 
 def _sin_rellenos_automaticos(hoja: Worksheet) -> None:
