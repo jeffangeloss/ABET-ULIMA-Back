@@ -61,8 +61,9 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    lineas_del_recuadro() y alto_de_fila_final() (cabida determinista, tope de 409 puntos) y aplicar_recuadros(). El
    tipo de cada bloque sale de la foto de la declaración y no del semáforo de hoy, y un PI sin calificaciones lleva
    la línea «PI 5.3 · Sin calificaciones en esta carga.» (J-40, D-40).
-11. Con menos de 3 PI, las filas de PI sin uso de los bloques I y II (18 y 19, 25 y 26 con un PI) quedan ocultas, sin
-   borrarlas, y las filas 29 a 31 de las frecuencias nunca se ocultan (BR-R17-02).
+11. Con menos de 3 PI, las filas de PI sin uso del bloque I (18 y 19 con un PI) quedan ocultas, sin borrarlas. Las del
+   bloque II se ven, porque las filas 25 y 26 llevan el conteo de K25:M26, y las filas 29 a 31 de las frecuencias nunca
+   se ocultan (BR-R17-02, cambio del 2026-12-07).
 
 12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
    (BR-R17-14, spec 010). Son los usuarios con rol PROFESOR y nombre, activos o dados de baja y sin corte temporal (J-67),
@@ -656,10 +657,10 @@ def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[
         _escribir(hoja, f"E{bloque_ii}", _fraccion(fila["pct_logro_sobre_calificados"]), "0.0%")
         _escribir(hoja, f"G{bloque_ii}", _fraccion(fila["meta_logro_pct"]))
         _escribir(hoja, f"H{bloque_ii}", _plan_de_accion(fila))
-    # Las filas de PI que la carga no usa se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02, 2026-11-24).
+    # Las filas de PI que la carga no usa en el bloque I se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02,
+    # 2026-11-24). Las del bloque II no, porque las filas 25 y 26 llevan el conteo de K25:M26 (2026-12-07).
     for indice in range(len(filas), len(FILAS_DEL_BLOQUE_I)):
         hoja.row_dimensions[FILAS_DEL_BLOQUE_I[indice]].hidden = True
-        hoja.row_dimensions[FILAS_DEL_BLOQUE_II[indice]].hidden = True
 
 
 def _plan_de_accion(fila: dict[str, Any]) -> str | None:

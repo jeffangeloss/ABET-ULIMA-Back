@@ -1155,13 +1155,14 @@ def _ocultas(hoja: Worksheet, filas: tuple[int, ...]) -> list[int]:
     return [fila for fila in filas if hoja.row_dimensions[fila].hidden]
 
 
-def test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_de_los_dos_bloques(
+def test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i(
     base_pendiente: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_pendiente
     hoja = _libro(_generar(base, ids["sin_calificados"], tmp_path))[HOJA]
     assert hoja["B17"].value == "1.1" and hoja["B24"].value == "1.1"
-    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == [18, 19, 25, 26]
+    # Desde el 2026-12-07 solo se ocultan las del bloque I: las filas 25 y 26 llevan el conteo de K25:M26.
+    assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == [18, 19]
     # No se borran filas ni se ocultan las de las frecuencias, que comparten filas con el recuadro A.
     assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
     assert hoja["B18"].value is None and hoja["B25"].value is None
@@ -1171,6 +1172,55 @@ def test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta(r17_corr
     hoja = _libro(r17_correcto)[HOJA]
     assert _ocultas(hoja, (17, 18, 19, 24, 25, 26)) == []
     assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
+
+
+def _libro_inventado(cantidad_de_pi: int, mediciones: int) -> openpyxl.Workbook:
+    """Un R-17 armado con r17._libro() y datos inventados, sin base: los PI 5.1 en adelante y niveles de 1 a 4."""
+    pis = [f"5.{i + 1}" for i in range(cantidad_de_pi)]
+    medidas = [{"so_numero": 5, "pi": pis[k % cantidad_de_pi], "estudiante": str(99000000 + k),
+                "nivel_original": 1 + k % 4} for k in range(mediciones)]
+    filas = []
+    for pi in pis:
+        niveles = [m["nivel_original"] for m in medidas if m["pi"] == pi]
+        cuenta = [niveles.count(nivel) for nivel in (1, 2, 3, 4)]
+        logro = Decimal(100 * (cuenta[2] + cuenta[3])) / len(niveles)
+        filas.append({"periodo": "2026-2", "codigo_asignatura": "450002", "asignatura": "Asignatura Inventada",
+                      "seccion": "410", "carga_id": 1, "provisional": False, "so": 5, "pi": pi,
+                      "n_nivel_1": cuenta[0], "n_nivel_2": cuenta[1], "n_nivel_3": cuenta[2], "n_nivel_4": cuenta[3],
+                      "n_esperado_o_superior": cuenta[2] + cuenta[3], "n_sin_evidencia": 0, "n_total": len(niveles),
+                      "pct_logro_sobre_calificados": logro, "pct_logro_sobre_total_con_sin_evidencia": logro,
+                      "meta_logro_pct": Decimal("70.00")})
+    plan = {pi: {"codigo": pi, "descripcion": f"PI {pi} inventado", "instrumento": "Examen",
+                 "descripcion_instrumento": None} for pi in pis}
+    cuerpo = {"carga_id": 1, "seccion": {"numero": "410", "asignatura": "Asignatura Inventada", "periodo": "2026-2"},
+              "nombre_archivo": "export.xlsx", "hoja": "Hoja1", "filas_de_datos": mediciones,
+              "filas_leidas": mediciones, "filas_aceptadas": mediciones, "filas_rechazadas": 0, "sha256": "ab" * 32,
+              "estado": "PUBLICADA", "programa_version": "0.4.1", "conjunto_reglas": "R-2026-BORRADOR",
+              "conjunto_reglas_estado": "BORRADOR", "parametros_pendientes": [],
+              "columnas": [{"pi": pi, "puntaje_maximo_declarado": Decimal("4.0")} for pi in pis],
+              "iniciada_en": "2026-12-07 10:00", "terminada_en": "2026-12-07 10:01",
+              "subida_por": "profesor@example.com", "avisos": [], "rechazos": []}
+    recuadros = r17.componer_recuadros([(pi, "OPORTUNIDAD_MEJORA", "causa", "acción") for pi in pis])
+    return r17._libro(filas, plan, medidas, cuerpo, False, "Ingeniería Ambiental", recuadros, None)
+
+
+@pytest.mark.parametrize("mediciones", [40, 300])
+@pytest.mark.parametrize("cantidad_de_pi", [1, 2, 3])
+def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(
+    cantidad_de_pi: int, mediciones: int, tmp_path: Path,
+) -> None:
+    ruta = tmp_path / "r17.xlsx"
+    _libro_inventado(cantidad_de_pi, mediciones).save(ruta)
+    hoja = _libro(ruta)[HOJA]
+    ocultas = sorted(fila for fila, datos in hoja.row_dimensions.items() if datos.hidden)
+    assert not [fila for fila in ocultas if any(hoja.cell(fila, columna).value is not None for columna in range(11, 18))]
+    # El conteo de frecuencias, K24:M26, se ve entero con su rótulo y su valor.
+    assert hoja["K25"].value == "Número de alumnos que obtuvieron 3 y 4"
+    assert hoja["K26"].value == "Porcentaje de cumplimiento del PI"
+    assert hoja["M25"].value == mediciones // 2 and hoja["M26"].value == 0.5
+    assert _ocultas(hoja, (24, 25, 26)) == []
+    # Lo que no debe pasar: las filas de PI sin uso del bloque I siguen ocultas, y nada más.
+    assert ocultas == [17 + i for i in range(cantidad_de_pi, 3)]
 
 
 def test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva() -> None:
