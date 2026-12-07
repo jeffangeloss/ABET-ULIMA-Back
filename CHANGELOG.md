@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.2] - 2026-12-07
+
 ### Corregido
 
 - Un export con todos los niveles inválidos (sobre 100, «3,5» o «Needs Grading») y un estudiante sin nota queda RECHAZADA con sus rechazos por fila NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO y sus avisos, en lugar de SIN_CALIFICACIONES con «El archivo no trae ningún nivel…» (BR-CARGA-16). SIN_CALIFICACIONES queda para las cargas sin ningún nivel en el archivo, y `Validacion.publicable` exige un nivel entre las filas aceptadas, así que la carga sigue sin publicarse (D-31). El mensaje es el de la carga sin filas aceptadas. Sin migraciones. Con pruebas en `tests/test_validacion.py` y `tests/test_carga.py` y el escenario 4 de US-36 en `exports_blackboard.feature`.
