@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.3] - 2026-12-07
+
 ### Agregado
 
 - Cookie compañera `abet_hay_sesion` (valor «1», sin HttpOnly, sin token ni datos personales) para que el Front sepa al abrir la página si hay sesión sin pedir nada a la API. El ingreso la fija junto a `abet_sesion`, el cierre la borra y el 401 de `GET /api/sesion` también (BR-ACCESO-03 y BR-ACCESO-06). Sin migraciones.
