@@ -56,7 +56,7 @@ Característica: P4 de una carga rechazada dice qué corregir y no afirma nada f
       | el profesor     | ARCHIVO_SIN_FILAS      | null | Exporte otra vez el Centro de calificaciones de la sección con sus estudiantes y suba ese archivo.                                             |
       | el profesor     | SIN_CALIFICACIONES     | null | Registre en Blackboard el nivel de cada estudiante en las columnas de los PI del plan, exporte otra vez y suba el archivo nuevo.                |
       | el profesor     | SECCION_NO_COINCIDE    | null | Exporte el Centro de calificaciones de 450002, sección 410, o suba este archivo en la sección que le corresponde.                             |
-      | el coordinador  | SECCION_NO_COINCIDE    | null | El archivo no es de 450002, sección 410. Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez.           |
+      | el coordinador  | SECCION_NO_COINCIDE    | null | El archivo no es de 450002, sección 410. Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba. |
       | el profesor     | PERIODO_NO_COINCIDE    | null | Exporte el Centro de calificaciones del curso de 2026-2 y suba ese archivo.                                                                    |
 
   @US-61 @spec007 @corte1 @etapa_a @delegado_a_vitest

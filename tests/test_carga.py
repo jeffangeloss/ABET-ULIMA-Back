@@ -237,7 +237,7 @@ def _conteos(revision: psycopg.Connection) -> dict[str, int]:
 
 
 def _consultas_de_control() -> dict[str, str]:
-    """Q01 a Q14 y Q16 a Q21 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql que correr_pruebas.sh
+    """Q01 a Q14 y Q16 a Q22 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql que correr_pruebas.sh
     coteja (Q16 y Q17 desde la spec 005 y Q18 a Q21 desde la spec 008, FR-021)."""
     texto = CONTROLES.read_text(encoding="utf-8")
     bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
@@ -247,7 +247,7 @@ def _consultas_de_control() -> dict[str, str]:
 def _controles_con_filas(revision: psycopg.Connection) -> dict[str, int]:
     """Consultas de control que devuelven filas, con cuántas devuelve cada una. Vacío es Q01 a Q14 y Q16 a Q21 en cero."""
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 22))]
+    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 23))]
     con_filas = {nombre: len(_valores(revision, consulta)) for nombre, consulta in consultas.items()}
     return {nombre: filas for nombre, filas in con_filas.items() if filas}
 
@@ -548,7 +548,7 @@ def _rechazada_entera(revision: psycopg.Connection, resultado: Any) -> list[tupl
             "sin_username_ni_student_id_410.xlsx",
             "COLUMNA_CODIGO_AUSENTE",
             None,
-            "El archivo no tiene la columna Username ni Student ID.",
+            "El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).",
         ),
         (_segunda_5_1, "PI_REPETIDO", "5.1", "El PI 5.1 aparece en dos columnas del archivo."),
     ],

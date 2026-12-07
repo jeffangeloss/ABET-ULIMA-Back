@@ -63,7 +63,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 6 · Auditoría
 
-- [ ] T060 [Back] `audit.md` con historia, escenario, prueba y resultado de los 66 escenarios, las corridas, la revisión y lo que no se verificó [US-129..US-142] · 1 h
+- [x] T060 [Back] `audit.md` con historia, escenario, prueba y resultado de los 69 escenarios (80 casos), las corridas, la revisión y lo que no se verificó [US-129..US-142] · 1 h
 
 ## Fase 7 · Despliegue y puesta en marcha
 

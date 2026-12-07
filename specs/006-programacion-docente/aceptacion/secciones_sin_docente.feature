@@ -39,7 +39,15 @@ Característica: Secciones con plan de medición y sin profesor activo
       | asignacion                                                                       |
       | sin ninguna asignación                                                           |
       | asignada solo a "docente.varias@example.invalid", con rol "PROFESOR" y activo falso |
-      | asignada solo a "coordinacion@example.invalid"                                   |
+      | asignada solo a "coordinacion@example.invalid", con su alcance retirado          |
+
+  # Cambio del 2026-12-07 (spec 016, J-51 ligera, BR-ACCESO-17): la coordinación que dicta dentro de su alcance sube su
+  # export, así que cuenta como docente. Con su alcance retirado, la fila de la sección no le da nada (BR-ACCESO-18).
+  @US-58 @spec006 @corte1
+  Escenario: Una coordinación que dicta la sección dentro de su alcance cuenta como docente
+    Dado la 412 de "450010" en "2026-2" asignada solo a "coordinacion@example.invalid", sembrada por el dueño de la base
+    Cuando corre la consulta con -v periodo=2026-2
+    Entonces la cantidad final es 0
 
   @US-58 @spec006 @corte1
   Escenario: Una sección de una asignatura sin plan de medición no aparece

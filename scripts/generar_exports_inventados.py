@@ -68,6 +68,8 @@ NOMBRE_HOJA1 = "hoja1_sin_seccion.xlsx"
 NOMBRE_450002_412 = "sintetico_20262_450002_412.xlsx"
 NOMBRE_450010_410 = "sintetico_20262_450010_410.xlsx"
 NOMBRE_450010_412 = "sintetico_20262_450010_412.xlsx"
+# Spec 016 (T020). La 410 de 450004, que dicta la cuenta COORDINADOR del Director de la carrera.
+NOMBRE_450004_410 = "sintetico_20262_450004_410.xlsx"
 
 HOJA_410 = "gc_SINTETICO_20262_450002_410_f"
 HOJA_411 = "gc_SINTETICO_20262_450002_411_f"
@@ -75,6 +77,8 @@ PI_DEL_PLAN = ("5.1", "5.2", "5.3")
 # Plan de 450010 en 2026-2 de db/datos/varias_secciones_2026_2_inventado.sql, con los PI 2.1 y 2.2 del
 # SO 2 y el 5.1 del SO 5. PI_DEL_PLAN es el de 450002.
 PLAN_450010 = ("2.1", "2.2", "5.1")
+# Plan de 450004 en 2026-2 de plan_ambiental_2026_2.sql (D-66), con el PI 6.2 del SO 6.
+PLAN_450004 = ("6.2",)
 
 # Fechas fijas, las mismas del export de ejemplo, para que la salida no dependa del reloj.
 # FECHA_PROPIEDADES va en created y modified de docProps/core.xml (UTC) y FECHA_PARTES_ZIP en cada
@@ -154,6 +158,21 @@ NIVELES_450010_412: tuple[tuple[int, int, tuple[int, int, int]], ...] = (
     (12, 99000055, (3, 3, 3)),
 )
 
+# La 410 de 450004 da 72,7 % de estudiantes con nivel 3 o 4 en 6.2 (8 de 11), con 1, 2, 5 y 3 en los niveles 1 a 4.
+NIVELES_450004_410: tuple[tuple[int, int, tuple[int, ...]], ...] = (
+    (2, 99000056, (3,)),
+    (3, 99000057, (4,)),
+    (4, 99000058, (2,)),
+    (5, 99000059, (3,)),
+    (6, 99000060, (4,)),
+    (7, 99000061, (1,)),
+    (8, 99000062, (3,)),
+    (9, 99000063, (3,)),
+    (10, 99000064, (4,)),
+    (11, 99000065, (2,)),
+    (12, 99000066, (3,)),
+)
+
 # Cada curso de Blackboard numera sus columnas por su cuenta, así que los ids de cada sección de
 # docente.varias se mueven a su bloque, 1000 por bloque sobre los del export de ejemplo (9000101 de la
 # «Actividad 01» pasa a 9001101 en el bloque 1).
@@ -218,6 +237,10 @@ SECCIONES_DE_VARIAS = (
     SeccionDeVarias(NOMBRE_450010_410, "450010", "410", PLAN_450010, 2, NIVELES_450010_410),
     SeccionDeVarias(NOMBRE_450010_412, "450010", "412", PLAN_450010, 3, NIVELES_450010_412),
 )
+
+# Fuera de SECCIONES_DE_VARIAS, que es de docente.varias@example.invalid. La cuenta COORDINADOR que dicta la 410 de 450004
+# no es un profesor, y la base desechable la arma cada prueba de la spec 016.
+SECCION_450004_410 = SeccionDeVarias(NOMBRE_450004_410, "450004", "410", PLAN_450004, 4, NIVELES_450004_410)
 
 
 def con_celda(export: Export, fila: int, columna: str, valor: object) -> Export:
@@ -626,6 +649,18 @@ NOMBRE_XLS_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-54.xls"
 NOMBRE_XLSX_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
 NOMBRE_XLS_411 = "gc_SINTETICO_20262_450002_411_fullgc_2026-11-04-14-40-10.xls"
 
+# Spec 016 (2026-12-07). El export de Blackboard Ultra con el idioma del usuario en español, de la 410 de 450004, con los
+# PI 6.2 y 6.1 en ese orden, el puntaje como «[Puntos totales: 4 Puntuación]» y las notas con coma decimal («3,00»).
+NOMBRE_CSV_ES_450004_410 = "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv"
+ENCABEZADO_ES = (
+    "Apellidos", "Nombre", "Nombre de usuario", "ID de estudiante", "Último acceso", "Disponibilidad",
+    "ABET SO6.2 [Puntos totales: 4 Puntuación] |208381",
+    "ABET SO6.1 [Puntos totales: 4 Puntuación] |208380",
+    "Asistencia [Puntos totales: 100 Puntuación] |208356",
+)
+# Código y niveles en 6.2 y 6.1 de cada estudiante, inventados. Los códigos no se repiten con los demás exports.
+ESTUDIANTES_ES_450004_410 = ((99000067, 3, 4), (99000068, 2, 2), (99000069, 4, 3), (99000070, 1, 3))
+
 ULTIMO_ACCESO_TEXTO = "2026-10-21 21:43"
 ULTIMO_ACCESO_LIBRO = datetime(2026, 10, 21, 21, 43)
 POSICIONES_PI_REALES = {"5.1": 25, "5.2": 28, "5.3": 29, "4.1": 30, "4.2": 31}  # columna 1-based
@@ -724,6 +759,16 @@ def export_real_410(texto: bool = True) -> Export:
     return Export(HOJA_410 if not texto else "", encabezado_real(), _filas_reales(codigos, niveles, texto))
 
 
+def export_es_450004_410() -> Export:
+    """Export en español de la 410 de 450004, para escribir como .csv en UTF-8 con BOM y todo entre comillas."""
+    filas = tuple(
+        (f"Inventado {codigo - 99000000:02d}", "Estudiante", str(codigo), "", "2026-12-06 10:15", "Sí",
+         f"{n62},00", f"{n61},00", "100,00")
+        for codigo, n62, n61 in ESTUDIANTES_ES_450004_410
+    )
+    return Export("", ENCABEZADO_ES, filas)
+
+
 def export_real_411() -> Export:
     """Export de texto de la 411: códigos 99000012 a 99000022 y los niveles de la 410 en orden inverso."""
     codigos = tuple(codigo + DESPLAZAMIENTO_411 for _, codigo, _ in NIVELES_410)
@@ -818,6 +863,7 @@ def exports_reales() -> dict[str, bytes]:
         NOMBRE_XLS_410: xls_410,
         NOMBRE_XLSX_410: a_bytes(export_real_410(texto=False)),
         NOMBRE_XLS_411: a_texto(export_real_411(), separador="\t", codificacion="utf-16"),
+        NOMBRE_CSV_ES_450004_410: a_texto(export_es_450004_410()),
     }
 
 
@@ -838,7 +884,7 @@ def generar(salida: Path = CARPETA_DATOS, ruta_plantilla: Path = RUTA_PLANTILLA)
         NOMBRE_SIN_CODIGO: a_bytes(sin_columnas(correcto, "Username", "Student ID")),
         NOMBRE_HOJA1: a_bytes(con_hoja(correcto, "Hoja1")),
     }
-    for seccion in SECCIONES_DE_VARIAS:
+    for seccion in (*SECCIONES_DE_VARIAS, SECCION_450004_410):
         archivos[seccion.nombre] = a_bytes(export_de_varias(plantilla, seccion))
     archivos.update(exports_reales())
     salida.mkdir(parents=True, exist_ok=True)

@@ -309,7 +309,7 @@ def _plural(n: int, singular: str, plural: str) -> str:
 def _aviso(registro: list[object]) -> str:
     tipo, *v = registro[1:]
     plantillas = {
-        "COORDINADOR": "Aviso. {0} es COORDINADOR y no podrá subir ni declarar en la sección {1} de {2}.",
+        "COORDINADOR": "Aviso. {0} es COORDINADOR y {3} en la sección {1} de {2}.",
         "BAJA": "Aviso. {0} está dado de baja y no verá la sección {1} de {2}.",
         "SIN_PLAN": "Aviso. La asignatura {0} no tiene plan de medición en {1}, así que su sección {2} no podrá recibir exports.",
         "FUERA_DEL_PLAN": ("Aviso. La asignatura {0} no está en el plan de estudios vigente en {1}, así que la"
@@ -321,6 +321,10 @@ def _aviso(registro: list[object]) -> str:
         numero, asignatura, asignaciones = v
         cuantas = _plural(int(asignaciones), "asignación", "asignaciones")
         return f"Aviso. La sección {numero} de {asignatura} está en la base con {cuantas} y el archivo no la trae."
+    if tipo == "COORDINADOR":
+        # El cuarto valor dice si la sección está en su alcance (spec 016, US-136). Sin él, el aviso es el de la spec 006.
+        dentro = len(v) > 3 and v[3] is True
+        v = [*v[:3], "podrá subir y declarar" if dentro else "no podrá subir ni declarar"]
     return plantillas[str(tipo)].format(*v)
 
 

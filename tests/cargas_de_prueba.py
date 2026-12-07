@@ -658,3 +658,57 @@ def correr_programacion(
     """Corre el guion con python -I, como en el Windows de Jefferson, y devuelve su código y su informe."""
     return subprocess.run([sys.executable, "-I", str(guion), *argumentos], env=entorno, capture_output=True,
                           text=True, encoding="utf-8", check=False, timeout=120)
+
+
+# Spec 016 (T020). 450004 sección 410, que dicta la cuenta COORDINADOR del Director de la carrera, y sus cuentas inventadas
+
+DIRECCION = "direccion.amb@example.invalid"
+COORD_450010 = "coord.450010@example.invalid"
+EXPORT_450004_410 = "sintetico_20262_450004_410.xlsx"
+PLAN_450004 = ("6.2",)
+NOMBRE_DE_DIRECCION = "Profesor Inventado Direccion"
+
+
+def sembrar_450004(conexion: psycopg.Connection) -> int:
+    """Plan inventado de 450004 en 2026-2 con el PI 6.2 de D-66 y su sección 410, y devuelve el seccion_id.
+
+    Corre con la conexión del dueño de la base y se puede repetir. 450004 está en el plan de estudios de AMB, así que la
+    coordinación de la carrera alcanza la sección, y el export inventado de EXPORT_450004_410 trae solo la columna del 6.2.
+    """
+    plan(conexion, "450004", PLAN_450004)
+    seccion_id = seccion(conexion, "450004", "410")
+    # La guardia de datos inventados compara el curso de Blackboard del export con el de la sección (BR-CARGA-07).
+    conexion.execute("UPDATE abet.seccion SET curso_blackboard = 'SINTETICO_20262_450004_410' WHERE seccion_id = %s",
+                     (seccion_id,))
+    return seccion_id
+
+
+def cuenta_coordinador(
+    conexion: psycopg.Connection, correo: str, *, carrera: str | None = None, asignatura: str | None = None,
+    dicta: tuple[str, str] | None = None, nombre: str | None = None,
+) -> int:
+    """Cuenta COORDINADOR activa e inventada, con alcance de una carrera o de una asignatura en 2026-2 y, si dicta, con fila
+    en acceso.docente_seccion en (asignatura, número). Devuelve su usuario_id. nombre queda nulo si no se da."""
+    usuario_id = int(uno(conexion, "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR')"
+                                   " ON CONFLICT (correo) DO UPDATE SET activo = true RETURNING usuario_id", (correo,)))
+    if carrera is not None:
+        conexion.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id) SELECT %s, carrera_id"
+                         " FROM abet.carrera WHERE codigo = %s ON CONFLICT DO NOTHING", (usuario_id, carrera))
+    if asignatura is not None:
+        conexion.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                         " SELECT %s, a.asignatura_id, p.periodo_id FROM abet.asignatura a, abet.periodo p"
+                         " WHERE a.codigo = %s AND p.codigo = %s ON CONFLICT DO NOTHING", (usuario_id, asignatura, PERIODO))
+    if dicta is not None:
+        conexion.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)"
+                         " ON CONFLICT DO NOTHING", (usuario_id, seccion(conexion, *dicta)))
+    if nombre is not None:
+        conexion.execute("UPDATE acceso.usuario_autorizado SET nombre = %s WHERE usuario_id = %s", (nombre, usuario_id))
+    return usuario_id
+
+
+def base_de_direccion(conexion: psycopg.Connection) -> None:
+    """Base de la spec 016 sobre los datos de 2026-2. Siembra 450004 sección 410 con su plan, a direccion.amb con alcance de
+    la carrera AMB y fila de docente en esa sección, y a coord.450010 con alcance de 450010 en 2026-2 y sin fila."""
+    sembrar_450004(conexion)
+    cuenta_coordinador(conexion, DIRECCION, carrera="AMB", dicta=("450004", "410"))
+    cuenta_coordinador(conexion, COORD_450010, asignatura="450010")

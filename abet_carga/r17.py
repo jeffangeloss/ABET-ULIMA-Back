@@ -31,12 +31,13 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
 5. El autor y el último autor dicen «ABET_SIS_MED», y la fecha de creación es la de la generación
    (BR-R17-07). El correo de quien sube la carga va solo en la hoja «Constancia» (valor provisional
    de D-12).
-6. El libro amplía los bloques y las frecuencias cuando la carga tiene cuatro o cinco PI, y la tabla de estudiantes
+6. El libro amplía los bloques y las frecuencias cuando la carga tiene de cuatro a seis PI, y la tabla de estudiantes
    (Tabla26, 142 filas en la plantilla) hacia abajo cuando la carga tiene más de 142 mediciones, con el formato de su
-   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06). Solo una carga con más de
-   cinco PI lanza SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones
-   corta la consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a cinco PI, que
-   suman 25 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
+   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06, y seis PI desde el
+   2026-12-07, porque el 450002 de Ambiental mide los seis de los SO 4 y 5). Solo una carga con más de seis PI lanza
+   SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones corta la
+   consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a seis PI, que suman
+   30 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
    tiene otro objeto que apunte a las filas de la tabla, que es el último bloque de la hoja, y plantillas/README.md lo
    documenta.
 7. B6 dice «Carrera de» más abet.carrera.nombre de la carrera de la carga, leída por abet.carga.carrera_id, y es
@@ -66,7 +67,8 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    se ocultan (BR-R17-02, cambio del 2026-12-07).
 
 12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
-   (BR-R17-14, spec 010). Son los usuarios con rol PROFESOR y nombre, activos o dados de baja y sin corte temporal (J-67),
+   (BR-R17-14, spec 010). Son las cuentas con nombre, sea cual sea su rol, activas o dadas de baja y sin corte temporal (J-67 y, desde la spec 016,
+   J-103: una cuenta COORDINADOR que dicta la sección sale como cualquier profesor),
    leídos en la misma transacción READ ONLY del libro. profesores_de_d10(), una función aislada para revertir el valor
    provisional de D-12 sin tocar el resto de la cabecera, los ordena en Python por clave_de_orden() (NFD sin marcas
    diacríticas y casefold(), con usuario_id de desempate), los une con «, » y devuelve None si ninguno tiene nombre,
@@ -85,7 +87,6 @@ distribución de tres PI, y M24 a M26 repiten los conteos originales. La ampliac
 
 from __future__ import annotations
 
-import re
 import unicodedata
 from copy import copy
 from dataclasses import dataclass
@@ -105,7 +106,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
-from abet_carga import constancia, resultados
+from abet_carga import celdas, constancia, resultados
 
 RAIZ = Path(__file__).resolve().parent.parent
 PLANTILLA = RAIZ / "plantillas" / "R017_ambiental_general.xlsx"
@@ -119,7 +120,7 @@ PRIMERA_FILA_DE_LA_TABLA = 43
 # Las filas de la tabla que trae la plantilla, de la 43 a la 184. Una carga con más mediciones la amplía hacia abajo.
 MEDICIONES_DE_LA_PLANTILLA = 142
 TABLA = "Tabla26"
-TOPE_DE_PI = 5
+TOPE_DE_PI = 6
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
 FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada en la base, "
@@ -133,11 +134,6 @@ ENCABEZADOS_DE_FRECUENCIAS = (
 # La fuente de la plantilla, que también nombran las celdas que r17.py resalta.
 FUENTE = "Calibri"
 BLANCO = "FFFFFFFF"
-# Primeros caracteres con que Excel empieza una fórmula si alguien edita la celda.
-_PREFIJOS_DE_FORMULA = ("=", "+", "-", "@")
-# Lo que XML 1.0 no admite: los controles salvo \t, \n y \r, los sustitutos sueltos, U+FFFE y U+FFFF. El patrón de
-# openpyxl (ILLEGAL_CHARACTERS_RE) cubre solo los controles, y un U+FFFF crudo deja el libro sin abrir.
-_NO_ADMITE_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 # Ancho, en caracteres, con que se estima cuántas líneas ocupa D10:I10. Las columnas D a I suman 158,2, pero se toman
 # 120, porque los nombres propios llevan mayúsculas, Excel y LibreOffice no ajustan el texto igual, y sobrar una línea
 # cuesta menos que cortar el nombre de un profesor (BR-R17-14).
@@ -175,14 +171,15 @@ JOIN abet.carrera cr ON cr.carrera_id = c.carrera_id
 WHERE c.carga_id = %s
 """
 
-# BR-R17-14. Los profesores con nombre asignados a la sección de la carga, activos o dados de baja, sin corte temporal
-# (J-67). Una cuenta COORDINADOR asignada y un profesor sin nombre no salen.
+# BR-R17-14. Las cuentas con nombre asignadas a la sección de la carga, activas o dadas de baja, sin corte temporal (J-67) y
+# sin filtrar por rol, así que una cuenta COORDINADOR que dicta la sección sale como cualquier profesor (spec 016, J-103).
+# Una cuenta sin nombre no sale.
 _PROFESORES = """
 SELECT u.usuario_id, u.nombre
 FROM abet.carga c
 JOIN acceso.docente_seccion d      ON d.seccion_id = c.seccion_id
 JOIN acceso.usuario_autorizado u   ON u.usuario_id = d.usuario_id
-WHERE c.carga_id = %s AND u.rol = 'PROFESOR' AND u.nombre IS NOT NULL
+WHERE c.carga_id = %s AND u.nombre IS NOT NULL
 """
 # Una base anterior a V1_16 no tiene la columna nombre, así que su R-17 sale con D10 vacía en lugar de un 500.
 _TIENE_NOMBRE = """
@@ -274,7 +271,7 @@ def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
 
     carga_id es el de la carga PUBLICADA de una sección, o None si no la tiene. Comprueba en el orden de _generar() que
     la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08, solo
-    por tener más de cinco PI, porque la tabla de mediciones se amplía) y que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
+    por tener más de seis PI, porque la tabla de mediciones se amplía) y que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
     posterior. exigir_declaracion falso no lee la declaración, como en generar(). Solo lee, sin nombres ni correos, con
     la conexión y la transacción de quien llama, así que la ruta 17 y la ruta 19 la corren dentro de su transacción READ
     ONLY con REPEATABLE READ.
@@ -517,19 +514,8 @@ def _rango_desplazado(referencia: str, inicio: int, cantidad: int) -> str:
     return str(rango)
 
 
-def _escribir(hoja: Worksheet, referencia: str, valor: object, formato: str | None = None) -> None:
-    """Escribe un valor, nunca una fórmula, en la celda."""
-    celda = hoja[referencia]
-    if isinstance(valor, str):
-        celda.value = _NO_ADMITE_XML.sub("\ufffd", valor)
-        # openpyxl toma como fórmula un texto que empieza por «=», así que el tipo vuelve a texto.
-        celda.data_type = "s"
-        if valor.startswith(_PREFIJOS_DE_FORMULA):
-            celda.quotePrefix = True
-    else:
-        celda.value = valor
-    if formato is not None:
-        celda.number_format = formato
+# El escritor de celdas es el de abet_carga/celdas.py, que comparte con el R-18 propuesto (spec 016, BR-R18-05).
+_escribir = celdas.escribir
 
 
 def _sin_rellenos_automaticos(hoja: Worksheet) -> None:

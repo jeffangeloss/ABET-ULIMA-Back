@@ -153,7 +153,7 @@ _DE_FILA = {
 }
 _FIJOS = {
     "ARCHIVO_SIN_FILAS": "El archivo no trae filas de estudiantes.",
-    "COLUMNA_CODIGO_AUSENTE": "El archivo no tiene la columna Username ni Student ID.",
+    "COLUMNA_CODIGO_AUSENTE": "El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).",
     "PI_DEL_PLAN_AUSENTE": "Falta la columna del PI {pi} que el plan de medición pide para esta sección.",
     "PI_REPETIDO": "El PI {pi} aparece en dos columnas del archivo.",
     "COLUMNA_PI_FUERA_DEL_PLAN": "El archivo trae la columna de un PI que no está en el plan de medición de esta "

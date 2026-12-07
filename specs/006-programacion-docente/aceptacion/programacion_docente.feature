@@ -26,6 +26,8 @@
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec. D-44 y D-45
 #   siguen abiertas con la Coordinación de Ambiental, y J-42 espera la respuesta de Jefferson.
 
+# Cambio de la spec 016 (US-136). En «Un coordinador que también dicta conserva su rol», la sección 411 está en el alcance de la
+# carrera AMB de la cuenta, así que el aviso dice que podrá subir y declarar. Fuera de su alcance dice que no podrá.
 Característica: Carga de la programación docente del ciclo desde el archivo de la carrera
   Como administrador técnico de la carrera, quiero cargar las secciones, los profesores y sus asignaciones
   desde el archivo de la programación docente, primero en seco y después con --aplicar, para que cada profesor
@@ -110,7 +112,7 @@ Característica: Carga de la programación docente del ciclo desde el archivo de
     Cuando el administrador corre el guion con ese archivo y con --aplicar
     Entonces el rol de "coordinacion@example.invalid" sigue en "COORDINADOR"
     Y acceso.docente_seccion asigna la 411 de "450002" a "coordinacion@example.invalid"
-    Y el informe dice «Aviso. coordinacion@example.invalid es COORDINADOR y no podrá subir ni declarar en la sección 411 de 450002.» (propuesta)
+    Y el informe dice «Aviso. coordinacion@example.invalid es COORDINADOR y podrá subir y declarar en la sección 411 de 450002.»
 
   @US-56 @spec006 @corte1
   Escenario: Un profesor dado de baja no se reactiva

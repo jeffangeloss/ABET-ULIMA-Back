@@ -3,7 +3,7 @@
 El .feature manda. Cada «Entonces» se comprueba con el libro que descarga la ruta 7, sin dobles del sistema bajo prueba,
 en el clúster desechable de tests/cluster_desechable.py y nunca en localhost:5432. Los Antecedentes arman la base de la
 spec 008 con el plan de 5643 en 2026-1. Las cargas de la 701 (un PI, el 6.1) se suben por la ruta 5 con el export de
-Química, y las de la 410 de 450002 (cinco o seis PI de los SO 4 y 5) se suben como texto con el plan que el paso registra,
+Química, y las de la 410 de 450002 (cinco o seis PI de los SO 4 y 5, o siete con el SO 1 agregado al catálogo de la base desechable) se suben como texto con el plan que el paso registra,
 como en tests/test_api_cargas.py. Los estudiantes y sus niveles salen de una fórmula del paso, así que cada «Entonces»
 compara el libro con lo que subió el escenario y no con lo que lee la base.
 """
@@ -22,7 +22,8 @@ A = sys.modules["api_de_prueba"]
 C = sys.modules["cargas_de_prueba"]
 FEATURE = "specs/001-mvp-carga-r17/aceptacion/r17_tabla_ampliada.feature"
 HOJA = "Cursos de Carrera"
-PIS_410 = {5: ("4.1", "4.2", "5.1", "5.2", "5.3"), 6: ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3")}
+PIS_410 = {5: ("4.1", "4.2", "5.1", "5.2", "5.3"), 6: ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3"),
+           7: ("1.1", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3")}
 CSV_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-12-03.csv"
 DETALLE_422 = "La sección supera las filas de la plantilla del R-17."
 
@@ -42,9 +43,14 @@ def test_cinco_pi_con_40_estudiantes_llenan_200_filas() -> None:
     """BR-R17-08."""
 
 
-@scenario(FEATURE, "Más de cinco PI siguen sin R-17")
-def test_mas_de_cinco_pi_siguen_sin_r17() -> None:
-    """BR-R17-08."""
+@scenario(FEATURE, "Seis PI con 40 estudiantes llenan 240 filas con la tabla corrida por los bloques ampliados")
+def test_seis_pi_con_40_estudiantes_llenan_240_filas() -> None:
+    """BR-R17-08, cambio del 2026-12-07."""
+
+
+@scenario(FEATURE, "Más de seis PI siguen sin R-17")
+def test_mas_de_seis_pi_siguen_sin_r17() -> None:
+    """BR-R17-08, cambio del 2026-12-07."""
 
 
 # Ayudas
@@ -82,16 +88,25 @@ def _carga_de_la_701(ctx: Escenario, n: str) -> None:
     ctx.extras["esperada"] = [(6, "6.1", str(99170100 + i), nivel) for i, nivel in enumerate(niveles, start=1)]
 
 
-@given(parsers.re(r'la carga PUBLICADA inventada de la 410 de 450002 con (?P<k>[56]) PI y (?P<n>[0-9]+) estudiantes '
+@given(parsers.re(r'la carga PUBLICADA inventada de la 410 de 450002 con (?P<k>[567]) PI y (?P<n>[0-9]+) estudiantes '
                   r'y su análisis declarado'))
 def _carga_de_la_410(ctx: Escenario, k: str, n: str) -> None:
     pis = PIS_410[int(k)]
+    if int(k) == 7:
+        # El catálogo da a 450002 los SO 4 y 5. El SO 1 se le suma solo en la base desechable de este escenario.
+        ctx.api.dueno.execute(
+            "INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id, instrumento_id) "
+            "SELECT o.catalogo_version_id, o.asignatura_id, s.so_id, o.instrumento_id FROM abet.asignatura_so o "
+            "JOIN abet.asignatura a ON a.asignatura_id = o.asignatura_id AND a.codigo = '450002' "
+            "JOIN abet.so t ON t.so_id = o.so_id AND t.numero = 4 "
+            "JOIN abet.so s ON s.catalogo_version_id = o.catalogo_version_id AND s.numero = 1 ON CONFLICT DO NOTHING")
     C.plan(ctx.api.dueno, "450002", pis)
     estudiantes = int(n)
     niveles = [tuple(1 + (i + j) % 4 for j in range(len(pis))) for i in range(estudiantes)]
     encabezado = ",".join(("Username", *(f"ABET SO{pi} [Total Pts: 4 Score]" for pi in pis)))
     filas = [",".join((str(99000101 + i), *map(str, niveles[i]))) for i in range(estudiantes)]
     _publicar(ctx, "docente410@example.invalid", ctx.seccion_de("410"), "\n".join((encabezado, *filas)).encode(), CSV_410)
+    ctx.extras["pis"] = pis
     ctx.extras["esperada"] = [(int(pi[0]), pi, str(99000101 + i), niveles[i][j])
                               for j, pi in enumerate(pis) for i in range(estudiantes)]
 
@@ -138,7 +153,7 @@ def _tabla_de_la_410(ctx: Escenario, n: str, por_pi: str) -> None:
     esperada = ctx.extras["esperada"]
     primera = hoja.tables["Tabla26"].ref.split(":")[0][1:]
     filas = range(int(primera) + 1, int(primera) + 1 + int(n))
-    assert len(esperada) == len(filas) and len(esperada) == int(por_pi) * len(PIS_410[5])
+    assert len(esperada) == len(filas) and len(esperada) == int(por_pi) * len(ctx.extras["pis"])
     leidas = [(hoja[f"B{f}"].value, hoja[f"C{f}"].value, hoja[f"E{f}"].value, hoja[f"F{f}"].value) for f in filas]
     assert leidas == esperada
     assert all(hoja[f"D{f}"].value is None for f in filas)

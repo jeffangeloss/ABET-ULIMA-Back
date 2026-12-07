@@ -266,7 +266,7 @@ def test_br_r17_10_una_carga_rechazada_tambien_tiene_constancia_con_el_pi_que_fa
         ("de_20261", None,
          "El archivo corresponde al periodo 2026-1 y la sección elegida es de 2026-2. No se publicó."),
         ("vacio", None, "El archivo no trae filas de estudiantes."),
-        ("sin_codigo", None, "El archivo no tiene la columna Username ni Student ID."),
+        ("sin_codigo", None, "El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español)."),
     ],
 )
 def test_br_r17_10_cada_rechazo_de_carga_trae_su_pi_y_el_mensaje_de_la_respuesta_201(

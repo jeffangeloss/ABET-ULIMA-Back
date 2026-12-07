@@ -527,6 +527,11 @@ def test_br_carga_14_el_lector_clasifica_las_columnas_del_export() -> None:
         ("Nota 5.1 [Total Pts: 4 Score] |9000051", TipoColumna.OTRA, None, None, None),
         ("Actividad 01 [Total Pts: 4 Score] |9000101", TipoColumna.OTRA, None, None, None),
         ("5 [Total Pts: 4 Score] |9000005", TipoColumna.OTRA, None, None, None),
+        # Cambio del 2026-12-07. Ultra con el idioma del usuario en español.
+        ("ABET SO6.2 [Puntos totales: 4 Puntuación] |208381", TipoColumna.PI, "6.2", "208381", Decimal(4)),
+        ("ABET SO6.1 [Puntos totales: 4,5 Puntuación] |208380", TipoColumna.PI, "6.1", "208380", Decimal("4.50")),
+        ("ABET SO6.1 [Puntos totales: 4.5 Puntuación] |208380", TipoColumna.PI, "6.1", "208380", Decimal("4.50")),
+        ("ABET SO6.1 [puntos totales:100 Puntuación]", TipoColumna.PI, "6.1", None, Decimal(100)),
     ],
 )
 def test_br_carga_14_un_encabezado_es_de_pi_si_empieza_por_su_prefijo_y_numero_punto_numero_y_corchete(
@@ -1192,3 +1197,63 @@ def test_br_carga_05_spec003_el_tope_se_revisa_antes_que_el_nombre_con_control()
     assert _ilegible(grande, "export\x00.xlsx").motivo is MotivoIlegible.ARCHIVO_DEMASIADO_GRANDE
     # Lo que no debe pasar: letras no ASCII y U+0085 no son caracteres de control de la lista.
     assert leer(_bytes(CORRECTO), nombre_archivo="exportación_410\u0085.xlsx").filas_de_datos == 11
+
+
+# Cambio del 2026-12-07. Encabezados de Blackboard Ultra con el idioma del usuario en español (BR-CARGA-07 y BR-CARGA-15).
+
+ES_450004 = "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv"
+
+
+def _codigo_de(encabezado: tuple[str, ...], valores: tuple[str, ...]) -> tuple[str | None, list[str | None]]:
+    """Encabezado de la columna del código y los códigos que lee el lector de un export con una sola fila."""
+    # La columna «Apellidos» da el separador a un encabezado de una sola columna.
+    texto = _texto((("Apellidos", *encabezado), ("Inventado 01", *valores)))
+    libro = leer(_csv(texto), nombre_archivo=CSV_410)
+    return (libro.columna_codigo.encabezado if libro.columna_codigo else None), [f.codigo for f in libro.filas]
+
+
+@pytest.mark.parametrize(
+    ("encabezado", "elegida", "codigo"),
+    [
+        (("Nombre de usuario", "ID de estudiante"), "Nombre de usuario", "99000001"),
+        (("ID de estudiante", "Nombre de usuario"), "Nombre de usuario", "99000002"),
+        (("ID de estudiante",), "ID de estudiante", "99000001"),
+        (("Student ID", "Nombre de usuario"), "Nombre de usuario", "99000002"),
+        (("Username", "ID de estudiante"), "Username", "99000001"),
+        (("ID de estudiante", "Username"), "Username", "99000002"),
+        (("Nombre de usuario", "Username"), "Nombre de usuario", "99000001"),
+        (("Student ID",), "Student ID", "99000001"),
+    ],
+)
+def test_br_carga_15_el_nombre_de_usuario_y_el_id_de_estudiante_valen_lo_que_username_y_student_id(
+    encabezado: tuple[str, ...], elegida: str, codigo: str,
+) -> None:
+    valores = tuple(f"99{n:06d}" for n in range(1, len(encabezado) + 1))
+    assert _codigo_de(encabezado, valores) == (elegida, [codigo])
+
+
+@pytest.mark.parametrize("encabezado", [("Usuario", "Estudiante"), ("nombre de usuario", "id de estudiante"),
+                                         ("Nombre de usuario extra", "ID de estudiante extra")])
+def test_br_carga_13_un_encabezado_parecido_no_cuenta_como_columna_de_codigo(encabezado: tuple[str, ...]) -> None:
+    # Se reconocen por su texto exacto, como Username y Student ID, que tampoco admiten otra escritura.
+    assert _codigo_de(encabezado, ("99000001",) * len(encabezado)) == (None, [None])
+
+
+def test_br_carga_07_el_export_de_ultra_en_espanol_se_lee_entero() -> None:
+    libro = leer((CARPETA / ES_450004).read_bytes(), nombre_archivo=ES_450004)
+    assert libro.hoja is None
+    assert libro.columna_codigo is not None and libro.columna_codigo.encabezado == "Nombre de usuario"
+    assert libro.columna_codigo.posicion == 3
+    assert [(c.posicion, c.pi_codigo, c.bb_columna_id, c.puntaje_maximo_declarado, c.declara_puntaje)
+            for c in libro.columnas_pi] == [
+        (7, "6.2", "208381", Decimal(4), True),
+        (8, "6.1", "208380", Decimal(4), True),
+    ]
+    # «ID de estudiante» y «Asistencia [Puntos totales: 100 Puntuación]» no son ni código ni PI.
+    assert [c.tipo for c in libro.columnas if c.posicion in (4, 9)] == [TipoColumna.OTRA, TipoColumna.OTRA]
+    assert [(f.fila_origen, f.codigo, f.valores_pi) for f in libro.filas] == [
+        (2, "99000067", ("3,00", "4,00")),
+        (3, "99000068", ("2,00", "2,00")),
+        (4, "99000069", ("4,00", "3,00")),
+        (5, "99000070", ("1,00", "3,00")),
+    ]

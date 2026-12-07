@@ -1285,17 +1285,31 @@ $q$),
  JOIN abet.carrera c ON c.carrera_id = pm.carrera_id JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id
  WHERE NOT EXISTS (SELECT 1 FROM abet.conjunto_reglas cr WHERE cr.carrera_id = pm.carrera_id)
 $q$),
-('Q20', 'cuenta COORDINADOR activa sin alcance o con secciones propias en acceso.docente_seccion (spec 008)', $q$
+('Q20', 'cuenta COORDINADOR activa sin alcance o con una fila de acceso.docente_seccion fuera de su alcance (spec 008 y spec 016)', $q$
  SELECT u.usuario_id, u.rol FROM acceso.usuario_autorizado u
  WHERE u.rol = 'COORDINADOR' AND u.activo
    AND (NOT EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca WHERE ca.usuario_id = u.usuario_id)
-        OR EXISTS (SELECT 1 FROM acceso.docente_seccion d WHERE d.usuario_id = u.usuario_id))
+        OR EXISTS (SELECT 1 FROM acceso.docente_seccion d JOIN abet.seccion s ON s.seccion_id = d.seccion_id
+                   WHERE d.usuario_id = u.usuario_id
+                     AND NOT EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                                     WHERE ca.usuario_id = u.usuario_id
+                                       AND ((ca.asignatura_id = s.asignatura_id AND ca.periodo_id = s.periodo_id)
+                                            OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                                                       JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
+                                                       WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = s.periodo_id
+                                                         AND pl.asignatura_id = s.asignatura_id)))))
 $q$),
 ('Q21', 'sección cuyo curso de Blackboard no declara su periodo, su asignatura y su número (spec 008)', $q$
  SELECT s.seccion_id, s.numero, a.codigo AS asignatura, pe.codigo AS periodo FROM abet.seccion s
  JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id
  WHERE s.curso_blackboard IS NOT NULL
    AND s.curso_blackboard !~ ('(^|_)' || pe.anio || pe.ciclo || '_' || a.codigo || '_' || s.numero || '$')
+$q$),
+('Q22', 'cuenta de example.invalid activa en una base con la marca abet.entorno=production (spec 016)', $q$
+ SELECT u.usuario_id FROM acceso.usuario_autorizado u
+ WHERE u.activo AND u.correo ~ '@example[.]invalid$'
+   AND (SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d WHERE d.datname = current_database())
+       = 'abet.entorno=production'
 $q$);
 
 -- Cada consulta de control nueva debe ver el caso que vigila. Se arma en una transacción que se deshace.
@@ -1376,6 +1390,28 @@ WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND c.carrera_id = cr.carrer
 DELETE FROM abet.conjunto_reglas cr USING abet.carrera c WHERE c.carrera_id = cr.carrera_id AND c.codigo = 'IND';
 -- Q20 (spec 008): una coordinación activa sin fila de alcance.
 INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.sin.alcance@example.invalid', 'COORDINADOR');
+-- Q20 (spec 016): una coordinación con alcance de la carrera AMB y una fila de docente en una sección que su alcance no cubre.
+INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.fuera.de.alcance@example.invalid', 'COORDINADOR');
+INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
+SELECT u.usuario_id, a.asignatura_id, pe.periodo_id
+FROM acceso.usuario_autorizado u, abet.asignatura a, abet.periodo pe
+WHERE u.correo = 'coordinacion.fuera.de.alcance@example.invalid' AND a.codigo = '450002' AND pe.codigo = '2026-2';
+INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)
+SELECT u.usuario_id, s.seccion_id
+FROM acceso.usuario_autorizado u, abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id
+WHERE u.correo = 'coordinacion.fuera.de.alcance@example.invalid' AND a.codigo = '450010' AND s.numero = '410';
+-- Q20 (spec 016): una coordinación con la misma fila de docente dentro de su alcance, que Q20 no debe listar.
+INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.dentro.de.alcance@example.invalid', 'COORDINADOR');
+INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
+SELECT u.usuario_id, a.asignatura_id, pe.periodo_id
+FROM acceso.usuario_autorizado u, abet.asignatura a, abet.periodo pe
+WHERE u.correo = 'coordinacion.dentro.de.alcance@example.invalid' AND a.codigo = '450002' AND pe.codigo = '2026-2';
+INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)
+SELECT u.usuario_id, s.seccion_id
+FROM acceso.usuario_autorizado u, abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id
+WHERE u.correo = 'coordinacion.dentro.de.alcance@example.invalid' AND a.codigo = '450002' AND s.numero = '410';
+-- Q22 (spec 016): la base lleva la marca de la rama principal con cuentas de example.invalid activas.
+DO $$ BEGIN EXECUTE format('COMMENT ON DATABASE %I IS %L', current_database(), 'abet.entorno=production'); END $$;
 -- Q21 (spec 008): la 411 de 450002 con un curso de Blackboard que declara otra sección.
 UPDATE abet.seccion s SET curso_blackboard = 'SINTETICO_20262_450002_499'
 FROM abet.asignatura a WHERE a.asignatura_id = s.asignatura_id AND a.codigo = '450002' AND s.numero = '411';
@@ -1408,7 +1444,7 @@ DECLARE
     v_n bigint;
 BEGIN
     FOR q IN SELECT * FROM control_cero WHERE id IN ('Q06', 'Q07', 'Q08', 'Q09', 'Q10', 'Q11', 'Q12', 'Q13', 'Q14', 'Q16', 'Q17',
-                                                   'Q18', 'Q19', 'Q20', 'Q21')
+                                                   'Q18', 'Q19', 'Q20', 'Q21', 'Q22')
                ORDER BY id LOOP
         EXECUTE 'SELECT count(*) FROM (' || q.consulta || ') AS t' INTO v_n;
         IF v_n = 0 THEN
@@ -1416,6 +1452,27 @@ BEGIN
         END IF;
         RAISE NOTICE 'ok % detecta su caso (% filas)', q.id, v_n;
     END LOOP;
+END $$;
+-- Q20 (spec 016) distingue la fila de docente fuera del alcance de la que está dentro. El caso de arriba ya lo detecta
+-- la cuenta sin alcance, así que este bloque mira cada cuenta por su usuario_id.
+DO $$
+DECLARE
+    v_fuera  bigint;
+    v_dentro bigint;
+BEGIN
+    EXECUTE 'SELECT count(*) FROM (' || (SELECT consulta FROM control_cero WHERE id = 'Q20') || ') t WHERE t.usuario_id = '
+            || (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'coordinacion.fuera.de.alcance@example.invalid')
+        INTO v_fuera;
+    EXECUTE 'SELECT count(*) FROM (' || (SELECT consulta FROM control_cero WHERE id = 'Q20') || ') t WHERE t.usuario_id = '
+            || (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'coordinacion.dentro.de.alcance@example.invalid')
+        INTO v_dentro;
+    IF v_fuera <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q20: debía listar la coordinación con una fila de docente fuera de su alcance y devolvió % filas', v_fuera;
+    END IF;
+    IF v_dentro <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q20: no debía listar la coordinación con la fila de docente dentro de su alcance y devolvió % filas', v_dentro;
+    END IF;
+    RAISE NOTICE 'ok Q20 lista la fila de docente fuera del alcance y no la que está dentro';
 END $$;
 ROLLBACK;
 
@@ -1493,9 +1550,9 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14 y Q16 a Q21 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veinte (T025 y FR-021 de la spec 008, T039 de la
--- spec 005). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14 y Q16 a Q22 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintiuna (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005 y T025 de la spec 016). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
 -- \set q17 0 en el \else, que son las únicas órdenes de más. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
@@ -1546,9 +1603,9 @@ BEGIN
     END LOOP;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veinte consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintiuna consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14 y Q16 a Q21 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14 y Q16 a Q22 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'
