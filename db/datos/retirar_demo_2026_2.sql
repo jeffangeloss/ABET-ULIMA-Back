@@ -9,7 +9,9 @@
 -- esquema, docente_seccion y seccion. Después da de baja (activo = false, sin borrar ninguna cuenta) a las cuentas
 -- example.invalid asignadas a esas secciones y a las cuentas example.invalid COORDINADOR que ven la carrera AMB, salvo
 -- coordinacion@example.invalid, la cuenta de seguimiento de J-86. A estas últimas no se les quita el alcance, porque una
--- cuenta COORDINADOR activa sin alcance rompe el control Q20 de controles_neon.sql.
+-- cuenta COORDINADOR activa sin alcance rompe el control Q20 de controles_neon.sql. La baja de coordinacion@example.invalid
+-- no se hace aquí. La hace db/herramientas/baja_coordinacion_de_prueba.py (spec 016, US-140), que exige antes la cuenta real
+-- de la carrera y cierra sus sesiones, y este guion, que corre solo en develop, nunca la da de baja.
 --
 -- Condiciones. Corre solo si el comentario de la base es «abet.entorno=preview» (marcar_entorno.sql), así que la rama
 -- principal y una base sin marca terminan con error antes de escribir. También se niega, sin escribir, si una sección

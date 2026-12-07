@@ -420,7 +420,7 @@ def _declarar_410(conexion: psycopg.Connection, pis: tuple[str, ...] = ("5.1", "
 
 def test_br_mejora_11_controles_neon_trae_q16_y_q17() -> None:
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 22))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 23))]
     assert "mejora_borrador_pi" in consultas["Q16"] and "mejora_declaracion_pi" in consultas["Q16"]
     assert "CALIFICADO" in consultas["Q17"] and "PUBLICADA" in consultas["Q17"]
 

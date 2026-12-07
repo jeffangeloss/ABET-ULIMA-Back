@@ -26,6 +26,12 @@
 # - Los escenarios de pantalla los prueba Vitest en el Front y llevan @delegado_a_vitest.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
 
+# Precisiones de la spec 016 (J-51 ligera, US-133, US-135 y US-136). «La coordinación del curso no sube una carga nueva» sigue
+# valiendo porque coordinador.quimica no tiene fila en acceso.docente_seccion en la 701. Una cuenta COORDINADOR sube solo donde
+# tiene esa fila y la sección está en su alcance (coordinacion_que_dicta.feature). «P2 rotula el curso y no ofrece subir» sigue
+# valiendo porque la ruta 4 trae puede_subir por sección y la cuenta de ese escenario no tiene fila de docente. Los títulos no
+# cambian, para no romper el enlace con las pruebas del Front. Q20 lista ahora la fila de acceso.docente_seccion fuera del
+# alcance de la cuenta.
 Característica: Alcance de la coordinación por carrera y por curso
   Como coordinación de una carrera o de un curso, quiero ver todas las secciones que me tocan y ninguna otra,
   para seguir el registro sin leer lo que mide otra carrera u otro curso.
@@ -184,7 +190,7 @@ Característica: Alcance de la coordinación por carrera y por curso
 
   @spec008 @corte1 @US-71
   Escenario: Q20 lista una coordinación de curso con una sección propia en acceso.docente_seccion
-    Dado "coordinador.quimica@example.invalid" asignado también a la 704 en acceso.docente_seccion
+    Dado "coordinador.quimica@example.invalid" asignado también a la 410 de "450002" en acceso.docente_seccion, fuera de su alcance de 5643
     Cuando corre la consulta de control Q20
     Entonces devuelve 1 fila con su usuario_id y su rol, sin el correo
 

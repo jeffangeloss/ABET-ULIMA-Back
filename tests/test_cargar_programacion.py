@@ -716,10 +716,10 @@ def test_los_insert_nombran_su_restriccion_y_no_hay_delete() -> None:
     assert sentencias.count("ON CONFLICT") == 4 and sentencias.count("ON CONFLICT (correo) DO NOTHING") == 2
     assert "DELETE" not in sentencias.upper()
     # Cambio del 2026-11-25 (spec 010, FR-005). Hay un segundo UPDATE, el del nombre nulo de un PROFESOR que ya existe, y
-    # ninguno cambia rol ni activo.
+    # ninguno cambia rol ni activo. Desde la spec 016 (US-134) ese UPDATE alcanza también a una cuenta COORDINADOR del archivo.
     assert sentencias.upper().count("UPDATE ") == 2
     assert "SET curso_blackboard = ps.curso_blackboard" in sentencias and "SET nombre = pn.nombre" in sentencias
-    assert "u.nombre IS NULL" in sentencias and "u.rol = 'PROFESOR'" in sentencias
+    assert "u.nombre IS NULL" in sentencias and "u.rol IN ('PROFESOR', 'COORDINADOR')" in sentencias
     assert "SET rol" not in sentencias and "SET activo" not in sentencias
     assert "acceso.credencial" not in sentencias
 
@@ -836,17 +836,29 @@ def test_la_corrida_en_seco_cuenta_los_nombres_completados_y_no_guarda_ninguno(
     assert not any(nombre in corrida.stdout + corrida.stderr for nombre in NOMBRES)
 
 
-def test_una_cuenta_coordinador_nunca_recibe_nombre_y_el_informe_no_lo_dice(
+def test_una_cuenta_coordinador_del_archivo_recibe_su_nombre_nulo_sin_cambiar_su_rol_y_el_informe_no_lo_dice(
     copia: Any, dueno: psycopg.Connection, tmp_path: Path,
 ) -> None:
+    # Cambio del 2026-12-07 (spec 016, US-134, BR-ACCESO-11). Antes una cuenta COORDINADOR nunca recibía nombre. Ahora lo
+    # recibe si el archivo la asigna a una sección y su nombre es nulo, sin cambiar su rol ni su estado.
     dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR')", (BASE[0][3],))
     corrida = _correr(copia, tmp_path, _filas_con_nombre(*NOMBRES), "--aplicar", encabezados=CON_NOMBRE)
     assert corrida.returncode == 0, corrida.stdout + corrida.stderr
-    assert _nombres(dueno) == {BASE[0][3]: None, BASE[1][3]: NOMBRES[1]}
+    assert _nombres(dueno) == {BASE[0][3]: NOMBRES[0], BASE[1][3]: NOMBRES[1]}
     assert dueno.execute("SELECT rol, activo FROM acceso.usuario_autorizado WHERE correo = %s", (BASE[0][3],)
                          ).fetchall() == [("COORDINADOR", True)]
-    assert "0 nombres completados" in corrida.stdout.splitlines()[0]
+    assert "1 nombre completado" in corrida.stdout.splitlines()[0]
     assert not any(nombre in corrida.stdout + corrida.stderr for nombre in NOMBRES)
+
+
+def test_una_cuenta_coordinador_que_el_archivo_no_asigna_no_recibe_nombre(
+    copia: Any, dueno: psycopg.Connection, tmp_path: Path,
+) -> None:
+    # Lo que no debe pasar: la cuenta COORDINADOR que no está en el archivo sigue sin nombre.
+    dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coord.fuera@example.invalid', 'COORDINADOR')")
+    corrida = _correr(copia, tmp_path, _filas_con_nombre(*NOMBRES), "--aplicar", encabezados=CON_NOMBRE)
+    assert corrida.returncode == 0, corrida.stdout + corrida.stderr
+    assert _nombres(dueno)["coord.fuera@example.invalid"] is None
 
 
 def test_el_mismo_nombre_ya_guardado_no_da_aviso_y_la_segunda_corrida_no_cambia_nada(

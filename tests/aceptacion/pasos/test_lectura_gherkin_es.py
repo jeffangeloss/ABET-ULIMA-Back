@@ -903,3 +903,15 @@ def test_la_spec_016_trae_66_escenarios_con_77_casos_56_van_a_pytest_bdd_7_a_vit
     assert del_back == {"r18_descarga": 8, "r18_hojas": 13, "coordinacion_que_dicta": 14, "subir_desde_p2": 2,
                         "puesta_en_marcha_ambiental": 19}
     assert historias == {f"US-{n}" for n in range(129, 143)}
+
+
+def test_cada_escenario_de_la_spec_016_sin_vitest_ni_playwright_tiene_su_paso_de_pytest_bdd() -> None:
+    # T039 de specs/016-r18-y-doble-rol/tasks.md. Un escenario del Back que ningún módulo enlaza con @scenario no corre en
+    # ninguna parte, así que esta prueba lo nombra antes de que quede sin probar. Los 56 escenarios del Back los atan
+    # test_r18_feature.py, test_coordinacion_que_dicta_feature.py, test_puesta_en_marcha_ambiental_feature.py y los módulos
+    # de la ruta 4 y de la sesión.
+    enlazados = _titulos_enlazados()
+    sin_enlace = [f"{ruta.rsplit('/', 1)[1]}: {escenario.name}" for ruta in SPEC_016
+                  for escenario in _feature(ruta).scenarios.values()
+                  if not {"delegado_a_vitest", "playwright"} & set(escenario.tags) and escenario.name not in enlazados]
+    assert sin_enlace == []

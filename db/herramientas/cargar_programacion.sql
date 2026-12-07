@@ -16,8 +16,11 @@
 --
 -- Escritura (FR-005 y AD-03). Solo INSERT con ON CONFLICT DO NOTHING sobre la restricción única que corresponde,
 -- nombrada en cada uno, y dos UPDATE, que completan el curso_blackboard nulo de una sección que ya existe y, desde la
--- spec 010 (FR-005), el nombre nulo de un usuario PROFESOR que ya existe. Un nombre ya guardado no cambia, y el
--- informe lo avisa sin escribir ningún nombre, y una cuenta COORDINADOR nunca recibe nombre. Con
+-- spec 010 (FR-005), el nombre nulo de un usuario PROFESOR que ya existe y, desde la spec 016 (US-134, BR-ACCESO-11), el de
+-- una cuenta COORDINADOR que el archivo asigna a una sección, sin cambiar su rol ni su estado. Un nombre ya guardado no
+-- cambia, y el informe lo avisa sin escribir ningún nombre, y una cuenta COORDINADOR que el archivo no trae no recibe
+-- nombre. El aviso de tipo COORDINADOR dice «podrá subir y declarar» si la sección está en su alcance y «no podrá subir ni
+-- declarar» si no lo está (spec 016, US-136). Con
 -- el objetivo nombrado, un choque de uq_seccion_curso_bb que la revisión no ve, por otra carga que corre a la vez,
 -- llega como error de la base y no se salta en silencio. Nunca borra, nunca cambia rol ni activo y no toca
 -- acceso.credencial, abet.plan_medicion ni ninguna tabla de cargas.
@@ -155,11 +158,12 @@ SELECT (EXISTS (SELECT 1 FROM programacion_archivo WHERE con_error)
 
     \if :base_con_nombre
         -- El segundo UPDATE de FR-005 de la spec 010, antes del INSERT de usuarios para contar solo a quien ya existía.
-        -- Solo completa el nombre nulo de un PROFESOR. Un nombre guardado, el rol y el estado no cambian.
+        -- Completa el nombre nulo de un PROFESOR y, desde la spec 016, el de una cuenta COORDINADOR que el archivo asigna a una
+        -- sección (programacion_nombre solo trae los correos del archivo). Un nombre guardado, el rol y el estado no cambian.
         WITH completados AS (
             UPDATE acceso.usuario_autorizado u SET nombre = pn.nombre
             FROM programacion_nombre pn
-            WHERE u.correo = pn.correo AND u.rol = 'PROFESOR' AND u.nombre IS NULL AND pn.nombre IS NOT NULL
+            WHERE u.correo = pn.correo AND u.rol IN ('PROFESOR', 'COORDINADOR') AND u.nombre IS NULL AND pn.nombre IS NOT NULL
             RETURNING 1
         )
         SELECT count(*) AS nombres_completados FROM completados
@@ -228,7 +232,15 @@ SELECT (EXISTS (SELECT 1 FROM programacion_archivo WHERE con_error)
     ),
     avisos AS (
         SELECT 1 AS grupo, min(ar.fila) AS fila, ar.asignatura, ar.numero, 1 AS tipo, u.correo,
-               json_build_array('A', 'COORDINADOR', u.correo, ar.numero, ar.asignatura) AS registro
+               json_build_array('A', 'COORDINADOR', u.correo, ar.numero, ar.asignatura,
+                                -- Dentro de su alcance la cuenta sube y declara (J-51 ligera, spec 016, BR-ACCESO-17).
+                                bool_or(EXISTS (SELECT 1 FROM acceso.coordinacion_alcance ca
+                                                WHERE ca.usuario_id = u.usuario_id
+                                                  AND ((ca.asignatura_id = ar.asignatura_id AND ca.periodo_id = ar.periodo_id)
+                                                       OR EXISTS (SELECT 1 FROM abet.catalogo_vigencia v
+                                                                  JOIN abet.plan_estudios pl ON pl.catalogo_version_id = v.catalogo_version_id
+                                                                  WHERE v.carrera_id = ca.carrera_id AND v.periodo_id = ar.periodo_id
+                                                                    AND pl.asignatura_id = ar.asignatura_id))))) AS registro
         FROM archivo ar JOIN acceso.usuario_autorizado u ON u.correo = ar.correo
         WHERE u.rol = 'COORDINADOR'
         GROUP BY u.correo, ar.asignatura, ar.numero
