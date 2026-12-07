@@ -3,9 +3,10 @@
 -- profesor sin nombre es válido y el R-17 sale con D10 vacía mientras la carrera no entrega la hoja con los nombres
 -- (D-58). Cuenta las secciones del periodo con una carga PUBLICADA y con al menos un docente asignado en
 -- acceso.docente_seccion con el nombre nulo, y los docentes distintos sin nombre de esas secciones. Es docente una cuenta
--- PROFESOR o una cuenta COORDINADOR con la sección dentro de su alcance, la misma condición de app/permisos._EN_EL_ALCANCE
--- y de _PROFESORES del R-17 (J-51 ligera, spec 016). Cuenta al docente dado de baja igual que el R-17, que no filtra por
--- activo (J-67), y deja fuera a la cuenta COORDINADOR con su fila fuera de su alcance.
+-- PROFESOR, sin importar su alcance, o una cuenta COORDINADOR con la sección dentro de su alcance, la condición de
+-- app/permisos._EN_EL_ALCANCE (J-51 ligera, spec 016). No filtra por activo (J-67), así que cuenta también al docente dado
+-- de baja, y deja fuera a la cuenta COORDINADOR con su fila fuera de su alcance. Esta condición no es la de _PROFESORES
+-- del R-17 (abet_carga/r17.py), que no filtra por rol ni por alcance y toma toda cuenta con nombre asignada a la sección.
 -- Se corre después de db/herramientas/cargar_programacion.py con la columna nombre, y debe dar 0 antes de entregar los
 -- R-17 del periodo (SC-004). La corre abet_respaldo, que lee abet y acceso desde V1_09, o el usuario dueño de la base,
 -- desde el Windows de Jefferson.

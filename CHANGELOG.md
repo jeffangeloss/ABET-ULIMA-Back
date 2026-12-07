@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- El mensaje de COLUMNA_CODIGO_AUSENTE pasa a «El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).», y las specs de la 016, del R-17, de la carga y del acceso quedan al día con el código.
 - El lector de exports reconoce los encabezados de Blackboard Ultra con el idioma del usuario en español: «Nombre de usuario» vale lo mismo que Username, «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el puntaje se reconoce también como «[Puntos totales: 4 Puntuación]», con la coma o el punto decimal (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15, cambio del 2026-12-07). Antes, una prueba en el Blackboard Ultra de staging mostró que ese export se rechazaba entero con COLUMNA_CODIGO_AUSENTE. El mensaje del rechazo no cambia. Suma el export inventado `gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv`.
 
 ### Cambiado

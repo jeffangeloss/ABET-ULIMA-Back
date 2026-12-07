@@ -548,7 +548,7 @@ def _rechazada_entera(revision: psycopg.Connection, resultado: Any) -> list[tupl
             "sin_username_ni_student_id_410.xlsx",
             "COLUMNA_CODIGO_AUSENTE",
             None,
-            "El archivo no tiene la columna Username ni Student ID.",
+            "El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).",
         ),
         (_segunda_5_1, "PI_REPETIDO", "5.1", "El PI 5.1 aparece en dos columnas del archivo."),
     ],

@@ -266,7 +266,7 @@ _SIN_PLAN = "La carrera aún no registra el plan de medición de esta sección."
 _NINGUNA_FILA_ACEPTADA = "Ninguna fila se pudo aceptar. La carga no se publicó."
 _MENSAJES_DE_ESTRUCTURA = {
     Motivo.ARCHIVO_SIN_FILAS: "El archivo no trae filas de estudiantes.",
-    Motivo.COLUMNA_CODIGO_AUSENTE: "El archivo no tiene la columna Username ni Student ID.",
+    Motivo.COLUMNA_CODIGO_AUSENTE: "El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).",
     Motivo.PI_DEL_PLAN_AUSENTE: "Falta la columna del PI {pi} que el plan de medición pide para esta sección.",
     Motivo.PI_REPETIDO: "El PI {pi} aparece en dos columnas del archivo.",
     Motivo.SIN_CALIFICACIONES: (
