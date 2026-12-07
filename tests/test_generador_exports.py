@@ -67,12 +67,14 @@ REAL_CSV = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv"
 REAL_XLS = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-54.xls"
 REAL_XLSX = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
 REAL_XLS_411 = "gc_SINTETICO_20262_450002_411_fullgc_2026-11-04-14-40-10.xls"
+# Spec 016 (2026-12-07). El export de Ultra con el idioma en español, de la 410 de 450004.
+REAL_CSV_ES = "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv"
 REALES_DE_TEXTO = (REAL_CSV, REAL_XLS, REAL_XLS_411)
 REALES = (*REALES_DE_TEXTO, REAL_XLSX)
 
 VERSIONADOS = (
     CORRECTO, CON_ERROR, EXPORT_411, DANADO, PROTEGIDO, PDF, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS,
-    EXPORT_450004_410, *REALES
+    EXPORT_450004_410, *REALES, REAL_CSV_ES
 )
 LIBROS = (CORRECTO, CON_ERROR, EXPORT_411, VACIO, SIN_5_2, SIN_CODIGO, HOJA1, *VARIAS, EXPORT_450004_410, REAL_XLSX)
 NO_ABREN = (DANADO, PROTEGIDO, PDF)
@@ -293,7 +295,7 @@ def test_la_carpeta_versionada_es_la_salida_del_generador(generado: Path) -> Non
     # deflate puede dar otros bytes con otra versión de zlib, así que los .xlsx se comparan parte por
     # parte, con su contenido y sus metadatos, y los demás archivos byte a byte.
     assert sorted(p.name for p in CARPETA.glob("*.xlsx")) == sorted(n for n in VERSIONADOS if n.endswith(".xlsx"))
-    for nombre in REALES_DE_TEXTO:
+    for nombre in (*REALES_DE_TEXTO, REAL_CSV_ES):
         assert (CARPETA / nombre).read_bytes() == (generado / nombre).read_bytes(), nombre
     for nombre in LIBROS:
         assert _partes((CARPETA / nombre).read_bytes()) == _partes((generado / nombre).read_bytes()), nombre
@@ -955,3 +957,26 @@ def test_los_nombres_son_genericos_y_las_propiedades_no_nombran_personas(nombre:
         assert libro.properties.lastModifiedBy is None
     finally:
         libro.close()
+
+
+# Spec 016 (2026-12-07). El export de Ultra con el idioma del usuario en español.
+
+ENCABEZADO_ES = [
+    "Apellidos", "Nombre", "Nombre de usuario", "ID de estudiante", "Último acceso", "Disponibilidad",
+    "ABET SO6.2 [Puntos totales: 4 Puntuación] |208381", "ABET SO6.1 [Puntos totales: 4 Puntuación] |208380",
+    "Asistencia [Puntos totales: 100 Puntuación] |208356",
+]
+
+
+def test_el_export_en_espanol_tiene_la_forma_del_de_ultra_y_solo_datos_inventados() -> None:
+    datos = (CARPETA / REAL_CSV_ES).read_bytes()
+    assert datos.startswith(b"\xef\xbb\xbf") and datos.endswith(b"\n")
+    texto = datos[3:].decode("utf-8")
+    # Todo va entre comillas dobles, también el encabezado, y las notas llevan coma decimal.
+    assert texto.splitlines()[0] == ",".join(f'"{columna}"' for columna in ENCABEZADO_ES)
+    filas = list(csv.reader(io.StringIO(texto, newline="")))
+    assert filas[0] == ENCABEZADO_ES and len(filas) == 5
+    assert all(len(fila) == len(ENCABEZADO_ES) for fila in filas)
+    assert all(re.fullmatch(r"99\d{6}", fila[2]) and fila[3] == "" for fila in filas[1:])
+    assert all(re.fullmatch(r"[1-4],00", fila[6]) and re.fullmatch(r"[1-4],00", fila[7]) for fila in filas[1:])
+    assert all(fila[0].startswith("Inventado ") and fila[1] == "Estudiante" for fila in filas[1:])

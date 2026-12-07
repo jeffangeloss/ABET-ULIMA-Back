@@ -1,7 +1,7 @@
 -- Plan de medición de los cursos de Ambiental en 2026-2 (script de datos, no migración; spec 013, US-114, FR-004 y
--- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, el PI de cada curso de la prueba y la
--- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado, con el valor provisional de
--- D-66 que cada profesor confirma antes de armar su columna en Blackboard, y las descripciones salen de un CSV de
+-- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, los PI de cada curso de la prueba y la
+-- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado: todos los PI de cada SO del
+-- curso (D-66, resuelta por Stefanny el 2026-12-07; spec 016), y las descripciones salen de un CSV de
 -- UTF-8 con encabezado (asignatura,pi,descripcion) que vive fuera de todo repositorio. Las descripciones reales nunca
 -- entran a git.
 --
@@ -79,18 +79,29 @@ CREATE TEMP TABLE _descripcion_csv (asignatura text NOT NULL, pi text NOT NULL, 
                                     PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
 \copy _descripcion_csv (asignatura, pi, descripcion) FROM 'descripciones_plan_2026_2.csv' WITH (FORMAT csv, HEADER match, ENCODING 'UTF8')
 
--- Los pares curso y PI de D-66 para 2026-2, con el PI provisional de cada curso hasta que cada profesor lo confirme.
+-- Los pares curso y PI de D-66 para 2026-2. D-66 la resolvió Stefanny el 2026-12-07: cada curso mide todos los PI de cada
+-- SO que tributa en abet.asignatura_so de AMB-2026, así que el plan lleva los dos o tres PI de cada SO del curso.
 CREATE TEMP TABLE _plan_declarado (asignatura text NOT NULL, pi text NOT NULL, PRIMARY KEY (asignatura, pi)) ON COMMIT DROP;
 INSERT INTO _plan_declarado (asignatura, pi)
 VALUES
     ('450001', '2.1'),
+    ('450001', '2.2'),
     ('450001', '7.1'),
+    ('450001', '7.2'),
+    ('450002', '4.1'),
+    ('450002', '4.2'),
+    ('450002', '4.3'),
     ('450002', '5.1'),
     ('450002', '5.2'),
     ('450002', '5.3'),
+    ('450003', '1.1'),
+    ('450003', '1.2'),
     ('450003', '1.3'),
+    ('450004', '6.1'),
     ('450004', '6.2'),
-    ('450046', '1.2');
+    ('450046', '1.1'),
+    ('450046', '1.2'),
+    ('450046', '1.3');
 
 -- Comprobaciones previas. Ninguna escribe, y la primera que falla detiene todo.
 DO $$

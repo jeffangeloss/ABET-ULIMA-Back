@@ -40,9 +40,10 @@ PRUEBA = "coordinacion@example.invalid"
 REAL = "persona.real@ejemplo.test"
 # Clave inventada de las pruebas, partida para que el preflight no la tome por un secreto.
 CLAVE = "Clave-Inv" "entada-Para-Probar-9"
-# El plan de D-66 para 2026-2, con el par de cada curso que declara el guion.
-PLAN_DE_D_66 = {"450001": ("2.1", "7.1"), "450002": ("5.1", "5.2", "5.3"), "450003": ("1.3",), "450004": ("6.2",),
-                "450046": ("1.2",)}
+# El plan de D-66 para 2026-2, con los pares de cada curso que declara el guion. Stefanny resolvió D-66 el 2026-12-07:
+# cada curso mide todos los PI de cada SO.
+PLAN_DE_D_66 = {"450001": ("2.1", "2.2", "7.1", "7.2"), "450002": ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3"),
+                "450003": ("1.1", "1.2", "1.3"), "450004": ("6.1", "6.2"), "450046": ("1.1", "1.2", "1.3")}
 HUELLA = re.compile(r"^esperado=(?P<huella>\S+)$", flags=re.M)
 DIRECCION = "direccion.amb@example.invalid"
 
@@ -298,7 +299,7 @@ def _plan_escrito(ctx: Escenario, tmp_path: Path) -> None:
     exigir_codigo(ctx, 0)
     correr_plan(ctx, "principal=1", "aplicar=1", f"esperado={huella_de_la_corrida(ctx)}")
     exigir_codigo(ctx, 0)
-    assert plan_de(ctx, "450004") == ["6.2"]
+    assert plan_de(ctx, "450004") == ["6.1", "6.2"]
 
 
 @when(parsers.re(r'corre plan_ambiental_2026_2\.sql con -v aplicar=1 y sin -v principal=1'))
@@ -332,10 +333,10 @@ def _error_sin_leer(ctx: Escenario) -> None:
     assert ctx.conteos() == ctx.antes
 
 
-@then(parsers.re(r'abet\.plan_medicion tiene el PI 1\.3 de 450003 y el PI 6\.2 de 450004 en 2026-2'))
+@then(parsers.re(r'abet\.plan_medicion tiene los PI 1\.1, 1\.2 y 1\.3 de 450003 y los PI 6\.1 y 6\.2 de 450004 en 2026-2'))
 def _plan_escrito_en_la_base(ctx: Escenario) -> None:
     exigir_codigo(ctx, 0)
-    assert plan_de(ctx, "450003") == ["1.3"] and plan_de(ctx, "450004") == ["6.2"]
+    assert plan_de(ctx, "450003") == ["1.1", "1.2", "1.3"] and plan_de(ctx, "450004") == ["6.1", "6.2"]
 
 
 @then(parsers.re(r'una segunda corrida informa 0 filas nuevas'))
@@ -356,11 +357,11 @@ def _error_y_plan_igual(ctx: Escenario) -> None:
     assert plan_de(ctx, "450003") == [] and plan_de(ctx, "450004") == []
 
 
-@then(parsers.re(r'la sección 410 de 450004 trae tiene_plan igual a true y el PI 6\.2'))
+@then(parsers.re(r'la sección 410 de 450004 trae tiene_plan igual a true y los PI 6\.1 y 6\.2'))
 def _seccion_con_plan(ctx: Escenario) -> None:
     secciones = {(s["asignatura"]["codigo"], s["numero"]): s for s in ctx.respuesta.json()}
     seccion = secciones[("450004", "410")]
-    assert seccion["tiene_plan"] is True and seccion["pi"] == ["6.2"], seccion
+    assert seccion["tiene_plan"] is True and seccion["pi"] == ["6.1", "6.2"], seccion
 
 
 # US-139. Las claves de cuentas reales en la rama principal (T023)

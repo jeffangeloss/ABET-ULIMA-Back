@@ -14,6 +14,8 @@
 # - «direccion.amb@example.invalid» es una cuenta COORDINADOR activa con alcance de la carrera AMB y una fila de
 #   acceso.docente_seccion en 450004 sección 410. «coord.450010@example.invalid» es una cuenta COORDINADOR activa con
 #   alcance solo de 450010 en 2026-2.
+# - «gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv» es un export inventado de tests/datos_inventados/
+#   con la forma que baja Blackboard Ultra cuando el idioma del usuario es español (cambio del 2026-12-07).
 # - «sintetico_20262_450004_410.xlsx» es un export inventado nuevo de tests/datos_inventados/, con el curso de
 #   Blackboard de 450004 sección 410 y la columna del PI 6.2, que arma T020.
 # - Las rutas son la 5 (POST /api/secciones/{seccion_id}/cargas), la 7 (GET /api/cargas/{carga_id}/r17.xlsx), la 14
@@ -30,6 +32,18 @@ Característica: Una cuenta COORDINADOR que también dicta
     Cuando sube "sintetico_20262_450004_410.xlsx" a 450004 sección 410 por la ruta 5
     Entonces la respuesta es 201 con la constancia de la carga
     Y su rol sigue siendo COORDINADOR en acceso.usuario_autorizado
+
+  @spec016 @corte1 @US-133
+  Escenario: El export de Blackboard Ultra con el idioma en español se carga igual que el de inglés
+    # Cambio del 2026-12-07 (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15). Un usuario de Blackboard con el idioma en español
+    # baja un export con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]», que el lector
+    # rechazaba entero con COLUMNA_CODIGO_AUSENTE. El .csv inventado es UTF-8 con BOM, con todo entre comillas y las
+    # notas con coma decimal («3,00»), y trae los PI 6.2 y 6.1 en ese orden. Su plan es el de D-66 resuelta el 2026-12-07.
+    Dado que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB
+    Y que el plan de 450004 en 2026-2 trae los PI 6.1 y 6.2
+    Cuando sube "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv" a 450004 sección 410 por la ruta 5
+    Entonces la respuesta es 201 con la constancia de la carga
+    Y la constancia dice 4 filas leídas y aceptadas, ningún rechazo ni aviso, y los PI 6.1 y 6.2 con puntaje 4
 
   @spec016 @corte1 @US-133
   Escenario: Sin fila en docente_seccion no sube aunque la sección esté en su alcance

@@ -273,7 +273,7 @@ Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y po
 - Secciones de un mismo curso con distinto nivel esperado o distinta meta. El curso deja vacíos los logrados, el logro y «En la meta», y «Por sección» los conserva (D-73).
 - Una sección con carga publicada y sin declaración. Entran sus cifras, su fila de acciones dice «Pendiente» y la Constancia la anota con DECLARACION_PENDIENTE (D-74).
 - TRATO_SIN_EVIDENCIA sigue pendiente. El logro es sobre calificados, como BR-RESULTADOS-13, y la hoja trae aparte los sin evidencia (D-75).
-- Una sección con más de cinco PI. El R-18 no tiene plantilla y no aplica SUPERA_PLANTILLA.
+- Una sección con muchos PI, por ejemplo los seis de 450002 (4.1 a 5.3) o más. El R-18 no tiene plantilla y no aplica SUPERA_PLANTILLA, que el R-17 reserva para más de seis PI (BR-R17-08, cambio del 2026-12-07).
 - Una causa o una acción que empieza por «=», «+», «-» o «@». La celda sale como texto con el escritor de celdas común.
 - Una cuenta COORDINADOR con fila de docente en una sección fuera de su alcance. No sube ni declara ahí, no ve esa sección y Q20 la lista.
 - La cuenta del Director ya existe como PROFESOR en la rama principal. `registrar_coordinacion.py` la rechaza con 1 y la historia de C-79 se reabre (J-104).
@@ -311,6 +311,12 @@ Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y po
 - **FR-024** `e2e/humo_r18.spec.ts` del Front lee el correo y la clave del Director de HUMO_CORREO_DIRECTOR y HUMO_CLAVE_DIRECTOR, termina antes de abrir el navegador si falta una, apaga la traza en el paso de ingreso y solo lee (ingreso, P7, P8 y la descarga del R-18).
 - **FR-025** El contrato del Front suma la sección 19 con la ruta 22 y sus errores, el cambio fechado de la ruta 4 por `puede_subir` y la fila de la ruta 22 en `docs/specs/api-contracts.md`, antes del código.
 - **FR-026** Ningún correo real, nombre real ni clave entra a git, a un registro o a una salida. Toda escritura y toda lectura en Neon corre desde el Windows con `en_windows.py`, y el CSV de la programación y del plan vive fuera de todo repositorio.
+
+### Cambios fechados del 2026-12-07 (14:01)
+
+- **D-66 resuelta por Stefanny el 2026-12-07: cada curso mide todos los PI de cada SO.** `db/datos/plan_ambiental_2026_2.sql` declara, para 2026-2, 450001 con 2.1, 2.2, 7.1 y 7.2, 450002 con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3, 450003 con 1.1, 1.2 y 1.3, 450004 con 6.1 y 6.2, y 450046 con 1.1, 1.2 y 1.3 (18 pares, y no los 8 provisionales). Los 3 PI de 5.x de 450002 ya estaban en la base, así que la corrida registra 15 filas nuevas. D-76 deja de ser provisional en lo que toca a los PI y sigue en lo que toca al retiro de la demo y a las descripciones.
+- **El R-17 admite hasta seis PI (BR-R17-08).** Con esa regla, 450002 queda con seis PI, y `SUPERA_PLANTILLA` y `SeccionSuperaPlantilla` quedan solo para más de seis. El R-18 no tiene tope ni plantilla y trae los seis PI en «Indicadores del curso», «Por sección» y «Acciones de mejora» (escenario «Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones»).
+- **El lector acepta los encabezados del export de Blackboard Ultra con el idioma del usuario en español (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15).** «Nombre de usuario» vale lo mismo que Username, «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el puntaje se reconoce también como «[Puntos totales: 4 Puntuación]». Una prueba en el Blackboard Ultra de staging mostró que ese export se rechazaba entero con COLUMNA_CODIGO_AUSENTE.
 
 ### Reglas de las specs vivas (propuestas)
 

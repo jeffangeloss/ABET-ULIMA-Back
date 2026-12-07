@@ -146,9 +146,9 @@ Ninguna celda del mapa depende de 450002. La cabecera sale de `v_r17_por_pi` par
 | PI sin instrumento en el plan (`plan_medicion.instrumento_id` nulo) | Deja vacías en su fila E:F del bloque I y C:D del bloque II |
 | PI sin mediciones calificadas | Escribe el PI y sus conteos y deja vacío el porcentaje, porque la vista lo da nulo y nunca como logrado (H80 de `R__vista_r17_por_pi.sql`) |
 | Plan con PI de varios SO | El rótulo de B15 lleva los números de los SO, como «Student Outcome (SO) 2 y 7» (propuesta), y la columna B de la tabla, el SO de cada PI |
-| Plan de 4 o 5 PI | El generador agrega una o dos filas en cada bloque y en las frecuencias. Con cinco PI, los bloques van de 17 a 21 y de 26 a 30, las frecuencias de 31 a 35 y la tabla de mediciones de 47 a 188. El libro conserva los recuadros y los rangos del reporte. |
-| Plan de más de 5 PI | La API devuelve 422 para evitar un reporte truncado (BR-R17-08). Es el único caso que queda con 422 por el tamaño de la sección. |
-| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo, sin ampliar la tabla: con uno, dos, tres, cuatro y cinco PI, 142, 71, 47, 35 y 28 estudiantes, respectivamente. |
+| Plan de 4 a 6 PI | El generador agrega de una a tres filas en cada bloque y en las frecuencias. Con cinco PI, los bloques van de 17 a 21 y de 26 a 30, las frecuencias de 31 a 35 y la tabla de mediciones de 47 a 188. Con seis PI (450002 de Ambiental, desde el 2026-12-07), los bloques van de 17 a 22 y de 27 a 32, las frecuencias de 32 a 37 y la tabla de mediciones de 49 a 190. El libro conserva los recuadros y los rangos del reporte. |
+| Plan de más de 6 PI | La API devuelve 422 para evitar un reporte truncado (BR-R17-08). Es el único caso que queda con 422 por el tamaño de la sección. |
+| Tabla de estudiantes con k PI | Caben 142 / k estudiantes, redondeado hacia abajo, sin ampliar la tabla: con uno, dos, tres, cuatro, cinco y seis PI, 142, 71, 47, 35, 28 y 23 estudiantes, respectivamente. |
 | Más de 142 mediciones (por ejemplo, cinco PI con 40 estudiantes, 200 mediciones, o un PI con 300) | El generador amplía `Tabla26` hacia abajo, una fila por medición, con el formato de la última fila de la plantilla. Con cinco PI y 200 mediciones la tabla va de la 46 a la 246, y con un PI y 300 mediciones, de la 42 a la 342 (BR-R17-08, propuesta del 2026-12-06). |
 
 ### Lo que la hoja no trae

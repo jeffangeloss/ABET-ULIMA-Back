@@ -40,6 +40,7 @@ RUTA = "/api/resumen-curso/r18.xlsx"
 RUTA_20 = "/api/resumen-curso"
 PERIODO = "2026-2"
 PIS = ("5.1", "5.2", "5.3")
+PIS_6 = ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3")
 MARCA = "PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera."
 HOJAS_DEL_LIBRO = ["Curso", "Indicadores del curso", "Por sección", "Acciones de mejora", "Constancia"]
 OCHO_CIFRAS = re.compile(r"(?<![0-9])[0-9]{8}(?![0-9])")
@@ -113,6 +114,11 @@ def test_un_curso_con_cargas_de_dos_carreras_no_mezcla_sus_cifras() -> None:
 @scenario(HOJAS, "La hoja de indicadores del curso trae las mismas cifras que la ruta 20")
 def test_la_hoja_de_indicadores_trae_las_cifras_de_la_ruta_20() -> None:
     """T034."""
+
+
+@scenario(HOJAS, "Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones")
+def test_un_curso_con_seis_pi_trae_sus_seis_pi_en_las_hojas() -> None:
+    """BR-R18-04, cambio del 2026-12-07."""
 
 
 @scenario(HOJAS, "Los niveles de las secciones suman los del curso en cada PI")
@@ -245,6 +251,12 @@ def todas_las_celdas(libro_: Workbook) -> dict[tuple[str, str], Any]:
 @given(parsers.re(r'que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y su declaración vigente'))
 def _una_publicada_con_declaracion(ctx: Escenario) -> None:
     publicar(ctx, "410", declarar=True)
+
+
+@given(parsers.re(r'que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y declaración vigente en sus seis PI, del 4\.1 al 5\.3'))
+def _seis_pi_con_declaracion(ctx: Escenario) -> None:
+    C.plan(ctx.api.dueno, "450002", PIS_6)
+    publicar(ctx, "410", declarar=True, pis=PIS_6)
 
 
 @given(parsers.re(r'que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA y su declaración vigente'))
@@ -570,6 +582,15 @@ def _indicadores_como_la_ruta_20(ctx: Escenario) -> None:
             "Provisional": si_no(i["provisional"]),
         }
         assert {k: fila[k] for k in esperado} == esperado, (i["pi"], fila)
+
+
+@then(parsers.re(r'«Indicadores del curso», «Por sección» y «Acciones de mejora» traen una fila por cada uno de los seis PI, '
+                 r'en el orden de SO y PI'))
+def _seis_pi_en_tres_hojas(ctx: Escenario) -> None:
+    for hoja in ("Indicadores del curso", "Por sección", "Acciones de mejora"):
+        # «Por sección» y «Acciones de mejora» traen además la 411 sin carga, que esta prueba no mira.
+        filas = [f for f in tabla(libro(ctx), hoja) if f.get("Sección", "410") == "410"]
+        assert [(f["SO"], f["PI"]) for f in filas] == [(int(pi[0]), pi) for pi in PIS_6], hoja
 
 
 @then(parsers.re(r'el orden de las filas es el de la ruta 20, por SO y por PI'))

@@ -32,8 +32,11 @@ PLAN = RAIZ / "db" / "datos" / "plan_ambiental_2026_2.sql"
 ARCHIVO_CSV = "descripciones_plan_2026_2.csv"
 TEXTO_DE_PRUEBA = "Texto de prueba."
 # El plan de D-66 para 2026-2, por curso, y la sección inventada de cada uno para el R-17.
-PLAN_DE_D_66 = {"450001": ("2.1", "7.1"), "450002": ("5.1", "5.2", "5.3"), "450003": ("1.3",), "450004": ("6.2",),
-                "450046": ("1.2",)}
+# D-66 la resolvió Stefanny el 2026-12-07: cada curso mide todos los PI de cada SO que tributa.
+PLAN_DE_D_66 = {"450001": ("2.1", "2.2", "7.1", "7.2"), "450002": ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3"),
+                "450003": ("1.1", "1.2", "1.3"), "450004": ("6.1", "6.2"), "450046": ("1.1", "1.2", "1.3")}
+# Pares nuevos de la corrida: los 18 de D-66 menos los 3 que ya trae 450002 en la base.
+FILAS_NUEVAS = 15
 SECCIONES = {"450001": "304", "450002": "410", "450003": "410", "450004": "410", "450046": "410"}
 FILA_NUEVA = re.compile(r"(?P<n>[0-9]+) filas? nuevas?")
 FILA_CAMBIADA = re.compile(r"(?P<n>[0-9]+) descripci(?:ón|ones) cambiadas?")
@@ -270,8 +273,8 @@ def _suben_y_declaran(ctx: Escenario) -> None:
 
 @then("informa una fila nueva por curso y PI de D-66 y la base no cambia")
 def _informa_las_filas_nuevas(ctx: Escenario) -> None:
-    # 8 pares de D-66 y 3 que ya trae 450002 en la base.
-    assert informe(ctx, FILA_NUEVA) == 5
+    # 18 pares de D-66 y 3 que ya trae 450002 en la base.
+    assert informe(ctx, FILA_NUEVA) == FILAS_NUEVAS
     assert "en seco" in ctx.extras["corrida"].stdout
     assert instantanea(ctx) == ctx.extras["antes"]
 
@@ -279,7 +282,7 @@ def _informa_las_filas_nuevas(ctx: Escenario) -> None:
 @then("con aplicar registra esas filas")
 def _registra(ctx: Escenario) -> None:
     correr(ctx, aplicar=True)
-    assert informe(ctx, FILA_NUEVA) == 5
+    assert informe(ctx, FILA_NUEVA) == FILAS_NUEVAS
     assert plan_de_la_base(ctx) == PLAN_DE_D_66
     descripciones = {(c, p): d for c, p, d in ctx.filas(
         "SELECT a.codigo, p.codigo, pm.descripcion_instrumento FROM abet.plan_medicion pm"
@@ -310,7 +313,7 @@ def _450002_con_la_del_csv(ctx: Escenario) -> None:
 @then("el informe dice cuántas descripciones cambió")
 def _informe_de_cambiadas(ctx: Escenario) -> None:
     assert informe(ctx, FILA_CAMBIADA) == 3
-    assert informe(ctx, FILA_NUEVA) == 5
+    assert informe(ctx, FILA_NUEVA) == FILAS_NUEVAS
 
 
 @then("termina con error y nombra 450004 y 1.1")
@@ -355,7 +358,9 @@ def _r17_de_cada_curso(ctx: Escenario) -> None:
         assert hoja["D8"].value == curso
         assert "PROVISIONAL" in str(hoja["B7"].value)
         # Los PI van en el bloque II y la descripción del instrumento de cada uno en el bloque I, ordenados por SO y PI.
-        assert tuple(hoja[f"B{fila}"].value for fila in range(24, 24 + len(pis))) == pis
+        # Con más de tres PI, el bloque II baja una fila por cada PI de más (BR-R17-08).
+        inicio = 24 + max(0, len(pis) - 3)
+        assert tuple(hoja[f"B{fila}"].value for fila in range(inicio, inicio + len(pis))) == pis
         assert tuple(hoja[f"G{fila}"].value for fila in range(17, 17 + len(pis))) == tuple(
             descripciones[(curso, pi)] for pi in pis)
 
@@ -371,11 +376,11 @@ def _base_y_csv(ctx: Escenario, tmp_path: Path, descripciones: dict[tuple[str, s
 
 def test_un_par_del_csv_que_el_plan_no_declara_detiene_todo(ctx: Escenario, tmp_path: Path) -> None:
     """Un PI mal escrito en el CSV no deja una descripción nula sin aviso, sino que detiene el guion sin escribir."""
-    _base_y_csv(ctx, tmp_path, {**descripciones_base(), ("450003", "1.2"): "Texto inventado de otro PI."})
+    _base_y_csv(ctx, tmp_path, {**descripciones_base(), ("450003", "7.1"): "Texto inventado de otro PI."})
     correr(ctx, aplicar=True)
     corrida = ctx.extras["corrida"]
     assert corrida.returncode != 0
-    assert "450003 PI 1.2" in corrida.stderr, corrida.stderr
+    assert "450003 PI 7.1" in corrida.stderr, corrida.stderr
     assert instantanea(ctx) == ctx.extras["antes"]
 
 
@@ -383,19 +388,27 @@ def test_una_fila_sin_descripcion_queda_nula_y_se_informa(ctx: Escenario, tmp_pa
     """450003 sin descripción en el CSV se registra con descripción nula y el informe la nombra."""
     _base_y_csv(ctx, tmp_path, {par: texto for par, texto in descripciones_base().items() if par[0] != "450003"})
     correr(ctx, aplicar=True)
-    assert informe(ctx, FILA_NUEVA) == 5
+    assert informe(ctx, FILA_NUEVA) == FILAS_NUEVAS
     assert "450003 PI 1.3" in ctx.extras["corrida"].stdout, ctx.extras["corrida"].stdout
     assert ctx.filas("SELECT pm.descripcion_instrumento FROM abet.plan_medicion pm JOIN abet.asignatura a USING (asignatura_id)"
-                     " WHERE a.codigo = '450003'") == [(None,)]
+                     " WHERE a.codigo = '450003'") == [(None,)] * 3
 
 
 def test_una_fila_de_la_base_que_el_guion_no_declara_se_informa_y_no_se_borra(ctx: Escenario, tmp_path: Path) -> None:
-    """Una fila de 450003 con el PI 1.1, que D-66 no declara, sigue en la base y el informe la nombra."""
+    """Una fila de 450003 con el PI 2.1, que D-66 no declara, sigue en la base y el informe la nombra."""
     _base_y_csv(ctx, tmp_path, descripciones_base())
-    CP.plan(ctx.api.dueno, "450003", ("1.1",))
+    # Con D-66 resuelta, el plan declara todos los PI de cada SO del curso. Para tener uno de más, el catálogo de esta base
+    # desechable le suma a 450003 el SO 2, que el de Ambiental no le da.
+    ctx.api.dueno.execute(
+        "INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id, instrumento_id)"
+        " SELECT o.catalogo_version_id, d.asignatura_id, o.so_id, o.instrumento_id FROM abet.asignatura_so o"
+        " JOIN abet.asignatura x ON x.asignatura_id = o.asignatura_id AND x.codigo = '450026'"
+        " JOIN abet.so s ON s.so_id = o.so_id AND s.numero = 2, abet.asignatura d WHERE d.codigo = '450003'"
+        " ON CONFLICT DO NOTHING")
+    CP.plan(ctx.api.dueno, "450003", ("2.1",))
     correr(ctx, aplicar=True)
-    assert "450003 PI 1.1" in ctx.extras["corrida"].stdout, ctx.extras["corrida"].stdout
-    assert plan_de_la_base(ctx)["450003"] == ("1.1", "1.3")
+    assert "450003 PI 2.1" in ctx.extras["corrida"].stdout, ctx.extras["corrida"].stdout
+    assert plan_de_la_base(ctx)["450003"] == ("1.1", "1.2", "1.3", "2.1")
 
 
 @pytest.mark.parametrize("marca", ["production", None], ids=["principal", "ninguna"])

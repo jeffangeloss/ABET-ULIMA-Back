@@ -649,6 +649,18 @@ NOMBRE_XLS_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-54.xls"
 NOMBRE_XLSX_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
 NOMBRE_XLS_411 = "gc_SINTETICO_20262_450002_411_fullgc_2026-11-04-14-40-10.xls"
 
+# Spec 016 (2026-12-07). El export de Blackboard Ultra con el idioma del usuario en español, de la 410 de 450004, con los
+# PI 6.2 y 6.1 en ese orden, el puntaje como «[Puntos totales: 4 Puntuación]» y las notas con coma decimal («3,00»).
+NOMBRE_CSV_ES_450004_410 = "gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv"
+ENCABEZADO_ES = (
+    "Apellidos", "Nombre", "Nombre de usuario", "ID de estudiante", "Último acceso", "Disponibilidad",
+    "ABET SO6.2 [Puntos totales: 4 Puntuación] |208381",
+    "ABET SO6.1 [Puntos totales: 4 Puntuación] |208380",
+    "Asistencia [Puntos totales: 100 Puntuación] |208356",
+)
+# Código y niveles en 6.2 y 6.1 de cada estudiante, inventados. Los códigos no se repiten con los demás exports.
+ESTUDIANTES_ES_450004_410 = ((99000067, 3, 4), (99000068, 2, 2), (99000069, 4, 3), (99000070, 1, 3))
+
 ULTIMO_ACCESO_TEXTO = "2026-10-21 21:43"
 ULTIMO_ACCESO_LIBRO = datetime(2026, 10, 21, 21, 43)
 POSICIONES_PI_REALES = {"5.1": 25, "5.2": 28, "5.3": 29, "4.1": 30, "4.2": 31}  # columna 1-based
@@ -747,6 +759,16 @@ def export_real_410(texto: bool = True) -> Export:
     return Export(HOJA_410 if not texto else "", encabezado_real(), _filas_reales(codigos, niveles, texto))
 
 
+def export_es_450004_410() -> Export:
+    """Export en español de la 410 de 450004, para escribir como .csv en UTF-8 con BOM y todo entre comillas."""
+    filas = tuple(
+        (f"Inventado {codigo - 99000000:02d}", "Estudiante", str(codigo), "", "2026-12-06 10:15", "Sí",
+         f"{n62},00", f"{n61},00", "100,00")
+        for codigo, n62, n61 in ESTUDIANTES_ES_450004_410
+    )
+    return Export("", ENCABEZADO_ES, filas)
+
+
 def export_real_411() -> Export:
     """Export de texto de la 411: códigos 99000012 a 99000022 y los niveles de la 410 en orden inverso."""
     codigos = tuple(codigo + DESPLAZAMIENTO_411 for _, codigo, _ in NIVELES_410)
@@ -841,6 +863,7 @@ def exports_reales() -> dict[str, bytes]:
         NOMBRE_XLS_410: xls_410,
         NOMBRE_XLSX_410: a_bytes(export_real_410(texto=False)),
         NOMBRE_XLS_411: a_texto(export_real_411(), separador="\t", codificacion="utf-16"),
+        NOMBRE_CSV_ES_450004_410: a_texto(export_es_450004_410()),
     }
 
 

@@ -31,12 +31,13 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
 5. El autor y el último autor dicen «ABET_SIS_MED», y la fecha de creación es la de la generación
    (BR-R17-07). El correo de quien sube la carga va solo en la hoja «Constancia» (valor provisional
    de D-12).
-6. El libro amplía los bloques y las frecuencias cuando la carga tiene cuatro o cinco PI, y la tabla de estudiantes
+6. El libro amplía los bloques y las frecuencias cuando la carga tiene de cuatro a seis PI, y la tabla de estudiantes
    (Tabla26, 142 filas en la plantilla) hacia abajo cuando la carga tiene más de 142 mediciones, con el formato de su
-   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06). Solo una carga con más de
-   cinco PI lanza SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones
-   corta la consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a cinco PI, que
-   suman 25 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
+   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06, y seis PI desde el
+   2026-12-07, porque el 450002 de Ambiental mide los seis de los SO 4 y 5). Solo una carga con más de seis PI lanza
+   SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones corta la
+   consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a seis PI, que suman
+   30 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
    tiene otro objeto que apunte a las filas de la tabla, que es el último bloque de la hoja, y plantillas/README.md lo
    documenta.
 7. B6 dice «Carrera de» más abet.carrera.nombre de la carrera de la carga, leída por abet.carga.carrera_id, y es
@@ -119,7 +120,7 @@ PRIMERA_FILA_DE_LA_TABLA = 43
 # Las filas de la tabla que trae la plantilla, de la 43 a la 184. Una carga con más mediciones la amplía hacia abajo.
 MEDICIONES_DE_LA_PLANTILLA = 142
 TABLA = "Tabla26"
-TOPE_DE_PI = 5
+TOPE_DE_PI = 6
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
 FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada en la base, "
@@ -270,7 +271,7 @@ def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
 
     carga_id es el de la carga PUBLICADA de una sección, o None si no la tiene. Comprueba en el orden de _generar() que
     la carga está PUBLICADA y tiene PI (SIN_CARGA_PUBLICADA), que cabe en la plantilla (SUPERA_PLANTILLA, BR-R17-08, solo
-    por tener más de cinco PI, porque la tabla de mediciones se amplía) y que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
+    por tener más de seis PI, porque la tabla de mediciones se amplía) y que su declaración vigente está completa (DECLARACION_PENDIENTE, BR-R17-12), y un motivo anterior manda sobre uno
     posterior. exigir_declaracion falso no lee la declaración, como en generar(). Solo lee, sin nombres ni correos, con
     la conexión y la transacción de quien llama, así que la ruta 17 y la ruta 19 la corren dentro de su transacción READ
     ONLY con REPEATABLE READ.

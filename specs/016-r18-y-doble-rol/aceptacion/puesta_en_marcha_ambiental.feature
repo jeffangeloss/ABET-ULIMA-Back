@@ -75,7 +75,7 @@ Característica: Puesta en marcha de Ambiental en la rama principal
     Dado una base con la marca «abet.entorno=production» y las secciones 410 de 450003 y de 450004 sin plan
     Y la huella que informa la corrida en seco con -v principal=1
     Cuando corre plan_ambiental_2026_2.sql con -v principal=1, -v aplicar=1 y -v esperado con esa huella
-    Entonces abet.plan_medicion tiene el PI 1.3 de 450003 y el PI 6.2 de 450004 en 2026-2
+    Entonces abet.plan_medicion tiene los PI 1.1, 1.2 y 1.3 de 450003 y los PI 6.1 y 6.2 de 450004 en 2026-2
     Y una segunda corrida informa 0 filas nuevas
 
   @spec016 @corte1 @US-138
@@ -88,7 +88,7 @@ Característica: Puesta en marcha de Ambiental en la rama principal
   Escenario: La sección con su plan nuevo queda lista para recibir exports
     Dado que el plan de 450004 se escribió en la base con la marca production
     Cuando "direccion.amb@example.invalid" pide GET /api/secciones con periodo "2026-2"
-    Entonces la sección 410 de 450004 trae tiene_plan igual a true y el PI 6.2
+    Entonces la sección 410 de 450004 trae tiene_plan igual a true y los PI 6.1 y 6.2
 
   @spec016 @corte1 @US-139
   Escenario: Con la marca production y --produccion se guarda la clave de un correo real autorizado

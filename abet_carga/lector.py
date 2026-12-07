@@ -35,8 +35,8 @@ J-20), que suma el .csv y el .xls de Blackboard.
    coma si no, y sin ninguno de los dos se detiene (SEPARADOR). csv lee el texto con comillas dobles y
    strict=True. Una comilla mal cerrada da COMILLAS, un campo de más de 131 072 caracteres, el límite
    por omisión de csv que el lector no cambia, da CAMPO_LARGO, y un registro de más de 16 384
-   columnas da COLUMNAS. Una primera línea con «;» cuyo encabezado no trae Username ni Student ID es
-   un export separado por punto y coma, y se detiene con SEPARADOR. Todos esos casos responden
+   columnas da COLUMNAS. Una primera línea con «;» cuyo encabezado no trae la columna del código, ni en inglés ni en
+   español, es un export separado por punto y coma, y se detiene con SEPARADOR. Todos esos casos responden
    NO_SE_PUDO_ABRIR, y el detalle va solo al registro (BR-CARGA-08). Ninguna excepción original se
    encadena, porque un UnicodeDecodeError lleva los bytes del archivo. El texto no tiene hoja, así que
    LibroLeido.hoja es None, y sus celdas llegan como texto a la misma clasificación y a las mismas
@@ -76,8 +76,12 @@ Name, First Name, Last Access, Availability y las actividades, antes de pasar a 
 lector lo cierra antes de devolver el resultado. El nombre de la hoja llega hasta 100 caracteres, el
 ancho de archivo_origen.hoja, aunque Excel no pase de 31.
 
-El código sale de Username y, si el archivo no la trae, de Student ID (BR-CARGA-15). Una columna es
-de PI cuando sus primeros 200 caracteres, sin espacios a los lados, empiezan por «ABET» opcional,
+El código sale de Username y, si el archivo no la trae, de Student ID (BR-CARGA-15). Desde el 2026-12-07 «Nombre de
+usuario» vale lo mismo que Username y «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el Total
+Pts también se reconoce como «[Puntos totales: 4 Puntuación]», que es como Blackboard Ultra rotula el export cuando el
+idioma del usuario es español.
+
+Una columna es de PI cuando sus primeros 200 caracteres, sin espacios a los lados, empiezan por «ABET» opcional,
 «SO» o «PI» opcional y número, punto, número y «[», con cero a tres espacios ASCII entre las partes,
 como «ABET SO5.1 [Total Pts: 100 Score] |9000051», «ABET SO 5.3 [» o «5.1 [Total Pts: 4 Score]»
 (J-19, la misma regla de ck_carga_columna_encabezado en V1_10). «6.10 [» es el PI 6.10 y nunca el
@@ -134,7 +138,9 @@ MAXIMAS_FILAS_DE_DATOS = 5_000
 # lejana, o una línea vacía del texto, no suman, porque no cuestan el relleno hasta XFD.
 MAXIMAS_CELDAS = 1_000_000
 EXTENSIONES = (".xlsx", ".csv", ".xls")
-COLUMNAS_DE_CODIGO = ("Username", "Student ID")
+# Cada grupo es una columna de código con sus nombres en inglés y, desde el 2026-12-07, en español, que es como Blackboard
+# Ultra rotula el export cuando el idioma del usuario es español. El primer grupo manda sobre el segundo (BR-CARGA-15).
+COLUMNAS_DE_CODIGO = (("Username", "Nombre de usuario"), ("Student ID", "ID de estudiante"))
 
 _FIRMA_ZIP = b"PK\x03\x04"
 _FIRMA_OLE = bytes.fromhex("D0CF11E0A1B11AE1")
@@ -157,7 +163,9 @@ _MARCAS_DE_MACRO_O_VINCULO = (
 _ENCABEZADO_DE_PI = re.compile(
     r"(?:[Aa][Bb][Ee][Tt] {0,3})?(?:(?:[Ss][Oo]|[Pp][Ii]) {0,3})?(?P<pi>[0-9]+\.[0-9]+) {0,3}\[", re.ASCII
 )
-_TOTAL_PTS = re.compile(r"\[Total Pts:\s*(?:up to\s+)?(?P<puntos>[0-9]+(?:[.,][0-9]+)?)", re.IGNORECASE)
+_TOTAL_PTS = re.compile(
+    r"\[(?:Total Pts|Puntos totales):\s*(?:up to\s+)?(?P<puntos>[0-9]+(?:[.,][0-9]+)?)", re.IGNORECASE
+)
 _COLUMNA_DE_BLACKBOARD = re.compile(r"\|\s*(?P<bb>[0-9]{1,12})\s*$")
 _CENTESIMA = Decimal("0.01")
 _PUNTAJE_MAXIMO = Decimal("9999.99")
@@ -411,9 +419,10 @@ def _clasificar(encabezado: Sequence[object]) -> tuple[ColumnaLeida, ...]:
 
 def _posicion_del_codigo(textos: Sequence[str]) -> int | None:
     """Posición de Username o, si el archivo no la trae, de Student ID (BR-CARGA-07 y BR-CARGA-15)."""
-    for nombre in COLUMNAS_DE_CODIGO:
-        if nombre in textos:
-            return textos.index(nombre) + 1
+    for nombres in COLUMNAS_DE_CODIGO:
+        posiciones = [textos.index(nombre) + 1 for nombre in nombres if nombre in textos]
+        if posiciones:
+            return min(posiciones)
     return None
 
 

@@ -95,15 +95,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-04 | carga-export | 1 | Ninguna | Con escenario |
 | BR-CARGA-05 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-06 | carga-export | 4 | Ninguna | Con escenario |
-| BR-CARGA-07 | carga-export | 7 | Ninguna | Con escenario |
+| BR-CARGA-07 | carga-export | 8 | tests/test_lector.py | Con escenario |
 | BR-CARGA-08 | carga-export | 2 | Ninguna | Con escenario |
 | BR-CARGA-09 | carga-export | 6 | Ninguna | Con escenario |
 | BR-CARGA-10 | carga-export | 4 | Ninguna | Con escenario |
 | BR-CARGA-11 | carga-export | 9 | Ninguna | Con escenario |
 | BR-CARGA-12 | carga-export | 1 | Ninguna | Con escenario |
 | BR-CARGA-13 | carga-export | 3 | Ninguna | Con escenario |
-| BR-CARGA-14 | carga-export | 9 | Ninguna | Con escenario |
-| BR-CARGA-15 | carga-export | 9 | Ninguna | Con escenario |
+| BR-CARGA-14 | carga-export | 10 | tests/test_lector.py | Con escenario |
+| BR-CARGA-15 | carga-export | 10 | tests/test_lector.py | Con escenario |
 | BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
 | BR-CARGA-17 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-18 | carga-export | 6 | Ninguna | Con escenario |
@@ -140,7 +140,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-05 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |
-| BR-R17-08 | r17 | 6 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_mas_de_cinco_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
+| BR-R17-08 | r17 | 7 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas, test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
 | BR-R17-09 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-10 | r17 | 7 | Ninguna | Con escenario |
 | BR-R17-11 | r17 | 4 | tests/test_r17.py, tests/test_descripcion_instrumento.py | Con escenario |

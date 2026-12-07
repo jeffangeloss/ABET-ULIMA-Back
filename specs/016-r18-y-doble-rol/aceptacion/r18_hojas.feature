@@ -30,6 +30,14 @@ Característica: Hojas del R-18 propuesto
     Y el orden de las filas es el de la ruta 20, por SO y por PI
 
   @spec016 @corte1 @US-130
+  Escenario: Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones
+    # Cambio del 2026-12-07 (BR-R18-04). Stefanny decidió que cada curso de Ambiental mide todos los PI de cada SO, y el
+    # 450002 queda con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3. El R-18 no tiene tope de PI ni plantilla.
+    Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y declaración vigente en sus seis PI, del 4.1 al 5.3
+    Cuando la coordinación descarga el R-18 de 450002
+    Entonces «Indicadores del curso», «Por sección» y «Acciones de mejora» traen una fila por cada uno de los seis PI, en el orden de SO y PI
+
+  @spec016 @corte1 @US-130
   Escenario: Los niveles de las secciones suman los del curso en cada PI
     Dado que 450002 tiene en 2026-2 la sección 410 con los niveles 1, 2, 4 y 4 en el PI 5.1 y la 411 con 2, 2, 1 y 1
     Cuando la coordinación descarga el R-18 de 450002

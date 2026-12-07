@@ -6,6 +6,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- El lector de exports reconoce los encabezados de Blackboard Ultra con el idioma del usuario en español: «Nombre de usuario» vale lo mismo que Username, «ID de estudiante» lo mismo que Student ID, con la misma precedencia, y el puntaje se reconoce también como «[Puntos totales: 4 Puntuación]», con la coma o el punto decimal (BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15, cambio del 2026-12-07). Antes, una prueba en el Blackboard Ultra de staging mostró que ese export se rechazaba entero con COLUMNA_CODIGO_AUSENTE. El mensaje del rechazo no cambia. Suma el export inventado `gc_SINTETICO_20262_450004_410_fullgc_2026-12-07-10-15-00_es.csv`.
+
+### Cambiado
+
+- El R-17 admite hasta seis PI (BR-R17-08, cambio del 2026-12-07): `r17.TOPE_DE_PI` pasa de 5 a 6, y `SUPERA_PLANTILLA` y el 422 quedan solo para más de seis. D-66 la resolvió Stefanny el 2026-12-07: cada curso de Ambiental mide todos los PI de cada SO, así que 450002 queda con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3. `db/datos/plan_ambiental_2026_2.sql` declara 18 pares (450001: 2.1, 2.2, 7.1 y 7.2; 450002: 4.1 a 5.3; 450003: 1.1 a 1.3; 450004: 6.1 y 6.2; 450046: 1.1 a 1.3) y registra 15 filas nuevas. El R-18 ya trae seis PI sin cambios de código, y una prueba lo comprueba.
+
 - Revisión de la spec 016. La etapa SIN_PROFESOR de la ruta 17 y las consultas `cursos_listos_prueba.sql`, `secciones_sin_docente.sql` y `profesores_sin_nombre.sql` cuentan como docente a la cuenta COORDINADOR activa con la sección dentro de su alcance, así que la sección que dicta el Director da SIN_CARGA y CON_RECHAZO después de un rechazo, y la fila fuera de su alcance sigue sin contar (BR-AVANCE-03, BR-ACCESO-17). El aviso COORDINADOR de la programación dice «no podrá subir ni declarar» a una cuenta dada de baja. BR-R18-03 y la tabla de la spec 016 dicen lo que hace el código.
 
 ### Agregado

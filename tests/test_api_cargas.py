@@ -388,11 +388,7 @@ def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
     declaracion = cliente.post(f"/api/cargas/{carga}/mejora/declaracion", json={"version": borrador.json()["version"]})
     assert declaracion.status_code == 201
     respuesta = cliente.get(f"/api/cargas/{carga}/r17.xlsx")
-    if len(pis) == 6:
-        assert respuesta.status_code == 422
-        assert respuesta.json() == {"detail": "La sección supera las filas de la plantilla del R-17."}
-        assert "content-disposition" not in respuesta.headers
-        return
+    # BR-R17-08, 2026-12-07. Con la D-66 resuelta, 450002 mide seis PI y su R-17 sale igual que con cinco.
     assert respuesta.status_code == 200
     assert respuesta.headers["content-disposition"] == 'attachment; filename="R017_450002_410_2026-2_PROVISIONAL.xlsx"'
     ruta = tmp_path / "R017_450002_410_2026-2_PROVISIONAL.xlsx"
@@ -402,17 +398,23 @@ def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
         libro = load_workbook(datos)
     hoja = libro["Cursos de Carrera"]
     assert hoja["B15"].value == "Student Outcome (SO) 4 y 5"
-    for columna, filas_del_bloque in (("B", range(17, 22)), ("B", range(26, 31)), ("K", range(31, 36))):
+    n = len(pis)
+    # Cada PI de más baja una fila el bloque II, las frecuencias y los recuadros (BR-R17-08).
+    for columna, filas_del_bloque in (("B", range(17, 17 + n)), ("B", range(21 + n, 21 + 2 * n)),
+                                      ("K", range(26 + n, 26 + 2 * n))):
         assert tuple(hoja[f"{columna}{fila}"].value for fila in filas_del_bloque) == pis
     combinadas = {str(rango) for rango in hoja.merged_cells.ranges}
-    for fila in range(25, 31):
+    for fila in range(20 + n, 21 + 2 * n):
         assert {f"C{fila}:D{fila}", f"E{fila}:F{fila}", f"H{fila}:I{fila}"} <= combinadas
-    assert all(f"PI {pi}" in hoja["B33"].value and f"PI {pi}" in hoja["B38"].value for pi in pis)
-    assert (hoja["M26"].value, hoja["M27"].value, hoja["M28"].value) == (10, 10, 0.5)
-    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B46:F188", "B46:F188")
-    assert all(hoja[f"D{fila}"].value is None for fila in range(47, 67))
-    assert [hoja[f"C{fila}"].value for fila in range(47, 67)] == [pi for pi in pis for _ in range(4)]
-    assert hoja["E67"].value is None and libro.sheetnames[-1] == "Constancia"
+    assert all(f"PI {pi}" in hoja[f"B{23 + 2 * n}"].value and f"PI {pi}" in hoja[f"B{28 + 2 * n}"].value for pi in pis)
+    # Cada PI tiene un estudiante en cada nivel, así que hay 2 por PI en los niveles 1 y 2 y otros 2 en los 3 y 4.
+    assert tuple(hoja[f"M{21 + n + desplazo}"].value for desplazo in range(3)) == (2 * n, 2 * n, 0.5)
+    primera, ultima = 37 + 2 * n, 37 + 2 * n + 4 * n
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == (
+        (f"B{36 + 2 * n}:F{178 + 2 * n}",) * 2)
+    assert all(hoja[f"D{fila}"].value is None for fila in range(primera, ultima))
+    assert [hoja[f"C{fila}"].value for fila in range(primera, ultima)] == [pi for pi in pis for _ in range(4)]
+    assert hoja[f"E{ultima}"].value is None and libro.sheetnames[-1] == "Constancia"
     assert all(celda.data_type != "f" for pagina in libro for fila in pagina.iter_rows() for celda in fila)
 
 

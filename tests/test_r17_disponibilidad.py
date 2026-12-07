@@ -97,13 +97,25 @@ def base_disponible(base_desechable: ModuleType) -> Iterator[tuple[Any, dict[str
                 conexion, asignatura="450012", numero="401", pis=["2.1", "2.2", "7.1", "7.2"],
                 nombre_archivo="export_450012_401.xlsx", hoja="gc_SINTETICO_20262_450012_401_f",
                 filas=CARGAS.filas_inventadas(1, desde=99000421, niveles=(3, 3, 3, 3)))
-            # Una de seis PI, que la plantilla no admite, y además sin declaración, para ver qué motivo manda.
+            # Una de seis PI, que cabe desde BR-R17-08 (2026-12-07), y una de siete, que la plantilla no admite, sin
+            # declaración, para ver qué motivo manda. 450024 tributa los SO 1 y 7, y la base desechable le suma el SO 2.
             pis_6 = ["2.1", "2.2", "3.1", "3.2", "6.1", "6.2"]
             CARGAS.plan(conexion, "450026", pis_6)
-            ids["supera_sin_declaracion"] = CARGAS.publicar(
+            ids["seis_pi"] = CARGAS.publicar(
                 conexion, asignatura="450026", numero="401", pis=pis_6, nombre_archivo="export_450026_401.xlsx",
                 hoja="gc_SINTETICO_20262_450026_401_f", filas=CARGAS.filas_inventadas(3, desde=99000901, niveles=(3,) * 6))
-            for clave in ("142", "143", "cuatro_pi"):
+            conexion.execute(
+                "INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id, instrumento_id) "
+                "SELECT o.catalogo_version_id, d.asignatura_id, o.so_id, o.instrumento_id "
+                "FROM abet.asignatura_so o JOIN abet.asignatura x ON x.asignatura_id = o.asignatura_id "
+                "AND x.codigo = '450026' JOIN abet.so s ON s.so_id = o.so_id AND s.numero = 2, abet.asignatura d "
+                "WHERE d.codigo = '450024' ON CONFLICT DO NOTHING")
+            pis_7 = ["1.1", "1.2", "1.3", "2.1", "2.2", "7.1", "7.2"]
+            CARGAS.plan(conexion, "450024", pis_7)
+            ids["supera_sin_declaracion"] = CARGAS.publicar(
+                conexion, asignatura="450024", numero="401", pis=pis_7, nombre_archivo="export_450024_401.xlsx",
+                hoja="gc_SINTETICO_20262_450024_401_f", filas=CARGAS.filas_inventadas(3, desde=99000911, niveles=(3,) * 7))
+            for clave in ("142", "143", "cuatro_pi", "seis_pi"):
                 CARGAS.declarar(conexion, ids[clave])
         yield base, ids
 
@@ -115,7 +127,7 @@ def _disponibilidad(base: Any, carga_id: int | None, **opciones: Any) -> r17.Dis
 
 CASOS = {
     "lista": LISTO, "142": LISTO, "sin_nada": PENDIENTE, "solo_borrador": PENDIENTE, "incompleta": PENDIENTE,
-    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": LISTO, "cuatro_pi": LISTO,
+    "vigente_incompleta": PENDIENTE, "rechazada": SIN_CARGA, "143": LISTO, "cuatro_pi": LISTO, "seis_pi": LISTO,
     "supera_sin_declaracion": SUPERA,
 }
 
@@ -139,20 +151,21 @@ def test_br_r17_16_mas_de_142_mediciones_ya_no_dan_supera_plantilla(base_disponi
     assert r17.MEDICIONES_DE_LA_PLANTILLA == 142
 
 
-def test_br_r17_16_seis_pi_no_caben_y_siguen_en_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
+def test_br_r17_16_seis_pi_caben_y_siete_siguen_en_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
     base, ids = base_disponible
-    assert r17.TOPE_DE_PI == 5
+    assert r17.TOPE_DE_PI == 6
+    assert _disponibilidad(base, ids["seis_pi"]) == LISTO
     assert _disponibilidad(base, ids["supera_sin_declaracion"]) == SUPERA
 
 
 def test_br_r17_16_cuatro_pi_caben_y_mas_pi_que_el_tope_no_caben(
     base_disponible: tuple[Any, dict[str, int]], monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """El R-17 amplía sus bloques hasta cinco PI (BR-R17-08, 2026-12-03), así que una carga de cuatro sale lista."""
+    """El R-17 amplía sus bloques hasta seis PI (BR-R17-08, 2026-12-07), así que una carga de cuatro sale lista."""
     base, ids = base_disponible
-    assert r17.TOPE_DE_PI == 5
+    assert r17.TOPE_DE_PI == 6
     assert _disponibilidad(base, ids["cuatro_pi"]) == LISTO
-    # Con el tope bajado a tres, la misma carga ya no cabe, como una de seis PI con el tope real.
+    # Con el tope bajado a tres, la misma carga ya no cabe, como una de siete PI con el tope real.
     monkeypatch.setattr(r17, "TOPE_DE_PI", 3)
     assert _disponibilidad(base, ids["cuatro_pi"]) == SUPERA
 

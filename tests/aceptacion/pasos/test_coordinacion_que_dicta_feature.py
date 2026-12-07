@@ -43,6 +43,11 @@ def test_sube_en_la_seccion_que_dicta_y_su_rol_sigue_siendo_coordinador() -> Non
     """T036."""
 
 
+@scenario(DICTA, "El export de Blackboard Ultra con el idioma en español se carga igual que el de inglés")
+def test_el_export_de_ultra_en_espanol_se_carga_igual() -> None:
+    """BR-CARGA-07, BR-CARGA-14 y BR-CARGA-15, cambio del 2026-12-07."""
+
+
 @scenario(DICTA, "Sin fila en docente_seccion no sube aunque la sección esté en su alcance")
 def test_sin_fila_en_docente_seccion_no_sube() -> None:
     """T036."""
@@ -116,6 +121,11 @@ def _sesion_con_fila_de_docente(ctx: Escenario, correo: str) -> None:
     # La fila de docente cae fuera de su alcance, que es solo 450010, así que la prueba es lo que no le da.
     C.cuenta_coordinador(ctx.api.dueno, correo, dicta=("450004", "410"))
     _con_sesion(ctx, correo)
+
+
+@given(parsers.re(r'que el plan de 450004 en 2026-2 trae los PI 6\.1 y 6\.2'))
+def _plan_de_450004_con_dos_pi(ctx: Escenario) -> None:
+    C.plan(ctx.api.dueno, "450004", ("6.1", "6.2"))
 
 
 @given(parsers.re(r'que "(?P<correo>[^"]+)" tiene la sesión iniciada y 450004 sección 410 tiene su carga PUBLICADA'))
@@ -208,6 +218,14 @@ def _es_201(ctx: Escenario) -> None:
     assert leida.status_code == 200 and leida.json() == cuerpo
     assert ctx.cuenta("carga", "carga_id = %s AND subida_por = %s", cuerpo["carga_id"],
                       ctx.usuario_id(ctx.extras["con_sesion"])) == 1
+
+
+@then(parsers.re(r'la constancia dice 4 filas leídas y aceptadas, ningún rechazo ni aviso, y los PI 6\.1 y 6\.2 con puntaje 4'))
+def _constancia_del_export_en_espanol(ctx: Escenario) -> None:
+    cuerpo = ctx.respuesta.json()
+    assert (cuerpo["filas_leidas"], cuerpo["filas_aceptadas"], cuerpo["filas_rechazadas"]) == (4, 4, 0)
+    assert cuerpo["avisos"] == [] and cuerpo["rechazos"] == []
+    assert cuerpo["columnas"] == [{"pi": "6.1", "puntaje_maximo_declarado": 4}, {"pi": "6.2", "puntaje_maximo_declarado": 4}]
 
 
 @then(parsers.re(r'su rol sigue siendo COORDINADOR en acceso\.usuario_autorizado'))

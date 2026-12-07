@@ -8,7 +8,7 @@ localhost:5432.
 - Los Antecedentes arman la siembra de Química en 2026-1 con el plan de 5643 (variante «quimica_plan» de conftest.py).
   Las cargas son las de publicar_seccion_de_quimica(), y la declaración, la de tests/cargas_de_prueba.declarar().
 - El tope de PI de la plantilla se baja en la prueba con monkeypatch, como pide el vocabulario del .feature, para no
-  armar un plan de seis PI. Desde BR-R17-08 (2026-12-06) las mediciones ya no cuentan, porque la tabla se amplía.
+  armar un plan de siete PI. Desde BR-R17-08 (2026-12-06) las mediciones ya no cuentan, porque la tabla se amplía.
 - El tercer escenario compara la ruta 17 con la ruta 7 y con la ruta 19, que llegó con T023 de la spec 012. Una respuesta
   distinta del 200 de la ruta 19 hace fallar el escenario, y ya no se omite la mitad del .zip.
 """
