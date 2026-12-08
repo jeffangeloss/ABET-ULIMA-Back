@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- T030 a T032 de la spec 011 suman la ruta 23 (`GET /api/resumen-curso/evolucion`) y las rutas 24 y 25 (`GET /api/resumen-carrera/competencias` y `GET /api/resumen-carrera/competencias/evolucion`), con el filtro de profesor y el alcance de la coordinación, para P9 y P10.
 - `sembrar_demostracion.py` se detiene antes de escribir ante una base sin la marca `abet.entorno`, salvo en el clúster desechable de `scripts/api_local.sh`.
 - T024 y T025 de la spec 011 suman `db/herramientas/sembrar_demostracion.py`, que respalda, toma la huella, comprueba una sola vez el rango de códigos de todos los manifiestos y siembra y ensaya la demostración por periodo y asignatura, con `--rama demo|develop|principal` y `--confirmo-principal` sin abreviaturas. Una carga de la demostración que no quedó publicada detiene la siembra. `scripts/api_local.sh` carga la demostración antes del ensayo de 5643 en 2026-1 y ya no usa `db/pruebas/datos_sinteticos.sql`.
 - T020, T021 y T023 de la spec 011 suman dos semillas inventadas, la del historial de 5643 en 2025-1 y 2025-2 y la de competencias de Ambiental en 2024-2, en seco salvo con `-v aplicar=1`. El ensayo de capacitación acepta manifiestos de uno o varios PI y concilia cada PI por separado, con `SIN_EVIDENCIA` fuera del denominador de calificados. La guarda de la semilla de Química de la spec 008 acepta los alcances históricos de 5643 y sigue rechazando los de otro curso.

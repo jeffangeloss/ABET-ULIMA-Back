@@ -27,9 +27,9 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 ## Fase 3 · Back
 
-- [ ] T030 [Back] Escribir primero las pruebas de US-100 y después la ruta 23 en `app/rutas/resumen_curso.py`. Leer los docentes de las secciones visibles, aplicar el filtro de FR-010, reutilizar `resumen_del_curso()` por periodo en una sola transacción y devolver `desaprobados` y periodos y secciones por porcentaje descendente. Probar el alcance, la lista cerrada, los nulos y los empates. Registrar la ruta y los pasos [US-100] · 6 h
-- [ ] T031 [Back] Escribir primero las pruebas de US-102 y después la consulta de competencias y la ruta 24. Aplicar el filtro a las secciones visibles de FR-005 antes de agregarlas, tomar los docentes sin multiplicar mediciones y devolver nombres, promedio de sección y desaprobados. Probar orden descendente de secciones, nulos, alcance, validación, lista cerrada y 0 mediciones sin estadío [US-102] · 8 h
-- [ ] T032 [Back] Escribir primero las pruebas de US-104 y después la ruta 25 con la consulta filtrada de T031 por periodo visible, las opciones de profesor de la competencia y las listas cerradas. Probar su concordancia con la ruta 24 y la validación de competencia, carrera y profesor [US-104] · 3,5 h
+- [x] T030 [Back] Escribir primero las pruebas de US-100 y después la ruta 23 en `app/rutas/resumen_curso.py`. Leer los docentes de las secciones visibles, aplicar el filtro de FR-010, reutilizar `resumen_del_curso()` por periodo en una sola transacción y devolver `desaprobados` y periodos y secciones por porcentaje descendente. Probar el alcance, la lista cerrada, los nulos y los empates. Registrar la ruta y los pasos [US-100] · 6 h
+- [x] T031 [Back] Escribir primero las pruebas de US-102 y después la consulta de competencias y la ruta 24. Aplicar el filtro a las secciones visibles de FR-005 antes de agregarlas, tomar los docentes sin multiplicar mediciones y devolver nombres, promedio de sección y desaprobados. Probar orden descendente de secciones, nulos, alcance, validación, lista cerrada y 0 mediciones sin estadío [US-102] · 8 h
+- [x] T032 [Back] Escribir primero las pruebas de US-104 y después la ruta 25 con la consulta filtrada de T031 por periodo visible, las opciones de profesor de la competencia y las listas cerradas. Probar su concordancia con la ruta 24 y la validación de competencia, carrera y profesor [US-104] · 3,5 h
 
 ## Fase 4 · Front
 

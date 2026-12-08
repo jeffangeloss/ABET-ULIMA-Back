@@ -38,6 +38,7 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
@@ -290,3 +291,194 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
     with conexion.cursor(row_factory=dict_row) as cursor:
         return [{"codigo": f["codigo"], "nombre": f["nombre"]}
                 for f in cursor.execute(_CURSOS_CON_PLAN, {"secciones": list(secciones)}).fetchall()]
+
+
+# Matriz de competencias de la carrera (BR-RESULTADOS-17, spec 011).
+
+_COMPETENCIAS_VIGENTES = """
+SELECT ca.codigo, ca.nombre, co.codigo AS competencia, co.nombre AS nombre_competencia,
+       ARRAY(SELECT s.numero FROM abet.competencia_so cs JOIN abet.so s USING (so_id)
+             WHERE cs.competencia_id = co.competencia_id ORDER BY s.numero) AS resultados,
+       EXISTS (SELECT 1 FROM abet.seccion s
+               JOIN abet.plan_estudios pe ON pe.asignatura_id = s.asignatura_id
+               WHERE s.periodo_id = v.periodo_id AND pe.catalogo_version_id = v.catalogo_version_id
+                 AND s.seccion_id = ANY(CAST(%(secciones)s AS int[]))) AS tiene_secciones
+FROM abet.carrera ca
+LEFT JOIN abet.periodo p ON p.codigo = %(periodo)s
+LEFT JOIN abet.catalogo_vigencia v ON v.carrera_id = ca.carrera_id AND v.periodo_id = p.periodo_id
+LEFT JOIN abet.competencia co ON co.catalogo_version_id = v.catalogo_version_id
+ AND EXISTS (SELECT 1 FROM abet.asignatura_competencia ac WHERE ac.catalogo_version_id = v.catalogo_version_id)
+WHERE ca.codigo = %(carrera)s
+ORDER BY co.tipo = 'ESPECIFICA', CAST(substring(co.codigo FROM 2) AS int)
+"""
+
+_PLAN_DE_COMPETENCIAS = """
+SELECT co.codigo AS competencia, ac.estadio, s.seccion_id, s.numero, a.codigo AS asignatura, a.nombre,
+       pi.codigo AS pi, pm.carrera_id
+FROM abet.periodo p
+JOIN abet.seccion s USING (periodo_id)
+JOIN abet.asignatura a USING (asignatura_id)
+JOIN abet.plan_medicion pm ON pm.periodo_id = s.periodo_id AND pm.asignatura_id = s.asignatura_id
+JOIN abet.carrera ca ON ca.carrera_id = pm.carrera_id
+JOIN abet.catalogo_vigencia v ON v.periodo_id = p.periodo_id AND v.carrera_id = pm.carrera_id
+                            AND v.catalogo_version_id = pm.catalogo_version_id
+JOIN abet.plan_estudios pe ON pe.catalogo_version_id = v.catalogo_version_id AND pe.asignatura_id = a.asignatura_id
+JOIN abet.asignatura_competencia ac ON ac.catalogo_version_id = pe.catalogo_version_id
+                                  AND ac.asignatura_id = pe.asignatura_id
+JOIN abet.competencia co ON co.competencia_id = ac.competencia_id
+JOIN abet.competencia_so cs ON cs.competencia_id = co.competencia_id AND cs.so_id = pm.so_id
+JOIN abet.pi pi ON pi.pi_id = pm.pi_id
+WHERE p.codigo = %(periodo)s AND ca.codigo = %(carrera)s
+  AND s.seccion_id = ANY(CAST(%(secciones)s AS int[]))
+  AND (CAST(%(competencia)s AS text) IS NULL OR co.codigo = %(competencia)s)
+"""
+
+_CIFRAS_DE_COMPETENCIAS = """
+WITH plan AS (
+""" + _PLAN_DE_COMPETENCIAS + """
+), conteos AS (
+    SELECT plan.competencia, plan.estadio, plan.seccion_id, plan.pi,
+           SUM(v.n_nivel_1) AS n1, SUM(v.n_nivel_2) AS n2, SUM(v.n_nivel_3) AS n3, SUM(v.n_nivel_4) AS n4,
+           SUM(v.n_total - v.n_sin_evidencia) AS calificados, SUM(v.n_sin_evidencia) AS sin_evidencia,
+           CASE WHEN COUNT(v.nivel_esperado) = COUNT(*) AND COUNT(DISTINCT v.nivel_esperado) = 1
+                THEN MAX(v.nivel_esperado) END AS nivel_esperado,
+           CASE WHEN COUNT(v.n_esperado_o_superior) = COUNT(*) AND COUNT(DISTINCT v.nivel_esperado) = 1
+                THEN SUM(v.n_esperado_o_superior) END AS logrados,
+           CASE WHEN COUNT(objetivo.valor_numero) = COUNT(*) AND COUNT(DISTINCT objetivo.valor_numero) = 1
+                THEN MAX(v.meta_logro_pct) END AS meta_pct,
+           bool_or(v.provisional) AS provisional
+    FROM plan
+    JOIN abet.carga c ON c.seccion_id = plan.seccion_id AND c.carrera_id = plan.carrera_id AND c.estado = 'PUBLICADA'
+    JOIN abet.v_r17_por_pi v ON v.carga_id = c.carga_id AND v.pi = plan.pi
+    LEFT JOIN abet.parametro_valor objetivo ON objetivo.conjunto_reglas_id = c.conjunto_reglas_id
+                                          AND objetivo.clave = 'META_LOGRO' AND objetivo.estado = 'DEFINIDO'
+    GROUP BY plan.competencia, plan.estadio, GROUPING SETS ((), (plan.seccion_id), (plan.pi))
+)
+SELECT *, ROUND(100.0 * logrados / NULLIF(calificados, 0), 1) AS pct_sobre_calificados,
+          ROUND((n1 + 2*n2 + 3*n3 + 4*n4) / NULLIF(n1 + n2 + n3 + n4, 0), 2) AS promedio_nivel
+FROM conteos
+"""
+
+_ESTADIOS = ("INICIAL", "REFUERZO", "LOGRADO")
+
+
+@dataclass(frozen=True)
+class PlanDeCompetencias:
+    carrera: dict[str, str | None]
+    competencias: list[dict[str, Any]]
+    filas: list[dict[str, Any]]
+    tiene_secciones: bool
+
+
+def plan_de_competencias(
+    conexion: Connection[Any], periodo: str, carrera: str, visibles: Sequence[int], competencia: str | None = None,
+) -> PlanDeCompetencias:
+    """Plan de las secciones visibles y metadatos de la versión vigente, antes del filtro docente."""
+    parametros = {"periodo": periodo, "carrera": carrera, "secciones": list(visibles), "competencia": competencia}
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        catalogo = cursor.execute(_COMPETENCIAS_VIGENTES, parametros).fetchall()
+        competencias = [r for r in catalogo if r["competencia"] is not None
+                        and (competencia is None or r["competencia"] == competencia)]
+        filas = cursor.execute(_PLAN_DE_COMPETENCIAS, parametros).fetchall() if competencias and visibles else []
+    metadatos = catalogo[0] if catalogo else {}
+    return PlanDeCompetencias({"codigo": carrera, "nombre": metadatos.get("nombre")}, competencias, filas,
+                              bool(metadatos.get("tiene_secciones")))
+
+
+def resumen_de_competencias(
+    conexion: Connection[Any], periodo: str, plan: PlanDeCompetencias, nombres: dict[int, list[str]],
+    profesor: str | None, competencia: str | None = None,
+) -> list[dict[str, Any]]:
+    """Calcula la matriz y su detalle con las secciones que cumplen el filtro de profesor."""
+    por_estadio: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for fila in plan.filas:
+        if profesor is None or profesor in nombres.get(fila["seccion_id"], ()):
+            por_estadio[fila["competencia"], fila["estadio"]].append(fila)
+    secciones = sorted({r["seccion_id"] for filas in por_estadio.values() for r in filas})
+    cifras = {}
+    if secciones:
+        with conexion.cursor(row_factory=dict_row) as cursor:
+            filas = cursor.execute(_CIFRAS_DE_COMPETENCIAS, {
+                "periodo": periodo, "carrera": plan.carrera["codigo"], "secciones": secciones, "competencia": competencia,
+            })
+            cifras = {(r["competencia"], r["estadio"], r["seccion_id"], r["pi"]): r for r in filas}
+
+    matriz = []
+    for fila in plan.competencias:
+        codigo = fila["competencia"]
+        resultados = fila["resultados"]
+        estadios = [_estadio(codigo, e, por_estadio[codigo, e], cifras, nombres) for e in _ESTADIOS] if resultados else []
+        matriz.append({
+            "codigo": codigo, "nombre": fila["nombre_competencia"], "so": resultados[0] if len(resultados) == 1 else None,
+            "pis": sorted({pi["pi"] for e in estadios for pi in e["pis"]}, key=orden_de_pi), "estadios": estadios,
+        })
+    return matriz
+
+
+def _estadio(
+    codigo: str, estadio: str, plan: list[dict[str, Any]],
+    cifras: dict[tuple[str, str, int | None, str | None], dict[str, Any]], nombres: dict[int, list[str]],
+) -> dict[str, Any]:
+    agregadas = cifras.get((codigo, estadio, None, None))
+    secciones_por_asignatura: dict[str, dict[str, Any]] = {}
+    for seccion in {fila["seccion_id"]: fila for fila in plan}.values():
+        asignatura = secciones_por_asignatura.setdefault(seccion["asignatura"], {
+            "codigo": seccion["asignatura"], "nombre": seccion["nombre"], "secciones": [],
+        })
+        identificador = seccion["seccion_id"]
+        fila = cifras.get((codigo, estadio, identificador, None))
+        asignatura["secciones"].append({
+            "numero": seccion["numero"], "estado": "PUBLICADA" if fila is not None else "SIN_CARGA",
+            "profesores": nombres.get(identificador, []), **_cifras_de_seccion(fila),
+        })
+
+    asignaturas = [secciones_por_asignatura[codigo] for codigo in sorted(secciones_por_asignatura)]
+    for asignatura in asignaturas:
+        asignatura["secciones"].sort(key=lambda s: (
+            por_porcentaje(s["pct_sobre_calificados"]), int(s["numero"]),
+        ))
+    pis = []
+    for pi in sorted({fila["pi"] for fila in plan}, key=orden_de_pi):
+        fila = cifras.get((codigo, estadio, None, pi))
+        pis.append({"pi": pi, "logrados": _entero(fila["logrados"]) if fila else 0,
+                    "calificados": int(fila["calificados"]) if fila else 0,
+                    "pct_sobre_calificados": cifra(fila["pct_sobre_calificados"]) if fila else None})
+
+    datos = _cifras_de_seccion(agregadas)
+    if agregadas is None:
+        datos.update(logrados=0, calificados=0)
+    return {
+        "estadio": estadio, "nivel_esperado": agregadas["nivel_esperado"] if agregadas else None,
+        "meta_pct": cifra(agregadas["meta_pct"]) if agregadas else None,
+        "provisional": agregadas["provisional"] if agregadas else False,
+        "mediciones_por_nivel": [int(agregadas[f"n{n}"]) for n in range(1, 5)] if agregadas else [0] * 4,
+        **datos, "desaprobados": desaprobados(datos["calificados"], datos["logrados"]),
+        "sin_evidencia": int(agregadas["sin_evidencia"]) if agregadas else 0,
+        "conteo_secciones": _conteo_de_secciones([s for a in asignaturas for s in a["secciones"]]),
+        "pis": pis, "asignaturas": asignaturas,
+    }
+
+
+def _cifras_de_seccion(fila: dict[str, Any] | None) -> dict[str, Any]:
+    if fila is None:
+        return dict.fromkeys(("logrados", "calificados", "promedio_nivel", "pct_sobre_calificados", "en_meta"))
+    logro = fila["pct_sobre_calificados"]
+    return {
+        "logrados": _entero(fila["logrados"]), "calificados": int(fila["calificados"]),
+        "promedio_nivel": cifra(fila["promedio_nivel"]), "pct_sobre_calificados": cifra(logro),
+        "en_meta": en_meta(logro, fila["meta_pct"]),
+    }
+
+
+def desaprobados(calificados: int, logrados: int | None) -> int | None:
+    return None if logrados is None else calificados - logrados
+
+
+def por_porcentaje(porcentaje: float | None) -> tuple[bool, float]:
+    return porcentaje is None, -(porcentaje or 0)
+
+
+
+def orden_de_pi(codigo: str) -> tuple[int, int]:
+    so, numero = codigo.split(".")
+    return int(so), int(numero)

@@ -55,7 +55,10 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
             ("GET", "/api/resumen-curso/r17.zip"),
             # La ruta 22 de la spec 016 (US-129, FR-001) entra al recorrido sin cambiar la prueba y responde el 401 de
             # siempre, con el cuerpo JSON y no un libro de Excel.
-            ("GET", "/api/resumen-curso/r18.xlsx")} <= set(respuestas)
+            ("GET", "/api/resumen-curso/r18.xlsx"),
+            # Las rutas 23 a 25 de la spec 011 (US-100, US-102 y US-104) entran al recorrido y responden el 401 de siempre.
+            ("GET", "/api/resumen-curso/evolucion"), ("GET", "/api/resumen-carrera/competencias"),
+            ("GET", "/api/resumen-carrera/competencias/evolucion")} <= set(respuestas)
     assert len(respuestas) >= 8, sorted(respuestas)
     for (metodo, camino), respuesta in respuestas.items():
         assert respuesta.status_code == 401, f"{metodo} {camino} responde {respuesta.status_code} sin sesión"

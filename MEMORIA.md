@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: `sembrar_demostracion.py` se detiene ante una base sin la marca `abet.entorno`, salvo en el clúster desechable, tras la revisión de Copilot (entrada del 2026-12-07 22:02).
+- **Último cambio**: T030 a T032 suman las rutas 23 a 25, de la evolución del curso y de las competencias por estadío (entrada del 2026-12-07 22:27).
 - **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
-- **Siguiente paso**: T030 a T032, con las rutas 23 a 25 del Back. P9 y P10 del Front (T040 a T045) esperan al martes a las 05:00, y la fusión del código sigue prevista a partir del 12-12.
+- **Siguiente paso**: llevar a la sección 17 del contrato del Front (PR #69) los tres puntos que codex decidió en las rutas 23 a 25. P9 y P10 del Front (T040 a T045) esperan al martes a las 05:00, y la fusión del código sigue prevista a partir del 12-12.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 22:27 (Lima) · feat/011-historico-y-competencias · Rutas 23 a 25 de la evolución y las competencias
+- Quién: Codex escribió T030 a T032 (codex-17). Un revisor de Claude Pro las aprobó tras correr con PostgreSQL los 43 casos de las rutas y la suite completa. El orquestador sumó las rutas 23 a 25 al conjunto obligatorio de la prueba de rutas protegidas, corrió las pruebas que leen el Front y cerró las tareas.
+- Qué cambió: la ruta 23 (`GET /api/resumen-curso/evolucion`) vive en `app/rutas/resumen_curso.py` y `app/evolucion.py`. Las rutas 24 (`GET /api/resumen-carrera/competencias`) y 25 (`GET /api/resumen-carrera/competencias/evolucion`) viven en el router nuevo `app/rutas/resumen_carrera.py`, registrado en `app/main.py`. Las consultas de competencias se suman al final de `abet_carga/resultados.py`, sin cambiar las funciones del R-17 ni de los resultados. Los pasos de pytest-bdd de `evolucion_del_curso.feature` y `competencias_por_estadio.feature` y las pruebas de validación van en archivos nuevos.
+- Por qué: US-100, US-102 y US-104, BR-RESULTADOS-16 a BR-RESULTADOS-19 y la sección 17 del contrato del Front (PR borrador #69), con T030 a T032 de la spec 011.
+- Lo que debe hacer, cómo se probó: con PostgreSQL, los 43 casos de las rutas dan 43 aprobados, y la suite completa del revisor da 3541 aprobadas y 18 omitidas. Con `ABET_FRONT_RAIZ`, la prueba de rutas protegidas, las que leen el Front y la lectura de Gherkin dan 362 aprobadas. `./scripts/preflight.sh` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: el recorrido de BR-ACCESO-10 exige ahora que las tres rutas respondan 401 sin sesión, y `tests/test_validacion_evolucion_011.py` comprueba que validan los parámetros antes de leer la base.
+- Correcciones: ninguna en el código. La prueba de rutas protegidas no fijaba las rutas 23 a 25 en su conjunto obligatorio y ahora las fija. Codex decidió tres puntos que el contrato no fija: los 422 traen el detalle en `detail`, los metadatos de la carrera fuera del alcance van nulos (también `carrera.nombre` sin periodos visibles) y `so` va nulo si el catálogo asocia varios SO a una competencia. Ese último caso no aparece en ningún catálogo de hoy, y ninguna prueba lo cubre.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: llevar esos tres puntos al contrato del Front (PR #69). P9 y P10 del Front esperan al martes a las 05:00, y la fusión sigue prevista a partir del 12-12.
 
 ### 2026-12-07 22:02 (Lima) · feat/011-historico-y-competencias · Falla cerrada de la siembra ante una base sin marca
 - Quién: Copilot revisó solo leyendo las guardas de `sembrar_demostracion.py` en `034e85c` y dio un hallazgo medio. El orquestador lo comprobó en la base de la rama principal y en `develop`, solo leyendo, y lo corrigió con pruebas primero.

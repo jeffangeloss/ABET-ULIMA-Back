@@ -1,6 +1,6 @@
 """GET /api/resumen-curso?periodo=2026-1&asignatura=5643, la ruta 20, GET /api/resumen-curso/cursos, la ruta 21 del contrato
 (spec 009, US-91 y US-93, T021 y T022), y GET /api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643, la ruta 19 (spec 012,
-US-109, T023).
+US-109, T023). La ruta 23 devuelve la evolución del curso con filtro de profesor (spec 011, US-100, T030).
 
 Las reglas de negocio (business rules, BR) BR-RESULTADOS-12 a BR-RESULTADOS-14 viven en
 specs/features/resultados/resultados.spec.md, las de la ruta 19 (BR-R17-15 y BR-R17-16) en specs/features/r17/r17.spec.md, y
@@ -47,6 +47,7 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
 from __future__ import annotations
 
 import tempfile
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,7 @@ from fastapi.responses import JSONResponse
 
 from abet_carga import avance, r17, r17_zip, r18, resultados
 from abet_carga.constancia import HORA_DE_LIMA
-from app import permisos, sesion
+from app import evolucion, permisos, sesion
 from app.configuracion import (
     ASIGNATURA,
     ASIGNATURA_MAL_FORMADA,
@@ -110,6 +111,57 @@ def leer(
     nombre = visibles[0].asignatura_nombre if visibles else None
     return JSONResponse({"periodo": periodo, "asignatura": {"codigo": asignatura, "nombre": nombre},
                          "indicadores": indicadores})
+
+
+@router.get("/resumen-curso/evolucion")
+def evolucion_del_curso(
+    asignatura: str | None = None,
+    profesor: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> JSONResponse:
+    if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
+        return error(403, permisos.SOLO_COORDINACION)
+    if asignatura is None or not ASIGNATURA.fullmatch(asignatura):
+        return error(422, ASIGNATURA_MAL_FORMADA)
+    if not evolucion.profesor_valido(profesor):
+        return error(422, evolucion.PROFESOR_MAL_FORMADO)
+
+    nombre = None
+    opciones: set[str] = set()
+    por_indicador: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
+    with abierta.transaction():
+        abierta.execute(evolucion.SOLO_LECTURA)
+        for periodo in permisos.periodos_visibles(abierta, usuario.usuario_id):
+            visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
+                        if v.asignatura == asignatura]
+            if not visibles:
+                continue
+            if nombre is None:
+                nombre = visibles[0].asignatura_nombre
+            nombres = evolucion.profesores_por_seccion(abierta, (v.seccion_id for v in visibles))
+            opciones.update(evolucion.opciones_de_profesor(nombres))
+            secciones = [(v.seccion_id, v.numero) for v in visibles
+                         if profesor is None or profesor in nombres.get(v.seccion_id, ())]
+            if not secciones:
+                continue
+            for indicador in resultados.resumen_del_curso(abierta, secciones):
+                so, pi = indicador.pop("so"), indicador.pop("pi")
+                curso = indicador["curso"]
+                curso["desaprobados"] = resultados.desaprobados(curso["calificados"], curso["logrados"])
+                for seccion in indicador["secciones"]:
+                    seccion["profesores"] = nombres.get(seccion["seccion_id"], [])
+                indicador["secciones"].sort(
+                    key=lambda s: (resultados.por_porcentaje(s["pct_sobre_calificados"]), int(s["numero"])))
+                por_indicador[so, pi].append({"periodo": periodo, **indicador})
+
+    indicadores = [
+        {"so": so, "pi": pi, "periodos": sorted(periodos, key=lambda p: (
+            resultados.por_porcentaje(p["curso"]["pct_sobre_calificados"]), p["periodo"]))}
+        for (so, pi), periodos in sorted(por_indicador.items(), key=lambda item: resultados.orden_de_pi(item[0][1]))
+    ]
+    return JSONResponse({"asignatura": {"codigo": asignatura, "nombre": nombre},
+                         "profesores": sorted(opciones), "indicadores": indicadores})
 
 
 @router.get("/resumen-curso/cursos")
