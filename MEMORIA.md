@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: T020, T021 y T023 suman las semillas inventadas del historial de 5643 y de las competencias de Ambiental, y el ensayo de capacitación concilia cada PI de un manifiesto de varios PI (entrada del 2026-12-07 21:19).
+- **Último cambio**: T024 y T025 suman `sembrar_demostracion.py` y la base local de los escenarios en `scripts/api_local.sh` (entrada del 2026-12-07 21:56).
 - **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
-- **Siguiente paso**: T024 (`sembrar_demostracion.py`), T025 (`scripts/api_local.sh`) y el cotejo posterior de las rutas 23 a 25. La fusión del código sigue prevista a partir del 12-12.
+- **Siguiente paso**: T030 a T032, con las rutas 23 a 25 del Back. P9 y P10 del Front (T040 a T045) esperan al martes a las 05:00, y la fusión del código sigue prevista a partir del 12-12.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 21:56 (Lima) · feat/011-historico-y-competencias · Siembra de la demostración y base local de los escenarios
+- Quién: Codex escribió T024 y T025 (codex-16). Un revisor de Claude Pro corrió las pruebas con PostgreSQL y `scripts/api_local.sh --sin-https`, y no las aprobó por dos fallas de la prueba. El orquestador corrigió esas fallas y tres observaciones del revisor, comprobó que las dos pruebas nuevas fallaban antes del arreglo y corrió la suite completa.
+- Qué cambió: `db/herramientas/sembrar_demostracion.py` corre respaldo, huella, una sola comprobación del rango sobre los seis manifiestos, semillas, ensayo por periodo y asignatura sin 5643 en 2026-1 y controles. Acepta `--rama demo|develop|principal` y `--confirmo-principal` sin abreviaturas, se niega ante una sección sin SINTETICO_ y omite con aviso una asignatura con cargas ajenas. Una carga con la huella de un manifiesto que no quedó PUBLICADA detiene la siembra en lugar de pasar por ajena, y el respaldo de Neon llama al `bash` del PATH. `scripts/api_local.sh` siembra la demostración antes del ensayo de 5643 en 2026-1, sin `db/pruebas/datos_sinteticos.sql`, y suma `coordinador.quimica@example.invalid` a las cuentas con contraseña. `plan_quimica_2026_1.sql` trae una DESCRIPCION_INSTRUMENTO inventada, y `db/README.md` documenta los comandos con su salida.
+- Por qué: US-108 y FR-014, con T024 y T025 de la spec 011.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front de develop> uv run pytest -q -p no:cacheprovider` da 3472 aprobadas y 15 omitidas en 8:07, y `tests/test_sembrar_demostracion_011.py` da 15 aprobadas con PostgreSQL. El revisor corrió `bash scripts/api_local.sh --sin-https` sobre el código de codex y terminó sin diferencias.
+- Lo que no debe hacer, cómo se probó: la rama principal sin `--confirmo-principal` termina con 2 antes de conectarse, y `--confirmo` abreviado termina con el error de argparse (prueba nueva). Un export fuera del rango se rechaza antes de conectarse. El rango ocupado, una sección sin SINTETICO_ y un respaldo fallido dejan la base igual, y una carga de la demostración sin publicar detiene la siembra (prueba nueva).
+- Correcciones: la prueba de cargas ajenas subía a 450002 solo el PI 5.1, cuando su plan pide 5.1, 5.2 y 5.3, y la carga quedaba RECHAZADA; ahora lleva una columna por PI. El revisor también señaló la abreviatura de `--confirmo`, la carga de la demostración sin publicar que pasaba por ajena con salida 0 y el `bash` de WSL que Windows podría tomar antes que el de Git Bash, y los tres quedaron corregidos. `api_local.sh` no se volvió a correr tras estos arreglos, porque no tocan una base nueva. Codex decidió tres puntos que la spec no fija: el destino se verifica con `--base-del-ensayo`, el respaldo del clúster desechable es temporal y `--quimica` se conserva para el humo de P7.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: T024 y T025 quedan cerradas. Copilot revisa aparte las guardas de la rama principal sobre el commit subido. Siguen T030 a T032, y la fusión sigue prevista a partir del 12-12.
 
 ### 2026-12-07 21:19 (Lima) · feat/011-historico-y-competencias · Semillas de la demostración y ensayo de varios PI
 - Quién: Codex escribió T020 y T023 (codex-14) y T021 (codex-15), en paralelo y con archivos separados; dos revisores de Claude Pro las aprobaron tras correr las pruebas con PostgreSQL. El orquestador corrió la suite completa, limitó la guarda de la 008 a tres periodos con su prueba negativa y cerró las tareas.

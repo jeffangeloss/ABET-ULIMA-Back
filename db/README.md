@@ -253,6 +253,56 @@ python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" NEON_HOST_DEVELOP,NEON_DB
    "/c/Program Files/PostgreSQL/18/bin/psql" -X -v ON_ERROR_STOP=1 -f db/datos/retirar_demo_2026_2.sql'
 ```
 
+## Siembra de la demostración de la spec 011
+
+Jefferson corre la siembra desde su Windows con la conexión directa a la rama `demo-011`, creada desde `develop`.
+El comando compara la conexión con `--base-del-ensayo HOST/BASE`. `--rama` admite `demo`, `develop` y `principal`.
+Para la principal exige además `--confirmo-principal` y, si falta, termina con código 2 antes de conectarse.
+Si la base está marcada como producción, exige `--rama principal` antes del respaldo.
+
+En este ejemplo, `NEON_HOST_DEMO` nombra el host directo de `demo-011` y `PGPASSWORD_LECTURA` lleva la
+contraseña de `abet_respaldo`. El archivo de entorno vive fuera del repositorio. `RUTA_DEL_BACK` y
+`RUTA_DE_RESPALDOS` son carpetas en Windows, y la segunda se elige fuera de todo repositorio.
+
+```sh
+python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" \
+  NEON_HOST_DEMO,NEON_DB,NEON_DB_USER,NEON_DB_PASSWORD \
+  'cd "RUTA_DEL_BACK" &&
+   export PATH="/c/Program Files/PostgreSQL/18/bin:$PATH" &&
+   export PGHOST="$NEON_HOST_DEMO" PGDATABASE="$NEON_DB" PGUSER="$NEON_DB_USER" PGPASSWORD="$NEON_DB_PASSWORD" &&
+   export PGSSLMODE=verify-full PGSSLROOTCERT=system PGCHANNELBINDING=require &&
+   uv run --frozen python -I db/herramientas/sembrar_demostracion.py --rama demo \
+     --base-del-ensayo "$PGHOST/$PGDATABASE"'
+```
+
+En seco informa el respaldo previsto, la huella, las filas previstas para las dos semillas y las filas de los exports
+pendientes. Tras «Rango de códigos de la demostración libre.» lista los seis ensayos, 450002 en 2024-2,
+5643 en 2025-1 y 2025-2 y 450002, 6511 y 5674 en 2026-2. Termina con «Siembra terminada en seco.
+No se guardó nada.».
+
+Con el permiso de Jefferson, agrega `RESPALDO_CLAVE` y `PGPASSWORD_LECTURA` a la lista de variables de
+`en_windows.py` y cambia la última línea por la siguiente.
+
+```sh
+     --base-del-ensayo "$PGHOST/$PGDATABASE" --aplicar --respaldo-en "RUTA_DE_RESPALDOS"'
+```
+
+La corrida aplicada deja el respaldo cifrado y su archivo SHA-256 en la carpeta indicada. Tras «Respaldo previo
+comprobado.» imprime la huella y comprueba el rango sobre el conjunto de manifiestos. Cada ensayo conciliado
+informa «Ensayo sin diferencias.». El cierre de control informa cero filas y confirma que las partes 1 a 6 de la
+huella quedan iguales. La última línea dice «Siembra de la demostración terminada.».
+
+Una sección de destino sin `SINTETICO_` o una carga en una sección sin ese prefijo en 2024-2, 2025-1 o 2025-2
+detiene la siembra antes de las semillas. Si 2026-2 ya tiene cargas ajenas en otras secciones de una asignatura
+de la demostración, el informe anuncia que se omite su ensayo y continúa con los restantes. En una segunda
+corrida las semillas informan cero filas nuevas y cada export publicado se reconoce por su huella.
+
+Para la demostración local usa `bash scripts/api_local.sh --sin-https`. El guion siembra el clúster
+desechable antes de correr el ensayo de 5643 en 2026-1 y luego inicia la API. El respaldo local del clúster
+verificado, los exports, los R-17 y el archivo de contraseñas temporales se eliminan al detener el guion.
+`--quimica` mantiene la preparación
+del humo de P7, en el que el profesor sube su export desde la pantalla.
+
 ## Cómo correr las pruebas hoy, sin Flyway
 
 El script regenera primero `V1_03` desde la referencia y la compara con la guardada. Después arma cuatro bases desechables y un rol de prueba, todos con el prefijo `abet_prueba` y el número del proceso en el nombre, aplica cada versionada con `psql -1 -v ON_ERROR_STOP=1`, en su transacción y en orden de versión, y luego las repetibles. Al terminar borra las bases y después el rol, aunque algo falle, porque los roles son del clúster y no de una base.

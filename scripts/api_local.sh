@@ -8,20 +8,15 @@
 # propio y sin TCP, así que nunca toca el clúster de la Mac (localhost:5432) ni abet_sis_med_dev. En ese
 # clúster crea la base abet_local con V1_01 a la última migración versionada y las R__, en el orden de
 # db/pruebas/correr_pruebas.sh, y corre después la guardia de datos inventados, el rol de la aplicación
-# abet_app de db/plataforma/neon/crear_rol_app.sql, sin contraseña, periodo_2026_2_inventado.sql y
-# varias_secciones_2026_2_inventado.sql.
+# abet_app de db/plataforma/neon/crear_rol_app.sql, sin contraseña, y las semillas de 2026-2.
 #
-# Asigna con scripts/asignar_clave.py, por la entrada estándar, una contraseña generada al azar a
-# docente410@example.invalid, docente.varias@example.invalid y coordinacion@example.invalid. Las tres se
-# escriben solo en un archivo temporal fuera del repositorio, con permisos 600, cuya ruta se imprime, y
-# nunca en la pantalla. SESION_SECRETO también se genera al azar y no se imprime.
+# Prepara Química General (5643) en 2026-1 con su plan de medición y una descripción inventada. Para P9 y P10
+# corre primero la siembra de la demostración (spec 011) y luego el ensayo de 5643 en 2026-1.
+# Con --quimica prepara el humo de P7 (spec 012), que sube sus propios exports de 5643 en 2026-1.
 #
-# Con --quimica (spec 012, T050) siembra además, en el mismo clúster, la 701 a la 704 de 5643 en 2026-1 con
-# db/datos/quimica_2026_1_inventado.sql y la vigencia de IND-2026 con el plan de 5643 con
-# db/datos/plan_quimica_2026_1.sql (-v aplicar=1, con una descripción del instrumento inventada que solo vive en la
-# variable de entorno de ese psql), y asigna también contraseñas al azar a docente701@example.invalid,
-# docente702@example.invalid, docente703@example.invalid y coordinador.quimica@example.invalid, en el mismo archivo.
-# Es la siembra del humo de P7 (e2e/humo_zip.spec.ts del Front). Sin --quimica el guion hace lo de siempre.
+# Asigna contraseñas al azar a los profesores de prueba y a las coordinaciones de Ambiental y Química.
+# scripts/asignar_clave.py las lee por la entrada estándar. Solo quedan en un archivo temporal con permisos 600
+# fuera del repositorio, cuya ruta se imprime. SESION_SECRETO también se genera al azar y no se imprime.
 #
 # Después arranca uvicorn en 127.0.0.1 con la conexión del rol de la aplicación. --sin-https deja la cookie
 # abet_sesion sin el atributo Secure, porque el navegador no devuelve una cookie Secure por http, y la API
@@ -46,12 +41,11 @@ done
 
 BD="abet_local"
 ROL="abet_app"
-USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid)
-if [ "$QUIMICA" -eq 1 ]; then
-    USUARIOS+=(docente701@example.invalid docente702@example.invalid docente703@example.invalid coordinador.quimica@example.invalid)
-fi
+USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
+          docente701@example.invalid docente702@example.invalid docente703@example.invalid coordinador.quimica@example.invalid)
 CLAVES=""
 
+unset PGHOSTADDR PGSERVICE PGPASSWORD PGPASSWORD_LECTURA
 source "$RAIZ/db/pruebas/cluster_desechable.sh"
 iniciar_cluster_desechable
 if [ -z "${ABET_CLUSTER_DESECHABLE:-}" ]; then
@@ -85,11 +79,28 @@ for datos in periodo_2026_2_inventado.sql varias_secciones_2026_2_inventado.sql;
     psql_bd -f "$RAIZ/db/datos/$datos" >/dev/null
 done
 echo "ok guardia, rol $ROL sin contraseña y datos inventados de 2026-2"
-if [ "$QUIMICA" -eq 1 ]; then
-    psql_bd -f "$RAIZ/db/datos/quimica_2026_1_inventado.sql" >/dev/null
-    DESCRIPCION_INSTRUMENTO="Texto inventado de la descripción del instrumento de Química General." \
-        psql_bd -v aplicar=1 -v pi=6.1 -f "$RAIZ/db/datos/plan_quimica_2026_1.sql" >/dev/null
-    echo "ok siembra inventada de Química General (5643) en 2026-1"
+psql_bd -f "$RAIZ/db/datos/quimica_2026_1_inventado.sql" >/dev/null
+DESCRIPCION_INSTRUMENTO="Portafolio inventado de Química General." \
+    psql_bd -v aplicar=1 -v pi=6.1 -f "$RAIZ/db/datos/plan_quimica_2026_1.sql" >/dev/null
+echo "ok plan inventado de Química General (5643) en 2026-1"
+
+if [ "$QUIMICA" -eq 0 ]; then
+    # Los archivos del ensayo y su respaldo se borran junto con el clúster.
+    DEMOSTRACION="$(mktemp -d "$PGHOST/abet_demo_011_XXXXXX")"
+    MAESTRAS="$RAIZ/tests/datos_inventados/maestras_011"
+    cp "$MAESTRAS/2026-1_5643.csv" "$DEMOSTRACION/maestra.csv"
+    export PGDATABASE="$BD" CONJUNTO_REGLAS=R-2026-BORRADOR
+    (
+        cd "$RAIZ"
+        uv run --frozen python -I db/herramientas/sembrar_demostracion.py --rama demo --aplicar \
+            --base-del-ensayo "$PGHOST/$BD" --respaldo-en "$DEMOSTRACION/respaldo" --rol-lectura postgres
+        uv run --frozen python -I scripts/generar_exports_desde_maestra.py --maestra "$DEMOSTRACION/maestra.csv" \
+            --programacion "$MAESTRAS/programacion.csv" --salida "$DEMOSTRACION/exports" \
+            --periodo 2026-1 --asignatura 5643 --pi 6.1 --fecha 2026-07-15-00-00-00
+        uv run --frozen python -I db/herramientas/ensayar_capacitacion.py --maestra "$DEMOSTRACION/maestra.csv" \
+            --exports "$DEMOSTRACION/exports" --r17 "$DEMOSTRACION/r17" \
+            --base-del-ensayo "$PGHOST/$BD" --rol-lectura postgres
+    )
 fi
 
 # El archivo de contraseñas vive en la carpeta temporal del sistema, fuera del repositorio, con permisos 600.
