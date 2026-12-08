@@ -11,8 +11,8 @@ El ensayo prueba a la vez el generador, el lector, la regla de la meta, el R-17 
 
 1. --exports es la carpeta que escribe scripts/generar_exports_desde_maestra.py, con su manifiesto.json. Antes de
    conectarse, el ensayo comprueba que el manifiesto no es de un ejercicio, que cada archivo que nombra está en la
-   carpeta y que sus bytes tienen la huella SHA-256 del manifiesto. El periodo, la asignatura y el PI salen del
-   manifiesto.
+   carpeta y que sus bytes tienen la huella SHA-256 del manifiesto. El periodo, la asignatura y los PI salen del
+   manifiesto, que trae un PI como texto o varios como lista (US-107 de la spec 011).
 2. La base es aparte (J-52), porque uq_archivo_origen_sha256 haría que la subida en la sala devolviera la constancia
    de una carga del ensayo. --base-del-ensayo nombra esa base como HOST/BASE, con el host y el nombre de la base a
    los que llega la conexión, y el ensayo se niega a subir si la conexión llega a otra, porque las variables de
@@ -25,7 +25,7 @@ El ensayo prueba a la vez el generador, el lector, la regla de la meta, el R-17 
    inventados queda encendida salvo con --datos-reales. Cada carga PUBLICADA sin filas rechazadas deja su R-17 en
    --r17 con abet_carga.r17.generar(), sin exigir la declaración del análisis por indicador de la spec 005, que el
    profesor hace después en la sala, así que sus recuadros A y B quedan vacíos.
-4. Después corre db/herramientas/conciliar_tabla_maestra.py como proceso aparte, con la tabla maestra, la carpeta de
+4. Después corre db/herramientas/conciliar_tabla_maestra.py una vez por PI, con la tabla maestra, la carpeta de
    los R-17 y el rol de solo lectura de --rol-lectura (abet_respaldo por omisión), con PGPASSWORD_LECTURA como su
    contraseña si existe. Sus líneas van tal cual en el informe del ensayo.
 5. El informe dice por sección «Sección N. Carga PUBLICADA con X filas aceptadas y Y rechazadas, y su R-17
@@ -146,7 +146,7 @@ class Export:
 class Manifiesto:
     periodo: str
     asignatura: str
-    pi: str
+    pis: list[str]
     exports: list[Export]
 
 
@@ -156,11 +156,16 @@ def leer_manifiesto(carpeta: Path) -> Manifiesto:
     """Manifiesto del generador con los bytes de cada export, o Rechazo con cada sección que no coincide."""
     try:
         datos = json.loads((carpeta / M.MANIFIESTO).read_text(encoding="utf-8"))
-        periodo, asignatura, pi = str(datos["periodo"]), str(datos["asignatura"]), str(datos["pi"])
+        periodo, asignatura = str(datos["periodo"]), str(datos["asignatura"])
+        pi = datos["pi"]
+        pis = [pi] if isinstance(pi, str) else pi
         entradas = [(str(e["seccion"]), str(e["archivo"]), str(e["sha256"]), "ejercicio" in e) for e in datos["exports"]]
     except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
         raise Rechazo(MANIFIESTO_ILEGIBLE) from None
-    validos = (M.PERIODO.fullmatch(periodo) and M.ASIGNATURA_VALIDA.fullmatch(asignatura) and M.PI_VALIDO.fullmatch(pi)
+    pis_validos = (isinstance(pis, list) and pis
+                   and all(isinstance(p, str) and M.PI_VALIDO.fullmatch(p) for p in pis)
+                   and len(set(pis)) == len(pis))
+    validos = (M.PERIODO.fullmatch(periodo) and M.ASIGNATURA_VALIDA.fullmatch(asignatura) and pis_validos
                and entradas and all(seccion.isdigit() for seccion, *_ in entradas)
                and len({seccion for seccion, *_ in entradas}) == len(entradas))
     if not validos:
@@ -182,7 +187,7 @@ def leer_manifiesto(carpeta: Path) -> Manifiesto:
                 exports.append(Export(seccion, archivo, contenido))
     if errores:
         raise Rechazo(*errores)
-    return Manifiesto(periodo, asignatura, pi, exports)
+    return Manifiesto(periodo, asignatura, pis, exports)
 
 
 # Base del ensayo
@@ -255,7 +260,7 @@ def subir(conexion: psycopg.Connection, manifiesto: Manifiesto, configuracion: C
 
 # Conciliador
 
-def conciliar(maestra: Path, carpeta_r17: Path, manifiesto: Manifiesto, rol_lectura: str,
+def conciliar(maestra: Path, carpeta_r17: Path, manifiesto: Manifiesto, pi: str, rol_lectura: str,
               datos_reales: bool) -> subprocess.CompletedProcess[str]:
     """El conciliador de US-83 como proceso aparte, con el rol de solo lectura y su propia contraseña."""
     entorno = {clave: valor for clave, valor in os.environ.items()
@@ -264,7 +269,7 @@ def conciliar(maestra: Path, carpeta_r17: Path, manifiesto: Manifiesto, rol_lect
     if os.environ.get("PGPASSWORD_LECTURA"):
         entorno["PGPASSWORD"] = os.environ["PGPASSWORD_LECTURA"]
     argumentos = ["--maestra", str(maestra), "--periodo", manifiesto.periodo, "--asignatura", manifiesto.asignatura,
-                  "--pi", manifiesto.pi, "--r17", str(carpeta_r17), *(["--datos-reales"] if datos_reales else [])]
+                  "--pi", pi, "--r17", str(carpeta_r17), *(["--datos-reales"] if datos_reales else [])]
     return subprocess.run([sys.executable, "-I", str(CONCILIADOR), *argumentos], env=entorno, capture_output=True,
                           text=True, encoding="utf-8", check=False)
 
@@ -321,11 +326,14 @@ def principal(argv: list[str] | None = None) -> tuple[int, list[str]]:
                     raise Rechazo(*rechazo.lineas, *detenido) from None
         except psycopg.OperationalError:
             raise Rechazo(*lineas, SIN_RESPUESTA, codigo=3) from None
-        corrida = conciliar(maestra, carpeta_r17, manifiesto, argumentos.rol_lectura, argumentos.datos_reales)
-        lineas += corrida.stdout.splitlines()
-        if corrida.returncode in (2, 3):
-            return corrida.returncode, lineas
-        if corrida.returncode == 0 and limpias:
+        iguales = True
+        for pi in manifiesto.pis:
+            corrida = conciliar(maestra, carpeta_r17, manifiesto, pi, argumentos.rol_lectura, argumentos.datos_reales)
+            lineas += corrida.stdout.splitlines()
+            if corrida.returncode in (2, 3):
+                return corrida.returncode, lineas
+            iguales = iguales and corrida.returncode == 0
+        if iguales and limpias:
             return 0, [*lineas, SIN_DIFERENCIAS.format(n=len(manifiesto.exports))]
         return 1, [*lineas, CON_DIFERENCIAS]
     except Rechazo as rechazo:

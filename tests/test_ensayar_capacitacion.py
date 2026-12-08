@@ -24,7 +24,7 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 RAIZ = Path(__file__).resolve().parent.parent
 ENSAYO = RAIZ / "db" / "herramientas" / "ensayar_capacitacion.py"
@@ -231,7 +231,7 @@ def _subir_con(modulo: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
                cuerpos: dict[int, tuple[int, int]], sin_r17: set[int]) -> tuple[list[str], bool]:
     """subir() con destinos, cargar(), la constancia y el R-17 cambiados. Cada sección 70N es la carga N."""
     exports = [modulo.Export(seccion, f"{seccion}.xls", b"inventado") for seccion in ("701", "702", "703")]
-    manifiesto = modulo.Manifiesto("2026-1", "5643", "6.1", exports)
+    manifiesto = modulo.Manifiesto("2026-1", "5643", ["6.1"], exports)
     monkeypatch.setattr(modulo, "destinos", lambda _c, _m: {e.seccion: (int(e.seccion), 99) for e in exports})
     monkeypatch.setattr(modulo, "cargar", lambda _c, _b, *, seccion_id, **_k: SimpleNamespace(
         carga_id=seccion_id - 700, resultado=modulo.Resultado.PUBLICADA))
@@ -284,3 +284,73 @@ def test_una_carga_que_no_queda_limpia_no_da_el_ensayo_por_bueno(entrada: dict[s
     monkeypatch.setattr(modulo, "subir", lambda *_a: ([], True))
     assert modulo.principal(argumentos) == (0, [
         "2 de 2 secciones iguales.", "Ensayo sin diferencias. Las 2 secciones salen iguales a la tabla maestra."])
+
+
+def test_el_ensayo_concilia_cada_pi_y_conserva_las_diferencias(
+    entrada: dict[str, Path], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Un manifiesto con varios PI debe conciliar cada uno y conservar cualquier diferencia."""
+    modulo = _modulo()
+    ruta = entrada["exports"] / "manifiesto.json"
+    manifiesto = json.loads(ruta.read_text(encoding="utf-8"))
+    manifiesto["pi"] = ["6.1", "6.2", "6.3"]
+    ruta.write_text(json.dumps(manifiesto), encoding="utf-8")
+    monkeypatch.setattr(modulo.psycopg, "connect", lambda *_a, **_k: _ConexionFalsa())
+    monkeypatch.setattr(modulo, "subir", lambda *_a: ([], True))
+    ejecutados = []
+
+    def ejecutar(argumentos: list[str], **_opciones: object) -> subprocess.CompletedProcess[str]:
+        pi = argumentos[argumentos.index("--pi") + 1]
+        ejecutados.append(pi)
+        return subprocess.CompletedProcess(argumentos, int(pi == "6.2"), f"Conciliación del PI {pi}.\n", "")
+
+    monkeypatch.setattr(modulo.subprocess, "run", ejecutar)
+    argumentos = ["--exports", str(entrada["exports"]), "--maestra", str(entrada["maestra"]), "--r17",
+                  str(entrada["r17"]), "--reglas", "R-2026-BORRADOR", "--base-del-ensayo",
+                  "/nonexistent/abet_sin_servidor/abet_demo_no_existe"]
+    codigo, lineas = modulo.principal(argumentos)
+    assert ejecutados == manifiesto["pi"]
+    assert codigo == 1
+    assert lineas == [*(f"Conciliación del PI {pi}." for pi in ejecutados), modulo.CON_DIFERENCIAS]
+
+
+def test_la_conciliacion_excluye_sin_evidencia_de_los_calificados(tmp_path: Path) -> None:
+    """El nivel nulo se compara por estudiante y se excluye del cociente."""
+    ensayo = _modulo()
+    conciliador = ensayo._cargar("conciliador_en_prueba", ensayo.CONCILIADOR)
+    origen = RAIZ / "tests" / "datos_inventados" / "maestras_011" / "2025-2_5643.csv"
+    maestra = tmp_path / "maestra.csv"
+    maestra.write_bytes(origen.read_bytes())
+    tabla = conciliador.leer_maestra(maestra, "2025-2", "5643", False)["703"]
+    assert tuple(tabla["6.1"].values()).count(None) == 1
+    r17 = conciliador.R17(2, 1, 1 / 3, {"6.1": 0.333}, tabla)
+    assert conciliador.diferencias_del_r17("703", r17, tabla, "6.1") == []
+    r17.cociente = 1 / 4
+    assert conciliador.diferencias_del_r17("703", r17, tabla, "6.1") == [
+        "Sección 703. El porcentaje del R-17 no es el de la tabla maestra."
+    ]
+
+
+def test_el_conciliador_lee_un_r17_con_el_bloque_ampliado(tmp_path: Path) -> None:
+    """Un R-17 de cuatro PI conserva el conteo y la tabla de todos los indicadores."""
+    ensayo = _modulo()
+    conciliador = ensayo._cargar("conciliador_en_prueba", ensayo.CONCILIADOR)
+    libro = load_workbook(ensayo.r17.PLANTILLA)
+    hoja = libro[ensayo.r17.HOJA]
+    ensayo.r17._ampliar_plantilla(hoja, 1)
+    hoja["D8"], hoja["D11"], hoja["I11"] = "450002", "413", "2026-2"
+    pis = ("5.1", "5.2", "5.3", "4.3")
+    tabla = {pi: {"99500001": 3} for pi in pis}
+    for numero, pi in enumerate(pis):
+        hoja[f"B{25 + numero}"], hoja[f"E{25 + numero}"] = pi, 1
+        hoja[f"C{45 + numero}"], hoja[f"E{45 + numero}"], hoja[f"F{45 + numero}"] = pi, "99500001", 3
+    hoja["M25"], hoja["M26"], hoja["M27"] = 0, 4, 1
+    libro.save(tmp_path / "R017_inventado.xlsx")
+    libro.close()
+
+    leidos, ilegible = conciliador.leer_r17(tmp_path, "2026-2", "450002")
+    assert not ilegible
+    [r17] = leidos["413"]
+    assert r17.tabla == tabla
+    assert list(r17.porcentajes) == list(pis)
+    assert all(conciliador.diferencias_del_r17("413", r17, tabla, pi) == [] for pi in pis)

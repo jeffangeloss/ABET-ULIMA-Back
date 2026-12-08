@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: T022 incorpora las maestras inventadas, el oráculo y el generador de varios PI, y la matriz de cumplimiento de las specs 007 y 008 suma BR-RESULTADOS-16 a BR-RESULTADOS-19 (entrada del 2026-12-07 20:22).
+- **Último cambio**: T020, T021 y T023 suman las semillas inventadas del historial de 5643 y de las competencias de Ambiental, y el ensayo de capacitación concilia cada PI de un manifiesto de varios PI (entrada del 2026-12-07 21:19).
 - **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
-- **Siguiente paso**: T023 y el cotejo posterior de las rutas 23 a 25. La fusión del código sigue prevista a partir del 12-12.
+- **Siguiente paso**: T024 (`sembrar_demostracion.py`), T025 (`scripts/api_local.sh`) y el cotejo posterior de las rutas 23 a 25. La fusión del código sigue prevista a partir del 12-12.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 21:19 (Lima) · feat/011-historico-y-competencias · Semillas de la demostración y ensayo de varios PI
+- Quién: Codex escribió T020 y T023 (codex-14) y T021 (codex-15), en paralelo y con archivos separados; dos revisores de Claude Pro las aprobaron tras correr las pruebas con PostgreSQL. El orquestador corrió la suite completa, limitó la guarda de la 008 a tres periodos con su prueba negativa y cerró las tareas.
+- Qué cambió: `historico_quimica_inventado.sql` siembra 5643 en 2025-1 y 2025-2, con sus secciones, sus profesores y el alcance de la coordinación del curso. `competencias_ambiental_inventado.sql` siembra Ambiental en 2024-2, con los planes de 6511, 450002 y 5674 y la 413 y las dos 401, cada una con un profesor inventado. Las dos corren en seco salvo con `-v aplicar=1` y entran en `SEMILLAS`. `ensayar_capacitacion.py` lee el PI del manifiesto como texto o como lista y corre el conciliador una vez por PI, y `conciliar_tabla_maestra.py` toma `SIN_EVIDENCIA` como el nivel nulo, fuera del denominador de calificados. La guarda de `quimica_2026_1_inventado.sql` exige el alcance de 5643 en 2026-1 y acepta además solo 5643 en 2025-1 y 2025-2.
+- Por qué: US-105, US-106 y US-107, con T020, T021 y T023 de la spec 011.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q -p no:cacheprovider` da 3453 aprobadas y 18 omitidas en 10:51. Las 3 omitidas de más que en la entrada de las 20:22 piden `ABET_FRONT_RAIZ`, y con esa variable en el Front de `develop` esos archivos dan 93 aprobadas sin omitidas. Con PostgreSQL, `-m base` sobre `test_demostracion_011.py`, `test_semillas_con_nombre.py`, `test_semilla_competencias_ambiental_011.py` y `test_ensayar_capacitacion.py` da 16 aprobadas. Después del cierre de la guarda, las pruebas que aplican las semillas dan 199 aprobadas, incluido el ensayo de 5643 en 2026-1 de la spec 008, y la matriz de cumplimiento contra el Front de `develop` sigue sin huecos.
+- Lo que no debe hacer, cómo se probó: la segunda corrida del ensayo termina con 1 por CON_CARGAS sin subir ningún archivo, y ningún informe del ensayo menciona el rango de códigos. La guarda de la 008 rechaza el alcance de 450002 en 2026-2 y, con la prueba nueva, el de 5643 en 2026-2.
+- Correcciones: la semilla histórica rompía la guarda de la 008, que exigía solo 5643 en 2026-1. Codex la ajustó, y el orquestador la limitó a los tres periodos porque el revisor la vio aceptar 5643 en cualquier periodo. Los 114 avisos de ruff que vio el revisor no cuentan, porque ruff no está en `pyproject.toml`, en `preflight.sh` ni en la CI.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: T020, T021 y T023 quedan cerradas. Siguen T024 y T025 y el cotejo de las rutas 23 a 25, y la fusión sigue prevista a partir del 12-12.
 
 ### 2026-12-07 20:22 (Lima) · feat/011-historico-y-competencias · Maestras y generador de US-107
 - Quién: Codex escribió T022; un revisor de Claude la aprobó tras correr las pruebas con PostgreSQL, y el orquestador corrió la suite completa, regeneró la matriz de cumplimiento y cerró las tareas.

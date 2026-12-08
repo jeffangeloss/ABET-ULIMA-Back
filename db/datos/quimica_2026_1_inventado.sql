@@ -78,6 +78,7 @@ ON CONFLICT DO NOTHING;
 DO $$
 DECLARE
     v_texto text;
+    v_alcance_valido boolean;
 BEGIN
     SELECT string_agg(s.numero || '=' || coalesce(s.curso_blackboard, 'sin curso'), ',' ORDER BY s.numero) INTO v_texto
     FROM abet.seccion s
@@ -115,15 +116,19 @@ BEGIN
             coalesce(v_texto, 'ninguna');
     END IF;
 
-    SELECT string_agg(coalesce(c.codigo, a.codigo || ' en ' || pe.codigo), ',' ORDER BY ca.coordinacion_alcance_id)
-      INTO v_texto
+    -- La semilla histórica de US-105 suma 5643 en 2025-1 y 2025-2; ningún otro alcance pasa.
+    SELECT string_agg(coalesce(c.codigo, a.codigo || ' en ' || pe.codigo), ',' ORDER BY ca.coordinacion_alcance_id),
+           count(*) FILTER (WHERE a.codigo = '5643' AND pe.codigo = '2026-1') = 1
+           AND bool_and(a.codigo IS NOT DISTINCT FROM '5643'
+                        AND coalesce(pe.codigo IN ('2025-1', '2025-2', '2026-1'), false))
+      INTO v_texto, v_alcance_valido
     FROM acceso.coordinacion_alcance ca
     JOIN acceso.usuario_autorizado u ON u.usuario_id = ca.usuario_id AND u.correo = 'coordinador.quimica@example.invalid'
     LEFT JOIN abet.carrera c ON c.carrera_id = ca.carrera_id
     LEFT JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
     LEFT JOIN abet.periodo pe ON pe.periodo_id = ca.periodo_id;
-    IF v_texto IS DISTINCT FROM '5643 en 2026-1' THEN
-        RAISE EXCEPTION 'coordinador.quimica@example.invalid no tiene solo el alcance de 5643 en 2026-1 (%)',
+    IF v_alcance_valido IS NOT TRUE THEN
+        RAISE EXCEPTION 'coordinador.quimica@example.invalid no tiene solo el alcance de 5643 en 2026-1, al que la semilla histórica suma 2025-1 y 2025-2 (%)',
             coalesce(v_texto, 'ninguno');
     END IF;
     RAISE NOTICE 'Datos de Química General en 2026-1 listos (secciones 701 a 704 de 5643, tres profesores y la coordinación del curso)';
