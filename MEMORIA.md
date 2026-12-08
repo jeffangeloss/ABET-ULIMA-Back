@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: T024 y T025 suman `sembrar_demostracion.py` y la base local de los escenarios en `scripts/api_local.sh` (entrada del 2026-12-07 21:56).
+- **Último cambio**: `sembrar_demostracion.py` se detiene ante una base sin la marca `abet.entorno`, salvo en el clúster desechable, tras la revisión de Copilot (entrada del 2026-12-07 22:02).
 - **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
 - **Siguiente paso**: T030 a T032, con las rutas 23 a 25 del Back. P9 y P10 del Front (T040 a T045) esperan al martes a las 05:00, y la fusión del código sigue prevista a partir del 12-12.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 22:02 (Lima) · feat/011-historico-y-competencias · Falla cerrada de la siembra ante una base sin marca
+- Quién: Copilot revisó solo leyendo las guardas de `sembrar_demostracion.py` en `034e85c` y dio un hallazgo medio. El orquestador lo comprobó en la base de la rama principal y en `develop`, solo leyendo, y lo corrigió con pruebas primero.
+- Qué cambió: la siembra lee el comentario de la base y, fuera del clúster desechable, se detiene con 2 antes del respaldo si no es `abet.entorno=production` ni `abet.entorno=preview`. La marca de producción sigue exigiendo `--rama principal`. `db/README.md` y una aclaración de `spec.md` lo documentan.
+- Por qué: con `PGHOST` y `PGDATABASE` apuntando a una base sin marca, `--rama demo` o `--rama develop` escribían sin `--confirmo-principal`. Hoy la rama principal lleva `abet.entorno=production` y `develop` `abet.entorno=preview`, pero una base restaurada desde un respaldo queda sin marca hasta correr `marcar_entorno.sql`.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q -p no:cacheprovider tests/test_sembrar_demostracion_011.py` da 17 aprobadas con PostgreSQL, y la base con la marca `preview` fuera del clúster desechable sigue sembrando en seco. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas.
+- Lo que no debe hacer, cómo se probó: la prueba nueva de la base sin marca fuera del clúster desechable falló antes del arreglo y ahora termina con 2, sin respaldo y con la base igual.
+- Correcciones: ninguna aparte del hallazgo.
+- Cómo se reporta: `CHANGELOG.md`, el informe de Copilot en `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: la suite completa se corre al integrar T030 a T032, que codex hace en esta misma copia.
 
 ### 2026-12-07 21:56 (Lima) · feat/011-historico-y-competencias · Siembra de la demostración y base local de los escenarios
 - Quién: Codex escribió T024 y T025 (codex-16). Un revisor de Claude Pro corrió las pruebas con PostgreSQL y `scripts/api_local.sh --sin-https`, y no las aprobó por dos fallas de la prueba. El orquestador corrigió esas fallas y tres observaciones del revisor, comprobó que las dos pruebas nuevas fallaban antes del arreglo y corrió la suite completa.

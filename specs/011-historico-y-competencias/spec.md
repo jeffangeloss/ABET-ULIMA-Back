@@ -140,6 +140,7 @@ Decisiones del dueño técnico del 2026-11-25. Cada una queda como valor provisi
 - Q: ¿Qué recibe en la ruta 25 una cuenta con alcance CURSO? → A: 200 con la lista de periodos vacía, igual que la ruta 24, y la ruta 25 acepta el mismo parámetro opcional `carrera` (FR-009 y 2026-11-25).
 - Q: ¿Quién decide la falta de la «Base cursos - Nivel» de Industrial? → A: La coordinación de Industrial, en la decisión nueva D-60, con el valor provisional «P10 muestra solo Ambiental». D-50 vuelve a su dueña, Stefanny Montaño, y a su alcance de la spec 008, que son las rúbricas por nivel de los PI de Industrial (2026-11-25).
 - Q: ¿Siguen abiertas D-56 y D-32? → A: D-56 no. Se cierra el 2026-11-25 en la spec 009, porque las medidas DAX (Data Analysis Expressions) del tablero coinciden con el valor provisional (rama `docs/009-cierre-d56`). D-32 sigue abierta y nace en la spec 004 como el resumen de un PI medido en varias secciones y de un SO a partir de sus PI (H06 y P14), y esta spec no le atribuye PA-13, que en la spec 004 es solo la propuesta del SO en la meta (2026-11-25).
+- Q: ¿Qué hace la siembra ante una base sin la marca `abet.entorno`? → A: Se detiene antes de escribir, salvo en el clúster desechable de `scripts/api_local.sh`. La rama principal lleva `abet.entorno=production` y `develop` `abet.entorno=preview`, y una base restaurada desde un respaldo no lleva marca hasta correr `marcar_entorno.sql` (revisión de Copilot, 2026-12-07).
 
 ## User Scenarios & Testing *(mandatory)*
 

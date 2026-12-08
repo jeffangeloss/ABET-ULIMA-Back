@@ -172,6 +172,31 @@ def test_la_marca_de_produccion_impide_aplicar_como_demo(siembra, destino, tmp_p
 
 
 @pytest.mark.base
+def test_una_base_sin_marca_que_no_es_desechable_detiene_la_siembra(siembra, destino, monkeypatch, tmp_path):
+    """Sin la marca abet.entorno, solo el clúster desechable recibe la siembra."""
+    conexion, argumentos, _ = destino
+    monkeypatch.setattr(siembra, "_es_desechable", lambda conexion: False)
+    antes = _estado(conexion)
+    codigo, lineas = siembra.principal([*argumentos, *APLICAR])
+    assert codigo == 2
+    assert any("no lleva la marca abet.entorno" in linea for linea in lineas)
+    assert _estado(conexion) == antes
+    assert not (tmp_path / "respaldos").exists()
+
+
+@pytest.mark.base
+def test_la_marca_preview_permite_la_siembra_fuera_del_cluster_desechable(siembra, destino, monkeypatch):
+    """Con la marca abet.entorno=preview, la siembra en seco sigue aunque la base no sea el clúster desechable."""
+    conexion, argumentos, _ = destino
+    conexion.execute(consultas.SQL("COMMENT ON DATABASE {} IS 'abet.entorno=preview'").format(
+        consultas.Identifier(conexion.info.dbname),
+    ))
+    monkeypatch.setattr(siembra, "_es_desechable", lambda conexion: False)
+    codigo, lineas = siembra.principal(argumentos)
+    assert codigo == 0, lineas
+    assert lineas[-1] == "Siembra terminada en seco. No se guardó nada."
+
+@pytest.mark.base
 def test_comprueba_una_vez_el_rango_de_todos_los_manifiestos(siembra, destino):
     """La siembra comprueba el rango de códigos una sola vez antes de la primera carga."""
     conexion, argumentos, _ = destino

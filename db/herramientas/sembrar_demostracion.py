@@ -324,12 +324,16 @@ def _sembrar(conexion: psycopg.Connection, preparados: list[Preparado], argument
     info = conexion.info
     if "-pooler" in info.host:
         raise ensayo.Rechazo("La siembra necesita la conexión directa a la rama.", codigo=2)
-    produccion = conexion.execute("""
-        SELECT shobj_description(oid, 'pg_database') = 'abet.entorno=production'
+    marca = conexion.execute("""
+        SELECT shobj_description(oid, 'pg_database')
         FROM pg_database WHERE datname = current_database()
     """).fetchone()[0]
-    if produccion and argumentos.rama != "principal":
+    if marca == "abet.entorno=production" and argumentos.rama != "principal":
         raise ensayo.Rechazo("La base está marcada como producción. Se detuvo la siembra antes de escribir.", codigo=2)
+    # Falla cerrada: fuera del clúster desechable, la base tiene que llevar la marca de marcar_entorno.sql.
+    if marca not in ("abet.entorno=production", "abet.entorno=preview") and not _es_desechable(conexion):
+        raise ensayo.Rechazo("La base no lleva la marca abet.entorno de marcar_entorno.sql ni es el clúster "
+                             "desechable. Se detuvo la siembra antes de escribir.", codigo=2)
     entorno = {**os.environ, "PGHOST": info.host, "PGPORT": str(info.port), "PGDATABASE": info.dbname,
                "PGUSER": info.user, "PGCLIENTENCODING": "UTF8"}
     if argumentos.aplicar:

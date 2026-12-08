@@ -258,7 +258,7 @@ python3 -I ~/.claude/scripts/en_windows.py "$ENV_NEON" NEON_HOST_DEVELOP,NEON_DB
 Jefferson corre la siembra desde su Windows con la conexión directa a la rama `demo-011`, creada desde `develop`.
 El comando compara la conexión con `--base-del-ensayo HOST/BASE`. `--rama` admite `demo`, `develop` y `principal`.
 Para la principal exige además `--confirmo-principal` y, si falta, termina con código 2 antes de conectarse.
-Si la base está marcada como producción, exige `--rama principal` antes del respaldo.
+Si la base está marcada como producción, exige `--rama principal` antes del respaldo. Fuera del clúster desechable de `scripts/api_local.sh`, se detiene ante una base sin la marca de `plataforma/neon/marcar_entorno.sql`, como una base restaurada desde un respaldo que todavía no recibió su marca.
 
 En este ejemplo, `NEON_HOST_DEMO` nombra el host directo de `demo-011` y `PGPASSWORD_LECTURA` lleva la
 contraseña de `abet_respaldo`. El archivo de entorno vive fuera del repositorio. `RUTA_DEL_BACK` y
