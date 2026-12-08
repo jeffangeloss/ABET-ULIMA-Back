@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- T022 de la spec 011 incorpora siete maestras inventadas y su oráculo. El generador acepta varios PI en un solo export por sección y conserva el manifiesto de un PI.
 - La spec 011 incorpora la decisión del 2026-12-07 para P9 y P10. Ambas pantallas muestran el filtro de profesor, la tabla de secciones por porcentaje descendente con color según el rango y los gráficos de área y barras. T010 documenta las rutas 23 a 25, BR-RESULTADOS-16 a BR-RESULTADOS-19 y la excepción de BR-RESULTADOS-10 limitada a P9 y P10.
 
 ## [0.4.4] - 2026-12-07

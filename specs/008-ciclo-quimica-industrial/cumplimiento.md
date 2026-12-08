@@ -171,6 +171,10 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-13 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-14 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-15 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-16 | resultados | 2 | Ninguna | Con escenario |
+| BR-RESULTADOS-17 | resultados | 2 | Ninguna | Con escenario |
+| BR-RESULTADOS-18 | resultados | 3 | Ninguna | Con escenario |
+| BR-RESULTADOS-19 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-20 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-21 | resultados | 5 | Ninguna | Con escenario |
 

@@ -24,13 +24,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import pytest
 from openpyxl import Workbook, load_workbook
 from pytest_bdd import given, parsers, scenario, then, when
 
 from abet_carga import lector, validacion
 from abet_carga.modelos import ContextoSeccion, PiDelPlan, TipoColumna
 
-Escenario = Any
 RAIZ = Path(__file__).resolve().parents[3]
 FEATURE = "specs/008-ciclo-quimica-industrial/aceptacion/exports_capacitacion.feature"
 FEATURE_GUIA = "specs/008-ciclo-quimica-industrial/aceptacion/guia_y_privacidad.feature"
@@ -48,6 +48,17 @@ PROFESORES = {"701": "Docente Inventado Siete Cero Uno", "702": "Docente Inventa
 BASE = ((2, "701", "99000002", 3), (3, "701", "99000003", 4), (4, "701", "99000007", 2), (5, "701", "99000008", 3),
         (6, "702", "99000001", 2), (7, "702", "99000004", 1), (8, "702", "99000005", 3), (9, "702", "99000006", 4),
         (10, "703", "99000009", 4), (11, "703", "99000010", 3), (12, "703", "99000011", 1))
+
+
+@dataclass
+class Escenario:
+    request: pytest.FixtureRequest
+    extras: dict[str, Any] = field(default_factory=dict)
+
+
+@pytest.fixture
+def ctx(request: pytest.FixtureRequest) -> Escenario:
+    return Escenario(request)
 
 
 @dataclass

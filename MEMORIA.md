@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: correcciones de la revisión de la enmienda de la spec 011 (el profesor de la 413 en P10 y `promedio_nivel` en null sin carga)
-- **En curso**: el contrato de P9 y P10, con T010 terminada y T011 y T012 pendientes
-- **Siguiente paso**: verificar la suite completa en la CI del PR de esta rama y completar el contrato del Front (T011 y T012) antes del código, que no se fusiona antes del 12-12
+- **Último cambio**: T022 incorpora las maestras inventadas, el oráculo y el generador de varios PI, y la matriz de cumplimiento de las specs 007 y 008 suma BR-RESULTADOS-16 a BR-RESULTADOS-19 (entrada del 2026-12-07 20:22).
+- **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
+- **Siguiente paso**: T023 y el cotejo posterior de las rutas 23 a 25. La fusión del código sigue prevista a partir del 12-12.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 20:22 (Lima) · feat/011-historico-y-competencias · Maestras y generador de US-107
+- Quién: Codex escribió T022; un revisor de Claude la aprobó tras correr las pruebas con PostgreSQL, y el orquestador corrió la suite completa, regeneró la matriz de cumplimiento y cerró las tareas.
+- Qué cambió: `maestras_011/` contiene siete CSV y su programación inventada. `oraculo_011.md` registra las cuentas por sección, periodo y competencia. El generador reúne los PI de cada estudiante en una fila por sección y conserva el manifiesto anterior para un PI. Con varios PI, `pi` es una lista y `niveles` agrupa los conteos por PI.
+- Por qué: US-107, FR-013 y T022 de la spec 011.
+- Lo que debe hacer, cómo se probó: `tests/test_generador_maestras_011.py` empezó con 9 fallas. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider -m 'not base' tests/test_generador_maestras_011.py tests/aceptacion/pasos/test_exports_capacitacion_feature.py tests/test_generador_exports.py tests/test_ensayar_capacitacion.py` da 160 aprobadas y una deseleccionada. El analizador Gherkin da 261 aprobadas. Con PostgreSQL, las cuatro suites dan 161 aprobadas, incluida la de las tres filas de `abet.carga_columna` de la 413, y la suite completa con `ABET_FRONT_RAIZ` da 3441 aprobadas y 15 omitidas.
+- Lo que no debe hacer, cómo se probó: la misma corrida verifica que los 12 exports tienen huellas distintas y que el generador rechaza PI duplicados o ausentes y estudiantes repetidos en un PI o en dos secciones, sin escribir ni repetir el código. `bash scripts/preflight.sh --pr origin/develop` y `bash scripts/preflight.sh --staged` con el cambio en un índice temporal terminan sin fallas. La regla de correos prohibidos requiere las huellas de la CI.
+- Correcciones: los pasos del generador de la spec 008 usan una fixture local de archivos, porque la fixture común arrancaba PostgreSQL aunque esos escenarios solo usan archivos. La matriz de cumplimiento de la spec 008 suma las filas de BR-RESULTADOS-16 a BR-RESULTADOS-19 que trajo la enmienda (`6bac58d`), y con eso vuelve a pasar la prueba de la matriz contra el Front real, que dejaba en rojo las pruebas del PR #89.
+- Cómo se reporta: `CHANGELOG.md` y el informe al orquestador.
+- Pendiente y siguiente paso: T022, T011 y T012 quedan cerradas. Con varios PI, el generador deja vacía la celda de un estudiante que falta en uno de ellos, sin aviso, y el lector la toma como sin evidencia. En T023, el conciliador debe comparar `SIN_EVIDENCIA` con el nivel nulo de la base y excluirlo de los cocientes. Las rutas se cotejan cuando estén disponibles.
 
 ### 2026-12-07 17:54 (Lima) · feat/011-historico-y-competencias · Correcciones de la revisión de la enmienda 011
 - Quién: Claude Code (Opus), orquestador. Gemini (agy-4) revisa la enmienda de Codex y encuentra tres observaciones; Claude Code aplica el parche de Codex en este worktree (6bac58d) y las correcciones.
