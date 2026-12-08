@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-07
+- **Fecha**: 2026-12-08
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4`, fusionada en `main` el 2026-12-07 a las 17:48 (PR #88)
-- **Último cambio**: T030 a T032 suman las rutas 23 a 25, de la evolución del curso y de las competencias por estadío (entrada del 2026-12-07 22:27).
+- **Último cambio**: T040 a T044 del Front quedan hechas y T045 tiene su parte local (entrada del 2026-12-08 11:29).
 - **En curso**: el PR borrador #89 de la spec 011 hacia `develop`, sin fusionar antes del 12-12 (J-56 y J-81). T011 y T012 quedaron en el PR borrador #69 del Front.
-- **Siguiente paso**: llevar a la sección 17 del contrato del Front (PR #69) los tres puntos que codex decidió en las rutas 23 a 25. P9 y P10 del Front (T040 a T045) esperan al martes a las 05:00, y la fusión del código sigue prevista a partir del 12-12.
+- **Siguiente paso**: la corrida de T045 contra la vista previa, que según J-72 y `db/README.md` espera la rama `demo-011` de Neon, la siembra aplicada con el permiso de Jefferson y las variables de vista previa de Vercel que pone él. T003 sigue siendo de Jefferson.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la contraseña de la docente de 450046 espera a Jefferson; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 11:29 (Lima) · feat/011-historico-y-competencias · P9 y P10 del Front hechas (T040 a T044 y la parte local de T045)
+- Quién: el orquestador. En el Front, un flujo de cinco agentes de Claude diseñó con las skills de UI, construyó P9 y P10 y revisó la interfaz; codex revisó después solo leyendo, y un implementador de Claude corrigió sus seis hallazgos y los tres bajos de la revisión de interfaz.
+- Qué cambió: `specs/011-historico-y-competencias/tasks.md` marca T040 a T044 como hechas y deja T045 abierta, con su parte local hecha y una nota de lo que falta.
+- Por qué: P9 y P10 (US-101, US-103 y US-104) están en `feat/011-historico-y-competencias` del Front, PR borrador #69, de `5960d3c` a `31bb950`.
+- Lo que debe hacer, cómo se probó: antes de los arreglos, el orquestador corrió en el Front `npm test` (929 aprobadas), `npm run build` y `bash scripts/preflight.sh --pr origin/develop`, sin fallas. Según el implementador, tras los arreglos pasan 939 pruebas de Vitest, 18 de `e2e/visual.spec.ts` y 10 del humo contra `scripts/api_local.sh` de este repo, con las cifras y los promedios del oráculo de T045.
+- Lo que no debe hacer, cómo se probó: el humo local comprueba el 403 de las rutas 23 a 25 para un profesor y que un curso fuera del alcance no traiga nombre ni cifras. En este repo solo cambian `tasks.md` y `MEMORIA.md`.
+- Correcciones: codex encontró en el Front un 401 tardío que podía cerrar una sesión nueva, presente desde la 0.4.3, y `0946600` lo corrige con una generación de sesión.
+- Cómo se reporta: PR borrador #89 y PR borrador #69 del Front.
+- Pendiente y siguiente paso: la corrida de T045 contra la vista previa de `demo-011`. Nada de la 011 se fusiona antes del 2026-12-12 (J-56 y J-81).
 
 ### 2026-12-07 22:27 (Lima) · feat/011-historico-y-competencias · Rutas 23 a 25 de la evolución y las competencias
 - Quién: Codex escribió T030 a T032 (codex-17). Un revisor de Claude Pro las aprobó tras correr con PostgreSQL los 43 casos de las rutas y la suite completa. El orquestador sumó las rutas 23 a 25 al conjunto obligatorio de la prueba de rutas protegidas, corrió las pruebas que leen el Front y cerró las tareas.
