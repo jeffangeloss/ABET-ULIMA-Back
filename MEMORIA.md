@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/017-p2-sintesis` desde `develop` (6ecaa1c, la versión 0.5.0)
+- **Rama de trabajo**: `chore/version-0.6.0` desde `develop` (2b5b246, con las P2 de la spec 017 fusionadas por el PR #97)
 - **Versión publicada**: 0.5.0 en `main` (a6822ad) y en Production desde el 2026-12-08 23:32, con el tag `v0.5.0` (PR #96)
-- **Último cambio**: la revisión de un modelo distinto del autor de las P2 de la spec 017 y sus pruebas (entrada del 2026-12-09 01:41). Antes: la síntesis por PI del R-18 y Q23 (entrada del 2026-12-09 01:18).
-- **En curso**: las P2 de la spec 017 hacia `develop`, `main` y Production a más tardar el 15 de diciembre (J-119), primero el Back y después el Front
-- **Siguiente paso**: el merge del PR #97 a `develop` y después el del Front (#78), la versión 0.6.0 en `main` y Production; después Q23 en las dos ramas de Neon con el archivo fusionado (T086)
+- **Último cambio**: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55). Antes: la revisión de un modelo distinto del autor de las P2 de la spec 017 y sus pruebas (entrada del 2026-12-09 01:41).
+- **En curso**: la versión 0.6.0 (P2 de la spec 017) hacia `main` y Production; el Back sale antes que el Front
+- **Siguiente paso**: el PR «Versión 0.6.0» de `develop` a `main`, el tag `v0.6.0` y Production, primero el Back; después Q23 en las dos ramas de Neon (T086).
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal (coordinacion@example.invalid) hasta T086 de la spec 016, que espera el primer ingreso del Director
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.5.0, con el tag `v0.5.0` sobre 1cda4ed de `main`, PR #77) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 01:55 (Lima) · chore/version-0.6.0 · Número de versión 0.6.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.6.0 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.6.0] - 2026-12-09» con lo que estaba en «Sin publicar».
+- Por qué: las P2 de la spec 017 (US-151 a US-155) suman al R-18 de la ruta 22 dos columnas y la hoja «Síntesis por PI», y a los controles la consulta Q23, funciones nuevas que suben el número menor, antes del 15 de diciembre (J-119).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_esqueleto.py` da 6 passed con 0.6.0, y la suite de las P2 dio 3651 passed y 15 skipped, con `correr_pruebas.sh` en «RESULTADO: todo pasó» (entrada del 2026-12-09 01:41) y la CI del PR #97 en verde.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. Las P2 no traen migraciones, así que Neon no cambia antes de publicar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.6.0» de `develop` a `main`, el tag `v0.6.0` y Production, primero el Back; después Q23 en las dos ramas de Neon (T086).
 
 ### 2026-12-09 01:41 (Lima) · feat/017-p2-sintesis · Revisión de un modelo distinto del autor de las P2 (T042, T065 y T071)
 - Quién: Claude Code (Opus), líder de las P2 de la spec 017. Copilot gpt-6-luna revisó el Back y OpenCode deepseek-v4.1-flash-free las pruebas de los dos repos, los dos de solo lectura y con sus informes fuera de git. Cada hallazgo se comprobó contra el código y con una mutación antes de aceptarlo o refutarlo.

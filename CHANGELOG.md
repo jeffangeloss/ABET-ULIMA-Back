@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-09
+
 ### Agregado
 
 - Spec 017, historias P2 del Back (US-151 a US-155). El R-18 propuesto de la ruta 22 pasa a seis hojas. «Acciones de mejora» suma al final «Categorías de la causa» y «Categorías de la acción», con los nombres del catálogo unidos por «; » y «Sin clasificar» en una declaración sin categorías (BR-R18-08). La hoja nueva «Síntesis por PI», entre «Acciones de mejora» y «Constancia», abre con los totales del curso y sigue con un bloque por PI del plan, con el instrumento, el porcentaje que cumple y la meta de la ruta 20, el «Plan de acción» (`R18_LOGRADO` o `R18_NO_LOGRADO`), qué cuadros llenar, la cobertura de secciones, el conteo por categoría de las causas y de las acciones, los textos declarados una fila por texto y los cuadros A y B vacíos, sin nombres de profesores ni códigos de estudiante (BR-R18-09 a BR-R18-15). La hoja sigue el libro de ejemplo de T016 y se imprime en horizontal, ajustada a una página de ancho.
