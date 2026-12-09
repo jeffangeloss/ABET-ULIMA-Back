@@ -12,7 +12,9 @@
 #   e2e/humo_r18.spec.ts y con celdasDelLibro. Corren dos veces, con EXIGIR_CLASIFICACION igual a 0 y a 1, porque es la
 #   única prueba que une las casillas, la ruta 16 y la hoja nueva y que ve el desfase de despliegue de AD-195.
 # - Una declaración es de solo INSERT, así que el humo corre solo contra scripts/api_local.sh con la base desechable, nunca
-#   contra Preview ni Production. Las cuentas son «docente410@example.invalid» y «direccion.amb@example.invalid».
+#   contra Preview ni Production. Las cuentas son «docente410@example.invalid» y «coordinacion@example.invalid», las dos que
+#   crea scripts/api_local.sh (cambio del 2026-12-09, T056, porque «direccion.amb@example.invalid» existe solo en la base
+#   de las pruebas del Back).
 # - El humo clasifica los tres PI, porque con uno sin clasificar el botón de declarar queda deshabilitado.
 
 Característica: Humo de la clasificación y de la síntesis

@@ -14,6 +14,9 @@
 # - Las cifras de la hoja «Indicadores del curso» salen de cifras_del_curso(), la función interna que comparten la ruta 20
 #   y el R-18 (AD-177), así que la ruta 20 es la referencia del cotejo. Una celda numérica guarda el número, y la coma
 #   decimal es solo el formato de la celda.
+# - Enmienda del 2026-12-09 (spec 017, T012). El libro trae seis hojas y «Acciones de mejora» trece columnas, con
+#   «Categorías de la causa» y «Categorías de la acción» al final, después de «Estado de la declaración». Los escenarios de
+#   esas dos columnas viven en specs/017-clasificacion-y-sintesis/aceptacion/r18_acciones_con_categorias.feature.
 # - Un conjunto de reglas provisional es uno que no está APROBADO con NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA
 #   DEFINIDOS, la columna provisional de abet.v_r17_por_pi. No tiene relación con los PI provisionales de D-66.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
