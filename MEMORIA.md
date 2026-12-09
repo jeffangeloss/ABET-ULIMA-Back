@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (412a787) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
+- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (d7aa98a) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
 - **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: el README al día con un resumen en inglés (entrada del 2026-12-09 16:51). Antes: la licencia MIT del repositorio (entrada del 2026-12-09 16:48).
-- **En curso**: la spec 018, aprobada con el merge del PR #100 (f8ae207), con el Back y el Front construidos, revisados por otro proveedor y probados en local, y V1_18 en la rama develop de Neon desde el 2026-12-09 16:27, sin la rama principal
-- **Siguiente paso**: los PR hacia `develop`, el Back primero, el humo de T084 y la versión 0.7.0; después, V1_18 en la rama principal de Neon con `migrar_018.sh` (T085) y Production.
+- **Último cambio**: la rama al día con `develop` y su versión 0.7.0 (entrada del 2026-12-09 17:19). Antes: la primera fusión de `develop` (412a787) en la rama (entrada del 2026-12-09 17:14).
+- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada. La versión 0.7.0 de la spec 018 va por su cuenta rumbo a `main`.
+- **Siguiente paso**: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero, con sus pruebas.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -38,6 +38,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-09 17:19 (Lima) · feat/011-historico-y-competencias · La rama suma el número de versión 0.7.0 de develop
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une otra vez `origin/develop` (d7aa98a), que suma el número de versión 0.7.0 (`VERSION`, `pyproject.toml`, `uv.lock`, `abet_carga/__init__.py` y `CHANGELOG.md`). Solo `MEMORIA.md` chocó, y sus entradas se intercalan por fecha y hora.
+- Por qué: la rama sigue al día con `develop` mientras la sesión de la spec 018 publica la 0.7.0, y la 011 se publica después con un número propio.
+- Lo que debe hacer, cómo se probó: `git merge-tree` anticipó un solo choque, en `MEMORIA.md`, resuelto con el guion de la fusión anterior.
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en el archivo (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`), y ninguna entrada se pierde (1 de la rama y 1 de develop en el bloque en choque, 2 después de intercalar).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
+- Pendiente y siguiente paso: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero.
+
 ### 2026-12-09 17:14 (Lima) · feat/011-historico-y-competencias · Rama al día con develop antes del tablero idéntico
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
 - Qué cambió: la rama une `origin/develop` (412a787), con la spec 018, la licencia MIT y el arreglo del R-17. `app/main.py` registra a la vez `activacion` y `resumen_carrera`, `CHANGELOG.md` deja lo de la 011 en un bloque aparte de «Sin publicar» y `MEMORIA.md` intercala las entradas de las dos ramas por fecha y hora.
@@ -47,6 +57,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
 - Pendiente y siguiente paso: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero.
+
+### 2026-12-09 17:02 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.7.0 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.7.0] - 2026-12-09» con lo que estaba en «Sin publicar», que es la spec 018, el arreglo del R-17 del PR #101 y la licencia MIT del PR #103, que también puso al día el README.
+- Por qué: la spec 018 (US-157 a US-174) suma la migración V1_18, las rutas 26 y 27 y `generar_enlaces.py`, funciones nuevas que suben el número menor, y Jefferson pidió que cada profesor active su cuenta con un enlace personal.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_esqueleto.py` da 6 passed con 0.7.0. La suite de la 018 dio 4047 passed y 15 skipped sobre `217c6ea` y 4056 passed y 15 skipped sobre `a13e8ec`, la rama del PR #102 fusionada con `develop`, cuya CI pasó.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. V1_18 ya está en la rama develop de Neon (T082) y entra en la rama principal antes de publicar el Back (T085).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.7.0» de `develop` a `main`, V1_18 en la rama principal de Neon (T085), el tag `v0.7.0` y Production, primero el Back y después el Front (PR #82 ya en `develop`); después T087, T089 y los enlaces reales (T090).
 
 ### 2026-12-09 16:51 (Lima) · chore/licencia-mit · README al día y resumen en inglés
 - Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
