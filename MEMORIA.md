@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-08
-- **Rama de trabajo**: `fix/cabida-r17` desde `develop` (61757c6), revisada por Codex y con su PR a `develop`
+- **Rama de trabajo**: `chore/version-0.4.5` desde `fix/cabida-r17` (4fe3888, PR #90 hacia `develop`)
 - **Versión publicada**: 0.4.4 en `main` (2a96419) y en Production; 0.4.3 tiene el tag `v0.4.3` (PR #85)
-- **Último cambio**: los hallazgos de Codex sobre el tope, con la prueba pura de los PI sin calificaciones y las cifras de la spec corregidas (entrada del 2026-12-08 19:55). Antes: el tope por campo de la ruta 14, el NO_CABE con el tope y las frecuencias vacías sin calificaciones (entrada del 2026-12-08 19:35). Antes: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
+- **Último cambio**: el número de versión 0.4.5, con el tope por campo del R-17 (entrada del 2026-12-08 20:03). Antes: los hallazgos de Codex sobre el tope, con la prueba pura de los PI sin calificaciones y las cifras de la spec corregidas (entrada del 2026-12-08 19:55). Antes: el tope por campo de la ruta 14, el NO_CABE con el tope y las frecuencias vacías sin calificaciones (entrada del 2026-12-08 19:35). Antes: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
 - **En curso**: la versión 0.4.5 (tope por campo del R-17) hacia `develop` y `main`; el Back sale antes o junto con el Front. Sin migraciones
-- **Siguiente paso**: el PR «Versión 0.4.4» de `develop` a `main` y el tag `v0.4.4`; con la 016 en Production, el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (en seco ya dio `nuevas:1,cambiadas:0,iguales:17`) y el humo T087
+- **Siguiente paso**: el PR «Versión 0.4.5» de `develop` a `main`, el tag `v0.4.5`, el despliegue de Production del Back y después el del Front; sin migración
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 20:03 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.5 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.4.5] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: la profesora de 450002/410 puede declarar en cualquier momento, y con seis PI la 0.4.4 deja escribir 800 caracteres que el R-17 no admite.
+- Lo que debe hacer, cómo se probó: el arnés `herramientas_neon/e2e_ambiental_cinco` con los exports de formato real de Blackboard staging (UTF-8 con BOM, LF, «3,00», sin Total) dio 14 de 14 en Playwright y 38 de 38 controles contra esta rama y la del Front.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni la base; no hay migración.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: fusionar el PR #90 y este, el PR «Versión 0.4.5» a `main`, el tag y Production.
 
 ### 2026-12-08 19:55 (Lima) · fix/cabida-r17 · Hallazgos de Codex sobre el tope por campo
 - Quién: Claude Code (Opus), orquestador; Codex (gpt-6.2-sol, solo lectura) revisó los dos diffs del arreglo.

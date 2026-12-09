@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.5] - 2026-12-08
+
 ### Corregido
 
 - El R-17 con seis PI admite unos 561 caracteres por campo y la pantalla prometía 800. La ruta 14 suma el entero `tope_por_campo`, calculado con `r17.componer_recuadros()` y `cabe_en_el_r17()` (561 con seis PI con calificaciones, 748 con cinco y 800 con cuatro o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y el 422 NO_CABE de la ruta 16 nombra el tope y el número de indicadores (BR-MEJORA-08 y BR-MEJORA-09, cambio del 2026-12-08).
