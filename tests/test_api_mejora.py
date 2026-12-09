@@ -606,6 +606,15 @@ def test_br_mejora_09_la_ruta_14_da_el_tope_por_campo_que_cabe_en_el_r17(api: An
         assert respuesta.json()["tope_por_campo"] == tope
 
 
+@pytest.mark.parametrize(("con_notas", "sin_notas", "tope"), [(6, 0, 561), (5, 0, 748), (5, 1, 561), (4, 2, 748),
+                                                             (4, 1, 800), (3, 3, 800)])
+def test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope(con_notas: int, sin_notas: int,
+                                                                                    tope: int) -> None:
+    indicadores = ([{"pi": f"4.{k}", "tipo_registro": OM} for k in range(con_notas)]
+                   + [{"pi": f"5.{k}", "tipo_registro": None} for k in range(sin_notas)])
+    assert mejora.tope_por_campo(indicadores) == tope
+
+
 def test_br_mejora_09_una_carga_sin_pi_con_registro_da_el_tope_de_800(api: Any) -> None:
     carga = _publicar(api, {pi: [0, 0, 0, 0, 11] for pi in ("5.1", "5.2", "5.3")})
     assert _leer(api.sesion(A.DOCENTE_410), carga).json()["tope_por_campo"] == 800
