@@ -145,7 +145,7 @@ Característica: El R-17 escribe desde la base el análisis por indicador y la d
     Y que "sintetico_20262_450002_410.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Y que "docente410@example.invalid" guardó en la versión 1 los registros de prueba de la 410, con la causa de 5.1 cambiada por un texto de 800 caracteres con 300 saltos de línea
     Cuando "docente410@example.invalid" declara la versión 1
-    Entonces la API responde 422 con el mensaje "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador." (propuesta)
+    Entonces la API responde 422 con el mensaje "El análisis no cabe en el R-17. Con 3 indicadores, cada campo admite hasta 800 caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador." (propuesta)
     Y abet.mejora_declaracion y abet.mejora_declaracion_pi no ganan ninguna fila
 
   @US-50 @spec005 @corte1

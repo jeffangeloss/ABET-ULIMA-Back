@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-07
-- **Rama de trabajo**: `chore/version-0.4.4` desde `develop`, con la spec 016 del PR #86
-- **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 a las 15:51 (PR #85)
-- **Último cambio**: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
-- **En curso**: la versión 0.4.4 hacia `main`; el Back sale antes o junto con el Front. Sin migraciones
-- **Siguiente paso**: el PR «Versión 0.4.4» de `develop` a `main` y el tag `v0.4.4`; con la 016 en Production, el PI 4.3 de 450002 en la rama principal de Neon desde el Windows (en seco ya dio `nuevas:1,cambiadas:0,iguales:17`) y el humo T087
+- **Fecha**: 2026-12-08
+- **Rama de trabajo**: `chore/version-0.4.5` desde `fix/cabida-r17` (4fe3888, PR #90 hacia `develop`)
+- **Versión publicada**: 0.4.4 en `main` (2a96419) y en Production; 0.4.3 tiene el tag `v0.4.3` (PR #85)
+- **Último cambio**: la matriz de cumplimiento regenerada con la prueba nueva de BR-MEJORA-08 (entrada del 2026-12-08 20:09). Antes: el número de versión 0.4.5, con el tope por campo del R-17 (entrada del 2026-12-08 20:03). Antes: los hallazgos de Codex sobre el tope, con la prueba pura de los PI sin calificaciones y las cifras de la spec corregidas (entrada del 2026-12-08 19:55). Antes: el tope por campo de la ruta 14, el NO_CABE con el tope y las frecuencias vacías sin calificaciones (entrada del 2026-12-08 19:35). Antes: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:13). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: el cierre de la spec 016 con `audit.md` (T060) y la matriz de cumplimiento al día (entrada del 2026-12-07 16:00). Antes: la corrección de los hallazgos de la revisión del 2026-12-07 15:28 (mensaje de COLUMNA_CODIGO_AUSENTE con los nombres en español y docs de la 016). Antes: la decisión de Stefanny del 2026-12-07 (D-66: cada curso mide todos los PI de cada SO) y los encabezados de Blackboard Ultra en español (entrada del 2026-12-07 15:03): R-17 hasta seis PI, plan de Ambiental con 18 pares y lector con «Nombre de usuario», «ID de estudiante» y «[Puntos totales: 4 Puntuación]». Antes: la corrección de los 6 hallazgos confirmados de la revisión de la spec 016 (entrada del 2026-12-07 14:13): etapa SIN_PROFESOR del avance, cuatro consultas de la base, aviso de la cuenta de baja y dos textos de spec. Antes: las herramientas de la base de Ambiental, Q20 y Q22 de la spec 016 (T021 a T027), con los pasos de sus escenarios y las líneas de Verification
+- **En curso**: la versión 0.4.5 (tope por campo del R-17) hacia `develop` y `main`; el Back sale antes o junto con el Front. Sin migraciones
+- **Siguiente paso**: el PR «Versión 0.4.5» de `develop` a `main`, el tag `v0.4.5`, el despliegue de Production del Back y después el del Front; sin migración
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main`, PR #31) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,42 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 20:09 (Lima) · chore/version-0.4.5 · Matriz de cumplimiento con la prueba nueva de BR-MEJORA-08
+- Quién: Claude Code (Opus), orquestador, sin subagentes.
+- Qué cambió: `specs/008-ciclo-quimica-industrial/cumplimiento.md`, regenerada con `scripts/matriz_cumplimiento.py --front` sobre el Front de `chore/version-0.4.5`; la fila de BR-MEJORA-08 nombra `test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope`.
+- Por qué: la CI del PR #90 falló en `test_cumplimiento_md_esta_al_dia_con_el_front_real` (1 de 3441), porque la entrada de las 19:55 sumó la prueba a BR-MEJORA-08 sin regenerar la matriz.
+- Lo que debe hacer, cómo se probó: el script da 32 historias, 237 escenarios, 110 reglas y 0 huecos, y solo cambia esa fila.
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas.
+- Correcciones: la de este registro; la lección es regenerar la matriz cuando cambia la línea «Prueba» de una regla viva.
+- Pendiente y siguiente paso: el PR #91 lleva el arreglo, la versión y esta matriz, y reemplaza al #90.
+
+### 2026-12-08 20:03 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.5 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.4.5] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: la profesora de 450002/410 puede declarar en cualquier momento, y con seis PI la 0.4.4 deja escribir 800 caracteres que el R-17 no admite.
+- Lo que debe hacer, cómo se probó: el arnés `herramientas_neon/e2e_ambiental_cinco` con los exports de formato real de Blackboard staging (UTF-8 con BOM, LF, «3,00», sin Total) dio 14 de 14 en Playwright y 38 de 38 controles contra esta rama y la del Front.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni la base; no hay migración.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: fusionar el PR #90 y este, el PR «Versión 0.4.5» a `main`, el tag y Production.
+
+### 2026-12-08 19:55 (Lima) · fix/cabida-r17 · Hallazgos de Codex sobre el tope por campo
+- Quién: Claude Code (Opus), orquestador; Codex (gpt-6.2-sol, solo lectura) revisó los dos diffs del arreglo.
+- Qué cambió: BR-MEJORA-08 y BR-MEJORA-09 de `specs/features/mejora/mejora.spec.md`, `CHANGELOG.md` y una prueba pura nueva en `tests/test_api_mejora.py`; el código no cambia.
+- Por qué: Codex halló que un PI sin calificaciones ocupa su línea y puede bajar el tope un escalón (cinco con notas y uno sin ellas dan 561) y que, si el plan gana un PI después de publicar, la ruta 14 da un tope más bajo del que el R-17 necesita.
+- Lo que debe hacer, cómo se probó: `tope_por_campo()` da 561, 748, 561, 748, 800 y 800 con 6+0, 5+0, 5+1, 4+2, 4+1 y 3+3 PI con y sin notas (`test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope`).
+- Lo que no debe hacer, cómo se probó: el tope nunca queda por encima de lo que caben los recuadros, porque la FK de `abet.carga_columna` a `abet.plan_medicion` (V1_07) impide que el plan pierda un PI con columna; se comprobó leyendo la migración.
+- Correcciones: la spec decía «cinco PI dan 748» sin distinguir los PI sin calificaciones, y el 422 decía «n igual a los PI de la carga» cuando cuenta los de la ruta 13.
+- Pendiente y siguiente paso: el contrato del Front (13.3 y 13.5) se corrige en su rama; después, los PR a `develop` y la versión 0.4.5.
+
+### 2026-12-08 19:35 (Lima) · fix/cabida-r17 · Tope por campo del R-17 con seis PI
+- Quién: Implementer (Sonnet), sin subagentes.
+- Qué cambió: `app/rutas/mejora.py` (`tope_por_campo()`, campo `tope_por_campo` en la ruta 14, NO_CABE con n y tope), `abet_carga/r17.py` (`_logran()` y `_frecuencias()` vacías sin calificaciones), pruebas, specs de mejora y R-17, el `.feature` de la 005 y `CHANGELOG.md`.
+- Por qué: con seis PI el R-17 admite 561 caracteres por campo y la pantalla prometía 800; la profesora de 450002/410 puede declarar en cualquier momento.
+- Lo que debe hacer, cómo se probó: la ruta 14 da 800, 800, 748 y 561 con 3, 4, 5 y 6 PI y 800 sin registros; seis PI con 561 por campo se declaran (`test_api_mejora.py`).
+- Lo que no debe hacer, cómo se probó: un campo de 562 con seis PI responde 422 con el tope 561, y un PI sin calificaciones no muestra «0 de 0» ni 0,0 % (`test_r17.py`, `test_semaforo_feature.py`).
+- Correcciones: el paso de `test_semaforo_feature.py` esperaba «0 de 0» y se ajustó; `uv run pytest -q` dio 3434 aprobadas y 18 omitidas.
+- Pendiente y siguiente paso: el Front debe leer `tope_por_campo` en lugar del 800 fijo; sin PR.
 
 ### 2026-12-07 17:13 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
 - Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.

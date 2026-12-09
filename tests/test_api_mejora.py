@@ -95,6 +95,21 @@ def _leer(cliente: Any, carga: int) -> Any:
     return cliente.get(f"/api/cargas/{carga}/mejora")
 
 
+def _no_cabe(indicadores: int, tope: int) -> str:
+    return (f"El análisis no cabe en el R-17. Con {indicadores} indicadores, cada campo admite hasta {tope} "
+            "caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.")
+
+
+PIS_450002 = ("5.1", "5.2", "5.3", "4.1", "4.2", "4.3")
+
+
+def _publicar_con(api: Any, cantidad: int) -> int:
+    """Carga de 450002/410 con los primeros PI del plan de seis, todos en rojo y con registro."""
+    pis = PIS_450002[:cantidad]
+    C.plan(api.dueno, "450002", pis)
+    return _publicar(api, {pi: [1, 3, 4, 3] for pi in pis})
+
+
 def _conteos(api: Any) -> dict[str, int]:
     return {tabla: int(api.uno(f"SELECT count(*) FROM abet.{tabla}")) for tabla in TABLAS}
 
@@ -113,7 +128,8 @@ def test_br_mejora_06_una_carga_sin_texto_responde_nulos_y_el_profesor_puede_edi
     assert respuesta.status_code == 200, respuesta.text
     assert respuesta.headers["cache-control"] == "no-store"
     assert respuesta.json() == {"declaracion": None, "borrador": None, "borrador_pendiente": False,
-                                "heredado_de": None, "puede_editar": True}
+                                "heredado_de": None, "puede_editar": True,
+                                "tope_por_campo": 800}
 
 
 def test_br_mejora_06_un_borrador_parcial_se_acepta_y_la_ruta_14_lo_devuelve_por_pi(api: Any) -> None:
@@ -165,7 +181,7 @@ def test_br_mejora_06_el_coordinador_lee_sin_borrador_y_sin_poder_editar(api: An
     assert _guardar(api.sesion(A.DOCENTE_410), carga, [_registro("5.1")]).status_code == 200
     cuerpo = _leer(api.sesion(A.COORDINACION), carga).json()
     assert cuerpo == {"declaracion": None, "borrador": None, "borrador_pendiente": True, "heredado_de": None,
-                      "puede_editar": False}
+                      "puede_editar": False, "tope_por_campo": 800}
     assert "Causa inventada" not in _leer(api.sesion(A.COORDINACION), carga).text
 
 
@@ -555,7 +571,7 @@ def test_br_mejora_09_un_analisis_que_no_cabe_en_el_r17_responde_422(api: Any) -
     registros[0]["causa"] = ("x\n" * 300)[:800]
     assert _guardar(cliente, carga, registros).status_code == 200
     _error(_declarar(cliente, carga, 1), 422,
-           "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.")
+           _no_cabe(3, 800))
     assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
 
 
@@ -567,7 +583,7 @@ def test_br_mejora_09_un_recuadro_b_que_no_cabe_responde_422_aunque_el_a_quepa(a
     registros[0]["accion"] = ("x\n" * 300)[:800]
     assert _guardar(cliente, carga, registros).status_code == 200
     _error(_declarar(cliente, carga, 1), 422,
-           "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.")
+           _no_cabe(3, 800))
     assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
 
 
@@ -577,6 +593,49 @@ def test_br_mejora_09_tres_pi_en_el_tope_de_800_sin_saltos_caben(api: Any) -> No
     registros = [_registro(pi, OM, "c" * 800, "a" * 800) for pi in ("5.1", "5.2", "5.3")]
     assert _guardar(cliente, carga, registros).status_code == 200
     assert _declarar(cliente, carga, 1).status_code == 201
+
+
+# BR-MEJORA-09, el tope por campo que la ruta 14 promete (2026-12-08)
+
+@pytest.mark.parametrize(("cantidad", "tope"), [(3, 800), (4, 800), (5, 748), (6, 561)])
+def test_br_mejora_09_la_ruta_14_da_el_tope_por_campo_que_cabe_en_el_r17(api: Any, cantidad: int, tope: int) -> None:
+    carga = _publicar_con(api, cantidad)
+    for correo in (A.DOCENTE_410, A.COORDINACION):
+        respuesta = _leer(api.sesion(correo), carga)
+        assert respuesta.status_code == 200, respuesta.text
+        assert respuesta.json()["tope_por_campo"] == tope
+
+
+@pytest.mark.parametrize(("con_notas", "sin_notas", "tope"), [(6, 0, 561), (5, 0, 748), (5, 1, 561), (4, 2, 748),
+                                                             (4, 1, 800), (3, 3, 800)])
+def test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope(con_notas: int, sin_notas: int,
+                                                                                    tope: int) -> None:
+    indicadores = ([{"pi": f"4.{k}", "tipo_registro": OM} for k in range(con_notas)]
+                   + [{"pi": f"5.{k}", "tipo_registro": None} for k in range(sin_notas)])
+    assert mejora.tope_por_campo(indicadores) == tope
+
+
+def test_br_mejora_09_una_carga_sin_pi_con_registro_da_el_tope_de_800(api: Any) -> None:
+    carga = _publicar(api, {pi: [0, 0, 0, 0, 11] for pi in ("5.1", "5.2", "5.3")})
+    assert _leer(api.sesion(A.DOCENTE_410), carga).json()["tope_por_campo"] == 800
+
+
+def test_br_mejora_09_seis_pi_con_561_caracteres_por_campo_se_declaran(api: Any) -> None:
+    carga = _publicar_con(api, 6)
+    cliente = api.sesion(A.DOCENTE_410)
+    registros = [_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002]
+    assert _guardar(cliente, carga, registros).status_code == 200
+    assert _declarar(cliente, carga, 1).status_code == 201
+
+
+def test_br_mejora_09_seis_pi_con_un_campo_de_562_responden_422_con_el_tope_de_561(api: Any) -> None:
+    carga = _publicar_con(api, 6)
+    cliente = api.sesion(A.DOCENTE_410)
+    registros = [_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002]
+    registros[0]["causa"] = "c" * 562
+    assert _guardar(cliente, carga, registros).status_code == 200
+    _error(_declarar(cliente, carga, 1), 422, _no_cabe(6, 561))
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
 
 
 # La cabida usa las funciones de abet_carga/r17.py
