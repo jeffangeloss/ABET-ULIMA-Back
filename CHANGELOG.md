@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-08
+
 ### Agregado
 
 - Spec 017, historias P1 del Back (US-143 a US-147). La migración V1_17 agrega `categorias_causa` y `categorias_accion` al borrador y a la declaración por PI, con la función `abet.categorias_canonicas` y tres CHECK, y `crear_rol_app.sql` da a `abet_app` el permiso por columna del borrador y el EXECUTE de la función. `abet_carga/categorias.py` fija el catálogo de cuatro categorías con su ayuda, y la ruta 14 lo entrega en `categorias` con las dos listas de cada indicador. La ruta 15 guarda las listas con el texto y rechaza con 422 una categoría ajena o repetida, sin repetir el valor recibido. La ruta 16 copia las listas a la declaración y, con la variable `EXIGIR_CLASIFICACION` en 1 (por omisión 0), responde 422 si un PI queda sin clasificar. La carga que reemplaza hereda las categorías junto con el texto que las respalda. El R-17 sale igual celda por celda con y sin categorías.

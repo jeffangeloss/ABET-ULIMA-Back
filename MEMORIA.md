@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-08
-- **Rama de trabajo**: `feat/017-clasificacion-y-sintesis` del Back (sobre `develop` d8fb36a, spec 017 aprobada por el merge del PR #92 el 2026-12-08 a las 20:33 Lima, con la autorización de Jefferson de fusionar sin preguntar)
+- **Rama de trabajo**: `chore/version-0.5.0` desde `develop` (497d280, con la spec 017 fusionada por el PR #94)
 - **Versión publicada**: 0.4.5 en `main` (f67db9d) y en Production desde el 2026-12-08 20:30, con el tag `v0.4.5` (PR #93)
-- **Último cambio**: las correcciones de la revisión adversarial de la 017 (17 hallazgos y 10 brechas, con `_violacion()` según FR-040, comentarios de V1_17 y `crear_rol_app.sql`, 17 pruebas nuevas y T034 migrada), con la corrida final de T060 y `audit.md` cerrado (entrada del 2026-12-08 22:34). Antes: las enmiendas de la spec 017 tras las P1 y los cinco humos con la exigencia en 0 y en 1 (entrada del 2026-12-08 21:29).
-- **En curso**: T081 y T082 (V1_17 y `crear_rol_app.sql` en Neon develop y en la principal desde el Windows, con respaldo, con `herramientas_neon/migrar_017.sh`) y los PR de la 017
-- **Siguiente paso**: PR del Back y después del Front a `develop` con la excepción J-119, la versión 0.5.0 y Production con `EXIGIR_CLASIFICACION` en 0; después las P2 (T012, T022, T036 a T039, T042, T056, T066 y T071), con el libro de ejemplo de T016 primero
-- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson
+- **Último cambio**: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07). Antes: las correcciones de la revisión adversarial de la 017 (17 hallazgos y 10 brechas, con `_violacion()` según FR-040, comentarios de V1_17 y `crear_rol_app.sql`, 17 pruebas nuevas y T034 migrada), con la corrida final de T060 y `audit.md` cerrado (entrada del 2026-12-08 22:34). Antes: las enmiendas de la spec 017 tras las P1 y los cinco humos con la exigencia en 0 y en 1 (entrada del 2026-12-08 21:29).
+- **En curso**: la versión 0.5.0 (P1 de la spec 017) hacia `develop` y `main`; el Back sale antes que el Front. V1_17 y `crear_rol_app.sql` ya están en las dos ramas de Neon
+- **Siguiente paso**: el PR «Versión 0.5.0» de `develop` a `main`, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0; después las P2 (T012, T022, T036 a T039, T042, T056, T066 y T071), con el libro de ejemplo de T016 primero, y T086 de la spec 016 cuando el Director entre con su cuenta
+- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` (valor provisional de J-101) hasta que la 016 versione la opción; la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal (coordinacion@example.invalid) hasta T086 de la spec 016, que espera el primer ingreso del Director
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.4.5, con el tag `v0.4.5` sobre e0c6d40 de `main`, PR #73) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 23:07 (Lima) · chore/version-0.5.0 · Número de versión 0.5.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.5.0 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.5.0] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: las P1 de la spec 017 (US-143 a US-147) suman una función y la migración V1_17, así que sube el número menor; los profesores de Ambiental declaran estos días, antes del cierre de notas del 14 de diciembre.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_esqueleto.py` da 6 passed con 0.5.0. La rama principal de Neon ya tiene V1_17 (Flyway a las 04:00 UTC del 2026-12-09, con el respaldo cifrado `principal_antes_v1_17_20261208T2259`), y `DESDE_PASO=3 bash herramientas_neon/migrar_017.sh principal 497d280 --confirmo-principal` corrió `crear_rol_app.sql` sin APP_DB_CLAVE desde el Windows, con execute_app=true y columnas_app=true.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. En la principal, update_declaracion_app=false y `controles_neon.sql` da 0 filas de Q01 a Q21. Q22 da 1 fila, coordinacion@example.invalid, que sigue activa porque T086 de la spec 016 la da de baja solo después de que el Director entre con su cuenta, y esa cuenta todavía no tiene sesiones.
+- Correcciones: `migrar_017.sh` (fuera de git) se detuvo en Q22, el último paso de migrar_neon.sh, sin correr `crear_rol_app.sql`; suma `DESDE_PASO=3`, que exige V1_17 en solo lectura y sigue desde ese paso sin repetir el respaldo ni Flyway.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.5.0» de `develop` a `main`, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0, primero el Back; T086 de la spec 016 cuando el Director entre.
 
 ### 2026-12-08 22:34 (Lima) · feat/017-clasificacion-y-sintesis · Correcciones de la revisión adversarial de la 017 y corrida final (T034, T040, T057, T060, T062 y T070)
 - Quién: Claude Code (Opus), líder de la spec 017. La revisión de un modelo distinto del autor fue un flujo de diez agentes Claude Opus que intentaron refutar cada hallazgo sobre el diff del implementador Sonnet, con un agente Sonnet que corrió el Playwright del Front sin el arreglo, más Copilot gpt-6-luna, que no encontró defectos. Dio 17 hallazgos confirmados y 10 brechas. Las correcciones salieron de un flujo de seis agentes Sonnet. El implementador A cambió `_violacion()`, los comentarios y las pruebas nuevas, cada una vista fallar con una mutación temporal. El implementador B migró T034 con `C.clasificar()`. Un lector armó las filas del Front de `audit.md`. Otro agente corrió la suite con la exigencia forzada en 1 y migró las 11 pruebas que declaraban sin categorías. Un quinto puso al día la spec, el plan, `tasks.md`, la spec viva, `cumplimiento.md` y `audit.md`, y el último corrió la suite, `correr_pruebas.sh`, la matriz y el preflight. El líder leyó el diff completo de producción, base, pruebas y specs, comprobó con Vitest las 7 pruebas que protegen el arreglo del Front y repitió la suite con `ABET_FRONT_RAIZ` sobre los documentos cerrados.
