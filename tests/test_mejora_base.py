@@ -15,7 +15,9 @@ localhost:5432. Los textos son de prueba y los códigos, inventados.
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -136,7 +138,8 @@ def test_br_mejora_07_las_tablas_no_tienen_estado_responsable_ni_plazo(base: Any
         ("mejora_borrador", "carga_id"), ("mejora_borrador", "version"), ("mejora_borrador", "actualizado_en"),
         ("mejora_borrador", "actualizado_por"),
         ("mejora_borrador_pi", "carga_id"), ("mejora_borrador_pi", "pi_id"), ("mejora_borrador_pi", "causa"),
-        ("mejora_borrador_pi", "accion"),
+        ("mejora_borrador_pi", "accion"), ("mejora_borrador_pi", "categorias_causa"),
+        ("mejora_borrador_pi", "categorias_accion"),
         ("mejora_declaracion", "declaracion_id"), ("mejora_declaracion", "carga_id"),
         ("mejora_declaracion", "version_borrador"), ("mejora_declaracion", "declarada_en"),
         ("mejora_declaracion", "declarada_por"),
@@ -144,6 +147,8 @@ def test_br_mejora_07_las_tablas_no_tienen_estado_responsable_ni_plazo(base: Any
         ("mejora_declaracion_pi", "carga_id"), ("mejora_declaracion_pi", "tipo"), ("mejora_declaracion_pi", "causa"),
         ("mejora_declaracion_pi", "accion"), ("mejora_declaracion_pi", "logro_pct"),
         ("mejora_declaracion_pi", "meta_pct"), ("mejora_declaracion_pi", "semaforo"),
+        # Desde V1_17 (spec 017, US-143), las dos listas de categorías van al final de cada tabla por PI.
+        ("mejora_declaracion_pi", "categorias_causa"), ("mejora_declaracion_pi", "categorias_accion"),
     ]
     assert not {c for _, c in columnas} & {"estado", "responsable", "plazo"}
 
@@ -338,6 +343,8 @@ def test_br_mejora_12_abet_app_escribe_el_borrador_por_columnas_exactas(base: An
         ("mejora_borrador", "actualizado_en", False, True), ("mejora_borrador", "actualizado_por", True, True),
         ("mejora_borrador_pi", "carga_id", True, False), ("mejora_borrador_pi", "pi_id", True, False),
         ("mejora_borrador_pi", "causa", True, True), ("mejora_borrador_pi", "accion", True, True),
+        # Desde V1_17 (spec 017, US-143), las dos listas de categorías se escriben igual que el texto.
+        ("mejora_borrador_pi", "categorias_causa", True, True), ("mejora_borrador_pi", "categorias_accion", True, True),
     ]
 
 
@@ -500,3 +507,29 @@ def test_br_mejora_11_controles_neon_sigue_sirviendo_antes_de_v1_15(base_desecha
     lineas = salida.splitlines()
     assert "RESULTADO: Q01 a Q14 y Q18 a Q21 devuelven 0 filas." in lineas
     assert "Q16 y Q17 esperan a V1_15 (spec 005), que esta base todavía no tiene." in lineas
+
+
+# T034 de la spec 017, el ayudante declarar() de tests/cargas_de_prueba.py con categorías opcionales
+
+def _cargas_de_prueba() -> ModuleType:
+    """tests/cargas_de_prueba.py cargado por su ruta, porque tests/ no es un paquete."""
+    if "cargas_de_prueba" not in sys.modules:
+        especificacion = importlib.util.spec_from_file_location("cargas_de_prueba",
+                                                                Path(__file__).with_name("cargas_de_prueba.py"))
+        assert especificacion is not None and especificacion.loader is not None
+        modulo = importlib.util.module_from_spec(especificacion)
+        sys.modules["cargas_de_prueba"] = modulo
+        especificacion.loader.exec_module(modulo)
+    return sys.modules["cargas_de_prueba"]
+
+
+def test_us146_declarar_guarda_las_categorias_que_se_le_dan_y_vacias_las_demas(dueno: psycopg.Connection) -> None:
+    carga_id, _ = _ids(dueno)
+    _cargas_de_prueba().declarar(dueno, carga_id, categorias={"5.1": (["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"])},
+                                 pis=("5.1", "5.2"))
+    filas = dueno.execute(
+        "SELECT cc.pi_codigo, d.categorias_causa, d.categorias_accion, b.categorias_causa, b.categorias_accion"
+        " FROM abet.mejora_declaracion_pi d JOIN abet.carga_columna cc ON cc.carga_id = d.carga_id AND cc.pi_id = d.pi_id"
+        " JOIN abet.mejora_borrador_pi b ON b.carga_id = d.carga_id AND b.pi_id = d.pi_id ORDER BY 1").fetchall()
+    assert filas == [("5.1", ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"], ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"]),
+                     ("5.2", [], [], [], [])]

@@ -681,7 +681,8 @@ def _leida_declarada(ctx: Escenario, pi: str, tipo: str) -> None:
     ctx.extras["mejora"] = cuerpo = _mejora(ctx)
     [indicador] = [i for i in cuerpo["declaracion"]["indicadores"] if i["pi"] == pi]
     causa, accion = REGISTROS[_seccion_de_la_carga(ctx)][pi]
-    assert indicador == {"pi": pi, "tipo": tipo, "causa": causa, "accion": accion, "estado": "PROPUESTA"}
+    assert indicador == {"pi": pi, "tipo": tipo, "causa": causa, "accion": accion, "estado": "PROPUESTA",
+                         "categorias_causa": [], "categorias_accion": []}
 
 
 @then("borrador_pendiente es falso")

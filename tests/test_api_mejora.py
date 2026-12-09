@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 
+from abet_carga import categorias
 from app.rutas import mejora
 
 
@@ -45,6 +46,7 @@ CORRECTO_410 = {"5.1": [1, 3, 4, 3], "5.2": [1, 3, 4, 3], "5.3": [1, 2, 5, 3]}
 VARIAS_412 = {"5.1": [1, 1, 5, 4], "5.2": [2, 3, 4, 2], "5.3": [0, 1, 4, 6]}
 SIN_5_3 = {"5.1": [1, 3, 4, 3, 0], "5.2": [1, 3, 4, 3, 0], "5.3": [0, 0, 0, 0, 11]}
 OM, BP = "OPORTUNIDAD_MEJORA", "BUENA_PRACTICA"
+SIN_CATEGORIAS = {"categorias_causa": [], "categorias_accion": []}
 TIPOS_412 = {"5.1": BP, "5.2": OM, "5.3": BP}
 TABLAS = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion", "mejora_declaracion_pi")
 
@@ -127,9 +129,11 @@ def test_br_mejora_06_una_carga_sin_texto_responde_nulos_y_el_profesor_puede_edi
     respuesta = _leer(api.sesion(A.DOCENTE_410), carga)
     assert respuesta.status_code == 200, respuesta.text
     assert respuesta.headers["cache-control"] == "no-store"
-    assert respuesta.json() == {"declaracion": None, "borrador": None, "borrador_pendiente": False,
-                                "heredado_de": None, "puede_editar": True,
-                                "tope_por_campo": 800}
+    cuerpo = respuesta.json()
+    # Desde la spec 017 la respuesta suma el catálogo en «categorias», que comprueban test_categorias.py y la 017.
+    assert cuerpo.pop("categorias") == categorias.como_json()
+    assert cuerpo == {"declaracion": None, "borrador": None, "borrador_pendiente": False,
+                      "heredado_de": None, "puede_editar": True, "tope_por_campo": 800}
 
 
 def test_br_mejora_06_un_borrador_parcial_se_acepta_y_la_ruta_14_lo_devuelve_por_pi(api: Any) -> None:
@@ -144,9 +148,9 @@ def test_br_mejora_06_un_borrador_parcial_se_acepta_y_la_ruta_14_lo_devuelve_por
     assert cuerpo["borrador"]["version"] == 1
     assert cuerpo["borrador"]["actualizado_en"] == respuesta.json()["actualizado_en"]
     assert cuerpo["borrador"]["indicadores"] == [
-        {"pi": "5.1", "tipo": BP, "causa": None, "accion": None},
-        {"pi": "5.2", "tipo": OM, "causa": "La entrega coincidió con parciales.", "accion": None},
-        {"pi": "5.3", "tipo": BP, "causa": None, "accion": None},
+        {"pi": "5.1", "tipo": BP, "causa": None, "accion": None, **SIN_CATEGORIAS},
+        {"pi": "5.2", "tipo": OM, "causa": "La entrega coincidió con parciales.", "accion": None, **SIN_CATEGORIAS},
+        {"pi": "5.3", "tipo": BP, "causa": None, "accion": None, **SIN_CATEGORIAS},
     ]
 
 
@@ -180,6 +184,7 @@ def test_br_mejora_06_el_coordinador_lee_sin_borrador_y_sin_poder_editar(api: An
     carga = _publicar(api)
     assert _guardar(api.sesion(A.DOCENTE_410), carga, [_registro("5.1")]).status_code == 200
     cuerpo = _leer(api.sesion(A.COORDINACION), carga).json()
+    assert cuerpo.pop("categorias") == categorias.como_json()
     assert cuerpo == {"declaracion": None, "borrador": None, "borrador_pendiente": True, "heredado_de": None,
                       "puede_editar": False, "tope_por_campo": 800}
     assert "Causa inventada" not in _leer(api.sesion(A.COORDINACION), carga).text
@@ -448,7 +453,7 @@ def test_br_mejora_09_la_412_se_declara_con_dos_buenas_practicas_una_oportunidad
     assert set(cuerpo) == {"declarada_en", "indicadores"}
     assert cuerpo["indicadores"] == [
         {"pi": pi, "tipo": tipo, "causa": f"Causa inventada de {pi}.", "accion": f"Acción inventada de {pi}.",
-         "estado": "PROPUESTA"} for pi, tipo in TIPOS_412.items()]
+         "estado": "PROPUESTA", **SIN_CATEGORIAS} for pi, tipo in TIPOS_412.items()]
     filas = api.dueno.execute(
         "SELECT p.codigo, d.tipo, d.logro_pct, d.meta_pct, d.semaforo FROM abet.mejora_declaracion_pi d"
         " JOIN abet.pi p USING (pi_id) ORDER BY p.numero").fetchall()

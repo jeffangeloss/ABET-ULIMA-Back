@@ -343,6 +343,7 @@ def declarar(
     *,
     pis: Sequence[str] | None = None,
     correo: str | None = None,
+    categorias: dict[str, tuple[Sequence[str], Sequence[str]]] | None = None,
 ) -> int:
     """Registra y declara la causa y la acción de cada PI con calificados de una carga PUBLICADA (T037, FR-017).
 
@@ -351,7 +352,8 @@ def declarar(
     foto del logro, la meta y el semáforo de la ruta 13 (J-40). textos da (causa, acción) por PI, y un PI que no trae
     usa textos_de_prueba(). Un PI sin calificados no lleva fila aunque textos lo nombre (D-40). pis limita la declaración a esos PI, para probar una declaración incompleta. Un PI SIN_DATO
     con calificados, que la ruta 16 no deja declarar, queda como OPORTUNIDAD_MEJORA con la foto nula, que la base
-    admite. Devuelve el declaracion_id.
+    admite. categorias da (categorias_causa, categorias_accion) por PI (spec 017, T034), y un PI que no trae las deja
+    vacías, que es una declaración sin clasificar. Devuelve el declaracion_id.
     """
     from app.rutas.resultados import indicadores_de_la_carga
 
@@ -363,6 +365,12 @@ def declarar(
             assert set(pis) <= {i["pi"] for i in calificados}, pis
             calificados = [i for i in calificados if i["pi"] in pis]
         textos = textos or {}
+        categorias = categorias or {}
+        # Una base anterior a V1_17 no tiene las columnas, y declarar() sigue sirviendo para sembrar la que migra (US-143).
+        con_listas = bool(uno(conexion, "SELECT count(*) FROM information_schema.columns WHERE table_schema = 'abet'"
+                              " AND table_name = 'mejora_borrador_pi' AND column_name = 'categorias_causa'", ()))
+        assert con_listas or not categorias, "la base no tiene las listas de categorías (V1_17)"
+        assert set(categorias) <= {i["pi"] for i in cuerpo["indicadores"]}, f"categorías de PI que la carga no mide: {sorted(categorias)}"
         assert set(textos) <= {i["pi"] for i in cuerpo["indicadores"]}, f"textos de PI que la carga no mide: {sorted(textos)}"
         autor = (usuario(conexion, correo) if correo else
                  int(uno(conexion, "SELECT coalesce(c.subida_por, (SELECT min(usuario_id) FROM acceso.usuario_autorizado))"
@@ -382,20 +390,27 @@ def declarar(
         ))
         for indicador in calificados:
             causa, accion = textos.get(indicador["pi"]) or textos_de_prueba(indicador["pi"])
+            categorias_causa, categorias_accion = (list(lista) for lista in categorias.get(indicador["pi"], ((), ())))
             pi_id = uno(conexion, "SELECT pi_id FROM abet.carga_columna WHERE carga_id = %s AND pi_codigo = %s",
                         (carga_id, indicador["pi"]))
+            listas = ", categorias_causa, categorias_accion" if con_listas else ""
             conexion.execute(
-                "INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s) "
-                "ON CONFLICT (carga_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion",
-                (carga_id, pi_id, causa, accion),
+                f"INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion{listas}) "
+                f"VALUES (%s, %s, %s, %s{', %s, %s' if con_listas else ''}) "
+                "ON CONFLICT (carga_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion"
+                + (", categorias_causa = EXCLUDED.categorias_causa, categorias_accion = EXCLUDED.categorias_accion"
+                   if con_listas else ""),
+                (carga_id, pi_id, causa, accion, *((categorias_causa, categorias_accion) if con_listas else ())),
             )
             semaforo = indicador["semaforo"] if indicador["semaforo"] in ("VERDE", "AMBAR", "ROJO") else None
             conexion.execute(
                 "INSERT INTO abet.mejora_declaracion_pi (declaracion_id, pi_id, carga_id, tipo, causa, accion, "
-                "logro_pct, meta_pct, semaforo) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                f"logro_pct, meta_pct, semaforo{listas}) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s"
+                f"{', %s, %s' if con_listas else ''})",
                 (declaracion_id, pi_id, carga_id, indicador["tipo_registro"] or "OPORTUNIDAD_MEJORA", causa, accion,
                  indicador["pct_sobre_calificados"] if semaforo else None,
-                 indicador["meta_pct"] if semaforo else None, semaforo),
+                 indicador["meta_pct"] if semaforo else None, semaforo,
+                 *((categorias_causa, categorias_accion) if con_listas else ())),
             )
     return declaracion_id
 
