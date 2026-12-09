@@ -72,17 +72,23 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-07 | acceso | 11 | Ninguna | Con escenario |
 | BR-ACCESO-08 | acceso | 18 | Ninguna | Con escenario |
 | BR-ACCESO-09 | acceso | 5 | Ninguna | Con escenario |
-| BR-ACCESO-10 | acceso | 1 | tests/test_rutas_protegidas.py | Con escenario |
+| BR-ACCESO-10 | acceso | 3 | tests/test_rutas_protegidas.py, tests/rutas_registradas.py | Con escenario |
 | BR-ACCESO-11 | acceso | 30 | tests/test_cargar_programacion.py | Con escenario |
 | BR-ACCESO-12 | acceso | 2 | Ninguna | Con escenario |
 | BR-ACCESO-13 | acceso | 14 | Ninguna | Con escenario |
 | BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
 | BR-ACCESO-15 | acceso | 9 | Ninguna | Con escenario |
-| BR-ACCESO-16 | acceso | 5 | Ninguna | Con escenario |
+| BR-ACCESO-16 | acceso | 6 | Ninguna | Con escenario |
 | BR-ACCESO-17 | acceso | 10 | Ninguna | Con escenario |
 | BR-ACCESO-18 | acceso | 5 | Ninguna | Con escenario |
 | BR-ACCESO-19 | acceso | 4 | Ninguna | Con escenario |
 | BR-ACCESO-20 | acceso | 6 | Ninguna | Con escenario |
+| BR-ACCESO-21 | acceso | 4 | Ninguna | Con escenario |
+| BR-ACCESO-22 | acceso | 4 | Ninguna | Con escenario |
+| BR-ACCESO-23 | acceso | 3 | Ninguna | Con escenario |
+| BR-ACCESO-24 | acceso | 2 | Ninguna | Con escenario |
+| BR-ACCESO-25 | acceso | 3 | Ninguna | Con escenario |
+| BR-ACCESO-26 | acceso | 4 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
