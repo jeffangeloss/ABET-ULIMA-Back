@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `chore/licencia-mit` desde `develop` (db8cd3b), en la copia `wt/back-licencia`, con el PR #103 hacia `develop`
 - **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: la licencia MIT del repositorio (entrada del 2026-12-09 16:48). Antes: la revisión de otro proveedor de la spec 018 y el arreglo de la carrera de `ENLACES_CON_CLAVE` (entrada del 2026-12-09 16:33).
+- **Último cambio**: el README al día con un resumen en inglés (entrada del 2026-12-09 16:51). Antes: la licencia MIT del repositorio (entrada del 2026-12-09 16:48).
 - **En curso**: la spec 018, aprobada con el merge del PR #100 (f8ae207), con el Back y el Front construidos, revisados por otro proveedor y probados en local, y V1_18 en la rama develop de Neon desde el 2026-12-09 16:27, sin la rama principal
 - **Siguiente paso**: los PR hacia `develop`, el Back primero, el humo de T084 y la versión 0.7.0; después, V1_18 en la rama principal de Neon con `migrar_018.sh` (T085) y Production.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:51 (Lima) · chore/licencia-mit · README al día y resumen en inglés
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `README.md` reemplaza el «Estado al 28/10/2026», que decía que la carga y el R-17 todavía no existían, por el estado al 2026-12-09 (0.6.0 en Production y la spec 018 en `develop`), suma la sección «About (English)» con qué hace el sistema, su stack, su estado, el método de specs, la privacidad y la licencia, pasa a pasado la frase de lo que faltaba en el corte 1 y cierra con «Licencia».
+- Por qué: pedido de Jefferson del 2026-12-09 («prepara el repo en el back»), para que los evaluadores de Claude for Open Source, que leen en inglés, entiendan el proyecto desde la portada del repositorio.
+- Lo que debe hacer, cómo se probó: cada dato del resumen sale de un archivo del repositorio, la versión y las funciones de `CHANGELOG.md`, el stack de `pyproject.toml` y de `package.json` del Front, y las 3660 pruebas de la entrada del 2026-12-09 14:43.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `README.md`, `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`, y ninguna prueba lee el `README.md` de la raíz: `grep -rn README tests/` muestra que las pruebas que nombran un README leen el de `tests/datos_inventados/` o el de `plantillas/`, o escriben uno en una carpeta temporal. No se tocó Neon, Preview ni Production.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #103 hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio.
 
 ### 2026-12-09 16:48 (Lima) · chore/licencia-mit · Licencia MIT del repositorio
 - Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
