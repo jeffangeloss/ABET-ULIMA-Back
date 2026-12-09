@@ -381,8 +381,9 @@ def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
     cuerpo = subida.json()
     assert (cuerpo["estado"], cuerpo["filas_aceptadas"], cuerpo["filas_rechazadas"]) == ("PUBLICADA", 4, 0)
     carga = cuerpo["carga_id"]
-    indicadores = [{"pi": pi, "tipo": "OPORTUNIDAD_MEJORA",
-                    "causa": f"Causa inventada de {pi}.", "accion": f"Acción inventada de {pi}."} for pi in pis]
+    indicadores = C.clasificar([{"pi": pi, "tipo": "OPORTUNIDAD_MEJORA",
+                                 "causa": f"Causa inventada de {pi}.", "accion": f"Acción inventada de {pi}."}
+                                for pi in pis])
     borrador = cliente.put(f"/api/cargas/{carga}/mejora/borrador", json={"version": 0, "indicadores": indicadores})
     assert borrador.status_code == 200
     declaracion = cliente.post(f"/api/cargas/{carga}/mejora/declaracion", json={"version": borrador.json()["version"]})

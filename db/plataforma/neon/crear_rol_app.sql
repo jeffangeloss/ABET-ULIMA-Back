@@ -28,8 +28,10 @@
 --   clasificación  desde V1_17 (spec 017, US-143 y BR-MEJORA-17), INSERT y UPDATE de categorias_causa y categorias_accion
 --            en mejora_borrador_pi, y EXECUTE de abet.categorias_canonicas(text[]), que los CHECK de las dos tablas llaman
 --            con los permisos de quien escribe. La declaración no suma permisos de columna, porque su INSERT es de tabla
---            completa. crear_roles_lectura.sql revoca el EXECUTE por defecto del esquema abet, y sin esta concesión cada
---            INSERT y UPDATE del borrador y de la declaración fallaría con el SQLSTATE 42501.
+--            completa. crear_roles_lectura.sql revoca el EXECUTE por defecto del esquema abet, pero esa orden no quita el EXECUTE
+--            que PUBLIC recibe sobre una función nueva, así que la concesión es una defensa por si un administrador lo revoca
+--            a PUBLIC. Sin ella y con esa revocación, cada INSERT y UPDATE del borrador y de la declaración fallaría con el
+--            SQLSTATE 42501.
 -- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Tampoco toca acceso.codigo_acceso, que

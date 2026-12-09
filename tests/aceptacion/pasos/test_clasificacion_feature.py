@@ -450,9 +450,13 @@ _FILA_DEL_BORRADOR = ("INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, cau
                       "categorias_accion) VALUES (%s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))")
 
 
-def _literal(lista: str) -> list[str]:
-    """«{ALUMNOS,ALUMNOS}» como lista de Python, sin interpretar nada: la base ve la lista y no una cadena."""
-    return [] if lista == "{}" else lista.strip("{}").split(",")
+def _literal(lista: str) -> list[str | None]:
+    """«{ALUMNOS,ALUMNOS}» como lista de Python, de modo que la base ve la lista y no una cadena.
+
+    Un NULL sin comillas es un elemento nulo, como en un literal de arreglo de PostgreSQL, y psycopg lo envía como None.
+    """
+    elementos = [] if lista == "{}" else lista.strip("{}").split(",")
+    return [None if elemento == "NULL" else elemento for elemento in elementos]
 
 
 def _violacion(ctx: Escenario) -> str | None:
@@ -529,8 +533,11 @@ def _base_en_v1_16(ctx: Escenario) -> None:
 
 
 @given("que la base desechable ejecuta ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC y "
-       "después migra hasta V1_17")
+       "después migra hasta V1_17 y revoca a PUBLIC el EXECUTE de abet.categorias_canonicas(text[])")
 def _base_con_privilegios_revocados(ctx: Escenario) -> None:
+    """La base de Neon sin el EXECUTE de PUBLIC. ALTER DEFAULT PRIVILEGES solo suma a los permisos por defecto globales y no
+    quita el EXECUTE que PUBLIC recibe al crear la función (PostgreSQL 18), así que el REVOKE explícito arma el peor caso.
+    Con él, el EXECUTE de abet_app depende solo de la concesión de crear_rol_app.sql."""
     base_desechable = ctx.plantillas.base_desechable
     sin_rol = base_desechable.crear(rol_app=False, datos_2026_2=False, hasta=(1, 16))
     rol = f"{sin_rol.nombre.replace('abet_demo_', 'abet_demo_app_', 1)}"
@@ -539,8 +546,12 @@ def _base_con_privilegios_revocados(ctx: Escenario) -> None:
     psql = base_desechable._psql
     psql(base.nombre, "-c", "ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC")
     psql(base.nombre, "-1", "-f", str(V1_17), opciones="-c client_min_messages=warning")
+    psql(base.nombre, "-c", "REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM PUBLIC")
     psql(base.nombre, "-f", str(DATOS_2026_2))
     ctx.extras["base_estricta"] = base
+    with psycopg.connect(base.conexion, autocommit=True) as dueno:
+        assert dueno.execute("SELECT has_function_privilege('public', 'abet.categorias_canonicas(text[])', 'EXECUTE')"
+                             ).fetchone()[0] is False, "PUBLIC conserva el EXECUTE y el escenario no prueba nada"
 
 
 # Dado, el borrador (US-145 y US-147)
@@ -846,6 +857,7 @@ def _insert_con_lista_ajena(ctx: Escenario, tabla: str, campo: str, lista: str) 
     carga_id, pi_id = ctx.carga_id, _pi_id(ctx, ctx.carga_id, "5.2")
     # La otra lista queda canónica y llena, así la única restricción que puede fallar es la de la lista que se prueba.
     valores = {"categorias_causa": ["ALUMNOS"], "categorias_accion": ["CONTENIDO"]} | {campo: _literal(lista)}
+    assert (None in valores[campo]) == ("NULL" in lista), "el NULL del ejemplo debe llegar como un elemento nulo"
     if tabla.endswith("borrador_pi"):
         ctx.intentar(_FILA_DEL_BORRADOR, carga_id, pi_id, "Causa de prueba.", "Acción de prueba.",
                      valores["categorias_causa"], valores["categorias_accion"])
@@ -914,6 +926,110 @@ def _permisos(ctx: Escenario, base: Any = None) -> list[tuple[Any, ...]]:
         " ORDER BY 1, 2, 3", rol, rol, rol, rol, rol)
 
 
+# Los permisos de abet_app que deja el crear_rol_app.sql de la spec 016, el blob 48709b4 de origin/develop (último cambio en
+# 28ab69b, V1_15, que develop conserva después de fusionar la 016), aplicado a una base en V1_16 y fotografiado con
+# _foto_de_permisos(). Es una lista fija, porque comparar el archivo de la 017 con su propia corrida no prueba que conserve
+# lo de la 016. No hay secuencias ni funciones, porque V1_16 no las trae.
+PERMISOS_DE_LA_016 = [
+    ('columna', 'abet.carga.estado', 'UPDATE'),
+    ('columna', 'abet.carga.filas_aceptadas', 'UPDATE'),
+    ('columna', 'abet.carga.filas_leidas', 'UPDATE'),
+    ('columna', 'abet.carga.filas_rechazadas', 'UPDATE'),
+    ('columna', 'abet.carga.terminada_en', 'UPDATE'),
+    ('columna', 'abet.mejora_borrador.actualizado_en', 'UPDATE'),
+    ('columna', 'abet.mejora_borrador.actualizado_por', 'INSERT,UPDATE'),
+    ('columna', 'abet.mejora_borrador.carga_id', 'INSERT'),
+    ('columna', 'abet.mejora_borrador.version', 'INSERT,UPDATE'),
+    ('columna', 'abet.mejora_borrador_pi.accion', 'INSERT,UPDATE'),
+    ('columna', 'abet.mejora_borrador_pi.carga_id', 'INSERT'),
+    ('columna', 'abet.mejora_borrador_pi.causa', 'INSERT,UPDATE'),
+    ('columna', 'abet.mejora_borrador_pi.pi_id', 'INSERT'),
+    ('columna', 'acceso.intento_fallido.hash_cuenta', 'INSERT'),
+    ('columna', 'acceso.sesion.expira_en', 'UPDATE'),
+    ('columna', 'acceso.sesion.hash_token', 'INSERT'),
+    ('columna', 'acceso.sesion.usuario_id', 'INSERT'),
+    ('esquema', 'abet', 'USAGE'),
+    ('esquema', 'acceso', 'USAGE'),
+    ('tabla', 'abet.archivo_origen', 'INSERT,SELECT'),
+    ('tabla', 'abet.asignatura', 'SELECT'),
+    ('tabla', 'abet.asignatura_competencia', 'SELECT'),
+    ('tabla', 'abet.asignatura_so', 'SELECT'),
+    ('tabla', 'abet.carga', 'INSERT,SELECT'),
+    ('tabla', 'abet.carga_columna', 'INSERT,SELECT'),
+    ('tabla', 'abet.carga_fila', 'INSERT,SELECT'),
+    ('tabla', 'abet.carrera', 'SELECT'),
+    ('tabla', 'abet.catalogo_version', 'SELECT'),
+    ('tabla', 'abet.catalogo_vigencia', 'SELECT'),
+    ('tabla', 'abet.competencia', 'SELECT'),
+    ('tabla', 'abet.competencia_so', 'SELECT'),
+    ('tabla', 'abet.conjunto_reglas', 'SELECT'),
+    ('tabla', 'abet.conversion_nivel_0_1', 'SELECT'),
+    ('tabla', 'abet.estudiante', 'INSERT,SELECT'),
+    ('tabla', 'abet.facultad', 'SELECT'),
+    ('tabla', 'abet.instrumento', 'SELECT'),
+    ('tabla', 'abet.medicion', 'INSERT,SELECT'),
+    ('tabla', 'abet.mejora_borrador', 'SELECT'),
+    ('tabla', 'abet.mejora_borrador_pi', 'SELECT'),
+    ('tabla', 'abet.mejora_declaracion', 'INSERT,SELECT'),
+    ('tabla', 'abet.mejora_declaracion_pi', 'INSERT,SELECT'),
+    ('tabla', 'abet.parametro', 'SELECT'),
+    ('tabla', 'abet.parametro_valor', 'SELECT'),
+    ('tabla', 'abet.periodo', 'SELECT'),
+    ('tabla', 'abet.pi', 'SELECT'),
+    ('tabla', 'abet.plan_estudios', 'SELECT'),
+    ('tabla', 'abet.plan_medicion', 'SELECT'),
+    ('tabla', 'abet.rechazo_fila', 'INSERT,SELECT'),
+    ('tabla', 'abet.rubrica_nivel', 'SELECT'),
+    ('tabla', 'abet.seccion', 'SELECT'),
+    ('tabla', 'abet.so', 'SELECT'),
+    ('tabla', 'abet.v_r17_por_pi', 'SELECT'),
+    ('tabla', 'abet.v_tabla_maestra_pi', 'SELECT'),
+    ('tabla', 'acceso.coordinacion_alcance', 'SELECT'),
+    ('tabla', 'acceso.credencial', 'SELECT'),
+    ('tabla', 'acceso.docente_seccion', 'SELECT'),
+    ('tabla', 'acceso.intento_fallido', 'SELECT'),
+    ('tabla', 'acceso.sesion', 'SELECT'),
+    ('tabla', 'acceso.usuario_autorizado', 'SELECT'),
+]
+
+_FOTO_DE_PERMISOS = """
+SELECT tipo, objeto, string_agg(permiso, ',' ORDER BY permiso) AS permisos FROM (
+SELECT 'tabla' AS tipo, n.nspname || '.' || c.relname AS objeto, p.permiso
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p (permiso)
+WHERE n.nspname IN ('abet', 'acceso') AND c.relkind IN ('r', 'p', 'v', 'm', 'f') AND has_table_privilege(%(rol)s, c.oid, p.permiso)
+UNION ALL
+SELECT 'columna', n.nspname || '.' || c.relname || '.' || a.attname, p.permiso
+FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) AS p (permiso)
+WHERE n.nspname IN ('abet', 'acceso') AND c.relkind IN ('r', 'p', 'v', 'm', 'f') AND a.attnum > 0 AND NOT a.attisdropped
+  AND has_column_privilege(%(rol)s, c.oid, a.attnum, p.permiso) AND NOT has_table_privilege(%(rol)s, c.oid, p.permiso)
+UNION ALL
+SELECT 'esquema', n.nspname, p.permiso
+FROM pg_namespace n CROSS JOIN unnest(ARRAY['USAGE', 'CREATE']) AS p (permiso)
+WHERE n.nspname IN ('abet', 'acceso') AND has_schema_privilege(%(rol)s, n.oid, p.permiso)
+UNION ALL
+SELECT 'secuencia', n.nspname || '.' || c.relname, p.permiso
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+CROSS JOIN unnest(ARRAY['USAGE', 'SELECT', 'UPDATE']) AS p (permiso)
+WHERE n.nspname IN ('abet', 'acceso') AND c.relkind = 'S' AND has_sequence_privilege(%(rol)s, c.oid, p.permiso)
+UNION ALL
+SELECT 'funcion', n.nspname || '.' || f.oid::regprocedure::text, 'EXECUTE'
+FROM pg_proc f JOIN pg_namespace n ON n.oid = f.pronamespace
+WHERE n.nspname IN ('abet', 'acceso') AND has_function_privilege(%(rol)s, f.oid, 'EXECUTE')
+) AS foto GROUP BY tipo, objeto ORDER BY tipo, objeto
+"""
+
+
+def _foto_de_permisos(conexion: psycopg.Connection, rol: str) -> list[tuple[str, str, str]]:
+    """Los permisos del rol sobre tablas, columnas, esquemas, secuencias y funciones de abet y acceso, ordenados.
+
+    Cuenta también lo que llega por PUBLIC, como has_*_privilege. Una columna solo aparece si su permiso no viene de la
+    tabla entera, así que la lista no repite cada columna de una tabla con SELECT.
+    """
+    return [tuple(fila) for fila in conexion.execute(_FOTO_DE_PERMISOS, {"rol": rol}).fetchall()]
+
+
 def _anotar_las_concesiones(ctx: Escenario) -> None:
     """Un disparador de eventos anota cada GRANT con el tipo de objeto, para ver lo que el archivo intenta."""
     ctx.api.dueno.execute("CREATE TABLE public.concesiones_anotadas (etiqueta text, tipo text)")
@@ -946,6 +1062,7 @@ def _aplica_crear_rol_app(ctx: Escenario) -> None:
         ctx.extras["permisos_antes"] = _permisos(ctx)
         psql(base.nombre, "-v", f"rol_app={base.rol_app}", "-f", str(ROL_APP))
         ctx.extras["permisos_despues"] = _permisos(ctx)
+        ctx.extras["foto_despues"] = _foto_de_permisos(ctx.api.dueno, base.rol_app)
     else:
         base = ctx.extras["base_estricta"]
         _anotar_las_concesiones_en(ctx, base)
@@ -1111,9 +1228,19 @@ def _dos_declaraciones_que_fallan(ctx: Escenario) -> None:
     sin_accion = [_registro(ctx, pi, accion=None if pi == "5.2" else ...) for pi in PIS]
     assert _put(ctx, sin_accion, 0).status_code == 200, ctx.respuesta.text
     primera = _post(ctx, 1)
-    ancho = [_registro(ctx, pi, causa="x" * 800, accion="y" * 800) for pi in PIS]
+    # Con 800 caracteres sin saltos de línea los tres PI caben en el R-17. Los saltos de línea ocupan un renglón cada
+    # uno y desbordan el recuadro A, así que la segunda declaración llegaría a la cabida si la clasificación no la
+    # cortara antes.
+    ancho = [_registro(ctx, pi, causa=("x\n" * 300)[:800] if pi == "5.1" else ..., accion=("y\n" * 300)[:800] if pi == "5.1"
+                       else ...) for pi in PIS]
     assert _put(ctx, ancho, 1).status_code == 200, ctx.respuesta.text
-    ctx.extras["respuestas"] = [primera, _post(ctx, 2)]
+    segunda = _post(ctx, 2)
+    # Como control positivo, el mismo texto con categorías en los tres PI pasa la clasificación y responde el 422 de la
+    # cabida.
+    clasificado = [_registro(ctx, pi, ["ALUMNOS"], ["CONTENIDO"], causa=("x\n" * 300)[:800] if pi == "5.1" else ...,
+                             accion=("y\n" * 300)[:800] if pi == "5.1" else ...) for pi in PIS]
+    assert _put(ctx, clasificado, 2).status_code == 200, ctx.respuesta.text
+    ctx.extras["respuestas"] = [primera, segunda, _post(ctx, 3)]
 
 
 @when("declara con EXIGIR_CLASIFICACION igual a 0 y después con EXIGIR_CLASIFICACION igual a 1")
@@ -1267,6 +1394,8 @@ def _se_detiene_sin_cambios(ctx: Escenario) -> None:
 @then("el archivo termina sin error y abet_app conserva exactamente los permisos de la 016")
 def _termina_sin_error(ctx: Escenario) -> None:
     assert ctx.extras["permisos_despues"] == ctx.extras["permisos_antes"]
+    # Igualdad exacta con la lista fija de la 016, sin un solo permiso de más ni de menos.
+    assert ctx.extras["foto_despues"] == PERMISOS_DE_LA_016
 
 
 @then("el archivo no intenta ninguna concesión de EXECUTE sobre abet.categorias_canonicas")
@@ -1319,9 +1448,7 @@ def _escritura_de_la_aplicacion(ctx: Escenario, base: Any, categoria: str = "ALU
 @then("sin esa concesión el mismo INSERT falla con el SQLSTATE 42501")
 def _sin_la_concesion_falla(ctx: Escenario) -> None:
     base = ctx.extras["base_estricta"]
-    # ALTER DEFAULT PRIVILEGES IN SCHEMA solo suma a los permisos por defecto globales y no revoca el EXECUTE de PUBLIC
-    # (PostgreSQL 18, comprobado), así que el peor caso de Neon se arma quitando también el de PUBLIC.
-    ctx.api.dueno.execute("REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM PUBLIC")
+    # El Dado ya quitó el EXECUTE de PUBLIC. Aquí se quita también el del rol, que dio crear_rol_app.sql.
     ctx.api.dueno.execute(f"REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM {base.rol_app}")
     falla = _escritura_de_la_aplicacion(ctx, base, "METODOLOGIA")
     assert isinstance(falla, psycopg.errors.InsufficientPrivilege) and falla.sqlstate == "42501"
@@ -1611,13 +1738,18 @@ def _la_primera_es_incompleta(ctx: Escenario) -> None:
 
 @then("la segunda responde 422 con el mensaje de la clasificación y no con el de la cabida")
 def _la_segunda_es_la_clasificacion(ctx: Escenario) -> None:
-    segunda = ctx.extras["respuestas"][1]
+    _, segunda, con_categorias = ctx.extras["respuestas"]
     assert segunda.status_code == 422 and segunda.json() == {"detail": CLASIFIQUE}
+    # Sin el control positivo, el escenario pasaría con un texto que cabe. El mismo texto clasificado no cabe.
+    assert con_categorias.status_code == 422
+    assert con_categorias.json()["detail"].startswith("El análisis no cabe en el R-17.")
+    assert ctx.cuenta("mejora_declaracion") == 0
 
 
 @then("la segunda responde 422 con el mensaje de la clasificación")
 def _la_segunda_es_la_clasificacion_a_secas(ctx: Escenario) -> None:
-    _la_segunda_es_la_clasificacion(ctx)
+    segunda = ctx.extras["respuestas"][1]
+    assert segunda.status_code == 422 and segunda.json() == {"detail": CLASIFIQUE}
 
 
 @then("la primera declaración responde 201 con las listas vacías")
@@ -1747,3 +1879,4 @@ def _el_registro_no_repite(ctx: Escenario) -> None:
     lineas = [r.getMessage() for r in ctx.request.getfixturevalue("caplog").records if r.name == "abet.api"]
     prohibidos = [*CODIGOS, *(t for pi in PIS for t in REGISTROS["410"][pi])]
     assert not [linea for linea in lineas if any(texto in linea for texto in prohibidos)]
+

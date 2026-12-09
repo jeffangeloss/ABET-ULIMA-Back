@@ -166,8 +166,8 @@ def _recorre_el_flujo(ctx: Escenario, correo: str) -> None:
     # La declaración pasa por las rutas 15 y 16, que también escriben en el registro.
     base = f"/api/cargas/{ctx.carga_id}"
     tipos = {i["pi"]: i["tipo_registro"] for i in cliente.get(f"{base}/indicadores").json()["indicadores"]}
-    indicadores = [{"pi": pi, "tipo": tipo, "causa": f"Causa de prueba del PI {pi}.", "accion": f"Acción de prueba del PI {pi}."}
-                   for pi, tipo in tipos.items()]
+    indicadores = C.clasificar([{"pi": pi, "tipo": tipo, "causa": f"Causa de prueba del PI {pi}.",
+                                 "accion": f"Acción de prueba del PI {pi}."} for pi, tipo in tipos.items()])
     assert cliente.put(f"{base}/mejora/borrador", json={"version": 0, "indicadores": indicadores}).status_code == 200
     assert cliente.post(f"{base}/mejora/declaracion", json={"version": 1}).status_code == 201
     ctx.extras["quien_010"] = correo

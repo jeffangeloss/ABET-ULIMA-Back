@@ -16,9 +16,12 @@
 -- EXIGIR_CLASIFICACION, y no la base, para que una declaración anterior y la de un cliente anterior sigan siendo válidas.
 --
 -- Los CHECK llaman a la función con los permisos de quien escribe la fila, así que el rol de la aplicación necesita
--- EXECUTE. crear_roles_lectura.sql revoca ese permiso por defecto en el esquema abet (ALTER DEFAULT PRIVILEGES), y por eso
--- el bloque DO final lo concede a abet_app si el rol existe, y db/plataforma/neon/crear_rol_app.sql lo concede y lo
--- comprueba en cada corrida. Sin la concesión, cada INSERT y UPDATE de las dos tablas fallaría con el SQLSTATE 42501.
+-- EXECUTE. crear_roles_lectura.sql ejecuta ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC,
+-- pero esa orden no quita el EXECUTE que PUBLIC recibe por defecto sobre una función nueva, porque los privilegios por
+-- omisión de un esquema solo se suman a los globales. Por eso hoy abet_app ya ejecuta la función por PUBLIC, y la concesión
+-- explícita del bloque DO final (si el rol existe) y la de db/plataforma/neon/crear_rol_app.sql, que además la comprueba en
+-- cada corrida, son una defensa por si un administrador revoca ese EXECUTE a PUBLIC. Sin ellas y con esa revocación, cada
+-- INSERT y UPDATE de las dos tablas fallaría con el SQLSTATE 42501.
 -- Los permisos por columna de abet_app sobre las dos listas nuevas también los da crear_rol_app.sql.
 
 CREATE FUNCTION abet.categorias_canonicas(lista text[]) RETURNS boolean

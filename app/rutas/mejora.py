@@ -279,7 +279,7 @@ def _es_lista_de_textos(valor: Any) -> bool:
 
 
 def _revisar_categorias(elementos: list[dict[str, Any]]) -> None:
-    """422 si una lista trae un código ajeno al catálogo o repite alguno (BR-MEJORA-18). Ningún mensaje repite el valor.
+    """422 si una lista trae un código ajeno al catálogo o repite alguno (BR-MEJORA-19). Ningún mensaje repite el valor.
 
     Primero se mira cada código y después las repeticiones, así que «ALUMNOS» escrito en minúsculas es ajeno y no repetido.
     Una lista de más de cuatro códigos, sin ajenos, repite alguno.
@@ -393,7 +393,7 @@ def _herencia(abierta: psycopg.Connection[Any], carga_id: int) -> tuple[int | No
             continue
         texto = textos.get(columnas.get(indicador["pi"]), {})
         causa, accion = texto.get("causa"), texto.get("accion")
-        # La categoría sigue a su texto y no se hereda sin él (BR-MEJORA-24, J-117).
+        # La categoría sigue a su texto y no se hereda sin él (BR-MEJORA-21, J-117).
         elementos.append({"pi": indicador["pi"], "tipo": indicador["tipo_registro"], "causa": causa, "accion": accion,
                           "categorias_causa": texto.get("categorias_causa", []) if causa is not None else [],
                           "categorias_accion": texto.get("categorias_accion", []) if accion is not None else []})
@@ -434,13 +434,14 @@ def leer_mejora(
 
 def _violacion(falla: psycopg.errors.CheckViolation) -> JSONResponse:
     """422 de un CHECK de V1_15 o V1_17, nunca un 500: el patrón de códigos, el texto en blanco de la declaración, una
-    lista fuera del catálogo o una declaración con una sola lista llena."""
+    lista del borrador fuera del catálogo, y una declaración con una lista fuera del catálogo o con una sola lista llena
+    (FR-040)."""
     restriccion = falla.diag.constraint_name or ""
     if restriccion.endswith("_sin_codigos"):
         return error(422, CON_CODIGOS)
-    if restriccion in ("ck_mejora_borrador_pi_categorias", "ck_mejora_declaracion_pi_categorias"):
+    if restriccion == "ck_mejora_borrador_pi_categorias":
         return error(422, CATEGORIA_AJENA)
-    if restriccion == "ck_mejora_declaracion_pi_clasificacion":
+    if restriccion in ("ck_mejora_declaracion_pi_categorias", "ck_mejora_declaracion_pi_clasificacion"):
         return error(422, SIN_CLASIFICAR)
     if restriccion == "ck_mejora_declaracion_pi_texto":
         return error(422, INCOMPLETA)
@@ -538,7 +539,7 @@ async def declarar(
 
 
 def _revisar_clasificacion(registros: list[tuple[dict[str, Any], dict[str, Any]]], exigir: bool) -> None:
-    """422 si un PI declarado no clasifica como pide la variable EXIGIR_CLASIFICACION (BR-MEJORA-20 y BR-MEJORA-21).
+    """422 si un PI declarado no clasifica como pide la variable EXIGIR_CLASIFICACION (BR-MEJORA-20).
 
     Con exigir, cada lista de cada PI con calificados trae al menos una categoría. Sin exigir, un PI trae las dos listas
     llenas o las dos vacías, y una declaración sin ninguna categoría se admite. Es el mismo criterio de

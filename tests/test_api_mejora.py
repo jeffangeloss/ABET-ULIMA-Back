@@ -11,14 +11,18 @@ del contrato del Front fijan la forma de las respuestas. Todos los textos son in
 from __future__ import annotations
 
 import importlib.util
+import json
+import logging
 import sys
 import threading
 import time
 import unicodedata
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import psycopg
 import pytest
 
 from abet_carga import categorias
@@ -47,6 +51,7 @@ VARIAS_412 = {"5.1": [1, 1, 5, 4], "5.2": [2, 3, 4, 2], "5.3": [0, 1, 4, 6]}
 SIN_5_3 = {"5.1": [1, 3, 4, 3, 0], "5.2": [1, 3, 4, 3, 0], "5.3": [0, 0, 0, 0, 11]}
 OM, BP = "OPORTUNIDAD_MEJORA", "BUENA_PRACTICA"
 SIN_CATEGORIAS = {"categorias_causa": [], "categorias_accion": []}
+CON_CATEGORIAS = {"categorias_causa": ["CONTENIDO"], "categorias_accion": ["METODOLOGIA"]}
 TIPOS_412 = {"5.1": BP, "5.2": OM, "5.3": BP}
 TABLAS = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion", "mejora_declaracion_pi")
 
@@ -445,7 +450,7 @@ def test_br_mejora_05_una_carga_reemplazada_responde_409_con_reemplazada_por(api
 def test_br_mejora_09_la_412_se_declara_con_dos_buenas_practicas_una_oportunidad_y_la_foto(api: Any) -> None:
     carga = _la_412(api)
     cliente = api.sesion(A.VARIAS_CORREO)
-    assert _guardar(cliente, carga, _completo(TIPOS_412)).status_code == 200
+    assert _guardar(cliente, carga, C.clasificar(_completo(TIPOS_412))).status_code == 200
     respuesta = _declarar(cliente, carga, 1)
     assert respuesta.status_code == 201, respuesta.text
     assert respuesta.headers["cache-control"] == "no-store"
@@ -453,7 +458,7 @@ def test_br_mejora_09_la_412_se_declara_con_dos_buenas_practicas_una_oportunidad
     assert set(cuerpo) == {"declarada_en", "indicadores"}
     assert cuerpo["indicadores"] == [
         {"pi": pi, "tipo": tipo, "causa": f"Causa inventada de {pi}.", "accion": f"Acción inventada de {pi}.",
-         "estado": "PROPUESTA", **SIN_CATEGORIAS} for pi, tipo in TIPOS_412.items()]
+         "estado": "PROPUESTA", **CON_CATEGORIAS} for pi, tipo in TIPOS_412.items()]
     filas = api.dueno.execute(
         "SELECT p.codigo, d.tipo, d.logro_pct, d.meta_pct, d.semaforo FROM abet.mejora_declaracion_pi d"
         " JOIN abet.pi p USING (pi_id) ORDER BY p.numero").fetchall()
@@ -470,9 +475,9 @@ def test_br_mejora_09_corregir_deja_la_anterior_vigente_hasta_declarar_la_nueva(
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
     tipos = {"5.1": OM, "5.2": OM, "5.3": OM}
-    _guardar(cliente, carga, _completo(tipos))
+    _guardar(cliente, carga, C.clasificar(_completo(tipos)))
     assert _declarar(cliente, carga, 1).status_code == 201
-    corregido = [_registro("5.1", causa="Causa corregida.")] + _completo(tipos)[1:]
+    corregido = C.clasificar([_registro("5.1", causa="Causa corregida.")] + _completo(tipos)[1:])
     assert _guardar(cliente, carga, corregido, version=1).status_code == 200
     leida = _leer(cliente, carga).json()
     assert leida["borrador_pendiente"] is True
@@ -489,7 +494,7 @@ def test_br_mejora_09_corregir_deja_la_anterior_vigente_hasta_declarar_la_nueva(
 def test_br_mejora_09_el_coordinador_lee_la_declaracion_vigente_sin_el_borrador(api: Any) -> None:
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
-    _guardar(cliente, carga, _completo({"5.1": OM, "5.2": OM, "5.3": OM}))
+    _guardar(cliente, carga, C.clasificar(_completo({"5.1": OM, "5.2": OM, "5.3": OM})))
     _declarar(cliente, carga, 1)
     _guardar(cliente, carga, [_registro("5.1", causa="Borrador posterior.")], version=1)
     cuerpo = _leer(api.sesion(A.COORDINACION), carga).json()
@@ -552,7 +557,7 @@ def test_br_mejora_09_una_regla_sin_definir_responde_409_que_manda_sobre_el_422(
 def test_br_mejora_04_un_pi_sin_calificaciones_no_exige_registro_y_no_tiene_fila(api: Any) -> None:
     carga = _publicar(api, SIN_5_3)
     cliente = api.sesion(A.DOCENTE_410)
-    _guardar(cliente, carga, _completo({"5.1": OM, "5.2": OM}))
+    _guardar(cliente, carga, C.clasificar(_completo({"5.1": OM, "5.2": OM})))
     respuesta = _declarar(cliente, carga, 1)
     assert respuesta.status_code == 201, respuesta.text
     assert [i["pi"] for i in respuesta.json()["indicadores"]] == ["5.1", "5.2"]
@@ -572,7 +577,7 @@ def test_br_mejora_04_una_carga_sin_ningun_calificado_se_declara_con_el_arreglo_
 def test_br_mejora_09_un_analisis_que_no_cabe_en_el_r17_responde_422(api: Any) -> None:
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
-    registros = _completo({"5.1": OM, "5.2": OM, "5.3": OM})
+    registros = C.clasificar(_completo({"5.1": OM, "5.2": OM, "5.3": OM}))
     registros[0]["causa"] = ("x\n" * 300)[:800]
     assert _guardar(cliente, carga, registros).status_code == 200
     _error(_declarar(cliente, carga, 1), 422,
@@ -584,7 +589,7 @@ def test_br_mejora_09_un_recuadro_b_que_no_cabe_responde_422_aunque_el_a_quepa(a
     """Las causas son cortas y caben en el recuadro A; solo las acciones del recuadro B desbordan."""
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
-    registros = _completo({"5.1": OM, "5.2": OM, "5.3": OM})
+    registros = C.clasificar(_completo({"5.1": OM, "5.2": OM, "5.3": OM}))
     registros[0]["accion"] = ("x\n" * 300)[:800]
     assert _guardar(cliente, carga, registros).status_code == 200
     _error(_declarar(cliente, carga, 1), 422,
@@ -595,7 +600,7 @@ def test_br_mejora_09_un_recuadro_b_que_no_cabe_responde_422_aunque_el_a_quepa(a
 def test_br_mejora_09_tres_pi_en_el_tope_de_800_sin_saltos_caben(api: Any) -> None:
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
-    registros = [_registro(pi, OM, "c" * 800, "a" * 800) for pi in ("5.1", "5.2", "5.3")]
+    registros = C.clasificar([_registro(pi, OM, "c" * 800, "a" * 800) for pi in ("5.1", "5.2", "5.3")])
     assert _guardar(cliente, carga, registros).status_code == 200
     assert _declarar(cliente, carga, 1).status_code == 201
 
@@ -628,7 +633,7 @@ def test_br_mejora_09_una_carga_sin_pi_con_registro_da_el_tope_de_800(api: Any) 
 def test_br_mejora_09_seis_pi_con_561_caracteres_por_campo_se_declaran(api: Any) -> None:
     carga = _publicar_con(api, 6)
     cliente = api.sesion(A.DOCENTE_410)
-    registros = [_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002]
+    registros = C.clasificar([_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002])
     assert _guardar(cliente, carga, registros).status_code == 200
     assert _declarar(cliente, carga, 1).status_code == 201
 
@@ -636,7 +641,7 @@ def test_br_mejora_09_seis_pi_con_561_caracteres_por_campo_se_declaran(api: Any)
 def test_br_mejora_09_seis_pi_con_un_campo_de_562_responden_422_con_el_tope_de_561(api: Any) -> None:
     carga = _publicar_con(api, 6)
     cliente = api.sesion(A.DOCENTE_410)
-    registros = [_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002]
+    registros = C.clasificar([_registro(pi, OM, "c" * 561, "a" * 561) for pi in PIS_450002])
     registros[0]["causa"] = "c" * 562
     assert _guardar(cliente, carga, registros).status_code == 200
     _error(_declarar(cliente, carga, 1), 422, _no_cabe(6, 561))
@@ -655,7 +660,7 @@ def test_br_mejora_09_la_cabida_usa_el_alto_que_calcula_r17() -> None:
 def test_br_mejora_10_las_respuestas_no_traen_codigos_ni_correos_de_estudiantes(api: Any) -> None:
     carga = _publicar(api)
     cliente = api.sesion(A.DOCENTE_410)
-    respuestas = [_leer(cliente, carga), _guardar(cliente, carga, _completo({"5.1": OM, "5.2": OM, "5.3": OM})),
+    respuestas = [_leer(cliente, carga), _guardar(cliente, carga, C.clasificar(_completo({"5.1": OM, "5.2": OM, "5.3": OM}))),
                   _declarar(cliente, carga, 1), _leer(cliente, carga)]
     for respuesta in respuestas:
         assert respuesta.status_code in (200, 201), respuesta.text
@@ -668,3 +673,214 @@ def test_las_rutas_14_a_16_figuran_en_el_esquema_openapi(api: Any) -> None:
     assert "get" in caminos["/api/cargas/{carga_id}/mejora"]
     assert "put" in caminos["/api/cargas/{carga_id}/mejora/borrador"]
     assert "post" in caminos["/api/cargas/{carga_id}/mejora/declaracion"]
+
+
+# Spec 017, FR-040. Los CHECK de las listas de categorías salen como 422 y nunca como 500
+
+CLASIFIQUE = "Clasifique la causa y la acción de cada indicador con al menos una categoría."
+AJENA = "La categoría no pertenece al catálogo."
+
+
+@pytest.mark.parametrize(("restriccion", "mensaje"), [
+    ("ck_mejora_borrador_pi_categorias", AJENA),
+    ("ck_mejora_declaracion_pi_categorias", CLASIFIQUE),
+    ("ck_mejora_declaracion_pi_clasificacion", CLASIFIQUE)])
+def test_br_mejora_19_y_20_violacion_lleva_cada_check_de_las_listas_a_su_422(
+        api: Any, restriccion: str, mensaje: str) -> None:
+    """Un CHECK real de PostgreSQL con el nombre de cada restricción de V1_17 entra a _violacion() y sale como 422.
+
+    La declaración responde «Clasifique…» tanto cuando la lista no es canónica como cuando va a medias (FR-040), y el
+    borrador responde que la categoría no pertenece al catálogo. Ningún otro nombre se traga y la falla se vuelve a lanzar.
+    """
+    api.dueno.execute(f"CREATE TEMP TABLE una_lista (a int, CONSTRAINT {restriccion} CHECK (a > 0))")
+    with pytest.raises(psycopg.errors.CheckViolation) as falla:
+        api.dueno.execute("INSERT INTO una_lista VALUES (0)")
+    respuesta = mejora._violacion(falla.value)
+    assert respuesta.status_code == 422
+    assert json.loads(respuesta.body) == {"detail": mensaje}
+
+
+def test_br_mejora_19_y_20_violacion_no_traga_un_check_ajeno(api: Any) -> None:
+    api.dueno.execute("CREATE TEMP TABLE otra_tabla (a int, CONSTRAINT ck_otra_restriccion CHECK (a > 0))")
+    with pytest.raises(psycopg.errors.CheckViolation) as falla:
+        api.dueno.execute("INSERT INTO otra_tabla VALUES (0)")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        mejora._violacion(falla.value)
+
+
+def test_br_mejora_20_el_check_de_las_categorias_de_la_declaracion_sale_como_422_y_el_registro_no_repite_nada(
+        api: Any, caplog: pytest.LogCaptureFixture) -> None:
+    """Si la API y el CHECK del borrador dejan pasar una lista ajena, el CHECK de la declaración responde 422."""
+    caplog.set_level(logging.INFO, logger="abet.api")
+    carga = _publicar(api)
+    cliente = api.sesion(A.DOCENTE_410)
+    assert _guardar(cliente, carga, _completo({"5.1": OM, "5.2": OM, "5.3": OM})).status_code == 200
+    api.dueno.execute("ALTER TABLE abet.mejora_borrador_pi DROP CONSTRAINT ck_mejora_borrador_pi_categorias")
+    api.dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_causa = '{INFRAESTRUCTURA}',"
+                      " categorias_accion = '{CONTENIDO}' WHERE carga_id = %s", (carga,))
+    respuesta = _declarar(cliente, carga, 1)
+    _error(respuesta, 422, CLASIFIQUE)
+    assert "INFRAESTRUCTURA" not in respuesta.text
+    lineas = [r.getMessage() for r in caplog.records if r.name == "abet.api"]
+    assert any("sqlstate=23514" in linea and "restriccion=ck_mejora_declaracion_pi_categorias" in linea
+               for linea in lineas)
+    assert not any(texto in linea for linea in lineas for texto in ("INFRAESTRUCTURA", "Causa inventada"))
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
+
+
+# Spec 017, BR-MEJORA-20. Con EXIGIR_CLASIFICACION en 1, el orden de los errores de la ruta 16 (plan, sección 20.5)
+
+VERSION_VENCIDA = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar."
+CON_CONTROL = "El texto trae caracteres que no se pueden guardar."
+TRES_OM = {"5.1": OM, "5.2": OM, "5.3": OM}
+
+
+def _exigir(api: Any) -> None:
+    """EXIGIR_CLASIFICACION en 1, antes de abrir la primera sesión, porque la API lee los ajustes al arrancar."""
+    api.ajustes = replace(api.ajustes, exigir_clasificacion=True)
+
+
+def test_br_mejora_20_con_la_exigencia_una_version_vieja_sin_categorias_responde_el_409_y_no_el_422_de_clasificar(
+        api: Any) -> None:
+    """El paso 6 (409 de la versión) va antes del paso 8 (422 de la clasificación)."""
+    _exigir(api)
+    carga = _publicar(api)
+    cliente = api.sesion(A.DOCENTE_410)
+    registros = _completo(TRES_OM)
+    assert _guardar(cliente, carga, registros).json()["version"] == 1
+    assert _guardar(cliente, carga, registros, version=1).json()["version"] == 2
+    respuesta = _declarar(cliente, carga, 1)
+    _error(respuesta, 409, VERSION_VENCIDA)
+    assert respuesta.json()["borrador"]["version"] == 2
+    # Como control, con la versión vigente el mismo borrador sin categorías sí responde el 422 de la clasificación.
+    _error(_declarar(cliente, carga, 2), 422, CLASIFIQUE)
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
+
+
+def test_br_mejora_20_con_la_exigencia_un_texto_que_normalizar_rechaza_responde_clasifique(api: Any) -> None:
+    """El paso 8 (422 de la clasificación) va antes del paso 9 (422 del texto de normalizar()).
+
+    La ruta 15 no deja guardar un carácter de control, un código ni más de 800 caracteres, y la base rechaza los dos
+    últimos con su CHECK y su varchar(800). Solo el carácter de control llega a la base, así que se siembra con la
+    conexión del dueño.
+    """
+    _exigir(api)
+    carga = _publicar(api)
+    cliente = api.sesion(A.DOCENTE_410)
+    assert _guardar(cliente, carga, _completo(TRES_OM)).json()["version"] == 1
+    _error(_guardar(cliente, carga, [_registro("5.1", causa="Entrega tardía\u0007")], version=1), 422, CON_CONTROL)
+    api.dueno.execute("UPDATE abet.mejora_borrador_pi SET causa = 'Entrega tardía\u0007' WHERE carga_id = %s AND pi_id = ("
+                      "SELECT pi_id FROM abet.carga_columna WHERE carga_id = %s AND pi_codigo = '5.1')", (carga, carga))
+    _error(_declarar(cliente, carga, 1), 422, CLASIFIQUE)
+    # Como control, con categorías en los tres PI el mismo texto llega a normalizar() y responde su 422.
+    api.dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_causa = '{ALUMNOS}',"
+                      " categorias_accion = '{CONTENIDO}' WHERE carga_id = %s", (carga,))
+    _error(_declarar(cliente, carga, 1), 422, CON_CONTROL)
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
+
+
+def test_br_mejora_20_con_la_exigencia_un_pi_sin_calificados_queda_exento_de_clasificar(api: Any) -> None:
+    """FR-042. El 5.3 no tiene calificados, y su fila del borrador, sembrada aparte, no trae categorías."""
+    _exigir(api)
+    carga = _publicar(api, SIN_5_3)
+    cliente = api.sesion(A.DOCENTE_410)
+    clasificados = [{**_registro(pi), "categorias_causa": ["ALUMNOS"], "categorias_accion": ["CONTENIDO"]}
+                    for pi in ("5.1", "5.2")]
+    assert _guardar(cliente, carga, clasificados).json()["version"] == 1
+    api.dueno.execute("INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion) SELECT carga_id, pi_id,"
+                      " 'Causa inventada de 5.3.', 'Acción inventada de 5.3.' FROM abet.carga_columna"
+                      " WHERE carga_id = %s AND pi_codigo = '5.3'", (carga,))
+    assert api.uno("SELECT count(*) FROM abet.mejora_borrador_pi WHERE carga_id = %s AND categorias_causa = '{}'",
+                   carga) == 1
+    respuesta = _declarar(cliente, carga, 1)
+    assert respuesta.status_code == 201, respuesta.text
+    assert [(i["pi"], i["categorias_causa"], i["categorias_accion"]) for i in respuesta.json()["indicadores"]] == [
+        ("5.1", ["ALUMNOS"], ["CONTENIDO"]), ("5.2", ["ALUMNOS"], ["CONTENIDO"])]
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion_pi") == 2
+
+
+# Spec 017, BR-MEJORA-19. El orden de los pasos 5 a 7 de la ruta 15 (plan, sección 20.4)
+
+PI_UNA_SOLA_VEZ = "Cada indicador va una sola vez en el cuerpo."
+UNA_VEZ_POR_LISTA = "Cada categoría va una sola vez en cada lista."
+
+
+def test_br_mejora_19_un_pi_repetido_manda_sobre_una_categoria_ajena(api: Any) -> None:
+    carga = _publicar(api)
+    registros = [{**_registro("5.1"), "categorias_causa": ["INFRAESTRUCTURA"]}, _registro("5.1")]
+    _error(_guardar(api.sesion(A.DOCENTE_410), carga, registros), 422, PI_UNA_SOLA_VEZ)
+    assert _conteos(api) == dict.fromkeys(TABLAS, 0)
+
+
+@pytest.mark.parametrize(("ajena", "repetida"), [
+    (("5.1", "categorias_causa"), ("5.1", "categorias_accion")),
+    (("5.1", "categorias_accion"), ("5.1", "categorias_causa")),
+    (("5.1", "categorias_causa"), ("5.2", "categorias_causa")),
+    (("5.2", "categorias_accion"), ("5.1", "categorias_causa"))])
+def test_br_mejora_19_una_categoria_ajena_manda_sobre_una_repetida_en_otra_lista(
+        api: Any, ajena: tuple[str, str], repetida: tuple[str, str]) -> None:
+    carga = _publicar(api)
+    registros = {pi: _registro(pi) for pi in ("5.1", "5.2")}
+    registros[ajena[0]][ajena[1]] = ["INFRAESTRUCTURA"]
+    registros[repetida[0]][repetida[1]] = ["ALUMNOS", "ALUMNOS"]
+    respuesta = _guardar(api.sesion(A.DOCENTE_410), carga, list(registros.values()))
+    _error(respuesta, 422, AJENA)
+    assert "INFRAESTRUCTURA" not in respuesta.text and "ALUMNOS" not in respuesta.text
+    assert _conteos(api) == dict.fromkeys(TABLAS, 0)
+    # Como control, la repetida sola responde su propio 422.
+    registros[ajena[0]][ajena[1]] = []
+    _error(_guardar(api.sesion(A.DOCENTE_410), carga, list(registros.values())), 422, UNA_VEZ_POR_LISTA)
+
+
+# Spec 017, FR-038. El esquema OpenAPI de la ruta 15 nombra las dos listas
+
+def test_br_mejora_19_el_esquema_openapi_de_la_ruta_15_nombra_las_dos_listas_de_categorias(api: Any) -> None:
+    caminos = api.cliente().get("/api/openapi.json").json()["paths"]
+    borrador = caminos["/api/cargas/{carga_id}/mejora/borrador"]["put"]["requestBody"]["content"]["application/json"]
+    cuerpo = borrador["schema"]
+    elemento = cuerpo["properties"]["indicadores"]["items"]
+    assert {"categorias_causa", "categorias_accion"} <= set(elemento["properties"])
+    for clave in ("categorias_causa", "categorias_accion"):
+        assert elemento["properties"][clave] == {"type": "array", "items": {"type": "string"}}
+        assert clave not in elemento["required"] and clave not in cuerpo["properties"]
+    declaracion = caminos["/api/cargas/{carga_id}/mejora/declaracion"]["post"]["requestBody"]["content"]["application/json"]
+    assert set(declaracion["schema"]["properties"]) == {"version"}
+
+
+# Spec 017, T062. La ruta 20 no cambia con la clasificación de una declaración
+
+def test_br_mejora_20_la_ruta_20_sale_igual_con_una_carga_declarada_con_categorias_y_otra_sin_ellas(api: Any) -> None:
+    """La ruta 20 (GET /api/resumen-curso) resume el curso con las cifras de v_r17_por_pi y no lee la declaración.
+
+    Dos cargas inventadas idénticas, la 410 y la 411, se declaran, la primera con categorías y la segunda sin ellas, y
+    la respuesta del curso es la misma antes de declarar y después. La fila de cada sección sale igual salvo sus
+    identificadores.
+    """
+    api.ajustes = replace(api.ajustes, exigir_clasificacion=False)  # la 411 se declara sin categorías
+    cargas = {"410": _publicar(api, CORRECTO_410, numero="410", desde=99000001, subida_por=A.DOCENTE_410),
+              "411": _publicar(api, CORRECTO_410, numero="411", desde=99000051, subida_por=A.DOCENTE_411)}
+    coordinacion = api.sesion(A.COORDINACION)
+
+    def resumen() -> Any:
+        respuesta = coordinacion.get("/api/resumen-curso", params={"periodo": A.PERIODO, "asignatura": "450002"})
+        assert respuesta.status_code == 200, respuesta.text
+        return respuesta.json()
+
+    antes = resumen()
+    clasificado = [{**r, "categorias_causa": ["ALUMNOS"], "categorias_accion": ["CONTENIDO", "METODOLOGIA"]}
+                   for r in _completo(TRES_OM)]
+    cliente_410, cliente_411 = api.sesion(A.DOCENTE_410), api.sesion(A.DOCENTE_411)
+    assert _guardar(cliente_410, cargas["410"], clasificado).json()["version"] == 1
+    assert _declarar(cliente_410, cargas["410"], 1).status_code == 201
+    assert _guardar(cliente_411, cargas["411"], _completo(TRES_OM)).json()["version"] == 1
+    assert _declarar(cliente_411, cargas["411"], 1).status_code == 201
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion_pi WHERE categorias_causa = '{}'") == 3
+    assert api.uno("SELECT count(*) FROM abet.mejora_declaracion_pi WHERE categorias_causa = '{ALUMNOS}'") == 3
+    despues = resumen()
+    assert despues == antes
+    sin_identificadores = [[{k: v for k, v in fila.items() if k not in ("seccion_id", "numero", "carga_id")}
+                            for fila in indicador["secciones"] if fila["numero"] in ("410", "411")]
+                           for indicador in despues["indicadores"]]
+    assert len(sin_identificadores) == 3
+    for dos_filas in sin_identificadores:
+        assert len(dos_filas) == 2 and dos_filas[0] == dos_filas[1] and dos_filas[0]["estado"] == "PUBLICADA"

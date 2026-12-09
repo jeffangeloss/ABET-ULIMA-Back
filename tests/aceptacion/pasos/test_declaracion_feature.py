@@ -276,8 +276,8 @@ def _tipos(ctx: Escenario, correo: str) -> dict[str, str | None]:
 
 def _de_prueba(ctx: Escenario, correo: str, seccion: str, pis: tuple[str, ...] = PIS) -> list[dict[str, Any]]:
     tipos = _tipos(ctx, correo)
-    return [{"pi": pi, "tipo": tipos[pi], "causa": REGISTROS[seccion][pi][0], "accion": REGISTROS[seccion][pi][1]}
-            for pi in pis]
+    return _cargas().clasificar([{"pi": pi, "tipo": tipos[pi], "causa": REGISTROS[seccion][pi][0],
+                                  "accion": REGISTROS[seccion][pi][1]} for pi in pis])
 
 
 def _put(ctx: Escenario, correo: str, indicadores: list[dict[str, Any]], version: int,
@@ -681,8 +681,9 @@ def _leida_declarada(ctx: Escenario, pi: str, tipo: str) -> None:
     ctx.extras["mejora"] = cuerpo = _mejora(ctx)
     [indicador] = [i for i in cuerpo["declaracion"]["indicadores"] if i["pi"] == pi]
     causa, accion = REGISTROS[_seccion_de_la_carga(ctx)][pi]
+    # El borrador se guarda con clasificar() de tests/cargas_de_prueba.py, así que la declaración trae sus categorías.
     assert indicador == {"pi": pi, "tipo": tipo, "causa": causa, "accion": accion, "estado": "PROPUESTA",
-                         "categorias_causa": [], "categorias_accion": []}
+                         "categorias_causa": ["CONTENIDO"], "categorias_accion": ["METODOLOGIA"]}
 
 
 @then("borrador_pendiente es falso")
@@ -929,8 +930,8 @@ def _r17_de_b(ctx: Escenario) -> None:
     # La herencia no escribe nada en la carga nueva hasta el primer PUT.
     assert ctx.cuenta("mejora_borrador", "carga_id = %s", ctx.carga_id) == 0
     assert _r17(ctx).status_code == 409, ctx.respuesta.text
-    heredado = [{"pi": i["pi"], "tipo": i["tipo"], "causa": i["causa"], "accion": i["accion"]}
-                for i in ctx.extras["heredado"]["indicadores"]]
+    heredado = _cargas().clasificar([{"pi": i["pi"], "tipo": i["tipo"], "causa": i["causa"], "accion": i["accion"]}
+                                     for i in ctx.extras["heredado"]["indicadores"]])
     assert _put(ctx, ctx.profesor, heredado, 0).status_code == 200, ctx.respuesta.text
     assert _r17(ctx).status_code == 409, ctx.respuesta.text
     assert _post(ctx, ctx.profesor, 1).status_code == 201, ctx.respuesta.text

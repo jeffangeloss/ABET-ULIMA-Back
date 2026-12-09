@@ -32,6 +32,7 @@ from abet_carga.carga import Configuracion, Resultado, cargar
 RAIZ = Path(__file__).resolve().parent.parent
 MIGRACION = RAIZ / "db" / "migration" / "V1_15__mejora_borrador_y_declaracion.sql"
 ROL_APP = RAIZ / "db" / "plataforma" / "neon" / "crear_rol_app.sql"
+V1_17 = RAIZ / "db" / "migration" / "V1_17__clasificacion_de_causas_y_acciones.sql"
 EXPORT_410 = RAIZ / "tests" / "datos_inventados" / "sintetico_20262_450002_410.xlsx"
 TABLAS = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion", "mejora_declaracion_pi")
 BLANCOS = [chr(punto) for punto in range(0x110000) if chr(punto).isspace()]
@@ -533,3 +534,52 @@ def test_us146_declarar_guarda_las_categorias_que_se_le_dan_y_vacias_las_demas(d
         " JOIN abet.mejora_borrador_pi b ON b.carga_id = d.carga_id AND b.pi_id = d.pi_id ORDER BY 1").fetchall()
     assert filas == [("5.1", ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"], ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"]),
                      ("5.2", [], [], [], [])]
+
+
+# El bloque DO final de V1_17 (US-143, BR-MEJORA-24)
+
+FUNCION_DE_LAS_LISTAS = "abet.categorias_canonicas(text[])"
+
+
+def _bloque_do_de_v1_17(migracion: Path = V1_17) -> str:
+    """El único bloque DO de V1_17, con el nombre abet_app cambiado por el marcador {rol}, que la prueba reemplaza."""
+    texto = migracion.read_text(encoding="utf-8")
+    assert len(re.findall(r"\bDO\s+\$\$", texto)) == 1, "V1_17 trae más de un bloque DO o ninguno"
+    [bloque] = re.findall(r"\bDO\s+\$\$.*?\$\$;", texto, flags=re.S)
+    assert len(re.findall(r"\babet_app\b", bloque)) == 2, "el bloque ya no nombra abet_app en su condición y en su GRANT"
+    return re.sub(r"\babet_app\b", "{rol}", bloque)
+
+
+def _puede_ejecutar(conexion: psycopg.Connection, rol: str) -> bool:
+    return bool(conexion.execute("SELECT has_function_privilege(%s, %s, 'EXECUTE')", (rol, FUNCION_DE_LAS_LISTAS))
+                .fetchone()[0])
+
+
+def _sin_execute(conexion: psycopg.Connection, rol: str) -> None:
+    """La base de Neon sin el EXECUTE de PUBLIC y sin la concesión que crear_rol_app.sql hizo al rol."""
+    conexion.execute(f"REVOKE EXECUTE ON FUNCTION {FUNCION_DE_LAS_LISTAS} FROM PUBLIC")
+    conexion.execute(sql.SQL("REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM {}")
+                     .format(sql.Identifier(rol)))
+    assert not _puede_ejecutar(conexion, "public") and not _puede_ejecutar(conexion, rol)
+
+
+def test_us143_el_bloque_do_final_de_v1_17_da_execute_al_rol_que_existe(base_desechable: ModuleType) -> None:
+    """El bloque nombra abet_app, que ninguna base desechable crea. La prueba lo corre con el rol de la base desechable."""
+    with base_desechable.abierta() as nueva, psycopg.connect(nueva.conexion, autocommit=True) as dueno:
+        _sin_execute(dueno, nueva.rol_app)
+        dueno.execute(_bloque_do_de_v1_17().format(rol=nueva.rol_app))
+        assert _puede_ejecutar(dueno, nueva.rol_app)
+        assert not _puede_ejecutar(dueno, "public"), "el bloque concedió EXECUTE a PUBLIC"
+
+
+def test_us143_el_bloque_do_final_de_v1_17_no_falla_ni_concede_si_el_rol_no_existe(base_desechable: ModuleType) -> None:
+    with base_desechable.abierta() as nueva, psycopg.connect(nueva.conexion, autocommit=True) as dueno:
+        inexistente = f"{nueva.rol_app}_inexistente"
+        assert dueno.execute("SELECT count(*) FROM pg_roles WHERE rolname = %s", (inexistente,)).fetchone() == (0,)
+        _sin_execute(dueno, nueva.rol_app)
+        antes = dueno.execute("SELECT proacl FROM pg_proc WHERE oid = %s::regprocedure",
+                              (FUNCION_DE_LAS_LISTAS,)).fetchone()
+        dueno.execute(_bloque_do_de_v1_17().format(rol=inexistente))
+        assert dueno.execute("SELECT proacl FROM pg_proc WHERE oid = %s::regprocedure",
+                             (FUNCION_DE_LAS_LISTAS,)).fetchone() == antes
+        assert not _puede_ejecutar(dueno, nueva.rol_app) and not _puede_ejecutar(dueno, "public")

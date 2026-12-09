@@ -92,7 +92,7 @@ Característica: Migración V1_17 y catálogo de categorías
 
   @spec017 @corte1 @US-143 @SC-014
   Escenario: abet_app ejecuta categorias_canonicas aunque la base revoque EXECUTE a PUBLIC por defecto
-    Dado que la base desechable ejecuta ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC y después migra hasta V1_17
+    Dado que la base desechable ejecuta ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC y después migra hasta V1_17 y revoca a PUBLIC el EXECUTE de abet.categorias_canonicas(text[])
     Cuando se aplica db/plataforma/neon/crear_rol_app.sql
     Entonces has_function_privilege('abet_app', 'abet.categorias_canonicas(text[])', 'EXECUTE') es verdadero
     Y abet_app inserta y actualiza una fila de abet.mejora_borrador_pi e inserta una de abet.mejora_declaracion_pi sin «permission denied»

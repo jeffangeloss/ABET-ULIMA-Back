@@ -336,6 +336,17 @@ def textos_de_prueba(pi: str) -> tuple[str, str]:
     return f"Causa de prueba del PI {pi}.", f"Acción de prueba del PI {pi}."
 
 
+def clasificar(indicadores: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Copia de los elementos de indicadores del PUT de la ruta 15 con una categoría en la causa y otra en la acción.
+
+    Son las dos primeras del catálogo, CONTENIDO y METODOLOGIA, que la ruta 16 pide en cada PI con calificados cuando
+    EXIGIR_CLASIFICACION vale 1 (spec 017, T034 y FR-048). Una prueba que declara por las rutas 15 y 16 y no existe para
+    probar la clasificación pasa sus elementos por aquí, y no cambia lo que afirma.
+    """
+    return [{**indicador, "categorias_causa": ["CONTENIDO"], "categorias_accion": ["METODOLOGIA"]}
+            for indicador in indicadores]
+
+
 def declarar(
     conexion: psycopg.Connection,
     carga_id: int,
