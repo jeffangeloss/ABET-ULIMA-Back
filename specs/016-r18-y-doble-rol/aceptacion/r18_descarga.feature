@@ -18,6 +18,9 @@
 # - El tipo de un libro de Excel es application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, la constante XLSX
 #   de app/rutas/cargas.py.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
+# - Enmienda del 2026-12-09 (spec 017, T012). El libro trae seis hojas, con «Síntesis por PI» entre «Acciones de mejora» y
+#   «Constancia», y antes de ella nombraba cinco. Los escenarios de la hoja nueva viven en
+#   specs/017-clasificacion-y-sintesis/aceptacion/r18_sintesis_bloque.feature y r18_sintesis_conteos.feature.
 
 Característica: Descarga del R-18 propuesto de un curso
   Como coordinación de la carrera o del curso, quiero descargar en un solo Excel el R-18 propuesto de un curso del
@@ -31,7 +34,7 @@ Característica: Descarga del R-18 propuesto de un curso
     Entonces la respuesta es 200 con el tipo de un libro de Excel
     Y la cabecera Content-Disposition trae attachment y el nombre R018_450002_2026-2_PROPUESTA.xlsx
     Y las cabeceras traen Cache-Control no-store y X-Content-Type-Options nosniff
-    Y el libro trae las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora» y «Constancia», en ese orden
+    Y el libro trae las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora», «Síntesis por PI» y «Constancia», en ese orden
 
   @spec016 @corte1 @US-129
   Escenario: Un PROFESOR pide el R-18 y recibe 403 sin que la API lea ninguna sección

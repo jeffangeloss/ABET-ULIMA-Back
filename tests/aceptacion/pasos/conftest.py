@@ -1341,10 +1341,11 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
 
 # Entonces, consultas de control Q01 a Q14 y, desde la spec 008, Q18 a Q21
 
-# controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005 y Q18 a Q21 de la spec 008 (FR-021).
+# controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005, Q18 a Q21 de la spec 008 (FR-021),
+# Q22 de la spec 016 y Q23 de la spec 017.
 # Q15 vive solo en db/pruebas/pruebas.sql.
 CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
-CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 23)}
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 24)}
 CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
 
 

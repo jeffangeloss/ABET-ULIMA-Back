@@ -4,6 +4,16 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Spec 017, historias P2 del Back (US-151 a US-155). El R-18 propuesto de la ruta 22 pasa a seis hojas. «Acciones de mejora» suma al final «Categorías de la causa» y «Categorías de la acción», con los nombres del catálogo unidos por «; » y «Sin clasificar» en una declaración sin categorías (BR-R18-08). La hoja nueva «Síntesis por PI», entre «Acciones de mejora» y «Constancia», abre con los totales del curso y sigue con un bloque por PI del plan, con el instrumento, el porcentaje que cumple y la meta de la ruta 20, el «Plan de acción» (`R18_LOGRADO` o `R18_NO_LOGRADO`), qué cuadros llenar, la cobertura de secciones, el conteo por categoría de las causas y de las acciones, los textos declarados una fila por texto y los cuadros A y B vacíos, sin nombres de profesores ni códigos de estudiante (BR-R18-09 a BR-R18-15). La hoja sigue el libro de ejemplo de T016 y se imprime en horizontal, ajustada a una página de ancho.
+- Consulta de control Q23 (US-155 y BR-MEJORA-25) en `db/pruebas/pruebas.sql` y en `db/plataforma/neon/controles_neon.sql`, con una guardia que la omite en una base anterior a V1_17. Lista las filas del borrador y de la declaración cuyas listas de categorías no son canónicas y las declaraciones con una sola lista llena, sin la causa ni la acción.
+
+### Cambiado
+
+- En una base con V1_17, `controles_neon.sql` termina con «RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas.», y en una de V1_15 o V1_16 sigue con «Q16 a Q21». `db/pruebas/correr_pruebas.sh`, `scripts/demo_corte1.sh` y las pruebas que leen esa línea quedan al día.
+- La spec 016 queda enmendada con fecha a seis hojas (FR-003, FR-008, US-129 y D-72) y sus `.feature` del R-18 nombran la hoja nueva (T012 de la spec 017).
+
 ## [0.5.0] - 2026-12-08
 
 ### Agregado
