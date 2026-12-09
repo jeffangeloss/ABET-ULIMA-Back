@@ -6,8 +6,8 @@ normaliza sin espacios a los lados y en minúscula, como acceso.usuario_autoriza
 Sin --aplicar corre en seco, lee la base y dice qué registraría sin escribir. Con --aplicar escribe en una sola
 transacción la cuenta COORDINADOR en acceso.usuario_autorizado y la fila de la asignatura y el periodo en
 acceso.coordinacion_alcance, con INSERT y ON CONFLICT DO NOTHING, así que una segunda corrida informa 0 filas nuevas.
-Nunca hace UPDATE de rol ni de activo y no toca acceso.credencial, porque la clave de ingreso la asigna Jefferson
-aparte con asignar_claves.py y getpass (BR-ACCESO-14).
+Nunca hace UPDATE de rol ni de activo y no toca acceso.credencial, porque la persona escribe su contraseña con el
+enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop; BR-ACCESO-14).
 
     python -I db/herramientas/registrar_coordinacion.py --asignatura 5643 --periodo 2026-1 [--aplicar]
     python -I db/herramientas/registrar_coordinacion.py --carrera AMB [--aplicar]
@@ -235,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argumentos.aplicar:
         print(f"{_frase('Registraría', cuenta_nueva, alcance_nuevo, asignatura, periodo)} "
               f"Son {_filas(int(cuenta_nueva) + int(alcance_nuevo))}. No se guardó nada, y --aplicar lo guarda.")
-        print("La cuenta no recibe una clave de ingreso. Jefferson la asigna aparte con asignar_claves.py.")
+        print("La cuenta no recibe una clave de ingreso. Con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop), cada persona escribe su propia contraseña.")
         return 0
 
     escritura = _psql(ESCRITURA, {"asignatura": asignatura, "periodo": periodo}, correo)
@@ -248,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
         return _falla(f"La cuenta cambió durante el registro y ya no es una coordinación activa. {NADA}", 1)
     cuentas, alcances = int(resultado[1]), int(resultado[2])
     print(f"{_frase('Registró', cuentas == 1, alcances == 1, asignatura, periodo)} Registró {_filas(cuentas + alcances)}.")
-    print("La cuenta no recibe una clave de ingreso. Jefferson la asigna aparte con asignar_claves.py.")
+    print("La cuenta no recibe una clave de ingreso. Con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop), cada persona escribe su propia contraseña.")
     return 0
 
 
@@ -278,7 +278,7 @@ def _por_carrera(carrera: str, correo: str, aplicar: bool) -> int:
     if not aplicar:
         print(f"Crearía {cuenta_nueva} cuenta COORDINADOR y {alcance_nuevo} alcance de la carrera {carrera}. "
               "No se guardó nada, y --aplicar lo guarda.")
-        print("La cuenta no recibe una clave de ingreso. Jefferson la asigna aparte con asignar_claves.py.")
+        print("La cuenta no recibe una clave de ingreso. Con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop), cada persona escribe su propia contraseña.")
         return 0
     escritura = _psql(ESCRITURA_CARRERA, {"carrera": carrera}, correo)
     if escritura is None:
@@ -291,7 +291,7 @@ def _por_carrera(carrera: str, correo: str, aplicar: bool) -> int:
     cuentas, alcances = int(resultado[1]), int(resultado[2])
     print(f"Registró {_plural(cuentas, 'cuenta', 'cuentas')} y {_plural(alcances, 'alcance', 'alcances')} nuevos de la "
           f"carrera {carrera}.")
-    print("La cuenta no recibe una clave de ingreso. Jefferson la asigna aparte con asignar_claves.py.")
+    print("La cuenta no recibe una clave de ingreso. Con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop), cada persona escribe su propia contraseña.")
     return 0
 
 

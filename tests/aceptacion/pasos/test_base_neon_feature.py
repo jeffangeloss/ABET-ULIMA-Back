@@ -106,7 +106,7 @@ def _controles() -> dict[str, str]:
     texto = CONTROLES.read_text(encoding="utf-8")
     bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     consultas = {nombre: consulta.strip() for nombre, consulta in bloques}
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 24))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
     return {nombre: consulta for nombre, consulta in consultas.items() if nombre <= "Q14"}
 
 

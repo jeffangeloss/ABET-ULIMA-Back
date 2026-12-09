@@ -283,7 +283,8 @@ def _ejecutar_neon(ctx: Escenario) -> None:
 def _neon_con_y_sin_q23(ctx: Escenario) -> None:
     con, sin = ctx.extras["con_v1_17"], ctx.extras["con_v1_16"]
     assert any(linea.startswith("Q23.") for linea in con)
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas." in con
+    # La base de «con V1_17» trae también V1_18 desde la spec 018, así que su cierre nombra hasta Q24.
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in con
     # La segunda corrida llegó a su RESULTADO sin error de psql, con el aviso en lugar de la consulta.
     assert not any(linea.startswith("Q23.") for linea in sin)
     assert "Q23 espera a V1_17 (spec 017), que esta base todavía no tiene." in sin

@@ -142,6 +142,13 @@ BEGIN
                  AND NOT coalesce(c.reloptions @> ARRAY['security_barrier=true'], false)) THEN
         RAISE EXCEPTION 'Una de las vistas no tiene security_barrier; hace falta flyway migrate antes de este script';
     END IF;
+    -- Desde V1_18 (spec 018, US-160), ningún rol de lectura ejecuta una función SECURITY DEFINER de abet ni de acceso, que
+    -- escribirían con los permisos del dueño. V1_18 revoca ese EXECUTE a PUBLIC, así que basta con que nadie lo conceda aparte.
+    IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+               CROSS JOIN (VALUES ('abet_lectura'), ('powerbi_lectura'), ('abet_respaldo')) AS l (rol)
+               WHERE n.nspname IN ('abet', 'acceso') AND p.prosecdef AND has_function_privilege(l.rol, p.oid, 'EXECUTE')) THEN
+        RAISE EXCEPTION 'abet_lectura, powerbi_lectura o abet_respaldo ejecuta una función SECURITY DEFINER de abet o de acceso';
+    END IF;
     RAISE NOTICE 'Roles de lectura listos, sin atributos de administración y con las vistas protegidas';
 END
 $$;

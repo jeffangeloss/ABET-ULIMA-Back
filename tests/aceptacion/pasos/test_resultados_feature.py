@@ -525,7 +525,7 @@ def _q01_a_q14(ctx: Escenario) -> None:
     consultas = _conftest(ctx).consultas_de_control()
     # Q16 y Q17 llegan con la spec 005, Q18 a Q21 con la spec 008 (FR-021), Q22 con la 016 y Q23 con la 017, y este
     # escenario nombra Q01 a Q14.
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 24))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
     for nombre, consulta in ((n, c) for n, c in consultas.items() if n <= "Q14"):
         assert ctx.filas(consulta) == [], f"{nombre} devuelve filas"
 

@@ -222,7 +222,7 @@ Como administrador, quiero guardar la clave de una cuenta real autorizada en la 
 
 **Pantalla**: ninguna nueva. La entrada es P1.
 
-**Acceptance Scenarios** (`puesta_en_marcha_ambiental.feature`): con la marca production y --produccion se guarda la clave de un correo real autorizado; sin --produccion un correo real sigue rechazado en la rama principal; --produccion no admite el archivo de claves; --produccion no crea ni reactiva cuentas.
+**Acceptance Scenarios** (`puesta_en_marcha_ambiental.feature`): con la marca production y --produccion se guarda la clave de un correo real autorizado; sin --produccion un correo real sigue rechazado en la rama principal; --produccion no admite el archivo de claves; --produccion no crea ni reactiva cuentas. Cambio del 2026-12-09 (spec 018, US-171): la bandera `--produccion` se retira, ningún correo real pasa por `asignar_claves.py` y estos cuatro escenarios se reescriben con el rechazo (BR-ACCESO-19); las personas reales escriben su contraseña con el enlace de `generar_enlaces.py`.
 
 ---
 
