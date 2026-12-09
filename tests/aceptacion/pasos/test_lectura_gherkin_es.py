@@ -1168,7 +1168,7 @@ def _destino_de_la_018(escenario: Any) -> str:
         marcas[0] if marcas else "", "pytest-bdd")
 
 
-def test_la_spec_018_trae_197_escenarios_con_265_casos_y_cada_uno_lleva_su_historia_su_corte_y_su_destino() -> None:
+def test_la_spec_018_trae_198_escenarios_con_266_casos_y_cada_uno_lleva_su_historia_su_corte_y_su_destino() -> None:
     # T010 de specs/018-activacion-por-enlace/tasks.md. Cada escenario lleva @spec018, @SC-NNN, su corte (@corte1 en las P1 y
     # @corte2 en las P2) y una sola historia de las que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest, a
     # Playwright o a mano en el Windows, nunca a dos. La pantalla P11 y el ingreso van al Front, los humos a Playwright y
@@ -1194,14 +1194,16 @@ def test_la_spec_018_trae_197_escenarios_con_265_casos_y_cada_uno_lleva_su_histo
             destino = _destino_de_la_018(escenario)
             destinos[destino] += 1
             casos_por_destino[destino] += propios
-    assert (escenarios, casos) == (197, 265), (escenarios, casos)
+    # Cambio del 2026-12-09, tras la revisión de otro proveedor. reenvio.feature suma el escenario de la activación que
+    # termina mientras corre el reenvío, así que pasan a 198 escenarios y 266 casos, y a 161 y 225 los de pytest-bdd.
+    assert (escenarios, casos) == (198, 266), (escenarios, casos)
     assert por_archivo == {"activar_y_entrar": 23, "archivos_de_enlaces": 14, "asignar_claves_de_prueba": 7,
                            "base_enlace": 29, "enlace_que_no_sirve": 12, "entorno_y_ramas": 10, "generar_enlaces": 14,
                            "humo_activacion": 9, "ingreso_orienta": 6, "migracion_y_publicacion": 9,
-                           "pantalla_activar": 12, "privilegios_y_controles": 24, "reemplazo": 8, "reenvio": 9,
+                           "pantalla_activar": 12, "privilegios_y_controles": 24, "reemplazo": 8, "reenvio": 10,
                            "rutas_publicas": 11}
-    assert destinos == {"pytest-bdd": 160, "vitest": 25, "playwright": 8, "manual_windows": 4}, destinos
-    assert casos_por_destino == {"pytest-bdd": 224, "vitest": 29, "playwright": 8, "manual_windows": 4}, casos_por_destino
+    assert destinos == {"pytest-bdd": 161, "vitest": 25, "playwright": 8, "manual_windows": 4}, destinos
+    assert casos_por_destino == {"pytest-bdd": 225, "vitest": 29, "playwright": 8, "manual_windows": 4}, casos_por_destino
     assert historias == {f"US-{n}" for n in range(157, 175)}
 
 
@@ -1227,12 +1229,12 @@ def test_cada_escenario_de_pytest_bdd_de_la_base_y_las_rutas_de_la_spec_018_tien
 def test_cada_escenario_de_pytest_bdd_de_los_quince_archivos_de_la_spec_018_tiene_su_paso() -> None:
     # Cierre de la spec 018 (2026-12-09). La prueba anterior cubre los siete archivos de la base y las rutas; esta cubre los
     # quince, porque los cuatro escenarios del Back de ingreso_orienta.feature quedaron sin módulo de pasos hasta que la
-    # tabla de audit.md los mostró sin prueba. Los 160 escenarios sin @delegado_a_vitest, @playwright ni @manual_windows
+    # tabla de audit.md los mostró sin prueba. Los 161 escenarios sin @delegado_a_vitest, @playwright ni @manual_windows
     # los atan sus módulos de tests/aceptacion/pasos/, y ningún título se repite en el archivo de otra spec.
     enlazados = _titulos_enlazados()
     del_back = [(ruta, e) for ruta in SPEC_018 for e in _feature(ruta).scenarios.values()
                 if _destino_de_la_018(e) == "pytest-bdd"]
-    assert len(del_back) == 160
+    assert len(del_back) == 161
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_018 for e in _feature(ruta).scenarios.values()}
     assert [e.name for _, e in del_back if e.name in otros] == []
     assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []

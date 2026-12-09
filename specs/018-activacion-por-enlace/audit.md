@@ -1,13 +1,13 @@
 # Auditoría de las historias P1 y P2 de la spec 018, activación de la cuenta por enlace personal
 
-Este archivo cruza cada escenario de la spec 018 (US-157 a US-174, 197 escenarios y 265 casos en quince `.feature`) con la prueba que lo comprueba y su resultado. La construcción está en `feat/018-activacion-por-enlace` del Back, sobre `develop` `f8ae207`, con la spec aprobada por el merge del PR #100 el 2026-12-09 a las 14:28 (Lima), y en la rama del mismo nombre del Front (`84697c2`), sobre `develop` `31dae70`, que trae la documentación del PR #81. Las P1 y las P2 se construyeron juntas, así que la parte P2 (T071, con US-166, US-171 y US-172) va en las mismas tablas.
+Este archivo cruza cada escenario de la spec 018 (US-157 a US-174, 198 escenarios y 266 casos en quince `.feature`) con la prueba que lo comprueba y su resultado. La construcción está en `feat/018-activacion-por-enlace` del Back, sobre `develop` `f8ae207`, con la spec aprobada por el merge del PR #100 el 2026-12-09 a las 14:28 (Lima), y en la rama del mismo nombre del Front (`84697c2`), sobre `develop` `31dae70`, que trae la documentación del PR #81. Las P1 y las P2 se construyeron juntas, así que la parte P2 (T071, con US-166, US-171 y US-172) va en las mismas tablas.
 
 ## Corridas del 2026-12-09
 
 | Comando | Resultado |
 | --- | --- |
 | `uv run --frozen --no-build pytest -q -p no:cacheprovider` en el Back, sobre `develop` antes del cambio | 3651 aprobadas, 15 omitidas y 0 fallas en 540 s |
-| `ABET_FRONT_RAIZ=<Front de la 018> uv run --frozen --no-build pytest -q -p no:cacheprovider`, en el worktree del Back | 4041 aprobadas, 15 omitidas y 0 fallas en 596 s (390 pruebas más que la partida) |
+| `ABET_FRONT_RAIZ=<Front de la 018> uv run --frozen --no-build pytest -q -p no:cacheprovider`, en el worktree del Back | 4047 aprobadas, 15 omitidas y 0 fallas en 580 s (396 pruebas más que la partida), con los arreglos de la revisión de otro proveedor. Antes de ellos, la primera corrida dio 4041 y el árbol de `724f9bd`, 4046 |
 | `bash db/pruebas/correr_pruebas.sh`, en la Mac con su clúster desechable propio | «RESULTADO: todo pasó», con V1_18 en sus cuatro bases desechables, Q24 y Q25 en sus casos y las comprobaciones N12 y N13 del rol de la aplicación |
 | `uv run --frozen --no-build pytest -q -p no:cacheprovider` con los trece archivos de pasos de la 018, `test_lectura_gherkin_es.py`, `test_matriz_cumplimiento_feature.py` y `tests/test_barrido_018.py`, solos (`--junit-xml` para la columna Resultado) | 663 aprobadas en 113 s |
 | `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front de la 018> --comprobar` | 32 historias, 237 escenarios, 133 reglas, 10 escenarios pendientes con su razón y 0 huecos |
@@ -22,7 +22,7 @@ Cada prueba nueva del Back se vio fallar antes del código, según los informes 
 
 ## Escenario, prueba y resultado
 
-Los quince `.feature` reúnen 197 escenarios. Los 160 de pytest-bdd quedan enlazados con `@scenario` en trece módulos de `tests/aceptacion/pasos/`, y `test_cada_escenario_de_pytest_bdd_de_los_quince_archivos_de_la_spec_018_tiene_su_paso` falla si uno pierde su enlace. Los 25 con `@delegado_a_vitest` corren en el Front con el mismo título, a veces con el caso entre paréntesis, los 8 con `@playwright` en `e2e/humo_activacion.spec.ts` y los 4 con `@manual_windows` quedan para la migración en Neon. La columna Resultado sale del JUnit de la corrida aislada, del JSON de Vitest y de la salida de Playwright de la tabla anterior.
+Los quince `.feature` reúnen 198 escenarios, con el que `reenvio.feature` suma tras la revisión de otro proveedor. Los 161 de pytest-bdd quedan enlazados con `@scenario` en trece módulos de `tests/aceptacion/pasos/`, y `test_cada_escenario_de_pytest_bdd_de_los_quince_archivos_de_la_spec_018_tiene_su_paso` falla si uno pierde su enlace. Los 25 con `@delegado_a_vitest` corren en el Front con el mismo título, a veces con el caso entre paréntesis, los 8 con `@playwright` en `e2e/humo_activacion.spec.ts` y los 4 con `@manual_windows` quedan para la migración en Neon. La columna Resultado sale del JUnit de la corrida aislada, del JSON de Vitest y de la salida de Playwright de la tabla anterior.
 
 | Historia | Escenario | Prueba | Resultado |
 | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ Los quince `.feature` reúnen 197 escenarios. Los 160 de pytest-bdd quedan enlaz
 | US-173 | `migracion_y_publicacion.feature` · V1_18 revoca el EXECUTE de PUBLIC y Flyway valida las migraciones anteriores | `tests/aceptacion/pasos/test_migracion_y_publicacion_feature.py::test_v1_18_revoca_el_execute_de_public_y_flyway_valida_las_migraciones_ante` | pasa |
 | US-173 | `migracion_y_publicacion.feature` · El plan fija el orden de publicación | `tests/aceptacion/pasos/test_migracion_y_publicacion_feature.py::test_el_plan_fija_el_orden_de_publicacion` | pasa |
 | US-173 | `migracion_y_publicacion.feature` · Un Front con un Back que todavía no tiene la ruta 26 no rompe el ingreso | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
-| US-173 | `migracion_y_publicacion.feature` · develop se migra desde el Windows con respaldo previo | `herramientas_neon/migrar_018.sh develop`, a mano en el Windows | pendiente (T082) |
+| US-173 | `migracion_y_publicacion.feature` · develop se migra desde el Windows con respaldo previo | `herramientas_neon/migrar_018.sh develop`, a mano en el Windows | pasa a mano el 2026-12-09 a las 16:27 (T082), con el respaldo cifrado previo, Flyway en 1.18, `crear_rol_app.sql` en verde y Q01 a Q14 y Q16 a Q24 en 0 filas |
 | US-173 | `migracion_y_publicacion.feature` · La rama principal termina con salida 3 por Q22 y sigue con DESDE_PASO | `herramientas_neon/migrar_018.sh principal` con `DESDE_PASO=3`, a mano en el Windows | pendiente (T085) |
 | US-173 | `migracion_y_publicacion.feature` · Generar los enlaces reales va al final y solo en la rama principal ya publicada | `db/herramientas/generar_enlaces.py --rama principal`, a mano | pendiente (T090), al final y solo en la rama principal |
 | US-162 | `pantalla_activar.feature` · El Front lee el token del fragmento y lo quita de la dirección antes de pedir nada | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
@@ -209,6 +209,7 @@ Los quince `.feature` reúnen 197 escenarios. Los 160 de pytest-bdd quedan enlaz
 | US-170 | `reenvio.feature` · Anular el enlace anterior no toca la credencial ni las sesiones | `tests/aceptacion/pasos/test_reenvio_feature.py::test_anular_el_anterior_no_toca_la_credencial_ni_las_sesiones` | pasa |
 | US-170 | `reenvio.feature` · Dos corridas seguidas dejan un solo enlace pendiente | `tests/aceptacion/pasos/test_reenvio_feature.py::test_dos_corridas_seguidas_dejan_un_solo_pendiente` | pasa |
 | US-170 | `reenvio.feature` · Quien ya activó no recibe un enlace de reenvío sin --incluir-con-clave | `tests/aceptacion/pasos/test_reenvio_feature.py::test_quien_ya_activo_no_recibe_un_enlace_sin_incluir_con_clave` | pasa |
+| US-170 | `reenvio.feature` · Quien activa mientras corre el reenvío tampoco recibe un enlace sin --incluir-con-clave | `tests/aceptacion/pasos/test_reenvio_feature.py::test_quien_activa_mientras_corre_el_reenvio_no_recibe_un_enlace_sin_incluir_con_clave` | pasa, y falla sin el arreglo de la revisión |
 | US-170 | `reenvio.feature` · Si un correo de la lista se rechaza ningún enlace anterior se anula | `tests/aceptacion/pasos/test_reenvio_feature.py::test_si_un_correo_se_rechaza_ningun_enlace_anterior_se_anula` | pasa |
 | US-170 | `reenvio.feature` · La corrida en seco no anula el enlace pendiente | `tests/aceptacion/pasos/test_reenvio_feature.py::test_la_corrida_en_seco_no_anula_el_pendiente` | pasa |
 | US-170 | `reenvio.feature` · Un error a medias deshace la anulación y el enlace anterior sigue pendiente | `tests/aceptacion/pasos/test_reenvio_feature.py::test_un_error_a_medias_deshace_la_anulacion` | pasa |
@@ -234,12 +235,22 @@ Los quince `.feature` reúnen 197 escenarios. Los 160 de pytest-bdd quedan enlaz
 
 ## Revisión de otro proveedor
 
-La revisión de otro proveedor (T070) corre sobre el commit de esta rama con dos lectores de solo lectura, Copilot sobre el código y OpenCode sobre las pruebas, y esta sección registra sus hallazgos y su resolución.
+La revisión de otro proveedor (T070 y T071) leyó el commit `724f9bd` por la API de GitHub, sin escribir nada. Copilot (gpt-6-luna) revisó el código y OpenCode (DeepSeek v4.1 Flash) las pruebas, y los dos son modelos distintos del autor, que fue Claude. El primer intento de Copilot respondió 404 porque escribió el dueño del repositorio con tres eses, y el segundo, con el nombre deletreado en el encargo, leyó el diff completo. Copilot no halló fallas graves en el token, las rutas, las cookies, `Cache-Control: no-store` ni los privilegios, y OpenCode no halló casos negativos sin probar ni filas repetidas en los Ejemplos. Los dos informes quedan fuera de git, en la carpeta `.orchestra/reports/` de la copia de trabajo, con la fecha y la hora de cada revisión en el nombre del archivo.
+
+| Código | Hallazgo | Resolución | Prueba | Mutación y resultado |
+| --- | --- | --- | --- | --- |
+| C1 (Copilot, P1) | Una activación que terminaba entre la comprobación de la contraseña y la anulación de los pendientes dejaba un enlace nuevo en una cuenta con contraseña, sin `--incluir-con-clave` (`generar_enlaces.sql`) | `ENLACES_CON_CLAVE` se comprueba después del UPDATE que anula los pendientes, que bloquea la misma fila que `acceso.activar_cuenta` bloquea con `FOR UPDATE`. Escenario nuevo en `reenvio.feature`, enmienda fechada de FR-075 y cambio fechado de BR-ACCESO-26 | `test_reenvio_feature.py::test_quien_activa_mientras_corre_el_reenvio_no_recibe_un_enlace_sin_incluir_con_clave` | Con el SQL de `724f9bd` la corrida sale con 0 y guarda el enlace nuevo («ok 1 enlace guardado en la base»). Con el arreglo sale con 1 y `ENLACES_CON_CLAVE`, en cinco corridas seguidas |
+| O1 (OpenCode, P2) | En «Un enlace que vence mientras el segundo uso espera no sirve», `assert hilo.is_alive() or "salida_b" in e` se cumplía siempre, y una corrida lenta podía probar un enlace ya vencido cuando B empezaba | El paso exige que B espere el bloqueo de A con un `xact_start` anterior al vencimiento, que siga esperando a los 3 s y que el enlace haya vencido, y A suelta el bloqueo en un `finally` antes de las aserciones | `test_base_enlace_feature.py::test_vence_mientras_espera` | B que empieza 2,5 s tarde. Con el paso viejo pasa, y con el nuevo falla con «B no esperó el bloqueo de A desde antes del vencimiento» |
+| O2 (OpenCode, P2) | «La fila del enlace no cambia» volvía sin comparar nada si faltaba la foto previa | La falta de la foto previa es una falla | `test_base_enlace_feature.py::test_consulta_que_no_sirve` y `::test_activar_con_enlace_que_no_sirve` | Consulta sin foto previa. Con el paso viejo pasan los 5 casos, y con el nuevo fallan con «el escenario no guardó la fila del enlace antes del uso» |
+| O3 (OpenCode, P2) | «ni fechas» se comprobaba con `"202" not in texto`, y el nombre de la cuenta no se miraba | El paso exige el cuerpo entero `{"correo": "docente410@example.invalid"}` y ninguna fecha u hora con guiones, barras o dos puntos | `test_enlace_que_no_sirve_feature.py::test_la_consulta_de_un_enlace_vigente_solo_devuelve_el_correo_de_su_dueno` | Sin mutación, porque el paso común anterior ya compara el cuerpo entero y el cambio deja el paso suficiente por sí mismo |
+| O4 (OpenCode, P2) | El `assert` de los códigos 200, 410 y 422 vive en el Cuando de «El registro de la aplicación no guarda el token, el hash ni la contraseña» | Sin cambio. El `assert` comprueba la precondición de que corrieron el éxito, el enlace usado y el cuerpo mal formado antes de leer el registro, y pytest muestra la posición que difiere | No aplica | No aplica |
+
+Un primer intento del mutante de O1 dejó colgada la corrida, porque el paso nuevo fallaba antes de que A soltara el bloqueo y la limpieza cerraba primero la conexión de B. El `finally` lo resuelve, y el mutante falla ahora en 5 s. El clúster desechable que esa corrida dejó vivo se detuvo con `pg_ctl` y su carpeta temporal se borró.
 
 ## Lo que no se verificó
 
-- `flyway validate` y la migración de V1_18 en las dos ramas de Neon (T082 y T085), que corren desde el Windows, porque Flyway no llega al clúster desechable de la Mac, que solo tiene socket Unix.
-- Los cuatro escenarios `@manual_windows` de la tabla (T082, T085, T087 y T090).
+- `flyway validate` y la migración de V1_18 en la rama principal de Neon (T085), que corren desde el Windows antes de Production, porque Flyway no llega al clúster desechable de la Mac, que solo tiene socket Unix. En la rama develop corrieron en T082, con 22 migraciones validadas.
+- Los tres escenarios `@manual_windows` que siguen pendientes en la tabla (T085, T087 y T090).
 - `e2e/humo_quimica.spec.ts`, `e2e/humo_resumen.spec.ts` y `e2e/humo_zip.spec.ts`, que fallan en 0 ms porque piden `EXPORTS_QUIMICA`, igual que en la 017. La 018 no toca esas pantallas.
 - La CI de las dos ramas, que corre recién con el PR.
 - El aviso «fixture 'ctx' not found» que el agente B informó en una corrida suya, que no aparece en la suite completa ni en la corrida aislada.

@@ -88,7 +88,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-23 | acceso | 3 | Ninguna | Con escenario |
 | BR-ACCESO-24 | acceso | 2 | Ninguna | Con escenario |
 | BR-ACCESO-25 | acceso | 3 | Ninguna | Con escenario |
-| BR-ACCESO-26 | acceso | 4 | Ninguna | Con escenario |
+| BR-ACCESO-26 | acceso | 5 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |

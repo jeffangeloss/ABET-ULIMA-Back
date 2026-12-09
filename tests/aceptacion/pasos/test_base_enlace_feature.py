@@ -440,11 +440,10 @@ def _despues_activa(ctx: Escenario) -> None:
 
 @then("la fila del enlace no cambia")
 def _fila_igual(ctx: Escenario) -> None:
+    # Sin la foto previa el paso no compararía nada, así que su falta es una falla (revisión de OpenCode del 2026-12-09).
     e = _e(ctx)
-    antes = e.get("antes_fila")
-    if antes is None:
-        return
-    assert ctx.filas("SELECT * FROM acceso.enlace_activacion ORDER BY enlace_id") == antes
+    assert "antes_fila" in e, "el escenario no guardó la fila del enlace antes del uso"
+    assert ctx.filas("SELECT * FROM acceso.enlace_activacion ORDER BY enlace_id") == e["antes_fila"]
 
 
 @when("se consulta pg_proc para acceso.consultar_enlace(text)")
@@ -646,12 +645,30 @@ def _b_con_hc1_en_un_hilo(ctx: Escenario) -> None:
 
 @then("B devuelve NULL después de que A suelta el bloqueo")
 def _b_null_tras_el_bloqueo(ctx: Escenario) -> None:
+    """B tiene que empezar antes del vencimiento y esperar el bloqueo de A hasta después de él. Si no, el escenario
+    probaría un enlace que ya estaba vencido y no uno que vence mientras B espera (revisión de OpenCode del 2026-12-09)."""
     e = _e(ctx)
-    time.sleep(max(0.0, 3.0 - (time.monotonic() - e["bloqueo_desde"])))
-    assert e["hilo"].is_alive() or "salida_b" in e
-    e["A"].rollback()
-    e["hilo"].join(timeout=30)
-    assert e["salida_b"] is None
+    consulta = ("SELECT a.xact_start < l.expira_en FROM pg_stat_activity a, acceso.enlace_activacion l"
+                " WHERE a.datname = current_database() AND a.wait_event_type = 'Lock' AND l.hash_token = %s")
+    espera: list[tuple[Any, ...]] = []
+    try:
+        limite = time.monotonic() + 2.5
+        while not espera and e["hilo"].is_alive() and time.monotonic() < limite:
+            espera = ctx.filas(consulta, _hash(ctx, "1"))
+            if not espera:
+                time.sleep(0.02)
+        time.sleep(max(0.0, 3.0 - (time.monotonic() - e["bloqueo_desde"])))
+        siguio_esperando = e["hilo"].is_alive()
+        vencio = ctx.uno("SELECT clock_timestamp() >= expira_en FROM acceso.enlace_activacion WHERE hash_token = %s",
+                         _hash(ctx, "1"))
+    finally:
+        # A suelta el bloqueo antes de cualquier aserción. Si no, una falla dejaría a B esperando para siempre.
+        e["A"].rollback()
+        e["hilo"].join(timeout=30)
+    assert espera == [(True,)], f"B no esperó el bloqueo de A desde antes del vencimiento: {espera}"
+    assert siguio_esperando, "B dejó de esperar antes de que A soltara el bloqueo"
+    assert vencio, "el enlace no venció mientras B esperaba"
+    assert not e["hilo"].is_alive() and e["salida_b"] is None
 
 
 @then(parsers.re(r'acceso\.credencial no tiene fila de "(?P<correo>[^"]+)"'))

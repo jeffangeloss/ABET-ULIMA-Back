@@ -91,9 +91,12 @@ def _cabeceras_iguales(ctx: Escenario) -> None:
 
 @then(parsers.re(r"la respuesta no contiene ningún dato de otra cuenta, ni el rol, ni el nombre, ni fechas"))
 def _solo_el_correo(ctx: Escenario) -> None:
-    assert set(ctx.respuesta.json()) == {"correo"}
+    # El cuerpo entero es el correo de la cuenta, así que no cabe el nombre, y ninguna fecha ni hora aparece con ningún
+    # formato, no solo las que empiezan con «202» (revisión de OpenCode del 2026-12-09).
+    assert ctx.respuesta.json() == {"correo": "docente410@example.invalid"}
     texto = ctx.respuesta.text
-    assert "docente411" not in texto and "PROFESOR" not in texto and "202" not in texto
+    assert "docente411" not in texto and "PROFESOR" not in texto
+    assert re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4}|\d{1,2}:\d{2}", texto) is None, texto
 
 
 @then(parsers.re(r"no se escribe ninguna fila en acceso\.credencial, acceso\.sesion ni acceso\.intento_fallido"))

@@ -16,6 +16,11 @@
 --
 -- Todo ocurre dentro de una sola transacción, así que un rechazo o un error a medias no deja nada escrito, y cada rechazo
 -- lleva su marca al comienzo del mensaje y nombra el correo por su posición en la lista, nunca por su valor.
+-- ENLACES_CON_CLAVE se comprueba después de anular los pendientes y no antes. El UPDATE bloquea la fila pendiente de cada
+-- cuenta, que es la misma que acceso.activar_cuenta bloquea con FOR UPDATE, así que una activación que terminó mientras
+-- la corrida esperaba ese bloqueo ya dejó su credencial a la vista de la comprobación, y una que empieza después encuentra
+-- su enlace anulado. Antes, una activación que terminaba entre la comprobación y la anulación dejaba un enlace nuevo en una
+-- cuenta con contraseña sin -v incluir=1 (hallazgo de la revisión de Copilot del 2026-12-09, reenvio.feature).
 --   ENLACES_ENTORNO    la marca de la base no corresponde a la rama.
 --   ENLACES_SIN_CUENTA el correo no existe o su cuenta está dada de baja. Esta herramienta nunca crea ni reactiva cuentas.
 --   ENLACES_CON_CLAVE  la cuenta ya tiene contraseña y falta -v incluir=1.
@@ -66,7 +71,6 @@ DECLARE
     esperado  text := current_setting('abet.enlaces_entorno');
     marca     text := (SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database());
     sin_cuenta text;
-    con_clave  text;
 BEGIN
     IF esperado NOT IN ('preview', 'production', 'local') THEN
         RAISE EXCEPTION 'ENLACES_DATOS: el entorno debe ser preview, production o local y no se escribió nada.';
@@ -87,15 +91,6 @@ BEGIN
     IF sin_cuenta IS NOT NULL THEN
         RAISE EXCEPTION 'ENLACES_SIN_CUENTA: el correo número % de la lista no existe o su cuenta está dada de baja, y no se escribió nada.', sin_cuenta;
     END IF;
-    IF current_setting('abet.enlaces_incluir') <> '1' THEN
-        SELECT string_agg(p.ord::text, ', ' ORDER BY p.ord) INTO con_clave
-        FROM unnest(correos) WITH ORDINALITY AS p (correo, ord)
-        JOIN acceso.usuario_autorizado u ON u.correo = p.correo
-        JOIN acceso.credencial c ON c.usuario_id = u.usuario_id;
-        IF con_clave IS NOT NULL THEN
-            RAISE EXCEPTION 'ENLACES_CON_CLAVE: el correo número % de la lista ya tiene contraseña, use --incluir-con-clave para reemplazarla con un enlace, y no se escribió nada.', con_clave;
-        END IF;
-    END IF;
 END
 $$;
 
@@ -106,6 +101,23 @@ $$;
      WHERE e.usuario_id = u.usuario_id
        AND u.correo = ANY (string_to_array(current_setting('abet.enlaces_correos'), ','))
        AND e.usado_en IS NULL AND e.anulado_en IS NULL;
+
+    DO $$
+    DECLARE
+        correos   text[] := string_to_array(current_setting('abet.enlaces_correos'), ',');
+        con_clave text;
+    BEGIN
+        IF current_setting('abet.enlaces_incluir') <> '1' THEN
+            SELECT string_agg(p.ord::text, ', ' ORDER BY p.ord) INTO con_clave
+            FROM unnest(correos) WITH ORDINALITY AS p (correo, ord)
+            JOIN acceso.usuario_autorizado u ON u.correo = p.correo
+            JOIN acceso.credencial c ON c.usuario_id = u.usuario_id;
+            IF con_clave IS NOT NULL THEN
+                RAISE EXCEPTION 'ENLACES_CON_CLAVE: el correo número % de la lista ya tiene contraseña, use --incluir-con-clave para reemplazarla con un enlace, y no se escribió nada.', con_clave;
+            END IF;
+        END IF;
+    END
+    $$;
 
     WITH nuevos AS (
         INSERT INTO acceso.enlace_activacion (usuario_id, hash_token, expira_en)

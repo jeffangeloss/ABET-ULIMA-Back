@@ -11,9 +11,12 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from pytest_bdd import given, parsers, scenario, then, when
 
@@ -68,6 +71,11 @@ def test_quien_ya_activo_no_recibe_un_enlace_sin_incluir_con_clave() -> None:
     """US-170, SC-048."""
 
 
+@scenario(FEATURE, "Quien activa mientras corre el reenvío tampoco recibe un enlace sin --incluir-con-clave")
+def test_quien_activa_mientras_corre_el_reenvio_no_recibe_un_enlace_sin_incluir_con_clave() -> None:
+    """US-170, SC-048. Hallazgo de la revisión de Copilot del 2026-12-09."""
+
+
 @scenario(FEATURE, "Si un correo de la lista se rechaza ningún enlace anterior se anula")
 def test_si_un_correo_se_rechaza_ningun_enlace_anterior_se_anula() -> None:
     """US-170, SC-048."""
@@ -98,7 +106,48 @@ def _error_forzado(ctx: Escenario) -> None:
                           " FOR EACH ROW EXECUTE FUNCTION acceso.fallar_a_proposito()")
 
 
+@given("la conexión A con la transacción abierta después de ejecutar acceso.activar_cuenta con T1 y HC1, sin confirmar")
+def _a_sin_confirmar(ctx: Escenario) -> None:
+    """A gasta T1 y escribe la credencial sin confirmar, así que retiene la fila de T1 y la credencial no se ve afuera."""
+    a = E.activacion()
+    conexion = ctx.pila.enter_context(psycopg.connect(ctx.api.base.conexion, autocommit=False))
+    assert a.activar(conexion, a.token(ctx, "T1"), a.hc(ctx, "HC1")) == a.usuario_id(ctx, A)
+    ctx.extras["A"] = conexion
+
+
 # Cuando
+
+@when(parsers.re(r'Jefferson corre "(?P<comando>[^"]+)" y A confirma mientras la corrida espera el enlace de T1'))
+def _corre_mientras_a_confirma(ctx: Escenario, tmp_path: Path, capfd: pytest.CaptureFixture[str],
+                               monkeypatch: pytest.MonkeyPatch, comando: str) -> None:
+    """La corrida va en un hilo. Su psql ya leyó que la cuenta no tiene credencial, porque la de A no está confirmada, y
+    queda esperando el bloqueo de la fila de T1. Recién entonces A confirma, así que la activación termina entre la
+    comprobación de la contraseña y la anulación de los pendientes."""
+    errores: list[BaseException] = []
+
+    def correr() -> None:
+        try:
+            E.correr_frase(ctx, tmp_path, capfd, comando, monkeypatch)
+        except BaseException as error:  # noqa: BLE001, la falla del hilo se informa abajo
+            errores.append(error)
+
+    hilo = threading.Thread(target=correr)
+    esperando = False
+    with psycopg.connect(ctx.api.base.conexion, autocommit=True) as mirador:
+        hilo.start()
+        limite = time.monotonic() + 30
+        while hilo.is_alive() and not esperando and time.monotonic() < limite:
+            esperando = mirador.execute(
+                "SELECT count(*) > 0 FROM pg_stat_activity WHERE datname = current_database()"
+                " AND wait_event_type = 'Lock' AND pid <> pg_backend_pid()").fetchone()[0]
+            if not esperando:
+                time.sleep(0.05)
+        ctx.extras["A"].commit()
+        hilo.join(timeout=60)
+    assert not hilo.is_alive(), "la corrida no terminó"
+    assert not errores, errores
+    assert esperando, "la corrida no llegó a esperar el bloqueo que A tiene sobre la fila de T1"
+
 
 @when(parsers.re(r'Jefferson corre dos veces "(?P<comando>[^"]+)"'))
 def _dos_veces(ctx: Escenario, tmp_path: Path, capfd: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch,
