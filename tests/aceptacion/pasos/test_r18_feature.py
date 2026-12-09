@@ -1,4 +1,5 @@
-"""Pasos de r18_descarga.feature y r18_hojas.feature, la ruta 22 GET /api/resumen-curso/r18.xlsx (spec 016, T033 a T035 y T039).
+"""Pasos de r18_descarga.feature, r18_hojas.feature y r18_acciones_con_categorias.feature, la ruta 22 GET /api/resumen-curso/r18.xlsx
+(spec 016, T033 a T035 y T039, y spec 017, T036, US-151).
 
 El .feature manda. Cada escenario trabaja en una copia de la base desechable de la spec 016 (variante «doble_rol» de
 conftest.py: los datos de 2026-2, 450004 sección 410 con su plan, direccion.amb con alcance de la carrera AMB y
@@ -13,6 +14,7 @@ La ruta 20 es la referencia de las cifras de «Indicadores del curso», porque l
 from __future__ import annotations
 
 import io
+import json
 import logging
 import re
 import sys
@@ -25,7 +27,7 @@ from openpyxl.workbook import Workbook
 from pytest_bdd import given, parsers, scenario, then, when
 
 import abet_carga
-from abet_carga import r18
+from abet_carga import categorias, r18
 from app import permisos
 from app.configuracion import ASIGNATURA_MAL_FORMADA, PERIODO_MAL_FORMADO
 from app.rutas import resumen_curso
@@ -36,13 +38,14 @@ A = sys.modules["api_de_prueba"]
 RAIZ = Path(__file__).resolve().parents[3]
 DESCARGA = "specs/016-r18-y-doble-rol/aceptacion/r18_descarga.feature"
 HOJAS = "specs/016-r18-y-doble-rol/aceptacion/r18_hojas.feature"
+CATEGORIAS = "specs/017-clasificacion-y-sintesis/aceptacion/r18_acciones_con_categorias.feature"
 RUTA = "/api/resumen-curso/r18.xlsx"
 RUTA_20 = "/api/resumen-curso"
 PERIODO = "2026-2"
 PIS = ("5.1", "5.2", "5.3")
 PIS_6 = ("4.1", "4.2", "4.3", "5.1", "5.2", "5.3")
 MARCA = "PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera."
-HOJAS_DEL_LIBRO = ["Curso", "Indicadores del curso", "Por sección", "Acciones de mejora", "Constancia"]
+HOJAS_DEL_LIBRO = ["Curso", "Indicadores del curso", "Por sección", "Acciones de mejora", "Síntesis por PI", "Constancia"]
 OCHO_CIFRAS = re.compile(r"(?<![0-9])[0-9]{8}(?![0-9])")
 CORREO = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 DIRECCION = C.DIRECCION
@@ -181,6 +184,33 @@ def test_dos_descargas_dan_las_mismas_celdas() -> None:
     """T035."""
 
 
+# Escenarios de r18_acciones_con_categorias.feature (spec 017, T036, US-151)
+
+@scenario(CATEGORIAS, "La fila de acción trae las categorías con sus nombres")
+def test_la_fila_de_accion_trae_las_categorias_con_sus_nombres() -> None:
+    """T036, US-151."""
+
+
+@scenario(CATEGORIAS, "Una declaración anterior a V1_17 dice «Sin clasificar»")
+def test_una_declaracion_anterior_a_v1_17_dice_sin_clasificar() -> None:
+    """T036, US-151."""
+
+
+@scenario(CATEGORIAS, "Una sección pendiente deja vacías las dos columnas")
+def test_una_seccion_pendiente_deja_vacias_las_dos_columnas() -> None:
+    """T036, US-151."""
+
+
+@scenario(CATEGORIAS, "Las columnas nuevas van al final y las anteriores no se mueven")
+def test_las_columnas_nuevas_van_al_final() -> None:
+    """T036, US-151."""
+
+
+@scenario(CATEGORIAS, "La hoja sigue sin nombrar a quien declara")
+def test_la_hoja_de_acciones_sigue_sin_nombrar_a_quien_declara() -> None:
+    """T036, US-151."""
+
+
 # Armado de la base de cada escenario
 
 def _niveles(conteos: tuple[int, int, int, int]) -> list[int]:
@@ -189,7 +219,7 @@ def _niveles(conteos: tuple[int, int, int, int]) -> list[int]:
 
 def publicar(ctx: Escenario, numero: str, conteos: tuple[int, int, int, int] = (2, 3, 4, 2), *, asignatura: str = "450002",
              conjunto: str = C.BORRADOR, carrera: str = "AMB", declarar: bool = False, sin_53: bool = False,
-             pis: tuple[str, ...] = PIS) -> int:
+             pis: tuple[str, ...] = PIS, categorias: dict[str, tuple[list[str], list[str]]] | None = None) -> int:
     """Carga PUBLICADA inventada de la sección con los mismos conteos por nivel en cada PI, y su declaración si se pide.
 
     sin_53 deja la columna del PI 5.3 sin evidencia en todas las filas. Los códigos son del rango 99 y distintos en cada
@@ -202,7 +232,7 @@ def publicar(ctx: Escenario, numero: str, conteos: tuple[int, int, int, int] = (
                        carrera=carrera, nombre_archivo=f"r18_{asignatura}_{numero}.xlsx", subida_por=None)
     ctx.extras.setdefault("cargas", {})[numero] = carga
     if declarar:
-        C.declarar(ctx.api.dueno, carga, correo=A.DOCENTE_410)
+        C.declarar(ctx.api.dueno, carga, correo=A.DOCENTE_410, categorias=categorias)
     return carga
 
 
@@ -343,7 +373,7 @@ def _cabeceras(ctx: Escenario) -> None:
     assert ctx.respuesta.headers["x-content-type-options"] == "nosniff"
 
 
-@then(parsers.re(r'el libro trae las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora» y «Constancia», en ese orden'))
+@then(parsers.re(r'el libro trae las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora», «Síntesis por PI» y «Constancia», en ese orden'))
 def _las_hojas(ctx: Escenario) -> None:
     assert libro(ctx).sheetnames == HOJAS_DEL_LIBRO
 
@@ -393,7 +423,7 @@ def _abre_el_libro(ctx: Escenario) -> None:
 @then(parsers.re(r'la celda A1 de cada hoja dice «(?P<marca>[^»]+)»'))
 def _a1_de_cada_hoja(ctx: Escenario, marca: str) -> None:
     assert marca == MARCA
-    assert [hoja["A1"].value for hoja in libro(ctx).worksheets] == [MARCA] * 5
+    assert [hoja["A1"].value for hoja in libro(ctx).worksheets] == [MARCA] * 6
 
 
 @then(parsers.re(r'las cabeceras de cada tabla empiezan en la fila 2 o más abajo'))
@@ -771,3 +801,110 @@ def _iguales(ctx: Escenario) -> None:
     primero.pop(celda_de_la_hora)
     segundo.pop(celda_de_la_hora)
     assert primero == segundo
+
+
+# Dados, cuando y entonces de r18_acciones_con_categorias.feature (spec 017, T036, US-151)
+
+ENCABEZADOS_016 = ["SO", "PI", "Sección", "Tipo", "Causa", "Acción", "Logro declarado (%)", "Meta declarada (%)", "Semáforo",
+                   "Declarada en", "Estado de la declaración"]
+CATEGORIAS_NUEVAS = ["Categorías de la causa", "Categorías de la acción"]
+SIN_CLASIFICAR = "Sin clasificar"
+
+
+@given(parsers.re(r'que la 410 de 450002 declara 5\.1 con categorias_causa (?P<causa>\[[^\]]*\]) y categorias_accion (?P<accion>\[[^\]]*\])'))
+def _declara_5_1_con_categorias(ctx: Escenario, causa: str, accion: str) -> None:
+    # El CHECK de la base (V1_17) exige cada lista en el orden del catálogo, así que ["METODOLOGIA", "CONTENIDO"] del escenario
+    # entra como ["CONTENIDO", "METODOLOGIA"] y la hoja debe decir «Contenido; Metodología» de todos modos.
+    en_orden = lambda lista: sorted(json.loads(lista), key=categorias.CODIGOS.index)  # noqa: E731
+    publicar(ctx, "410", declarar=True, categorias={"5.1": (en_orden(causa), en_orden(accion))})
+
+
+@given(parsers.re(r'que la 411 de 450002 tiene una declaración hecha antes de V1_17'))
+def _declaracion_anterior_a_v1_17(ctx: Escenario) -> None:
+    # Las filas que migra V1_17 quedan con las dos listas vacías, y declarar() sin categorías deja exactamente eso.
+    carga = publicar(ctx, "411", (1, 4, 3, 3), declarar=True)
+    assert ctx.filas("SELECT categorias_causa, categorias_accion FROM abet.mejora_declaracion_pi WHERE carga_id = %s", carga) == [([], [])] * 3
+
+
+@given(parsers.re(r'que la 411 de 450002 tiene carga PUBLICADA y solo un borrador clasificado'))
+def _borrador_clasificado(ctx: Escenario) -> None:
+    carga = publicar(ctx, "411", (1, 4, 3, 3))
+    autor = C.usuario(ctx.api.dueno, "docente411@example.invalid")
+    ctx.api.dueno.execute("INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por) VALUES (%s, 1, %s)", (carga, autor))
+    ctx.api.dueno.execute(
+        "INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion, categorias_causa, categorias_accion)"
+        " SELECT %s, pi_id, 'Texto reservado del borrador de prueba.', 'Acción reservada del borrador de prueba.',"
+        " ARRAY['ALUMNOS'], ARRAY['METODOLOGIA'] FROM abet.carga_columna WHERE carga_id = %s AND pi_codigo = '5.1'", (carga, carga))
+    assert ctx.cuenta("mejora_borrador_pi", "carga_id = %s AND categorias_causa = ARRAY['ALUMNOS']", carga) == 1
+    assert ctx.cuenta("mejora_declaracion", "carga_id = %s", carga) == 0
+
+
+@given(parsers.re(r'que la hoja «Acciones de mejora» de la spec 016 tiene sus once columnas en un orden fijo'))
+def _once_columnas(ctx: Escenario) -> None:
+    publicar(ctx, "410", declarar=True, categorias={"5.1": (["ALUMNOS"], ["CONTENIDO"])})
+    assert len(ENCABEZADOS_016) == 11 and ENCABEZADOS_016 == list(r18.ENCABEZADOS_DE_ACCIONES[:11])
+
+
+@given(parsers.re(r'que la 410 declara con categorías'))
+def _declara_con_categorias(ctx: Escenario) -> None:
+    publicar(ctx, "410", declarar=True, categorias={pi: (["ALUMNOS", "ARTICULACION_CURRICULAR"], ["CONTENIDO"]) for pi in PIS})
+    publicar(ctx, "411", (1, 4, 3, 3), declarar=True, categorias={"5.1": (["ALUMNOS"], ["METODOLOGIA"])})
+
+
+@then(parsers.re(r'«Acciones de mejora» trae en la fila de 5\.1 de la 410 «(?P<causa>[^»]+)» en «Categorías de la causa» y «(?P<accion>[^»]+)» en «Categorías de la acción»'))
+def _fila_con_categorias(ctx: Escenario, causa: str, accion: str) -> None:
+    [fila] = [f for f in tabla(libro(ctx), "Acciones de mejora") if f["Sección"] == "410" and f["PI"] == "5.1"]
+    assert (fila["Categorías de la causa"], fila["Categorías de la acción"]) == (causa, accion)
+    # Una fila de la misma carga sin categorías no hereda las de 5.1.
+    for otra in (f for f in tabla(libro(ctx), "Acciones de mejora") if f["Sección"] == "410" and f["PI"] != "5.1"):
+        assert (otra["Categorías de la causa"], otra["Categorías de la acción"]) == (SIN_CLASIFICAR, SIN_CLASIFICAR)
+
+
+@then(parsers.re(r'las dos columnas de las filas de la 411 dicen «Sin clasificar»'))
+def _411_sin_clasificar(ctx: Escenario) -> None:
+    filas = [f for f in tabla(libro(ctx), "Acciones de mejora") if f["Sección"] == "411"]
+    assert [f["PI"] for f in filas] == list(PIS)
+    for fila in filas:
+        assert fila["Estado de la declaración"] == "Vigente"
+        assert (fila["Categorías de la causa"], fila["Categorías de la acción"]) == (SIN_CLASIFICAR, SIN_CLASIFICAR)
+
+
+@then(parsers.re(r'la fila de la 411 dice «Pendiente» y las dos columnas de categorías están vacías'))
+def _411_pendiente_sin_categorias(ctx: Escenario) -> None:
+    [fila] = [f for f in tabla(libro(ctx), "Acciones de mejora") if f["Sección"] == "411"]
+    assert fila["Estado de la declaración"] == "Pendiente"
+    assert (fila["Categorías de la causa"], fila["Categorías de la acción"]) == (None, None)
+
+
+@then(parsers.re(r'el borrador clasificado no entra al libro'))
+def _borrador_clasificado_fuera(ctx: Escenario) -> None:
+    assert not any("reservad" in str(valor) for _, valor in valores(libro(ctx)))
+    # Las categorías del borrador tampoco: la única fila de Acciones de mejora de la 411 es la pendiente.
+    assert [f["Sección"] for f in tabla(libro(ctx), "Acciones de mejora")] == ["411"]
+
+
+@then(parsers.re(r'las once primeras columnas conservan su orden y su texto de cabecera'))
+def _once_primeras(ctx: Escenario) -> None:
+    encabezado = [c.value for c in libro(ctx)["Acciones de mejora"][2]]
+    assert encabezado[:11] == ENCABEZADOS_016
+
+
+@then(parsers.re(r'las columnas doce y trece son «Categorías de la causa» y «Categorías de la acción»'))
+def _doce_y_trece(ctx: Escenario) -> None:
+    encabezado = [c.value for c in libro(ctx)["Acciones de mejora"][2]]
+    assert encabezado[11:] == CATEGORIAS_NUEVAS and len(encabezado) == 13
+    # Los valores de cada fila caen en la columna de su cabecera.
+    [fila] = [f for f in tabla(libro(ctx), "Acciones de mejora") if f["Sección"] == "410" and f["PI"] == "5.1"]
+    assert fila["Estado de la declaración"] == "Vigente" and fila["Categorías de la acción"] == "Contenido"
+
+
+@then(parsers.re(r'la hoja no trae declarada_por, correos, nombres de profesores ni códigos de estudiante'))
+def _acciones_sin_personas(ctx: Escenario) -> None:
+    nombres = [n for (n,) in ctx.filas("SELECT nombre FROM acceso.usuario_autorizado WHERE nombre IS NOT NULL")]
+    correos = [c for (c,) in ctx.filas("SELECT correo FROM acceso.usuario_autorizado")]
+    assert nombres and correos
+    celdas_ = [str(c.value) for fila in libro(ctx)["Acciones de mejora"].iter_rows() for c in fila if c.value is not None]
+    assert any("Alumnos" in c for c in celdas_)
+    for texto in celdas_:
+        assert not OCHO_CIFRAS.search(texto) and not CORREO.search(texto) and "declarada_por" not in texto
+        assert not any(n in texto for n in nombres) and not any(c in texto for c in correos)

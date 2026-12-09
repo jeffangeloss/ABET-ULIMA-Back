@@ -1310,6 +1310,16 @@ $q$),
  WHERE u.activo AND u.correo ~ '@example[.]invalid$'
    AND (SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d WHERE d.datname = current_database())
        = 'abet.entorno=production'
+$q$),
+('Q23', 'listas de categorías que no son canónicas o declaración con una sola lista llena (spec 017)', $q$
+ SELECT 'mejora_borrador_pi' AS tabla, b.carga_id, b.pi_id FROM abet.mejora_borrador_pi b
+ WHERE abet.categorias_canonicas(b.categorias_causa) IS NOT TRUE
+    OR abet.categorias_canonicas(b.categorias_accion) IS NOT TRUE
+ UNION ALL
+ SELECT 'mejora_declaracion_pi', d.declaracion_id, d.pi_id FROM abet.mejora_declaracion_pi d
+ WHERE abet.categorias_canonicas(d.categorias_causa) IS NOT TRUE
+    OR abet.categorias_canonicas(d.categorias_accion) IS NOT TRUE
+    OR (cardinality(d.categorias_causa) = 0) <> (cardinality(d.categorias_accion) = 0)
 $q$);
 
 -- Cada consulta de control nueva debe ver el caso que vigila. Se arma en una transacción que se deshace.
@@ -1432,6 +1442,13 @@ INSERT INTO abet.mejora_declaracion_pi (declaracion_id, pi_id, carga_id, tipo, c
 SELECT d.declaracion_id, cc.pi_id, d.carga_id, 'OPORTUNIDAD_MEJORA', 'La entrega coincidió con la semana de parciales.',
        'Mover la entrega a la semana 10.', 63.6, 80.0, 'ROJO'
 FROM abet.mejora_declaracion d JOIN abet.carga_columna cc ON cc.carga_id = d.carga_id AND cc.pi_codigo = '5.1';
+-- Q23 (spec 017): una lista ajena en el borrador y una sola lista llena en la declaración, que la transacción deja pasar
+-- al quitar los CHECK de categorías.
+ALTER TABLE abet.mejora_borrador_pi DROP CONSTRAINT ck_mejora_borrador_pi_categorias;
+ALTER TABLE abet.mejora_declaracion_pi DROP CONSTRAINT ck_mejora_declaracion_pi_categorias;
+ALTER TABLE abet.mejora_declaracion_pi DROP CONSTRAINT ck_mejora_declaracion_pi_clasificacion;
+UPDATE abet.mejora_borrador_pi SET categorias_causa = '{OTRA}';
+UPDATE abet.mejora_declaracion_pi SET categorias_causa = '{ALUMNOS}';
 -- Q09: la conversión pasa a DEFINIDO sin ninguna fila.
 UPDATE abet.parametro_valor SET estado = 'DEFINIDO' WHERE clave = 'CONVERSION_NIVEL_0_1';
 -- Q11: el conjunto aprobado vuelve a dejar CORTE_ROJO PENDIENTE.
@@ -1444,7 +1461,7 @@ DECLARE
     v_n bigint;
 BEGIN
     FOR q IN SELECT * FROM control_cero WHERE id IN ('Q06', 'Q07', 'Q08', 'Q09', 'Q10', 'Q11', 'Q12', 'Q13', 'Q14', 'Q16', 'Q17',
-                                                   'Q18', 'Q19', 'Q20', 'Q21', 'Q22')
+                                                   'Q18', 'Q19', 'Q20', 'Q21', 'Q22', 'Q23')
                ORDER BY id LOOP
         EXECUTE 'SELECT count(*) FROM (' || q.consulta || ') AS t' INTO v_n;
         IF v_n = 0 THEN
@@ -1550,10 +1567,74 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14 y Q16 a Q22 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintiuna (T025 y FR-021 de la spec 008, T039 de la
--- spec 005 y T025 de la spec 016). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
--- \set q17 0 en el \else, que son las únicas órdenes de más. Las órdenes de psql que fijan
+-- Q23 (spec 017, US-155) con una declaración sana y con cada escritura mala. La 410 de 450002 declara 5.1 y 5.3 con las dos
+-- listas llenas y 5.2 sin clasificar (como una declaración anterior a V1_17), y su borrador trae una sola lista llena en
+-- 5.2. Q23 da 0 filas. Después, sin los CHECK, cada escritura mala (una lista repetida, una fuera de orden, una sola lista
+-- llena en la declaración y una categoría ajena) suma una fila con la tabla, la carga o la declaración y el PI, sin
+-- ningún texto. Todo ocurre en una transacción que se deshace.
+BEGIN;
+INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por)
+SELECT c.carga_id, 1, u.usuario_id
+FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002', acceso.usuario_autorizado u
+WHERE s.numero = '410' AND c.estado = 'PUBLICADA' AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion, categorias_causa, categorias_accion)
+SELECT b.carga_id, cc.pi_id, 'La entrega coincidió con la semana de parciales.', 'Publicar la rúbrica en la semana 8.',
+       CAST(CASE cc.pi_codigo WHEN '5.2' THEN '{ALUMNOS}' ELSE '{CONTENIDO}' END AS text[]),
+       CAST(CASE cc.pi_codigo WHEN '5.2' THEN '{}' ELSE '{METODOLOGIA}' END AS text[])
+FROM abet.mejora_borrador b JOIN abet.carga_columna cc ON cc.carga_id = b.carga_id;
+INSERT INTO abet.mejora_declaracion (carga_id, version_borrador, declarada_por)
+SELECT carga_id, version, actualizado_por FROM abet.mejora_borrador;
+INSERT INTO abet.mejora_declaracion_pi (declaracion_id, pi_id, carga_id, tipo, causa, accion, logro_pct, meta_pct, semaforo,
+                                        categorias_causa, categorias_accion)
+SELECT d.declaracion_id, b.pi_id, d.carga_id, 'OPORTUNIDAD_MEJORA', b.causa, b.accion, 63.6, 80.0, 'ROJO',
+       CAST(CASE WHEN b.categorias_accion = '{}' THEN '{}' ELSE '{ALUMNOS,ARTICULACION_CURRICULAR}' END AS text[]),
+       CAST(CASE WHEN b.categorias_accion = '{}' THEN '{}' ELSE '{CONTENIDO}' END AS text[])
+FROM abet.mejora_declaracion d JOIN abet.mejora_borrador_pi b ON b.carga_id = d.carga_id;
+DO $$
+DECLARE
+    q23     text := (SELECT consulta FROM control_cero WHERE id = 'Q23');
+    v_n     bigint;
+    v_filas text;
+    v_texto bigint;
+BEGIN
+    IF (SELECT count(*) FROM abet.mejora_declaracion_pi WHERE categorias_causa = '{}') <> 1
+       OR (SELECT count(*) FROM abet.mejora_declaracion_pi WHERE categorias_causa <> '{}') <> 2
+       OR (SELECT count(*) FROM abet.mejora_borrador_pi WHERE categorias_causa <> '{}' AND categorias_accion = '{}') <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q23: la base de prueba debía traer una declaración sin clasificar, dos clasificadas y un borrador con una lista';
+    END IF;
+    EXECUTE 'SELECT count(*) FROM (' || q23 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q23: con la declaración sana de la 410 devuelve % filas', v_n;
+    END IF;
+    ALTER TABLE abet.mejora_borrador_pi DROP CONSTRAINT ck_mejora_borrador_pi_categorias;
+    ALTER TABLE abet.mejora_declaracion_pi DROP CONSTRAINT ck_mejora_declaracion_pi_categorias;
+    ALTER TABLE abet.mejora_declaracion_pi DROP CONSTRAINT ck_mejora_declaracion_pi_clasificacion;
+    -- Una escritura mala por fila: el borrador 5.1 con una lista repetida, el borrador 5.3 con la acción en otro orden,
+    -- la declaración 5.1 con una sola lista llena y la 5.3 con una categoría ajena en la acción.
+    UPDATE abet.mejora_borrador_pi b SET categorias_causa = '{ALUMNOS,ALUMNOS}' FROM abet.pi p WHERE p.pi_id = b.pi_id AND p.codigo = '5.1';
+    UPDATE abet.mejora_borrador_pi b SET categorias_accion = '{METODOLOGIA,CONTENIDO}' FROM abet.pi p WHERE p.pi_id = b.pi_id AND p.codigo = '5.3';
+    UPDATE abet.mejora_declaracion_pi d SET categorias_accion = '{}' FROM abet.pi p WHERE p.pi_id = d.pi_id AND p.codigo = '5.1';
+    UPDATE abet.mejora_declaracion_pi d SET categorias_accion = '{OTRA}' FROM abet.pi p WHERE p.pi_id = d.pi_id AND p.codigo = '5.3';
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || p.codigo, '','' ORDER BY t.tabla, p.codigo) FROM (' || q23 || ') AS t'
+            || ' JOIN abet.pi p ON p.pi_id = t.pi_id'
+       INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'mejora_borrador_pi:5.1,mejora_borrador_pi:5.3,mejora_declaracion_pi:5.1,mejora_declaracion_pi:5.3' THEN
+        RAISE EXCEPTION 'FALLA Q23: debía devolver una fila por cada una de las cuatro escrituras malas y devolvió %', v_filas;
+    END IF;
+    -- Q23 devuelve solo la tabla y dos identificadores, nunca la causa ni la acción.
+    EXECUTE 'SELECT count(*) FROM (' || q23 || ') AS t WHERE t::text ~ ''(parciales|rúbrica)''' INTO v_texto;
+    IF v_texto <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q23: devolvió texto de la causa o de la acción';
+    END IF;
+    RAISE NOTICE 'ok Q23 en 0 filas con la 410 clasificada, una sin clasificar y un borrador de una lista, y una fila por cada escritura mala';
+END $$;
+ROLLBACK;
+
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14 y Q16 a Q23 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintidós (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005, T025 de la spec 016 y T022 de la spec 017). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- \set q17 0 en el \else, y Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, que son las únicas órdenes de más. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
 -- a una consulta o una consulta comentada rompen la prueba. correr_pruebas.sh pasa la ruta del archivo en la variable
@@ -1581,8 +1662,10 @@ BEGIN
         UNION ALL SELECT '\set ' || lower(id) || ' :ROW_COUNT' FROM control_cero
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
+        UNION ALL SELECT '\set q23 0'
     )
     SELECT (SELECT string_agg(orden, ' | ' ORDER BY orden COLLATE "C")
               FROM (SELECT orden FROM archivo EXCEPT ALL SELECT orden FROM esperado) AS s),
@@ -1603,9 +1686,9 @@ BEGIN
     END LOOP;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintiuna consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintidós consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14 y Q16 a Q22 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14 y Q16 a Q23 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'

@@ -187,7 +187,8 @@ def alcance_de_quimica(ctx: Escenario) -> str:
 def controles(ctx: Escenario) -> None:
     corrida = psql(ctx, CONTROLES)
     assert corrida.returncode == 0, corrida.stderr
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q21 devuelven 0 filas." in corrida.stdout, corrida.stdout
+    # Desde V1_17 (spec 017, T022) la línea final nombra también Q22 y Q23.
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas." in corrida.stdout, corrida.stdout
 
 
 # Antecedentes

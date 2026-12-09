@@ -222,7 +222,7 @@ Como coordinación, quiero ver por PI cuántas causas y cuántas acciones caen e
 
 **Why this priority**: Es el núcleo de «la capacidad de sintetizar (con ayuda por la clasificación)», y los totales del curso son la única forma de ver el desfase de causas en Alumnos y de acciones en Metodología sin sumar bloques a mano.
 
-**Base**: `abet.mejora_declaracion_pi` leída con `unnest` de las dos listas sobre la declaración vigente de cada carga (`_VIGENTE`). `abet_carga/r18.py` (`_hoja_sintesis`). BR-R18-12, BR-R18-13, BR-R18-15, J-118, D-40.
+**Base**: `abet.mejora_declaracion_pi` leída con `unnest` de las dos listas sobre la declaración vigente de cada carga (`_VIGENTE`) (cambio del 2026-12-09: el conteo se hace en `_bloques()` de `abet_carga/r18.py` sobre las filas de la declaración vigente que ya lee `_ANALISIS`, con sus dos listas, sin una consulta aparte con `unnest`, y da el mismo resultado). `abet_carga/r18.py` (`_hoja_sintesis`). BR-R18-12, BR-R18-13, BR-R18-15, J-118, D-40.
 
 **Pantalla**: ninguna. La hoja «Síntesis por PI».
 

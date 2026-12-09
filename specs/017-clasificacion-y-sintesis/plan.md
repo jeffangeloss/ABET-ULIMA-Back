@@ -20,7 +20,7 @@ El profesor que declara el análisis de su sección clasifica la causa y la acci
 
 | Principio | Cumplimiento |
 | --- | --- |
-| I · La base es la única fuente de verdad | El catálogo vive en una constante del Back que una prueba compara con el CHECK de la base, y los conteos del R-18 salen de la declaración vigente de la base con `unnest` |
+| I · La base es la única fuente de verdad | El catálogo vive en una constante del Back que una prueba compara con el CHECK de la base, y los conteos del R-18 salen de la declaración vigente de la base con `unnest` (cambio del 2026-12-09: salen de las filas de la declaración vigente que lee `_ANALISIS`, sin `unnest`) |
 | II · Privacidad por diseño y solo datos inventados | La ayuda de cada categoría pide no escribir personas, el 422 y el registro no repiten texto ni categorías, la hoja no nombra profesores y el barrido de T041 vigila el repositorio |
 | III · Toda carga es atómica y trazable | Las categorías viajan en el mismo PUT y la misma transacción que el texto, bajo la misma versión del borrador, y la declaración sigue siendo de solo INSERT |
 | IV · Las reglas son datos versionados y lo provisional se ve | La hoja nueva lleva la marca de propuesta, las constantes `R18_LOGRADO` y `R18_NO_LOGRADO` se marcan como propuesta (D-79) y la ayuda de cada categoría queda a confirmar por Claudia (D-78) |

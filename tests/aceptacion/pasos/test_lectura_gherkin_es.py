@@ -1042,9 +1042,22 @@ def test_la_spec_017_trae_106_escenarios_con_118_casos_82_van_a_pytest_bdd_18_a_
 def test_cada_escenario_p1_de_la_spec_017_del_back_tiene_su_paso_de_pytest_bdd() -> None:
     # T010 de specs/017-clasificacion-y-sintesis/tasks.md. Un escenario del Back que ningún módulo enlaza con @scenario no
     # corre en ninguna parte, así que esta prueba lo nombra antes de que quede sin probar. Los 44 escenarios P1 del Back
-    # (@corte1, sin @delegado_a_vitest ni @playwright) los ata test_clasificacion_feature.py. Los 38 P2 los ata T042.
+    # (@corte1, sin @delegado_a_vitest ni @playwright) los ata test_clasificacion_feature.py.
     enlazados = _titulos_enlazados()
     p1 = [(ruta, e) for ruta in SPEC_017 for e in _feature(ruta).scenarios.values()
           if "corte1" in e.tags and not {"delegado_a_vitest", "playwright"} & set(e.tags)]
     assert len(p1) == 44
     assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in p1 if e.name not in enlazados] == []
+
+
+def test_cada_escenario_p2_de_la_spec_017_del_back_tiene_su_paso_de_pytest_bdd() -> None:
+    # T042 de specs/017-clasificacion-y-sintesis/tasks.md. Los 38 escenarios P2 del Back (@corte2, sin @delegado_a_vitest
+    # ni @playwright) los atan test_r18_feature.py, test_sintesis_por_pi_feature.py y test_controles_017_feature.py. Un
+    # título repetido en otro archivo podría tapar un escenario sin paso, así que cada título P2 aparece una sola vez.
+    enlazados = _titulos_enlazados()
+    p2 = [(ruta, e) for ruta in SPEC_017 for e in _feature(ruta).scenarios.values()
+          if "corte2" in e.tags and not {"delegado_a_vitest", "playwright"} & set(e.tags)]
+    assert len(p2) == 38
+    otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_017 for e in _feature(ruta).scenarios.values()}
+    assert [e.name for _, e in p2 if e.name in otros] == []
+    assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in p2 if e.name not in enlazados] == []

@@ -1,6 +1,6 @@
-# Auditoría de las historias P1 de la spec 017, clasificación de causas y acciones
+# Auditoría de las historias P1 y P2 de la spec 017, clasificación de causas y acciones y síntesis por PI
 
-Este archivo cruza cada escenario P1 de la spec 017 (US-143 a US-150, 64 escenarios y 76 casos) con la prueba que lo comprueba y su resultado. La construcción está en `feat/017-clasificacion-y-sintesis` del Back, sobre `develop` `d8fb36a`, con la spec aprobada por el merge del PR #92 el 2026-12-08 a las 20:33 (Lima). La parte del Front de las P1 (US-148 a US-150) entra en este archivo con su rama `feat/017-clasificacion-y-sintesis` del Front (`ead12a9`). Las historias P2 (US-151 a US-156) quedan fuera y se cierran en sus propias tareas (T042, T071 y T085).
+Este archivo cruza cada escenario P1 de la spec 017 (US-143 a US-150, 64 escenarios y 76 casos) con la prueba que lo comprueba y su resultado. La construcción está en `feat/017-clasificacion-y-sintesis` del Back, sobre `develop` `d8fb36a`, con la spec aprobada por el merge del PR #92 el 2026-12-08 a las 20:33 (Lima). La parte del Front de las P1 (US-148 a US-150) entra en este archivo con su rama `feat/017-clasificacion-y-sintesis` del Front (`ead12a9`). Las historias P2 (US-151 a US-156) tienen su parte al final, «Parte P2, síntesis por PI del R-18», y con ella el archivo cubre los 106 escenarios y 118 casos de la spec.
 
 ## Corridas del 2026-12-08
 
@@ -173,4 +173,122 @@ Las 10 pruebas de `e2e/clasificacion_p4.spec.ts` que cambia `ead12a9` pasan con 
 - Una corrida de `e2e/clasificacion_p4.spec.ts` contra la API local del Back con base desechable. Solo corrió con la API simulada, y los cinco humos sí corrieron contra la API local.
 - Una lectura con un lector de pantalla real del «+» y el «−» del disclosure y de la descripción con el disclosure cerrado, que `MEMORIA.md` del Front deja pendiente.
 - La rama «otro usuario» de `descartaAlSalir` del Front, que no tiene prueba propia (`MEMORIA.md` del Front).
+- `ruff` y `mypy`, que el entorno local no instala.
+
+## Parte P2, síntesis por PI del R-18 (2026-12-09)
+
+Esta parte cruza los 42 escenarios P2 de la spec 017 (US-151 a US-156 y el escenario de datos inventados de SC-033, 42 casos) con la prueba que los comprueba y su resultado, y con ella el archivo cubre los 106 escenarios y 118 casos de la spec. La construcción está en `feat/017-p2-sintesis` del Back, sobre `develop` `6ecaa1c`, y en la rama del mismo nombre del Front, sobre `develop` `c07f82c`, las dos con la 0.5.0. Los 38 escenarios P2 del Back quedan enlazados con `@scenario` en `tests/aceptacion/pasos/test_r18_feature.py` (US-151), `test_sintesis_por_pi_feature.py` (US-152 a US-154) y `test_controles_017_feature.py` (US-155 y SC-033), y una prueba de `test_lectura_gherkin_es.py` falla si uno pierde su enlace o si su título se repite en otro archivo. Los 4 escenarios de US-156 son del humo de Playwright del Front.
+
+### Corridas del 2026-12-09
+
+| Comando | Resultado |
+| --- | --- |
+| `ABET_FRONT_RAIZ=<Front de la P2> uv run --frozen --no-build pytest -q -p no:cacheprovider`, en el worktree del Back, antes del cambio (`develop` `6ecaa1c`) | 3591 aprobadas, 15 omitidas y 0 fallas en 634 s |
+| La misma corrida con las P2, la primera vez | 82 fallas, 3567 aprobadas y 15 omitidas. Las 82 salen de seis listas fijas de consultas de control que llegaban hasta Q22 (`conftest.py` de los pasos, `test_carga.py`, `test_demo_punta_a_punta.py`, `test_resultados_feature.py`, `test_base_neon_feature.py` y `test_reemplazo_y_cargas_feature.py`), que pasan a Q23 |
+| La misma corrida con las seis listas en Q23 | 3648 aprobadas, 15 omitidas y 1 falla en 549 s. La falla es `tests/test_barrido_017.py`, que tomó por códigos de estudiante los ocho dígitos de la fecha en dos nombres de respaldo escritos en T081 y T082 de `tasks.md`, y con esos nombres cambiados por la fecha y la hora el barrido pasa (2 aprobadas) |
+| La misma corrida con las pruebas de la revisión de un modelo distinto del autor (CP1, OC1 y OC3), la corrida final | 3651 aprobadas, 15 omitidas y 0 fallas en 514 s |
+| `bash db/pruebas/correr_pruebas.sh`, en la Mac con su clúster desechable propio | «RESULTADO: todo pasó», con el caso de Q23 y su `control_cero` |
+| `bash scripts/preflight.sh` | «Revisión previa sin fallas (todo)», con el aviso de que sin `HUELLAS_CORREOS_PROHIBIDOS` la regla del correo real no se revisó |
+| `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front de la P2> --comprobar` | 32 historias, 237 escenarios, 127 reglas, 10 escenarios pendientes con su razón y 0 huecos |
+| `bash scripts/demo_corte1.sh` | «ok Q01 a Q14 y Q16 a Q23 en cero». La demo termina con 2 fallas, las dos de las cifras del R-17 según el comando, que existen desde la spec 005 y que este cambio no toca |
+| Humo de US-156 (`e2e/humo.spec.ts` con `HUMO_017=1`) contra `scripts/api_local.sh --sin-https` del Back, con `EXIGIR_CLASIFICACION` en 0 y en 1, cada valor con una API y un clúster desechable nuevos | Con 0, 4 aprobadas y 1 omitida (la que pide la exigencia en 1). Con 1, 5 aprobadas |
+| Los cinco humos anteriores (`humo`, `humo_csv`, `humo_ambiental`, `humo_zip` y `humo_quimica`) con la exigencia en 0 y en 1 | Los cinco humos anteriores dan lo mismo con la exigencia en 0 y en 1, con 7 aprobadas y 5 omitidas en `humo` y `humo_csv` (las de antes, la prueba nueva de la guarda y los 4 pasos de US-156, que se omiten sin `HUMO_017=1`), 1 en `humo_ambiental`, 5 en `humo_zip` y 11 en `humo_quimica`. |
+| `npm run build` y `CI=1 npx vitest run`, en el worktree del Front | 47 archivos, 738 aprobadas y 1 pendiente, sin fallas. La corrida de partida tuvo una falla intermitente en `tests/pantallas/Avance.test.tsx`, que pasa 3 de 3 sola, y este cambio no toca `src/` |
+
+Cada prueba nueva se vio fallar antes del código. Antes de la hoja nueva, 24 escenarios de US-152 a US-154 fallaban con «Worksheet Síntesis por PI does not exist» y los 5 de US-151 por la falta de las dos columnas. La guarda del humo se probó con `URL_FRONT` de Vercel y `HUMO_017=1`, y el archivo termina con el error de la guarda antes de abrir el navegador, sin ninguna línea `pw:browser`.
+
+### Escenario, prueba y resultado
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-151 | `r18_acciones_con_categorias.feature` · La fila de acción trae las categorías con sus nombres | `tests/aceptacion/pasos/test_r18_feature.py::test_la_fila_de_accion_trae_las_categorias_con_sus_nombres` | pasa |
+| US-151 | `r18_acciones_con_categorias.feature` · Una declaración anterior a V1_17 dice «Sin clasificar» | `tests/aceptacion/pasos/test_r18_feature.py::test_una_declaracion_anterior_a_v1_17_dice_sin_clasificar` | pasa |
+| US-151 | `r18_acciones_con_categorias.feature` · Una sección pendiente deja vacías las dos columnas | `tests/aceptacion/pasos/test_r18_feature.py::test_una_seccion_pendiente_deja_vacias_las_dos_columnas` | pasa |
+| US-151 | `r18_acciones_con_categorias.feature` · Las columnas nuevas van al final y las anteriores no se mueven | `tests/aceptacion/pasos/test_r18_feature.py::test_las_columnas_nuevas_van_al_final` | pasa |
+| US-151 | `r18_acciones_con_categorias.feature` · La hoja sigue sin nombrar a quien declara | `tests/aceptacion/pasos/test_r18_feature.py::test_la_hoja_de_acciones_sigue_sin_nombrar_a_quien_declara` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · La hoja nueva existe, sigue a «Acciones de mejora» y precede a «Constancia» | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_la_hoja_nueva_existe_y_esta_entre_acciones_y_constancia` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Cada PI del plan tiene su bloque en el orden de SO y PI | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_cada_pi_del_plan_tiene_su_bloque` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · El porcentaje y la meta de cada bloque son los de la ruta 20 | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_el_porcentaje_y_la_meta_son_los_de_la_ruta_20` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un PI debajo de la meta trae el texto de mejora y uno en la meta trae la felicitación | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_debajo_de_la_meta_trae_el_texto_de_mejora` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · El R-18 usa sus propias constantes y el R-17 conserva las suyas | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_el_r18_usa_sus_propias_constantes` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un PI con instrumento sin registrar lo dice y no deja la celda en blanco | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_con_instrumento_sin_registrar_lo_dice` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · El bloque indica qué cuadros llenar según el resultado del curso | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_el_bloque_indica_que_cuadros_llenar` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un PI sin cifra de curso pide llenar los dos cuadros | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_sin_cifra_de_curso_pide_llenar_los_dos_cuadros` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un PI que ninguna carga publicada mide lo dice y no afirma metas distintas | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_que_ninguna_carga_mide_lo_dice` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un PI con meta definida y sin porcentaje dice por qué | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_con_meta_y_sin_porcentaje_dice_por_que` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Un conjunto de reglas provisional marca la hoja | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_conjunto_provisional_marca_la_hoja` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Cada PI trae sus dos cuadros vacíos con la instrucción oficial | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_cada_pi_trae_sus_dos_cuadros_vacios` | pasa |
+| US-152 | `r18_sintesis_bloque.feature` · Ninguna celda de los cuadros lleva fórmula ni texto de los profesores | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_ninguna_celda_de_los_cuadros_lleva_formula_ni_texto` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · El conteo separa oportunidades y buenas prácticas, causas y acciones | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_el_conteo_separa_oportunidades_y_buenas_practicas` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Un texto con varias categorías cuenta una vez en cada una y «Textos» lo cuenta una vez | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_texto_con_varias_categorias_cuenta_una_vez_en_cada_una` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Una declaración sin clasificar cuenta en «Sin clasificar» de su tipo y campo | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_una_declaracion_sin_clasificar_cuenta_en_sin_clasificar` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Las columnas de categorías siguen el orden del catálogo | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_las_columnas_siguen_el_orden_del_catalogo` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Cada bloque dice cuántas secciones tienen carga y cuántas declararon | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_cada_bloque_dice_cuantas_secciones_tienen_carga_y_declararon` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Un PI sin calificados en una sección no cuenta como pendiente | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_pi_sin_calificados_no_cuenta_como_pendiente` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Las secciones con carga se reparten en declaradas, pendientes y sin calificados | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_las_secciones_con_carga_se_reparten` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · Los totales del curso suman los cuadros de los bloques | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_los_totales_del_curso_suman_los_cuadros` | pasa |
+| US-154 | `r18_sintesis_conteos.feature` · Los textos aparecen una fila por texto con su sección y sus categorías | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_los_textos_aparecen_una_fila_por_texto` | pasa |
+| US-154 | `r18_sintesis_conteos.feature` · Un texto con dos categorías aparece una sola vez | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_texto_con_dos_categorias_aparece_una_sola_vez` | pasa |
+| US-154 | `r18_sintesis_conteos.feature` · Un texto sin clasificar dice «Sin clasificar» y un texto con signo de fórmula sale como texto | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_un_texto_sin_clasificar_y_con_signo_de_formula` | pasa |
+| US-154 | `r18_sintesis_conteos.feature` · Los textos van ordenados por tipo, campo y sección | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_los_textos_van_ordenados_por_tipo_campo_y_seccion` | pasa |
+| US-154 | `r18_sintesis_conteos.feature` · La hoja no lleva nombres, correos ni códigos de estudiante | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_la_hoja_no_lleva_nombres_correos_ni_codigos` | pasa |
+| US-153 | `r18_sintesis_conteos.feature` · La descarga sigue dejando una línea de registro sin textos ni categorías | `tests/aceptacion/pasos/test_sintesis_por_pi_feature.py::test_la_descarga_deja_una_linea_de_registro_sin_textos` | pasa |
+| US-155 | `controles_y_privacidad.feature` · Q23 da cero filas con la base sembrada | `tests/aceptacion/pasos/test_controles_017_feature.py::test_q23_da_cero_filas` | pasa |
+| US-155 | `controles_y_privacidad.feature` · Q23 detecta una categoría fuera del catálogo sin mostrar el texto | `tests/aceptacion/pasos/test_controles_017_feature.py::test_q23_categoria_ajena` | pasa |
+| US-155 | `controles_y_privacidad.feature` · Q23 detecta una declaración con una sola lista llena | `tests/aceptacion/pasos/test_controles_017_feature.py::test_q23_una_sola_lista` | pasa |
+| US-155 | `controles_y_privacidad.feature` · Q23 detecta listas repetidas o fuera de orden en las dos tablas | `tests/aceptacion/pasos/test_controles_017_feature.py::test_q23_repetidas_o_desordenadas` | pasa |
+| US-155 | `controles_y_privacidad.feature` · Neon corre los mismos controles solo si V1_17 está aplicada | `tests/aceptacion/pasos/test_controles_017_feature.py::test_neon_con_guardia_de_v1_17` | pasa |
+| Sin historia (SC-033) | `controles_y_privacidad.feature` · Los archivos de la 017 usan solo datos inventados | `tests/aceptacion/pasos/test_controles_017_feature.py::test_datos_inventados` | pasa |
+| US-156 | `humo_clasificacion.feature` · Del borrador clasificado al R-18 con síntesis, con la exigencia apagada | Front `e2e/humo.spec.ts`, bloque «US-156 · Del borrador clasificado al R-18 con síntesis» con `EXIGIR_CLASIFICACION=0` | pasa (4 aprobadas y 1 omitida, la que pide la exigencia en 1) |
+| US-156 | `humo_clasificacion.feature` · Del borrador clasificado al R-18 con síntesis, con la exigencia encendida | Front `e2e/humo.spec.ts`, el mismo bloque con `EXIGIR_CLASIFICACION=1` | pasa (5 aprobadas) |
+| US-156 | `humo_clasificacion.feature` · Con la exigencia encendida un PI sin clasificar no se declara desde la pantalla | Front `e2e/humo.spec.ts` › «Con la exigencia encendida un PI sin clasificar no se declara desde la pantalla» | pasa con la exigencia en 1 y se omite con 0 |
+| US-156 | `humo_clasificacion.feature` · El humo no corre contra Preview ni Production | Front `e2e/humo.spec.ts`, la guarda que corre al cargar el archivo, y «La guarda acepta solo localhost, 127.0.0.1 y ::1 y no repite la dirección rechazada» | pasa. Con `URL_FRONT` de Vercel y `HUMO_017=1` termina con el error de la guarda, sin pruebas y sin ninguna línea `pw:browser` |
+
+### Mutaciones de las P2
+
+«Mutación» tiene aquí el mismo sentido que en la revisión de las P1, un cambio temporal del código que se deshizo después de ver fallar las pruebas.
+
+| Mutación | Código | Pruebas que fallan |
+| --- | --- | --- |
+| «Textos» sin contar | `_bloques()` de `abet_carga/r18.py` | 4 |
+| «Sin clasificar» sin contar | `_bloques()` | 2 |
+| Una sola categoría por texto | `_bloques()` | 3 |
+| Un PI sin calificados contado como pendiente | `_bloques()` | 1 |
+| Cuenta también las secciones que no miden el PI | `_bloques()` | 2 |
+| Textos sin ordenar | `_hoja_sintesis()` | 1 |
+| Textos ordenados con la sección primero | `_hoja_sintesis()` | 1 |
+| Totales del curso solo con el primer bloque | `_hoja_sintesis()` | 1 |
+| Nombres de categoría fuera del orden del catálogo | `_nombres()` | 1 |
+| Q23 sin la comparación de `cardinality` entre las dos listas | `controles_neon.sql` y `pruebas.sql` | 3, y `correr_pruebas.sh` también falla |
+| Q23 sin `categorias_accion` del borrador | `controles_neon.sql` y `pruebas.sql` | 1 |
+| Q23 sin la rama de la declaración | `controles_neon.sql` y `pruebas.sql` | 10 |
+| Conteo de categorías en cero | `_bloques()` | El humo de US-156 falla con «Alumnos en las causas de 5.1» (espera 1 y recibe 0) |
+
+### Hallazgos de la construcción
+
+- BR-R18-09 decía que «Síntesis por PI» va en cuarto lugar, y en un libro de seis hojas va en el quinto, entre «Acciones de mejora» y «Constancia». La spec viva queda corregida con fecha.
+- La nota de T038 y US-153 pedían una consulta con `unnest` de las dos listas, y el conteo sale de las filas de `_ANALISIS` en `_bloques()`, que ya trae las categorías de cada texto. La enmienda fechada del 2026-12-09 está en `spec.md`, `plan.md`, `r18.spec.md` (BR-R18-12) y `tasks.md`.
+- `humo_clasificacion.feature` nombraba una cuenta de dirección que `scripts/api_local.sh` no crea. El humo usa `coordinacion@example.invalid`, que tiene alcance de carrera y llega a «Avance del registro», y la cabecera del `.feature` lo dice con fecha.
+- Cuando la meta del PI es nula y hay cargas que sí miden el PI, el bloque dice «Metas distintas entre secciones», aunque la causa real puede ser un conjunto de reglas sin META_LOGRO. El código toma la meta nula como una meta que no es única, el caso que BR-R18-10 llama «metas distintas», y queda anotado para la consulta con la coordinación de D-79.
+- La hoja pasada a PDF con LibreOffice da 19 páginas, y «Síntesis por PI» ocupa de la 13 a la 16 en horizontal y a un ancho de página. El título de un cuadro A puede quedar al pie de una página y su recuadro en la siguiente. No se agregan saltos manuales, porque BR-R18-09 dice que la hoja no pagina.
+
+### Revisión de un modelo distinto del autor
+
+La revisión de un modelo distinto del autor (T042) corre sobre el diff de las P2 de un autor Claude, con Copilot gpt-6-luna sobre el Back y OpenCode deepseek-v4.1-flash-free sobre las pruebas de los dos repos, los dos de solo lectura. Copilot encuentra un defecto condicional y ninguno en los demás puntos. OpenCode encuentra tres huecos en las pruebas del Back y ninguno en el Front. Sus informes quedan en `.orchestra/reports/` del worktree, fuera de git. La tabla dice cómo se resuelve cada hallazgo y con qué protección, y «Mutación» tiene el mismo sentido que en la revisión del 2026-12-08.
+
+| Código | Hallazgo | Resolución | Prueba | Mutación y resultado |
+| --- | --- | --- | --- | --- |
+| CP1 | (Copilot, condicional) Si alguien revoca a PUBLIC el EXECUTE de `abet.categorias_canonicas`, `abet_respaldo` no puede correr Q23 en Neon, porque V1_17 no le da la concesión | Queda como riesgo conocido y no se concede EXECUTE, porque la spec no lo pide y la falla es ruidosa. El archivo se detiene con permiso denegado y la salida 3 de psql, sin llegar a un RESULTADO en cero. Nota en la cabecera de `controles_neon.sql` | `test_mejora_base.py::test_br_mejora_25_controles_neon_se_detiene_si_el_rol_que_lee_no_ejecuta_la_funcion`, que crea un rol de lectura, revoca el EXECUTE a PUBLIC, exige la salida 3 y, con la concesión, el RESULTADO en cero | Guardia de V1_17 con `has_function_privilege`, que salta Q23 sin la concesión y deja un falso cero. Falla con «DID NOT RAISE» |
+| OC1 | (OpenCode) El paso «db/pruebas/correr_pruebas.sh ejecuta Q23» corre la consulta de `pruebas.sql` sobre su propia base y no el script, así que borrar el caso de Q23 de `pruebas.sql` dejaba la prueba en verde | Se acepta en parte. El paso exige ahora el aviso «ok Q23 en 0 filas con la 410 clasificada» en `pruebas.sql`, como el de Q16 y Q17 en `test_declaracion_feature.py`. Borrar solo las cuatro escrituras malas no deja un caso vacío, porque su IF exige las cuatro filas y el escenario de la CI de `test_base_neon_feature.py` corre `correr_pruebas.sh` entero | `test_controles_017_feature.py`, escenario «Q23 da cero filas con la base sembrada», y `test_base_neon_feature.py`, escenario de la CI | `pruebas.sql` sin el caso de Q23. Falla con «pruebas.sql perdió el caso de Q23» (1 failed, 5 passed). `pruebas.sql` sin las cuatro escrituras malas. `correr_pruebas.sh` sale con el código 3 y «FALLA Q23: debía devolver una fila por cada una de las cuatro escrituras malas y devolvió <NULL>» |
+| OC2 | (OpenCode) El paso «la hoja no trae declarada_por, correos, nombres de profesores ni códigos de estudiante» junta los nombres y no compara ninguna celda con ellos | Se refuta. La línea 909 de `test_r18_feature.py`, en el commit revisado (a32b621), exige que ninguna celda de «Acciones de mejora» contenga un nombre ni un correo de `acceso.usuario_autorizado` | La misma, sin cambios | No aplica |
+| OC3 | (OpenCode) Los escenarios de la meta usan metas enteras, así que `_meta_texto` con `f"{meta:.0f} %"` seguiría en verde y una meta de 72,5 saldría como «72 %» | Se acepta con una prueba unitaria. La meta llega como float por `resultados.cifra`, y 72,5, 65 y 80 dan «72,5 %», «65 %» y «80 %» | `test_sintesis_por_pi_feature.py::test_la_meta_con_decimales_sale_con_coma_en_la_instruccion` | `_meta_texto` con `f"{meta:.0f} %"`. Falla con «'72 %' == '72,5 %'» |
+
+OpenCode anota además que la línea 228 de `test_r18_feature.py` usa un código de ocho cifras fuera del rango que promete la cabecera del `.feature`. Es válido para el repositorio, viene de la 016, el barrido de la 017 excluye ese archivo a propósito y queda igual.
+
+### Lo que no se verificó en las P2
+
+- La CI de las dos ramas, que corre con el PR.
+- La hoja abierta en Excel. Se revisó con openpyxl en las pruebas y pasada a PDF con LibreOffice.
+- Q23 de `controles_neon.sql` con el archivo fusionado en las dos ramas de Neon (T086), que se corre después del merge. Una lectura previa con el archivo de la rama, de solo lectura y desde el Windows, dio 0 filas en develop y en la principal.
+- El humo de solo lectura del R-18 en Production con la cuenta del Director (T087) y el libro de ejemplo para la coordinación (T016), que son de Jefferson.
 - `ruff` y `mypy`, que el entorno local no instala.
