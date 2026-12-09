@@ -435,7 +435,7 @@ def test_br_r17_02_un_pi_sin_mediciones_calificadas_queda_sin_porcentaje_y_nunca
     # La vista da el porcentaje nulo sin calificados (H80), y el R-17 no lo convierte en 0 ni en logrado.
     assert [hoja[ref].value for ref in ("E24", "H24", "M24", "M25", "M26")] == [None, None, 0, 0, None]
     assert hoja["G24"].value == pytest.approx(0.8)
-    assert _niveles(hoja)[0] == ("1.1", 0, 0, 0, 0, "0 de 0", 0.0)
+    assert _niveles(hoja)[0] == ("1.1", 0, 0, 0, 0, None, None)
     assert [fila[4] for fila in _tabla(hoja)] == [None, None]
 
 

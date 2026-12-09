@@ -344,8 +344,12 @@ def _conteos(ctx: Escenario) -> None:
         fila = _fila(hoja, r17.FILAS_DE_FRECUENCIAS, "K", indicador["pi"])
         assert indicador["estudiantes_por_nivel"] == [hoja[f"{columna}{fila}"].value for columna in "LMNO"]
         logran = f"{indicador['logrados']} de {indicador['calificados']}" if indicador["logrados"] is not None else None
-        assert hoja[f"P{fila}"].value == logran
         total = hoja[f"Q{fila}"].value
+        if indicador["calificados"] == 0:
+            # BR-R17-03, 2026-12-08. Sin ninguna calificación, P y Q quedan vacías en lugar de «0 de 0» y 0,0 %.
+            assert hoja[f"P{fila}"].value is None and total is None
+            continue
+        assert hoja[f"P{fila}"].value == logran
         assert indicador["pct_sobre_total"] == (round(100 * total, 1) if total is not None else None)
 
 
