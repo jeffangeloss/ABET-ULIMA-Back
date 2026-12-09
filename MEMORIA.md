@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.7.0` del Back, en la copia `wt/back-070` desde `develop` (412a787)
-- **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 17:02). Antes: la spec 018 fusionada en `develop` con el PR #102.
-- **En curso**: la versión 0.7.0, con la spec 018, el arreglo del R-17 y la licencia MIT, rumbo a `main` y a Production, el Back antes que el Front
-- **Siguiente paso**: V1_18 en la rama principal de Neon con `migrar_018.sh` (T085), el PR «Versión 0.7.0» a `main`, el tag `v0.7.0`, Production y los enlaces reales (T090).
-- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Rama de trabajo**: `docs/018-cierre` del Back, en la copia `wt/back-cierre-018` desde `develop` (d7aa98a)
+- **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
+- **Último cambio**: el cierre de la spec 018 (entrada del 2026-12-09 17:35). Antes: el número de versión 0.7.0.
+- **En curso**: nada de la spec 018 en el código; los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan, T091 cuando una carga lo pida y la versión siguiente con lo que entre a `develop`.
+- **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 17:35 (Lima) · docs/018-cierre · Cierre de la spec 018 con la 0.7.0 en Production
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso. Corrió T084, T085, T087, T089 y T090 y publicó la 0.7.0, el Back antes que el Front.
+- Qué cambió: `tasks.md` marca T083 a T089 con su nota y deja T090 y T091 con lo que falta, `audit.md` suma las corridas de T084, T085, T087 y T090 y pasa a «pasa» los tres escenarios a mano, y `spec.md` dice que la spec salió en la 0.7.0.
+- Por qué: la 0.7.0 está en Production desde las 17:31, con V1_18 en las dos ramas de Neon, y los enlaces de las 5 cuentas reales quedaron generados para que Jefferson los envíe.
+- Lo que debe hacer, cómo se probó: T087 salió con 0 en Production (las rutas 26 y 27 en 410 sin cookies y con `no-store`, las dos cabeceras y el texto de P11 en el JS publicado), y en la rama principal hay 5 enlaces pendientes que vencen el 2026-12-16 a las 17:32, con Q24 en 0 filas.
+- Lo que no debe hacer, cómo se probó: la corrida en seco de T090 no guardó nada, la herramienta no imprimió ningún enlace y los archivos quedaron fuera de git con modo 600, sin que nadie los leyera.
+- Correcciones: el PR #105 quedó UNSTABLE solo por GitGuardian, por el hash inventado de `db/pruebas/pruebas.sql`, así que se fusionó con las comprobaciones de `fusionar_version.sh` salvo la de CLEAN.
+- Cómo se reporta: este registro, el PR de cierre hacia `develop` y el informe para Jefferson, fuera de git.
+- Pendiente y siguiente paso: el envío de los 5 mensajes por Jefferson, `--limpiar` cuando venzan, T091 cuando una carga lo pida y el falso positivo de GitGuardian.
 
 ### 2026-12-09 17:02 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
