@@ -60,7 +60,8 @@ OTRA_PESTANA = "Otra pestaña guardó un texto más reciente."
 BORRADOR_CAMBIO = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar."
 REGLA_SIN_DEFINIR = "El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación."
 INCOMPLETA = "Complete la causa y la acción de cada indicador."
-NO_CABE = "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador."
+NO_CABE = ("El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada "
+           "salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.")
 TIPO_DEL_SEMAFORO = "El tipo de registro de cada indicador lo fija su semáforo."
 DEMASIADO_LARGO = "Cada campo admite hasta 800 caracteres."
 CON_CONTROL = "El texto trae caracteres que no se pueden guardar."
@@ -191,6 +192,24 @@ def cabe_en_el_r17(texto: str) -> bool:
     cabe si el cálculo lo recorta en él.
     """
     return r17.alto_de_fila_final(r17.lineas_del_recuadro(texto)) < ALTO_MAXIMO
+
+
+def tope_por_campo(indicadores: list[dict[str, Any]]) -> int:
+    """El mayor largo L, hasta TOPE_DE_CARACTERES, con el que caben los dos recuadros (BR-MEJORA-09, 2026-12-08).
+
+    Supone que cada PI con registro lleva una causa y una acción de L caracteres sin saltos de línea, compone los
+    recuadros con r17.componer_recuadros() y los mide con cabe_en_el_r17(), así que sigue a r17.py si este cambia. Como
+    más largo nunca cabe donde menos no cabe, la búsqueda es binaria.
+    """
+    def cabe(largo: int) -> bool:
+        a, b = r17.componer_recuadros([(i["pi"], i["tipo_registro"], "c" * largo, "a" * largo) for i in indicadores])
+        return cabe_en_el_r17(a) and cabe_en_el_r17(b)
+
+    bajo, alto = 0, TOPE_DE_CARACTERES
+    while bajo < alto:
+        medio = (bajo + alto + 1) // 2
+        bajo, alto = (medio, alto) if cabe(medio) else (bajo, medio - 1)
+    return bajo
 
 
 def _en_blanco(texto: str | None) -> bool:
@@ -350,6 +369,7 @@ def leer_mejora(
             return error(403, permisos.SIN_ALCANCE)
         puede_editar = permisos.puede_declarar(abierta, usuario.usuario_id, seccion)
         declaracion, declarada = _declaracion(abierta, carga_id)
+        tope = tope_por_campo(_indicadores(abierta, carga_id))
         [cabecera] = _filas(abierta, _CABECERA_DEL_BORRADOR, carga_id) or [None]
         # El coordinador que no edita la sección nunca recibe el texto del borrador (BR-MEJORA-05).
         borrador = _borrador(abierta, carga_id) if puede_editar else None
@@ -359,7 +379,8 @@ def leer_mejora(
             borrador = heredado if puede_editar else None
     pendiente = cabecera is not None and (declarada is None or cabecera["version"] > declarada)
     return JSONResponse({"declaracion": declaracion, "borrador": borrador, "borrador_pendiente": pendiente,
-                         "heredado_de": heredado_de, "puede_editar": puede_editar})
+                         "heredado_de": heredado_de, "puede_editar": puede_editar,
+                         "tope_por_campo": tope})
 
 
 def _violacion(falla: psycopg.errors.CheckViolation) -> JSONResponse:
@@ -485,7 +506,7 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, 
                  textos.get(i["pi"], {}).get("causa") or "", textos.get(i["pi"], {}).get("accion") or "")
                 for i in indicadores])
             if not (cabe_en_el_r17(texto_a) and cabe_en_el_r17(texto_b)):
-                raise Rechazo(422, NO_CABE)
+                raise Rechazo(422, NO_CABE.format(n=len(indicadores), tope=tope_por_campo(indicadores)))
             declaracion_id, declarada_en = abierta.execute(_DECLARAR, (carga_id, version, usuario_id)).fetchone()
             columnas = {fila["pi_codigo"]: fila["pi_id"] for fila in _filas(abierta, _COLUMNAS, carga_id)}
             for indicador, causa, accion in registros:

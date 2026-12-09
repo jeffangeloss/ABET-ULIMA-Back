@@ -116,7 +116,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-05 | mejora | 9 | Ninguna | Con escenario |
 | BR-MEJORA-06 | mejora | 3 | Ninguna | Con escenario |
 | BR-MEJORA-07 | mejora | 4 | Ninguna | Con escenario |
-| BR-MEJORA-08 | mejora | 2 | Ninguna | Con escenario |
+| BR-MEJORA-08 | mejora | 2 | test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope, tests/test_api_mejora.py | Con escenario |
 | BR-MEJORA-09 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-10 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-11 | mejora | 3 | Ninguna | Con escenario |

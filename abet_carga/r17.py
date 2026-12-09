@@ -667,8 +667,10 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
         if columna in "MNOPQ":
             hoja.column_dimensions[columna].width = len(rotulo) + 3
     for numero, fila in enumerate(filas, start=primera):
+        # Un PI sin ninguna calificación deja vacías «Logran / calificados» y «% sobre el total» (2026-12-08).
+        sin_calificar = fila["n_total"] - fila["n_sin_evidencia"] == 0
         valores = (fila["pi"], fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"],
-                   _logran(fila), _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
+                   _logran(fila), None if sin_calificar else _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
         for columna, valor in zip("KLMNOPQ", valores, strict=True):
             _escribir(hoja, f"{columna}{numero}", valor)
             hoja[f"{columna}{numero}"].alignment = Alignment(horizontal="center", vertical="top" if filas_extra else None)
@@ -682,7 +684,7 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
 
 def _logran(fila: dict[str, Any]) -> str | None:
     """«7 de 11», con los calificados como n_total - n_sin_evidencia (BR-R17-03)."""
-    if fila["n_esperado_o_superior"] is None:
+    if fila["n_esperado_o_superior"] is None or fila["n_total"] == fila["n_sin_evidencia"]:
         return None
     return f"{fila['n_esperado_o_superior']} de {fila['n_total'] - fila['n_sin_evidencia']}"
 
