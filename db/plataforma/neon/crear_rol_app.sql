@@ -25,6 +25,13 @@
 --            actualizado_en y actualizado_por en mejora_borrador; INSERT de carga_id, pi_id, causa y accion y UPDATE
 --            de causa y accion en mejora_borrador_pi; INSERT de tabla completa en las dos tablas de la declaración,
 --            que el rol no corrige ni borra. Un PI vaciado en el borrador queda con causa y accion nulas por UPDATE.
+--   clasificación  desde V1_17 (spec 017, US-143 y BR-MEJORA-17), INSERT y UPDATE de categorias_causa y categorias_accion
+--            en mejora_borrador_pi, y EXECUTE de abet.categorias_canonicas(text[]), que los CHECK de las dos tablas llaman
+--            con los permisos de quien escribe. La declaración no suma permisos de columna, porque su INSERT es de tabla
+--            completa. crear_roles_lectura.sql revoca el EXECUTE por defecto del esquema abet, pero esa orden no quita el EXECUTE
+--            que PUBLIC recibe sobre una función nueva, así que la concesión es una defensa por si un administrador lo revoca
+--            a PUBLIC. Sin ella y con esa revocación, cada INSERT y UPDATE del borrador y de la declaración fallaría con el
+--            SQLSTATE 42501.
 -- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Tampoco toca acceso.codigo_acceso, que
@@ -73,6 +80,7 @@ REVOKE ALL ON DATABASE :"DBNAME" FROM :"rol_app";
 REVOKE ALL ON SCHEMA abet, acceso FROM :"rol_app";
 REVOKE ALL ON ALL TABLES IN SCHEMA abet, acceso FROM :"rol_app";
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA abet, acceso FROM :"rol_app";
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA abet, acceso FROM :"rol_app";
 
 GRANT CONNECT ON DATABASE :"DBNAME" TO :"rol_app";
 GRANT USAGE ON SCHEMA abet, acceso TO :"rol_app";
@@ -125,6 +133,15 @@ SELECT orden FROM (VALUES
 ) AS t (orden)
 WHERE to_regclass('abet.mejora_borrador') IS NOT NULL \gexec
 
+-- Desde V1_17 (spec 017, US-143), la aplicación guarda las categorías del borrador por columnas exactas y ejecuta la
+-- función que usan los CHECK de las dos tablas. En una base anterior a V1_17 la función no existe y las órdenes no corren,
+-- así que el archivo no intenta ninguna concesión de EXECUTE. La declaración sigue con su INSERT de tabla completa.
+SELECT format('GRANT INSERT (categorias_causa, categorias_accion), UPDATE (categorias_causa, categorias_accion) '
+              'ON abet.mejora_borrador_pi TO %I', :'rol_app')
+WHERE to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL \gexec
+SELECT format('GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO %I', :'rol_app')
+WHERE to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL \gexec
+
 -- Comprobación final. Se detiene, y la transacción se deshace, si algo queda distinto de lo que promete el archivo.
 -- Las funciones has_*_privilege cuentan también lo que llega por PUBLIC.
 DO $$
@@ -134,6 +151,8 @@ DECLARE
     v_texto  text;
     -- Las cuatro tablas de V1_15 suman permisos a las listas exactas, solo en una base que ya las tiene.
     v_mejora boolean := to_regclass('abet.mejora_borrador') IS NOT NULL;
+    -- Desde V1_17, el borrador suma las dos columnas de categorías a las listas exactas y la función exige EXECUTE.
+    v_clasif boolean := to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL;
 BEGIN
     SELECT rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, rolreplication, rolcanlogin
       INTO r FROM pg_roles WHERE rolname = v_rol;
@@ -188,6 +207,8 @@ BEGIN
                                     || 'abet.mejora_borrador.actualizado_por,abet.mejora_borrador_pi.carga_id,'
                                     || 'abet.mejora_borrador_pi.pi_id,abet.mejora_borrador_pi.causa,'
                                     || 'abet.mejora_borrador_pi.accion,' ELSE '' END)
+                                || (CASE WHEN v_clasif THEN 'abet.mejora_borrador_pi.categorias_causa,'
+                                        || 'abet.mejora_borrador_pi.categorias_accion,' ELSE '' END)
                                 || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
         RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido y las del borrador de V1_15 (%)', v_rol, v_texto;
     END IF;
@@ -203,8 +224,13 @@ BEGIN
                                 || (CASE WHEN v_mejora THEN 'abet.mejora_borrador.version,abet.mejora_borrador.actualizado_en,'
                                         || 'abet.mejora_borrador.actualizado_por,abet.mejora_borrador_pi.causa,'
                                         || 'abet.mejora_borrador_pi.accion,' ELSE '' END)
+                                || (CASE WHEN v_clasif THEN 'abet.mejora_borrador_pi.categorias_causa,'
+                                        || 'abet.mejora_borrador_pi.categorias_accion,' ELSE '' END)
                                 || 'acceso.sesion.expira_en' THEN
         RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión y las del borrador de V1_15 (%)', v_rol, v_texto;
+    END IF;
+    IF v_clasif AND NOT has_function_privilege(v_rol, 'abet.categorias_canonicas(text[])', 'EXECUTE') THEN
+        RAISE EXCEPTION 'El rol % no ejecuta categorias_canonicas y fallaría en cada INSERT y UPDATE del análisis (V1_17)', v_rol;
     END IF;
     IF to_regclass('acceso.coordinacion_alcance') IS NOT NULL
        AND NOT has_table_privilege(v_rol, 'acceso.coordinacion_alcance', 'SELECT') THEN

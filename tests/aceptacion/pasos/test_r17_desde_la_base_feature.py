@@ -177,8 +177,8 @@ def _plantilla() -> Any:
 def _put(ctx: Escenario, correo: str, registros: dict[str, tuple[str, str]], version: int) -> Any:
     tipos = {i["pi"]: i["tipo_registro"] for i in ctx.sesion(correo).get(
         f"/api/cargas/{ctx.carga_id}/indicadores").json()["indicadores"]}
-    cuerpo = {"version": version, "indicadores": [{"pi": pi, "tipo": tipos[pi], "causa": causa, "accion": accion}
-                                                  for pi, (causa, accion) in registros.items()]}
+    cuerpo = {"version": version, "indicadores": _cargas().clasificar(
+        [{"pi": pi, "tipo": tipos[pi], "causa": causa, "accion": accion} for pi, (causa, accion) in registros.items()])}
     ctx.respuesta = ctx.sesion(correo).put(f"/api/cargas/{ctx.carga_id}/mejora/borrador", json=cuerpo)
     return ctx.respuesta
 

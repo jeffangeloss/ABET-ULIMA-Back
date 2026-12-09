@@ -58,7 +58,7 @@ Característica: P4 clasifica la causa y la acción
   Escenario: Las categorías heredadas llegan marcadas
     Dado que la ruta 14 trae un borrador heredado con version 0, heredado_de y categorías en 5.1
     Cuando el profesor abre P4
-    Entonces las casillas de 5.1 vienen marcadas y el aviso de herencia de la spec 005 sigue igual
+    Entonces las casillas de 5.1 vienen marcadas como las trae el borrador heredado
 
   @spec017 @corte1 @US-148 @SC-020 @delegado_a_vitest
   Escenario: Quien no edita la sección no ve casillas
@@ -77,7 +77,7 @@ Característica: P4 clasifica la causa y la acción
   Escenario: Llevar el texto a la carga N conserva las categorías marcadas
     Dado que el profesor marca «Alumnos» en la causa de 5.1 y la ruta 15 responde 409 porque otra pestaña publicó la carga N
     Cuando pulsa «Llevar el texto a la carga N»
-    Entonces P4 de la carga N abre con el texto y con «Alumnos» marcada en la causa de 5.1, sin consultar la ruta 14
+    Entonces P4 de la carga N abre con el texto y con «Alumnos» marcada en la causa de 5.1, sin tomar las categorías de la ruta 14
 
   @spec017 @corte1 @US-148 @SC-020 @playwright
   Escenario: A 375 px los grupos de casillas no desplazan la página a lo ancho

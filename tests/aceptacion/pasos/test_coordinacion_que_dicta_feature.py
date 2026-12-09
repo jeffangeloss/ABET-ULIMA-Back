@@ -139,9 +139,9 @@ def _sesion_y_borrador(ctx: Escenario, correo: str) -> None:
     carga = _publicar_450004(ctx, correo)
     _con_sesion(ctx, correo)
     indicadores = ctx.sesion(correo).get(f"/api/cargas/{carga}/indicadores").json()["indicadores"]
-    cuerpo = {"version": 0, "indicadores": [
+    cuerpo = {"version": 0, "indicadores": C.clasificar([
         {"pi": i["pi"], "tipo": i["tipo_registro"], "causa": f"Causa de prueba del PI {i['pi']}.",
-         "accion": f"Acción de prueba del PI {i['pi']}."} for i in indicadores if i["tipo_registro"] is not None]}
+         "accion": f"Acción de prueba del PI {i['pi']}."} for i in indicadores if i["tipo_registro"] is not None])}
     respuesta = ctx.sesion(correo).put(f"/api/cargas/{carga}/mejora/borrador", json=cuerpo)
     assert respuesta.status_code == 200, respuesta.text
     ctx.extras["version"] = respuesta.json()["version"]

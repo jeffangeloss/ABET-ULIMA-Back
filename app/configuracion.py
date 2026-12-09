@@ -74,6 +74,8 @@ class Ajustes:
     carga: Configuracion
     cookie_segura: bool = True
     entorno_vercel: str | None = None
+    # Spec 017, FR-041. Con True, la ruta 16 exige al menos una categoría en la causa y en la acción de cada PI.
+    exigir_clasificacion: bool = False
 
     @classmethod
     def desde_entorno(cls, entorno: Mapping[str, str] | None = None) -> Ajustes:
@@ -100,6 +102,9 @@ class Ajustes:
             raise ConfiguracionDeLaApi(f"VERCEL_ENV {entorno_vercel} no es production, preview ni development.")
         if entorno.get("VERCEL") and entorno_vercel is None:
             raise ConfiguracionDeLaApi("En Vercel falta VERCEL_ENV, que dice si el despliegue es de production o de preview.")
+        exigir = entorno.get("EXIGIR_CLASIFICACION", "").strip()
+        if exigir not in ("", "0", "1"):
+            raise ConfiguracionDeLaApi("EXIGIR_CLASIFICACION vale 0 o 1, y vacía equivale a 0.")
         return cls(
             database_url=valores["DATABASE_URL"],
             sesion_secreto=valores["SESION_SECRETO"],
@@ -107,6 +112,7 @@ class Ajustes:
             carga=carga,
             cookie_segura=not sin_secure,
             entorno_vercel=entorno_vercel,
+            exigir_clasificacion=exigir == "1",
         )
 
 
