@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/018-activacion-por-enlace` del Back, en la copia `wt/back-018` desde `develop` (f8ae207), y la rama del mismo nombre del Front en `wt/front-018`
+- **Rama de trabajo**: `chore/licencia-mit` desde `develop` (db8cd3b), en la copia `wt/back-licencia`, con el PR #103 hacia `develop`
 - **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: la revisión de otro proveedor de la spec 018 y el arreglo de la carrera de `ENLACES_CON_CLAVE` (entrada del 2026-12-09 16:33). Antes: V1_18, las rutas 26 y 27 y `generar_enlaces.py` de la spec 018 (entrada del 2026-12-09 15:36). La rama trae además `develop` con el arreglo del R-17 del PR #101 (entrada del 2026-12-09 14:43).
+- **Último cambio**: el README al día con un resumen en inglés (entrada del 2026-12-09 16:51). Antes: la licencia MIT del repositorio (entrada del 2026-12-09 16:48).
 - **En curso**: la spec 018, aprobada con el merge del PR #100 (f8ae207), con el Back y el Front construidos, revisados por otro proveedor y probados en local, y V1_18 en la rama develop de Neon desde el 2026-12-09 16:27, sin la rama principal
 - **Siguiente paso**: los PR hacia `develop`, el Back primero, el humo de T084 y la versión 0.7.0; después, V1_18 en la rama principal de Neon con `migrar_018.sh` (T085) y Production.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -37,6 +37,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:51 (Lima) · chore/licencia-mit · README al día y resumen en inglés
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `README.md` reemplaza el «Estado al 28/10/2026», que decía que la carga y el R-17 todavía no existían, por el estado al 2026-12-09 (0.6.0 en Production y la spec 018 en `develop`), suma la sección «About (English)» con qué hace el sistema, su stack, su estado, el método de specs, la privacidad y la licencia, pasa a pasado la frase de lo que faltaba en el corte 1 y cierra con «Licencia».
+- Por qué: pedido de Jefferson del 2026-12-09 («prepara el repo en el back»), para que los evaluadores de Claude for Open Source, que leen en inglés, entiendan el proyecto desde la portada del repositorio.
+- Lo que debe hacer, cómo se probó: cada dato del resumen sale de un archivo del repositorio, la versión y las funciones de `CHANGELOG.md`, el stack de `pyproject.toml` y de `package.json` del Front, y las 3660 pruebas de la entrada del 2026-12-09 14:43.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `README.md`, `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`, y ninguna prueba lee el `README.md` de la raíz: `grep -rn README tests/` muestra que las pruebas que nombran un README leen el de `tests/datos_inventados/` o el de `plantillas/`, o escriben uno en una carpeta temporal. No se tocó Neon, Preview ni Production.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #103 hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio.
+
+### 2026-12-09 16:48 (Lima) · chore/licencia-mit · Licencia MIT del repositorio
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `LICENSE` nuevo, con el texto estándar de la licencia MIT y «Copyright (c) 2026 Jefferson Sanchez». El mismo archivo entra en `jeffangeloss/ABET-ULIMA-Front`. No cambia código, configuración ni datos.
+- Por qué: pedido de Jefferson del 2026-12-09 («hazlo»), para postular a Claude for Open Source, cuyos términos piden al menos un proyecto con una licencia aprobada por la OSI. Hasta hoy el repositorio era público sin licencia, así que nadie tenía permiso de reutilizar el código.
+- Lo que debe hacer, cómo se probó: `LICENSE` queda en la raíz de `develop`, la rama por defecto, donde GitHub detecta la licencia. Después de la fusión, `gh api repos/jeffangeloss/ABET-ULIMA-Back --jq .license.spdx_id` debe dar `MIT`.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`. Ninguna corrida tocó Neon, Preview, Production ni localhost:5432, y lo que ven los profesores de Química en la vista previa no cambia.
+- Correcciones: el PR #103 quedó en conflicto porque el PR #102 (spec 018) entró a `develop` mientras esperaba, y GitHub no corrió la CI. La rama se rebasa sobre `develop` (db8cd3b) y este «Punto actual» se rehace sobre el de `develop`; «En curso» y «Siguiente paso» siguen siendo los de la spec 018.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR #103 hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio; la licencia llega a `main` con la versión siguiente.
 
 ### 2026-12-09 16:33 (Lima) · feat/018-activacion-por-enlace · Revisión de otro proveedor y carrera de ENLACES_CON_CLAVE (spec 018, T070 y T071)
 - Quién: Claude Code (Opus), líder, que encargó la revisión del commit `724f9bd` a dos proveedores distintos del autor con `mcp__orchestra__delegate`, en solo lectura y por la API de GitHub, reprodujo cada hallazgo antes de arreglarlo, escribió los arreglos y corrió la suite completa. Copilot (gpt-6-luna) revisó el código, y su primer intento respondió 404 porque escribió el dueño del repositorio con tres eses; el segundo, con el nombre deletreado en el encargo, halló una carrera P1 en `generar_enlaces.sql` y ninguna falla grave en el token, las rutas, las cookies, `Cache-Control: no-store` ni los privilegios. OpenCode (DeepSeek v4.1 Flash) revisó las pruebas y dejó cuatro observaciones P2, de O1 a O4. El líder aceptó cada hallazgo solo después de verlo con una prueba que falla o de leer el paso que lo contiene.
