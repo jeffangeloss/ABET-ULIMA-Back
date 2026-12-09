@@ -322,6 +322,22 @@ def test_la_configuracion_sale_del_entorno_con_la_guardia_encendida_si_falta() -
     assert Ajustes.desde_entorno(_entorno(GUARDIA_DATOS_INVENTADOS="0")).carga.guardia_datos_inventados is False
 
 
+@pytest.mark.parametrize(("valor", "esperado"), [(None, False), ("", False), ("   ", False), ("0", False),
+                                                  (" 1 ", True), ("1", True)])
+def test_us146_exigir_clasificacion_vale_0_si_falta_o_esta_en_blanco_y_1_si_dice_1(
+        valor: str | None, esperado: bool) -> None:
+    # T033 de la spec 017 (FR-041). Ajustes.desde_entorno() la lee una sola vez, y el valor vacío equivale a 0.
+    entorno = _entorno() if valor is None else {**_entorno(), "EXIGIR_CLASIFICACION": valor}
+    assert Ajustes.desde_entorno(entorno).exigir_clasificacion is esperado
+
+
+@pytest.mark.parametrize("valor", ["si", "2", "true", "-1", "01", "0.0"])
+def test_us146_un_valor_ajeno_de_exigir_clasificacion_impide_el_arranque(valor: str) -> None:
+    with pytest.raises(ConfiguracionDeLaApi, match=r"EXIGIR_CLASIFICACION.*0.*1") as falla:
+        Ajustes.desde_entorno({**_entorno(), "EXIGIR_CLASIFICACION": valor})
+    assert valor not in str(falla.value)
+
+
 @pytest.mark.parametrize("variable", ["DATABASE_URL", "SESION_SECRETO", "PERIODO_VIGENTE", "CONJUNTO_REGLAS"])
 def test_sin_una_variable_obligatoria_la_api_no_arranca(variable: str) -> None:
     with pytest.raises(ConfiguracionDeLaApi, match=variable):
