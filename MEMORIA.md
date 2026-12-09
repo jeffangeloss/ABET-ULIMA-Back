@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/licencia-mit` desde `develop` (db8cd3b), en la copia `wt/back-licencia`, con el PR #103 hacia `develop`
+- **Rama de trabajo**: `chore/version-0.7.0` del Back, en la copia `wt/back-070` desde `develop` (412a787)
 - **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: el README al día con un resumen en inglés (entrada del 2026-12-09 16:51). Antes: la licencia MIT del repositorio (entrada del 2026-12-09 16:48).
-- **En curso**: la spec 018, aprobada con el merge del PR #100 (f8ae207), con el Back y el Front construidos, revisados por otro proveedor y probados en local, y V1_18 en la rama develop de Neon desde el 2026-12-09 16:27, sin la rama principal
-- **Siguiente paso**: los PR hacia `develop`, el Back primero, el humo de T084 y la versión 0.7.0; después, V1_18 en la rama principal de Neon con `migrar_018.sh` (T085) y Production.
+- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 17:02). Antes: la spec 018 fusionada en `develop` con el PR #102.
+- **En curso**: la versión 0.7.0, con la spec 018, el arreglo del R-17 y la licencia MIT, rumbo a `main` y a Production, el Back antes que el Front
+- **Siguiente paso**: V1_18 en la rama principal de Neon con `migrar_018.sh` (T085), el PR «Versión 0.7.0» a `main`, el tag `v0.7.0`, Production y los enlaces reales (T090).
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 17:02 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.7.0 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.7.0] - 2026-12-09» con lo que estaba en «Sin publicar», que es la spec 018, el arreglo del R-17 del PR #101 y la licencia MIT del PR #103, que también puso al día el README.
+- Por qué: la spec 018 (US-157 a US-174) suma la migración V1_18, las rutas 26 y 27 y `generar_enlaces.py`, funciones nuevas que suben el número menor, y Jefferson pidió que cada profesor active su cuenta con un enlace personal.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_esqueleto.py` da 6 passed con 0.7.0. La suite de la 018 dio 4047 passed y 15 skipped sobre `217c6ea` y 4056 passed y 15 skipped sobre `a13e8ec`, la rama del PR #102 fusionada con `develop`, cuya CI pasó.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. V1_18 ya está en la rama develop de Neon (T082) y entra en la rama principal antes de publicar el Back (T085).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.7.0» de `develop` a `main`, V1_18 en la rama principal de Neon (T085), el tag `v0.7.0` y Production, primero el Back y después el Front (PR #82 ya en `develop`); después T087, T089 y los enlaces reales (T090).
 
 ### 2026-12-09 16:51 (Lima) · chore/licencia-mit · README al día y resumen en inglés
 - Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
