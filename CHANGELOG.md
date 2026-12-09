@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- El R-17 muestra entera la descripción del instrumento de cada PI. La plantilla solo ajusta el texto en G17, así que desde el segundo PI la descripción salía en una sola línea, cortada en G:I. Cada celda G del bloque I toma ahora la letra de G17 (Calibri 9, en negrita y del mismo azul que el resto del bloque) y su alineación, y su fila crece si la descripción del PI o la del instrumento no cabe en el alto de la plantilla, sin pasar de 409 puntos (BR-R17-11, cambio del 2026-12-09).
+
 ## [0.6.0] - 2026-12-09
 
 ### Agregado
