@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `docs/018-activacion-por-enlace` del Back, en la copia `wt/back-018` desde `develop` (0ecca1c), sin commit
-- **Versión publicada**: 0.5.0 en `main` (a6822ad) y en Production desde el 2026-12-08 23:32, con el tag `v0.5.0` (PR #96); la 0.6.0 (P2 de la spec 017) sigue hacia `main` y Production
-- **Último cambio**: los documentos de la spec 018, activación de la cuenta por enlace personal (entrada del 2026-12-09 13:58). Antes: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55).
-- **En curso**: la spec 018 en borrador para aprobación (US-157 a US-174, D-83 a D-87, J-121 a J-125 y AD-204 a AD-235), sin código ni migración; la versión 0.6.0 sigue hacia `main` y Production, con el Back antes que el Front
-- **Siguiente paso**: informar a Jefferson de D-83 a D-87 y de J-121 a J-125 (T003 de la 018), abrir el PR de la spec hacia `develop` y, tras la aprobación, escribir primero las pruebas de V1_18 (T020); sigue el PR «Versión 0.6.0» de `develop` a `main`, el tag `v0.6.0` y Production, primero el Back, y después Q23 en las dos ramas de Neon (T086 de la 017).
+- **Rama de trabajo**: `docs/018-activacion-por-enlace` del Back, en la copia `wt/back-018` desde `develop` (0ecca1c), con el PR #100 hacia `develop`
+- **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
+- **Último cambio**: la matriz de cumplimiento regenerada con BR-ACCESO-21 a BR-ACCESO-26 (entrada del 2026-12-09 14:17). Antes: los documentos de la spec 018, activación de la cuenta por enlace personal (entrada del 2026-12-09 13:58).
+- **En curso**: la spec 018 en el PR #100 hacia `develop` (US-157 a US-174, D-83 a D-87, J-121 a J-125 y AD-204 a AD-235), sin código ni migración
+- **Siguiente paso**: fusionar el PR #100 con la CI en verde, que aprueba la spec; después, en `feat/018-activacion-por-enlace`, T010 registra los `.feature` y T020 escribe las pruebas de V1_18 antes de la migración.
 - **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.5.0, con el tag `v0.5.0` sobre 1cda4ed de `main`, PR #77) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 14:17 (Lima) · docs/018-activacion-por-enlace · Matriz de cumplimiento con BR-ACCESO-21 a BR-ACCESO-26
+- Quién: Claude Code (Opus), líder, sin subagentes.
+- Qué cambió: `specs/008-ciclo-quimica-industrial/cumplimiento.md`, regenerado con `scripts/matriz_cumplimiento.py`, suma las filas de BR-ACCESO-21 a BR-ACCESO-26 y actualiza los escenarios de BR-ACCESO-10 (de 1 a 3, con `tests/rutas_registradas.py`) y de BR-ACCESO-16 (de 5 a 6), por sus cambios fechados del 2026-12-09.
+- Por qué: el check `pruebas` del PR #100 falla en `test_cumplimiento_md_esta_al_dia_con_el_front_real` con «cumplimiento.md no está al día», porque la traza lee las reglas de `specs/features/` y la entrada anterior sumó reglas sin regenerarla.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <copia de tests/ y e2e/ de develop 31dae70 del Front> --comprobar` sale con 0 y da 32 historias, 237 escenarios, 133 reglas, 10 escenarios pendientes con su razón y 0 huecos.
+- Lo que no debe hacer, cómo se probó: la traza sale de las pruebas de `develop` del Front (31dae70), que es lo que clona la CI cuando el Front no tiene una rama con el nombre de la del Back, y no de la copia `wt/front-018`, donde el implementador del Front suma las pruebas de P11 que aún no llegan a `develop`. `git diff --stat` muestra un solo archivo de producto, con 8 líneas nuevas y 2 quitadas.
+- Correcciones: la entrada anterior sumó BR-ACCESO-21 a BR-ACCESO-26 sin regenerar la matriz, y el «Punto actual» seguía con la 0.5.0 como versión publicada; se corrige a la 0.6.0, en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, también en el Front (0b6a6ff).
+- Cómo se reporta: este registro y el PR #100.
+- Pendiente y siguiente paso: la CI del PR #100 en verde y su fusión; después, T010 y T020 en `feat/018-activacion-por-enlace`. Cuando el Front tenga la rama `feat/018-activacion-por-enlace`, la CI del Back clona esa rama y la matriz se regenera con sus pruebas.
 
 ### 2026-12-09 13:58 (Lima) · docs/018-activacion-por-enlace · Documentos de la spec 018, activación de la cuenta por enlace
 - Quién: Claude Code (Opus), líder, que sintetizó la auditoría y decidió los choques entre lentes. Cuatro redactores Sonnet escribieron los ángulos de las candidatas C-109 a C-161, tres lentes Sonnet (necesidad, tamaño y verificabilidad) y un crítico Opus auditaron las historias y las decisiones de arquitectura, y una lente Sonnet auditó la carga en nombre del profesor (D-87). Un redactor Sonnet escribió los documentos de esta entrada a partir de la síntesis del líder, que manda sobre los demás archivos de apoyo, y no escribió código, migraciones ni herramientas.
