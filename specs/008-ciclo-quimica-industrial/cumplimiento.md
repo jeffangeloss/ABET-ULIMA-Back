@@ -72,17 +72,23 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-07 | acceso | 11 | Ninguna | Con escenario |
 | BR-ACCESO-08 | acceso | 18 | Ninguna | Con escenario |
 | BR-ACCESO-09 | acceso | 5 | Ninguna | Con escenario |
-| BR-ACCESO-10 | acceso | 1 | tests/test_rutas_protegidas.py | Con escenario |
+| BR-ACCESO-10 | acceso | 3 | tests/test_rutas_protegidas.py, tests/rutas_registradas.py | Con escenario |
 | BR-ACCESO-11 | acceso | 30 | tests/test_cargar_programacion.py | Con escenario |
 | BR-ACCESO-12 | acceso | 2 | Ninguna | Con escenario |
 | BR-ACCESO-13 | acceso | 14 | Ninguna | Con escenario |
 | BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
 | BR-ACCESO-15 | acceso | 9 | Ninguna | Con escenario |
-| BR-ACCESO-16 | acceso | 5 | Ninguna | Con escenario |
+| BR-ACCESO-16 | acceso | 6 | Ninguna | Con escenario |
 | BR-ACCESO-17 | acceso | 10 | Ninguna | Con escenario |
 | BR-ACCESO-18 | acceso | 5 | Ninguna | Con escenario |
 | BR-ACCESO-19 | acceso | 4 | Ninguna | Con escenario |
 | BR-ACCESO-20 | acceso | 6 | Ninguna | Con escenario |
+| BR-ACCESO-21 | acceso | 4 | Ninguna | Con escenario |
+| BR-ACCESO-22 | acceso | 4 | Ninguna | Con escenario |
+| BR-ACCESO-23 | acceso | 3 | Ninguna | Con escenario |
+| BR-ACCESO-24 | acceso | 2 | Ninguna | Con escenario |
+| BR-ACCESO-25 | acceso | 3 | Ninguna | Con escenario |
+| BR-ACCESO-26 | acceso | 5 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
@@ -152,7 +158,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-08 | r17 | 7 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas, test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
 | BR-R17-09 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-10 | r17 | 7 | Ninguna | Con escenario |
-| BR-R17-11 | r17 | 4 | tests/test_r17.py, tests/test_descripcion_instrumento.py | Con escenario |
+| BR-R17-11 | r17 | 4 | test_br_r17_11_cada_descripcion_del_instrumento_ajusta_su_texto_como_g17_y_su_fila_la_muestra_entera, test_br_r17_11_el_alto_de_una_fila_del_bloque_i_sale_de_las_medidas_de_la_plantilla_y_no_pasa_de_409, test_br_r17_11_cada_fila_del_bloque_i_toma_el_alto_y_el_estilo_de_sus_propios_textos, test_br_r17_11_con_textos_que_caben_ninguna_fila_cambia_de_alto, tests/test_r17.py, tests/test_descripcion_instrumento.py | Con escenario |
 | BR-R17-12 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-13 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-14 | r17 | 15 | Ninguna | Con escenario |

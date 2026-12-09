@@ -32,6 +32,11 @@
 --            que PUBLIC recibe sobre una función nueva, así que la concesión es una defensa por si un administrador lo revoca
 --            a PUBLIC. Sin ella y con esa revocación, cada INSERT y UPDATE del borrador y de la declaración fallaría con el
 --            SQLSTATE 42501.
+--   activación  desde V1_18 (spec 018, US-160), EXECUTE de acceso.consultar_enlace(text) y acceso.activar_cuenta(text, text),
+--            dos funciones SECURITY DEFINER del dueño que leen acceso.enlace_activacion y escriben acceso.credencial, que el rol
+--            no lee ni escribe por su cuenta: sin SELECT, INSERT ni UPDATE sobre la tabla de enlaces y sin INSERT ni UPDATE sobre
+--            la credencial. Son las únicas funciones del esquema acceso que el rol ejecuta, y PUBLIC no ejecuta ninguna función
+--            SECURITY DEFINER de abet ni de acceso (V1_18 revoca ese EXECUTE y la comprobación final lo exige).
 -- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Tampoco toca acceso.codigo_acceso, que
@@ -142,6 +147,11 @@ WHERE to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL \gexec
 SELECT format('GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO %I', :'rol_app')
 WHERE to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL \gexec
 
+-- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
+-- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
+SELECT format('GRANT EXECUTE ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) TO %I', :'rol_app')
+WHERE to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL \gexec
+
 -- Comprobación final. Se detiene, y la transacción se deshace, si algo queda distinto de lo que promete el archivo.
 -- Las funciones has_*_privilege cuentan también lo que llega por PUBLIC.
 DO $$
@@ -153,6 +163,8 @@ DECLARE
     v_mejora boolean := to_regclass('abet.mejora_borrador') IS NOT NULL;
     -- Desde V1_17, el borrador suma las dos columnas de categorías a las listas exactas y la función exige EXECUTE.
     v_clasif boolean := to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL;
+    -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
+    v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
     SELECT rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, rolreplication, rolcanlogin
       INTO r FROM pg_roles WHERE rolname = v_rol;
@@ -231,6 +243,29 @@ BEGIN
     END IF;
     IF v_clasif AND NOT has_function_privilege(v_rol, 'abet.categorias_canonicas(text[])', 'EXECUTE') THEN
         RAISE EXCEPTION 'El rol % no ejecuta categorias_canonicas y fallaría en cada INSERT y UPDATE del análisis (V1_17)', v_rol;
+    END IF;
+    -- Las funciones del esquema acceso que el rol ejecuta, también por PUBLIC, son las dos de la activación desde V1_18 y
+    -- ninguna antes. La tabla de enlaces no se lee ni se escribe (el INSERT y el UPDATE ya los miden las listas de arriba).
+    SELECT string_agg(p.oid::regprocedure::text, ',' ORDER BY p.oid::regprocedure::text) INTO v_texto
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'acceso' AND has_function_privilege(v_rol, p.oid, 'EXECUTE');
+    IF v_texto IS DISTINCT FROM (CASE WHEN v_enlace THEN 'acceso.activar_cuenta(text,text),acceso.consultar_enlace(text)' END) THEN
+        RAISE EXCEPTION 'El rol % ejecuta otras funciones del esquema acceso que las dos de la activación (%) o no ejecuta alguna de ellas (V1_18)',
+            v_rol, v_texto;
+    END IF;
+    IF v_enlace AND (has_any_column_privilege(v_rol, 'acceso.enlace_activacion', 'SELECT')
+                     OR has_table_privilege(v_rol, 'acceso.credencial', 'INSERT')
+                     OR has_any_column_privilege(v_rol, 'acceso.credencial', 'INSERT')
+                     OR has_any_column_privilege(v_rol, 'acceso.credencial', 'UPDATE')) THEN
+        RAISE EXCEPTION 'El rol % lee la tabla de enlaces o escribe la credencial por su cuenta, y solo debe activar con las funciones (V1_18)', v_rol;
+    END IF;
+    -- Ninguna función SECURITY DEFINER de abet ni de acceso queda ejecutable por PUBLIC, que recibe EXECUTE de cada función nueva.
+    SELECT string_agg(p.oid::regprocedure::text, ',' ORDER BY p.oid::regprocedure::text) INTO v_texto
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname IN ('abet', 'acceso') AND p.prosecdef
+      AND (p.proacl IS NULL OR EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'));
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'PUBLIC ejecuta funciones SECURITY DEFINER (%), y el rol % no debería recibirlas por ahí', v_texto, v_rol;
     END IF;
     IF to_regclass('acceso.coordinacion_alcance') IS NOT NULL
        AND NOT has_table_privilege(v_rol, 'acceso.coordinacion_alcance', 'SELECT') THEN

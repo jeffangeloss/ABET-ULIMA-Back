@@ -93,7 +93,7 @@ Característica: Carga de la programación docente del ciclo desde el archivo de
   Escenario: El guion no asigna contraseñas
     Cuando el administrador corre el guion con el archivo base y con --aplicar
     Entonces acceso.credencial no gana ninguna fila
-    Y el informe dice «Los usuarios nuevos no tienen contraseña. Asígnela con asignar_claves.py o con el código por correo.» (propuesta)
+    Y el informe dice «Los usuarios nuevos no tienen contraseña. Cada persona la escribe con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop).» (propuesta)
 
   # US-56: Lo que ya está en la base no se borra ni cambia sin aviso
 

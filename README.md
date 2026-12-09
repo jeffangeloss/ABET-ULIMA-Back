@@ -2,7 +2,18 @@
 
 Backend del sistema de medición ABET de la Carrera de Ingeniería Ambiental de la Universidad de Lima. Recibe el export de Blackboard de una sección, lo valida, guarda sus datos en PostgreSQL 18 (Neon, us-east-1) en una sola transacción y genera el Excel del R-17 con la constancia de la carga, que el profesor conserva como evidencia.
 
-**Estado al 28/10/2026.** Jefferson aprueba el plan del MVP (spec 001) y el corte 1 avanza en la rama `feat/001-mvp-carga-r17`, todavía en local. La base de datos ya está en `db/`, traída con su historia desde el repositorio privado `jeffangeloss/ABET_ULIMA`, y el esqueleto de Python corre sus pruebas con uv. La carga del export y el R-17 todavía no existen.
+**Estado al 2026-12-09.** La versión 0.6.0 está en Production desde el 2026-12-09. Los profesores suben el export de Blackboard de su sección, descargan el R-17 y declaran las causas y acciones de mejora de cada PI, y la coordinación descarga los R-17 de un curso en un .zip y el R-18 propuesto del curso. La rama `develop` trae además la spec 018, la activación de la cuenta por enlace personal, que llega a Production con la versión siguiente. La historia de cada versión está en `CHANGELOG.md`.
+
+## About (English)
+
+ABET-ULIMA-Back is the backend of the system that the Environmental Engineering program at Universidad de Lima (Peru) uses to measure ABET Performance Indicators (PI) and Student Outcomes for its accreditation. A professor uploads the Blackboard grade export of a section, and the API validates it, stores it in PostgreSQL in a single transaction and generates the R-17 section report in Excel, with an upload receipt the professor keeps as evidence. Professors also record the causes and improvement actions for each PI, and the program coordination downloads the R-17 reports of a course in one .zip file and a proposed R-18 course report.
+
+- Stack: Python with FastAPI, PostgreSQL 18 on Neon with Flyway migrations, deployed on Vercel. The web client is [ABET-ULIMA-Front](https://github.com/jeffangeloss/ABET-ULIMA-Front) (React and TypeScript).
+- Status: version 0.6.0 has been in production since December 9, 2026, and the full test suite ran 3,660 passing tests on that day.
+- Method: each feature starts as a spec with user stories and Gherkin acceptance criteria in `specs/`, and every change goes through a pull request and is logged in `MEMORIA.md`.
+- Privacy: the repository holds only made-up data (student codes that start with 99), and no student name is stored or shown.
+- License: MIT, see `LICENSE`.
+- Documentation and code comments are in Spanish.
 
 ## Antes de trabajar
 
@@ -36,4 +47,8 @@ El guion arma con `db/pruebas/cluster_desechable.sh` un clúster desechable con 
 
 El guion sale con 0 solo si ve esas cifras. El comando también sirve solo, con `--base` o `DATABASE_URL` y `CONJUNTO_REGLAS` en el entorno, y `python -m abet_carga --help` lista sus subcomandos `cargar` y `r17`.
 
-Lo que todavía no existe en el corte 1 es la interfaz de programación de aplicaciones (application programming interface, API) de FastAPI (T036 a T038), las pantallas del Front y la base en Neon.
+En el corte 1 todavía no existían la interfaz de programación de aplicaciones (application programming interface, API) de FastAPI (T036 a T038), las pantallas del Front ni la base en Neon, que llegaron en los cortes siguientes.
+
+## Licencia
+
+El código se publica con la licencia MIT. El texto está en `LICENSE`.

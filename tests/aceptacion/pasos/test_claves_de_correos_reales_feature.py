@@ -1,5 +1,9 @@
 """Pasos de claves_de_correos_reales.feature (US-116 de la spec 013, FR-009), con pytest-bdd en español (T030).
 
+Reescrito el 2026-12-09 con la spec 018 (T034, US-171, FR-076): db/herramientas/asignar_claves.py rechaza con
+CLAVES_DOMINIO todo correo que no sea de example.invalid, con cualquier marca, así que los tres escenarios prueban ese
+rechazo y la bandera de correos reales de la spec 016 ya no existe.
+
 El .feature manda. La herramienta db/herramientas/asignar_claves.py corre en este proceso, en su modo local (--local), contra
 la copia del escenario del clúster desechable de tests/cluster_desechable.py, con las variables de libpq que arma
 tests/base_desechable.py y nunca contra localhost:5432, Neon ni el Windows de Jefferson por SSH. La clave sale de un
@@ -37,13 +41,13 @@ CLAVE = "Clave-Inv" "entada-Para-Probar-9"  # partida para que el preflight no l
 ENTORNOS = {"preview": "preview", "principal": "production"}
 
 
-@scenario(FEATURE, "Con la marca preview asigna la clave de un correo de otro dominio")
-def test_con_la_marca_preview_asigna_la_clave() -> None:
+@scenario(FEATURE, "Con la marca preview un correo de otro dominio se rechaza")
+def test_con_la_marca_preview_un_correo_de_otro_dominio_se_rechaza() -> None:
     """US-116, escenario 1."""
 
 
-@scenario(FEATURE, "Fuera de develop un correo de otro dominio se rechaza")
-def test_fuera_de_develop_un_correo_de_otro_dominio_se_rechaza() -> None:
+@scenario(FEATURE, "Con cualquier otra marca un correo de otro dominio se rechaza")
+def test_con_otra_marca_un_correo_de_otro_dominio_se_rechaza() -> None:
     """US-116, escenario 2, con dos marcas."""
 
 
@@ -83,6 +87,7 @@ def asignar(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.Captu
     """Corre main() en modo local con getpass simulado. Deja el código y lo impreso en ctx.extras."""
     monkeypatch.setattr(getpass, "getpass", lambda *_: clave)
     ctx.extras["antes_116"] = ctx.conteos()
+    ctx.extras["pedidos_116"] = [c.strip().lower() for c in ",".join(argumentos[argumentos.index("--correos") + 1:][:1]).split(",")]
     capfd.readouterr()
     codigo = herramienta().main(["--local", *argumentos], entorno=_entorno(ctx))
     impreso = capfd.readouterr()
@@ -130,18 +135,6 @@ def _asigna(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.Captu
 
 # Entonces
 
-@then("acceso.credencial guarda un hash Argon2id de esa cuenta")
-def _guarda_el_hash(ctx: Escenario) -> None:
-    assert ctx.extras["codigo_116"] == 0, ctx.extras["salida_116"]
-    guardado = _hash_de(ctx, REAL)
-    assert guardado is not None and guardado.startswith("$argon2id$") and CLAVE not in guardado
-    assert PasswordHasher().verify(guardado, CLAVE)
-    # Solo cambia acceso.credencial, en una fila.
-    antes, ahora = ctx.extras["antes_116"], ctx.conteos()
-    assert {t for t in ahora if ahora[t] != antes[t]} == {"acceso.credencial"}
-    assert ahora["acceso.credencial"] == antes["acceso.credencial"] + 1
-
-
 @then("la salida no trae la clave")
 def _sin_la_clave(ctx: Escenario) -> None:
     salida = ctx.extras["salida_116"]
@@ -156,13 +149,16 @@ def guardado_o_nada(ctx: Escenario) -> str:
 @then("termina con error sin escribir")
 def _error_sin_escribir(ctx: Escenario) -> None:
     assert ctx.extras["codigo_116"] == 1, ctx.extras["salida_116"]
-    causa = "CLAVES_DOMINIO" if ctx.extras.get("marca_116", "preview") != "preview" else "CLAVES_SIN_CUENTA"
+    # Un correo que no es de example.invalid se rechaza por su dominio con cualquier marca. Uno de example.invalid
+    # llega a la regla de la cuenta.
+    [pedido] = ctx.extras["pedidos_116"]
+    causa = "CLAVES_SIN_CUENTA" if pedido.endswith("@example.invalid") else "CLAVES_DOMINIO"
     assert causa in ctx.extras["salida_116"], ctx.extras["salida_116"]
     assert ctx.conteos() == ctx.extras["antes_116"]
     assert CLAVE not in ctx.extras["salida_116"]
     assert ctx.uno("SELECT count(*) FROM acceso.credencial cr JOIN acceso.usuario_autorizado u USING (usuario_id)"
-                   " WHERE u.correo = ANY(%s)", [REAL, INACTIVO, "no.existe@ejemplo.test"]) == 0
-    assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = 'no.existe@ejemplo.test'") == 0
+                   " WHERE u.correo = ANY(%s)", [REAL, INACTIVO, "no.existe@example.invalid"]) == 0
+    assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = 'no.existe@example.invalid'") == 0
     assert ctx.filas("SELECT activo FROM acceso.usuario_autorizado WHERE correo = %s", INACTIVO) in ([(False,)], [])
 
 
@@ -188,18 +184,28 @@ def test_un_correo_de_example_invalid_se_asigna_con_cualquier_marca(
 def test_varios_correos_reciben_su_clave_y_uno_malo_no_deshace_a_los_anteriores_pero_detiene(
         ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
     _con_base(ctx)
-    codigo = asignar(ctx, monkeypatch, capfd, "--correos", f"{REAL},no.existe@ejemplo.test,docente411@example.invalid")
+    codigo = asignar(ctx, monkeypatch, capfd, "--correos",
+                     "docente411@example.invalid,no.existe@example.invalid,docente410@example.invalid")
     assert codigo == 1
-    assert _hash_de(ctx, REAL) is not None
-    assert _hash_de(ctx, "docente411@example.invalid") is None
+    assert _hash_de(ctx, "docente411@example.invalid") is not None
+    assert _hash_de(ctx, "docente410@example.invalid") is None
     assert CLAVE not in ctx.extras["salida_116"]
+
+
+def test_una_lista_con_una_persona_real_no_escribe_ninguna_clave(
+        ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
+    """El rechazo de dominio llega antes que cualquier escritura de la lista, con la marca preview."""
+    _con_base(ctx)
+    assert asignar(ctx, monkeypatch, capfd, "--correos", f"{REAL},docente411@example.invalid") == 1
+    assert "CLAVES_DOMINIO" in ctx.extras["salida_116"]
+    assert _hash_de(ctx, REAL) is None and _hash_de(ctx, "docente411@example.invalid") is None
 
 
 def test_un_correo_con_otra_capitalizacion_se_normaliza(
         ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
     _con_base(ctx)
-    assert asignar(ctx, monkeypatch, capfd, "--correos", f" {REAL.upper()} ") == 0, ctx.extras["salida_116"]
-    assert _hash_de(ctx, REAL) is not None
+    assert asignar(ctx, monkeypatch, capfd, "--correos", " DOCENTE411@EXAMPLE.invalid ") == 0, ctx.extras["salida_116"]
+    assert _hash_de(ctx, "docente411@example.invalid") is not None
 
 
 def test_las_contrasenas_que_no_coinciden_no_escriben(
@@ -208,7 +214,7 @@ def test_las_contrasenas_que_no_coinciden_no_escriben(
     respuestas = iter(["Una-Clave-Inventada-1", "Otra-Clave-Inventada-2"])
     monkeypatch.setattr(getpass, "getpass", lambda *_: next(respuestas))
     antes = ctx.conteos()
-    assert herramienta().main(["--local", "--correos", REAL], entorno=_entorno(ctx)) == 2
+    assert herramienta().main(["--local", "--correos", "docente411@example.invalid"], entorno=_entorno(ctx)) == 2
     salida = capfd.readouterr()
     assert "Inventada" not in salida.out + salida.err
     assert ctx.conteos() == antes
@@ -261,7 +267,7 @@ def test_el_windows_recibe_los_secretos_por_la_entrada_estandar_y_no_por_los_arg
         return subprocess.CompletedProcess(orden, 0, stdout=b"CLAVES_OK 0\n", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", doble)
-    assert modulo.main(["--rama", "develop", "--correos", REAL]) == 0
+    assert modulo.main(["--rama", "develop", "--correos", "docente411@example.invalid"]) == 0
     [llamada] = llamadas
     argumentos = " ".join(llamada["orden"])
     entrada = llamada["input"].decode("utf-8")
@@ -289,7 +295,7 @@ def test_la_salida_del_windows_se_limpia_de_secretos(
             b"psql: error con Clave-De-Base-Inventada-7 y host-inventado.invalid y " + CLAVE.encode()))
 
     monkeypatch.setattr(subprocess, "run", doble)
-    assert modulo.main(["--rama", "develop", "--correos", REAL]) == 3
+    assert modulo.main(["--rama", "develop", "--correos", "docente411@example.invalid"]) == 3
     salida = capfd.readouterr()
     texto = salida.out + salida.err
     assert "Clave-De-Base-Inventada-7" not in texto and CLAVE not in texto and "host-inventado" not in texto

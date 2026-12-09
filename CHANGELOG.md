@@ -4,6 +4,24 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-09
+
+### Agregado
+
+- Licencia MIT en `LICENSE`. El código del repositorio, que ya era público, puede reutilizarse con esa licencia.
+- Spec 018, activación de la cuenta por enlace personal de un solo uso (US-157 a US-174). V1_18 crea `acceso.enlace_activacion`, que guarda solo el SHA-256 del token y admite un enlace pendiente por cuenta, y las funciones `acceso.consultar_enlace(text)` y `acceso.activar_cuenta(text, text)`, `SECURITY DEFINER` con `search_path` fijo, que calculan el hash adentro y bloquean la fila con `FOR UPDATE` (BR-ACCESO-21, BR-ACCESO-24 y BR-ACCESO-25). Las rutas públicas 26 (`POST /api/activacion/consulta`) y 27 (`POST /api/activacion`) responden un 410 único `ENLACE_NO_SIRVE` para el enlace vencido, usado, anulado o desconocido, llevan `Cache-Control: no-store` y, al activar, cierran la sesión anterior y abren una nueva con sus dos cookies (BR-ACCESO-22 y BR-ACCESO-23).
+- `db/herramientas/generar_enlaces.py` genera en la Mac los enlaces, manda a la base solo los correos y los hashes, anula el pendiente anterior en la misma transacción y deja fuera de git un mensaje por profesor y `resumen.csv`, sin enviar correos. Una cuenta con contraseña recibe un enlace solo con `--incluir-con-clave`, y esa comprobación va después de anular los pendientes, para que una activación que termina mientras corre la herramienta también la detenga (BR-ACCESO-26).
+- Consultas de control Q24 y Q25 en `db/pruebas/pruebas.sql` y en `db/plataforma/neon/controles_neon.sql` (US-172). Q24 lista el enlace pendiente y vigente de una cuenta dada de baja y el enlace usado de una cuenta sin credencial, y Q25, informativa, cuenta las contraseñas de personas reales que ningún enlace reemplazó. Las dos se omiten en una base anterior a V1_18.
+
+### Cambiado
+
+- `asignar_claves.py` y `asignar_claves.sql` quedan solo para las cuentas de prueba de `example.invalid` (`CLAVES_DOMINIO`) y pierden `--produccion` (US-171).
+- `crear_rol_app.sql` concede a `abet_app` solo el EXECUTE de las dos funciones nuevas, sin acceso a la tabla de enlaces, y `crear_roles_lectura.sql` exige que ningún rol de lectura ejecute una función `SECURITY DEFINER`. En una base con V1_18, `controles_neon.sql` termina con «RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.».
+
+### Corregido
+
+- El R-17 muestra entera la descripción del instrumento de cada PI. La plantilla solo ajusta el texto en G17, así que desde el segundo PI la descripción salía en una sola línea, cortada en G:I. Cada celda G del bloque I toma ahora la letra de G17 (Calibri 9, en negrita y del mismo azul que el resto del bloque) y su alineación, y su fila crece si la descripción del PI o la del instrumento no cabe en el alto de la plantilla, sin pasar de 409 puntos (BR-R17-11, cambio del 2026-12-09).
+
 ## [0.6.0] - 2026-12-09
 
 ### Agregado
