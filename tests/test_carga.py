@@ -237,17 +237,17 @@ def _conteos(revision: psycopg.Connection) -> dict[str, int]:
 
 
 def _consultas_de_control() -> dict[str, str]:
-    """Q01 a Q14 y Q16 a Q23 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql que correr_pruebas.sh
-    coteja (Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, FR-021, Q22 desde la 016 y Q23 desde la 017)."""
+    """Q01 a Q14 y Q16 a Q24 de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql que correr_pruebas.sh
+    coteja (Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, FR-021, Q22 desde la 016, Q23 desde la 017 y Q24 desde la 018)."""
     texto = CONTROLES.read_text(encoding="utf-8")
     bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     return {nombre: consulta.strip() for nombre, consulta in bloques}
 
 
 def _controles_con_filas(revision: psycopg.Connection) -> dict[str, int]:
-    """Consultas de control que devuelven filas, con cuántas devuelve cada una. Vacío es Q01 a Q14 y Q16 a Q23 en cero."""
+    """Consultas de control que devuelven filas, con cuántas devuelve cada una. Vacío es Q01 a Q14 y Q16 a Q24 en cero."""
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 24))]
+    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 25))]
     con_filas = {nombre: len(_valores(revision, consulta)) for nombre, consulta in consultas.items()}
     return {nombre: filas for nombre, filas in con_filas.items() if filas}
 

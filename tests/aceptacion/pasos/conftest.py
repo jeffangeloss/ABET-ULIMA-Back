@@ -47,6 +47,7 @@ import csv
 import hashlib
 import importlib.util
 import io
+import json
 import re
 import secrets
 import subprocess
@@ -104,6 +105,7 @@ def _modulo_de_pruebas(nombre: str) -> ModuleType:
 
 A = _modulo_de_pruebas("api_de_prueba")
 C = _modulo_de_pruebas("cargas_de_prueba")
+E = _modulo_de_pruebas("activacion_de_prueba")
 
 
 # Omisión de los escenarios de US-20, los únicos del corte 2 que esperan a Jefferson
@@ -167,6 +169,9 @@ VARIANTES = {
     "doble_rol": {},
     # Spec 017. Los datos de 2026-2 con las migraciones hasta V1_16, la base de partida de V1_17 (US-143).
     "antes_de_v1_17": {"hasta": (1, 16)},
+    # Spec 018. Los datos de 2026-2 con las migraciones hasta V1_17, la base de partida de V1_18 (US-173).
+    "antes_de_v1_18": {"hasta": (1, 17)},
+    "antes_de_v1_18_sin_rol": {"hasta": (1, 17), "rol_app": False},
 }
 
 
@@ -1342,10 +1347,10 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
 # Entonces, consultas de control Q01 a Q14 y, desde la spec 008, Q18 a Q21
 
 # controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005, Q18 a Q21 de la spec 008 (FR-021),
-# Q22 de la spec 016 y Q23 de la spec 017.
+# Q22 de la spec 016, Q23 de la spec 017 y Q24 de la spec 018 (Q25 es informativa y no lleva \set).
 # Q15 vive solo en db/pruebas/pruebas.sql.
 CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
-CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 24)}
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 25)}
 CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
 
 
@@ -2048,3 +2053,303 @@ def _genera_el_r17_dos_veces_010(ctx: Escenario) -> None:
 @when(parsers.re(r'(?P<correo>[^ "]+@[^ "]+) genera el R-17 de esa carga'))
 def _genera_el_r17_como_010(ctx: Escenario, correo: str) -> None:
     generar_r17_010(ctx, correo)
+
+
+# Spec 018 (T020 a T033). Pasos que repiten varios .feature de la activación por enlace. El mundo se arma con
+# tests/activacion_de_prueba.py (E): la cuenta, su credencial, sus sesiones y su enlace, siempre en la base desechable.
+
+@given(parsers.re(r'la cuenta (?:activa )?"(?P<correo>[^" ]+@(?:example\.invalid|ejemplo\.test))"(?P<resto>.*)'))
+def _cuenta_018(ctx: Escenario, correo: str, resto: str) -> None:
+    E.armar_cuenta(ctx, correo, resto)
+
+
+@given(parsers.re(r'las cuentas de prueba "(?P<a>[^"]+)" y "(?P<b>[^"]+)" con credencial'))
+def _cuentas_de_prueba_018(ctx: Escenario, a: str, b: str) -> None:
+    for correo in (a, b):
+        E.armar_cuenta(ctx, correo, " con credencial")
+
+
+@given(parsers.re(r'un enlace (?:(?:pendiente|usado)(?: y vigente)? )?de (?:"(?P<correo>[^"]+)"|esa cuenta)(?P<resto>.*)'))
+def _enlace_018(ctx: Escenario, correo: str | None, resto: str) -> None:
+    E.armar_enlace(ctx, correo, resto)
+
+
+@given(parsers.re(r'el enlace de "(?P<correo>[^"]+)" "(?P<estado>[^"]*)"'))
+def _enlace_de_cuenta_con_estado_018(ctx: Escenario, correo: str, estado: str) -> None:
+    E.enlace_de_estado(ctx, correo, estado)
+
+
+@given(parsers.re(r'el enlace "(?P<estado>[^"]*)"(?: de "(?P<correo>[^"]+)")?'))
+def _enlace_con_estado_018(ctx: Escenario, estado: str, correo: str | None) -> None:
+    E.enlace_de_estado(ctx, correo or "docente410@example.invalid", estado)
+
+
+@given(parsers.re(r'el enlace de (?P<nombre>T[0-9]) (?P<resto>(?:usado|creado).*)'))
+def _enlace_de_token_con_estado_018(ctx: Escenario, nombre: str, resto: str) -> None:
+    E.cambiar_enlace(ctx, nombre, resto)
+
+
+@given(parsers.re(r'(?:que )?el dueño pone activo igual a false a "(?P<correo>[^"]+)"'))
+def _dueno_da_de_baja_018(ctx: Escenario, correo: str) -> None:
+    E.preparar(ctx)
+    E.poner_activo(ctx, correo, False)
+
+
+# Spec 018 (T032 y T033). Pasos de las rutas 26 y 27 y del ingreso que repiten rutas_publicas, activar_y_entrar,
+# enlace_que_no_sirve y reemplazo. Cada «Cuando» manda un POST real a la API del escenario, con el rol abet_app, y cada
+# «Entonces» se comprueba con la respuesta o con una consulta a la base con la conexión del dueño, sin dobles. Lo único que se
+# sustituye es argon2.PasswordHasher en app.activacion, por una subclase que cuenta sus llamadas y calcula el hash de verdad.
+
+_RUTA_018 = r"(?P<ruta>/api/activacion(?:/consulta)?)"
+
+
+def _preparado_018(ctx: Escenario) -> dict[str, Any]:
+    E.preparar(ctx)
+    return E.estado(ctx)
+
+
+@when(parsers.re(rf"se envía POST {_RUTA_018}(?P<consulta>\?token=T1)? con (?P<que>.+)"))
+def _envia_post_018(ctx: Escenario, ruta: str, consulta: str | None, que: str) -> None:
+    e = _preparado_018(ctx)
+    if que.startswith("cada uno y"):
+        for nombre in e["cinco"]:
+            E.enviar(ctx, ruta, {"token": E.token(ctx, nombre), "contrasena": E.clave_de(que)})
+    elif "todos con la contraseña" in que:
+        for parte in ("el token de ese enlace", "T3", "un token de la cuenta dada de baja"):
+            E.enviar(ctx, ruta, {"token": E.token_de(ctx, parte), "contrasena": E.clave_de(que)})
+    else:
+        E.enviar_frase(ctx, ruta, que, consulta="T1" if consulta else None)
+
+
+@when(parsers.re(rf'se envía "POST {_RUTA_018}" con (?P<que>.+)'))
+def _envia_post_citado_018(ctx: Escenario, ruta: str, que: str) -> None:
+    _preparado_018(ctx)
+    E.enviar_frase(ctx, ruta, que)
+
+
+@when(parsers.re(r"se envían dos POST /api/activacion simultáneos con (?P<que>.+)"))
+def _envia_dos_post_018(ctx: Escenario, que: str) -> None:
+    _preparado_018(ctx)
+    E.estado(ctx).setdefault("conteos_antes", ctx.conteos())
+    E.activar_con_hilos(ctx, E.ACTIVACION, E.cuerpo_de(ctx, E.ACTIVACION, que))
+
+
+@when(parsers.re(r'"(?P<correo>[^"]+)" activa su cuenta con T1 y la contraseña de prueba'))
+def _activa_su_cuenta_018(ctx: Escenario, correo: str) -> None:
+    E.enviar(ctx, E.ACTIVACION, {"token": E.token(ctx, "T1"), "contrasena": E.CLAVE})
+
+
+@given(parsers.re(r'que "(?P<correo>[^"]+)" activó su cuenta con T1 y la contraseña de prueba'))
+def _activo_su_cuenta_018(ctx: Escenario, correo: str) -> None:
+    respuesta = E.enviar(ctx, E.ACTIVACION, {"token": E.token(ctx, "T1"), "contrasena": E.CLAVE})
+    assert respuesta.status_code == 200, respuesta.text
+
+
+@given(parsers.re(r"que POST /api/activacion con T1 y una contraseña de 14 caracteres respondió 422"))
+def _respondio_422_018(ctx: Escenario) -> None:
+    respuesta = E.enviar(ctx, E.ACTIVACION, {"token": E.token(ctx, "T1"), "contrasena": "a" * 14})
+    assert respuesta.status_code == 422, respuesta.text
+
+
+@given(parsers.re(r"cerró su sesión con DELETE /api/sesion"))
+def _cerro_su_sesion_018(ctx: Escenario) -> None:
+    assert E.cerrar_sesion(ctx).status_code == 204
+
+
+@when(parsers.re(r"cierra su sesión con DELETE /api/sesion"))
+def _cierra_su_sesion_018(ctx: Escenario) -> None:
+    assert E.cerrar_sesion(ctx).status_code == 204
+
+
+@when(parsers.re(r"envía POST /api/sesion con su correo y (?P<que>la contraseña de prueba|una contraseña errada)"))
+def _ingresa_con_su_correo_018(ctx: Escenario, que: str) -> None:
+    clave = E.CLAVE if que == "la contraseña de prueba" else "no-es-la-contrasena-de-nadie-2026"
+    E.ingresar(ctx, E.estado(ctx)["cuenta"], clave)
+
+
+@when(parsers.re(r"se envían 5 contraseñas erradas en 15 minutos y una sexta con la contraseña de prueba"))
+def _cinco_fallos_y_una_sexta_018(ctx: Escenario) -> None:
+    correo = E.estado(ctx)["cuenta"]
+    for _ in range(5):
+        assert E.ingresar(ctx, correo, "no-es-la-contrasena-de-nadie-2026").status_code == 401
+    E.estado(ctx)["fallos_antes_de_la_sexta"] = E.contar(ctx, "acceso.intento_fallido")
+    E.ingresar(ctx, correo, E.CLAVE)
+
+
+@given(parsers.re(r"un contador de PasswordHasher\.hash"))
+def _contador_018(ctx: Escenario) -> None:
+    E.preparar(ctx)
+    del E.contador(ctx)[:]
+
+
+@given(parsers.re(r"el registro de la aplicación capturado por la prueba"))
+def _registro_018(ctx: Escenario) -> None:
+    E.preparar(ctx)
+    E.registro(ctx)
+
+
+@given(parsers.re(r"que acceso\.intento_fallido tiene 0 filas"))
+def _sin_fallos_018(ctx: Escenario) -> None:
+    E.preparar(ctx)
+    assert E.contar(ctx, "acceso.intento_fallido") == 0
+
+
+@given(parsers.re(r"que la inserción en acceso\.sesion se fuerza a fallar con SQLSTATE 23514"))
+def _falla_la_sesion_018(ctx: Escenario) -> None:
+    E.preparar(ctx)
+    E.forzar_falla(ctx, "acceso.sesion", "23514")
+
+
+@given(parsers.re(r'(?P<n>[0-9]+) fallos de POST /api/sesion de "(?P<correo>[^"]+)" en los últimos 15 minutos'))
+def _fallos_previos_018(ctx: Escenario, n: str, correo: str) -> None:
+    E.preparar(ctx)
+    for _ in range(int(n)):
+        assert E.ingresar(ctx, correo, "no-es-la-contrasena-de-nadie-2026").status_code == 401
+    E.estado(ctx)["ultimo_fallo"] = ctx.uno("SELECT max(intentado_en) FROM acceso.intento_fallido")
+
+
+@given(parsers.re(r'el enlace de "(?P<correo>[^"]+)" (?P<estado>anulado hace .+)'))
+def _enlace_anulado_018(ctx: Escenario, correo: str, estado: str) -> None:
+    E.enlace_de_estado(ctx, correo, estado)
+
+
+# Entonces, las respuestas de las rutas 26 y 27 y del ingreso
+
+def _cuerpo_esperado_018(resto: str | None) -> dict[str, Any] | None:
+    if resto is None:
+        return None
+    if resto == 'el mensaje "ENLACE_NO_SIRVE"':
+        return {"detail": E.ENLACE_NO_SIRVE}
+    return json.loads(resto)
+
+
+@then(parsers.re(r"(?:la API responde|la última respuesta es|la sexta responde|la respuesta es) (?P<codigo>[0-9]+)"
+                 r"(?: con (?P<resto>\{.+\}|el mensaje \"ENLACE_NO_SIRVE\"))"
+                 r"|la API responde (?P<solo>[0-9]+)"))
+def _responde_018(ctx: Escenario, codigo: str | None, resto: str | None, solo: str | None) -> None:
+    respuesta = ctx.respuesta
+    assert respuesta.status_code == int(codigo or solo), respuesta.text
+    if (esperado := _cuerpo_esperado_018(resto)) is not None:
+        assert respuesta.json() == esperado
+
+
+@then(parsers.re(r"(?:las|los) (?P<cuantas>dos|tres|cinco) (?:respuestas|primeras respuestas) son (?P<codigo>[0-9]+)(?P<resto>.*)"))
+def _varias_responden_018(ctx: Escenario, cuantas: str, codigo: str, resto: str) -> None:
+    n = {"dos": 2, "tres": 3, "cinco": 5}[cuantas]
+    respuestas = E.estado(ctx)["respuestas"][-n:]
+    assert len(respuestas) == n
+    assert [r.status_code for r in respuestas] == [int(codigo)] * n, [r.text for r in respuestas]
+    if "cuerpos idénticos byte a byte" in resto:
+        assert len({r.content for r in respuestas}) == 1, [r.text for r in respuestas]
+    if conjunto := re.search(r'el mismo conjunto de claves (\{.+\})', resto):
+        esperado = set(json.loads(conjunto[1].replace('{"correo", "rol"}', '["correo", "rol"]')))
+        assert all(set(r.json()) == esperado for r in respuestas)
+
+
+@then(parsers.re(r'fija la cookie "abet_sesion" con HttpOnly, Secure, SameSite=Lax, Path=/ y Max-Age 43200'))
+def _fija_la_cookie_018(ctx: Escenario) -> None:
+    cookies = ctx.respuesta.headers.get_list("set-cookie")
+    [sesion] = [c for c in cookies if c.startswith("abet_sesion=")]
+    partes = {p.strip().lower() for p in sesion.split(";")[1:]}
+    assert {"httponly", "secure", "samesite=lax", "path=/", "max-age=43200"} <= partes, sesion
+
+
+@then(parsers.re(r'fija (?:la cookie |las cookies |)"abet_hay_sesion=1"'))
+def _fija_el_aviso_018(ctx: Escenario) -> None:
+    assert any(c.startswith("abet_hay_sesion=1") for c in ctx.respuesta.headers.get_list("set-cookie"))
+
+
+@then(parsers.re(r'fija (?:las cookies |)"abet_sesion" y "abet_hay_sesion=1"'))
+def _fija_las_dos_018(ctx: Escenario) -> None:
+    nombres = {c.split("=")[0] for c in ctx.respuesta.headers.get_list("set-cookie")}
+    assert {"abet_sesion", "abet_hay_sesion"} <= nombres and ctx.respuesta.status_code == 200
+
+
+@then(parsers.re(r"no (?:se )?fija ninguna cookie"))
+def _no_fija_ninguna_cookie_018(ctx: Escenario) -> None:
+    assert not ctx.respuesta.headers.get_list("set-cookie")
+
+
+@then(parsers.re(r'la respuesta lleva "Cache-Control" igual a "no-store"'))
+def _lleva_no_store_018(ctx: Escenario) -> None:
+    assert ctx.respuesta.headers["cache-control"] == "no-store"
+
+
+@then(parsers.re(r"la respuesta no contiene la contraseña, T1 ni el hash"))
+def _respuesta_sin_secretos_018(ctx: Escenario) -> None:
+    texto = ctx.respuesta.text
+    assert E.CLAVE not in texto and E.token(ctx, "T1") not in texto and "argon2" not in texto
+    assert E.hash_de(E.token(ctx, "T1")) not in texto
+
+
+@then(parsers.re(r'existe 1 fila en acceso\.credencial de ese usuario cuyo hash_clave empieza por "(?P<prefijo>[^"]+)"'))
+def _credencial_nueva_018(ctx: Escenario, prefijo: str) -> None:
+    filas = ctx.filas("SELECT hash_clave FROM acceso.credencial WHERE usuario_id = %s",
+                      E.usuario_id(ctx, E.estado(ctx)["cuenta"]))
+    assert len(filas) == 1 and filas[0][0].startswith(prefijo)
+
+
+@then(parsers.re(r"acceso\.credencial tiene 1 fila de ese usuario"))
+def _una_credencial_018(ctx: Escenario) -> None:
+    assert ctx.uno("SELECT count(*) FROM acceso.credencial WHERE usuario_id = %s",
+                   E.usuario_id(ctx, E.estado(ctx)["cuenta"])) == 1
+
+
+@then(parsers.re(r"acceso\.sesion tiene 1 fila nueva de ese usuario"))
+def _una_sesion_nueva_de_ese_usuario_018(ctx: Escenario) -> None:
+    usuario = E.usuario_id(ctx, E.estado(ctx)["cuenta"])
+    assert E.contar(ctx, "acceso.sesion") == E.estado(ctx)["conteos_antes"]["acceso.sesion"] + 1
+    assert ctx.uno("SELECT usuario_id FROM acceso.sesion ORDER BY sesion_id DESC LIMIT 1") == usuario
+
+
+@then(parsers.re(r"no hay fila de ese usuario en acceso\.credencial"))
+def _sin_credencial_018(ctx: Escenario) -> None:
+    assert ctx.uno("SELECT count(*) FROM acceso.credencial WHERE usuario_id = %s",
+                   E.usuario_id(ctx, E.estado(ctx)["cuenta"])) == 0
+
+
+@then(parsers.re(r'acceso\.credencial no tiene fila de "(?P<correo>[^"]+)"'))
+def _sin_credencial_de_018(ctx: Escenario, correo: str) -> None:
+    assert ctx.uno("SELECT count(*) FROM acceso.credencial WHERE usuario_id = %s", E.usuario_id(ctx, correo)) == 0
+
+
+def _nombre_018(ctx: Escenario) -> str:
+    return E.estado(ctx)["ultimo_nombre"]
+
+
+@then(parsers.re(r"el enlace queda con usado_en distinto de nulo"))
+def _enlace_gastado_018(ctx: Escenario) -> None:
+    assert E.fila_del_enlace(ctx, _nombre_018(ctx))[2] is not None
+
+
+@then(parsers.re(r"el enlace conserva usado_en en nulo"))
+def _enlace_intacto_018(ctx: Escenario) -> None:
+    assert E.fila_del_enlace(ctx, _nombre_018(ctx))[2] is None
+
+
+@then(parsers.re(r"el enlace de (?P<nombre>T[0-9]) sigue con usado_en nulo(?P<y_anulado> y anulado_en nulo)?"))
+def _enlace_de_sigue_018(ctx: Escenario, nombre: str, y_anulado: str | None) -> None:
+    fila = E.fila_del_enlace(ctx, nombre)
+    assert fila[2] is None and (y_anulado is None or fila[3] is None)
+
+
+@then(parsers.re(r"no se crea ninguna fila en acceso\.sesion ni se fija ninguna cookie"))
+def _sin_sesion_ni_cookie_018(ctx: Escenario) -> None:
+    assert E.contar(ctx, "acceso.sesion") == E.estado(ctx)["conteos_antes"]["acceso.sesion"]
+    assert not any(r.headers.get_list("set-cookie") for r in E.estado(ctx)["respuestas"])
+
+
+@then(parsers.re(r"el contador(?: de PasswordHasher\.hash)? marca (?P<n>[0-9]+) llamadas?"))
+def _marca_018(ctx: Escenario, n: str) -> None:
+    assert len(E.contador(ctx)) == int(n)
+
+
+@then(parsers.re(r"acceso\.intento_fallido sigue con 0 filas"))
+def _sigue_sin_fallos_018(ctx: Escenario) -> None:
+    assert E.contar(ctx, "acceso.intento_fallido") == 0
+
+
+@then(parsers.re(r"el registro de la aplicación no contiene la contraseña ni T1"))
+def _registro_sin_secretos_018(ctx: Escenario) -> None:
+    mensajes = [r.getMessage() for r in E.registro(ctx).records]
+    assert not [m for m in mensajes if E.CLAVE in m or E.token(ctx, "T1") in m or E.hash_de(E.token(ctx, "T1")) in m]

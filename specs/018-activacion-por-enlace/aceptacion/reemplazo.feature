@@ -10,6 +10,8 @@
 # - HC0 es la credencial anterior de "docente410@example.invalid", creada con "Clave-Vieja-2026!". T1 es su token vigente.
 # - "La contraseña nueva" es "Frase-larga-de-ejemplo-2026".
 # - Horas relativas a la hora de la base. Cada fila que fija usado_en fija también creado_en.
+# - Cambio del 2026-12-09, en la implementación. La sesión de los Antecedentes se abre hace 1 hora y no hace 1 día,
+#   porque ck_sesion_vigencia limita la vida de una sesión a 12 horas y una de hace 1 día ya no sería vigente.
 
 Característica: El enlace reemplaza la contraseña que la persona ya tenía
   Como profesor que ya entra con una contraseña asignada por Jefferson, quiero que mi enlace me deje escribir una propia,
@@ -18,7 +20,7 @@ Característica: El enlace reemplaza la contraseña que la persona ya tenía
   Antecedentes:
     Dado la cuenta activa "docente410@example.invalid" con rol PROFESOR y una credencial cuyo actualizado_en es de hace 8 días
     Y la contraseña "Clave-Vieja-2026!" de esa cuenta
-    Y una sesión vigente de esa cuenta abierta hace 1 día
+    Y una sesión vigente de esa cuenta abierta hace 1 hora
     Y un enlace pendiente de esa cuenta con el token T1, creado hace 1 hora, que vence en 7 días
 
   @spec018 @corte1 @US-165 @SC-043

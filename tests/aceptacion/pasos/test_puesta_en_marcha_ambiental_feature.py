@@ -366,24 +366,24 @@ def _seccion_con_plan(ctx: Escenario) -> None:
 
 # US-139. Las claves de cuentas reales en la rama principal (T023)
 
-@scenario(FEATURE, "Con la marca production y --produccion se guarda la clave de un correo real autorizado")
-def test_clave_con_produccion() -> None:
-    """T023."""
+@scenario(FEATURE, "Con la marca production un correo real se rechaza con CLAVES_DOMINIO")
+def test_clave_de_correo_real_rechazada_con_production() -> None:
+    """T023, cambio del 2026-12-09 (spec 018, US-171)."""
 
 
-@scenario(FEATURE, "Sin --produccion un correo real sigue rechazado en la rama principal")
-def test_clave_sin_produccion() -> None:
-    """T023."""
+@scenario(FEATURE, "En la rama principal un correo real sigue rechazado y el error no nombra ninguna bandera")
+def test_clave_de_correo_real_rechazada_sin_nombrar_bandera() -> None:
+    """T023, cambio del 2026-12-09 (spec 018, US-171)."""
 
 
-@scenario(FEATURE, "--produccion no admite el archivo de claves")
-def test_produccion_sin_archivo_de_claves() -> None:
-    """T023."""
+@scenario(FEATURE, "La bandera --produccion ya no existe")
+def test_la_bandera_produccion_ya_no_existe() -> None:
+    """T023, cambio del 2026-12-09 (spec 018, US-171)."""
 
 
-@scenario(FEATURE, "--produccion no crea ni reactiva cuentas")
-def test_produccion_no_crea_cuentas() -> None:
-    """T023."""
+@scenario(FEATURE, "asignar_claves.py no crea ni reactiva cuentas")
+def test_asignar_claves_no_crea_cuentas() -> None:
+    """T023, cambio del 2026-12-09 (spec 018, US-171)."""
 
 
 def herramienta() -> ModuleType:
@@ -426,14 +426,14 @@ def hash_de(ctx: Escenario, correo: str) -> str | None:
     return fila[0][0] if fila else None
 
 
-def test_el_guion_del_windows_pasa_produccion_solo_si_se_pide() -> None:
-    # Hallazgo de la revisión del 2026-12-07. Por el Windows, que es el camino hacia Neon, --produccion debe llegar al .sql.
+def test_el_guion_del_windows_ya_no_lleva_la_variable_produccion() -> None:
+    # Cambio del 2026-12-09 (spec 018, US-171): ningún correo real pasa por esta herramienta, así que el guion que viaja al
+    # Windows no tiene variable «produccion» y el .sql no la lee.
     modulo = herramienta()
     variables = {"HOST_NEON": "host.invalido", "HASH_0": "$argon2id$v=19$m=65536,t=3,p=4$AAAA$BBBB"}
-    con = modulo.guion_remoto(variables, [REAL], True)
-    sin = modulo.guion_remoto(variables, [REAL])
-    assert "-v ON_ERROR_STOP=1 -v produccion=1 -v correo=" in con
-    assert "produccion" not in sin.split("<<'SQL'")[0]
+    guion = modulo.guion_remoto(variables, ["docente410@example.invalid"])
+    assert "produccion" not in guion
+    assert "produccion" not in ASIGNAR.with_suffix(".sql").read_text(encoding="utf-8")
 
 
 @given(parsers.re(r'una base con la marca «abet\.entorno=production» y "(?P<correo>[^"]+)" como PROFESOR activo'))
@@ -460,50 +460,27 @@ def _production(ctx: Escenario) -> None:
     ctx.extras["correo"] = REAL
 
 
-@when(parsers.re(r'corre asignar_claves\.py con --produccion y la clave llega por getpass'))
-def _asigna_con_produccion(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
-    asignar(ctx, monkeypatch, capfd, "--produccion", "--correos", ctx.extras["correo"])
-
-
-@when(parsers.re(r'corre asignar_claves\.py sin --produccion'))
-def _asigna_sin_produccion(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
+@when(parsers.re(r'corre asignar_claves\.py para ese correo y la clave llegaría por getpass'))
+def _asigna_a_un_correo(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]) -> None:
     asignar(ctx, monkeypatch, capfd, "--correos", ctx.extras["correo"])
 
 
-@when(parsers.re(r'corre asignar_claves\.py con --produccion y --archivo-claves'))
-def _asigna_con_archivo(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str],
-                        tmp_path: Path) -> None:
-    ctx.extras["archivo_de_claves"] = tmp_path / "claves.txt"
-    asignar(ctx, monkeypatch, capfd, "--produccion", "--correos", "persona.real@ejemplo.test", "--archivo-claves",
-            str(ctx.extras["archivo_de_claves"]))
+@when(parsers.re(r'corre asignar_claves\.py con --produccion'))
+def _asigna_con_la_bandera_que_no_existe(ctx: Escenario, monkeypatch: pytest.MonkeyPatch,
+                                         capfd: pytest.CaptureFixture[str]) -> None:
+    # argparse sale con SystemExit(2) antes de que la herramienta pida ninguna clave.
+    with pytest.raises(SystemExit) as salida:
+        asignar(ctx, monkeypatch, capfd, "--produccion", "--correos", REAL)
+    impreso = capfd.readouterr()
+    ctx.extras["claves"] = [{"codigo": salida.value.code, "salida": impreso.out + impreso.err, "pedidas": 0}]
 
 
-@when(parsers.re(r'corre asignar_claves\.py con --produccion para ese correo y para "(?P<otro>[^"]+)", que no existe'))
+@when(parsers.re(r'corre asignar_claves\.py para ese correo y para "(?P<otro>[^"]+)", que no existe'))
 def _asigna_a_dos(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str], otro: str) -> None:
     # La herramienta se detiene en el primer rechazo, así que cada correo corre por separado.
     for correo in (ctx.extras["correo"], otro):
-        asignar(ctx, monkeypatch, capfd, "--produccion", "--correos", correo)
-
-
-@then(parsers.re(r'acceso\.credencial guarda solo su hash Argon2id'))
-def _guarda_el_hash(ctx: Escenario) -> None:
-    assert ultima(ctx)["codigo"] == 0, ultima(ctx)["salida"]
-    guardado = hash_de(ctx, ctx.extras["correo"])
-    assert guardado is not None and guardado.startswith("$argon2id$") and CLAVE not in guardado
-
-
-@then(parsers.re(r'ni la salida ni ningún archivo nuevo contienen la clave'))
-def _sin_la_clave(ctx: Escenario, tmp_path: Path) -> None:
-    assert CLAVE not in ultima(ctx)["salida"]
-    assert archivos_nuevos() == ctx.extras["archivos_antes"]
-    assert not any(CLAVE in archivo.read_text(encoding="utf-8", errors="ignore") for archivo in tmp_path.rglob("*")
-                   if archivo.is_file())
-
-
-@then(parsers.re(r'POST /api/sesion con ese correo y esa clave responde 200'))
-def _inicia_sesion(ctx: Escenario) -> None:
-    respuesta = ctx.api.cliente().post("/api/sesion", json={"correo": ctx.extras["correo"], "contrasena": CLAVE})
-    assert respuesta.status_code == 200, respuesta.text
+        asignar(ctx, monkeypatch, capfd, "--correos", correo)
+    ctx.extras["inexistente"] = otro
 
 
 @then(parsers.re(r'termina con CLAVES_DOMINIO y acceso\.credencial no cambia'))
@@ -512,13 +489,17 @@ def _rechazo_de_dominio(ctx: Escenario) -> None:
     assert ctx.uno("SELECT count(*) FROM acceso.credencial") == ctx.extras["credenciales_antes"]
 
 
+@then(parsers.re(r'el error no nombra --produccion'))
+def _sin_la_bandera(ctx: Escenario) -> None:
+    assert "produccion" not in ultima(ctx)["salida"].lower()
+
+
 @then(parsers.re(r'la salida es 2 antes de pedir ninguna clave y la base no cambia'))
 def _salida_2_sin_pedir(ctx: Escenario) -> None:
     assert ultima(ctx)["codigo"] == 2 and ultima(ctx)["pedidas"] == 0, ultima(ctx)["salida"]
-    assert "--archivo-claves" in ultima(ctx)["salida"]
+    assert "--produccion" in ultima(ctx)["salida"] and "unrecognized arguments" in ultima(ctx)["salida"]
     assert ctx.conteos() == ctx.antes
     assert ctx.uno("SELECT count(*) FROM acceso.credencial") == ctx.extras["credenciales_antes"]
-    assert not ctx.extras["archivo_de_claves"].exists()
 
 
 @then(parsers.re(r'termina con CLAVES_SIN_CUENTA en los dos correos y acceso\.credencial no cambia'))
@@ -527,7 +508,7 @@ def _sin_cuenta_en_los_dos(ctx: Escenario) -> None:
     assert len(corridas) == 2
     assert all(c["codigo"] == 1 and "CLAVES_SIN_CUENTA" in c["salida"] for c in corridas), corridas
     assert ctx.uno("SELECT count(*) FROM acceso.credencial") == ctx.extras["credenciales_antes"]
-    assert ctx.filas("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = 'persona.nueva@ejemplo.test'") == [(0,)]
+    assert ctx.filas("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = %s", ctx.extras["inexistente"]) == [(0,)]
     assert ctx.filas("SELECT activo FROM acceso.usuario_autorizado WHERE correo = %s", ctx.extras["correo"]) == [(False,)]
 
 

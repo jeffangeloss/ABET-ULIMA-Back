@@ -11,6 +11,10 @@
 # - "Pendiente" es un enlace sin usado_en y sin anulado_en, aunque haya vencido, y la base lo limita a uno por cuenta.
 # - T1 es el token del enlace anterior y T2 el del enlace nuevo, que se lee del archivo de la corrida.
 # - Horas relativas a la hora de la base. Cada fila que fija usado_en fija también creado_en.
+# - Cambio del 2026-12-09, tras la revisión de otro proveedor. El escenario «Quien activa mientras corre el reenvío tampoco
+#   recibe un enlace sin --incluir-con-clave» nace de un hallazgo de Copilot. Una activación que terminaba entre la
+#   comprobación de la contraseña y la anulación de los pendientes dejaba un enlace nuevo en una cuenta con contraseña.
+#   La conexión A ejecuta acceso.activar_cuenta y retiene la fila de T1 hasta que la corrida espera ese bloqueo.
 
 Característica: Jefferson reenvía un enlace vencido o perdido
   Como administrador técnico, quiero volver a correr la herramienta con el correo de quien no activó su cuenta para que el
@@ -64,6 +68,16 @@ Característica: Jefferson reenvía un enlace vencido o perdido
     Entonces la salida termina con el código 1
     Y el error comienza con "ENLACES_CON_CLAVE"
     Y el enlace usado conserva usado_en y no recibe anulado_en
+
+  @spec018 @corte1 @US-170 @SC-048
+  Escenario: Quien activa mientras corre el reenvío tampoco recibe un enlace sin --incluir-con-clave
+    Dado un enlace pendiente de "docente410@example.invalid" con el token T1
+    Y la conexión A con la transacción abierta después de ejecutar acceso.activar_cuenta con T1 y HC1, sin confirmar
+    Cuando Jefferson corre "generar_enlaces.py --local --correos docente410@example.invalid --aplicar --salida RAIZ_DE_SALIDA" y A confirma mientras la corrida espera el enlace de T1
+    Entonces la salida termina con el código 1
+    Y el error comienza con "ENLACES_CON_CLAVE"
+    Y el enlace usado conserva usado_en y no recibe anulado_en
+    Y no se crea ningún archivo
 
   @spec018 @corte1 @US-170 @SC-048
   Escenario: Si un correo de la lista se rechaza ningún enlace anterior se anula

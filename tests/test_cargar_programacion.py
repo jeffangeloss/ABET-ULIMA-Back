@@ -48,7 +48,7 @@ BASE = (
 )
 RECHAZADO = "Archivo rechazado. Nada se escribió."
 USO = "Uso: python -I db/herramientas/cargar_programacion.py --periodo 2026-2 --archivo RUTA [--aplicar]"
-CONTRASENA = "Los usuarios nuevos no tienen contraseña. Asígnela con asignar_claves.py o con el código por correo."
+CONTRASENA = "Los usuarios nuevos no tienen contraseña. Cada persona la escribe con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop)."
 
 
 def _modulo(nombre: str, ruta: Path) -> ModuleType:

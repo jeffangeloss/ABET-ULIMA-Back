@@ -433,7 +433,7 @@ def _declarar_410(conexion: psycopg.Connection, pis: tuple[str, ...] = ("5.1", "
 
 def test_br_mejora_11_controles_neon_trae_q16_y_q17() -> None:
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 24))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
     assert "mejora_borrador_pi" in consultas["Q16"] and "mejora_declaracion_pi" in consultas["Q16"]
     assert "CALIFICADO" in consultas["Q17"] and "PUBLICADA" in consultas["Q17"]
 
@@ -504,7 +504,7 @@ def test_br_mejora_11_q16_ve_un_codigo_que_salta_el_check(dueno: psycopg.Connect
 def test_br_mejora_11_controles_neon_cierra_con_q16_a_q23_desde_v1_17(base_desechable: ModuleType,
                                                                      base: Any) -> None:
     salida = base_desechable._psql(base.nombre, "-f", str(CONTROLES))
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas." in salida.splitlines()
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
     assert "Q23. Listas de categorías que no son canónicas o declaración con una sola lista llena (spec 017)." in salida
 
 
@@ -555,7 +555,7 @@ def test_br_mejora_25_controles_neon_se_detiene_si_el_rol_que_lee_no_ejecuta_la_
             assert "categorias_canonicas" in str(falla.value)
             conexion.execute(sql.SQL("GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO {}").format(rol))
             salida = base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
-            assert "RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas." in salida.splitlines()
+            assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
         finally:
             conexion.execute(sql.SQL("DROP OWNED BY {}").format(rol))
             conexion.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(rol))

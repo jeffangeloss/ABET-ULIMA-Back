@@ -69,7 +69,7 @@ RECHAZADO = "Archivo rechazado. Nada se escribió."
 EN_SECO = "Corrida en seco. Nada se escribió."
 GUARDADO = "Cambios guardados."
 SIN_CAMBIOS = "Sin cambios."
-CONTRASENA = "Los usuarios nuevos no tienen contraseña. Asígnela con asignar_claves.py o con el código por correo."
+CONTRASENA = "Los usuarios nuevos no tienen contraseña. Cada persona la escribe con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop)."
 BASE_RECHAZA = "La base rechazó la escritura y no guardó nada."
 BASE_NO_RESPONDE = "La base no responde y no se guardó nada."
 # Con --aplicar, la conexión pudo cortarse mientras viajaba el COMMIT o justo después, antes de FIN GUARDADO.
