@@ -1184,3 +1184,11 @@ def test_los_nombres_de_las_categorias_salen_en_el_orden_del_catalogo() -> None:
         "Contenido; Metodología; Alumnos; Articulación curricular")
     assert r18._nombres(["METODOLOGIA", "CONTENIDO"]) == "Contenido; Metodología"
     assert r18._nombres([]) == r18._nombres(None) == SIN_CLASIFICAR
+
+
+def test_la_meta_con_decimales_sale_con_coma_en_la_instruccion() -> None:
+    """Las metas de los escenarios son enteras, así que la fraccionaria se prueba sobre el escritor del texto (revisión del
+    2026-12-09, OpenCode). La meta llega como float por resultados.cifra."""
+    assert r18._meta_texto(72.5) == "72,5 %"
+    assert r18._meta_texto(65.0) == "65 %"
+    assert r18._meta_texto(80.0) == "80 %"

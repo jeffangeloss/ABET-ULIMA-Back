@@ -174,7 +174,11 @@ def _base_sembrada(ctx: Escenario) -> None:
 @when("db/pruebas/correr_pruebas.sh ejecuta Q23")
 def _ejecutar_q23_de_pruebas(ctx: Escenario) -> None:
     # correr_pruebas.sh arma control_cero con esta consulta y exige 0 filas. Aquí se corre la misma sobre esta base.
-    assert "('Q23'," in PRUEBAS_SQL.read_text(encoding="utf-8")
+    # El caso de Q23 en pruebas.sql, con sus cuatro escrituras malas, debe seguir ahí: el escenario de la CI de
+    # test_base_neon_feature.py corre correr_pruebas.sh entero (revisión del 2026-12-09, OpenCode).
+    pruebas = PRUEBAS_SQL.read_text(encoding="utf-8")
+    assert "('Q23'," in pruebas
+    assert "ok Q23 en 0 filas con la 410 clasificada" in pruebas, "pruebas.sql perdió el caso de Q23"
     assert _normal(_q23_de_pruebas_sql()) == _normal(_q23_de_neon()), "Q23 de pruebas.sql y de controles_neon.sql difieren"
     ctx.extras["columnas"], ctx.extras["filas"] = _correr_q23(ctx.api.dueno)
 

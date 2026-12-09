@@ -10,7 +10,9 @@
 -- de la base. Q16 y Q17 leen las tablas de V1_15 y corren solo si la base ya las tiene, así que el archivo sigue
 -- sirviendo en una rama anterior a V1_15. Q22 lista las cuentas activas de example.invalid solo si la base lleva la marca abet.entorno=production, así que en develop
 -- no avisa. Q23 lee las listas de categorías de V1_17 y corre solo si la base ya tiene abet.categorias_canonicas, así que en una base de V1_15
--- o V1_16 se omite sin error. Al final informa si las veintidós consultas devuelven 0 filas, con Q22 y Q23 en la suma. El texto del RESULTADO
+-- o V1_16 se omite sin error. Q23 llama a abet.categorias_canonicas, que abet_respaldo ejecuta por el EXECUTE que PUBLIC
+-- conserva en Neon; si alguien lo revoca, el archivo se detiene con permiso denegado y la salida 3 hasta que abet_respaldo
+-- reciba la concesión (revisión del 2026-12-09). Al final informa si las veintidós consultas devuelven 0 filas, con Q22 y Q23 en la suma. El texto del RESULTADO
 -- nombra Q01 a Q14 y Q16 a Q23 desde V1_17, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
 -- si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra

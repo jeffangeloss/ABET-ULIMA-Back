@@ -40,7 +40,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T039 [Back] [P2] Pruebas y después la lista de textos, una fila por texto, con sección, tipo, campo y categorías, y el escritor de celdas común [US-154] · 1,5 h · 2026-12-09
 - [x] T040 [Back] [P1] Pasos de pytest-bdd de los 44 escenarios P1 del Back, `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff de las P1, que fue el flujo adversarial de diez agentes Claude Opus sobre el diff de un autor Claude Sonnet, más Copilot gpt-6-luna [US-143..US-147] · 1,5 h · 2026-12-08
 - [x] T041 [Back] [P1] Barrido de `specs/017-clasificacion-y-sintesis` y de las pruebas de la 017 con los patrones de un código de 8 dígitos fuera de 99000001 a 99000099 y de un correo fuera de `example.invalid` y `ejemplo.test`, sin lista de nombres reales en git. Los archivos de la 017 escriben el rango 99000001 a 99000099, y el barrido solo marca códigos de 8 dígitos fuera de él y correos fuera de `example.invalid` y `ejemplo.test`, sin otra excepción. Se corre otra vez en T085 con los archivos de las P2 (tarea sin historia) · 0,5 h · 2026-12-08
-- [ ] T042 [Back] [P2] Pasos de pytest-bdd de los 38 escenarios P2 del Back, `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff de las P2 [US-151..US-155] · 1,5 h
+- [x] T042 [Back] [P2] Pasos de pytest-bdd de los 38 escenarios P2 del Back, `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff de las P2 [US-151..US-155] · 1,5 h · 2026-12-09 (pasos de los 38 escenarios en `test_r18_feature.py`, `test_sintesis_por_pi_feature.py` y `test_controles_017_feature.py`, preflight sin fallas y revisión de Copilot gpt-6-luna y OpenCode deepseek-v4.1-flash-free, con sus cuatro hallazgos resueltos en la tabla de `audit.md`)
 
 ## Fase 4 · Front
 
@@ -60,13 +60,13 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T062 [Back] [P1] La ruta 20 y el R-17 de una sección salen igual celda por celda antes y después del cambio Las dos comprobaciones son `tests/test_api_mejora.py::test_br_mejora_20_la_ruta_20_sale_igual_con_una_carga_declarada_con_categorias_y_otra_sin_ellas` para la ruta 20 y `tests/aceptacion/pasos/test_clasificacion_feature.py::test_r17_igual` para el R-17 [US-146] · 0,5 h · 2026-12-08
 - [x] T063 [Back] [P1] `python scripts/matriz_cumplimiento.py --front <ruta del Front> --comprobar` sin huecos y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde, que se repite al cierre de las P2 en T085 con US-151 a US-156 [US-143..US-150] · 0,25 h · 2026-12-08
 - [x] T064 [Front] [P1] Capturas de antes y después de P4 a 1100 y 375 px, con la API simulada y datos inventados, fuera del repositorio [US-148] [US-149] · 0,5 h · 2026-12-08 (Front ead12a9; las capturas de antes y después de P4 a 1100 y 375 px están en la carpeta del scratchpad, fuera del repositorio)
-- [ ] T065 [Back] [P2] Suite completa y `bash db/pruebas/correr_pruebas.sh` con las pruebas de las P2 y la cifra de la corrida de T060, en la Mac con su clúster desechable propio y en la CI (enmienda del 2026-12-08) [US-151..US-155] · 0,25 h
+- [x] T065 [Back] [P2] Suite completa y `bash db/pruebas/correr_pruebas.sh` con las pruebas de las P2 y la cifra de la corrida de T060, en la Mac con su clúster desechable propio y en la CI (enmienda del 2026-12-08) [US-151..US-155] · 0,25 h · 2026-12-09 (3651 aprobadas, 15 omitidas y 0 fallas en 514 s en la Mac y «RESULTADO: todo pasó», en la tabla de corridas de `audit.md`, y la CI del PR #97)
 - [x] T066 [Front] [P2] `npx playwright test` del humo de T056 con `EXIGIR_CLASIFICACION` en 0 y en 1, contra la API local [US-156] · 0,25 h · 2026-12-09
 
 ## Fase 6 · Auditoría
 
 - [x] T070 [Back] [P1] `audit.md` con historia, escenario, prueba y resultado de los 64 escenarios P1 (76 casos), las corridas, la revisión y lo que no se verificó Con las 20 filas del Front y la sección de la revisión adversarial [US-143..US-150] · 0,5 h · 2026-12-08
-- [ ] T071 [Back] [P2] Parte P2 de `audit.md`, con los 42 escenarios P2 (42 casos, US-151..US-156), sus corridas, la revisión y lo que no se verificó, de modo que `audit.md` cubre los 106 escenarios (118 casos) [US-151..US-156] · 0,5 h
+- [x] T071 [Back] [P2] Parte P2 de `audit.md`, con los 42 escenarios P2 (42 casos, US-151..US-156), sus corridas, la revisión y lo que no se verificó, de modo que `audit.md` cubre los 106 escenarios (118 casos) [US-151..US-156] · 0,5 h · 2026-12-09 («Parte P2, síntesis por PI del R-18» de `audit.md`, con los 42 escenarios, las corridas, las mutaciones, la revisión y lo que no se verificó)
 
 ## Fase 7 · Despliegue y puesta en marcha
 

@@ -535,6 +535,33 @@ def test_br_mejora_25_controles_neon_falla_si_q23_devuelve_una_fila(base_desecha
     assert CAUSA not in str(falla.value) and "OTRA" not in str(falla.value)
 
 
+def test_br_mejora_25_controles_neon_se_detiene_si_el_rol_que_lee_no_ejecuta_la_funcion(
+        base_desechable: ModuleType) -> None:
+    # Revisión del 2026-12-09 (Copilot). Q23 llama a abet.categorias_canonicas, que abet_respaldo ejecuta en Neon por el
+    # EXECUTE que PUBLIC conserva. Si alguien revoca ese EXECUTE, el archivo se detiene con permiso denegado y la salida 3
+    # de psql (ON_ERROR_STOP), sin llegar a un RESULTADO en cero. Con la concesión al rol, vuelve a cerrar en cero.
+    with base_desechable.abierta() as propia:
+        nombre = f"{propia.nombre}_lectura"[:63]
+        rol = sql.Identifier(nombre)
+        conexion = psycopg.connect(propia.conexion, autocommit=True)
+        try:
+            conexion.execute(sql.SQL("CREATE ROLE {} LOGIN").format(rol))
+            conexion.execute(sql.SQL("GRANT USAGE ON SCHEMA abet, acceso TO {}").format(rol))
+            conexion.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA abet, acceso TO {}").format(rol))
+            conexion.execute("REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM PUBLIC")
+            with pytest.raises(base_desechable.ErrorDeBase) as falla:
+                base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
+            assert "sale con el código 3" in str(falla.value)
+            assert "categorias_canonicas" in str(falla.value)
+            conexion.execute(sql.SQL("GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO {}").format(rol))
+            salida = base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
+            assert "RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas." in salida.splitlines()
+        finally:
+            conexion.execute(sql.SQL("DROP OWNED BY {}").format(rol))
+            conexion.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(rol))
+            conexion.close()
+
+
 def test_br_mejora_11_controles_neon_sigue_sirviendo_antes_de_v1_15(base_desechable: ModuleType) -> None:
     with base_desechable.abierta(hasta=(1, 14)) as anterior:
         salida = base_desechable._psql(anterior.nombre, "-f", str(CONTROLES))
