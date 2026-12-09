@@ -15,6 +15,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - `asignar_claves.py` y `asignar_claves.sql` quedan solo para las cuentas de prueba de `example.invalid` (`CLAVES_DOMINIO`) y pierden `--produccion` (US-171).
 - `crear_rol_app.sql` concede a `abet_app` solo el EXECUTE de las dos funciones nuevas, sin acceso a la tabla de enlaces, y `crear_roles_lectura.sql` exige que ningún rol de lectura ejecute una función `SECURITY DEFINER`. En una base con V1_18, `controles_neon.sql` termina con «RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.».
 
+### Corregido
+
+- El R-17 muestra entera la descripción del instrumento de cada PI. La plantilla solo ajusta el texto en G17, así que desde el segundo PI la descripción salía en una sola línea, cortada en G:I. Cada celda G del bloque I toma ahora la letra de G17 (Calibri 9, en negrita y del mismo azul que el resto del bloque) y su alineación, y su fila crece si la descripción del PI o la del instrumento no cabe en el alto de la plantilla, sin pasar de 409 puntos (BR-R17-11, cambio del 2026-12-09).
+
 ## [0.6.0] - 2026-12-09
 
 ### Agregado

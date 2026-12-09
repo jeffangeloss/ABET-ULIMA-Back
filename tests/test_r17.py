@@ -1220,8 +1220,13 @@ def test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta(r17_corr
     assert _ocultas(hoja, (29, 30, 31, 34, 35, 36)) == []
 
 
-def _libro_inventado(cantidad_de_pi: int, mediciones: int) -> openpyxl.Workbook:
-    """Un R-17 armado con r17._libro() y datos inventados, sin base: los PI 5.1 en adelante y niveles de 1 a 4."""
+def _libro_inventado(cantidad_de_pi: int, mediciones: int, *, descripcion_pi: str | None = None,
+                     descripcion_instrumento: str | dict[str, str | None] | None = None) -> openpyxl.Workbook:
+    """Un R-17 armado con r17._libro() y datos inventados, sin base: los PI 5.1 en adelante y niveles de 1 a 4.
+
+    Sin descripcion_pi, cada PI se describe como «PI 5.1 inventado». Sin descripcion_instrumento, G queda vacía, un texto
+    va a todos los PI y un diccionario da el de cada PI por su código.
+    """
     pis = [f"5.{i + 1}" for i in range(cantidad_de_pi)]
     medidas = [{"so_numero": 5, "pi": pis[k % cantidad_de_pi], "estudiante": str(99000000 + k),
                 "nivel_original": 1 + k % 4} for k in range(mediciones)]
@@ -1236,8 +1241,10 @@ def _libro_inventado(cantidad_de_pi: int, mediciones: int) -> openpyxl.Workbook:
                       "n_esperado_o_superior": cuenta[2] + cuenta[3], "n_sin_evidencia": 0, "n_total": len(niveles),
                       "pct_logro_sobre_calificados": logro, "pct_logro_sobre_total_con_sin_evidencia": logro,
                       "meta_logro_pct": Decimal("70.00")})
-    plan = {pi: {"codigo": pi, "descripcion": f"PI {pi} inventado", "instrumento": "Examen",
-                 "descripcion_instrumento": None} for pi in pis}
+    instrumentos = (descripcion_instrumento if isinstance(descripcion_instrumento, dict)
+                    else dict.fromkeys(pis, descripcion_instrumento))
+    plan = {pi: {"codigo": pi, "descripcion": descripcion_pi or f"PI {pi} inventado", "instrumento": "Examen",
+                 "descripcion_instrumento": instrumentos.get(pi)} for pi in pis}
     cuerpo = {"carga_id": 1, "seccion": {"numero": "410", "asignatura": "Asignatura Inventada", "periodo": "2026-2"},
               "nombre_archivo": "export.xlsx", "hoja": "Hoja1", "filas_de_datos": mediciones,
               "filas_leidas": mediciones, "filas_aceptadas": mediciones, "filas_rechazadas": 0, "sha256": "ab" * 32,
@@ -1267,6 +1274,104 @@ def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(
     assert _ocultas(hoja, (24, 25, 26)) == []
     # Lo que no debe pasar: las filas de PI sin uso del bloque I siguen ocultas, y nada más.
     assert ocultas == [17 + i for i in range(cantidad_de_pi, 3)]
+
+
+# Textos inventados del largo máximo que admite la base, varchar(300) en abet.pi.descripcion y varchar(400) en
+# abet.plan_medicion.descripcion_instrumento (BR-R17-11).
+PI_MAS_LARGO = ("Texto de prueba del indicador con palabras de largo común. " * 6)[:300].rstrip()
+INSTRUMENTO_MAS_LARGO = ("Texto de prueba del instrumento con palabras de largo común. " * 7)[:400].rstrip()
+# Altos calculados a mano con las medidas de la plantilla, sin alto_de_fila_del_bloque_i(). C17:D17 mide 46 caracteres de
+# 11 puntos, que con letra de 10 son 50,6, y el 90 % deja 45 por línea, así que los 300 caracteres del PI ocupan 7 líneas
+# de 15 × 10/11 puntos. G17:I17 mide 64, que con letra de 9 son 78,2, y el 90 % deja 70 por línea, así que los 400 del
+# instrumento ocupan 6 líneas de 15 × 9/11 puntos. Cada alto suma 4 puntos de margen.
+ALTO_CON_EL_PI_MAS_LARGO = 7 * 15 * 10 / 11 + 4  # 99,45 puntos
+ALTO_CON_EL_INSTRUMENTO_MAS_LARGO = 6 * 15 * 9 / 11 + 4  # 77,64 puntos
+
+
+def _letra(celda: Any) -> tuple[Any, ...]:
+    """Nombre, tamaño, negrita, cursiva y color de la letra de una celda."""
+    letra = celda.font
+    return (letra.name, letra.sz, letra.b, letra.i, getattr(letra.color, "theme", None),
+            getattr(letra.color, "tint", None))
+
+
+@pytest.mark.parametrize("cantidad_de_pi", [1, 3, 6])
+@pytest.mark.parametrize(("descripcion_pi", "esperado"),
+                         [(PI_MAS_LARGO, ALTO_CON_EL_PI_MAS_LARGO), (None, ALTO_CON_EL_INSTRUMENTO_MAS_LARGO)],
+                         ids=["pi_e_instrumento_largos", "solo_el_instrumento_largo"])
+def test_br_r17_11_cada_descripcion_del_instrumento_ajusta_su_texto_como_g17_y_su_fila_la_muestra_entera(
+    cantidad_de_pi: int, descripcion_pi: str | None, esperado: float, tmp_path: Path,
+) -> None:
+    _libro_inventado(cantidad_de_pi, 40, descripcion_pi=descripcion_pi,
+                     descripcion_instrumento=INSTRUMENTO_MAS_LARGO).save(tmp_path / "largo.xlsx")
+    _libro_inventado(cantidad_de_pi, 40).save(tmp_path / "corto.xlsx")
+    hoja, corta = _libro(tmp_path / "largo.xlsx")[HOJA], _libro(tmp_path / "corto.xlsx")[HOJA]
+    plantilla = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    modelo = plantilla["G17"]
+    # Los textos de prueba no caben en el alto de la plantilla, así que la fila tiene que crecer. Con el PI corto, el alto
+    # lo pone solo la descripción del instrumento, que es la que salía cortada en la 0.6.0.
+    assert esperado > max(plantilla.row_dimensions[fila].height for fila in (17, 18, 19))
+    filas_de_pi = range(17, 17 + cantidad_de_pi)
+    for fila in filas_de_pi:
+        celda = hoja[f"G{fila}"]
+        assert celda.value == INSTRUMENTO_MAS_LARGO
+        # Hasta la 0.6.0 solo G17 ajustaba el texto, y de G18 en adelante la descripción salía en una línea, cortada.
+        assert celda.alignment.wrap_text is True
+        assert (celda.alignment.horizontal, celda.alignment.vertical) == (modelo.alignment.horizontal,
+                                                                          modelo.alignment.vertical)
+        assert _letra(celda) == _letra(modelo)
+        # Premisa y no parte del arreglo: la plantilla ya ajusta el texto en C, así que el PI solo necesita el alto.
+        assert hoja[f"C{fila}"].alignment.wrap_text is True
+        assert hoja.row_dimensions[fila].height == pytest.approx(esperado)
+    # Lo que no debe pasar: fuera de las filas de PI del bloque I, ni la fila que lo separa del bloque II ni las del
+    # bloque II cambian de alto.
+    otras = [fila for fila in range(1, max(hoja.max_row, corta.max_row) + 1) if fila not in filas_de_pi]
+    assert [hoja.row_dimensions[fila].height for fila in otras] == [corta.row_dimensions[fila].height for fila in otras]
+
+
+def test_br_r17_11_el_alto_de_una_fila_del_bloque_i_sale_de_las_medidas_de_la_plantilla_y_no_pasa_de_409() -> None:
+    plantilla = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    ancho = {columna: plantilla.column_dimensions[columna].width for columna in "CDGHI"}
+    # El ancho de C17:D17 y de G17:I17, hacia abajo, y la letra de C17 y de G17 salen de la plantilla.
+    assert r17.MEDIDAS_DEL_BLOQUE_I == ((int(ancho["C"] + ancho["D"]), plantilla["C17"].font.sz),
+                                        (int(ancho["G"] + ancho["H"] + ancho["I"]), plantilla["G17"].font.sz))
+    # Cada texto cuenta por sí mismo, el del PI en C:D y el del instrumento en G:I, y la fila toma el mayor.
+    assert r17.alto_de_fila_del_bloque_i(PI_MAS_LARGO, None) == pytest.approx(ALTO_CON_EL_PI_MAS_LARGO)
+    assert r17.alto_de_fila_del_bloque_i(None, INSTRUMENTO_MAS_LARGO) == pytest.approx(ALTO_CON_EL_INSTRUMENTO_MAS_LARGO)
+    assert r17.alto_de_fila_del_bloque_i(PI_MAS_LARGO, INSTRUMENTO_MAS_LARGO) == pytest.approx(ALTO_CON_EL_PI_MAS_LARGO)
+    assert r17.alto_de_fila_del_bloque_i(None, None) == 0.0
+    # Lo que no debe pasar: ni un texto que la base no admite lleva la fila más allá del tope de Excel.
+    assert r17.alto_de_fila_del_bloque_i("x" * 5000, "x" * 5000) == 409.0
+
+
+def test_br_r17_11_cada_fila_del_bloque_i_toma_el_alto_y_el_estilo_de_sus_propios_textos(tmp_path: Path) -> None:
+    ruta = tmp_path / "r17.xlsx"
+    _libro_inventado(3, 40, descripcion_instrumento={"5.1": "Texto de prueba corto.", "5.2": INSTRUMENTO_MAS_LARGO,
+                                                     "5.3": None}).save(ruta)
+    hoja = _libro(ruta)[HOJA]
+    plantilla = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    # Solo crece la fila de 5.2, cuya descripción del instrumento no cabe. Lo que no debe pasar: que su alto llegue a la
+    # fila de 5.1, que cabe, o a la de 5.3, que no tiene descripción.
+    assert [hoja.row_dimensions[fila].height for fila in (17, 18, 19)] == pytest.approx(
+        [plantilla.row_dimensions[17].height, ALTO_CON_EL_INSTRUMENTO_MAS_LARGO, plantilla.row_dimensions[19].height])
+    # G19 queda vacía, pero con la letra y el ajuste de G17, como las demás G del bloque I.
+    assert hoja["G19"].value is None
+    for fila in (17, 18, 19):
+        assert hoja[f"G{fila}"].alignment.wrap_text is True
+        assert _letra(hoja[f"G{fila}"]) == _letra(plantilla["G17"])
+
+
+def test_br_r17_11_con_textos_que_caben_ninguna_fila_cambia_de_alto(tmp_path: Path) -> None:
+    ruta = tmp_path / "r17.xlsx"
+    _libro_inventado(6, 40, descripcion_instrumento="Texto de prueba corto.").save(ruta)
+    hoja = _libro(ruta)[HOJA]
+    plantilla = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    alto = {fila: plantilla.row_dimensions[fila].height for fila in (17, 18, 19, 24, 25, 26)}
+    # Lo que no debe pasar: una descripción que cabe no agranda su fila. Las filas 20 a 22 copian el alto de la 19, y el
+    # bloque II, desplazado tres filas por los PI 5.4 a 5.6, conserva el suyo.
+    assert [hoja.row_dimensions[fila].height for fila in range(17, 23)] == [alto[17], alto[18]] + [alto[19]] * 4
+    assert [hoja.row_dimensions[fila].height for fila in range(27, 33)] == [alto[24], alto[25]] + [alto[26]] * 4
+    assert all(hoja[f"G{fila}"].alignment.wrap_text for fila in range(17, 23))
 
 
 def test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva() -> None:
