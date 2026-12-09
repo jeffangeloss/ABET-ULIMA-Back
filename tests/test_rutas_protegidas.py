@@ -60,8 +60,8 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
             ("GET", "/api/resumen-curso/evolucion"), ("GET", "/api/resumen-carrera/competencias"),
             ("GET", "/api/resumen-carrera/competencias/evolucion")} <= set(respuestas)
     assert len(respuestas) >= 8, sorted(respuestas)
+    R.exigir_401(respuestas)
     for (metodo, camino), respuesta in respuestas.items():
-        assert respuesta.status_code == 401, f"{metodo} {camino} responde {respuesta.status_code} sin sesión"
         assert respuesta.json() == R.VENCIDA, f"{metodo} {camino}"
         assert respuesta.headers["cache-control"] == "no-store", f"{metodo} {camino}"
     # La ruta 19 sin sesión no entrega ningún .zip, ni en el recorrido (que solo manda identificadores, así que sale sin
@@ -80,7 +80,9 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
 def test_br_acceso_10_las_rutas_publicas_no_piden_la_sesion(api: Any) -> None:
     cliente = api.cliente()
     publicas = [(m, c) for m, c in R.operaciones(cliente) if (m, c) in R.PUBLICAS]
-    assert {("POST", "/api/sesion"), ("DELETE", "/api/sesion"), ("GET", "/api/openapi.json")} <= set(publicas)
+    # Las rutas 26 y 27 de la spec 018 entran a la lista pública y deben estar registradas de verdad, no solo nombradas.
+    assert {("POST", "/api/sesion"), ("DELETE", "/api/sesion"), ("GET", "/api/openapi.json"),
+            ("POST", "/api/activacion"), ("POST", "/api/activacion/consulta")} <= set(publicas)
     for metodo, camino in publicas:
         assert cliente.request(metodo, camino).status_code != 401, f"{metodo} {camino}"
 

@@ -35,8 +35,8 @@ Pasos. respaldo (respaldar_neon.sh, solo con --aplicar), huella_antes (huella_am
 con el entorno neon hasta la versión 1.14, V1_12 a V1_14), alcance_ambiental (alcance_coordinacion_ambiental.sql),
 despliegue (el Back con el _ALCANCE nuevo, que Jefferson despliega y confirma con --back-desplegado), plan_quimica
 (plan_quimica_2026_1.sql), programacion (cargar_programacion.py con --periodo 2026-1), coordinacion
-(registrar_coordinacion.py, T032), contrasenas (herramientas_neon/asignar_claves.py con getpass, que la siembra
-nunca corre), huella_despues (la misma huella de Ambiental que antes) y controles (controles_neon.sql).
+(registrar_coordinacion.py, T032), contrasenas (cada persona la escribe con el enlace de activación de generar_enlaces.py,
+que la siembra nunca corre), huella_despues (la misma huella de Ambiental que antes) y controles (controles_neon.sql).
 
 Comprobación previa, antes de cualquier paso. Con --rama principal y --aplicar exige --confirmo-principal y, sin
 él, termina con 2 antes de conectarse. Lee GUARDIA_DATOS_INVENTADOS, el valor de la API de la rama que llega por
@@ -115,7 +115,7 @@ PASOS = (
          ("{python}", "-I", "db/herramientas/registrar_coordinacion.py", "--asignatura", ASIGNATURA, "--periodo", PERIODO),
          ("{python}", "-I", "db/herramientas/registrar_coordinacion.py", "--asignatura", ASIGNATURA, "--periodo", PERIODO,
           "--aplicar"), tras_migraciones=True),
-    Paso("contrasenas", "contraseñas, que Jefferson asigna con asignar_claves.py y getpass", None, None),
+    Paso("contrasenas", "contraseñas, que cada persona escribe con el enlace de generar_enlaces.py (en la vista previa, --rama develop)", None, None),
     Paso("huella_despues", "huella de Ambiental después de sembrar",
          (*PSQL, "-f", "db/plataforma/neon/huella_ambiental.sql"), (*PSQL, "-f", "db/plataforma/neon/huella_ambiental.sql")),
     Paso("controles", "consultas de control Q01 a Q14 y Q18 a Q21", (*PSQL, "-f", "db/plataforma/neon/controles_neon.sql"),
@@ -247,8 +247,8 @@ def main(argv: list[str] | None = None) -> int:
             print("El Back con el _ALCANCE nuevo va desplegado antes del plan de Química.")
             continue
         if paso.nombre == "contrasenas":
-            print("Las contraseñas las asigna Jefferson con herramientas_neon/asignar_claves.py desde el Windows, con "
-                  "getpass. La siembra no las escribe.")
+            print("Cada persona escribe su contraseña con el enlace de activación que Jefferson genera con generar_enlaces.py "
+                  "(en la vista previa, --rama develop). La siembra no las escribe.")
             continue
         if paso.tras_migraciones and not argumentos.aplicar:
             if pendientes_en_seco is None:

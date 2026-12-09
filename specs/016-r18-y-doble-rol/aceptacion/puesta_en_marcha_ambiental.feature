@@ -90,30 +90,32 @@ Característica: Puesta en marcha de Ambiental en la rama principal
     Cuando "direccion.amb@example.invalid" pide GET /api/secciones con periodo "2026-2"
     Entonces la sección 410 de 450004 trae tiene_plan igual a true y los PI 6.1 y 6.2
 
+  # Cambio del 2026-12-09 (spec 018, US-171): asignar_claves.py ya no guarda la clave de un correo real con ninguna marca,
+  # ni existe la bandera --produccion. Las personas reales escriben su contraseña con un enlace (generar_enlaces.py). Los
+  # cuatro escenarios de US-139 siguen siendo cuatro y ahora prueban ese rechazo.
   @spec016 @corte1 @US-139
-  Escenario: Con la marca production y --produccion se guarda la clave de un correo real autorizado
+  Escenario: Con la marca production un correo real se rechaza con CLAVES_DOMINIO
     Dado una base con la marca «abet.entorno=production» y "persona.real@ejemplo.test" como PROFESOR activo
-    Cuando corre asignar_claves.py con --produccion y la clave llega por getpass
-    Entonces acceso.credencial guarda solo su hash Argon2id
-    Y ni la salida ni ningún archivo nuevo contienen la clave
-    Y POST /api/sesion con ese correo y esa clave responde 200
-
-  @spec016 @corte1 @US-139
-  Escenario: Sin --produccion un correo real sigue rechazado en la rama principal
-    Dado una base con la marca «abet.entorno=production» y "persona.real@ejemplo.test" como PROFESOR activo
-    Cuando corre asignar_claves.py sin --produccion
+    Cuando corre asignar_claves.py para ese correo y la clave llegaría por getpass
     Entonces termina con CLAVES_DOMINIO y acceso.credencial no cambia
 
   @spec016 @corte1 @US-139
-  Escenario: --produccion no admite el archivo de claves
+  Escenario: En la rama principal un correo real sigue rechazado y el error no nombra ninguna bandera
+    Dado una base con la marca «abet.entorno=production» y "persona.real@ejemplo.test" como PROFESOR activo
+    Cuando corre asignar_claves.py para ese correo y la clave llegaría por getpass
+    Entonces termina con CLAVES_DOMINIO y acceso.credencial no cambia
+    Y el error no nombra --produccion
+
+  @spec016 @corte1 @US-139
+  Escenario: La bandera --produccion ya no existe
     Dado una base con la marca «abet.entorno=production»
-    Cuando corre asignar_claves.py con --produccion y --archivo-claves
+    Cuando corre asignar_claves.py con --produccion
     Entonces la salida es 2 antes de pedir ninguna clave y la base no cambia
 
   @spec016 @corte1 @US-139
-  Escenario: --produccion no crea ni reactiva cuentas
-    Dado una base con la marca «abet.entorno=production» y "persona.baja@ejemplo.test" con activo falso
-    Cuando corre asignar_claves.py con --produccion para ese correo y para "persona.nueva@ejemplo.test", que no existe
+  Escenario: asignar_claves.py no crea ni reactiva cuentas
+    Dado una base con la marca «abet.entorno=production» y "persona.baja@example.invalid" con activo falso
+    Cuando corre asignar_claves.py para ese correo y para "persona.nueva@example.invalid", que no existe
     Entonces termina con CLAVES_SIN_CUENTA en los dos correos y acceso.credencial no cambia
 
   @spec016 @corte1 @US-140

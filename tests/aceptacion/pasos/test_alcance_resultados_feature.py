@@ -163,8 +163,11 @@ def _con_seccion_id(ctx: Escenario, periodo: str, numero: str, asignatura: str) 
 @given("la lista cerrada de rutas públicas, que son POST /api/sesion, DELETE /api/sesion, POST /api/sesion/codigo "
        "cuando exista y GET /api/openapi.json")
 def _lista_publica(ctx: Escenario) -> None:
-    assert _rutas_registradas().PUBLICAS == {("POST", "/api/sesion"), ("DELETE", "/api/sesion"),
-                                             ("POST", "/api/sesion/codigo"), ("GET", "/api/openapi.json")}
+    # Las rutas 26 y 27 de la spec 018 (BR-ACCESO-24) son las dos únicas rutas públicas nuevas: la lista pasa de cuatro a seis.
+    publicas = _rutas_registradas().PUBLICAS
+    assert publicas - {("POST", "/api/activacion"), ("POST", "/api/activacion/consulta")} == {
+        ("POST", "/api/sesion"), ("DELETE", "/api/sesion"), ("POST", "/api/sesion/codigo"), ("GET", "/api/openapi.json")}
+    assert len(publicas) == 6
 
 
 @when("una prueba recorre todas las rutas registradas en la aplicación y llama a cada una sin la cookie abet_sesion")

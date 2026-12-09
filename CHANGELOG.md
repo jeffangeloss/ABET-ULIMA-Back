@@ -4,7 +4,23 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Licencia MIT en `LICENSE`. El código del repositorio, que ya era público, puede reutilizarse con esa licencia.
+- Spec 018, activación de la cuenta por enlace personal de un solo uso (US-157 a US-174). V1_18 crea `acceso.enlace_activacion`, que guarda solo el SHA-256 del token y admite un enlace pendiente por cuenta, y las funciones `acceso.consultar_enlace(text)` y `acceso.activar_cuenta(text, text)`, `SECURITY DEFINER` con `search_path` fijo, que calculan el hash adentro y bloquean la fila con `FOR UPDATE` (BR-ACCESO-21, BR-ACCESO-24 y BR-ACCESO-25). Las rutas públicas 26 (`POST /api/activacion/consulta`) y 27 (`POST /api/activacion`) responden un 410 único `ENLACE_NO_SIRVE` para el enlace vencido, usado, anulado o desconocido, llevan `Cache-Control: no-store` y, al activar, cierran la sesión anterior y abren una nueva con sus dos cookies (BR-ACCESO-22 y BR-ACCESO-23).
+- `db/herramientas/generar_enlaces.py` genera en la Mac los enlaces, manda a la base solo los correos y los hashes, anula el pendiente anterior en la misma transacción y deja fuera de git un mensaje por profesor y `resumen.csv`, sin enviar correos. Una cuenta con contraseña recibe un enlace solo con `--incluir-con-clave`, y esa comprobación va después de anular los pendientes, para que una activación que termina mientras corre la herramienta también la detenga (BR-ACCESO-26).
+- Consultas de control Q24 y Q25 en `db/pruebas/pruebas.sql` y en `db/plataforma/neon/controles_neon.sql` (US-172). Q24 lista el enlace pendiente y vigente de una cuenta dada de baja y el enlace usado de una cuenta sin credencial, y Q25, informativa, cuenta las contraseñas de personas reales que ningún enlace reemplazó. Las dos se omiten en una base anterior a V1_18.
+
 ### Cambiado
+
+- `asignar_claves.py` y `asignar_claves.sql` quedan solo para las cuentas de prueba de `example.invalid` (`CLAVES_DOMINIO`) y pierden `--produccion` (US-171).
+- `crear_rol_app.sql` concede a `abet_app` solo el EXECUTE de las dos funciones nuevas, sin acceso a la tabla de enlaces, y `crear_roles_lectura.sql` exige que ningún rol de lectura ejecute una función `SECURITY DEFINER`. En una base con V1_18, `controles_neon.sql` termina con «RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.».
+
+### Corregido
+
+- El R-17 muestra entera la descripción del instrumento de cada PI. La plantilla solo ajusta el texto en G17, así que desde el segundo PI la descripción salía en una sola línea, cortada en G:I. Cada celda G del bloque I toma ahora la letra de G17 (Calibri 9, en negrita y del mismo azul que el resto del bloque) y su alineación, y su fila crece si la descripción del PI o la del instrumento no cabe en el alto de la plantilla, sin pasar de 409 puntos (BR-R17-11, cambio del 2026-12-09).
+
+### Cambiado (spec 011, sin fusionar)
 
 - T030 a T032 de la spec 011 suman la ruta 23 (`GET /api/resumen-curso/evolucion`) y las rutas 24 y 25 (`GET /api/resumen-carrera/competencias` y `GET /api/resumen-carrera/competencias/evolucion`), con el filtro de profesor y el alcance de la coordinación, para P9 y P10.
 - `sembrar_demostracion.py` se detiene antes de escribir ante una base sin la marca `abet.entorno`, salvo en el clúster desechable de `scripts/api_local.sh`.
@@ -12,6 +28,31 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - T020, T021 y T023 de la spec 011 suman dos semillas inventadas, la del historial de 5643 en 2025-1 y 2025-2 y la de competencias de Ambiental en 2024-2, en seco salvo con `-v aplicar=1`. El ensayo de capacitación acepta manifiestos de uno o varios PI y concilia cada PI por separado, con `SIN_EVIDENCIA` fuera del denominador de calificados. La guarda de la semilla de Química de la spec 008 acepta los alcances históricos de 5643 y sigue rechazando los de otro curso.
 - T022 de la spec 011 incorpora siete maestras inventadas y su oráculo. El generador acepta varios PI en un solo export por sección y conserva el manifiesto de un PI.
 - La spec 011 incorpora la decisión del 2026-12-07 para P9 y P10. Ambas pantallas muestran el filtro de profesor, la tabla de secciones por porcentaje descendente con color según el rango y los gráficos de área y barras. T010 documenta las rutas 23 a 25, BR-RESULTADOS-16 a BR-RESULTADOS-19 y la excepción de BR-RESULTADOS-10 limitada a P9 y P10.
+
+## [0.6.0] - 2026-12-09
+
+### Agregado
+
+- Spec 017, historias P2 del Back (US-151 a US-155). El R-18 propuesto de la ruta 22 pasa a seis hojas. «Acciones de mejora» suma al final «Categorías de la causa» y «Categorías de la acción», con los nombres del catálogo unidos por «; » y «Sin clasificar» en una declaración sin categorías (BR-R18-08). La hoja nueva «Síntesis por PI», entre «Acciones de mejora» y «Constancia», abre con los totales del curso y sigue con un bloque por PI del plan, con el instrumento, el porcentaje que cumple y la meta de la ruta 20, el «Plan de acción» (`R18_LOGRADO` o `R18_NO_LOGRADO`), qué cuadros llenar, la cobertura de secciones, el conteo por categoría de las causas y de las acciones, los textos declarados una fila por texto y los cuadros A y B vacíos, sin nombres de profesores ni códigos de estudiante (BR-R18-09 a BR-R18-15). La hoja sigue el libro de ejemplo de T016 y se imprime en horizontal, ajustada a una página de ancho.
+- Consulta de control Q23 (US-155 y BR-MEJORA-25) en `db/pruebas/pruebas.sql` y en `db/plataforma/neon/controles_neon.sql`, con una guardia que la omite en una base anterior a V1_17. Lista las filas del borrador y de la declaración cuyas listas de categorías no son canónicas y las declaraciones con una sola lista llena, sin la causa ni la acción.
+
+### Cambiado
+
+- En una base con V1_17, `controles_neon.sql` termina con «RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas.», y en una de V1_15 o V1_16 sigue con «Q16 a Q21». `db/pruebas/correr_pruebas.sh`, `scripts/demo_corte1.sh` y las pruebas que leen esa línea quedan al día.
+- La spec 016 queda enmendada con fecha a seis hojas (FR-003, FR-008, US-129 y D-72) y sus `.feature` del R-18 nombran la hoja nueva (T012 de la spec 017).
+
+## [0.5.0] - 2026-12-08
+
+### Agregado
+
+- Spec 017, historias P1 del Back (US-143 a US-147). La migración V1_17 agrega `categorias_causa` y `categorias_accion` al borrador y a la declaración por PI, con la función `abet.categorias_canonicas` y tres CHECK, y `crear_rol_app.sql` da a `abet_app` el permiso por columna del borrador y el EXECUTE de la función. `abet_carga/categorias.py` fija el catálogo de cuatro categorías con su ayuda, y la ruta 14 lo entrega en `categorias` con las dos listas de cada indicador. La ruta 15 guarda las listas con el texto y rechaza con 422 una categoría ajena o repetida, sin repetir el valor recibido. La ruta 16 copia las listas a la declaración y, con la variable `EXIGIR_CLASIFICACION` en 1 (por omisión 0), responde 422 si un PI queda sin clasificar. La carga que reemplaza hereda las categorías junto con el texto que las respalda. El R-17 sale igual celda por celda con y sin categorías.
+
+## [0.4.5] - 2026-12-08
+
+### Corregido
+
+- El R-17 con seis PI admite unos 561 caracteres por campo y la pantalla prometía 800. La ruta 14 suma el entero `tope_por_campo`, calculado con `r17.componer_recuadros()` y `cabe_en_el_r17()` (561 con seis PI con calificaciones, 748 con cinco y 800 con cuatro o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y el 422 NO_CABE de la ruta 16 nombra el tope y el número de indicadores (BR-MEJORA-08 y BR-MEJORA-09, cambio del 2026-12-08).
+- Un PI sin ninguna calificación deja vacías «Logran / calificados» y «% sobre el total» en la tabla de frecuencias del R-17, en lugar de «0 de 0» y 0,0 % (BR-R17-03, cambio del 2026-12-08).
 
 ## [0.4.4] - 2026-12-07
 

@@ -21,6 +21,11 @@ docs/03-api/contrato.md del Front.
 4. El tipo de cada PI lo fija el semáforo de la ruta 13, que app/rutas/resultados.indicadores_de_la_carga() calcula
    en la misma transacción (BR-MEJORA-03). La ruta 16 guarda esa foto (J-40) y comprueba con las funciones de
    abet_carga/r17.py que los recuadros A y B compuestos quepan en el R-17 (BR-R17-04).
+4b. Desde la spec 017, cada PI trae las listas categorias_causa y categorias_accion con códigos del catálogo de
+   abet_carga/categorias.py, en el orden del catálogo y sin repetir (BR-MEJORA-17 a BR-MEJORA-25). La ruta 15 las guarda
+   con el texto y bajo la misma versión, y las revisa antes del 409 de la carga no publicada. La ruta 16 las copia a la
+   declaración y, con EXIGIR_CLASIFICACION en 1, exige al menos una en cada lista de cada PI con calificados. Ni la
+   respuesta ni el registro repiten el valor recibido, y la violación de un CHECK de las listas sale como 422.
 5. El estado PROPUESTA de cada indicador declarado lo deriva la ruta 14 y la base no lo guarda (D-42).
 6. La herencia de US-54 (BR-MEJORA-13, T036) ocurre al leer, en la misma instantánea, y nunca escribe. Una carga sin
    borrador ni declaración que reemplaza a otra recibe, por pi_id, los textos de la declaración vigente de la anterior
@@ -44,10 +49,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from psycopg.rows import dict_row
 
-from abet_carga import r17
+from abet_carga import categorias, r17
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
-from app.configuracion import FORMA_INESPERADA, conexion, error, registrar_falla
+from app.configuracion import FORMA_INESPERADA, ajustes_de, conexion, error, registrar_falla
 from app.rutas import resultados
 
 # BR-ACCESO-10. El router exige la sesión, así que ninguna ruta suya responde sin ella aunque la olvide.
@@ -60,12 +65,16 @@ OTRA_PESTANA = "Otra pestaña guardó un texto más reciente."
 BORRADOR_CAMBIO = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar."
 REGLA_SIN_DEFINIR = "El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación."
 INCOMPLETA = "Complete la causa y la acción de cada indicador."
-NO_CABE = "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador."
+NO_CABE = ("El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada "
+           "salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.")
 TIPO_DEL_SEMAFORO = "El tipo de registro de cada indicador lo fija su semáforo."
 DEMASIADO_LARGO = "Cada campo admite hasta 800 caracteres."
 CON_CONTROL = "El texto trae caracteres que no se pueden guardar."
 CON_CODIGOS = ("La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de "
                "estudiantes.")
+CATEGORIA_AJENA = "La categoría no pertenece al catálogo."
+CATEGORIA_REPETIDA = "Cada categoría va una sola vez en cada lista."
+SIN_CLASIFICAR = "Clasifique la causa y la acción de cada indicador con al menos una categoría."
 TOPE_DE_CARACTERES = 800
 # El mismo patrón ASCII de ck_mejora_borrador_pi_sin_codigos, ck_mejora_declaracion_pi_sin_codigos y Q16 (FR-013):
 # un número de exactamente 8 dígitos no rodeado de otros dígitos, o un correo.
@@ -73,7 +82,8 @@ CODIGO_O_CORREO = re.compile(r"(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A
 # Excel no admite filas de más de 409 puntos, y alto_de_fila_final() de r17.py se detiene en ese tope.
 ALTO_MAXIMO = 409.0
 _CLAVES_DEL_BORRADOR = frozenset({"version", "indicadores"})
-_CLAVES_DEL_INDICADOR = frozenset({"pi", "tipo", "causa", "accion"})
+_LISTAS = ("categorias_causa", "categorias_accion")
+_CLAVES_DEL_INDICADOR = frozenset({"pi", "tipo", "causa", "accion", *_LISTAS})
 _CLAVES_DE_LA_DECLARACION = frozenset({"version"})
 SOLO_LECTURA = resultados.SOLO_LECTURA
 ESCRITURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
@@ -86,7 +96,7 @@ FROM abet.carga c WHERE c.carga_id = %s
 _COLUMNAS = "SELECT pi_codigo, pi_id FROM abet.carga_columna WHERE carga_id = %s"
 _CABECERA_DEL_BORRADOR = "SELECT version, actualizado_en FROM abet.mejora_borrador WHERE carga_id = %s"
 _REGISTROS_DEL_BORRADOR = """
-SELECT cc.pi_codigo AS pi, b.causa, b.accion
+SELECT cc.pi_codigo AS pi, b.causa, b.accion, b.categorias_causa, b.categorias_accion
 FROM abet.mejora_borrador_pi b
 JOIN abet.carga_columna cc ON cc.carga_id = b.carga_id AND cc.pi_id = b.pi_id
 JOIN abet.pi p             ON p.pi_id = b.pi_id
@@ -98,7 +108,7 @@ SELECT declaracion_id, version_borrador, declarada_en
 FROM abet.mejora_declaracion WHERE carga_id = %s ORDER BY declaracion_id DESC LIMIT 1
 """
 _REGISTROS_DECLARADOS = """
-SELECT p.codigo AS pi, d.tipo, d.causa, d.accion
+SELECT p.codigo AS pi, d.tipo, d.causa, d.accion, d.categorias_causa, d.categorias_accion
 FROM abet.mejora_declaracion_pi d
 JOIN abet.pi p ON p.pi_id = d.pi_id
 WHERE d.declaracion_id = %s
@@ -106,10 +116,11 @@ ORDER BY p.so_numero, p.numero
 """
 _REEMPLAZA = "SELECT reemplaza_carga_id FROM abet.carga WHERE carga_id = %s"
 _TEXTOS_DECLARADOS_POR_PI = """
-SELECT pi_id, causa, accion FROM abet.mejora_declaracion_pi WHERE declaracion_id = %s
+SELECT pi_id, causa, accion, categorias_causa, categorias_accion FROM abet.mejora_declaracion_pi
+WHERE declaracion_id = %s
 """
 _TEXTOS_DEL_BORRADOR_POR_PI = """
-SELECT pi_id, causa, accion FROM abet.mejora_borrador_pi
+SELECT pi_id, causa, accion, categorias_causa, categorias_accion FROM abet.mejora_borrador_pi
 WHERE carga_id = %s AND (causa IS NOT NULL OR accion IS NOT NULL)
 """
 _PRIMER_BORRADOR = """
@@ -121,11 +132,13 @@ UPDATE abet.mejora_borrador SET version = version + 1, actualizado_en = now(), a
 WHERE carga_id = %s AND version = %s RETURNING version, actualizado_en
 """
 _GUARDAR_REGISTRO = """
-INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s)
-ON CONFLICT (carga_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion
+INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, accion, categorias_causa, categorias_accion)
+VALUES (%s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))
+ON CONFLICT (carga_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion,
+    categorias_causa = EXCLUDED.categorias_causa, categorias_accion = EXCLUDED.categorias_accion
 """
 _VACIAR_LOS_DEMAS = """
-UPDATE abet.mejora_borrador_pi SET causa = NULL, accion = NULL
+UPDATE abet.mejora_borrador_pi SET causa = NULL, accion = NULL, categorias_causa = '{}', categorias_accion = '{}'
 WHERE carga_id = %s AND NOT (pi_id = ANY(CAST(%s AS smallint[])))
 """
 _BORRADOR_PARA_DECLARAR = "SELECT version FROM abet.mejora_borrador WHERE carga_id = %s FOR UPDATE"
@@ -135,8 +148,8 @@ RETURNING declaracion_id, declarada_en
 """
 _DECLARAR_PI = """
 INSERT INTO abet.mejora_declaracion_pi (declaracion_id, pi_id, carga_id, tipo, causa, accion, logro_pct, meta_pct,
-                                        semaforo)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                        semaforo, categorias_causa, categorias_accion)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))
 """
 
 _CUERPO_DEL_BORRADOR = {"requestBody": {"required": True, "content": {"application/json": {"schema": {
@@ -145,7 +158,9 @@ _CUERPO_DEL_BORRADOR = {"requestBody": {"required": True, "content": {"applicati
         "type": "object", "required": ["pi", "tipo"], "additionalProperties": False,
         "properties": {"pi": {"type": "string"}, "tipo": {"type": ["string", "null"]},
                        "causa": {"type": ["string", "null"], "maxLength": TOPE_DE_CARACTERES},
-                       "accion": {"type": ["string", "null"], "maxLength": TOPE_DE_CARACTERES}}}}}}}}}}
+                       "accion": {"type": ["string", "null"], "maxLength": TOPE_DE_CARACTERES},
+                       "categorias_causa": {"type": "array", "items": {"type": "string"}},
+                       "categorias_accion": {"type": "array", "items": {"type": "string"}}}}}}}}}}}
 _CUERPO_DE_LA_DECLARACION = {"requestBody": {"required": True, "content": {"application/json": {"schema": {
     "type": "object", "required": ["version"], "additionalProperties": False,
     "properties": {"version": {"type": "integer", "minimum": 0}}}}}}}
@@ -193,6 +208,24 @@ def cabe_en_el_r17(texto: str) -> bool:
     return r17.alto_de_fila_final(r17.lineas_del_recuadro(texto)) < ALTO_MAXIMO
 
 
+def tope_por_campo(indicadores: list[dict[str, Any]]) -> int:
+    """El mayor largo L, hasta TOPE_DE_CARACTERES, con el que caben los dos recuadros (BR-MEJORA-09, 2026-12-08).
+
+    Supone que cada PI con registro lleva una causa y una acción de L caracteres sin saltos de línea, compone los
+    recuadros con r17.componer_recuadros() y los mide con cabe_en_el_r17(), así que sigue a r17.py si este cambia. Como
+    más largo nunca cabe donde menos no cabe, la búsqueda es binaria.
+    """
+    def cabe(largo: int) -> bool:
+        a, b = r17.componer_recuadros([(i["pi"], i["tipo_registro"], "c" * largo, "a" * largo) for i in indicadores])
+        return cabe_en_el_r17(a) and cabe_en_el_r17(b)
+
+    bajo, alto = 0, TOPE_DE_CARACTERES
+    while bajo < alto:
+        medio = (bajo + alto + 1) // 2
+        bajo, alto = (medio, alto) if cabe(medio) else (bajo, medio - 1)
+    return bajo
+
+
 def _en_blanco(texto: str | None) -> bool:
     return texto is None or texto.strip() == ""
 
@@ -231,12 +264,38 @@ def _pedido_de_borrador(cuerpo: Any) -> tuple[int, list[dict[str, Any]]]:
         raise Rechazo(422, FORMA_INESPERADA)
     for elemento in elementos:
         if (not isinstance(elemento, dict) or not isinstance(elemento.get("pi"), str) or "tipo" not in elemento
-                or not all(isinstance(elemento.get(clave), (str, type(None))) for clave in ("tipo", "causa", "accion"))):
+                or not all(isinstance(elemento.get(clave), (str, type(None))) for clave in ("tipo", "causa", "accion"))
+                or not all(clave not in elemento or _es_lista_de_textos(elemento[clave]) for clave in _LISTAS)):
             raise Rechazo(422, FORMA_INESPERADA)
     pis = [elemento["pi"] for elemento in elementos]
     if len(set(pis)) != len(pis):
         raise Rechazo(422, PI_REPETIDO)
+    _revisar_categorias(elementos)
     return version, elementos
+
+
+def _es_lista_de_textos(valor: Any) -> bool:
+    return isinstance(valor, list) and all(isinstance(elemento, str) for elemento in valor)
+
+
+def _revisar_categorias(elementos: list[dict[str, Any]]) -> None:
+    """422 si una lista trae un código ajeno al catálogo o repite alguno (BR-MEJORA-19). Ningún mensaje repite el valor.
+
+    Primero se mira cada código y después las repeticiones, así que «ALUMNOS» escrito en minúsculas es ajeno y no repetido.
+    Una lista de más de cuatro códigos, sin ajenos, repite alguno.
+    """
+    listas = [elemento[clave] for elemento in elementos for clave in _LISTAS if clave in elemento]
+    if any(codigo not in categorias.CODIGOS for lista in listas for codigo in lista):
+        raise Rechazo(422, CATEGORIA_AJENA)
+    if any(len(set(lista)) != len(lista) for lista in listas):
+        raise Rechazo(422, CATEGORIA_REPETIDA)
+
+
+def _en_orden(lista: list[str]) -> list[str]:
+    """La lista en el orden del catálogo. Un código ajeno o repetido, que _revisar_categorias ya rechazó, queda al final
+    para que el CHECK de la base lo rechace también si esa revisión falla."""
+    return sorted(lista, key=lambda codigo: (categorias.CODIGOS.index(codigo) if codigo in categorias.CODIGOS
+                                             else len(categorias.CODIGOS), codigo))
 
 
 def _pedido_de_declaracion(cuerpo: Any) -> int:
@@ -278,7 +337,7 @@ def _borrador(abierta: psycopg.Connection[Any], carga_id: int,
     """Borrador de la carga con la forma de la ruta 14, o None si no tiene.
 
     En una carga PUBLICADA trae un elemento por cada PI que lleva registro, con el tipo que fija hoy el semáforo. En una
-    que ya no lo está, que no tiene semáforo, trae solo los registros con texto y su tipo nulo.
+    que ya no lo está, que no tiene semáforo, trae solo los registros con texto o con categorías y su tipo nulo.
     """
     [cabecera] = _filas(abierta, _CABECERA_DEL_BORRADOR, carga_id) or [None]
     if cabecera is None:
@@ -288,11 +347,17 @@ def _borrador(abierta: psycopg.Connection[Any], carga_id: int,
     if estado["estado"] == "PUBLICADA":
         indicadores = _indicadores(abierta, carga_id) if indicadores is None else indicadores
         elementos = [{"pi": i["pi"], "tipo": i["tipo_registro"],
-                      "causa": textos.get(i["pi"], {}).get("causa"), "accion": textos.get(i["pi"], {}).get("accion")}
+                      "causa": textos.get(i["pi"], {}).get("causa"), "accion": textos.get(i["pi"], {}).get("accion"),
+                      "categorias_causa": textos.get(i["pi"], {}).get("categorias_causa", []),
+                      "categorias_accion": textos.get(i["pi"], {}).get("categorias_accion", [])}
                      for i in indicadores if i["tipo_registro"] is not None]
     else:
-        elementos = [{"pi": pi, "tipo": None, "causa": fila["causa"], "accion": fila["accion"]}
-                     for pi, fila in textos.items() if fila["causa"] is not None or fila["accion"] is not None]
+        # Una categoría marcada sin texto también se devuelve (J-117), así que el registro cuenta si tiene texto o lista.
+        elementos = [{"pi": pi, "tipo": None, "causa": fila["causa"], "accion": fila["accion"],
+                      "categorias_causa": fila["categorias_causa"], "categorias_accion": fila["categorias_accion"]}
+                     for pi, fila in textos.items()
+                     if fila["causa"] is not None or fila["accion"] is not None or fila["categorias_causa"]
+                     or fila["categorias_accion"]]
     return {"version": cabecera["version"], "actualizado_en": _hora(cabecera["actualizado_en"]),
             "indicadores": elementos}
 
@@ -327,8 +392,11 @@ def _herencia(abierta: psycopg.Connection[Any], carga_id: int) -> tuple[int | No
         if indicador["tipo_registro"] is None:
             continue
         texto = textos.get(columnas.get(indicador["pi"]), {})
-        elementos.append({"pi": indicador["pi"], "tipo": indicador["tipo_registro"],
-                          "causa": texto.get("causa"), "accion": texto.get("accion")})
+        causa, accion = texto.get("causa"), texto.get("accion")
+        # La categoría sigue a su texto y no se hereda sin él (BR-MEJORA-21, J-117).
+        elementos.append({"pi": indicador["pi"], "tipo": indicador["tipo_registro"], "causa": causa, "accion": accion,
+                          "categorias_causa": texto.get("categorias_causa", []) if causa is not None else [],
+                          "categorias_accion": texto.get("categorias_accion", []) if accion is not None else []})
     if not any(e["causa"] is not None or e["accion"] is not None for e in elementos):
         return None, None
     return anterior, {"version": 0, "actualizado_en": None, "indicadores": elementos}
@@ -350,6 +418,7 @@ def leer_mejora(
             return error(403, permisos.SIN_ALCANCE)
         puede_editar = permisos.puede_declarar(abierta, usuario.usuario_id, seccion)
         declaracion, declarada = _declaracion(abierta, carga_id)
+        tope = tope_por_campo(_indicadores(abierta, carga_id))
         [cabecera] = _filas(abierta, _CABECERA_DEL_BORRADOR, carga_id) or [None]
         # El coordinador que no edita la sección nunca recibe el texto del borrador (BR-MEJORA-05).
         borrador = _borrador(abierta, carga_id) if puede_editar else None
@@ -358,15 +427,22 @@ def leer_mejora(
             heredado_de, heredado = _herencia(abierta, carga_id)
             borrador = heredado if puede_editar else None
     pendiente = cabecera is not None and (declarada is None or cabecera["version"] > declarada)
-    return JSONResponse({"declaracion": declaracion, "borrador": borrador, "borrador_pendiente": pendiente,
-                         "heredado_de": heredado_de, "puede_editar": puede_editar})
+    return JSONResponse({"categorias": categorias.como_json(), "declaracion": declaracion, "borrador": borrador,
+                         "borrador_pendiente": pendiente, "heredado_de": heredado_de, "puede_editar": puede_editar,
+                         "tope_por_campo": tope})
 
 
 def _violacion(falla: psycopg.errors.CheckViolation) -> JSONResponse:
-    """422 de un CHECK de V1_15, nunca un 500: el patrón de códigos o, en la declaración, el texto en blanco."""
+    """422 de un CHECK de V1_15 o V1_17, nunca un 500: el patrón de códigos, el texto en blanco de la declaración, una
+    lista del borrador fuera del catálogo, y una declaración con una lista fuera del catálogo o con una sola lista llena
+    (FR-040)."""
     restriccion = falla.diag.constraint_name or ""
     if restriccion.endswith("_sin_codigos"):
         return error(422, CON_CODIGOS)
+    if restriccion == "ck_mejora_borrador_pi_categorias":
+        return error(422, CATEGORIA_AJENA)
+    if restriccion in ("ck_mejora_declaracion_pi_categorias", "ck_mejora_declaracion_pi_clasificacion"):
+        return error(422, SIN_CLASIFICAR)
     if restriccion == "ck_mejora_declaracion_pi_texto":
         return error(422, INCOMPLETA)
     raise falla
@@ -427,15 +503,17 @@ def _guardar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, v
                                        "tiene dato.")
             if any(elemento["tipo"] != tipos[elemento["pi"]] for elemento in elementos):
                 raise Rechazo(422, TIPO_DEL_SEMAFORO)
-            textos = [(columnas[e["pi"]], normalizar(e.get("causa")), normalizar(e.get("accion"))) for e in elementos]
+            textos = [(columnas[e["pi"]], normalizar(e.get("causa")), normalizar(e.get("accion")),
+                       _en_orden(e.get("categorias_causa", [])), _en_orden(e.get("categorias_accion", [])))
+                      for e in elementos]
             consulta, parametros = ((_PRIMER_BORRADOR, (carga_id, usuario_id)) if version == 0
                                     else (_SIGUIENTE_BORRADOR, (usuario_id, carga_id, version)))
             guardado = abierta.execute(consulta, parametros).fetchone()
             if guardado is None:
                 raise Rechazo(409, OTRA_PESTANA, borrador=_borrador(abierta, carga_id, indicadores))
-            for pi_id, causa, accion in textos:
-                abierta.execute(_GUARDAR_REGISTRO, (carga_id, pi_id, causa, accion))
-            abierta.execute(_VACIAR_LOS_DEMAS, (carga_id, [pi_id for pi_id, _, _ in textos]))
+            for pi_id, causa, accion, categorias_causa, categorias_accion in textos:
+                abierta.execute(_GUARDAR_REGISTRO, (carga_id, pi_id, causa, accion, categorias_causa, categorias_accion))
+            abierta.execute(_VACIAR_LOS_DEMAS, (carga_id, [pi_id for pi_id, *_ in textos]))
     except psycopg.errors.CheckViolation as falla:
         # La segunda defensa de la base (BR-MEJORA-10). El registro guarda solo el SQLSTATE y la restricción.
         registrar_falla("borrador_rechazado", falla)
@@ -454,12 +532,27 @@ async def declarar(
         return error(403, permisos.SIN_ALCANCE)
     try:
         version = _pedido_de_declaracion(await _cuerpo_json(request))
-        return await run_in_threadpool(_una_vez_mas, _declarar, abierta, usuario.usuario_id, carga_id, version)
+        return await run_in_threadpool(_una_vez_mas, _declarar, abierta, usuario.usuario_id, carga_id, version,
+                                       ajustes_de(request).exigir_clasificacion)
     except Rechazo as rechazo:
         return rechazo.respuesta()
 
 
-def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, version: int) -> Response:
+def _revisar_clasificacion(registros: list[tuple[dict[str, Any], dict[str, Any]]], exigir: bool) -> None:
+    """422 si un PI declarado no clasifica como pide la variable EXIGIR_CLASIFICACION (BR-MEJORA-20).
+
+    Con exigir, cada lista de cada PI con calificados trae al menos una categoría. Sin exigir, un PI trae las dos listas
+    llenas o las dos vacías, y una declaración sin ninguna categoría se admite. Es el mismo criterio de
+    ck_mejora_declaracion_pi_clasificacion, que la base repite.
+    """
+    for _, texto in registros:
+        llenas = [bool(texto.get(clave)) for clave in _LISTAS]
+        if (exigir and not all(llenas)) or (not exigir and any(llenas) and not all(llenas)):
+            raise Rechazo(422, SIN_CLASIFICAR)
+
+
+def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, version: int,
+              exigir: bool = False) -> Response:
     try:
         with abierta.transaction():
             abierta.execute(ESCRITURA)
@@ -478,6 +571,9 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, 
                          for i in calificados]
             if any(_en_blanco(causa) or _en_blanco(accion) for _, causa, accion in registros):
                 raise Rechazo(422, INCOMPLETA)
+            # El 422 de la clasificación va después de los dos «Complete...», que el 409 de la versión separa, y antes de los
+            # 422 del texto y de la cabida (plan, 20.5).
+            _revisar_clasificacion([(i, textos.get(i["pi"], {})) for i, _, _ in registros], exigir)
             for _, causa, accion in registros:
                 normalizar(causa), normalizar(accion)
             texto_a, texto_b = r17.componer_recuadros([
@@ -485,18 +581,20 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, carga_id: int, 
                  textos.get(i["pi"], {}).get("causa") or "", textos.get(i["pi"], {}).get("accion") or "")
                 for i in indicadores])
             if not (cabe_en_el_r17(texto_a) and cabe_en_el_r17(texto_b)):
-                raise Rechazo(422, NO_CABE)
+                raise Rechazo(422, NO_CABE.format(n=len(indicadores), tope=tope_por_campo(indicadores)))
             declaracion_id, declarada_en = abierta.execute(_DECLARAR, (carga_id, version, usuario_id)).fetchone()
             columnas = {fila["pi_codigo"]: fila["pi_id"] for fila in _filas(abierta, _COLUMNAS, carga_id)}
             for indicador, causa, accion in registros:
                 abierta.execute(_DECLARAR_PI, (declaracion_id, columnas[indicador["pi"]], carga_id,
                                                indicador["tipo_registro"], causa, accion,
                                                indicador["pct_sobre_calificados"], indicador["meta_pct"],
-                                               indicador["semaforo"]))
+                                               indicador["semaforo"], textos.get(indicador["pi"], {}).get(_LISTAS[0], []),
+                                               textos.get(indicador["pi"], {}).get(_LISTAS[1], [])))
     except psycopg.errors.CheckViolation as falla:
         registrar_falla("declaracion_rechazada", falla)
         return _violacion(falla)
     cuerpo = {"declarada_en": _hora(declarada_en),
               "indicadores": [{"pi": i["pi"], "tipo": i["tipo_registro"], "causa": causa, "accion": accion,
-                               "estado": "PROPUESTA"} for i, causa, accion in registros]}
+                               "estado": "PROPUESTA", **{clave: textos.get(i["pi"], {}).get(clave, [])
+                                                         for clave in _LISTAS}} for i, causa, accion in registros]}
     return JSONResponse(cuerpo, status_code=201)

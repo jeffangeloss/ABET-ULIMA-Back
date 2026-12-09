@@ -1,5 +1,5 @@
--- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008 y Q22 desde la spec 016 para la base de
--- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008 y FR-018 y FR-023 de la spec 016). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
+-- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017 y Q24 desde la spec 018 para la base de
+-- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008, FR-018 y FR-023 de la spec 016, FR-057 de la spec 017 y FR-077 de la spec 018). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
 -- db/pruebas/correr_pruebas.sh comprueba que no se aparten de ellas. Cada consulta debe devolver 0 filas.
 -- Se corre con el usuario abet_respaldo, de solo lectura, y la conexión directa, en cada rama de Neon.
 --
@@ -9,8 +9,15 @@
 -- La sesión pasa a solo lectura antes de la primera consulta, así que el script no escribe aunque lo corra el dueño
 -- de la base. Q16 y Q17 leen las tablas de V1_15 y corren solo si la base ya las tiene, así que el archivo sigue
 -- sirviendo en una rama anterior a V1_15. Q22 lista las cuentas activas de example.invalid solo si la base lleva la marca abet.entorno=production, así que en develop
--- no avisa. Al final informa si las veintiuna consultas devuelven 0 filas, con Q22 en la suma, y el texto del RESULTADO sigue
--- nombrando Q01 a Q14 y Q16 a Q21; si alguna devuelve filas, termina con
+-- no avisa. Q23 lee las listas de categorías de V1_17 y corre solo si la base ya tiene abet.categorias_canonicas, así que en una base de V1_15
+-- o V1_16 se omite sin error. Q23 llama a abet.categorias_canonicas, que abet_respaldo ejecuta por el EXECUTE que PUBLIC
+-- conserva en Neon; si alguien lo revoca, el archivo se detiene con permiso denegado y la salida 3 hasta que abet_respaldo
+-- reciba la concesión (revisión del 2026-12-09). Q24 lee la tabla de enlaces de activación de V1_18 y corre solo si la base ya la tiene, así que en una base de V1_17
+-- o anterior se omite sin error. Q24 devuelve el usuario_id y el motivo, nunca un correo ni un hash. Q25 es informativa, como Q15 de pruebas.sql: cuenta
+-- las contraseñas de personas reales que ningún enlace reemplazó, no entra en la suma de ceros y corre con Q24. Al final informa si las veintitrés consultas
+-- de ceros devuelven 0 filas, con Q22, Q23 y Q24 en la suma. El texto del RESULTADO nombra Q01 a Q14 y Q16 a Q24 desde V1_18,
+-- Q01 a Q14 y Q16 a Q23 con V1_17 pero sin V1_18, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
+-- si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra
 -- una consulta con falla son identificadores internos y nombres de columnas, nunca códigos ni nombres de estudiantes.
 
@@ -170,10 +177,52 @@ SELECT to_regclass('abet.mejora_borrador') IS NOT NULL AS con_v1_15 \gset
        = 'abet.entorno=production';
 \set q22 :ROW_COUNT
 
-SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22) = 0
+SELECT to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL AS con_v1_17 \gset
+\if :con_v1_17
+\echo 'Q23. Listas de categorías que no son canónicas o declaración con una sola lista llena (spec 017).'
+ SELECT 'mejora_borrador_pi' AS tabla, b.carga_id, b.pi_id FROM abet.mejora_borrador_pi b
+ WHERE abet.categorias_canonicas(b.categorias_causa) IS NOT TRUE
+    OR abet.categorias_canonicas(b.categorias_accion) IS NOT TRUE
+ UNION ALL
+ SELECT 'mejora_declaracion_pi', d.declaracion_id, d.pi_id FROM abet.mejora_declaracion_pi d
+ WHERE abet.categorias_canonicas(d.categorias_causa) IS NOT TRUE
+    OR abet.categorias_canonicas(d.categorias_accion) IS NOT TRUE
+    OR (cardinality(d.categorias_causa) = 0) <> (cardinality(d.categorias_accion) = 0);
+\set q23 :ROW_COUNT
+\else
+\echo 'Q23 espera a V1_17 (spec 017), que esta base todavía no tiene.'
+\set q23 0
+\endif
+
+SELECT to_regclass('acceso.enlace_activacion') IS NOT NULL AS con_v1_18 \gset
+\if :con_v1_18
+\echo 'Q24. Enlace de activación pendiente y vigente de una cuenta dada de baja, o usado sin que la cuenta tenga credencial (spec 018).'
+ SELECT e.usuario_id, 'ENLACE_PENDIENTE_DE_CUENTA_DE_BAJA' AS motivo
+ FROM acceso.enlace_activacion e JOIN acceso.usuario_autorizado u ON u.usuario_id = e.usuario_id
+ WHERE e.usado_en IS NULL AND e.anulado_en IS NULL AND e.expira_en > clock_timestamp() AND NOT u.activo
+ UNION ALL
+ SELECT e.usuario_id, 'ENLACE_USADO_SIN_CREDENCIAL'
+ FROM acceso.enlace_activacion e
+ WHERE e.usado_en IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acceso.credencial c WHERE c.usuario_id = e.usuario_id);
+\set q24 :ROW_COUNT
+\echo 'Q25. Informativa: contraseñas de personas reales que ningún enlace reemplazó (spec 018). No entra en la suma de ceros.'
+ SELECT count(*) AS contrasenas_reales_sin_enlace
+ FROM acceso.usuario_autorizado u JOIN acceso.credencial c ON c.usuario_id = u.usuario_id
+ WHERE u.activo AND u.correo !~ '@example[.]invalid$'
+   AND NOT EXISTS (SELECT 1 FROM acceso.enlace_activacion e WHERE e.usuario_id = u.usuario_id AND e.usado_en >= c.actualizado_en);
+\else
+\echo 'Q24 espera a V1_18 (spec 018), que esta base todavía no tiene.'
+\set q24 0
+\endif
+
+SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24) = 0
        AS controles_en_cero \gset
 \if :controles_en_cero
-    \if :con_v1_15
+    \if :con_v1_18
+        \echo 'RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.'
+    \elif :con_v1_17
+        \echo 'RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas.'
+    \elif :con_v1_15
         \echo 'RESULTADO: Q01 a Q14 y Q16 a Q21 devuelven 0 filas.'
     \else
         \echo 'RESULTADO: Q01 a Q14 y Q18 a Q21 devuelven 0 filas.'

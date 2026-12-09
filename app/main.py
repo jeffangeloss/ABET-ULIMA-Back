@@ -13,6 +13,9 @@ Configuración, siempre del despliegue y nunca de la petición.
 - PERIODO_VIGENTE y CONJUNTO_REGLAS, que la base no marca como vigentes (BR-PERIODO-01 y 02).
 - GUARDIA_DATOS_INVENTADOS, encendida salvo con el valor 0, así que una variable que falta no la
   apaga (BR-CARGA-07).
+- EXIGIR_CLASIFICACION, de la spec 017. Con 1, la ruta 16 responde 422 si algún PI declarado trae vacía la lista de
+  categorías de su causa o de su acción. Vale 0 si falta, si dice 0 o si queda vacía o en blanco, y cualquier otro valor
+  impide el arranque. Se lee una sola vez al construir los ajustes, así que un cambio rige desde un despliegue nuevo.
 - ABET_COOKIE_SIN_SECURE=1 deja la cookie sin el atributo Secure para el servidor local por http
   de scripts/api_local.sh. Solo se admite con una base local, por socket de Unix, localhost o
   127.0.0.1, y fuera de Vercel, que define VERCEL en sus funciones (propuesta).
@@ -60,7 +63,18 @@ from app.configuracion import (
     error,
     registrar_falla,
 )
-from app.rutas import avance, cargas, mejora, periodos, resultados, resumen_carrera, resumen_curso, secciones, sesion
+from app.rutas import (
+    activacion,
+    avance,
+    cargas,
+    mejora,
+    periodos,
+    resultados,
+    resumen_carrera,
+    resumen_curso,
+    secciones,
+    sesion,
+)
 
 __all__ = ["Ajustes", "ConfiguracionDeLaApi", "app", "crear_app"]
 _GENERICOS = {404: "La ruta no existe.", 405: "El método no se admite en esta ruta."}
@@ -104,7 +118,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     aplicacion.add_exception_handler(StarletteHTTPException, _http)
     aplicacion.add_exception_handler(RequestValidationError, _validacion)
     aplicacion.middleware("http")(_sin_trazas)
-    for modulo in (sesion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, resumen_carrera):
+    for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, resumen_carrera):
         aplicacion.include_router(modulo.router, prefix="/api")
     return aplicacion
 

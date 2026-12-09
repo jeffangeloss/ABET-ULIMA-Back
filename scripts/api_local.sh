@@ -115,6 +115,9 @@ for correo in "${USUARIOS[@]}"; do
 done
 unset clave
 echo "ok contraseñas de ${USUARIOS[*]} en $CLAVES (permisos 600; se borra al cortar el guion)"
+# Spec 018. generar_enlaces.py --local escribe en acceso.enlace_activacion, que solo el dueño ve. El socket es local y
+# sin contraseña, así que la línea no trae ningún secreto; el humo de la activación del Front la usa.
+echo "Dueño de la base, para generar_enlaces.py --local: DATABASE_URL=\"$DUENO\""
 
 export DATABASE_URL="host=$PGHOST port=$PGPORT dbname=$BD user=$ROL"
 SESION_SECRETO="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"

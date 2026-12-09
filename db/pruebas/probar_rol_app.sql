@@ -607,4 +607,99 @@ BEGIN
 END $$;
 ROLLBACK;
 
+-- N12 (spec 018, US-160). Desde V1_18 el rol activa una cuenta con las dos funciones SECURITY DEFINER del dueño. Consulta un
+-- enlace vigente sin gastarlo, lo gasta una sola vez, deja la credencial con el hash nuevo y vence la sesión de la cuenta, y
+-- un token que no existe o que ya se usó da NULL. Los tokens y los hashes de esta prueba son inventados.
+BEGIN;
+INSERT INTO acceso.enlace_activacion (usuario_id, hash_token)
+SELECT usuario_id, encode(sha256(convert_to('token N12', 'UTF8')), 'hex')
+FROM acceso.usuario_autorizado WHERE correo = 'docente411@example.invalid';
+INSERT INTO acceso.sesion (usuario_id, hash_token)
+SELECT usuario_id, encode(sha256(convert_to('sesion N12', 'UTF8')), 'hex')
+FROM acceso.usuario_autorizado WHERE correo = 'docente411@example.invalid';
+SET LOCAL ROLE :"rol_app";
+DO $$
+DECLARE
+    v_usuario int := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'docente411@example.invalid');
+    v_activado int;
+BEGIN
+    IF current_user <> current_setting('prueba.rol_app') THEN
+        RAISE EXCEPTION 'FALLA N12: la prueba no actúa como el rol de la aplicación';
+    END IF;
+    IF acceso.consultar_enlace('token N12') IS DISTINCT FROM 'docente411@example.invalid'
+       OR acceso.consultar_enlace('token N12') IS DISTINCT FROM 'docente411@example.invalid' THEN
+        RAISE EXCEPTION 'FALLA N12: el rol debe consultar el enlace vigente dos veces sin gastarlo';
+    END IF;
+    IF acceso.consultar_enlace('token que no existe') IS NOT NULL OR acceso.consultar_enlace('') IS NOT NULL
+       OR acceso.activar_cuenta('token que no existe', '$argon2id$v=19$m=65536,t=3,p=4$bnVldmE$bnVldmE') IS NOT NULL THEN
+        RAISE EXCEPTION 'FALLA N12: un token que no existe debe dar NULL en las dos funciones';
+    END IF;
+    v_activado := acceso.activar_cuenta('token N12', '$argon2id$v=19$m=65536,t=3,p=4$bnVldmE$bnVldmE');
+    IF v_activado IS DISTINCT FROM v_usuario THEN
+        RAISE EXCEPTION 'FALLA N12: el rol debe activar la cuenta de docente411 con el enlace y recibió %', v_activado;
+    END IF;
+    IF (SELECT hash_clave FROM acceso.credencial WHERE usuario_id = v_usuario) IS DISTINCT FROM '$argon2id$v=19$m=65536,t=3,p=4$bnVldmE$bnVldmE' THEN
+        RAISE EXCEPTION 'FALLA N12: la credencial de docente411 debía quedar con el hash nuevo';
+    END IF;
+    IF (SELECT expira_en FROM acceso.sesion WHERE hash_token = encode(sha256(convert_to('sesion N12', 'UTF8')), 'hex'))
+       > clock_timestamp() THEN
+        RAISE EXCEPTION 'FALLA N12: la activación debía vencer la sesión abierta de la cuenta';
+    END IF;
+    IF acceso.consultar_enlace('token N12') IS NOT NULL
+       OR acceso.activar_cuenta('token N12', '$argon2id$v=19$m=65536,t=3,p=4$b3Ryb3M$b3Ryb3M') IS NOT NULL THEN
+        RAISE EXCEPTION 'FALLA N12: un enlace ya usado debe dar NULL y no volver a servir';
+    END IF;
+    RAISE NOTICE 'ok N12 el rol consulta sin gastar, activa una sola vez con las funciones del dueño, deja la credencial nueva, vence la sesión y un enlace usado o desconocido da NULL';
+END $$;
+ROLLBACK;
+
+-- N13 (spec 018, US-160). La aplicación no lee la tabla de enlaces, no escribe la credencial por su cuenta y no puede borrar ni
+-- vaciar ni corregir un enlace, y cada sentencia recibe 42501 con el nombre de su tabla. Ejecuta solo las dos funciones del
+-- esquema acceso, y PUBLIC no ejecuta ninguna función SECURITY DEFINER de abet ni de acceso.
+BEGIN;
+SET LOCAL ROLE :"rol_app";
+DO $$
+DECLARE
+    v_rol     text := current_setting('prueba.rol_app');
+    c         record;
+    v_estado  text;
+    v_mensaje text;
+    v_texto   text;
+BEGIN
+    FOR c IN SELECT * FROM (VALUES
+        ('R01', 'SELECT hash_token FROM acceso.enlace_activacion', 'enlace_activacion'),
+        ('R02', 'SELECT count(*) FROM acceso.enlace_activacion', 'enlace_activacion'),
+        ('R03', $q$UPDATE acceso.credencial SET hash_clave = '$argon2id$v=19$m=65536,t=3,p=4$bnVldmE$bnVldmE'$q$, 'credencial'),
+        ('R04', $q$INSERT INTO acceso.credencial (usuario_id, hash_clave)
+                   VALUES (0, '$argon2id$v=19$m=65536,t=3,p=4$bnVldmE$bnVldmE')$q$, 'credencial'),
+        ('R05', $q$UPDATE acceso.enlace_activacion SET expira_en = expira_en + interval '1 year'$q$, 'enlace_activacion'),
+        ('R06', 'DELETE FROM acceso.enlace_activacion', 'enlace_activacion'),
+        ('R07', 'TRUNCATE acceso.enlace_activacion', 'enlace_activacion'),
+        ('R08', $q$INSERT INTO acceso.enlace_activacion (usuario_id, hash_token) VALUES (0, repeat('a', 64))$q$, 'enlace_activacion')
+    ) AS t (id, sentencia, objeto) ORDER BY id LOOP
+        v_estado := NULL;
+        BEGIN
+            EXECUTE c.sentencia;
+        EXCEPTION WHEN others THEN
+            GET STACKED DIAGNOSTICS v_estado = RETURNED_SQLSTATE, v_mensaje = MESSAGE_TEXT;
+        END;
+        IF v_estado IS DISTINCT FROM '42501' OR position(c.objeto IN v_mensaje) = 0 THEN
+            RAISE EXCEPTION 'FALLA N13 %: se esperaba permission denied sobre % y llegó % (%)', c.id, c.objeto, v_estado, v_mensaje;
+        END IF;
+    END LOOP;
+    SELECT string_agg(p.oid::regprocedure::text, ',' ORDER BY p.oid::regprocedure::text) INTO v_texto
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'acceso' AND has_function_privilege(v_rol, p.oid, 'EXECUTE');
+    IF v_texto IS DISTINCT FROM 'acceso.activar_cuenta(text,text),acceso.consultar_enlace(text)' THEN
+        RAISE EXCEPTION 'FALLA N13: el rol ejecuta % del esquema acceso y debía ejecutar solo las dos funciones de la activación', v_texto;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+               WHERE n.nspname IN ('abet', 'acceso') AND p.prosecdef
+                 AND (p.proacl IS NULL OR EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'))) THEN
+        RAISE EXCEPTION 'FALLA N13: PUBLIC ejecuta una función SECURITY DEFINER de abet o de acceso';
+    END IF;
+    RAISE NOTICE 'ok N13 el rol no lee los enlaces ni escribe la credencial, ejecuta solo las dos funciones de acceso y PUBLIC no ejecuta ninguna SECURITY DEFINER';
+END $$;
+ROLLBACK;
+
 \echo 'ROL DE LA APLICACIÓN: TODAS LAS PRUEBAS PASARON'

@@ -13,9 +13,10 @@ from typing import Any
 
 from fastapi.routing import iter_route_contexts
 
-# La lista cerrada de BR-ACCESO-10. POST /api/sesion/codigo entra cuando exista (US-20, T018).
+# La lista cerrada de BR-ACCESO-10. POST /api/sesion/codigo entra cuando exista (US-20, T018). Las rutas 26 y 27 de la
+# spec 018 (US-161, BR-ACCESO-24) son las únicas rutas nuevas sin sesión, así que la lista pasa de cuatro a seis rutas.
 PUBLICAS = frozenset({("POST", "/api/sesion"), ("DELETE", "/api/sesion"), ("POST", "/api/sesion/codigo"),
-                      ("GET", "/api/openapi.json")})
+                      ("GET", "/api/openapi.json"), ("POST", "/api/activacion"), ("POST", "/api/activacion/consulta")})
 SIN_ALCANCE = {"detail": "La sección no está a su cargo."}
 VENCIDA = {"detail": "La sesión venció. Ingrese otra vez."}
 # Qué clase de identificador recibe cada parámetro. reemplaza es el carga_id de la carga que se reemplaza (BR-CARGA-19).
@@ -60,6 +61,12 @@ def sin_cookie(cliente: Any, ids: dict[str, int]) -> dict[tuple[str, str], Any]:
         direccion, consulta = url(camino, ids, parametros_de_consulta(cliente, metodo, camino))
         respuestas[(metodo, camino)] = cliente.request(metodo, direccion, params=consulta)
     return respuestas
+
+
+def exigir_401(respuestas: dict[tuple[str, str], Any]) -> None:
+    """Falla con la ruta y su código si alguna respuesta sin cookie no es un 401 (BR-ACCESO-10)."""
+    for (metodo, camino), respuesta in respuestas.items():
+        assert respuesta.status_code == 401, f"{metodo} {camino} responde {respuesta.status_code} sin sesión"
 
 
 def con_identificador_ajeno(cliente: Any, ids: dict[str, int]) -> dict[tuple[str, str], Any]:

@@ -15,7 +15,9 @@ localhost:5432. Los textos son de prueba y los códigos, inventados.
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -30,6 +32,7 @@ from abet_carga.carga import Configuracion, Resultado, cargar
 RAIZ = Path(__file__).resolve().parent.parent
 MIGRACION = RAIZ / "db" / "migration" / "V1_15__mejora_borrador_y_declaracion.sql"
 ROL_APP = RAIZ / "db" / "plataforma" / "neon" / "crear_rol_app.sql"
+V1_17 = RAIZ / "db" / "migration" / "V1_17__clasificacion_de_causas_y_acciones.sql"
 EXPORT_410 = RAIZ / "tests" / "datos_inventados" / "sintetico_20262_450002_410.xlsx"
 TABLAS = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion", "mejora_declaracion_pi")
 BLANCOS = [chr(punto) for punto in range(0x110000) if chr(punto).isspace()]
@@ -37,20 +40,25 @@ CAUSA = "La entrega coincidió con la semana de parciales."
 ACCION = "Mover la entrega a la semana 10 y revisar el avance en clase."
 
 
+def _publicar_410(base: Any) -> None:
+    """Carga PUBLICADA del export correcto de la 410 de 450002, con el rol de la aplicación de la base."""
+    with psycopg.connect(base.conexion, autocommit=True) as conexion:
+        conexion.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(base.rol_app)))
+        seccion_id = conexion.execute(
+            "SELECT s.seccion_id FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
+            " WHERE a.codigo = '450002' AND s.numero = '410'").fetchone()[0]
+        usuario_id = conexion.execute("SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s",
+                                      ("docente410@example.invalid",)).fetchone()[0]
+        resultado = cargar(conexion, EXPORT_410.read_bytes(), nombre_archivo=EXPORT_410.name,
+                           seccion_id=seccion_id, usuario_id=usuario_id,
+                           configuracion=Configuracion(conjunto_reglas="R-2026-BORRADOR"))
+        assert resultado.resultado == Resultado.PUBLICADA
+
+
 @pytest.fixture(scope="module")
 def base(base_desechable: ModuleType) -> Iterator[Any]:
     with base_desechable.abierta() as base:
-        with psycopg.connect(base.conexion, autocommit=True) as conexion:
-            conexion.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(base.rol_app)))
-            seccion_id = conexion.execute(
-                "SELECT s.seccion_id FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
-                " WHERE a.codigo = '450002' AND s.numero = '410'").fetchone()[0]
-            usuario_id = conexion.execute("SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s",
-                                          ("docente410@example.invalid",)).fetchone()[0]
-            resultado = cargar(conexion, EXPORT_410.read_bytes(), nombre_archivo=EXPORT_410.name,
-                               seccion_id=seccion_id, usuario_id=usuario_id,
-                               configuracion=Configuracion(conjunto_reglas="R-2026-BORRADOR"))
-            assert resultado.resultado == Resultado.PUBLICADA
+        _publicar_410(base)
         yield base
 
 
@@ -136,7 +144,8 @@ def test_br_mejora_07_las_tablas_no_tienen_estado_responsable_ni_plazo(base: Any
         ("mejora_borrador", "carga_id"), ("mejora_borrador", "version"), ("mejora_borrador", "actualizado_en"),
         ("mejora_borrador", "actualizado_por"),
         ("mejora_borrador_pi", "carga_id"), ("mejora_borrador_pi", "pi_id"), ("mejora_borrador_pi", "causa"),
-        ("mejora_borrador_pi", "accion"),
+        ("mejora_borrador_pi", "accion"), ("mejora_borrador_pi", "categorias_causa"),
+        ("mejora_borrador_pi", "categorias_accion"),
         ("mejora_declaracion", "declaracion_id"), ("mejora_declaracion", "carga_id"),
         ("mejora_declaracion", "version_borrador"), ("mejora_declaracion", "declarada_en"),
         ("mejora_declaracion", "declarada_por"),
@@ -144,6 +153,8 @@ def test_br_mejora_07_las_tablas_no_tienen_estado_responsable_ni_plazo(base: Any
         ("mejora_declaracion_pi", "carga_id"), ("mejora_declaracion_pi", "tipo"), ("mejora_declaracion_pi", "causa"),
         ("mejora_declaracion_pi", "accion"), ("mejora_declaracion_pi", "logro_pct"),
         ("mejora_declaracion_pi", "meta_pct"), ("mejora_declaracion_pi", "semaforo"),
+        # Desde V1_17 (spec 017, US-143), las dos listas de categorías van al final de cada tabla por PI.
+        ("mejora_declaracion_pi", "categorias_causa"), ("mejora_declaracion_pi", "categorias_accion"),
     ]
     assert not {c for _, c in columnas} & {"estado", "responsable", "plazo"}
 
@@ -338,6 +349,8 @@ def test_br_mejora_12_abet_app_escribe_el_borrador_por_columnas_exactas(base: An
         ("mejora_borrador", "actualizado_en", False, True), ("mejora_borrador", "actualizado_por", True, True),
         ("mejora_borrador_pi", "carga_id", True, False), ("mejora_borrador_pi", "pi_id", True, False),
         ("mejora_borrador_pi", "causa", True, True), ("mejora_borrador_pi", "accion", True, True),
+        # Desde V1_17 (spec 017, US-143), las dos listas de categorías se escriben igual que el texto.
+        ("mejora_borrador_pi", "categorias_causa", True, True), ("mejora_borrador_pi", "categorias_accion", True, True),
     ]
 
 
@@ -420,7 +433,7 @@ def _declarar_410(conexion: psycopg.Connection, pis: tuple[str, ...] = ("5.1", "
 
 def test_br_mejora_11_controles_neon_trae_q16_y_q17() -> None:
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 23))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
     assert "mejora_borrador_pi" in consultas["Q16"] and "mejora_declaracion_pi" in consultas["Q16"]
     assert "CALIFICADO" in consultas["Q17"] and "PUBLICADA" in consultas["Q17"]
 
@@ -488,10 +501,65 @@ def test_br_mejora_11_q16_ve_un_codigo_que_salta_el_check(dueno: psycopg.Connect
     assert not any("99000004" in str(valor) or "@" in str(valor) for valor in filas[0])
 
 
-def test_br_mejora_11_controles_neon_cierra_con_q16_a_q21_desde_v1_15(base_desechable: ModuleType,
+def test_br_mejora_11_controles_neon_cierra_con_q16_a_q23_desde_v1_17(base_desechable: ModuleType,
                                                                      base: Any) -> None:
     salida = base_desechable._psql(base.nombre, "-f", str(CONTROLES))
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q21 devuelven 0 filas." in salida.splitlines()
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
+    assert "Q23. Listas de categorías que no son canónicas o declaración con una sola lista llena (spec 017)." in salida
+
+
+def test_br_mejora_25_controles_neon_sin_q23_en_una_base_de_v1_16(base_desechable: ModuleType) -> None:
+    # Una base en V1_16 no tiene las listas, así que Q23 se omite sin error y el cierre sigue siendo el de V1_15 y V1_16.
+    with base_desechable.abierta(hasta=(1, 16)) as anterior:
+        salida = base_desechable._psql(anterior.nombre, "-f", str(CONTROLES))
+    lineas = salida.splitlines()
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q21 devuelven 0 filas." in lineas
+    assert "Q23 espera a V1_17 (spec 017), que esta base todavía no tiene." in lineas
+    assert not any(linea.startswith("Q23.") for linea in lineas)
+
+
+def test_br_mejora_25_controles_neon_falla_si_q23_devuelve_una_fila(base_desechable: ModuleType) -> None:
+    with base_desechable.abierta() as propia:
+        _publicar_410(propia)
+        conexion = psycopg.connect(propia.conexion, autocommit=True)
+        conexion.execute("ALTER TABLE abet.mejora_borrador_pi DROP CONSTRAINT ck_mejora_borrador_pi_categorias")
+        carga_id, usuario_id = _ids(conexion)
+        conexion.execute("INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por) VALUES (%s, 1, %s)",
+                         (carga_id, usuario_id))
+        conexion.execute("INSERT INTO abet.mejora_borrador_pi (carga_id, pi_id, causa, categorias_causa)"
+                         " VALUES (%s, %s, %s, '{OTRA}')", (carga_id, _pi(conexion, "5.1"), CAUSA))
+        conexion.close()
+        with pytest.raises(base_desechable.ErrorDeBase) as falla:
+            base_desechable._psql(propia.nombre, "-f", str(CONTROLES))
+    assert "Consultas de control con filas" in str(falla.value)
+    assert CAUSA not in str(falla.value) and "OTRA" not in str(falla.value)
+
+
+def test_br_mejora_25_controles_neon_se_detiene_si_el_rol_que_lee_no_ejecuta_la_funcion(
+        base_desechable: ModuleType) -> None:
+    # Revisión del 2026-12-09 (Copilot). Q23 llama a abet.categorias_canonicas, que abet_respaldo ejecuta en Neon por el
+    # EXECUTE que PUBLIC conserva. Si alguien revoca ese EXECUTE, el archivo se detiene con permiso denegado y la salida 3
+    # de psql (ON_ERROR_STOP), sin llegar a un RESULTADO en cero. Con la concesión al rol, vuelve a cerrar en cero.
+    with base_desechable.abierta() as propia:
+        nombre = f"{propia.nombre}_lectura"[:63]
+        rol = sql.Identifier(nombre)
+        conexion = psycopg.connect(propia.conexion, autocommit=True)
+        try:
+            conexion.execute(sql.SQL("CREATE ROLE {} LOGIN").format(rol))
+            conexion.execute(sql.SQL("GRANT USAGE ON SCHEMA abet, acceso TO {}").format(rol))
+            conexion.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA abet, acceso TO {}").format(rol))
+            conexion.execute("REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM PUBLIC")
+            with pytest.raises(base_desechable.ErrorDeBase) as falla:
+                base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
+            assert "sale con el código 3" in str(falla.value)
+            assert "categorias_canonicas" in str(falla.value)
+            conexion.execute(sql.SQL("GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO {}").format(rol))
+            salida = base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
+            assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
+        finally:
+            conexion.execute(sql.SQL("DROP OWNED BY {}").format(rol))
+            conexion.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(rol))
+            conexion.close()
 
 
 def test_br_mejora_11_controles_neon_sigue_sirviendo_antes_de_v1_15(base_desechable: ModuleType) -> None:
@@ -500,3 +568,174 @@ def test_br_mejora_11_controles_neon_sigue_sirviendo_antes_de_v1_15(base_desecha
     lineas = salida.splitlines()
     assert "RESULTADO: Q01 a Q14 y Q18 a Q21 devuelven 0 filas." in lineas
     assert "Q16 y Q17 esperan a V1_15 (spec 005), que esta base todavía no tiene." in lineas
+
+
+# Q23 de db/pruebas/pruebas.sql y db/plataforma/neon/controles_neon.sql (T022, US-155, BR-MEJORA-25)
+
+CHECKS_DE_LAS_LISTAS = {
+    "mejora_borrador_pi": ("ck_mejora_borrador_pi_categorias",),
+    "mejora_declaracion_pi": ("ck_mejora_declaracion_pi_categorias", "ck_mejora_declaracion_pi_clasificacion"),
+}
+
+
+def _sin_checks_de_las_listas(conexion: psycopg.Connection) -> None:
+    for tabla, restricciones in CHECKS_DE_LAS_LISTAS.items():
+        for restriccion in restricciones:
+            conexion.execute(f"ALTER TABLE abet.{tabla} DROP CONSTRAINT {restriccion}")
+
+
+def _q23(conexion: psycopg.Connection) -> list[tuple[Any, ...]]:
+    return conexion.execute(_consultas_de_control()["Q23"]).fetchall()
+
+
+def test_us155_q23_da_0_filas_con_clasificadas_anteriores_y_borradores_con_una_lista(dueno: psycopg.Connection) -> None:
+    # Una declaración anterior sin clasificar, otra vigente clasificada y un borrador con solo la causa clasificada.
+    carga_id, _ = _ids(dueno)
+    _borrador(dueno)
+    anterior = _declaracion(dueno)
+    _fila_declarada(dueno, anterior, pi="5.1")
+    vigente = _declaracion(dueno)
+    for pi in ("5.1", "5.2"):
+        _fila_declarada(dueno, vigente, pi=pi)
+    dueno.execute("UPDATE abet.mejora_declaracion_pi SET categorias_causa = '{ALUMNOS}',"
+                  " categorias_accion = '{CONTENIDO,ARTICULACION_CURRICULAR}' WHERE declaracion_id = %s", (vigente,))
+    dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_causa = '{METODOLOGIA}' WHERE carga_id = %s", (carga_id,))
+    assert dueno.execute("SELECT count(*) FROM abet.mejora_declaracion_pi WHERE categorias_causa = '{}'").fetchone()[0] == 1
+    assert _q23(dueno) == []
+
+
+@pytest.mark.parametrize("causa, accion", [
+    ("{OTRA}", "{}"), ("{}", "{OTRA}"), ("{ALUMNOS,ALUMNOS}", "{}"), ("{METODOLOGIA,CONTENIDO}", "{}"),
+    ("{NULL}", "{}"), ("{alumnos}", "{}"),
+])
+def test_us155_q23_ve_una_lista_no_canonica_del_borrador_sin_mostrar_el_texto(dueno: psycopg.Connection, causa: str,
+                                                                               accion: str) -> None:
+    _sin_checks_de_las_listas(dueno)
+    _borrador(dueno)
+    carga_id, _ = _ids(dueno)
+    dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_causa = %s, categorias_accion = %s",
+                  (causa, accion))
+    assert _q23(dueno) == [("mejora_borrador_pi", carga_id, _pi(dueno, "5.1"))]
+
+
+@pytest.mark.parametrize("causa, accion", [
+    ("{OTRA}", "{ALUMNOS}"), ("{ALUMNOS}", "{OTRA}"), ("{ALUMNOS,ALUMNOS}", "{CONTENIDO}"),
+    ("{CONTENIDO}", "{METODOLOGIA,CONTENIDO}"), ("{NULL}", "{ALUMNOS}"),
+])
+def test_us155_q23_ve_una_lista_no_canonica_de_la_declaracion_con_las_dos_llenas(dueno: psycopg.Connection, causa: str,
+                                                                                 accion: str) -> None:
+    _sin_checks_de_las_listas(dueno)
+    declaracion_id = _declaracion(dueno)
+    _fila_declarada(dueno, declaracion_id)
+    dueno.execute("UPDATE abet.mejora_declaracion_pi SET categorias_causa = %s, categorias_accion = %s",
+                  (causa, accion))
+    assert _q23(dueno) == [("mejora_declaracion_pi", declaracion_id, _pi(dueno, "5.1"))]
+
+
+@pytest.mark.parametrize("causa, accion", [("{ALUMNOS}", "{}"), ("{}", "{CONTENIDO}")])
+def test_us155_q23_ve_una_declaracion_con_una_sola_lista_llena(dueno: psycopg.Connection, causa: str,
+                                                              accion: str) -> None:
+    _sin_checks_de_las_listas(dueno)
+    declaracion_id = _declaracion(dueno)
+    _fila_declarada(dueno, declaracion_id)
+    dueno.execute("UPDATE abet.mejora_declaracion_pi SET categorias_causa = %s, categorias_accion = %s",
+                  (causa, accion))
+    filas = _q23(dueno)
+    assert filas == [("mejora_declaracion_pi", declaracion_id, _pi(dueno, "5.1"))]
+    assert all(CAUSA not in str(valor) and ACCION not in str(valor) for fila in filas for valor in fila)
+
+
+def test_us155_q23_da_una_fila_por_escritura_mala_en_las_dos_tablas(dueno: psycopg.Connection) -> None:
+    _sin_checks_de_las_listas(dueno)
+    carga_id, _ = _ids(dueno)
+    _borrador(dueno)
+    declaracion_id = _declaracion(dueno)
+    _fila_declarada(dueno, declaracion_id, pi="5.1")
+    _fila_declarada(dueno, declaracion_id, pi="5.2")
+    dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_causa = '{ALUMNOS,ALUMNOS}'")
+    dueno.execute("UPDATE abet.mejora_declaracion_pi SET categorias_causa = '{METODOLOGIA,CONTENIDO}',"
+                  " categorias_accion = '{ALUMNOS}' WHERE pi_id = %s", (_pi(dueno, "5.1"),))
+    assert sorted(_q23(dueno)) == sorted([("mejora_borrador_pi", carga_id, _pi(dueno, "5.1")),
+                                          ("mejora_declaracion_pi", declaracion_id, _pi(dueno, "5.1"))])
+
+
+def test_us155_q23_no_pide_la_clasificacion_completa_del_borrador(dueno: psycopg.Connection) -> None:
+    # Un borrador con una sola lista llena es un trabajo a medias permitido, a diferencia de la declaración.
+    _borrador(dueno, causa=CAUSA, accion=None)
+    dueno.execute("UPDATE abet.mejora_borrador_pi SET categorias_accion = '{CONTENIDO}'")
+    assert _q23(dueno) == []
+
+
+# T034 de la spec 017, el ayudante declarar() de tests/cargas_de_prueba.py con categorías opcionales
+
+def _cargas_de_prueba() -> ModuleType:
+    """tests/cargas_de_prueba.py cargado por su ruta, porque tests/ no es un paquete."""
+    if "cargas_de_prueba" not in sys.modules:
+        especificacion = importlib.util.spec_from_file_location("cargas_de_prueba",
+                                                                Path(__file__).with_name("cargas_de_prueba.py"))
+        assert especificacion is not None and especificacion.loader is not None
+        modulo = importlib.util.module_from_spec(especificacion)
+        sys.modules["cargas_de_prueba"] = modulo
+        especificacion.loader.exec_module(modulo)
+    return sys.modules["cargas_de_prueba"]
+
+
+def test_us146_declarar_guarda_las_categorias_que_se_le_dan_y_vacias_las_demas(dueno: psycopg.Connection) -> None:
+    carga_id, _ = _ids(dueno)
+    _cargas_de_prueba().declarar(dueno, carga_id, categorias={"5.1": (["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"])},
+                                 pis=("5.1", "5.2"))
+    filas = dueno.execute(
+        "SELECT cc.pi_codigo, d.categorias_causa, d.categorias_accion, b.categorias_causa, b.categorias_accion"
+        " FROM abet.mejora_declaracion_pi d JOIN abet.carga_columna cc ON cc.carga_id = d.carga_id AND cc.pi_id = d.pi_id"
+        " JOIN abet.mejora_borrador_pi b ON b.carga_id = d.carga_id AND b.pi_id = d.pi_id ORDER BY 1").fetchall()
+    assert filas == [("5.1", ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"], ["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"]),
+                     ("5.2", [], [], [], [])]
+
+
+# El bloque DO final de V1_17 (US-143, BR-MEJORA-24)
+
+FUNCION_DE_LAS_LISTAS = "abet.categorias_canonicas(text[])"
+
+
+def _bloque_do_de_v1_17(migracion: Path = V1_17) -> str:
+    """El único bloque DO de V1_17, con el nombre abet_app cambiado por el marcador {rol}, que la prueba reemplaza."""
+    texto = migracion.read_text(encoding="utf-8")
+    assert len(re.findall(r"\bDO\s+\$\$", texto)) == 1, "V1_17 trae más de un bloque DO o ninguno"
+    [bloque] = re.findall(r"\bDO\s+\$\$.*?\$\$;", texto, flags=re.S)
+    assert len(re.findall(r"\babet_app\b", bloque)) == 2, "el bloque ya no nombra abet_app en su condición y en su GRANT"
+    return re.sub(r"\babet_app\b", "{rol}", bloque)
+
+
+def _puede_ejecutar(conexion: psycopg.Connection, rol: str) -> bool:
+    return bool(conexion.execute("SELECT has_function_privilege(%s, %s, 'EXECUTE')", (rol, FUNCION_DE_LAS_LISTAS))
+                .fetchone()[0])
+
+
+def _sin_execute(conexion: psycopg.Connection, rol: str) -> None:
+    """La base de Neon sin el EXECUTE de PUBLIC y sin la concesión que crear_rol_app.sql hizo al rol."""
+    conexion.execute(f"REVOKE EXECUTE ON FUNCTION {FUNCION_DE_LAS_LISTAS} FROM PUBLIC")
+    conexion.execute(sql.SQL("REVOKE EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) FROM {}")
+                     .format(sql.Identifier(rol)))
+    assert not _puede_ejecutar(conexion, "public") and not _puede_ejecutar(conexion, rol)
+
+
+def test_us143_el_bloque_do_final_de_v1_17_da_execute_al_rol_que_existe(base_desechable: ModuleType) -> None:
+    """El bloque nombra abet_app, que ninguna base desechable crea. La prueba lo corre con el rol de la base desechable."""
+    with base_desechable.abierta() as nueva, psycopg.connect(nueva.conexion, autocommit=True) as dueno:
+        _sin_execute(dueno, nueva.rol_app)
+        dueno.execute(_bloque_do_de_v1_17().format(rol=nueva.rol_app))
+        assert _puede_ejecutar(dueno, nueva.rol_app)
+        assert not _puede_ejecutar(dueno, "public"), "el bloque concedió EXECUTE a PUBLIC"
+
+
+def test_us143_el_bloque_do_final_de_v1_17_no_falla_ni_concede_si_el_rol_no_existe(base_desechable: ModuleType) -> None:
+    with base_desechable.abierta() as nueva, psycopg.connect(nueva.conexion, autocommit=True) as dueno:
+        inexistente = f"{nueva.rol_app}_inexistente"
+        assert dueno.execute("SELECT count(*) FROM pg_roles WHERE rolname = %s", (inexistente,)).fetchone() == (0,)
+        _sin_execute(dueno, nueva.rol_app)
+        antes = dueno.execute("SELECT proacl FROM pg_proc WHERE oid = %s::regprocedure",
+                              (FUNCION_DE_LAS_LISTAS,)).fetchone()
+        dueno.execute(_bloque_do_de_v1_17().format(rol=inexistente))
+        assert dueno.execute("SELECT proacl FROM pg_proc WHERE oid = %s::regprocedure",
+                             (FUNCION_DE_LAS_LISTAS,)).fetchone() == antes
+        assert not _puede_ejecutar(dueno, nueva.rol_app) and not _puede_ejecutar(dueno, "public")

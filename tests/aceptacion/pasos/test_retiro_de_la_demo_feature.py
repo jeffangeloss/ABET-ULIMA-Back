@@ -292,7 +292,8 @@ def _quimica_igual(ctx: Escenario) -> None:
 def _controles_en_cero(ctx: Escenario) -> None:
     corrida = psql(ctx, CONTROLES)
     assert corrida.returncode == 0, corrida.stderr
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q21 devuelven 0 filas." in corrida.stdout, corrida.stdout
+    # Desde V1_18 (spec 018, T023) la línea final nombra también Q22, Q23 y Q24.
+    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in corrida.stdout, corrida.stdout
 
 
 @then("la 304 de 450001 sigue con su profesor")

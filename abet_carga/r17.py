@@ -15,7 +15,9 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    (BR-R17-03). La descripción de cada indicador de desempeño (performance indicator, PI) sale de
    abet.pi, su instrumento del plan de medición y la tabla de estudiantes de abet.medicion de la
    carga, por PI y por fila de origen (BR-R17-08). La descripción del instrumento de cada PI sale de
-   abet.plan_medicion.descripcion_instrumento y queda vacía si no la hay (BR-R17-11). Nada se
+   abet.plan_medicion.descripcion_instrumento y queda vacía si no la hay (BR-R17-11). Cada celda G
+   del bloque I ajusta el texto con la letra y la alineación de G17, y alto_de_fila_del_bloque_i()
+   agranda su fila si una de las dos descripciones no cabe (cambio del 2026-12-09). Nada se
    recalcula del archivo subido, que la base no conserva.
 3. Cada celda recibe un valor y nunca una fórmula (BR-R17-04). Un texto que llega de la petición,
    como el nombre del archivo o de la hoja, queda como texto aunque empiece por «=», y lo que XML 1.0
@@ -140,6 +142,10 @@ BLANCO = "FFFFFFFF"
 ANCHO_DE_D10_I10 = 120.0
 ALTO_DE_LINEA = 15.0
 TOPE_DE_ALTO = 409.0
+# BR-R17-11, cambio del 2026-12-09. Ancho en caracteres y tamaño de letra de C17:D17 (13 + 33,43 = 46,43, que queda en
+# 46 hacia abajo, con letra de 10 puntos) y de G17:I17 (25,14 + 13 + 26,86 = 64,996, que queda en 64, con letra de 9) en
+# la plantilla, con los que alto_de_fila_del_bloque_i() estima las líneas de la descripción del PI y de la del instrumento.
+MEDIDAS_DEL_BLOQUE_I = ((46.0, 10), (64.0, 9))
 # La misma instantánea para la constancia, las cifras y la declaración (BR-R17-12).
 SOLO_LECTURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
 
@@ -357,6 +363,21 @@ def profesores_de_d10(profesores: list[tuple[int, str]]) -> str | None:
 def alto_de_la_fila_10(lineas: int) -> float:
     """Alto de la fila 10 para las líneas de D10:I10, de 15 puntos por línea y sin pasar de 409, el tope de Excel."""
     return min(TOPE_DE_ALTO, max(ALTO_DE_LINEA, ALTO_DE_LINEA * lineas))
+
+
+def alto_de_fila_del_bloque_i(descripcion_pi: str | None, descripcion_instrumento: str | None) -> float:
+    """Alto con el que una fila del bloque I muestra entera la descripción del PI y la del instrumento (BR-R17-11).
+
+    lineas_del_recuadro() cuenta caracteres de la letra de 11 puntos, así que el ancho de cada celda se escala a su
+    letra, y cada línea mide los 15 puntos de ALTO_DE_LINEA escalados igual, más 4 de margen. Sin texto da 0, y nunca
+    pasa de 409, el tope de Excel.
+    """
+    alto = 0.0
+    for texto, (ancho, letra) in zip((descripcion_pi, descripcion_instrumento), MEDIDAS_DEL_BLOQUE_I, strict=True):
+        if texto:
+            lineas = lineas_del_recuadro(texto, ancho * 11 / letra)
+            alto = max(alto, lineas * ALTO_DE_LINEA * letra / 11 + 4.0)
+    return min(TOPE_DE_ALTO, alto)
 
 
 def _analisis_vigente(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]] | None:
@@ -629,6 +650,12 @@ def _franja(hoja: Worksheet, cuerpo: dict[str, Any]) -> None:
 
 
 def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[str, Any]], filas_extra: int) -> None:
+    # BR-R17-11, cambio del 2026-12-09. La plantilla solo ajusta el texto en G17, así que de G18 en adelante la
+    # descripción del instrumento salía en una sola línea, cortada. Cada G del bloque I toma la letra de G17 (Calibri 9,
+    # en negrita y del mismo azul que B, C y E) y su alineación, con ajuste de texto, y su fila crece si alguna de sus dos
+    # descripciones no cabe en el alto que trae, sin achicarse nunca.
+    modelo = hoja[f"G{FILAS_DEL_BLOQUE_I[0]}"]
+    letra, alineacion = copy(modelo.font), copy(modelo.alignment)
     for indice, fila in enumerate(filas):
         detalle = plan[fila["pi"]]
         bloque_i = FILAS_DEL_BLOQUE_I[0] + indice
@@ -638,6 +665,11 @@ def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[
         _escribir(hoja, f"E{bloque_i}", detalle["instrumento"])
         # BR-R17-11. La descripción del instrumento sale de la base, y un PI sin ella deja vacía su celda de G.
         _escribir(hoja, f"G{bloque_i}", detalle["descripcion_instrumento"])
+        hoja[f"G{bloque_i}"].font = letra
+        hoja[f"G{bloque_i}"].alignment = alineacion
+        alto = alto_de_fila_del_bloque_i(detalle["descripcion"], detalle["descripcion_instrumento"])
+        if alto > (hoja.row_dimensions[bloque_i].height or ALTO_DE_LINEA):
+            hoja.row_dimensions[bloque_i].height = alto
         _escribir(hoja, f"B{bloque_ii}", fila["pi"])
         _escribir(hoja, f"C{bloque_ii}", detalle["instrumento"])
         _escribir(hoja, f"E{bloque_ii}", _fraccion(fila["pct_logro_sobre_calificados"]), "0.0%")
@@ -667,8 +699,10 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
         if columna in "MNOPQ":
             hoja.column_dimensions[columna].width = len(rotulo) + 3
     for numero, fila in enumerate(filas, start=primera):
+        # Un PI sin ninguna calificación deja vacías «Logran / calificados» y «% sobre el total» (2026-12-08).
+        sin_calificar = fila["n_total"] - fila["n_sin_evidencia"] == 0
         valores = (fila["pi"], fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"],
-                   _logran(fila), _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
+                   _logran(fila), None if sin_calificar else _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
         for columna, valor in zip("KLMNOPQ", valores, strict=True):
             _escribir(hoja, f"{columna}{numero}", valor)
             hoja[f"{columna}{numero}"].alignment = Alignment(horizontal="center", vertical="top" if filas_extra else None)
@@ -682,7 +716,7 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
 
 def _logran(fila: dict[str, Any]) -> str | None:
     """«7 de 11», con los calificados como n_total - n_sin_evidencia (BR-R17-03)."""
-    if fila["n_esperado_o_superior"] is None:
+    if fila["n_esperado_o_superior"] is None or fila["n_total"] == fila["n_sin_evidencia"]:
         return None
     return f"{fila['n_esperado_o_superior']} de {fila['n_total'] - fila['n_sin_evidencia']}"
 
