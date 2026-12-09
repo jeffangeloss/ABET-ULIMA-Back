@@ -7,7 +7,10 @@ targets:
   - ../../../app/permisos.py
   - ../../../app/rutas/cargas.py
   - ../../../app/rutas/mejora.py
+  - ../../../app/configuracion.py
+  - ../../../abet_carga/categorias.py
   - ../../../db/migration/V1_15__mejora_borrador_y_declaracion.sql
+  - ../../../db/migration/V1_17__clasificacion_de_causas_y_acciones.sql
   - ../../../db/plataforma/neon/crear_rol_app.sql
   - ../../../db/plataforma/neon/controles_neon.sql
   - ../../../db/pruebas/pruebas.sql
@@ -36,6 +39,14 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 | US-125 | La respuesta de la meta arriba del resultado de la carga | spec 015 |
 | US-126 | El aviso de los alumnos que no entran en el resultado | spec 015 |
 | US-128 | Un cuadrito por alumno con la meta marcada | spec 015 |
+| US-143 | La migración V1_17 guarda las categorías y amplía los permisos de `abet_app` | spec 017 |
+| US-144 | El catálogo de cuatro categorías con su ayuda sale de la ruta 14 | spec 017 |
+| US-145 | El borrador guarda y devuelve las categorías de causa y acción | spec 017 |
+| US-146 | Declarar exige la clasificación con la bandera encendida y el R-17 sale igual | spec 017 |
+| US-147 | La carga que reemplaza hereda las categorías con su texto | spec 017 |
+| US-148 | P4 muestra las casillas de categoría y exige clasificar para declarar | spec 017 |
+| US-149 | La declaración vigente muestra sus categorías y avisa si está sin clasificar | spec 017 |
+| US-155 | Q23 vigila la forma canónica y la clasificación | spec 017 |
 
 ## Business Rules
 
@@ -92,6 +103,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - Las rutas 15 y 16 exigen JSON y responden 422 con «El cuerpo trae claves que esta ruta no admite.» a un cuerpo con claves fuera del contrato, como `responsable`, `plazo` o `estado`, y con «Cada indicador va una sola vez en el cuerpo.» a un PI repetido, sin cambiar nada.
 - Un PI que la carga no mide responde 422 con «El indicador 2.1 no pertenece a esta carga.», y la base lo rechaza también por la clave foránea (foreign key, FK) (`carga_id`, `pi_id`) de las tablas por PI hacia `abet.carga_columna`, sostenida por `uq_carga_columna_pi`.
 - La ruta 14 deriva el estado PROPUESTA de cada indicador declarado sin guardarlo, y ninguna tabla de V1_15 tiene columnas de estado, responsable ni plazo (D-42).
+- Cambio del 2026-12-08 (spec 017, BR-MEJORA-19). Cada elemento de `indicadores` admite además `categorias_causa` y `categorias_accion`, y una clave ausente deja la lista vacía. El cuerpo sigue cerrado, y un valor que no es un arreglo de textos responde 422 con «La petición no tiene la forma esperada.».
 - **Fuente**: US-47, FR-004, FR-005, D-42, AD-43 y AD-44 de la spec 005.
 - **Prueba**: «El profesor no fija responsable, plazo ni estado», «Un PI repetido en el cuerpo se rechaza», «Un PI que la carga no mide se rechaza en la ruta y en la base» y «Las tablas de V1_15 no tienen estado, responsable ni plazo, y abet_app no corrige una declaración» (`declaracion.feature`).
 
@@ -108,6 +120,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - La declaración vigente de una carga es la de mayor `declaracion_id`. Corregirla guarda un borrador nuevo con `borrador_pendiente` verdadero, y la anterior sigue vigente y guardada hasta declarar la versión nueva (valor provisional de D-37).
 - `ck_mejora_declaracion_pi_texto` exige en `causa` y `accion` al menos un carácter visible, con la definición de blanco de `ck_plan_medicion_descripcion` (BR-R17-11), y la FK (`declaracion_id`, `carga_id`) obliga a cada fila a repetir la carga de su cabecera.
 - **Cambio del 2026-12-08 (NO_CABE con el tope).** El 422 que la ruta 16 responde cuando el recuadro A o B no cabe en el R-17 sigue en el mismo lugar del orden de validación y nombra el tope «El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.», con n igual a los PI de la ruta 13, con calificaciones o sin ellas, y tope igual al `tope_por_campo` de la ruta 14. Con seis PI, una declaración con 561 caracteres por campo se acepta y una con un campo de 562 responde 422 con n igual a 6 y tope igual a 561.
+- Cambio del 2026-12-08 (spec 017, BR-MEJORA-20 y BR-MEJORA-23). La declaración copia las dos listas de categorías de cada PI. Con `EXIGIR_CLASIFICACION` en 1, un PI con calificados que trae una de las dos listas vacías responde 422 con «Clasifique la causa y la acción de cada indicador con al menos una categoría.», después de los dos 422 «Complete la causa y la acción de cada indicador.» y antes del 422 de cabida. Con la variable en 0 el 422 responde solo si una lista está llena y la otra vacía. BR-MEJORA-09 sigue exigiendo causa y acción también en la buena práctica (D-82).
 - **Fuente**: US-47, FR-004, FR-005, D-37, J-38, J-40, AD-33 y AD-36 de la spec 005.
 - **Prueba**: «El profesor registra y declara los tres PI de la 412, con dos buenas prácticas y una oportunidad de mejora», «Declarar con un registro incompleto no crea ninguna declaración», «Declarar la versión 0 sin ningún borrador no crea ninguna declaración», «Una regla sin definir detiene la declaración» y «Corregir una declaración deja la anterior guardada y vigente hasta declarar la nueva» (`declaracion.feature`).
 
@@ -122,6 +135,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - La consulta de control Q16 busca códigos y correos, con el patrón de BR-MEJORA-10, en `causa` y `accion` de `abet.mejora_borrador_pi` y de `abet.mejora_declaracion_pi`.
 - Q17 lista cada declaración vigente de una carga PUBLICADA a la que le falta la fila de un PI de `abet.carga_columna` con al menos una medición CALIFICADO, con la carga y el PI y sin ningún texto del profesor. Es la misma regla de `DeclaracionPendiente` de BR-R17-12.
 - Las dos devuelven 0 filas, tienen su caso en la transacción que se deshace de `db/pruebas/pruebas.sql` y se repiten iguales en `db/plataforma/neon/controles_neon.sql`, cada una con su `\set qNN :ROW_COUNT`. Ningún control de 0 filas compara la foto de la declaración con `abet.v_r17_por_pi`, porque un cambio legítimo de la meta de un conjunto BORRADOR no es un dato corrupto (J-40).
+- Cambio del 2026-12-08 (spec 017, BR-MEJORA-25). La consulta Q23 vigila las listas de categorías y la clasificación de las dos tablas, con su caso en `db/pruebas/pruebas.sql` y su copia con guardia de V1_17 en `controles_neon.sql`.
 - **Fuente**: US-53, FR-018, SC-005, AD-37 y AD-56 de la spec 005.
 - **Prueba**: «Q16 y Q17 dan 0 filas con declaraciones sanas», «Q17 ve un PI con calificados sin su registro en la declaración vigente» y «Neon corre los mismos controles» (`declaracion.feature`).
 
@@ -129,6 +143,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - `db/plataforma/neon/crear_rol_app.sql` da a `abet_app` el SELECT de las cuatro tablas de V1_15. En `abet.mejora_borrador` le da el INSERT de `carga_id`, `version` y `actualizado_por` y el UPDATE de `version`, `actualizado_en` y `actualizado_por`, y en `abet.mejora_borrador_pi`, el INSERT de `carga_id`, `pi_id`, `causa` y `accion` y el UPDATE de `causa` y `accion`.
 - En `abet.mejora_declaracion` y en `abet.mejora_declaracion_pi`, el rol recibe solo el INSERT de tabla completa, así que no corrige ni borra una declaración. Ninguna de las cuatro tablas le da DELETE, TRUNCATE ni UPDATE de tabla completa.
 - La comprobación final del archivo lista con `has_table_privilege` y `has_column_privilege` los permisos exactos del rol y se detiene, sin dejar ningún cambio, si sobra o falta uno. En una base anterior a V1_15 el archivo no da estos permisos y sus listas quedan como antes.
+- Cambio del 2026-12-08 (spec 017, BR-MEJORA-24). En `abet.mejora_borrador_pi` el rol suma el INSERT y el UPDATE de `categorias_causa` y `categorias_accion`, y en `abet.mejora_declaracion_pi` sigue con el INSERT de tabla completa y sin UPDATE. Las cadenas de comprobación del archivo se amplían en el mismo cambio.
 - **Fuente**: US-47, FR-004, J-38, AD-56 y el Principio VI de la constitución.
 - **Prueba**: «Las tablas de V1_15 no tienen estado, responsable ni plazo, y abet_app no corrige una declaración» (`declaracion.feature`).
 
@@ -136,6 +151,7 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - Si la carga nueva no tiene borrador ni declaración, la ruta 14 devuelve en `borrador` los registros de la declaración vigente de la carga que reemplaza o, sin ella, los de su borrador. El borrador heredado llega con `version` 0 y `heredado_de` igual al `carga_id` de la carga anterior, y la subida no escribe nada de la herencia.
 - La herencia va por `pi_id`, copia solo los PI que la carga nueva mide y que en ella llevan registro, y cada uno llega con el tipo que fija el semáforo de la carga nueva. El texto se guarda en la carga nueva recién con el primer PUT, y su R-17 responde 409 hasta declarar.
 - El coordinador que reemplaza no ve el texto heredado, y un PUT a la carga reemplazada responde 409 con `reemplazada_por`.
+- Cambio del 2026-12-08 (spec 017, BR-MEJORA-21). La herencia copia las dos listas de categorías de un PI junto con su texto, y las de un campo solo si copia el texto de ese campo, también si el tipo del PI cambia (J-117 y J-120).
 - **Fuente**: US-54, FR-014, AD-17 y AD-55 de la spec 005.
 - **Prueba**: «La carga nueva hereda el análisis declarado con el tipo de sus cifras», «Un PI que queda sin calificaciones en la carga nueva no se hereda», «Sin texto declarado se hereda lo que haya, o nada», «Subir el mismo archivo no cambia nada», «Un reemplazo hecho por coordinación hereda igual y coordinación no ve el texto heredado» y «Un PUT a la carga reemplazada responde 409 con la carga nueva» (`declaracion.feature`).
 
@@ -165,11 +181,67 @@ El R-17 que se entrega solo con la declaración vigente completa (US-49) y sus r
 - **Fuente**: US-125, US-126, US-128, FR-006 a FR-012 y FR-014 a FR-017 de la spec 015 y J-97 a J-100.
 - **Prueba**: los escenarios con `@delegado_a_vitest` y `@playwright` de la spec 015, entre ellos «Cada tarjeta de la 412 dice si llegó a la meta y cuántos alumnos le faltaron o le sobraron», «Con un solo alumno la frase va en singular», «Las tarjetas dependen solo de la ruta 13 y reservan su lugar mientras cargan», «Una carga que no está publicada no muestra tarjetas», «Las tarjetas hablan solo de la sección y van en orden de SO y PI», «Cada tarjeta de la 412 dibuja un cuadrito por alumno calificado con la meta marcada», «La leyenda dice con texto qué significa cada cuadrito», «Sin cifras de la meta o con más de 60 calificados no hay dibujo y la frase sigue», «A 375 px la respuesta de la meta cabe sin desplazar la página a lo ancho» y «El dibujo se distingue con colores forzados y sus marcas llegan a 3 a 1» (`respuesta_de_la_meta.feature`), y «La 701 avisa una sola vez que faltan 12 alumnos rechazados por la nota», «Una fila rechazada por el código se avisa como fila y no como alumno» y «Los alumnos sin evidencia se avisan en la tarjeta de su PI» (`alumnos_que_no_cuentan.feature`).
 
+### BR-MEJORA-17: El catálogo de cuatro categorías sale del Back en la ruta 14 (propuesta)
+- `abet_carga/categorias.py` define una tupla ordenada de código, nombre y ayuda, con `CONTENIDO` «Contenido», `METODOLOGIA` «Metodología», `ALUMNOS` «Alumnos» y `ARTICULACION_CURRICULAR` «Articulación curricular». Es la única fuente de la validación, del orden de las listas y de los nombres del R-18, y la ruta 14 la sirve en la clave `categorias`, igual para toda carga y todo rol y también con `declaracion` y `borrador` nulos.
+- Cada ayuda dice «Describa el grupo, sin nombres, códigos ni correos de estudiantes.». La de Metodología nombra la evaluación y no la infraestructura, y la de Articulación curricular no nombra la gestión ni la coordinación (D-78). No hay categoría «Otro» con texto libre.
+- **Fuente**: US-144, FR-033, FR-037, AD-194, D-77 y D-78 de la spec 017.
+- **Prueba** (`base_y_catalogo.feature`): «La ruta 14 entrega el catálogo con su ayuda en un orden fijo», «El catálogo es el mismo para el profesor, la coordinación y una carga sin texto», «El catálogo del Back y el CHECK de la base dicen lo mismo» y «La ayuda usa solo el alcance con respaldo y avisa que no se escriban personas».
+
+### BR-MEJORA-18: Las listas de categorías viven en arreglos con una regla canónica en la base (propuesta)
+- V1_17 agrega `categorias_causa` y `categorias_accion` de tipo `text[] NOT NULL DEFAULT '{}'` a `abet.mejora_borrador_pi` y a `abet.mejora_declaracion_pi`, sin una columna `clasificada`, porque «Sin clasificar» se deriva de las listas vacías. Las filas anteriores quedan con las listas vacías y sin otro cambio.
+- La función IMMUTABLE `abet.categorias_canonicas(text[])` exige elementos del catálogo, sin nulos, sin repetir, en el orden del catálogo y a lo sumo cuatro, y admite la lista vacía. `ck_mejora_borrador_pi_categorias` y `ck_mejora_declaracion_pi_categorias` la aplican a las dos listas, y `ck_mejora_declaracion_pi_clasificacion` exige las dos listas de una declaración vacías juntas o llenas juntas. El borrador admite una sola lista llena y una categoría sin texto (J-117).
+- Una categoría retirada del catálogo se conserva en la declaración, que es de solo INSERT, y retirarla exige una migración que amplíe su CHECK (J-116).
+- **Fuente**: US-143, FR-034, FR-035, AD-196, J-115, J-116 y J-117 de la spec 017.
+- **Prueba** (`base_y_catalogo.feature`): «V1_17 agrega las dos listas con valor vacío y no cambia las filas anteriores», «La base rechaza una lista que no es canónica en las dos tablas», «La lista vacía y la lista de las cuatro categorías en su orden son canónicas», «Una declaración trae las dos listas llenas juntas o vacías juntas» y «El borrador admite una sola lista llena y texto sin categoría».
+
+### BR-MEJORA-19: La ruta 15 guarda las categorías con el texto y rechaza un valor ajeno con 422 (propuesta)
+- Cada elemento de `indicadores` admite `categorias_causa` y `categorias_accion`, y una clave ausente deja la lista vacía. La ruta guarda las listas en el orden del catálogo con el texto, bajo la misma versión del borrador y en la misma transacción, y `_VACIAR_LOS_DEMAS` vacía las listas de los PI ausentes del cuerpo.
+- Dentro del grupo de forma del cuerpo, antes del 409 de una carga no publicada, responde 422 «La petición no tiene la forma esperada.» a una clave que no es un arreglo de textos, 422 «La categoría no pertenece al catálogo.» a un código ajeno o en minúsculas y 422 «Cada categoría va una sola vez en cada lista.» a una lista con un código repetido, que incluye toda lista de más de cuatro. Ningún mensaje repite el valor, `_violacion()` mapea los CHECK nuevos a 422 y nunca a 500, y el registro guarda solo el SQLSTATE y la restricción (BR-MEJORA-10).
+- El 409 de otra pestaña devuelve el borrador guardado con sus categorías, también cuando la carga ya no está PUBLICADA y la fila solo tiene categorías sin texto, y la coordinación que no dicta la sección sigue sin recibir el borrador (BR-MEJORA-05).
+- **Fuente**: US-145, FR-038, FR-039, FR-040, AD-197 y J-117 de la spec 017.
+- **Prueba** (`borrador_clasificado.feature`): «El profesor guarda categorías en la causa y en la acción y la ruta 14 las devuelve en el orden del catálogo», «Una clave de categorías ausente deja la lista vacía», «Un PI ausente del cuerpo queda con sus categorías vacías», «Una lista inválida se rechaza con 422, sin repetir el valor y sin cambiar nada», «La forma de las categorías se revisa antes del 409 de una carga no publicada», «Una categoría que la API deja pasar y el CHECK rechaza sale como 422 y no como 500», «Dos pestañas con la misma versión no se pisan las categorías», «El borrador de una carga que ya no está PUBLICADA devuelve las categorías sueltas» y «La coordinación que no dicta la sección no recibe las categorías del borrador».
+
+### BR-MEJORA-20: La ruta 16 copia las categorías y exige la clasificación con EXIGIR_CLASIFICACION (propuesta)
+- `Ajustes.desde_entorno()` de `app/configuracion.py` lee y valida `EXIGIR_CLASIFICACION` una sola vez, en el arranque, y las rutas leen `ajustes_de(request).exigir_clasificacion`. Vale 0 si falta, si dice 0 o si queda vacía o en blanco, y 1 si dice 1, y otro valor impide el arranque con un mensaje que nombra la variable. En Vercel el 1 rige solo después de un despliegue nuevo. El Back sale primero con 0, después sale el Front con las casillas y recién entonces la variable pasa a 1 en Production (AD-195).
+- La ruta copia las dos listas del borrador de la versión declarada a cada fila de `abet.mejora_declaracion_pi` y a la respuesta 201. Responde 422 «Clasifique la causa y la acción de cada indicador con al menos una categoría.» si con la variable en 1 un PI con calificados trae una lista vacía, y con la variable en 0 si trae una lista llena y la otra vacía. El 422 va después de los dos «Complete la causa y la acción de cada indicador.» y antes de los 422 de texto de `normalizar()` y del 422 de cabida, no inserta ninguna fila y no repite textos ni categorías. El CHECK de la base responde el mismo 422 si la API deja pasar una lista a medias.
+- El R-17 sale igual celda por celda con o sin categorías, sin los nombres de las categorías en los recuadros A y B, y `NO_LOGRADO` y `LOGRADO` de `r17.py` no cambian (AD-199).
+- **Fuente**: US-146, FR-041, FR-042, FR-043, AD-195, AD-199 y J-119 de la spec 017.
+- **Prueba** (`declarar_clasificado.feature`): «Con la exigencia encendida, declarar con un PI sin clasificar responde 422», «Con la exigencia encendida, una sola lista vacía en un PI también responde 422», «El 422 de la clasificación va después de «Complete la causa y la acción» y antes del 422 de cabida», «Con la exigencia encendida, la declaración guarda las categorías de cada PI, también en una buena práctica», «Con la exigencia apagada, declarar sin categorías se admite y deja las listas vacías», «EXIGIR_CLASIFICACION con un valor ajeno impide el arranque», «EXIGIR_CLASIFICACION vacía o en blanco equivale a 0», «El R-17 de una declaración clasificada sale igual celda por celda que el de una sin clasificar» y «Un Front anterior, sin categorías, declara con la exigencia apagada y recibe el 422 con la encendida».
+
+### BR-MEJORA-21: La herencia del reemplazo copia las categorías con el texto que clasifican (propuesta)
+- La carga nueva sin borrador ni declaración recibe en `borrador` las dos listas de cada PI junto con su texto, desde la declaración vigente de la carga que reemplaza o, sin ella, desde su borrador, por `pi_id` y con el tipo que fija el semáforo de la carga nueva. Las listas de un campo se heredan solo si se hereda su texto, y se heredan aunque el tipo del PI cambie (J-120). Una declaración anterior a V1_17 hereda listas vacías.
+- La lectura no escribe nada, y el coordinador que reemplaza no ve el texto ni las categorías heredadas.
+- **Fuente**: US-147, FR-044, J-117 y J-120 de la spec 017.
+- **Prueba** (`borrador_clasificado.feature`): «La carga que reemplaza hereda el texto y las categorías con el tipo de su semáforo», «La herencia desde una declaración sin clasificar trae las listas vacías», «Una categoría sin su texto no se hereda», «Si el tipo del PI cambia las categorías se heredan igual que el texto», «Sin declaración se heredan las categorías del borrador de la carga anterior» y «La coordinación que reemplaza no ve el texto ni las categorías heredadas».
+
+### BR-MEJORA-22: P4 muestra las casillas, exige clasificar para declarar y pinta la declaración con sus categorías (propuesta)
+- Por cada campo de cada PI con registro, P4 pinta un `fieldset` con su `legend` y cuatro casillas en el orden de `categorias`, con el nombre escrito y la ayuda enlazada con `aria-describedby`. Envía las listas en el mismo PUT que el texto, y la condición para declarar exige al menos una categoría en la causa y en la acción de cada PI. Sin la clave `categorias`, P4 no pinta casillas y decide como antes.
+- La declaración vigente se pinta con una insignia por categoría con el nombre escrito. Una declaración con las listas vacías muestra «Sin clasificar» en cada PI y, a quien puede editar, el aviso «Su declaración no tiene clasificación. Clasifique y declare de nuevo.».
+- A 375 px nada desplaza la página a lo ancho, los textos llegan a 4,5 a 1 y los bordes a 3 a 1 con los tokens de ADR-013, también con colores forzados.
+- **Fuente**: US-148, US-149, FR-045, FR-046, FR-047, FR-048 y AD-198 de la spec 017.
+- **Prueba** (`p4_clasifica.feature`, con `@delegado_a_vitest` y `@playwright`): «P4 muestra por campo un grupo de casillas con la ayuda de cada categoría», «Marcar casillas guarda las categorías con el texto en el mismo PUT», ««Guardar declaración» queda deshabilitado hasta que cada PI tenga una categoría en la causa y en la acción», «El 422 de la ruta 16 muestra su detail», «Las categorías heredadas llegan marcadas», «Quien no edita la sección no ve casillas», «El 409 de otra pestaña conserva las categorías al elegir el texto guardado o el de la pantalla», «Llevar el texto a la carga N conserva las categorías marcadas», «A 375 px los grupos de casillas no desplazan la página a lo ancho», «Con un Back anterior sin categorías P4 queda como hoy», «Con un Back anterior el PUT no trae claves de categorías», «Los humos que declaran marcan una categoría en cada campo», «La declaración vigente muestra las categorías con su nombre escrito», «La coordinación ve las insignias y ninguna casilla es editable», «P4 avisa que la declaración vigente no está clasificada» y «La coordinación ve «Sin clasificar» sin el aviso dirigido al profesor».
+
+### BR-MEJORA-23: Una declaración anterior queda «Sin clasificar» y se corrige declarando otra vez (propuesta)
+- Una declaración hecha antes de V1_17, o con la exigencia apagada, se lee con las dos listas vacías en cada PI y sin otro cambio de forma, y el R-18 la cuenta como «Sin clasificar». El profesor la corrige guardando un borrador clasificado y declarando otra vez, y la declaración anterior sigue guardada sin cambios (BR-MEJORA-09).
+- **Fuente**: US-146, US-149, FR-042 y J-116 de la spec 017.
+- **Prueba** (`declarar_clasificado.feature`): «Reclasificar es declarar otra vez y la declaración anterior sigue guardada» y «Una declaración anterior a V1_17 se lee con las listas vacías y sin otro cambio de forma».
+
+### BR-MEJORA-24: abet_app escribe las listas del borrador por columna y no corrige una declaración (propuesta)
+- `db/plataforma/neon/crear_rol_app.sql` da a `abet_app` el INSERT y el UPDATE de `categorias_causa` y `categorias_accion` de `abet.mejora_borrador_pi`, y mantiene el INSERT de tabla completa de `abet.mejora_declaracion_pi` sin UPDATE. También da `GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[])` a `abet_app`, condicionado a que exista la función con `to_regprocedure`, porque `crear_roles_lectura.sql` revoca EXECUTE a PUBLIC por defecto en el esquema `abet` y sin esa concesión cada INSERT y UPDATE de las dos tablas falla con el SQLSTATE 42501, que `_violacion()` no mapea. V1_17 cierra con un bloque DO que da el mismo EXECUTE si el rol existe en `pg_roles`. Amplía en el mismo cambio las cadenas con que compara las columnas, exige `has_function_privilege` de EXECUTE cuando V1_17 está aplicada y se detiene sin dejar cambios si sobra o falta un permiso. V1_17 y el archivo corren seguidos en Neon desde el Windows, y se comprueba el permiso antes de publicar el Back (J-115).
+- **Fuente**: US-143, FR-036, FR-061 y J-115 de la spec 017.
+- **Prueba** (`base_y_catalogo.feature`): «abet_app escribe las listas del borrador y no corrige una declaración», «crear_rol_app.sql se detiene si sobra o falta un permiso de las columnas nuevas» y «En una base anterior a V1_17 el archivo de roles no da permisos sobre las listas» y «abet_app ejecuta categorias_canonicas aunque la base revoque EXECUTE a PUBLIC por defecto».
+
+### BR-MEJORA-25: Q23 vigila las listas y la clasificación en la suite y en Neon (propuesta)
+- Q23 lista cada fila de `abet.mejora_borrador_pi` y de `abet.mejora_declaracion_pi` cuya lista no es canónica y cada fila de declaración con una sola lista llena, con la carga o la declaración y el PI, y nunca la causa ni la acción. Devuelve 0 filas, tiene su caso en la transacción que se deshace de `db/pruebas/pruebas.sql`, entra en `control_cero` y en la lista del bloque DO, y se repite en `db/plataforma/neon/controles_neon.sql` con una guardia que la omite si V1_17 no está aplicada.
+- **Fuente**: US-155, FR-057 y AD-196 de la spec 017.
+- **Prueba** (`controles_y_privacidad.feature`): «Q23 da cero filas con la base sembrada», «Q23 detecta una categoría fuera del catálogo sin mostrar el texto», «Q23 detecta una declaración con una sola lista llena», «Q23 detecta listas repetidas o fuera de orden en las dos tablas» y «Neon corre los mismos controles solo si V1_17 está aplicada».
+
 ## Verification
 
 Corrida del 2026-11-24 en el Back y en el Front, rama `feat/005-oportunidades-de-mejora` (Back 027c5be, Front a579f59), sobre un PostgreSQL 18 desechable que arma la propia suite. La más reciente va primero y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre.
 
 ```text
+- 2026-12-08 · reglas escritas antes del código (spec 017, T011). Las líneas de prueba llegan con T040, T060 y T063.
 - 2026-12-07 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider (3394 passed y 15 skipped) y bash db/pruebas/correr_pruebas.sh («RESULTADO: todo pasó») · test_coordinacion_que_dicta_feature.py, test_permisos.py → cambio fechado de BR-MEJORA-05 (spec 016, T039)
 - 2026-12-06 · ABET_FRONT_RAIZ=../front-015 uv run --frozen --no-build python -m pytest -q -p no:cacheprovider (3026 passed y 15 skipped), npx vitest run (506 aprobadas y 1 todo) y npx playwright test e2e/meta_de_la_seccion.spec.ts del Front · test_alumnos_que_no_cuentan_feature.py, test_api_indicadores.py, front/tests/spec015/respuesta_de_la_meta.test.tsx y alumnos_que_no_cuentan.test.tsx → BR-MEJORA-01, BR-MEJORA-14, BR-MEJORA-15 y BR-MEJORA-16 (spec 015, audit.md)
 - 2026-11-24 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build python -m pytest -q -p no:cacheprovider (2560 passed y 15 skipped) · test_semaforo_feature.py, test_declaracion_feature.py, tests/test_api_indicadores.py, tests/test_api_mejora.py, tests/test_resultados.py → BR-MEJORA-01 a BR-MEJORA-13
