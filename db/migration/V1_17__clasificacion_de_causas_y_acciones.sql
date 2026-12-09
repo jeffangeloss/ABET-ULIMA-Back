@@ -2,7 +2,7 @@
 -- FR-031 a FR-038, D-77, J-115, J-117 y AD-194 a AD-203, BR-MEJORA-17 a BR-MEJORA-25).
 --
 -- Cada fila por PI de abet.mejora_borrador_pi y de abet.mejora_declaracion_pi suma dos listas de texto, categorias_causa y
--- categorias_accion, con las cuatro categorías de la Dra. León (CONTENIDO, METODOLOGIA, ALUMNOS y ARTICULACION_CURRICULAR).
+-- categorias_accion, con las cuatro categorías del catálogo de D-77 (CONTENIDO, METODOLOGIA, ALUMNOS y ARTICULACION_CURRICULAR).
 -- Las dos nacen vacías y sin nulos, así que toda fila anterior queda «sin clasificar» y no cambia ninguna otra columna.
 --
 -- abet.categorias_canonicas(text[]) dice si una lista es canónica: sin nulos, solo códigos del catálogo, sin repetir y en el

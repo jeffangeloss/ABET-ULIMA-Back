@@ -47,6 +47,12 @@ Los escenarios viven en `specs/017-clasificacion-y-sintesis/aceptacion/`, en esp
 - Q: ¿Cuándo debe estar lista la clasificación? → A: Los profesores declaran del 7 al 14 de diciembre de 2026, y la sección 410 de 450002 puede declarar en cualquier momento. El coordinador arma el R-18 después del 14. Las historias P1 entran a `develop` y a `main` antes del 14, y las P2 llegan a Production a más tardar el 15 (J-119).
 - Q: ¿Por qué la exigencia de clasificar se enciende en dos pasos? → A: El cuerpo de la ruta 15 es cerrado, así que el Back debe publicarse antes que el Front, y un Front anterior que declare con la exigencia encendida recibe un 422 que no puede resolver. El Back sale primero con `EXIGIR_CLASIFICACION` en 0, después sale el Front con las casillas y recién entonces la variable pasa a 1 en Production (AD-195).
 
+### Session 2026-12-08 (enmienda tras implementar las P1)
+
+- Q: ¿Qué cambia en dos escenarios de `p4_clasifica.feature` después de implementar P4? → A: En «Las categorías heredadas llegan marcadas», el último paso ya no nombra «el aviso de herencia de la spec 005», porque P4 no muestra un aviso de herencia (la ruta 14 trae `heredado_de` y ninguna pantalla lo usa), y dice que las casillas vienen marcadas como las trae el borrador heredado. En «Llevar el texto a la carga N conserva las categorías marcadas», «sin consultar la ruta 14» pasa a «sin tomar las categorías de la ruta 14», porque P4 de la carga N sí consulta la ruta 14 y lo marcado sale de los textos que lleva. Los títulos de los dos escenarios no cambian.
+- Q: ¿Dónde corren las pruebas con base de T020, T022, T060 y T065? → A: En la Mac, con el clúster desechable propio de `tests/cluster_desechable.py` y `db/pruebas/cluster_desechable.sh` (socket propio, sin TCP y nunca en localhost:5432), como en las specs anteriores, y en la CI con el servicio postgres:18. El Windows no tiene `uv` y su instalación pide el permiso de Jefferson. Las escrituras en Neon (T081 y T082) sí salen del Windows.
+- Q: ¿Cómo prueba T021 el caso sin la concesión? → A: Con un `REVOKE EXECUTE` de PUBLIC sobre `abet.categorias_canonicas(text[])`. `ALTER DEFAULT PRIVILEGES IN SCHEMA abet REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` no basta, porque los privilegios por omisión de un esquema solo se suman a los globales y no quitan el EXECUTE que PUBLIC recibe de ellos. La concesión de V1_17 y de `crear_rol_app.sql` no cambia.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### US-143: La migración V1_17 guarda las categorías con CHECK canónico y amplía los permisos de abet_app (Priority: P1)

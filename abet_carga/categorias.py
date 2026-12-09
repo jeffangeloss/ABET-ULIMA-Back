@@ -1,6 +1,6 @@
 """Catálogo de las cuatro categorías de la causa y de la acción de cada PI (spec 017, US-144, FR-031 a FR-034).
 
-Las cuatro son las de la Dra. Claudia León en su correo del 2026-12-02, en este orden fijo, y las sirve la ruta 14 para que
+Las cuatro son las del correo de Claudia León del 2026-12-02 (D-77), en este orden fijo, y las sirve la ruta 14 para que
 el Front no escriba la lista ni la ayuda. Los códigos son los mismos que acepta la función abet.categorias_canonicas de
 V1_17, y una prueba de tests/aceptacion/pasos compara las dos listas. Los textos de ayuda son una propuesta que Claudia
 confirma (D-78). Viven aquí y no en la base, así que corregirlos no pide una migración.
