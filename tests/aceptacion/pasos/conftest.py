@@ -165,6 +165,8 @@ VARIANTES = {
     # Spec 016. Los datos de 2026-2 con 450004 sección 410 y su plan (PI 6.2), direccion.amb con alcance de la carrera AMB
     # y fila de docente en esa sección, y coord.450010 con alcance solo de 450010 (tests/cargas_de_prueba.base_de_direccion).
     "doble_rol": {},
+    # Spec 017. Los datos de 2026-2 con las migraciones hasta V1_16, la base de partida de V1_17 (US-143).
+    "antes_de_v1_17": {"hasta": (1, 16)},
 }
 
 

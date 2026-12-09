@@ -125,6 +125,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
 | BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-16 | mejora | 13 | Ninguna | Con escenario |
+| BR-MEJORA-17 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-18 | mejora | 5 | Ninguna | Con escenario |
+| BR-MEJORA-19 | mejora | 9 | test_br_mejora_19_y_20_violacion_lleva_cada_check_de_las_listas_a_su_422, test_br_mejora_19_y_20_violacion_no_traga_un_check_ajeno, test_br_mejora_19_un_pi_repetido_manda_sobre_una_categoria_ajena, test_br_mejora_19_una_categoria_ajena_manda_sobre_una_repetida_en_otra_lista, test_br_mejora_19_el_esquema_openapi_de_la_ruta_15_nombra_las_dos_listas_de_categorias, tests/test_api_mejora.py | Con escenario |
+| BR-MEJORA-20 | mejora | 8 | test_br_mejora_20_el_check_de_las_categorias_de_la_declaracion_sale_como_422_y_el_registro_no_repite_nada, test_br_mejora_20_con_la_exigencia_una_version_vieja_sin_categorias_responde_el_409_y_no_el_422_de_clasificar, test_br_mejora_20_con_la_exigencia_un_texto_que_normalizar_rechaza_responde_clasifique, test_br_mejora_20_con_la_exigencia_un_pi_sin_calificados_queda_exento_de_clasificar, test_br_mejora_20_la_ruta_20_sale_igual_con_una_carga_declarada_con_categorias_y_otra_sin_ellas, test_orden_de_los_422, test_front_anterior, tests/test_api_mejora.py, tests/aceptacion/pasos/test_clasificacion_feature.py, tests/cargas_de_prueba.py | Con escenario |
+| BR-MEJORA-21 | mejora | 6 | Ninguna | Con escenario |
+| BR-MEJORA-22 | mejora | 14 | tests/spec017/p4_clasifica.test.tsx, tests/spec017/p4_revision.test.tsx, e2e/clasificacion_p4.spec.ts | Con escenario |
+| BR-MEJORA-23 | mejora | 2 | Ninguna | Con escenario |
+| BR-MEJORA-24 | mejora | 4 | test_crear_rol_app_antes_de_v1_17, test_us143_el_bloque_do_final_de_v1_17_da_execute_al_rol_que_existe, test_us143_el_bloque_do_final_de_v1_17_no_falla_ni_concede_si_el_rol_no_existe, tests/test_mejora_base.py | Con escenario |
+| BR-MEJORA-25 | mejora | 5 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
@@ -156,6 +165,14 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-05 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-06 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-07 | r18 | 1 | Ninguna | Con escenario |
+| BR-R18-08 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-09 | r18 | 1 | Ninguna | Con escenario |
+| BR-R18-10 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-11 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-12 | r18 | 2 | Ninguna | Con escenario |
+| BR-R18-13 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-14 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-15 | r18 | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
