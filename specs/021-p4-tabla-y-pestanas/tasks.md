@@ -8,7 +8,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T220 Lectura de las cuatro capturas de P4 de Claudia y de los cinco pedidos de Jefferson, e inventario de P4 con su archivo y su línea · 2026-12-10
 - [x] T221 Candidatas C-240 a C-253, dos rondas de auditoría con tres lentes y el crítico, spec con US-240 a US-247, seis `.feature` con 47 escenarios y este plan · 2026-12-10
-- [ ] T222 [Jefferson] Aprobar la spec con el merge de su PR hacia `develop`, autorizado sin pedir el sí desde el 2026-12-06 · 0,1 h
+- [x] T222 [Jefferson] Aprobar la spec con el merge de su PR hacia `develop`, autorizado sin pedir el sí desde el 2026-12-06 · 0,1 h · 2026-12-10 (PR #119, 6798da0)
 
 ## Fase 1 · Contrato
 
@@ -19,8 +19,8 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 3 · Back
 
-- [ ] T240 [Back] Rama `feat/021-p4-tabla-y-pestanas` desde `develop`, después de la fusión de esta spec · 0,1 h
-- [ ] T241 [Back] Pruebas y después `p.descripcion AS descripcion_pi` en `_PLAN` y la clave solo en `armar` de la ruta 13 de `app/rutas/resultados.py`, con `CLAVES_INDICADOR` y `CLAVES_RUTA_13` de 20 claves y el módulo de pasos de `descripcion_del_pi.feature` [US-241] · 1 h
+- [x] T240 [Back] Rama `feat/021-p4-tabla-y-pestanas` desde `develop`, después de la fusión de esta spec · 0,1 h · 2026-12-10
+- [x] T241 [Back] Pruebas y después `p.descripcion AS descripcion_pi` en `_PLAN` y la clave solo en `armar` de la ruta 13 de `app/rutas/resultados.py`, con `CLAVES_INDICADOR` y `CLAVES_RUTA_13` de 20 claves y el módulo de pasos de `descripcion_del_pi.feature` [US-241] · 1 h · 2026-12-10 (603 aprobadas; enmienda fechada de `alumnos_para_la_meta.feature` de la 015)
 - [ ] T242 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-241] · 0,5 h
 
 ## Fase 4 · Front

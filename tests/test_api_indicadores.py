@@ -39,6 +39,11 @@ C = _modulo("cargas_de_prueba")
 plantilla, base, api = A.plantilla, A.base, A.api
 
 INSTRUMENTO = "Trabajo Integrador"
+# Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). Qué mide cada PI de SO5 en AMB-2026, copiado a mano de
+# V1_03__cargar_referencia_ambiental.sql y no leído con el código de la ruta.
+DESCRIPCION = {"5.1": "Contribuye al cumplimiento de tareas y metas del equipo",
+               "5.2": "Participa en la planificación y organización del trabajo para el logro de objetivos",
+               "5.3": "Favorece un entorno colaborativo e inclusivo y ejerce liderazgo compartido cuando corresponde"}
 SEMAFORO = "R-PRUEBA-SEMAFORO"
 NO_PUBLICADA = {"detail": "La carga no está publicada y no tiene semáforo."}
 SIN_ALCANCE = {"detail": "La sección no está a su cargo."}
@@ -51,7 +56,9 @@ CLAVES = {"carga_id", "estado", "provisional", "conjunto_reglas", "conjunto_regl
 CLAVES_INDICADOR = {"so", "pi", "instrumento", "nivel_esperado", "estudiantes_por_nivel", "logrados", "calificados",
                     "sin_evidencia", "total", "pct_sobre_calificados", "pct_sobre_total", "meta_pct", "en_meta",
                     "semaforo", "hallazgo", "tipo_registro", "alumnos_para_la_meta", "faltan_para_la_meta",
-                    "pasa_la_meta_por"}
+                    "pasa_la_meta_por", "descripcion_pi"}
+# Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). Cada indicador suma descripcion_pi, el texto de abet.pi del catálogo de
+# su carrera, y la lista cerrada llega a 20 claves.
 # Repartos por nivel (niveles 1 a 4 y, si lo hay, un quinto valor con los estudiantes sin evidencia).
 CORRECTO_410 = {"5.1": [1, 3, 4, 3], "5.2": [1, 3, 4, 3], "5.3": [1, 2, 5, 3]}
 VARIAS_412 = {"5.1": [1, 1, 5, 4], "5.2": [2, 3, 4, 2], "5.3": [0, 1, 4, 6]}
@@ -106,7 +113,7 @@ def _esperado(pi: str, reparto: list[int], pct: float, semaforo: str, tipo: str,
             "pct_sobre_calificados": pct, "pct_sobre_total": pct, "meta_pct": 80.0, "en_meta": semaforo == "VERDE",
             "semaforo": semaforo, "hallazgo": f"{pi}: {texto} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.",
             "tipo_registro": tipo, "alumnos_para_la_meta": meta[0], "faltan_para_la_meta": meta[1],
-            "pasa_la_meta_por": meta[2]}
+            "pasa_la_meta_por": meta[2], "descripcion_pi": DESCRIPCION[pi]}
 
 
 def _semaforo(api: Any, *, corte: float | None = 0.75) -> None:
