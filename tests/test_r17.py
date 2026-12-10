@@ -65,13 +65,15 @@ NIVELES_410 = {
     "99000005": (6, 1, 2, 2), "99000006": (7, 4, 3, 4), "99000007": (8, 3, 4, 3), "99000008": (9, 2, 1, 1),
     "99000009": (10, 4, 3, 4), "99000010": (11, 3, 4, 3), "99000011": (12, 2, 2, 2),
 }
-FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada en la base, "
+FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada, "
                "no desde fórmulas.")
-FRANJA_BORRADOR = ("R-17 PROVISIONAL. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. "
-                   "No usar como evidencia oficial.")
+FRANJA_BORRADOR = "R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas."
+FRANJA_INCOMPLETA = ("R-17 PROVISIONAL. Las reglas de la carrera están aprobadas, pero no definen todos los "
+                     "parámetros que usa el R-17.")
+HUELLA = "Huella del archivo (SHA-256)"
 NO_LOGRADO = "El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar"
 LOGRADO = "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
-AVISO_5_3 = "PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual."
+AVISO_5_3 = "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual."
 FILAS_DE_LA_TABLA = range(43, 185)
 
 
@@ -379,6 +381,7 @@ def test_br_r17_02_la_cabecera_y_el_bloque_ii_muestran_las_cifras_de_la_vista(
         assert hoja[f"G{fila}"].value == pytest.approx(float(meta) / 100)
         assert list(_niveles(hoja)[fila - 24][1:5]) == conteos
     assert [hoja[ref].value for ref in ("M24", "M25")] == [11, 22]
+    assert hoja["M26"].value == pytest.approx(2 / 3)
     assert hoja["M26"].value == pytest.approx(22 / 33)
     assert [hoja[f"H{fila}"].value for fila in (24, 25, 26)] == [NO_LOGRADO] * 3
 
@@ -447,7 +450,7 @@ def test_br_r17_02_sin_nivel_esperado_ni_meta_el_r17_no_inventa_cifras(
     assert [hoja[ref].value for ref in ("E24", "G24", "H24")] == [None, None, None]
     assert _niveles(hoja)[0] == ("1.1", 0, 0, 1, 1, None, None)
     assert [hoja[ref].value for ref in ("M24", "M25", "M26")] == [0, 2, 1.0]
-    assert "R-PRUEBA-PENDIENTE" in hoja["B7"].value
+    assert hoja["B7"].value == FRANJA_BORRADOR and "R-PRUEBA-PENDIENTE" not in hoja["B7"].value
 
 
 def test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas(
@@ -461,6 +464,7 @@ def test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas(
     # Con NIVEL_ESPERADO 2 el bloque II da 10 de 11 en cada PI, y M24 a M26 siguen en 11, 22 y 22 / 33.
     assert [hoja[f"E{fila}"].value for fila in (24, 25, 26)] == pytest.approx([0.909] * 3)
     assert [hoja[ref].value for ref in ("M24", "M25")] == [11, 22]
+    assert hoja["M26"].value == pytest.approx(2 / 3)
     assert hoja["M26"].value == pytest.approx(22 / 33)
     # Lo que no debe pasar: que M24 y M25 tomen los conteos contra el nivel esperado que la vista expone.
     contra_el_esperado = _consulta(
@@ -551,11 +555,34 @@ def test_br_r17_04_el_porcentaje_del_bloque_ii_no_queda_sobre_un_relleno_automat
         True, "FF9C0006", "FFFFFFFF")
 
 
-def test_br_r17_02_cada_encabezado_de_la_tabla_de_niveles_cabe_en_su_columna(r17_correcto: Path) -> None:
+# Spec 020, US-223, FR-108 y SC-082. Los encabezados nuevos de P y Q se ajustan en varias líneas sin ensanchar las columnas.
+CIFRAS_410 = [("5.1", 1, 3, 4, 3, "7 de 11", 0.636), ("5.2", 1, 3, 4, 3, "7 de 11", 0.636),
+              ("5.3", 1, 2, 5, 3, "8 de 11", 0.727)]
+ENCABEZADOS_NUEVOS = {"P": "Alumnos que obtuvieron el nivel esperado o más, de los calificados",
+                      "Q": "% sobre el total de alumnos"}
+
+
+def test_la_tabla_ampliada_lleva_los_encabezados_nuevos_sin_ensanchar_sus_columnas(r17_correcto: Path) -> None:
     hoja = _libro(r17_correcto)[HOJA]
-    for columna in "KLMNOPQ":
-        encabezado = hoja[f"{columna}28"].value
-        assert (hoja.column_dimensions[columna].width or 8.43) >= len(encabezado) + 1, columna
+    assert [hoja[f"{c}28"].value for c in "KLMNOPQ"] == [
+        "PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", ENCABEZADOS_NUEVOS["P"], ENCABEZADOS_NUEVOS["Q"]]
+    assert [hoja.column_dimensions[c].width for c in "MNOPQ"] == [10, 10, 10, 23, 19]
+    # Los encabezados de M a Q se ajustan en varias líneas y la fila crece para mostrarlos enteros: el encabezado más
+    # largo, de 66 caracteres, ocupa al menos cuatro líneas de 15 puntos en una columna de 23 caracteres.
+    assert all(hoja[f"{c}28"].alignment.wrap_text for c in "MNOPQ")
+    assert hoja.row_dimensions[28].height is not None and hoja.row_dimensions[28].height >= 4 * 15
+    # Lo que no debe pasar: los rótulos de antes ni una columna más ancha que su ancho de hoy.
+    assert "Logran / calificados" not in {c.value for fila in hoja["K28:Q28"] for c in fila}
+    assert hoja["Q28"].value != "% sobre el total"
+
+
+def test_la_tabla_ampliada_conserva_sus_cifras_celda_por_celda(r17_correcto: Path) -> None:
+    hoja = _libro(r17_correcto)[HOJA]
+    for obtenido, esperado in zip(_niveles(hoja), CIFRAS_410, strict=True):
+        assert obtenido[:6] == esperado[:6]
+        assert obtenido[6] == pytest.approx(esperado[6], abs=0.0005)
+    assert [hoja[ref].value for ref in ("M24", "M25")] == [11, 22]
+    assert hoja["M26"].value == pytest.approx(2 / 3)
 
 
 def test_br_r17_09_la_hoja_constancia_se_imprime_en_el_ancho_de_una_pagina(r17_correcto: Path) -> None:
@@ -663,8 +690,9 @@ def test_br_r17_05_un_conjunto_aprobado_al_que_le_falta_un_parametro_sigue_provi
     base, ids = base_aprobada
     ruta = _generar(base, ids["incompleta"], tmp_path)
     franja = _libro(ruta)[HOJA]["B7"].value
-    assert "PROVISIONAL" in franja and "R-PRUEBA-INCOMPLETO" in franja
-    # El conjunto está aprobado, así que la franja no dice que sus reglas esperan la aprobación.
+    assert franja == FRANJA_INCOMPLETA
+    # Lo que no debe pasar: el código del conjunto, la orden de no usar y la frase de las reglas sin aprobar.
+    assert "R-PRUEBA-INCOMPLETO" not in franja and "No usar como evidencia oficial" not in franja
     assert "aún no están aprobadas" not in franja
     assert ruta.name == "R017_450002_411_2026-2_PROVISIONAL.xlsx"
 
@@ -921,7 +949,7 @@ def test_br_r17_09_la_hoja_constancia_muestra_la_carga_el_archivo_y_sus_cifras(
     assert pares["Archivo"] == "sintetico_20262_450002_410.xlsx"
     assert pares["Hoja"] == "gc_SINTETICO_20262_450002_410_f"
     assert pares["Filas de datos / leídas / aceptadas / rechazadas"] == "11 / 11 / 11 / 0"
-    assert pares["Huella SHA-256"] == HUELLA_CORRECTO
+    assert pares[HUELLA] == HUELLA_CORRECTO
     assert (pares["Estado"], pares["Versión del programa"]) == ("PUBLICADA", "v0.0.0-prueba")
     assert pares["Conjunto de reglas"] == "R-2026-BORRADOR (BORRADOR)"
     assert pares["Parámetros pendientes"] == "TRATO_SIN_EVIDENCIA, CORTE_ROJO y CONVERSION_NIVEL_0_1"
@@ -950,7 +978,7 @@ def test_br_r17_09_spec003_la_constancia_de_un_export_de_texto_dice_sin_hoja(
 
 def test_br_r17_09_con_el_export_con_error_la_constancia_trae_el_rechazo_de_la_fila_3(r17_con_error: Path) -> None:
     pares = _pares(_libro(r17_con_error)["Constancia"])
-    assert pares["Archivo"] == "export_inventado_410_con_error.xlsx" and pares["Huella SHA-256"] == HUELLA_CON_ERROR
+    assert pares["Archivo"] == "export_inventado_410_con_error.xlsx" and pares[HUELLA] == HUELLA_CON_ERROR
     assert pares["Filas de datos / leídas / aceptadas / rechazadas"] == "11 / 11 / 10 / 1"
     assert pares["Rechazos de fila"] == 1
     assert pares["Fila 3, PI 5.2, NIVEL_FUERA_DE_ESCALA, RECHAZA_FILA"] == (
@@ -974,7 +1002,7 @@ def test_br_r17_09_la_hoja_constancia_dice_lo_mismo_que_la_constancia_en_json(
     with psycopg.connect(base.conexion_app) as conexion:
         cuerpo = constancia.armar(conexion, ids["con_error"])
     pares = _pares(_libro(r17_con_error)["Constancia"])
-    assert (pares["Carga"], pares["Archivo"], pares["Hoja"], pares["Huella SHA-256"], pares["Estado"]) == (
+    assert (pares["Carga"], pares["Archivo"], pares["Hoja"], pares[HUELLA], pares["Estado"]) == (
         cuerpo["carga_id"], cuerpo["nombre_archivo"], cuerpo["hoja"], cuerpo["sha256"], cuerpo["estado"])
     cuentas = " / ".join(str(cuerpo[c])
                          for c in ("filas_de_datos", "filas_leidas", "filas_aceptadas", "filas_rechazadas"))
@@ -1370,7 +1398,9 @@ def test_br_r17_11_con_textos_que_caben_ninguna_fila_cambia_de_alto(tmp_path: Pa
     # Lo que no debe pasar: una descripción que cabe no agranda su fila. Las filas 20 a 22 copian el alto de la 19, y el
     # bloque II, desplazado tres filas por los PI 5.4 a 5.6, conserva el suyo.
     assert [hoja.row_dimensions[fila].height for fila in range(17, 23)] == [alto[17], alto[18]] + [alto[19]] * 4
-    assert [hoja.row_dimensions[fila].height for fila in range(27, 33)] == [alto[24], alto[25]] + [alto[26]] * 4
+    # La fila 31 lleva el encabezado de la tabla ampliada, que crece para mostrarlo entero (spec 020, FR-108).
+    assert [hoja.row_dimensions[fila].height for fila in (27, 28, 29, 30, 32)] == [alto[24], alto[25]] + [alto[26]] * 3
+    assert hoja.row_dimensions[31].height >= 4 * 15
     assert all(hoja[f"G{fila}"].alignment.wrap_text for fila in range(17, 23))
 
 
@@ -1508,3 +1538,28 @@ def test_br_r17_14_una_base_sin_la_columna_nombre_da_d10_vacia_en_lugar_de_un_er
     finally:
         with psycopg.connect(base.conexion, autocommit=True) as dueno:
             dueno.execute("ALTER TABLE acceso.usuario_autorizado RENAME COLUMN nombre_oculto TO nombre")
+
+
+# Spec 020, US-227, FR-102. La hoja Constancia dice la huella del archivo, la unidad de cada columna y el origen sin la base.
+
+@pytest.mark.parametrize(("puntaje", "texto"), [
+    (4, "5.1 (4 puntos)"), (4.5, "5.1 (4,5 puntos)"), (1, "5.1 (1 punto)"), (1.0, "5.1 (1 punto)"),
+    (None, "5.1 (sin puntaje máximo registrado)"),
+])
+def test_la_fila_columnas_de_pi_dice_el_puntaje_maximo_con_su_unidad(puntaje: float | None, texto: str) -> None:
+    columna = r17._columna({"pi": "5.1", "puntaje_maximo_declarado": puntaje})
+    assert columna == texto
+    # Lo que no debe pasar: el rótulo del export, «Total Pts», ni «en la base».
+    assert "Total Pts" not in columna and "en la base" not in columna and "1 puntos" not in columna
+
+
+def test_la_hoja_constancia_no_trae_los_textos_retirados(r17_correcto: Path) -> None:
+    hoja = _libro(r17_correcto)["Constancia"]
+    pares = _pares(hoja)
+    assert pares[HUELLA] == HUELLA_CORRECTO
+    assert pares["Columnas de PI"] == "5.1 (4 puntos), 5.2 (4 puntos) y 5.3 (20 puntos)"
+    assert pares["Conjunto de reglas"] == "R-2026-BORRADOR (BORRADOR)"
+    textos = [str(c.value) for fila in hoja.iter_rows() for c in fila if c.value is not None]
+    assert textos[-1] == FRASE_FINAL
+    for retirado in ("Huella SHA-256", "registrada en la base", "Total Pts"):
+        assert not [t for t in textos if retirado in t], retirado

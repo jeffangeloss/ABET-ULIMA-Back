@@ -281,10 +281,10 @@ def _mensaje(fila: dict[str, Any], carga: dict[str, Any], pis: Sequence[str]) ->
 def _aviso_de_puntaje(pi: str | None, puntaje: Decimal | None) -> str:
     # Un Total Pts de 0 o mayor que numeric(6, 2) entra sin puntaje (D-04), y el aviso no inventa la cifra.
     if puntaje is None:
-        declara = "un puntaje máximo que la base no admite,"
+        declara = "un puntaje máximo que el sistema no admite,"
     else:
-        declara = f"{_cifra(puntaje)} puntos"
-    return f"PI {pi}. La columna declara {declara} y sus notas están entre 1 y 4. Se cargó igual."
+        declara = puntos(puntaje)
+    return f"PI {pi}. La columna declara {declara} y sus niveles están entre 1 y 4. Se cargó igual."
 
 
 def _otra_seccion(carga: dict[str, Any]) -> str:
@@ -324,6 +324,12 @@ def _numero(valor: Decimal | None) -> int | float | None:
     if valor is None:
         return None
     return int(valor) if valor == valor.to_integral_value() else float(valor)
+
+
+def puntos(valor: Decimal | float | int) -> str:
+    """«4,5 puntos», o «1 punto» si la cifra es 1 (spec 020, FR-102)."""
+    cifra = _cifra(Decimal(str(valor)))
+    return f"{cifra} punto" if cifra == "1" else f"{cifra} puntos"
 
 
 def _cifra(valor: Decimal) -> str:

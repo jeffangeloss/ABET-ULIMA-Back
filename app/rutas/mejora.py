@@ -63,7 +63,8 @@ PI_REPETIDO = "Cada indicador va una sola vez en el cuerpo."
 NO_PUBLICADA = "La carga no está publicada y no admite causas ni acciones."
 OTRA_PESTANA = "Otra pestaña guardó un texto más reciente."
 BORRADOR_CAMBIO = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar."
-REGLA_SIN_DEFINIR = "El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación."
+REGLA_SIN_DEFINIR = ("Las reglas de la carrera aún no definen la meta o el nivel esperado. "
+                     "La declaración queda pendiente hasta que la coordinación los defina.")
 INCOMPLETA = "Complete la causa y la acción de cada indicador."
 NO_CABE = ("El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada "
            "salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.")

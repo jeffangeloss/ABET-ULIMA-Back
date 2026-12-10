@@ -881,7 +881,7 @@ def test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rech
     assert sorted(r for r in rechazos if r[1] == "RECHAZA_FILA") == [
         ("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", fila, "5.1", None) for fila in range(2, 12)
     ]
-    # Lo que no debe pasar: el aviso «sus notas están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
+    # Lo que no debe pasar: el aviso «sus niveles están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
     assert [r for r in rechazos if r[1] == "AVISO"] == []
     # Lo que no debe pasar: ni SIN_CALIFICACIONES, ni una carga publicada con la fila sin niveles (D-31), ni un
     # control de la base que la cuente.

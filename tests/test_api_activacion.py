@@ -40,8 +40,8 @@ plantilla, base, api = A.plantilla, A.base, A.api
 
 CONSULTA = "/api/activacion/consulta"
 ACTIVACION = "/api/activacion"
-NO_SIRVE = ("Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo "
-            "trajo para pedir uno nuevo.")
+NO_SIRVE = ("Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el "
+            "enlace para pedir uno nuevo.")
 LARGO = "La contraseña debe tener entre 15 y 128 caracteres."
 ES_EL_CORREO = "La contraseña no puede ser su correo."
 FORMA = {"detail": "La petición no tiene la forma esperada."}

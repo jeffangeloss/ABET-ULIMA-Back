@@ -26,7 +26,7 @@ import psycopg
 from argon2 import PasswordHasher
 
 ENLACE_NO_SIRVE = ("Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo "
-                   "que lo trajo para pedir uno nuevo.")
+                   "con el enlace para pedir uno nuevo.")
 _TIEMPO = r"(?P<n>[0-9]+) (?P<u>segundos?|minutos?|horas?|días?)"
 _HACE = re.compile(r"(?P<que>creado|usado|anulado|vencido) hace " + _TIEMPO)
 _FUTURO = re.compile(r"(?:que vence|vence|vencido) (?:en|dentro de) " + _TIEMPO)
@@ -235,6 +235,9 @@ def armar_cuenta(ctx: Any, correo: str, resto: str) -> None:
         sesiones(ctx, correo, 1 if cantidad[1] == "una" else 2)
     if enlace_con := re.search(r"un enlace pendiente con el token (T[0-9]), (.*)", resto):
         enlace(ctx, correo, enlace_con[1], enlace_con[2])
+    elif sin_nombre := re.search(r"un enlace (creado hace .*)", resto):
+        # Spec 020, US-229. El enlace de la frase no nombra su token y toma T1, con las horas que dice la frase.
+        enlace(ctx, correo, "T1", sin_nombre[1])
     if re.search(r"activo igual a false", resto):
         poner_activo(ctx, correo, False)
 
