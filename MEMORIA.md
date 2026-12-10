@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/020-textos-sin-ia` del Back, en la copia `wt/back-020` desde `develop` (912563f)
+- **Rama de trabajo**: `docs/019-precarga-visual`, en la copia `wt/back-019`, al día con `develop` después de la spec 020 (PR #111)
 - **Versión publicada**: 0.8.0 en `main` (1ca6dea) y en Production desde el 2026-12-09 20:38, con el tag `v0.8.0` (PR #108)
-- **Último cambio**: la spec 020 de los textos sin señales de redacción generada (entrada del 2026-12-10 11:51). Antes: el cierre de la spec 011.
-- **En curso**: la spec 019, ya en `develop` del Front (PR #91, a35bd98) y en el PR #110 del Back, en otra línea de trabajo, y la spec 020, que se aprueba con la fusión de su PR. De la spec 011, T080 espera que Jefferson revise las capturas lado a lado y decida J-130 y J-131, y T052 y T053 esperan su permiso para la demostración en `demo-011`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: después de la fusión de la spec 019, las tareas de contrato de la 020 (T160 a T166) y su construcción, con el Back y el Front en Production en la misma ventana (AD-302); T080 y la demostración de T052 y T053 cuando Jefferson lo decida; de la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
+- **Último cambio**: la spec 019 «precarga visual» y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: el cierre de la spec 011.
+- **En curso**: la 0.9.0 hacia `develop` y `main`, con el código de la 019 en el Front; la spec 020 ya está en `develop` y su construcción espera la 0.9.0 en `main`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: publicar la 0.9.0, comprobarla y cerrar la 019 con `audit.md` (T170) y la Verification de las specs vivas; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.8.0, con el tag `v0.8.0` sobre bb2847c de `main`, PR #88) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -38,6 +38,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-10 12:07 (Lima) · docs/019-precarga-visual · La 0.9.0 también en el paquete, en pyproject.toml y en uv.lock
+- Quién: Claude Code (Opus), sin subagentes.
+- Qué cambió: `abet_carga/__init__.py`, `pyproject.toml` y la línea de `abet-ulima-back` en `uv.lock` pasan a 0.9.0, como en el cambio de la 0.8.0 (45136b9).
+- Por qué: el check `pruebas` del PR #110 falló en `test_esqueleto.py::test_la_version_sigue_a_version` y en `test_r18_feature.py::test_la_constancia_lista_la_carga_la_carrera_y_el_conjunto`, porque la entrada anterior solo cambió `VERSION`.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q tests/test_esqueleto.py` da 6 passed; la CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: `annotated-types` sigue en su 0.8.0 de `uv.lock`, y el diff toca tres líneas de versión y `MEMORIA.md`.
+- Correcciones: la de este registro.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: fusionar el PR #110 y publicar la 0.9.0.
+
 ### 2026-12-10 11:51 (Lima) · docs/020-textos-sin-ia · Spec 020 de los textos sin señales de redacción generada
 - Quién: Claude Code (Opus 5.5), líder, con tres flujos de agentes que no escribieron en los repositorios. La fase 1 usó cuatro agentes en Sonnet, tres con esfuerzo medio y uno bajo, para el inventario y los maestros, y una síntesis con esfuerzo alto; la fase 2 usó, en cada uno de sus tres grupos, un redactor en Opus, un verificador en Sonnet y un revisor en Opus, con esfuerzo medio; y la auditoría usó tres lentes en Sonnet y un crítico en Opus, con esfuerzo medio. El líder cotejó con el código de `develop` cada historia, cada texto de `textos.md` y cada decisión, y escribió la spec, los nueve `.feature`, el plan y las tareas.
 - Qué cambió: nace `specs/020-textos-sin-ia/` con `revision-historias.md` (diagnóstico, señales T01 a T16, maestros, fases 1 y 2, candidatas C-220 a C-232 y auditoría), `spec.md` (US-220 a US-233, FR-100 a FR-108, SC-080 a SC-084 y J-150 a J-158), `textos.md` (74 filas, 43 de edición mínima, 18 con maestro, 2 que se quitan y 11 que se quedan), nueve `.feature` con 62 escenarios, `plan.md` (AD-300 a AD-305, los 24 `.feature` cerrados que se enmiendan y las listas cerradas de frases retiradas) y `tasks.md` (T150 a T212, unas 32 horas). No cambia código ni pruebas.
@@ -47,6 +57,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: (1) `revision-historias.md` citaba BR-CARGA-16 para la línea de órdenes, y esa regla trata la conciliación y la publicación; ahora cita la spec 001 (T039) y la docstring de `abet_carga/__main__.py`. (2) `notas_spec020/armar_final.py`, fuera del repositorio, usaba `CAMBIOS.update`, que reemplazaba la entrada entera de un texto y borraba lo decidido para G1-050 y G4-161; `sumar_cambios()` suma los campos, y la tabla se regeneró y se comparó con la anterior. (3) La fase 1 mantuvo G4-156, G4-162 y G4-163 sin comprobar si escribían códigos; los escriben, y se quedan por BR-R17-09 y J-153. (4) Un `.feature` escribía el encabezado del export como «ABET SO 5.3 […]», y el export real no lleva espacio entre SO y el código; quedó «ABET SO5.3 […]». (5) La lista de trabajo de los textos nuevos era anterior al arreglo de (2) y traía G1-050 y G4-161 viejos; se regeneró desde `final.json` antes de escribir los escenarios. `final.json` dice «columna O» para G4-131, que es la P, y la spec y el plan dicen P. (6) La pasada de documentos del Front dejaba fuera `docs/specs/feature-index.md`, que nombra P6 con el título que cambia N-01 en la fila de la spec 004 y en la que sumó la 019; FR-105, AD-304, T164 y el esquema de documentos de US-233 ya lo incluyen. Lo encontró un barrido de las frases retiradas por todos los documentos de los dos repositorios, hecho al llegar la 019 a `develop` del Front.
 - Cómo se reporta: el PR de la spec hacia `develop`, cuyo merge es la aprobación, y este registro.
 - Pendiente y siguiente paso: la construcción empieza después de la fusión de la spec 019 (PR #110), con las tareas de contrato T160 a T166, y el Back y el Front llegan a Production en la misma ventana (AD-302).
+
+### 2026-12-10 11:45 (Lima) · docs/019-precarga-visual · Spec 019 «precarga visual» y versión 0.9.0
+- Quién: Claude Code (Opus), líder. Un flujo de auditoría (tres lentes, un crítico de arquitectura y uno de completitud, en Sonnet) intentó refutar las candidatas C-185 a C-198 y dejó su diario en `notas_spec019/`, fuera de git; un flujo de construcción redactó la spec y el código del Front según el plan; la revisión adversarial y sus correcciones enmendaron FR-084, FR-090, FR-095 a FR-097 y sumaron AD-272 a AD-274. El líder verificó cada enmienda contra el código del Front y corrió la matriz.
+- Qué cambió: `specs/019-precarga-visual/` (nuevo) con `spec.md` (US-190 a US-196, FR-082 en adelante, SC-054 en adelante, D-88 a D-90, J-133 a J-137 y AD-253 a AD-274), `revision-historias.md`, `plan.md`, `tasks.md` y 7 `.feature` con 51 escenarios y 10 esquemas. Enmiendas fechadas en la spec 007 (`spec.md` y `siguiente_paso.feature`), en la 008 (`sistema_visual.feature` y `cumplimiento_razones.toml`), en `specs/features/periodo/periodo.spec.md` y en `specs/README.md`. `VERSION` pasa a 0.9.0. No cambia código ni la base.
+- Por qué: pedido de Jefferson del 2026-12-10, que la espera de P2 «Mis secciones» deje de verse, y su elección de las tres primeras opciones («hazlo, implementa los tres primeros»).
+- Lo que debe hacer, cómo se probó: `uv run python scripts/matriz_cumplimiento.py --front ../front-019 --comprobar` da 32 historias, 237 escenarios, 137 reglas, 10 pendientes con su razón y 0 huecos; en el Front, `npx vitest run` da 1094 pruebas y 1 todo, y el humo `e2e/precarga.spec.ts` da 11 de 11.
+- Lo que no debe hacer, cómo se probó: ningún título de escenario ligado por la matriz cambió (la matriz sigue en 0 huecos), el diff no toca `app/`, `db/` ni las pruebas, y no se escribió nada en Neon.
+- Correcciones: la segunda enmienda de FR-090 y AD-259, porque una escritura de la misma sesión durante la llegada perdía la precarga del menú.
+- Cómo se reporta: este registro, `CHANGELOG.md` (0.9.0), el PR hacia `develop` y, al cerrar, `audit.md`.
+- Pendiente y siguiente paso: T170 (`audit.md`) y la Verification de las specs vivas tras la 0.9.0 en Production.
 
 ### 2026-12-09 20:41 (Lima) · docs/011-cierre · Cierre de la spec 011 con la 0.8.0 en Production
 - Quién: Claude Code (Opus), orquestador, con un subagente orchestra:builder (Sonnet, esfuerzo alto) que redactó `audit.md`, las notas de `tasks.md` y la Verification de `resultados.spec.md` y corrió los módulos de la 011 con `test_lectura_gherkin_es.py` (522 passed). El líder cruzó con un guion las 55 filas del audit con ese JUnit y con los tres `.feature` (0 problemas, y 34 pruebas en los dos módulos que cita la tabla por regla), corrigió dos afirmaciones del borrador y publicó la 0.8.0, el Back antes que el Front.
