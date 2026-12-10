@@ -38,6 +38,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-10 12:07 (Lima) · docs/019-precarga-visual · La 0.9.0 también en el paquete, en pyproject.toml y en uv.lock
+- Quién: Claude Code (Opus), sin subagentes.
+- Qué cambió: `abet_carga/__init__.py`, `pyproject.toml` y la línea de `abet-ulima-back` en `uv.lock` pasan a 0.9.0, como en el cambio de la 0.8.0 (45136b9).
+- Por qué: el check `pruebas` del PR #110 falló en `test_esqueleto.py::test_la_version_sigue_a_version` y en `test_r18_feature.py::test_la_constancia_lista_la_carga_la_carrera_y_el_conjunto`, porque la entrada anterior solo cambió `VERSION`.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q tests/test_esqueleto.py` da 6 passed; la CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: `annotated-types` sigue en su 0.8.0 de `uv.lock`, y el diff toca tres líneas de versión y `MEMORIA.md`.
+- Correcciones: la de este registro.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: fusionar el PR #110 y publicar la 0.9.0.
+
 ### 2026-12-10 11:45 (Lima) · docs/019-precarga-visual · Spec 019 «precarga visual» y versión 0.9.0
 - Quién: Claude Code (Opus), líder. Un flujo de auditoría (tres lentes, un crítico de arquitectura y uno de completitud, en Sonnet) intentó refutar las candidatas C-185 a C-198 y dejó su diario en `notas_spec019/`, fuera de git; un flujo de construcción redactó la spec y el código del Front según el plan; la revisión adversarial y sus correcciones enmendaron FR-084, FR-090, FR-095 a FR-097 y sumaron AD-272 a AD-274. El líder verificó cada enmienda contra el código del Front y corrió la matriz.
 - Qué cambió: `specs/019-precarga-visual/` (nuevo) con `spec.md` (US-190 a US-196, FR-082 en adelante, SC-054 en adelante, D-88 a D-90, J-133 a J-137 y AD-253 a AD-274), `revision-historias.md`, `plan.md`, `tasks.md` y 7 `.feature` con 51 escenarios y 10 esquemas. Enmiendas fechadas en la spec 007 (`spec.md` y `siguiente_paso.feature`), en la 008 (`sistema_visual.feature` y `cumplimiento_razones.toml`), en `specs/features/periodo/periodo.spec.md` y en `specs/README.md`. `VERSION` pasa a 0.9.0. No cambia código ni la base.
