@@ -82,7 +82,7 @@ SIN_R17_LISTO = "Ninguna sección del curso tiene R-17 listo en el periodo."
 # alcance y para uno sin cargas publicadas.
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 SIN_R18_LISTO = "Ninguna sección del curso tiene una carga publicada para el R-18."
-CURSO_DE_VARIAS_CARRERAS = "El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla."
+CURSO_DE_VARIAS_CARRERAS = "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto."
 ZIP_DEMASIADO_GRANDE = ("El .zip del curso supera el tamaño que el servidor puede entregar. "
                         "Descargue los R-17 de cada sección en Cargas.")
 

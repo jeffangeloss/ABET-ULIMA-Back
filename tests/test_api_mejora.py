@@ -550,7 +550,8 @@ def test_br_mejora_09_una_regla_sin_definir_responde_409_que_manda_sobre_el_422(
     cliente = api.sesion(A.DOCENTE_410)
     for version in (0, 1):
         _error(_declarar(cliente, carga, version), 409,
-               "El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.")
+               "Las reglas de la carrera aún no definen la meta o el nivel esperado. "
+               "La declaración queda pendiente hasta que la coordinación los defina.")
     assert api.uno("SELECT count(*) FROM abet.mejora_declaracion") == 0
 
 

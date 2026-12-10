@@ -30,11 +30,13 @@ Característica: Un humo recorre el enlace de punta a punta en local
     Y al escribir la contraseña de prueba en los dos campos y pulsar "Activar cuenta" se ve la pantalla "Mis secciones"
     Y al cerrar la sesión y escribir correo y contraseña en P1 se ve otra vez "Mis secciones"
 
+  # Cambio del 2026-12-10 (spec 020, G2-030 y G4-017). El mensaje dice «responda al correo con el enlace». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
   @spec018 @corte1 @US-174 @SC-052 @playwright
   Escenario: El mismo enlace no sirve una segunda vez
     Dado que el humo activó la cuenta con su enlace
     Cuando el humo vuelve a abrir la misma dirección del archivo
-    Entonces un Mensaje con role "alert" dice "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo."
+    Entonces un Mensaje con role "alert" dice "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo."
     Y no hay campos de contraseña
 
   @spec018 @corte1 @US-174 @SC-052 @playwright

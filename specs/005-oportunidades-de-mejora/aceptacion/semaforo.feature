@@ -40,11 +40,12 @@
 # - Regla del tipo de registro (D-39), la de tipo_de_registro() de abet_carga/resultados.py. VERDE da
 #   BUENA_PRACTICA, AMBAR y ROJO dan OPORTUNIDAD_MEJORA, y SIN_DATO da nulo, porque un PI sin calificaciones
 #   no lleva registro (D-40).
-# - (propuesta) El hallazgo, de redactar_hallazgo(), sigue la forma «5.2: 63,6 % en Satisfactorio o más, meta
-#   80,0 %», con el logro sobre calificados, el nombre del nivel esperado en la escala base y la meta, ambos
+# - (propuesta) El hallazgo, de redactar_hallazgo(), sigue la forma «5.2: 63,6 % de alumnos en nivel Satisfactorio o más. Meta
+#   80,0 %.», con el logro sobre calificados, el nombre del nivel esperado en la escala base y la meta, ambos
 #   con un decimal y coma decimal. Un PI sin calificaciones lleva «5.3: sin calificaciones en esta carga.» y
-#   un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido lleva «5.1: el conjunto de reglas no define la
-#   meta o el nivel esperado.». El Front copia la frase y el tipo sin calcularlos.
+#   un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido lleva «5.1: las reglas de la carrera aún no definen la
+#   meta o el nivel esperado.». El Front copia la frase y el tipo sin calcularlos. Cambio del 2026-12-10 (spec 020, G4-086 y G4-088).
+#   Antes las frases eran «5.2: 63,6 % en Satisfactorio o más, meta 80,0 %» y «5.1: el conjunto de reglas no define la meta o el nivel esperado.».
 # - «7 de 11» es logrados 7 con calificados 11. Una cifra «63,6 %» viaja como el número 63.6.
 # - Cada escenario corre en una base desechable propia, así que los carga_id y los seccion_id salen de la
 #   API o de la base y nunca se suponen.
@@ -83,6 +84,8 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
   # PENDIENTE) e indicadores, ordenados por so_numero y pi.numero, en una sola instantánea con
   # Cache-Control: no-store. Cada indicador trae además semaforo, hallazgo y tipo_registro.
 
+  # Cambio del 2026-12-10 (spec 020, G4-088, J-150). El hallazgo dice la unidad de la cifra, usa «nivel» y pone la meta en su
+  # propia oración. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «5.1: 63,6 % en Satisfactorio o más, meta 80,0 %».
   @US-45 @spec005 @corte1
   Escenario: La 410 publicada con el conjunto borrador queda en rojo y pide tres oportunidades de mejora
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
@@ -91,9 +94,12 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Entonces la API responde 200 con meta_pct 80.0 y corte_rojo_pct nulo
     Y los tres PI 5.1, 5.2 y 5.3 traen estudiantes_por_nivel [1, 3, 4, 3], [1, 3, 4, 3] y [1, 2, 5, 3], logrados 7, 7 y 8, calificados 11 y pct_sobre_total 63.6, 63.6 y 72.7
     Y el semáforo de los tres PI es "ROJO" y su tipo_registro es "OPORTUNIDAD_MEJORA"
-    Y el hallazgo de 5.1 es «5.1: 63,6 % en Satisfactorio o más, meta 80,0 %» (propuesta)
+    Y el hallazgo de 5.1 es «5.1: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta)
 
   # El ejemplo que pide Claudia León, con PI que superan el 80 % y que también llevan análisis, como BP.
+  # Cambio del 2026-12-10 (spec 020, G4-088, J-150). El hallazgo dice la unidad de la cifra, usa «nivel» y pone la meta en su propia
+  # oración. El título del escenario no cambia. Sus filas decían, hasta el 2026-12-09, «5.1: 81,8 % en Satisfactorio o más, meta 80,0 %»,
+  # «5.2: 54,5 % en Satisfactorio o más, meta 80,0 %» y «5.3: 90,9 % en Satisfactorio o más, meta 80,0 %».
   @US-45 @spec005 @corte1
   Esquema del escenario: La 412 de 450002 muestra verde, rojo y verde, con dos buenas prácticas
     Dado que "docente.varias@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
@@ -105,12 +111,14 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
 
     Ejemplos:
       | pi  | niveles      | logrados | logro | semaforo | en_meta   | tipo               | hallazgo                                          |
-      | 5.1 | [1, 1, 5, 4] | 9        | 81.8  | VERDE    | verdadero | BUENA_PRACTICA     | 5.1: 81,8 % en Satisfactorio o más, meta 80,0 %   |
-      | 5.2 | [2, 3, 4, 2] | 6        | 54.5  | ROJO     | falso     | OPORTUNIDAD_MEJORA | 5.2: 54,5 % en Satisfactorio o más, meta 80,0 %   |
-      | 5.3 | [0, 1, 4, 6] | 10       | 90.9  | VERDE    | verdadero | BUENA_PRACTICA     | 5.3: 90,9 % en Satisfactorio o más, meta 80,0 %   |
+      | 5.1 | [1, 1, 5, 4] | 9        | 81.8  | VERDE    | verdadero | BUENA_PRACTICA     | 5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %. |
+      | 5.2 | [2, 3, 4, 2] | 6        | 54.5  | ROJO     | falso     | OPORTUNIDAD_MEJORA | 5.2: 54,5 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %. |
+      | 5.3 | [0, 1, 4, 6] | 10       | 90.9  | VERDE    | verdadero | BUENA_PRACTICA     | 5.3: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %. |
 
   # La frontera de la meta. «En la meta» es llegar a la meta o superarla. Sin la nota de la fila 9 (99000008,
   # el único estudiante con nivel 1 en 5.3), 5.3 queda en 8 de 10.
+  # Cambio del 2026-12-10 (spec 020, G4-088, J-150). El hallazgo dice la unidad de la cifra, usa «nivel» y pone la meta en su
+  # propia oración. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «5.3: 80,0 % en Satisfactorio o más, meta 80,0 %».
   @US-45 @spec005 @corte1
   Escenario: El 80,0 % justo en la meta queda en verde y pide una buena práctica
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
@@ -118,7 +126,7 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Cuando se envía GET /api/cargas/{carga_id}/indicadores
     Entonces el indicador 5.3 trae estudiantes_por_nivel [0, 2, 5, 3], logrados 8, calificados 10, sin_evidencia 1, pct_sobre_calificados 80.0 y pct_sobre_total 72.7
     Y su en_meta es verdadero, su semáforo es "VERDE" y su tipo_registro es "BUENA_PRACTICA"
-    Y su hallazgo es «5.3: 80,0 % en Satisfactorio o más, meta 80,0 %» (propuesta)
+    Y su hallazgo es «5.3: 80,0 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta)
 
   # CORTE_ROJO 0,75 define la banda ámbar. Con R-PRUEBA-SEMAFORO, la copia de las filas 2 y 6 da [1, 1, 4, 3],
   # 7 de 9, 77,8 sobre calificados y 63,6 sobre el total, y la de las filas 2, 3 y 9 da [0, 2, 4, 2], 6 de 8,
@@ -159,6 +167,8 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Y los indicadores 5.1 y 5.2 traen semaforo "ROJO" y tipo_registro "OPORTUNIDAD_MEJORA"
 
   # El dueño de la base deja el parámetro sin DEFINIR solo en la base desechable.
+  # Cambio del 2026-12-10 (spec 020, G4-086, J-152). El hallazgo dice «las reglas de la carrera aún no definen». El título del
+  # escenario no cambia. Su paso decía, hasta el 2026-12-09, «5.1: el conjunto de reglas no define la meta o el nivel esperado.».
   @US-45 @spec005 @corte1
   Esquema del escenario: Un parámetro sin definir deja los indicadores sin dato y no rompe la ruta
     Dado que la base tiene un conjunto de reglas de prueba de Ambiental con <parametro> sin DEFINIR, y la API configurada con ese CONJUNTO_REGLAS
@@ -167,7 +177,7 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Cuando se envía GET /api/cargas/{carga_id}/indicadores
     Entonces la API responde 200 y no 500
     Y cada indicador trae semaforo "SIN_DATO" y tipo_registro nulo
-    Y el hallazgo de 5.1 es «5.1: el conjunto de reglas no define la meta o el nivel esperado.» (propuesta)
+    Y el hallazgo de 5.1 es «5.1: las reglas de la carrera aún no definen la meta o el nivel esperado.» (propuesta)
 
     Ejemplos:
       | parametro    |
@@ -230,8 +240,9 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
   # US-46: Ver el semáforo en P4 al terminar la carga
   # (propuesta) P4, sección «Cómo va su sección», después de los rechazos y los avisos y antes de la sección
   # «Análisis por indicador» de US-47, solo en una carga PUBLICADA. El hallazgo y el tipo de cada PI encabezan
-  # su bloque en US-47, no la tabla. Columnas «PI», «Nivel 1» a «Nivel 4», «Logran / calificados» y «% sobre
-  # el total», más «Logro», «Meta» y «Estado». El Front no compara cifras. Cada estado tiene luz de color con
+  # su bloque en US-47, no la tabla. Columnas «Indicador de Desempeño (PI)», «Nivel 1» a «Nivel 4», «Alumnos que obtuvieron
+  # el nivel esperado o más, de los calificados» y «% sobre el total de alumnos», más «Logro», «Meta» y «Estado». Cambio del
+  # 2026-12-10 (spec 020, G1-039, G1-044 y G1-045). Los encabezados decían «PI», «Logran / calificados» y «% sobre el total». El Front no compara cifras. Cada estado tiene luz de color con
   # aria-hidden y texto, de modo que ningún estado depende solo del color. Cambia FR-016 de la spec 004, el
   # invariante 8 de ADR-008, la línea de P4 de docs/01-arquitectura/frontend.md y las pruebas de P4 sin
   # porcentajes (J-35).
@@ -243,6 +254,10 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Entonces P4 muestra tres filas, con «7 de 11», «63,6 %» y «Debajo de la meta» (propuesta) en 5.1 y 5.2, y «8 de 11», «72,7 %» y «Debajo de la meta» (propuesta) en 5.3
     Y cada luz de color lleva aria-hidden
 
+  # Cambio del 2026-12-10 (spec 020, G1-133 y G1-134, J-151 y J-157). La leyenda del semáforo usa dos puntos entre cada color y su
+  # significado y dice que el logro «llega» a la meta. El título del escenario no cambia. Sus filas decían, hasta el 2026-12-09,
+  # «Verde, el logro alcanza la meta de 80 %. Rojo, todavía no la alcanza.» y «Verde, desde la meta de 80 %. Ámbar, desde 75 % hasta
+  # debajo de la meta. Rojo, debajo de 75 %.».
   @US-46 @spec005 @corte1 @delegado_a_vitest
   Esquema del escenario: La leyenda sale de la respuesta
     Dado una respuesta de la ruta 13 con meta_pct 80.0 y corte_rojo_pct <corte>
@@ -251,9 +266,11 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
 
     Ejemplos:
       | corte | leyenda                                                                                       |
-      | null  | Verde, el logro alcanza la meta de 80 %. Rojo, todavía no la alcanza.                         |
-      | 75.0  | Verde, desde la meta de 80 %. Ámbar, desde 75 % hasta debajo de la meta. Rojo, debajo de 75 %. |
+      | null  | Verde: el logro llega a la meta de 80 %. Rojo: todavía no llega.                              |
+      | 75.0  | Verde: desde la meta de 80 %. Ámbar: desde 75 % hasta debajo de la meta. Rojo: debajo de 75 %. |
 
+  # Cambio del 2026-12-10 (spec 020, G1-140 y G1-141, J-152). La franja de P4 dice «las reglas de la carrera», sin el código del
+  # conjunto. El título del escenario no cambia. Su fila decía, hasta el 2026-12-09, «con el texto de su conjunto de reglas».
   @US-46 @spec005 @corte1 @delegado_a_vitest
   Esquema del escenario: La franja provisional depende de la respuesta
     Dado una respuesta de la ruta 13 con provisional <valor>
@@ -262,14 +279,16 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
 
     Ejemplos:
       | valor     | resultado                                                                                                                       |
-      | verdadero | muestra sobre la tabla la franja de la constancia y del R-17, con el texto de su conjunto de reglas                             |
+      | verdadero | muestra sobre la tabla la franja de la constancia y del R-17, con el texto de las reglas de la carrera                          |
       | falso     | no muestra la franja                                                                                                            |
 
+  # Cambio del 2026-12-10 (spec 020, G1-131, J-156). El conteo lleva su unidad. El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Sin calificaciones (11 sin evidencia)».
   @US-46 @spec005 @corte1 @delegado_a_vitest
   Escenario: Un PI sin dato no se pinta como 0 % ni en rojo
     Dado la respuesta del escenario «Un PI sin calificaciones sale sin dato, nunca en rojo y sin tipo de registro»
     Cuando "docente410@example.invalid" abre la pantalla P4 de esa carga
-    Entonces el 5.3 dice «Sin calificaciones (11 sin evidencia)» (propuesta)
+    Entonces el 5.3 dice «Sin calificaciones (11 alumnos sin evidencia)» (propuesta)
     Pero el 5.3 no dice «0 %» ni «0,0 %» y su luz no es roja
 
   @US-46 @spec005 @corte1 @delegado_a_vitest

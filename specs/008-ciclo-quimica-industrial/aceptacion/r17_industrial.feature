@@ -59,10 +59,14 @@ Característica: R-17 y logros de Química General con la carrera de su carga
     Y E24 vale 0,765 con el formato 0.0 % y G24 vale 0,8
     Y H24 trae el texto de NO_LOGRADO, «El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar»
 
+  # Cambio del 2026-12-10 (spec 020, G4-134, J-152 y J-153). La franja ya no nombra el conjunto, que queda en la hoja «Constancia»,
+  # y no lleva la orden de no usar el documento. El título del escenario no cambia, porque la matriz de cumplimiento de la spec 008 lo
+  # busca por él. Su paso decía, hasta el 2026-12-09, «R-17 PROVISIONAL. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no
+  # están aprobadas. No usar como evidencia oficial.».
   @spec008 @corte1 @US-78
   Escenario: La franja provisional nombra el conjunto de Industrial
     Cuando el profesor descarga el R-17 de la carga de la 701
-    Entonces B7 dice «R-17 PROVISIONAL. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.»
+    Entonces B7 dice «R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas.»
 
   @spec008 @corte1 @US-78
   Escenario: La tabla de estudiantes trae SO, PI, código y nivel, sin nombres ni el profesor

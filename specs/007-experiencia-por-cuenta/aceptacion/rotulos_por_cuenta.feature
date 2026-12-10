@@ -59,6 +59,8 @@ Característica: Cada cuenta lee rótulos de su rol y sabe en qué pantalla est�
       | PROFESOR    | Cargando sus logros…                |
       | COORDINADOR | Cargando los logros de la carrera…  |
 
+  # Cambio del 2026-12-10 (spec 020, N-01, J-158). El título de P6 dice «Student Outcome (SO)», y el botón «Ver mis logros por SO»
+  # no cambia. El título del escenario no cambia. Su fila decía, hasta el 2026-12-09, «P6 «Mis logros por SO»».
   @US-63 @spec007 @corte1 @delegado_a_vitest
   Esquema del escenario: El menú marca la pantalla actual
     Dado una sesión de "<correo>" con rol "<rol>"
@@ -71,7 +73,7 @@ Característica: Cada cuenta lee rótulos de su rol y sabe en qué pantalla est�
       | correo                       | rol         | pantalla                        | marca                                                                |
       | docente410@example.invalid   | PROFESOR    | P2 «Mis secciones»              | solo el botón «Mis secciones» lleva aria-current="page"              |
       | docente410@example.invalid   | PROFESOR    | P5 «Cargas»                     | solo el botón «Cargas» lleva aria-current="page"                     |
-      | docente410@example.invalid   | PROFESOR    | P6 «Mis logros por SO»          | solo el botón «Ver mis logros por SO» lleva aria-current="page"      |
+      | docente410@example.invalid   | PROFESOR    | P6 «Mis logros por Student Outcome (SO)» | solo el botón «Ver mis logros por SO» lleva aria-current="page"      |
       | docente410@example.invalid   | PROFESOR    | P3 de la sección 410 de 450002  | ningún botón lleva aria-current                                      |
       | docente410@example.invalid   | PROFESOR    | P4 de la carga 7                | ningún botón lleva aria-current                                      |
       | coordinacion@example.invalid | COORDINADOR | P2 «Secciones de la carrera»    | solo el botón «Secciones de la carrera» lleva aria-current="page"    |

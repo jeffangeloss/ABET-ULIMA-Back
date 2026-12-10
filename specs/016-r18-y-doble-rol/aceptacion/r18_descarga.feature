@@ -93,9 +93,11 @@ Característica: Descarga del R-18 propuesto de un curso
     Y el registro abet.api tiene una línea WARNING con evento=descarga_r18, su usuario_id, el periodo, la asignatura y las secciones incluidas y omitidas
     Y la línea no tiene correos ni nombres
 
+  # Cambio del 2026-12-10 (spec 020, G4-015). El sujeto de «no las mezcla» es el sistema. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «El
+  # curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.».
   @spec016 @corte1 @US-129
   Escenario: Un curso con cargas de dos carreras en el periodo no mezcla sus cifras
     Dado que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB
     Y que 450002 tiene en 2026-2 una carga PUBLICADA de AMB y otra de una segunda carrera inventada
     Cuando pide GET /api/resumen-curso/r18.xlsx con periodo "2026-2" y asignatura "450002"
-    Entonces la respuesta es 409 con el código CURSO_DE_VARIAS_CARRERAS y el detail «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» (propuesta)
+    Entonces la respuesta es 409 con el código CURSO_DE_VARIAS_CARRERAS y el detail «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.» (propuesta)

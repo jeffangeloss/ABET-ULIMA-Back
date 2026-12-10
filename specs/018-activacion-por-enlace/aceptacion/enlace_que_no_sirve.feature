@@ -22,11 +22,13 @@ Característica: Un enlace que no sirve recibe siempre la misma respuesta
     Dado la cuenta activa "docente410@example.invalid" con rol PROFESOR y un enlace pendiente con el token T1, creado hace 1 hora, que vence en 7 días
     Y la cuenta activa "docente411@example.invalid" con rol PROFESOR y sin fila en acceso.credencial
 
+  # Cambio del 2026-12-10 (spec 020, G2-030 y G4-017). El mensaje dice «responda al correo con el enlace». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
   @spec018 @corte1 @US-164 @SC-042
   Esquema del escenario: Cada ruta responde 410 con el mismo mensaje ante un enlace que no sirve
     Dado el enlace de "docente411@example.invalid" "<estado>"
     Cuando se envía "<ruta>" con el token de ese enlace y la contraseña "Frase-larga-de-ejemplo-2026"
-    Entonces la API responde 410 con {"detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo."}
+    Entonces la API responde 410 con {"detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo."}
     Y no se fija ninguna cookie
     Y no se escribe ninguna fila en acceso.credencial, acceso.sesion ni acceso.intento_fallido
 
@@ -100,11 +102,13 @@ Característica: Un enlace que no sirve recibe siempre la misma respuesta
     Y acceso.credencial no tiene fila de "docente410@example.invalid"
     Y el enlace de T1 sigue con usado_en nulo y anulado_en nulo
 
+  # Cambio del 2026-12-10 (spec 020, G2-030 y G4-017). El mensaje dice «responda al correo con el enlace». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
   @spec018 @corte1 @US-164 @SC-042 @delegado_a_vitest
   Escenario: La pantalla muestra el mensaje, sin campos, y lleva al ingreso
     Dado la ruta 26 simulada que responde 410 con el mensaje "ENLACE_NO_SIRVE"
     Cuando se abre "#/activar/T1"
-    Entonces un Mensaje con role "alert" dice "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo."
+    Entonces un Mensaje con role "alert" dice "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo."
     Y no hay campos de contraseña ni botón "Activar cuenta"
     Y hay un botón "Ir a ingresar" que lleva a "#/ingreso"
     Y el foco queda en el h1 "Activar cuenta"

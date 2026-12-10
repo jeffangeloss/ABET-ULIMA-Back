@@ -33,6 +33,8 @@ Los escenarios viven en `specs/015-alumnos-para-la-meta/aceptacion/`, en españo
 ### Session 2026-12-05
 
 - Q: ¿Qué quiere saber primero el profesor al subir su export? → A: «si llegó a la meta y cuántos alumnos le faltaron» (Jefferson). La tarjeta responde las dos cosas por PI y, cuando la sección llega, dice por cuántos alumnos pasó la meta o que llegó justo.
+
+> **Cambio del 2026-12-10, spec 020 (primera pregunta de Clarifications, J-154).** La tarjeta responde las dos cosas, y la frase de alumnos solo dice cuántos alumnos le faltaron a la sección que no llega. Ya no dice por cuántos alumnos pasó la meta ni que llegó justo, porque «Llegó a la meta de M %» ya dice que llegó.
 - Q: ¿Qué ve el profesor cuando hay filas rechazadas? → A: «que vea un aviso de que faltan esos alumnos» (Jefferson). El aviso va una sola vez, antes de las tarjetas. La propuesta de sumar al mismo aviso a los alumnos sin evidencia no recibe objeción, y su texto va en la tarjeta de su PI.
 - Q: ¿La frase va solo en P4 o también en P6? → A: «la segunda, también en mis logros por SO» (Jefferson), entre «Solo en «Resultado de la carga»» y «También en «Mis logros por SO»».
 - Q: ¿El dibujo de un cuadrito por alumno entra ahora o después? → A: «Entra ahora» (Jefferson), aunque dos lentes lo mueven a después. La lente de necesidad no pesa la primera frase del pedido, que pide diagramas, y el boceto que Jefferson ve ya trae el dibujo.
@@ -125,6 +127,8 @@ Como profesor, quiero ver en cada tarjeta un cuadrito por alumno calificado, lle
 
 - Una meta con decimales, como 66,7 % o 81,3 %. La función usa el redondeo de `numeric` de la vista, y la prueba de US-124 compara con PostgreSQL.
 - Un indicador que llega justo a la meta. `faltan_para_la_meta` y `pasa_la_meta_por` valen 0 y la tarjeta dice «Llegó justo».
+
+> **Cambio del 2026-12-10, spec 020 (borde «llega justo», J-154).** Un indicador que llega justo a la meta es un indicador que llega, y la tarjeta dice «Llegó a la meta de M %» sin frase de alumnos. Antes `faltan_para_la_meta` y `pasa_la_meta_por` valían 0 y la tarjeta decía «Llegó justo».
 - Un PI sin calificaciones o un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definidos. Las tres cifras son nulas y la tarjeta escribe el texto vigente de ese caso, sin frase ni dibujo.
 - Un Back anterior a esta spec. La tarjeta y P6 no escriben la frase, y P4 muestra la tabla como antes.
 - Más de 60 calificados en un PI. La tarjeta escribe la frase y no dibuja cuadritos (J-100).
@@ -144,11 +148,21 @@ Como profesor, quiero ver en cada tarjeta un cuadrito por alumno calificado, lle
 - **FR-006** En P4, «Cómo va su sección» va antes de «Rechazos» y de la constancia, y dentro de ella van la franja provisional, la leyenda del dibujo, el aviso de rechazos, las tarjetas en el orden de la ruta 13 y la tabla de niveles con su leyenda (J-97).
 - **FR-007** «Cómo va su sección» depende solo de la ruta 13, con su propio estado de carga y de error, y mientras espera reserva el alto de las tarjetas con un esqueleto que anuncia «Cargando cómo va su sección». El análisis por indicador conserva su espera y su error de la ruta 14 (J-97).
 - **FR-008** Cada tarjeta escribe el estado, «Llegó a la meta de M %» si `en_meta` es verdadero o «No llegó a la meta de M %» si es falso, la cifra «L de C alumnos en nivel N o más (P).», con N tomado de `nivel_esperado`, y la frase de alumnos, «Le faltó 1 alumno: la meta pedía A.», «Le faltaron F alumnos: la meta pedía A.», «Pasó la meta por S alumno(s): la meta pedía A.» o «Llegó justo: la meta pedía A y llegaron L.», todos propuestos (J-98).
+
+> **Cambio del 2026-12-10, spec 020 (FR-008, J-98 y J-154).** La frase de alumnos es «Le faltó 1 alumno para llegar a la meta.» o «Le faltaron F alumnos para llegar a la meta.», y solo la escribe la tarjeta de una sección que no llega. Antes eran «Le faltó 1 alumno: la meta pedía A.», «Le faltaron F alumnos: la meta pedía A.», «Pasó la meta por S alumno(s): la meta pedía A.» y «Llegó justo: la meta pedía A y llegaron L.».
 - **FR-009** La frase sale de una función pura del Front que recibe las cifras del Back sin compararlas ni redondearlas, con singular y plural, y la usan P4 y P6. Si falta una de las tres claves, la función no devuelve frase (J-98).
+
+> **Cambio del 2026-12-10, spec 020 (FR-009, J-154).** La función devuelve una frase solo cuando a la sección le faltan alumnos, y no devuelve frase cuando la sección llega a la meta ni cuando falta una de las tres claves. Escribe el singular y el plural con la unidad «alumno» o «alumnos».
 - **FR-010** Un PI sin calificaciones o con la meta o el nivel esperado sin definir escribe en la tarjeta el texto vigente de la tabla de niveles para ese caso, sin frase ni dibujo, y nunca un 0,0 %.
 - **FR-011** El aviso de rechazos va una sola vez, antes de las tarjetas. Dice «Faltan R alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».» o su singular, y «K filas se rechazaron por el código del alumno y no entran en este resultado. Están en «Rechazos».» o su singular, sin una orden dirigida al profesor y sin repetir «Reemplazar carga» (J-99).
+
+> **Cambio del 2026-12-10, spec 020 (FR-011, J-150).** El aviso dice «Faltan R alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».» o «Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».». El aviso de las filas rechazadas por el código no cambia. Antes decía «por la nota».
 - **FR-012** La tarjeta de un PI con alumnos sin evidencia dice «E alumnos sin evidencia en este PI no entran en este porcentaje.» o su singular (J-99).
+
+> **Cambio del 2026-12-10, spec 020 (FR-012, J-156).** La tarjeta dice «E alumnos sin evidencia en este PI no han sido considerados en este porcentaje.» o «1 alumno sin evidencia en este PI no ha sido considerado en este porcentaje.». Antes decía «E alumnos sin evidencia en este PI no entran en este porcentaje.» o su singular.
 - **FR-013** En P6, cada PI con las tres cifras suma la frase de FR-009 en un elemento propio, después de su línea vigente, que no cambia. P6 no trae el aviso de rechazos.
+
+> **Cambio del 2026-12-10, spec 020 (FR-013, J-154).** En P6, solo el PI que no llega a la meta suma la frase de FR-009, en un elemento propio y después de su línea vigente. El PI que llega no lleva frase. Antes todo PI con las tres cifras la sumaba.
 - **FR-014** El dibujo de cada tarjeta es una rejilla de HTML y Tailwind de 10 cuadritos por fila, uno por calificado, con `aria-hidden`. Los primeros `logrados` van llenos con el token `dato`, los siguientes `faltan_para_la_meta` con borde doble del mismo token y el resto vacíos con borde `borde-campo`. El cuadrito número `alumnos_para_la_meta` lleva el borde derecho grueso de la meta. Con más de 60 calificados o sin las tres cifras no hay dibujo (J-100).
 - **FR-015** Una leyenda visible, una vez antes de las tarjetas, dice con texto qué significa cada cuadrito y la marca de la meta. Cada estado se distingue por su borde o su relleno, sin depender del color, también con colores forzados.
 - **FR-016** Ninguna tarjeta ni frase trae cifras del curso, de otras secciones o de otros profesores, ni ordena por resultado (BR-RESULTADOS-10, D-33 y D-57). La coordinación ve las mismas tarjetas y frases que el profesor de la sección.
@@ -176,6 +190,8 @@ Ninguna nueva. La spec lee `abet.v_r17_por_pi` y `abet.rechazo_fila` como ya exi
 | J-98 | Textos de la tarjeta | Los de FR-008, con el estado en las palabras de Jefferson («Llegó» y «No llegó»), y la frase compartida con P6 | Jefferson |
 | J-99 | Textos del aviso | Los de FR-011 y FR-012, una vez, sin orden al profesor | Jefferson |
 | J-100 | Dibujo | Rejilla de 10 por fila, borde grueso de la meta, borde doble de los que faltaron y sin dibujo desde 61 calificados | Jefferson |
+
+> **Cambio del 2026-12-10, spec 020 (J-98 y J-99, J-154 y J-156).** Los textos de J-98 son los de FR-008 enmendado y los de J-99 son los de FR-011 y FR-012 enmendados. Los valores originales quedan en las filas de arriba, y la spec 020 los cambia con J-150, J-154 y J-156.
 
 ## Fuera de alcance
 

@@ -108,14 +108,14 @@ def tipo_de_registro(semaforo: str) -> str | None:
 
 
 def redactar_hallazgo(pi: str, logro: Decimal | None, meta: Decimal | None, nivel_esperado: int | None) -> str:
-    """Texto del hallazgo de un PI con coma decimal y un decimal; sin punto final solo en el caso con cifras."""
+    """Texto del hallazgo de un PI con coma decimal y un decimal, y la meta en su propia oración."""
     if meta is None or nivel_esperado is None:
-        return f"{pi}: el conjunto de reglas no define la meta o el nivel esperado."
+        return f"{pi}: las reglas de la carrera aún no definen la meta o el nivel esperado."
     if logro is None:
         return f"{pi}: sin calificaciones en esta carga."
     logro_pct = f"{logro:.1f}".replace(".", ",")
     meta_pct = f"{meta:.1f}".replace(".", ",")
-    return f"{pi}: {logro_pct} % en {ESCALA[nivel_esperado]} o más, meta {meta_pct} %"
+    return f"{pi}: {logro_pct} % de alumnos en nivel {ESCALA[nivel_esperado]} o más. Meta {meta_pct} %."
 
 
 # Resumen del curso, ruta 20 (spec 009, US-91)

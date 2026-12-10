@@ -29,7 +29,7 @@ from argon2 import PasswordHasher
 from app import sesion
 
 ENLACE_NO_SIRVE = ("Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo "
-                   "que lo trajo para pedir uno nuevo.")
+                   "con el enlace para pedir uno nuevo.")
 CONTRASENA_LARGO = "La contraseña debe tener entre 15 y 128 caracteres."
 CONTRASENA_CORREO = "La contraseña no puede ser su correo."
 LARGO_MINIMO = 15

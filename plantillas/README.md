@@ -157,10 +157,12 @@ Estas piezas de la spec no tienen celda en la hoja original, y `r17.py` las agre
 
 | Pieza | Regla | Propuesta |
 | --- | --- | --- |
-| Conteo por nivel de cada PI (`n_nivel_1` a `n_nivel_4`), la cifra «(7 de 11)» y el porcentaje sobre el total con SIN_EVIDENCIA | BR-R17-02, BR-R17-03 y D-05 | Una tabla en K28:Q31, con «PI», «Nivel 1» a «Nivel 4», «Logran / calificados» y «% sobre el total» en la fila 28 y una fila por PI de la 29 a la 31, en la zona libre a la derecha de los recuadros (propuesta) |
+| Conteo por nivel de cada PI (`n_nivel_1` a `n_nivel_4`), la cifra «(7 de 11)» y el porcentaje sobre el total con SIN_EVIDENCIA | BR-R17-02, BR-R17-03 y D-05 | Una tabla en K28:Q31, con «PI», «Nivel 1» a «Nivel 4», «Alumnos que obtuvieron el nivel esperado o más, de los calificados» y «% sobre el total de alumnos» en la fila 28 y una fila por PI de la 29 a la 31, en la zona libre a la derecha de los recuadros (propuesta) |
 | Recuadro de comentario | BR-R17-04 | Cerrado: la hoja trae solo los recuadros de causas y de acciones, y la spec 005 los llena desde la base (D-41) |
 | Un cuarto PI | BR-R17-02 | Los bloques I y II tienen tres filas fijas, y un plan con más PI no cabe sin un cambio de la plantilla (apartado «Cualquier asignatura del plan») |
 | Hoja «Constancia» y título con «PROVISIONAL» | BR-R17-05 y BR-R17-09 | `r17.py` agrega la hoja al final del libro y fija el título de las propiedades |
+
+Cambio del 2026-12-10 (spec 020, G4-131 y G4-132, FR-108). Los encabezados de la tabla de K28 a Q31 en las columnas P y Q eran «Logran / calificados» y «% sobre el total». Los nuevos se ajustan en varias líneas con un alto de fila explícito, y los anchos no cambian. Los textos «¡Felicidades!…» del Plan de acción no cambian.
 
 ## Cómo se prueba
 
