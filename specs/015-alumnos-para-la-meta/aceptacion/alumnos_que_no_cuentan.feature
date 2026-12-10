@@ -58,18 +58,22 @@ Característica: Los alumnos que no entran en el resultado
     Y sus indicadores 5.1, 5.2 y 5.3 traen 7, 7 y 8 de 11, con faltan_para_la_meta 2, 2 y 1
     Y la ruta 13 de la carga A responde 409, porque ya no está publicada
 
+  # Cambio del 2026-12-10 (spec 020, G1-104, J-150). El aviso llama «nivel» al valor de 1 a 4. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
+  # «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».».
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: La 701 avisa una sola vez que faltan 12 alumnos rechazados por la nota
     Dado el docente701@example.invalid con la 701 de 5643 publicada en la API simulada, con 12 filas rechazadas por NIVEL_FUERA_DE_ESCALA
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces antes de las tarjetas, y una sola vez en la página, un aviso dice «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».»
+    Entonces antes de las tarjetas, y una sola vez en la página, un aviso dice «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».»
     Y el aviso no repite «Reemplazar carga», que la página ya ofrece una vez
 
+  # Cambio del 2026-12-10 (spec 020, G1-103, J-150). El aviso llama «nivel» al valor de 1 a 4. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
+  # «Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».».
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: Con un solo alumno rechazado el aviso va en singular
     Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_con_error.xlsx", con la fila 3 rechazada por NIVEL_FUERA_DE_ESCALA
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces el aviso dice «Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».»
+    Entonces el aviso dice «Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».»
 
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: Una fila rechazada por el código se avisa como fila y no como alumno
@@ -85,11 +89,13 @@ Característica: Los alumnos que no entran en el resultado
     Entonces la página no trae el aviso de alumnos ni de filas rechazadas
 
   # Con la columna 5.3 vacía en las filas 2 y 6, 5.3 tiene 9 calificados, 2 sin evidencia y 7 logrados.
+  # Cambio del 2026-12-10 (spec 020, G1-102, J-156). El aviso dice «no han sido considerados». El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
+  # «2 alumnos sin evidencia en este PI no entran en este porcentaje.».
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: Los alumnos sin evidencia se avisan en la tarjeta de su PI
     Dado el docente410@example.invalid con la 410 de 450002 publicada con la columna 5.3 vacía en las filas 2 y 6
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 5.3 dice «2 alumnos sin evidencia en este PI no entran en este porcentaje.»
+    Entonces la tarjeta de 5.3 dice «2 alumnos sin evidencia en este PI no han sido considerados en este porcentaje.»
     Y las tarjetas de 5.1 y 5.2 no traen ese texto
     Y el texto no dice que esos alumnos «no cuentan», porque TRATO_SIN_EVIDENCIA sigue pendiente
 

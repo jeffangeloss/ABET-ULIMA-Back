@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/019-precarga-visual`, en la copia `wt/back-019`, al día con `develop` después de la spec 020 (PR #111)
-- **Versión publicada**: 0.8.0 en `main` (1ca6dea) y en Production desde el 2026-12-09 20:38, con el tag `v0.8.0` (PR #108)
-- **Último cambio**: la spec 019 «precarga visual» y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: el cierre de la spec 011.
-- **En curso**: la 0.9.0 hacia `develop` y `main`, con el código de la 019 en el Front; la spec 020 ya está en `develop` y su construcción espera la 0.9.0 en `main`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: publicar la 0.9.0, comprobarla y cerrar la 019 con `audit.md` (T170) y la Verification de las specs vivas; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Rama de trabajo**: `feat/020-textos-sin-ia`, en la copia `wt/back-020-feat`, desde `develop` con la spec 019 (647a26c)
+- **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112), según el aviso de la sesión de la 019
+- **Último cambio**: el contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos (entrada del 2026-12-10 13:07). Antes: la 0.9.0 en el paquete, en `pyproject.toml` y en `uv.lock` (entrada del 2026-12-10 12:07).
+- **En curso**: la construcción de la spec 020 en esta rama y en `feat/020-textos-sin-ia` del Front, con el código del Back (T171 a T176) en el commit siguiente; el cierre de la 019 en `docs/019-cierre`, con la sesión de la 019. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: el commit del código del Back, los PR de la 020 hacia `develop`, `audit.md` (T200) y la versión de la 020 después de la 0.9.0; la 019 se cierra con su `audit.md` (T170); T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.8.0, con el tag `v0.8.0` sobre bb2847c de `main`, PR #88) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.9.0, con el tag `v0.9.0` sobre f60079b de `main`, PR #92) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 13:07 (Lima) · feat/020-textos-sin-ia · Contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos
+- Quién: Claude Code (Opus 5.5), líder, con el agente B-contrato (Implementer, Sonnet, esfuerzo medio), que hizo T160 a T163 en archivos disjuntos de los de B-codigo. El líder cotejó los textos nuevos y las 11 frases retiradas del Back con `textos.md` y la tabla «Fila del Back» de `plan.md`, regeneró `cumplimiento.md` con la rama del Front y comprobó el rojo en una copia de 647a26c con solo los 38 archivos de este commit.
+- Qué cambió: `test_lectura_gherkin_es.py` registra los nueve `.feature` de la 020, con 62 escenarios (15 en pytest-bdd con 26 casos, 46 con `@delegado_a_vitest` con 67 y 1 con `@playwright` con 2) (T160). Las specs vivas `r17`, `r18`, `resultados`, `mejora` y `carga-export` llevan el texto nuevo en cada regla y el anterior solo en su línea «Cambio del 2026-12-10» (T161). Los 24 `.feature` cerrados de `plan.md` reciben el paso nuevo y guardan el anterior en un comentario fechado, y `test_r17_constancia_feature.py`, `test_r18_feature.py` y `test_experiencia_por_cuenta_feature.py` afirman el texto nuevo (T162). La spec 015, US-41 de la spec 004 y `plantillas/README.md` llevan su enmienda fechada (T163). El único título de escenario que cambia es «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», de la spec 007, y `cumplimiento_razones.toml` y `cumplimiento.md` de la 008 lo siguen.
+- Por qué: T160 a T163 de la spec 020 (US-220 a US-233, AD-303 y AD-304). El contrato va antes del código, porque un `.feature` cerrado con el texto nuevo falla hasta que el código cambia.
+- Lo que debe hacer, cómo se probó: en la copia de 647a26c con solo este contrato, `uv run --frozen --no-build pytest --collect-only -q -p no:cacheprovider tests/aceptacion/pasos` recolecta 1913 pruebas sin errores, y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 438 aprobadas y 1 falla, la de los 15 escenarios de pytest-bdd de la 020, que enlaza el commit del código.
+- Lo que no debe hacer, cómo se probó: en esa misma copia, con `ABET_FRONT_RAIZ` en `wt/front-020`, `pytest tests/aceptacion/pasos` da 27 fallas, 1872 aprobadas y 14 omitidas en 407 s, y las 27 son `AssertionError` sobre un texto que el código todavía no escribe (11 casos del 410 de la activación, 7 del hallazgo de la ruta 13, 3 de la Constancia y de la franja del R-17, 3 del R-18, 1 de la franja de Industrial, 1 del 409 de la declaración y la del registro de la 020).
+- Correcciones: ninguna en este commit.
+- Cómo se reporta: este registro, el PR de la rama hacia `develop` y `audit.md` (T200).
+- Pendiente y siguiente paso: el commit del código del Back (T171 a T176) en esta rama y después los PR, el del Front antes, porque la CI del Back clona su rama.
 
 ### 2026-12-10 12:07 (Lima) · docs/019-precarga-visual · La 0.9.0 también en el paquete, en pyproject.toml y en uv.lock
 - Quién: Claude Code (Opus), sin subagentes.

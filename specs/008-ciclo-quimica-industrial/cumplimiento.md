@@ -235,7 +235,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-65 | avance_del_registro.feature | P7 muestra el avance con texto, agrupado por asignatura | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-65 | avance_del_registro.feature | El filtro deja solo las secciones que faltan | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-65 | avance_del_registro.feature | Cada cuenta entra a su página | Vitest tests/pantallas/Avance.test.tsx › Cada cuenta entra a su página ($rol) | Con prueba |
-| US-65 | avance_del_registro.feature | Atrás desde P4 abierta con «Ver la carga» vuelve a P7 | Ninguna | Pendiente por decisión |
+| US-65 | avance_del_registro.feature | Atrás desde P4 abierta con «Ver resultado» vuelve a P7 | Ninguna | Pendiente por decisión |
 | US-65 | avance_del_registro.feature | P7 sin secciones lo dice con el texto de la carrera | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-66 | avance_del_registro.feature | La ruta 17 trae solo los correos de los profesores activos de las secciones que faltan | Ninguna | Pendiente por decisión |
 | US-66 | avance_del_registro.feature | P7 muestra los correos en las filas que faltan y los copia sin repetirlos | Ninguna | Pendiente por decisión |

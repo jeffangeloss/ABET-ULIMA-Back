@@ -59,12 +59,16 @@ Característica: R-17 y constancia de la carga generados desde la base
     Y cada porcentaje es igual a pct_logro_sobre_calificados de abet.v_r17_por_pi para ese carga_id y ese PI
     Y la tabla de estudiantes tiene 30 filas y ninguna con el código 99000002
 
+  # Cambio del 2026-12-10 (spec 020, G4-134, J-152 y J-153). La franja del R-17 deja de llevar el código del conjunto y la orden de
+  # no usar el documento, y el código queda en la fila «Conjunto de reglas» de la hoja «Constancia». El título del escenario no
+  # cambia. Su paso decía, hasta el 2026-12-09, «una franja que contiene "PROVISIONAL" y "R-2026-BORRADOR"».
   @US-15 @corte1
   Escenario: Con reglas en borrador el R-17 sale provisional
     Dado que "sintetico_20262_450002_410.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando el profesor descarga el R-17 de esa carga
     Entonces abet.v_r17_por_pi devuelve 3 filas de ese carga_id con provisional verdadero, conjunto_reglas "R-2026-BORRADOR" y pct_logro_segun_regla nulo
-    Y la hoja "Cursos de Carrera" muestra bajo el título una franja que contiene "PROVISIONAL" y "R-2026-BORRADOR"
+    Y la hoja "Cursos de Carrera" muestra bajo el título una franja que contiene "PROVISIONAL" y "Las reglas de la carrera aún no están aprobadas."
+    Y esa franja no contiene "R-2026-BORRADOR" ni "No usar como evidencia oficial."
     Y el nombre del archivo termina en "_PROVISIONAL.xlsx"
     Y el título de las propiedades del libro contiene "PROVISIONAL"
 
@@ -120,19 +124,22 @@ Característica: R-17 y constancia de la carga generados desde la base
 
   # Valor provisional de D-12. La hoja «Constancia» muestra el correo de quien sube el archivo, y ni el
   # nombre del archivo ni las propiedades del libro lo llevan.
+  # Cambio del 2026-12-10 (spec 020, G4-152 y G4-123, J-153). El rótulo de la huella pasa a «Huella del archivo (SHA-256)» y la
+  # frase fija pierde «en la base». El título del escenario no cambia. Sus pasos decían, hasta el 2026-12-09, «muestra la huella
+  # SHA-256 completa» y «la carga registrada en la base, no desde fórmulas».
   @US-16 @corte1
   Escenario: Constancia del export correcto en el R-17
     Dado que "sintetico_20262_450002_410.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando el profesor descarga el R-17 de esa carga
     Entonces la hoja "Constancia" muestra ese carga_id, el archivo "sintetico_20262_450002_410.xlsx" y la hoja "gc_SINTETICO_20262_450002_410_f"
     Y muestra filas de datos, leídas, aceptadas y rechazadas "11 / 11 / 11 / 0"
-    Y muestra la huella SHA-256 completa, igual a archivo_origen.sha256 y a la salida de "shasum -a 256" sobre tests/datos_inventados/sintetico_20262_450002_410.xlsx
+    Y muestra la huella del archivo (SHA-256) completa, igual a archivo_origen.sha256 y a la salida de "shasum -a 256" sobre tests/datos_inventados/sintetico_20262_450002_410.xlsx
     Y muestra el estado "PUBLICADA" y la versión del programa igual a carga.programa_version
     Y muestra el conjunto "R-2026-BORRADOR (BORRADOR)" con TRATO_SIN_EVIDENCIA, CORTE_ROJO y CONVERSION_NIVEL_0_1 como pendientes
     Y muestra 1 aviso "PUNTAJE_MAXIMO_DISTINTO en el PI 5.3" y 0 rechazos de fila
     Y muestra el inicio y el fin en hora de Lima, iguales a carga.iniciada_en y carga.terminada_en, con el fin posterior al inicio
     Y muestra "Subido por docente410@example.invalid"
-    Y muestra la frase fija "Los números de este R-17 los calcula el sistema desde la carga registrada en la base, no desde fórmulas."
+    Y muestra la frase fija "Los números de este R-17 los calcula el sistema desde la carga registrada, no desde fórmulas."
 
   @US-16 @corte1
   Escenario: La constancia en JSON dice lo mismo que la hoja

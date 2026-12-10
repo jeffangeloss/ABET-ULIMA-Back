@@ -97,6 +97,8 @@ Característica: La capacitación de Química General corre en la versión de pr
     Entonces cuenta 18 secciones de 5643 en 2026-1 con plan, 18 filas de acceso.docente_seccion con 18 profesores distintos y 1 fila de alcance de 5643 en 2026-1 que cubre las 18
     Y la salida no trae correos ni códigos
 
+  # Cambio del 2026-12-10 (spec 020, G1-150, J-158). La primera línea de «Antes de subir» glosa el PI. El título del escenario no
+  # cambia. Su paso decía, hasta el 2026-12-09, «En Blackboard, una columna por PI, con el nombre ABET SO6.1.».
   @spec008 @corte1 @US-85 @playwright
   Escenario: El profesor sube su export y descarga su R-17 en la vista previa
     Dado la vista previa de develop con la siembra inventada y la clave de omisión de la protección leída sin mostrarla
@@ -104,7 +106,7 @@ Característica: La capacitación de Química General corre en la versión de pr
     Cuando "docente701@example.invalid" ingresa en la vista previa
     Entonces la cabecera muestra «Periodo 2026-1» y P2 muestra solo la 701 de "5643" con «Falta subir el export de Blackboard de esta sección.»
     Cuando pulsa «Subir export» en la 701
-    Entonces P3 dice «En Blackboard, una columna por PI, con el nombre ABET SO6.1.»
+    Entonces P3 dice «En Blackboard, una columna por Indicador de Desempeño (PI), con el nombre ABET SO6.1.»
     Cuando sube el export inventado de la 701
     Entonces P4 muestra la carga PUBLICADA con 0 filas rechazadas y ofrece «Descargar R-17»
     Y el R-17 descargado dice «Carrera de Ingeniería Industrial» en B6
@@ -117,13 +119,15 @@ Característica: La capacitación de Química General corre en la versión de pr
     Entonces la ruta 4 trae solo la 701
     Y la ruta 7 responde 403 con «La sección no está a su cargo.»
 
+  # Cambio del 2026-12-10 (spec 020, G2-160). El botón de P7 dice «Ver resultado». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Ver la carga».
   @spec008 @corte1 @US-85 @playwright
   Escenario: La coordinación del curso ve las secciones del curso y el avance
     Dado la carga PUBLICADA de la 701 del primer escenario y la de la 702 del segundo
     Cuando "coordinador.quimica@example.invalid" ingresa en la vista previa
     Entonces llega a «Avance del registro del curso» y P7 dice «2 de 4 secciones con carga publicada.»
     Y la ruta 4 de 2026-1 trae 4 secciones, todas de "5643"
-    Cuando pulsa «Ver la carga» en la 701
+    Cuando pulsa «Ver resultado» en la 701
     Entonces P4 ofrece «Descargar R-17» y el R-17 tiene las mismas celdas que el que descargó el profesor
 
   @spec008 @corte1 @US-85 @playwright

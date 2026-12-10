@@ -112,6 +112,8 @@ Característica: Cada cuenta elige el periodo que trabaja
     Entonces la cabecera muestra un selector con la etiqueta «Periodo» y el valor "2026-2" (propuesta)
     Y P2 pide la ruta 4 con periodo=2026-2
 
+  # Cambio del 2026-12-10 (spec 020, N-01, J-158). El título de P6 dice «Student Outcome (SO)». El título del escenario no cambia. Su
+  # paso decía, hasta el 2026-12-09, «Mis logros por SO».
   @spec008 @corte1 @US-73 @delegado_a_vitest
   Escenario: Cambiar el periodo vuelve a pedir P2, P5 y P6 con el periodo elegido
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR"
@@ -119,7 +121,7 @@ Característica: Cada cuenta elige el periodo que trabaja
     Cuando el profesor elige "2026-1" en el selector «Periodo»
     Entonces P2 pide la ruta 4 y la ruta 8 con periodo=2026-1
     Y al abrir «Cargas» se piden la ruta 4 y la ruta 8 con periodo=2026-1
-    Y al abrir «Mis logros por SO» se pide la ruta 12 con periodo=2026-1 y se ve «Cargando sus logros…» mientras espera
+    Y al abrir «Mis logros por Student Outcome (SO)» se pide la ruta 12 con periodo=2026-1 y se ve «Cargando sus logros…» mientras espera
 
   @spec008 @corte1 @US-73 @delegado_a_vitest
   Escenario: La marca de la última carga rechazada de P2 sale del periodo elegido
@@ -143,13 +145,16 @@ Característica: Cada cuenta elige el periodo que trabaja
     Entonces P2 pide la ruta 4 sin periodo
     Y P2 no muestra ningún mensaje de error de la ruta 18
 
+  # Cambio del 2026-12-10 (spec 020, G2-042). El aviso de P2 dice la condición primero y su acción después, con «periodo» en lugar de
+  # «ciclo». El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «Elija otro periodo en la cabecera si dictó una
+  # sección con medición ABET en otro ciclo.».
   @spec008 @corte1 @US-73 @delegado_a_vitest
   Escenario: En un periodo sin secciones, P2 remite al selector
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR" con "2026-2" elegido
     Y que la ruta 4 responde una lista vacía
     Cuando abre P2
     Entonces ve «No tiene secciones asignadas en este periodo.»
-    Y debajo ve «Elija otro periodo en la cabecera si dictó una sección con medición ABET en otro ciclo.» (propuesta)
+    Y debajo ve «Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.» (propuesta)
 
   @spec008 @corte1 @US-73 @delegado_a_vitest
   Escenario: La coordinación del curso trabaja 2026-1 en P2, P5, P6 y P7

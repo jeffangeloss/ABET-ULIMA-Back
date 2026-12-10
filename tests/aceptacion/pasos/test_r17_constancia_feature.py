@@ -398,6 +398,14 @@ def _franja(ctx: Escenario, a: str, b: str) -> None:
     assert a in franja and b in franja, franja
 
 
+@then(parsers.re(r'esa franja no contiene "(?P<a>[^"]+)" ni "(?P<b>[^"]+)"'))
+def _franja_sin(ctx: Escenario, a: str, b: str) -> None:
+    # Cambio del 2026-12-10 (T162 de la spec 020). La franja del R-17 ya no lleva el código del conjunto ni la orden de no
+    # usar el documento, y el código sigue en la hoja «Constancia».
+    franja = str(_celdas(ctx)["B7"])
+    assert a not in franja and b not in franja, franja
+
+
 @then(parsers.re(r'ninguna hoja del libro contiene la franja "(?P<texto>[^"]+)"'))
 def _sin_franja(ctx: Escenario, texto: str) -> None:
     assert [t for t in _textos(ctx) if texto in t] == []
@@ -502,7 +510,7 @@ def _constancia_y_bloque(ctx: Escenario) -> None:
 def _constancia_archivo_y_huella(ctx: Escenario, archivo: str, hoja: str) -> None:
     assert _valor_de_constancia(ctx, "Archivo") == archivo == _dato_de_la_carga(ctx, "ao.nombre_archivo")
     assert _valor_de_constancia(ctx, "Hoja") == hoja == _dato_de_la_carga(ctx, "ao.hoja")
-    assert _valor_de_constancia(ctx, "Huella SHA-256") == _dato_de_la_carga(ctx, "ao.sha256")
+    assert _valor_de_constancia(ctx, "Huella del archivo (SHA-256)") == _dato_de_la_carga(ctx, "ao.sha256")
 
 
 @then(parsers.re(r'muestra filas de datos, leídas, aceptadas y rechazadas "(?P<cifras>[0-9]+(?: / [0-9]+){3})"'))
@@ -518,10 +526,10 @@ def _constancia_cifras_sueltas(ctx: Escenario, cifras: str) -> None:
     _constancia_cifras(ctx, cifras)
 
 
-@then(parsers.re(r'muestra la huella SHA-256 completa, igual a archivo_origen\.sha256 y a la salida de "shasum -a 256" sobre '
+@then(parsers.re(r'muestra la huella del archivo \(SHA-256\) completa, igual a archivo_origen\.sha256 y a la salida de "shasum -a 256" sobre '
                  r'(?P<ruta>tests/datos_inventados/\S+)'))
 def _constancia_huella(ctx: Escenario, ruta: str) -> None:
-    huella = _valor_de_constancia(ctx, "Huella SHA-256")
+    huella = _valor_de_constancia(ctx, "Huella del archivo (SHA-256)")
     assert re.fullmatch(r"[0-9a-f]{64}", huella)
     assert huella == _dato_de_la_carga(ctx, "ao.sha256")
     salida = subprocess.run(["shasum", "-a", "256", str(RAIZ / ruta)], capture_output=True, text=True, check=True)

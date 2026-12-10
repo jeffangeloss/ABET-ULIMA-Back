@@ -87,6 +87,8 @@ Característica: Avance del registro de la carrera para la coordinación
     Cuando "coordinacion@example.invalid" pide GET /api/avance sin periodo
     Entonces recibe 200 con periodo "2026-2" y las mismas 5 secciones
 
+  # Cambio del 2026-12-10 (spec 020, G2-160). El botón de P7 dice «Ver resultado». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Ver la carga».
   @US-65 @spec007 @corte1 @etapa_b @delegado_a_vitest
   Escenario: P7 muestra el avance con texto, agrupado por asignatura
     Dado la respuesta de la ruta 17 del primer escenario
@@ -95,7 +97,7 @@ Característica: Avance del registro de la carrera para la coordinación
     Y ve «1 sección sin plan de medición, en la que su profesor no puede subir el export.» (propuesta)
     Y ve bajo su asignatura las filas «410 · Publicada», «411 · La última carga se rechazó», «412 · Sin carga», «413 · Sin profesor asignado» y «414 · Sin plan de medición» (propuestas)
     Y cada etapa lleva su texto, además de cualquier color
-    Y la fila de la 410 ofrece «Ver la carga» (propuesta), que abre P4 de su carga publicada
+    Y la fila de la 410 ofrece «Ver resultado» (propuesta), que abre P4 de su carga publicada
 
   @US-65 @spec007 @corte1 @etapa_b @delegado_a_vitest
   Escenario: El filtro deja solo las secciones que faltan
@@ -117,11 +119,14 @@ Característica: Avance del registro de la carrera para la coordinación
       | docente410@example.invalid   | PROFESOR    | Mis secciones       | no ofrece «Avance del registro»                       |
       | coordinacion@example.invalid | COORDINADOR | Avance del registro | ofrece «Avance del registro» antes de «Secciones de la carrera» |
 
+  # Cambio del 2026-12-10 (spec 020, G2-160). El botón de P7 dice «Ver resultado», y el título del escenario, que citaba el botón,
+  # pasa a «Atrás desde P4 abierta con «Ver resultado» vuelve a P7». Decía, hasta el 2026-12-09, «Atrás desde P4 abierta con «Ver la
+  # carga» vuelve a P7», y su paso, «Ver la carga».
   @US-65 @spec007 @corte1 @etapa_b @delegado_a_vitest
-  Escenario: Atrás desde P4 abierta con «Ver la carga» vuelve a P7
+  Escenario: Atrás desde P4 abierta con «Ver resultado» vuelve a P7
     Dado P7 con la respuesta de la ruta 17 del primer escenario
     Y la navegación por fragmento de US-52 de la spec 005
-    Cuando la coordinación pulsa «Ver la carga» en la fila de la 410 y después el botón atrás del navegador
+    Cuando la coordinación pulsa «Ver resultado» en la fila de la 410 y después el botón atrás del navegador
     Entonces la dirección termina en «#/avance» (propuesta)
     Y P7 vuelve a pedir la ruta 17 y muestra «1 de 5 secciones con carga publicada.»
     Y al recargar la página en «#/avance» la coordinación sigue en P7

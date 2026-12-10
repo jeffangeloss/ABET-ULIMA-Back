@@ -23,11 +23,13 @@ Característica: P7 ofrece el .zip de los R-17 del curso
     Entonces el bloque de 5643 dice «2 de 4 secciones con R-17 listo.» (propuesta)
     Y trae el botón «Descargar los R-17 del curso (.zip)» (propuesta)
 
+  # Cambio del 2026-12-10 (spec 020, G2-139, G4-225). El motivo de la declaración dice «Declaración pendiente.», como la hoja
+  # «Constancia» del R-18. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «Falta la declaración del análisis.».
   @spec012 @US-112 @delegado_a_vitest
   Escenario: Cada sección sin R-17 listo dice por qué
     Dado la misma respuesta de la ruta 17 con la 703 en DECLARACION_PENDIENTE y la 704 en SIN_CARGA_PUBLICADA
     Cuando la coordinación abre P7 en 2026-1
-    Entonces la 703 dice «Falta la declaración del análisis.» y la 704 dice «Sin carga publicada.» (propuesta)
+    Entonces la 703 dice «Declaración pendiente.» y la 704 dice «Sin carga publicada.» (propuesta)
 
   @spec012 @US-112 @delegado_a_vitest
   Escenario: El botón descarga el .zip con su nombre y se deshabilita mientras espera
@@ -42,11 +44,14 @@ Característica: P7 ofrece el .zip de los R-17 del curso
     Cuando la coordinación pulsa el botón
     Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
 
+  # Cambio del 2026-12-10 (spec 020, G2-142). La indicación separa los dos pasos de Blackboard. El título del escenario no cambia. Su
+  # paso decía, hasta el 2026-12-09, «Entre primero a esa carpeta, elija Cargar paquete ZIP y marque sobrescribir el archivo existente
+  # con el mismo nombre.».
   @spec012 @US-112 @delegado_a_vitest
   Escenario: P7 dice dónde y cómo subir el .zip
     Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo
     Cuando la coordinación abre P7 en 2026-1
-    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta, elija Cargar paquete ZIP y marque sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.» (propuesta)
+    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.» (propuesta)
     Y no trae ningún enlace mientras D-63 siga abierta
 
   @spec012 @US-112 @delegado_a_vitest

@@ -147,6 +147,8 @@ Como profesor, quiero que el reporte lleve la misma marca PROVISIONAL de mi R-17
 3. **Un conjunto aprobado que no define todos sus parámetros sigue provisional.** **Dado** solo en la base de pruebas un conjunto APROBADO con TRATO_SIN_EVIDENCIA PENDIENTE, el caso que señala Q11, **Entonces** la 410 trae `provisional` verdadero y estado «APROBADO», con las cifras de R-2026-BORRADOR.
 4. **P6 escribe la marca provisional de cada sección** (Vitest, esquema). **Entonces** P6 muestra «Resultados provisionales. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.» o el texto del conjunto aprobado e incompleto (propuestas), y nada cuando `provisional` es falso.
 
+> **Cambio del 2026-12-10, spec 020 (US-41, J-152 y J-153).** La franja de P6 dice «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.» o, con el conjunto aprobado e incompleto, «Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.», sin el código del conjunto ni la orden de no usar el resultado. Antes decía «Resultados provisionales. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.» y «Resultados provisionales. El conjunto de reglas R-PRUEBA-INCOMPLETO está aprobado, pero no define todos los parámetros que usan estos resultados. No usar como evidencia oficial.».
+
 ---
 
 ### US-42: El reporte no expone a estudiantes ni a otros usuarios (Priority: P1)

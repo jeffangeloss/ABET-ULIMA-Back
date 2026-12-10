@@ -58,7 +58,7 @@ razon = "Sustituido por la spec 009 (J-61) y, desde el 2026-12-09, por la spec 0
 
 [[escenarios]]
 archivo = "007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature"
-escenario = "Atrás desde P4 abierta con «Ver la carga» vuelve a P7"
+escenario = "Atrás desde P4 abierta con «Ver resultado» vuelve a P7"
 estado = "Pendiente por decisión"
 razon = "Espera a US-52 de la spec 005, la navegación por fragmento, y la spec 005 queda fuera de la spec 008 (FR-001). En el Front es un it.todo de tests/pantallas/Avance.test.tsx."
 

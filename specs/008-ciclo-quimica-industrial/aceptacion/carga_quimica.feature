@@ -132,6 +132,8 @@ Característica: El export de Química General se publica en Ingeniería Industr
     Cuando el profesor lo sube en la sección 701
     Entonces el registro de esa petición, sin contar el campo sha256, no trae ningún código de ocho cifras ni ninguna nota
 
+  # Cambio del 2026-12-10 (spec 020, G1-159, J-150). El consejo llama «nivel» al valor fuera de 1 a 4. El título del escenario no
+  # cambia. Su fila decía, hasta el 2026-12-09, «Algunas filas traen un valor fuera de 1 a 4.».
   @spec008 @corte1 @US-77 @delegado_a_vitest
   Esquema del escenario: El consejo sigue al motivo de las filas rechazadas de una carga publicada
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR" y la sección 701 de "5643" en "2026-1"
@@ -142,7 +144,7 @@ Característica: El export de Química General se publica en Ingeniería Industr
 
     Ejemplos:
       | motivo                | consejo                                                                                                                              |
-      | NIVEL_FUERA_DE_ESCALA | Algunas filas traen un valor fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.   |
+      | NIVEL_FUERA_DE_ESCALA | Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.   |
       | NIVEL_NO_NUMERICO     | Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4.                                       |
       | CODIGO_VACIO          | Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID.                                          |
       | CODIGO_DUPLICADO      | Un mismo código aparece en dos filas. Deje una sola fila por estudiante.                                                             |
@@ -155,12 +157,15 @@ Característica: El export de Química General se publica en Ingeniería Industr
     Cuando el profesor abre P4 de la carga 31
     Entonces ve arriba, en un aviso con role="status", «La columna del PI 6.1 no declara un puntaje máximo de 4. Revise que cada celda sea el nivel de 1 a 4 y no la nota del instrumento.» (propuesta)
 
+  # Cambio del 2026-12-10 (spec 020, G1-165, J-150). El consejo usa «export» como único nombre del archivo. El título del escenario no
+  # cambia. Su paso decía, hasta el 2026-12-09, «Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo
+  # nuevo. Si recibió el export de la Oficina de Calidad, pídale uno corregido.».
   @spec008 @corte1 @US-77 @delegado_a_vitest
   Escenario: Una carga rechazada sin filas aceptadas remite a la tabla sin nombrar Blackboard
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR" y la sección 701 de "5643" en "2026-1"
     Y que la ruta 6 responde la carga 8 RECHAZADA con 3 filas leídas, 0 aceptadas y 3 rechazos NIVEL_FUERA_DE_ESCALA
     Cuando el profesor abre P4 de la carga 8
-    Entonces ve «Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si recibió el export de la Oficina de Calidad, pídale uno corregido.» (propuesta)
+    Entonces ve «Qué corregir. Corrija en el export cada fila de la tabla de rechazos y suba el export nuevo. Si el export no lo armó usted, pida uno corregido a quien prepara el de su curso.» (propuesta)
     Y ningún texto de P4 dice «Corrija en Blackboard»
     Y cada celda de la tabla de rechazos es una fila, un PI, un motivo o un efecto, y ninguna trae un valor leído
 

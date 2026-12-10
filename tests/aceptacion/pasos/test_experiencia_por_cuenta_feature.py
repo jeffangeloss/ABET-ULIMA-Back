@@ -142,9 +142,9 @@ def test_la_sesion_de_un_escenario_de_pantalla_va_a_pantalla_dada_y_no_a_sesion_
 
 
 def _nombres_que_propone_p3() -> list[str]:
-    """Nombres de columna de las líneas «En Blackboard, una columna por PI, …» de antes_de_subir.feature."""
+    """Nombres de columna de las líneas «En Blackboard, una columna por Indicador de Desempeño (PI), …» de antes_de_subir.feature."""
     lineas = [linea for linea in (RAIZ / ANTES_DE_SUBIR).read_text(encoding="utf-8").splitlines()
-              if "En Blackboard, una columna por PI, con el nombre " in linea]
+              if "En Blackboard, una columna por Indicador de Desempeño (PI), con " in linea]
     return sorted({nombre for linea in lineas for nombre in re.findall(r"ABET SO[0-9]+\.[0-9]+", linea)})
 
 

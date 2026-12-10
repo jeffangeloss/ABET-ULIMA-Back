@@ -13,8 +13,9 @@
 # sin guardarla en el repositorio.
 #
 # Vocabulario de los pasos, el de las pantallas del Front de la spec 001 (P1 a P5) y el de la spec 004 (P6).
-# - P1 es el ingreso, P2 «Mis secciones», P3 la subida, P4 el resultado de una carga («Ver constancia»), P5
-#   «Cargas» y P6 «Mis logros por SO».
+# - P1 es el ingreso, P2 «Mis secciones», P3 la subida, P4 el resultado de una carga («Ver resultado»), P5
+#   «Cargas» y P6 «Mis logros por Student Outcome (SO)». Cambio del 2026-12-10 (spec 020, G2-100 y N-01). Antes decían «Ver
+#   constancia» y «Mis logros por SO».
 # - (J-34, propuesta) src/App.tsx guarda cada pantalla en el fragmento de la dirección con history.pushState y
 #   la recupera con popstate, sin tocar vercel.json. Las rutas son #/secciones (P2), #/cargas (P5),
 #   #/secciones/{seccion_id}/subir y #/secciones/{seccion_id}/subir?reemplaza={carga_id} (P3),
@@ -35,9 +36,11 @@ Característica: El botón atrás del navegador vuelve a la pantalla anterior de
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR" y acceso.docente_seccion le asigna la sección 410 de "450002" en "2026-2"
     Y la aplicación abierta en P2 «Mis secciones» con el fragmento #/secciones
 
+  # Cambio del 2026-12-10 (spec 020, G2-100). El botón de P5 que abre P4 dice «Ver resultado». El título del escenario no cambia. Su
+  # paso decía, hasta el 2026-12-09, «Ver constancia».
   @US-52 @spec005 @corte1 @delegado_a_vitest
   Escenario: Atrás recorre las pantallas visitadas y adelante las recupera
-    Cuando el usuario abre P5 «Cargas», después «Ver constancia» (P4) de una carga, y pulsa atrás dos veces
+    Cuando el usuario abre P5 «Cargas», después «Ver resultado» (P4) de una carga, y pulsa atrás dos veces
     Entonces la primera vez la aplicación muestra P5 y la segunda muestra P2
     Y al pulsar adelante la aplicación vuelve a mostrar P5
     Y ninguna de las pulsaciones sale de la aplicación ni pide otra vez la sesión

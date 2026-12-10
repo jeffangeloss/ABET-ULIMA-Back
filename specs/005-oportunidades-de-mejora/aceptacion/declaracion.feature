@@ -261,13 +261,16 @@ Característica: Análisis por indicador, con la oportunidad de mejora o la buen
 
   # El dueño de la base deja META_LOGRO sin DEFINIR solo en la base desechable. Ningún texto del profesor
   # resuelve una regla sin definir, así que este 409 manda sobre el 422 de la declaración incompleta.
+  # Cambio del 2026-12-10 (spec 020, G4-027, J-152). El 409 dice «las reglas de la carrera aún no definen» y la declaración «queda
+  # pendiente». El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «El conjunto de reglas no define la meta o el
+  # nivel esperado. La declaración espera a la Coordinación.».
   @US-47 @spec005 @corte1
   Escenario: Una regla sin definir detiene la declaración
     Dado que la base tiene un conjunto de reglas de prueba de Ambiental con META_LOGRO sin DEFINIR, y la API configurada con ese CONJUNTO_REGLAS
     Y que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
     Y que "sintetico_20262_450002_410.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando "docente410@example.invalid" declara la versión 0
-    Entonces la API responde 409 con el mensaje "El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación." (propuesta)
+    Entonces la API responde 409 con el mensaje "Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina." (propuesta)
     Y abet.mejora_declaracion no gana ninguna fila
 
   # D-37 (valor provisional, sí). La declaración anterior sigue vigente hasta que se declara la versión nueva, y
@@ -480,14 +483,16 @@ Característica: Análisis por indicador, con la oportunidad de mejora o la buen
     Entonces P4 dice «El R-17 se habilita cuando el profesor de la sección declare el análisis por indicador.» (propuesta)
 
   # (propuesta, J-32) P4 es el único lugar que ofrece el R-17, y P6 de la spec 004 cambia su enlace al R-17
-  # (FR-015 de esa spec) por «Ver la carga de la sección N de A», de modo que ningún enlace abre un 409 en
-  # JSON.
+  # (FR-015 de esa spec) por «Ver el resultado de la carga de la sección N de A», de modo que ningún enlace abre un 409 en
+  # JSON. Cambio del 2026-12-10 (spec 020, G2-118). Antes decía «Ver la carga de la sección N de A».
+  # Cambio del 2026-12-10 (spec 020, G2-118). El enlace de P6 dice «Ver el resultado de la carga de la sección N de A». El título del
+  # escenario no cambia. Su paso decía, hasta el 2026-12-09, «Ver la carga de la sección 410 de 450002».
   @US-49 @spec005 @corte1 @delegado_a_vitest
   Escenario: P2, P5 y P6 no ofrecen el R-17 y llevan a P4
     Dado una sección 410 de "450002" con una carga PUBLICADA
     Cuando "coordinacion@example.invalid" abre P2 y P5, y "docente410@example.invalid" abre P6
     Entonces P2 y P5 no ofrecen «Descargar R-17» y llevan a P4
-    Y P6 ofrece «Ver la carga de la sección 410 de 450002» (propuesta) en lugar del enlace al R-17
+    Y P6 ofrece «Ver el resultado de la carga de la sección 410 de 450002» (propuesta) en lugar del enlace al R-17
 
   # US-53: El análisis por indicador no lleva datos de estudiantes
   # (AD-11) El mismo patrón en las rutas 15 y 16 y en los CHECK de causa y accion de las tablas por PI. La
