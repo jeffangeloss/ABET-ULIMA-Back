@@ -13,11 +13,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/020-textos-sin-ia`, en la copia `wt/back-020-feat`, desde `develop` con la spec 019 (647a26c) y al día con su cierre (PR #113, c04ad7e)
+- **Rama de trabajo**: `chore/version-0.10.0`, en la copia `wt/back-version`, desde `develop` con la spec 020 (PR #114, d245fad)
 - **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112); el Front 0.9.0 (f60079b) desde las 12:22
+<<<<<<< HEAD
 - **Último cambio**: la enmienda del ancho estable de la página en la spec 011 (entrada del 2026-12-10 14:12). Antes: el código de la spec 020 y la guarda de las frases retiradas (entrada del 2026-12-10 13:25), con el cierre de la 019 (entrada del 2026-12-10 13:08) traído de `develop`. Antes: el contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos (entrada del 2026-12-10 13:07).
 - **En curso**: los PR de la spec 020 en esta rama y en `feat/020-textos-sin-ia` del Front. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
 - **Siguiente paso**: los PR de la 020 hacia `develop`, el del Front antes, `audit.md` (T200) y la versión 0.10.0; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+=======
+- **Último cambio**: el número de versión 0.10.0 (entrada del 2026-12-10 13:59). Antes: el código de la spec 020 y la guarda de las frases retiradas (entrada del 2026-12-10 13:25), que entró a `develop` con el PR #114 a las 13:54.
+- **En curso**: la versión 0.10.0 del Back y del Front hacia `main` y Production, con el Back primero. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production con el humo de T212 y `audit.md` (T200) en `docs/020-cierre`; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+>>>>>>> origin/develop
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.9.0, con el tag `v0.9.0` sobre f60079b de `main`, PR #92) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -38,6 +44,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+<<<<<<< HEAD
 ### 2026-12-10 14:12 (Lima) · docs/ancho-estable · Enmienda de AD-243 y FR-027 de la spec 011, ancho estable de la página
 - Quién: Claude Code (Opus 5.5), líder. Un flujo de diagnóstico con dos agentes (Sonnet, esfuerzo medio) midió en Playwright, con la API simulada del Front, la posición de la cabecera, del menú, del `main` y del título en seis pantallas de la coordinación a 375, 1100 y 1920 px, y auditó el código y los documentos que fijan anchos. La construcción del Front la hizo codex-1 (Codex gpt-6.2-sol) con revisión de la cuenta pro, y la registra la entrada de la misma hora en `MEMORIA.md` del Front.
 - Qué cambió: `specs/011-historico-y-competencias/spec.md` agrega en Clarifications la «Enmienda del 2026-12-10, ancho estable de la página», con el pedido de Jefferson y tres preguntas, y FR-027 dice que P8, P9 y P10 usan todo el ancho de un contenedor que mide hasta 1920 px en todas las pantallas, con las demás en una columna de `max-w-3xl` alineada a la izquierda. La enmienda dice además por qué no se reserva el canal de la barra vertical con `scrollbar-gutter`.
@@ -47,6 +54,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de `docs/ancho-estable` hacia `develop`.
 - Pendiente y siguiente paso: el PR del Front con el código y su publicación en Production después de la 0.10.0.
+=======
+### 2026-12-10 13:59 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
+- Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
+- Qué cambió: `VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py` pasan a 0.10.0 y `CHANGELOG.md` abre «[0.10.0] - 2026-12-10» con los textos de la spec 020 (PR #114). No cambia código.
+- Por qué: publicar en Production la spec 020 (T211 y T212), con los textos sin señales de redacción generada que pidió Jefferson el 2026-12-10.
+- Lo que debe hacer, cómo se probó: el guion del cambio exige un solo 0.9.0 del paquete en cada archivo que toca y la sección «Sin publicar» de la 020; la CI del PR corre la suite completa. Antes, sobre los árboles de `develop` del Back (d245fad) y del Front (5d0fb6d) y una API local, `npx playwright test --project=humo --project=csv` dio 7 aprobadas y 5 omitidas por diseño, `--project=activacion` 8 aprobadas y `e2e/humo_tablero.spec.ts`, sobre una API recién arrancada, 8 aprobadas y 3 omitidas que corren solo contra la vista previa (T196).
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera del número de versión, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: el humo de activación pide `DATABASE_URL` con la base de la API local y `BACK_DIR` con la copia del Back que la arrancó, y sin ellos `generar_enlaces.py` sale con `ENLACES_ARGUMENTOS`; y `humo_tablero` falla en P10 si corre después del humo de activación, porque ese humo cambia la contraseña de `coordinacion@example.invalid`, así que corre sobre una API recién arrancada.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la versión 0.10.0 en `main` con el tag `v0.10.0`, la comprobación de Production y `audit.md` de la spec 020.
+>>>>>>> origin/develop
 
 ### 2026-12-10 13:25 (Lima) · feat/020-textos-sin-ia · Código de la spec 020 en el Back y guarda de las frases retiradas
 - Quién: Claude Code (Opus 5.5), líder, con el agente B-codigo (Implementer, Sonnet, esfuerzo medio), que hizo T171 a T176 con pruebas primero en `abet_carga/`, `app/`, sus pruebas y los pasos de los `.feature` de la 020, y con codex-1 (Codex gpt-6.2-sol, esfuerzo medio, solo lectura), que revisó el diff. El líder cotejó cada texto con `textos.md`, corrió T190, T192 y T193, corrigió un comentario y aplicó los tres arreglos de la revisión de Codex en la guarda, cada uno con su prueba y su mutante.
