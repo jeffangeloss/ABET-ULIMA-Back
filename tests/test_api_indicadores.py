@@ -104,7 +104,7 @@ def _esperado(pi: str, reparto: list[int], pct: float, semaforo: str, tipo: str,
     return {"so": 5, "pi": pi, "instrumento": INSTRUMENTO, "nivel_esperado": 3, "estudiantes_por_nivel": reparto[:4],
             "logrados": sum(reparto[2:4]), "calificados": calificados, "sin_evidencia": 0, "total": calificados,
             "pct_sobre_calificados": pct, "pct_sobre_total": pct, "meta_pct": 80.0, "en_meta": semaforo == "VERDE",
-            "semaforo": semaforo, "hallazgo": f"{pi}: {texto} % en Satisfactorio o más, meta 80,0 %",
+            "semaforo": semaforo, "hallazgo": f"{pi}: {texto} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.",
             "tipo_registro": tipo, "alumnos_para_la_meta": meta[0], "faltan_para_la_meta": meta[1],
             "pasa_la_meta_por": meta[2]}
 
@@ -244,7 +244,7 @@ def test_br_mejora_02_el_80_justo_en_la_meta_queda_en_verde_con_buena_practica(a
             indicador["sin_evidencia"], indicador["pct_sobre_calificados"], indicador["pct_sobre_total"]) == (
         [0, 2, 5, 3], 8, 10, 1, 80.0, 72.7)
     assert (indicador["en_meta"], indicador["semaforo"], indicador["tipo_registro"]) == (True, "VERDE", "BUENA_PRACTICA")
-    assert indicador["hallazgo"] == "5.3: 80,0 % en Satisfactorio o más, meta 80,0 %"
+    assert indicador["hallazgo"] == "5.3: 80,0 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %."
 
 
 @pytest.mark.parametrize(("reparto", "logro", "semaforo"), [
@@ -323,7 +323,7 @@ def test_br_mejora_03_un_parametro_sin_definir_deja_sin_dato_y_responde_200(
     assert parametro in cuerpo["parametros_pendientes"] and cuerpo["provisional"] is True
     assert [(i["semaforo"], i["tipo_registro"]) for i in cuerpo["indicadores"]] == [("SIN_DATO", None)] * 3
     assert [i["hallazgo"] for i in cuerpo["indicadores"]] == [
-        f"{pi}: el conjunto de reglas no define la meta o el nivel esperado." for pi in ("5.1", "5.2", "5.3")]
+        f"{pi}: las reglas de la carrera aún no definen la meta o el nivel esperado." for pi in ("5.1", "5.2", "5.3")]
     assert cuerpo["meta_pct"] == (None if parametro == "META_LOGRO" else 80.0)
 
 

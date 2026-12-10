@@ -69,10 +69,12 @@ Característica: Avance y cumplimiento del curso para su coordinación
     Y P7 dice con role="status" «1 de 4 secciones con carga publicada.»
     Y muestra «701 · Publicada», «702 · La última carga se rechazó», «703 · Sin carga» y «704 · Sin profesor asignado» bajo «5643 Química General»
 
+  # Cambio del 2026-12-10 (spec 020, G2-160). El botón de P7 dice «Ver resultado». El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Ver la carga».
   @spec008 @corte1 @US-79 @delegado_a_vitest
   Escenario: Desde P7 la coordinación abre la carga publicada de una sección
     Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" y alcance "CURSO" en P7
-    Cuando pulsa «Ver la carga» en la 701
+    Cuando pulsa «Ver resultado» en la 701
     Entonces P4 muestra la constancia de la carga de la 701 y ofrece «Descargar R-17»
 
   @spec008 @corte1 @US-79 @delegado_a_vitest

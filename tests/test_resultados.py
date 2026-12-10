@@ -104,15 +104,15 @@ def test_br_mejora_03_tipo_de_registro_por_semaforo(semaforo, esperado):
 @pytest.mark.parametrize(
     ("pi", "logro", "meta", "nivel_esperado", "texto"),
     [
-        ("5.1", D("63.6"), D("80.0"), 3, "5.1: 63,6 % en Satisfactorio o más, meta 80,0 %"),
-        ("5.3", D("80.0"), D("80.0"), 3, "5.3: 80,0 % en Satisfactorio o más, meta 80,0 %"),
-        ("5.1", D("90.9"), D("70.0"), 2, "5.1: 90,9 % en En proceso o más, meta 70,0 %"),
-        ("5.2", D("0"), D("80"), 1, "5.2: 0,0 % en No satisfactorio o más, meta 80,0 %"),
-        ("5.2", D("100"), D("80"), 4, "5.2: 100,0 % en Sobresaliente o más, meta 80,0 %"),
+        ("5.1", D("63.6"), D("80.0"), 3, "5.1: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %."),
+        ("5.3", D("80.0"), D("80.0"), 3, "5.3: 80,0 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %."),
+        ("5.1", D("90.9"), D("70.0"), 2, "5.1: 90,9 % de alumnos en nivel En proceso o más. Meta 70,0 %."),
+        ("5.2", D("0"), D("80"), 1, "5.2: 0,0 % de alumnos en nivel No satisfactorio o más. Meta 80,0 %."),
+        ("5.2", D("100"), D("80"), 4, "5.2: 100,0 % de alumnos en nivel Sobresaliente o más. Meta 80,0 %."),
         ("5.3", None, D("80.0"), 3, "5.3: sin calificaciones en esta carga."),
-        ("5.1", D("63.6"), None, 3, "5.1: el conjunto de reglas no define la meta o el nivel esperado."),
-        ("5.1", D("63.6"), D("80.0"), None, "5.1: el conjunto de reglas no define la meta o el nivel esperado."),
-        ("5.1", None, D("80.0"), None, "5.1: el conjunto de reglas no define la meta o el nivel esperado."),
+        ("5.1", D("63.6"), None, 3, "5.1: las reglas de la carrera aún no definen la meta o el nivel esperado."),
+        ("5.1", D("63.6"), D("80.0"), None, "5.1: las reglas de la carrera aún no definen la meta o el nivel esperado."),
+        ("5.1", None, D("80.0"), None, "5.1: las reglas de la carrera aún no definen la meta o el nivel esperado."),
     ],
 )
 def test_br_mejora_01_redactar_hallazgo_con_cifras_y_casos_sin_cifra(pi, logro, meta, nivel_esperado, texto):

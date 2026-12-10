@@ -17,6 +17,7 @@ import re
 import sys
 from collections.abc import Iterator
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -51,7 +52,7 @@ HUELLA_CORRECTO = "c92c5056de54d0bb3500ce84bf3f991027741f32ec0e0432dc697ecabee55
 HUELLA_CON_ERROR = "2b94db8d8abfd5ff24425584172de7942383c480f25ee0a8cacf927e17df2d15"
 AVISO_5_3 = {
     "pi": "5.3", "motivo": "PUNTAJE_MAXIMO_DISTINTO", "efecto": "AVISO",
-    "mensaje": "PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual.",
+    "mensaje": "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.",
 }
 COLUMNAS_410 = [
     {"pi": "5.1", "puntaje_maximo_declarado": 4},
@@ -380,9 +381,10 @@ def test_br_r17_10_un_aviso_sin_columna_en_la_carga_no_trae_pi_y_el_puntaje_va_c
     assert [(a["pi"], a["motivo"]) for a in cuerpo["avisos"]] == [
         ("5.2", "PUNTAJE_MAXIMO_DISTINTO"), ("5.3", "PUNTAJE_MAXIMO_DISTINTO"), (None, "COLUMNA_PI_FUERA_DEL_PLAN")]
     puntaje_5_2, puntaje_5_3, fuera = (a["mensaje"] for a in cuerpo["avisos"])
-    assert puntaje_5_2 == "PI 5.2. La columna declara 4,5 puntos y sus notas están entre 1 y 4. Se cargó igual."
+    assert puntaje_5_2 == "PI 5.2. La columna declara 4,5 puntos y sus niveles están entre 1 y 4. Se cargó igual."
     # Un Total Pts que la base no guarda deja la columna sin puntaje, y el aviso no inventa la cifra.
-    assert puntaje_5_3.startswith("PI 5.3. ") and not re.search(r"\d+ puntos", puntaje_5_3)
+    assert puntaje_5_3 == ("PI 5.3. La columna declara un puntaje máximo que el sistema no admite, y sus niveles están entre 1 y 4. "
+                           "Se cargó igual.")
     assert "PI" in fuera and not re.search(r"\d\.\d", fuera)
 
 
@@ -474,3 +476,19 @@ def test_br_carga_20_la_lista_resumida_trae_el_motivo_de_la_carga_rechazada_ente
     assert por_id[ids["sin_5_2"]]["motivo"] == "PI_DEL_PLAN_AUSENTE"
     assert por_id[ids["correcta"]]["motivo"] is None
     assert not _claves(list(por_id.values())) & {"valor", "valor_leido", "sha256", "hoja"}
+
+
+# Spec 020, US-224, G4-065. El aviso de puntaje llama niveles a los valores de 1 a 4.
+
+@pytest.mark.parametrize(("puntaje", "declara"), [
+    (Decimal("4.5"), "4,5 puntos"),
+    (Decimal("1"), "1 punto"),
+    (Decimal("1.00"), "1 punto"),
+    (Decimal("20"), "20 puntos"),
+    (None, "un puntaje máximo que el sistema no admite,"),
+])
+def test_el_aviso_de_puntaje_llama_niveles_a_los_valores_de_1_a_4(puntaje: Decimal | None, declara: str) -> None:
+    mensaje = constancia._aviso_de_puntaje("5.3", puntaje)
+    assert mensaje == f"PI 5.3. La columna declara {declara} y sus niveles están entre 1 y 4. Se cargó igual."
+    # Lo que no debe pasar: la frase retirada, «notas», «la base» ni «1 puntos».
+    assert "sus notas" not in mensaje and "la base" not in mensaje and "1 puntos" not in mensaje

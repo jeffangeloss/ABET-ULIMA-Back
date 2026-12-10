@@ -90,10 +90,12 @@ Característica: Resultados del profesor por SO, calculados desde la base
     Entonces el indicador 5.3 de la sección 410 de "450002" trae logrados 8, calificados 10, sin_evidencia 1, pct_sobre_calificados 80.0 y en_meta verdadero
     Y los indicadores 5.1 y 5.2 traen 63,6 % (7 de 11) y en_meta falso
 
+  # Cambio del 2026-12-10 (spec 020, N-01, J-158). El título de P6 dice «Student Outcome (SO)» en su primera aparición. El título del
+  # escenario no cambia. Su paso decía, hasta el 2026-12-09, «la pantalla P6 «Mis logros por SO»».
   @US-37 @corte1 @spec004 @delegado_a_vitest
   Escenario: P6 agrupa los PI por SO y escribe cada cifra
     Dado la respuesta del escenario «El profesor de varias secciones ve sus logros agrupados por SO»
-    Cuando "docente.varias@example.invalid" abre la pantalla P6 «Mis logros por SO» (propuesta)
+    Cuando "docente.varias@example.invalid" abre la pantalla P6 «Mis logros por Student Outcome (SO)» (propuesta)
     Entonces P6 muestra un grupo «SO 2» y un grupo «SO 5», cada uno con la descripción del SO, y dentro de cada grupo una fila por PI y sección
     Y cada fila escribe su PI, su sección, su porcentaje, su fracción y su estado, como «5.1 · Sección 412 de 450002 · 81,8 % (9 de 11) · En la meta» (propuesta)
     Y 3 filas dicen «En la meta» (propuesta) y 6 dicen «Debajo de la meta» (propuesta)
@@ -113,11 +115,13 @@ Característica: Resultados del profesor por SO, calculados desde la base
   # decía, hasta el 2026-11-23, «la sección 412 de "450002" ofrece el enlace «Descargar R-17 de la sección 412 de
   # 450002» (propuesta), que apunta a /api/cargas/{carga_id de esa sección}/r17.xlsx». La prueba del Front pasa a
   # llamarse «ofrece Ver la carga solo de cada sección publicada, con el carga_id de su carga, y ningún enlace al R-17».
+  # Cambio del 2026-12-10 (spec 020, G2-118). El enlace dice «Ver el resultado de la carga de la sección N de A». El título del
+  # escenario no cambia. Su paso decía, hasta el 2026-12-09, «Ver la carga de la sección 412 de 450002».
   @US-37 @corte1 @spec004 @delegado_a_vitest
   Escenario: P6 ofrece el R-17 de cada sección publicada
     Dado una respuesta de GET /api/resultados con la sección 412 de "450002" PUBLICADA y las secciones 410 y 412 de "450010" en "SIN_CARGA"
     Cuando "docente.varias@example.invalid" abre P6
-    Entonces la sección 412 de "450002" ofrece el enlace «Ver la carga de la sección 412 de 450002» (propuesta), que abre P4 con el carga_id de esa sección y no ofrece «Descargar R-17»
+    Entonces la sección 412 de "450002" ofrece el enlace «Ver el resultado de la carga de la sección 412 de 450002» (propuesta), que abre P4 con el carga_id de esa sección y no ofrece «Descargar R-17»
     Y las secciones 410 y 412 de "450010" no ofrecen ningún enlace de R-17
 
   # US-39: Distinguir lo que todavía no tiene resultado
@@ -171,13 +175,16 @@ Característica: Resultados del profesor por SO, calculados desde la base
       | que "docente.sinseccion@example.invalid", activo, con rol "PROFESOR" y sin filas en acceso.docente_seccion, tiene la sesión iniciada | 2026-2  |
       | que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"                                                         | 2026-1  |
 
+  # Cambio del 2026-12-10 (spec 020, G2-107 y G2-105, J-156). Cada conteo de alumnos sin evidencia lleva su unidad. El título del
+  # escenario no cambia. Sus pasos decían, hasta el 2026-12-09, «Sin calificaciones (11 sin evidencia)» y «54,5 % del total (6 de 11),
+  # 1 sin evidencia».
   @US-39 @corte1 @spec004 @delegado_a_vitest
   Escenario: P6 no pinta lo que no se mide
     Dado respuestas de GET /api/resultados con una sección en "SIN_CARGA", el 5.3 del escenario «Un PI sin calificaciones no sale como 0 %» y el 5.2 del escenario «Un estudiante sin evidencia deja dos porcentajes»
     Cuando el profesor abre P6
     Entonces la sección en "SIN_CARGA" dice «Sin carga publicada» (propuesta), con los PI de su plan y sin barras
-    Y el 5.3 dice «Sin calificaciones (11 sin evidencia)» (propuesta), sin barra y sin ningún «0 %» ni «0,0 %»
-    Y el 5.2 dice «60,0 % de los calificados (6 de 10) y 54,5 % del total (6 de 11), 1 sin evidencia» (propuesta)
+    Y el 5.3 dice «Sin calificaciones (11 alumnos sin evidencia)» (propuesta), sin barra y sin ningún «0 %» ni «0,0 %»
+    Y el 5.2 dice «60,0 % de los calificados (6 de 10) y 54,5 % del total (6 de 11), con 1 alumno sin evidencia» (propuesta)
 
   @US-39 @corte1 @spec004 @delegado_a_vitest
   Escenario: P6 muestra la espera, el error y la lista vacía
@@ -263,6 +270,11 @@ Característica: Resultados del profesor por SO, calculados desde la base
     Entonces la sección 410 de "450002" trae provisional verdadero, conjunto_reglas_estado "APROBADO" y parametros_pendientes con TRATO_SIN_EVIDENCIA
     Y 5.1, 5.2 y 5.3 traen 63,6 % (7 de 11), 63,6 % (7 de 11) y 72,7 % (8 de 11)
 
+  # Cambio del 2026-12-10 (spec 020, G1-140 y G1-141, J-152 y J-153). La franja no lleva el código del conjunto ni la orden de no usar
+  # el resultado. El título del escenario no cambia. Sus filas decían, hasta el 2026-12-09, «Resultados provisionales. Las reglas de la
+  # carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.» y «Resultados provisionales. El
+  # conjunto de reglas R-PRUEBA-INCOMPLETO está aprobado, pero no define todos los parámetros que usan estos resultados. No usar como
+  # evidencia oficial.».
   @US-41 @corte1 @spec004 @delegado_a_vitest
   Esquema del escenario: P6 escribe la marca provisional de cada sección
     Dado una sección de GET /api/resultados con provisional <provisional>, conjunto_reglas "<conjunto>" y conjunto_reglas_estado "<estado>"
@@ -271,8 +283,8 @@ Característica: Resultados del profesor por SO, calculados desde la base
 
     Ejemplos:
       | provisional | conjunto            | estado   | marca                                                                                                                                                                                                  |
-      | verdadero   | R-2026-BORRADOR     | BORRADOR | muestra «Resultados provisionales. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.» (propuesta)                                             |
-      | verdadero   | R-PRUEBA-INCOMPLETO | APROBADO | muestra «Resultados provisionales. El conjunto de reglas R-PRUEBA-INCOMPLETO está aprobado, pero no define todos los parámetros que usan estos resultados. No usar como evidencia oficial.» (propuesta) |
+      | verdadero   | R-2026-BORRADOR     | BORRADOR | muestra «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.» (propuesta)                                             |
+      | verdadero   | R-PRUEBA-INCOMPLETO | APROBADO | muestra «Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.» (propuesta) |
       | falso       | R-PRUEBA-APROBADO   | APROBADO | no muestra ninguna marca provisional                                                                                                                                                                   |
 
   # US-43: Ver cómo se reparten mis estudiantes por nivel
@@ -286,11 +298,13 @@ Característica: Resultados del profesor por SO, calculados desde la base
     Entonces el indicador 5.1 trae estudiantes_por_nivel [1, 3, 4, 3], el 5.2 trae [1, 3, 4, 3] y el 5.3 trae [1, 2, 5, 3]
     Y en cada indicador la suma de estudiantes_por_nivel es igual a calificados, 11, y la suma de sus dos últimos valores es igual a logrados, 7, 7 y 8
 
+  # Cambio del 2026-12-10 (spec 020, G2-114, J-156). Cada nivel dice cuántos alumnos tiene, con el singular de 1 alumno. El título del
+  # escenario no cambia. Su paso decía, hasta el 2026-12-09, «Nivel 1: 1, Nivel 2: 2, Nivel 3: 5, Nivel 4: 3».
   @US-43 @corte1 @spec004 @delegado_a_vitest
   Escenario: P6 escribe el reparto por nivel
     Dado la respuesta del escenario «El reparto por nivel suma los calificados»
     Cuando "docente410@example.invalid" abre P6
-    Entonces la barra apilada de 5.3 dice «Nivel 1: 1, Nivel 2: 2, Nivel 3: 5, Nivel 4: 3» (propuesta) y cada tramo lleva su conteo en texto
+    Entonces la barra apilada de 5.3 dice «1 alumno en nivel 1, 2 alumnos en nivel 2, 5 alumnos en nivel 3, 3 alumnos en nivel 4» (propuesta) y cada tramo lleva su conteo en texto
 
   # US-44: El coordinador ve los resultados de todas las secciones de la carrera
   # El coordinador alcanza las secciones del periodo cuya asignatura está en el plan de estudios del

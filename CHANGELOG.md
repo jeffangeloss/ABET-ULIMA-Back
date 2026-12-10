@@ -2,7 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
-## [Sin publicar]
+## [0.10.0] - 2026-12-10
+
+### Cambiado
+
+- Los textos del R-17, del R-18 propuesto, del hallazgo de la ruta 13 y de los mensajes 409 y 410 que llegan a la pantalla se reescriben sin señales de redacción generada (spec 020, US-220 a US-233). La franja del R-17 ya no lleva el código del conjunto de reglas ni la orden de no usar, los encabezados P y Q de su tabla de frecuencias pasan a «Alumnos que obtuvieron el nivel esperado o más, de los calificados» y «% sobre el total de alumnos» y se ajustan en varias líneas, y la hoja Constancia del R-18 escribe «Sin carga publicada.» y «Declaración pendiente.» en lugar de las claves internas. Las cifras de los dos libros no cambian.
+- Las specs vivas `r17`, `r18`, `resultados`, `mejora` y `carga-export`, los 24 `.feature` cerrados que citaban un texto que cambia, la spec 015, US-41 de la spec 004 y `plantillas/README.md` llevan el cambio fechado del 2026-12-10, y `tests/test_frases_retiradas.py` impide que una frase retirada vuelva al código o a esos documentos (AD-304).
 
 ## [0.9.0] - 2026-12-10
 

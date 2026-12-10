@@ -34,8 +34,7 @@ GUION = RAIZ / "scripts" / "demo_corte1.sh"
 CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
 HUELLA_CON_ERROR = "2b94db8d8abfd5ff24425584172de7942383c480f25ee0a8cacf927e17df2d15"
 CONFIGURACION = Configuracion(conjunto_reglas="R-2026-BORRADOR")
-FRANJA = ("R-17 PROVISIONAL. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. "
-          "No usar como evidencia oficial.")
+FRANJA = "R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas."
 
 
 def _cargas_de_prueba() -> Any:

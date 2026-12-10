@@ -17,6 +17,8 @@ Característica: Cada pantalla con la identidad de la universidad y sin cambios 
   Como profesor o coordinación que ya conoce el sistema, quiero que cada pantalla se vea como la universidad sin que
   cambie ningún texto, paso ni atajo de teclado, para seguir registrando como antes.
 
+  # Cambio del 2026-12-10 (spec 020, N-01, J-158). El título de P6 dice «Student Outcome (SO)». El título del escenario no cambia.
+  # Su fila decía, hasta el 2026-12-09, «Mis logros por SO».
   @spec014 @corte1 @US-123 @playwright
   Esquema del escenario: Cada pantalla toma la identidad de la universidad con su título intacto
     Dado <sesion>
@@ -32,7 +34,7 @@ Característica: Cada pantalla con la identidad de la universidad y sin cambios 
       | P3       | Subir export                  | una sesión de "docente701@example.invalid" con rol "PROFESOR"             |
       | P4       | Resultado de la carga         | una sesión de "docente701@example.invalid" con rol "PROFESOR"             |
       | P5       | Cargas                        | una sesión de "docente701@example.invalid" con rol "PROFESOR"             |
-      | P6       | Mis logros por SO             | una sesión de "docente701@example.invalid" con rol "PROFESOR"             |
+      | P6       | Mis logros por Student Outcome (SO) | una sesión de "docente701@example.invalid" con rol "PROFESOR"             |
       | P7       | Avance del registro del curso | una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" |
       | P8       | Resumen del curso             | una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" |
 

@@ -58,10 +58,12 @@ Característica: Guía de la capacitación y barrido de privacidad
     Cuando corre la prueba que coteja la guía con src
     Entonces la portada de la guía dice «Fecha por confirmar» y «Versión de prueba (develop)»
 
+  # Cambio del 2026-12-10 (spec 020, N-01, J-158). La guía nombra el título de P6 con «Student Outcome (SO)». El título del escenario
+  # no cambia. Su paso decía, hasta el 2026-12-09, «Mis logros por SO».
   @spec008 @corte1 @US-87 @delegado_a_vitest
   Escenario: La guía del profesor sigue el flujo en el orden de las pantallas
     Cuando corre la prueba que coteja la guía con src
-    Entonces la sección del profesor nombra, en este orden, «Ingresar», «Mis secciones», «Subir export», «Antes de subir», «Resultado de la carga», «Descargar R-17» y «Mis logros por SO»
+    Entonces la sección del profesor nombra, en este orden, «Ingresar», «Mis secciones», «Subir export», «Antes de subir», «Resultado de la carga», «Descargar R-17» y «Mis logros por Student Outcome (SO)»
 
   @spec008 @corte1 @US-87 @playwright
   Escenario: El profesor sigue la guía de su rol de punta a punta en la vista previa
@@ -78,11 +80,13 @@ Característica: Guía de la capacitación y barrido de privacidad
     Y la guía dice a continuación «Suba ahora el archivo de su sección.»
     Y la 703 conserva «Subir export» activo y abet.medicion no gana filas de la 703
 
+  # Cambio del 2026-12-10 (spec 020, G2-160). La guía nombra el botón de P7 con «Ver resultado». El título del escenario no cambia.
+  # Su paso decía, hasta el 2026-12-09, «Ver la carga».
   @spec008 @corte1 @US-87 @delegado_a_vitest
   Escenario: La guía de la coordinación del curso no promete correos sin D-51
     Dado D-51 sin respuesta
     Cuando corre la prueba que coteja la guía con src
-    Entonces la sección de la coordinación dice cómo leer «N de M secciones con carga publicada.» y cómo abrir «Ver la carga»
+    Entonces la sección de la coordinación dice cómo leer «N de M secciones con carga publicada.» y cómo abrir «Ver resultado»
     Y no describe la copia de los correos de los profesores
 
   @spec008 @corte1 @US-87

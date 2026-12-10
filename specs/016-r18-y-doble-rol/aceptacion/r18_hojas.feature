@@ -107,18 +107,22 @@ Característica: Hojas del R-18 propuesto
       | -     |
       | @     |
 
+  # Cambio del 2026-12-10 (spec 020, G4-177). El origen de las cifras se dice con palabras y no con el nombre de la vista. El título del escenario no cambia. 
+  # Su paso decía, hasta el 2026-12-09, «Y dice que las cifras salen de abet.v_r17_por_pi».
   @spec016 @corte1 @US-142
   Escenario: La constancia lista la carga, la carrera y el conjunto de reglas de cada sección incluida
     Dado que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA y su declaración vigente
     Cuando la coordinación descarga el R-18 de 450002
     Entonces «Constancia» trae una fila por sección con su carga_id, la carrera de la carga y el código del conjunto de reglas
-    Y dice que las cifras salen de abet.v_r17_por_pi y la versión de la API del archivo VERSION
+    Y dice que las cifras salen de «R-17 de la carga publicada de cada sección» y la versión de la API del archivo VERSION
 
+  # Cambio del 2026-12-10 (spec 020, G4-224 y G4-225). La hoja escribe el texto de cada motivo y no su clave. El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «anota la 411 con SIN_CARGA_PUBLICADA y la 412 con DECLARACION_PENDIENTE».
   @spec016 @corte1 @US-142
   Escenario: La constancia explica cada omisión con el motivo propio del R-18
     Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y declaración, la 411 sin carga y la 412 con carga PUBLICADA sin declaración
     Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Constancia» anota la 411 con SIN_CARGA_PUBLICADA y la 412 con DECLARACION_PENDIENTE
+    Entonces «Constancia» anota la 411 con «Sin carga publicada.» y la 412 con «Declaración pendiente.»
     Y ninguna fila de «Constancia» dice SUPERA_PLANTILLA
 
   @spec016 @corte1 @US-142

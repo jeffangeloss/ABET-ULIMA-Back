@@ -28,46 +28,58 @@ Característica: La respuesta de la meta arriba del resultado de la carga
     Y abre con la franja provisional y con tres tarjetas, 5.1, 5.2 y 5.3, en ese orden, antes de la tabla de niveles
     Y las tres dicen «No llegó a la meta de 80 %», con 6 de 10, 6 de 10 y 7 de 10 alumnos en nivel 3 o más
 
+  # Cambio del 2026-12-10 (spec 020, G1-097 a G1-100, J-154). La sección que llega a la meta no lleva frase de alumnos, y la que no
+  # llega dice cuántos alumnos le faltaron sin la cifra que pedía la meta. El título del escenario no cambia, porque otras specs lo
+  # citan. Sus filas decían, hasta el 2026-12-09, «Llegó justo: la meta pedía 9 y llegaron 9.», «Le faltaron 3 alumnos: la meta pedía 9.»
+  # y «Pasó la meta por 1 alumno: la meta pedía 9.».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Esquema del escenario: Cada tarjeta de la 412 dice si llegó a la meta y cuántos alumnos le faltaron o le sobraron
     Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
     Cuando abre «Resultado de la carga» de esa carga
     Entonces la tarjeta de <pi> dice «<estado>»
     Y dice «<cifra>»
-    Y dice «<alumnos>»
+    Y <alumnos>
 
     Ejemplos:
-      | pi  | estado                      | cifra                                          | alumnos                                       |
-      | 5.1 | Llegó a la meta de 80 %     | 9 de 11 alumnos en nivel 3 o más (81,8 %).     | Llegó justo: la meta pedía 9 y llegaron 9.    |
-      | 5.2 | No llegó a la meta de 80 %  | 6 de 11 alumnos en nivel 3 o más (54,5 %).     | Le faltaron 3 alumnos: la meta pedía 9.       |
-      | 5.3 | Llegó a la meta de 80 %     | 10 de 11 alumnos en nivel 3 o más (90,9 %).    | Pasó la meta por 1 alumno: la meta pedía 9.   |
+      | pi  | estado                      | cifra                                          | alumnos                                                      |
+      | 5.1 | Llegó a la meta de 80 %     | 9 de 11 alumnos en nivel 3 o más (81,8 %).     | no trae frase de alumnos                                     |
+      | 5.2 | No llegó a la meta de 80 %  | 6 de 11 alumnos en nivel 3 o más (54,5 %).     | dice «Le faltaron 3 alumnos para llegar a la meta.»          |
+      | 5.3 | Llegó a la meta de 80 %     | 10 de 11 alumnos en nivel 3 o más (90,9 %).    | no trae frase de alumnos                                     |
 
+  # Cambio del 2026-12-10 (spec 020, G1-097, J-154 y J-155). La frase no repite la cifra que pedía la meta. El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Le faltó 1 alumno: la meta pedía 18.».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Escenario: Con un solo alumno la frase va en singular
     Dado el docente701@example.invalid con la 701 de 5643 publicada en la API simulada
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 6.1 dice «No llegó a la meta de 80 %», «17 de 22 alumnos en nivel 3 o más (77,3 %).» y «Le faltó 1 alumno: la meta pedía 18.»
+    Entonces la tarjeta de 6.1 dice «No llegó a la meta de 80 %», «17 de 22 alumnos en nivel 3 o más (77,3 %).» y «Le faltó 1 alumno para llegar a la meta.»
 
+  # Cambio del 2026-12-10 (spec 020, G1-099, J-154). La sección que llega a la meta no lleva frase de alumnos. El título del escenario no cambia. 
+  # Su paso decía, hasta el 2026-12-09, «Pasó la meta por 2 alumnos: la meta pedía 8.».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Escenario: Con otro nivel esperado y otra meta la tarjeta los toma del conjunto de reglas
     Dado el docente410@example.invalid con la 410 de 450002 publicada con R-PRUEBA-APROBADO, nivel esperado 2 y meta de 70 %
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 5.1 dice «Llegó a la meta de 70 %», «10 de 11 alumnos en nivel 2 o más (90,9 %).» y «Pasó la meta por 2 alumnos: la meta pedía 8.»
+    Entonces la tarjeta de 5.1 dice «Llegó a la meta de 70 %», y «10 de 11 alumnos en nivel 2 o más (90,9 %).», sin frase de alumnos
     Y ninguna tarjeta dice «nivel 3»
 
   # R-PRUEBA-SEMAFORO, con la columna 5.3 vacía en las filas 2 y 6, da 7 de 9 y 77,8 %, en la banda ámbar.
+  # Cambio del 2026-12-10 (spec 020, G1-097, J-154). La frase no repite la cifra que pedía la meta. El título del escenario no cambia. Su paso decía,
+  # hasta el 2026-12-09, «Le faltó 1 alumno: la meta pedía 8.».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Escenario: Un PI en ámbar no llegó a la meta y la tabla conserva su semáforo
     Dado el docente410@example.invalid con la 410 de 450002 publicada con R-PRUEBA-SEMAFORO y la columna 5.3 vacía en las filas 2 y 6
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 5.3 dice «No llegó a la meta de 80 %», «7 de 9 alumnos en nivel 3 o más (77,8 %).» y «Le faltó 1 alumno: la meta pedía 8.»
+    Entonces la tarjeta de 5.3 dice «No llegó a la meta de 80 %», «7 de 9 alumnos en nivel 3 o más (77,8 %).» y «Le faltó 1 alumno para llegar a la meta.»
     Y la fila 5.3 de la tabla de niveles conserva su luz ámbar y su texto de estado
 
+  # Cambio del 2026-12-10 (spec 020, G2-107, J-156). El conteo lleva su unidad. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «Sin
+  # calificaciones (11 sin evidencia)».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Escenario: Un PI sin calificaciones no inventa alumnos que faltan
     Dado el docente410@example.invalid con la 410 de 450002 publicada con la columna 5.3 vacía en todas las filas
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 5.3 dice «Sin calificaciones (11 sin evidencia)», como la tabla de niveles
+    Entonces la tarjeta de 5.3 dice «Sin calificaciones (11 alumnos sin evidencia)», como la tabla de niveles
     Y no dice «Le faltaron», no dibuja cuadritos y no escribe un 0,0 %
 
   @spec015 @corte1 @US-125 @delegado_a_vitest
@@ -138,13 +150,20 @@ Característica: La respuesta de la meta arriba del resultado de la carga
     Entonces la tarjeta de 6.1 dibuja 22 cuadritos en filas de 10, 10 y 2, con 17 llenos, 1 marcado como faltante y 4 vacíos
     Y el cuadrito 18 lleva el borde grueso de la meta
 
+  # Cambio del 2026-12-10 (spec 020, G1-049 a G1-052, J-157). La leyenda dice qué significa cada muestra y sirve para cualquier meta.
+  # El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó»
+  # y «Borde grueso, ahí se cumple la meta».
   @spec015 @corte1 @US-128 @delegado_a_vitest
   Escenario: La leyenda dice con texto qué significa cada cuadrito
     Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces una leyenda visible, una sola vez antes de las tarjetas, dice «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta»
+    Entonces una leyenda visible, una sola vez antes de las tarjetas, dice «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta»
     Y la leyenda no depende del color, porque cada estado tiene su propio borde o relleno
 
+  # Cambio del 2026-12-10 (spec 020, G1-097 a G1-100 y G2-107, J-154 y J-156). La primera fila usa una sección que no llega, porque la
+  # que llega ya no lleva frase. El título del escenario no cambia. Sus filas decían, hasta el 2026-12-09, «con 61 calificados, 50 logrados y la meta que pide 49»
+  # con «Pasó la meta por 1 alumno: la meta pedía 49.», «Sin calificaciones (11 sin evidencia)» y «no dice «Le faltaron», «Pasó la meta» ni
+  # «Llegó justo»».
   @spec015 @corte1 @US-128 @delegado_a_vitest
   Esquema del escenario: Sin cifras de la meta o con más de 60 calificados no hay dibujo y la frase sigue
     Dado la respuesta simulada de la ruta 13 con un PI <caso>
@@ -154,9 +173,9 @@ Característica: La respuesta de la meta arriba del resultado de la carga
 
     Ejemplos:
       | caso                                                   | frase                                                         |
-      | con 61 calificados, 50 logrados y la meta que pide 49  | dice «Pasó la meta por 1 alumno: la meta pedía 49.»           |
-      | sin calificaciones                                      | dice «Sin calificaciones (11 sin evidencia)»                  |
-      | sin la clave alumnos_para_la_meta                       | no dice «Le faltaron», «Pasó la meta» ni «Llegó justo»        |
+      | con 61 calificados, 40 logrados y la meta que pide 49  | dice «Le faltaron 9 alumnos para llegar a la meta.»           |
+      | sin calificaciones                                      | dice «Sin calificaciones (11 alumnos sin evidencia)»          |
+      | sin la clave alumnos_para_la_meta                       | no dice «Le faltaron» ni «Le faltó»                         |
 
   @spec015 @corte1 @US-128 @playwright
   Escenario: El dibujo se distingue con colores forzados y sus marcas llegan a 3 a 1

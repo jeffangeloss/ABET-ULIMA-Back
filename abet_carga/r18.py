@@ -58,7 +58,7 @@ AUTOR = "ABET_SIS_MED"
 FUENTE = "Calibri"
 HOJA_SINTESIS = "Síntesis por PI"
 HOJAS = ("Curso", "Indicadores del curso", "Por sección", "Acciones de mejora", HOJA_SINTESIS, "Constancia")
-ORIGEN = "abet.v_r17_por_pi"
+ORIGEN = "R-17 de la carga publicada de cada sección"
 TIPOS = {"OPORTUNIDAD_MEJORA": "Oportunidad de mejora", "BUENA_PRACTICA": "Buena práctica"}
 ENCABEZADOS_DEL_CURSO = ("SO", "PI", "Nivel esperado", "Meta (%)", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Sin evidencia",
                          "Total", "Calificados", "Logrados", "Logro sobre calificados (%)", "En la meta",
@@ -71,6 +71,8 @@ ENCABEZADOS_DE_ACCIONES = ("SO", "PI", "Sección", "Tipo", "Causa", "Acción", "
 ENCABEZADOS_DE_LA_CONSTANCIA = ("Sección", "Carga", "Carrera", "Conjunto de reglas", "Motivo")
 SIN_CARGA_PUBLICADA = "SIN_CARGA_PUBLICADA"
 DECLARACION_PENDIENTE = "DECLARACION_PENDIENTE"
+# La hoja Constancia escribe el texto de cada motivo y no su clave, que sigue como clave interna (spec 020, AD-300).
+MOTIVOS = {SIN_CARGA_PUBLICADA: "Sin carga publicada.", DECLARACION_PENDIENTE: "Declaración pendiente."}
 
 # «Plan de acción» de «Síntesis por PI» (spec 017, D-79, propuesta). R18_LOGRADO copia el texto oficial de logro del R-18 de
 # Industrial y R18_NO_LOGRADO copia el oficial hasta «inicie el proceso de mejora», sin la lista de talleres. Las constantes
@@ -571,9 +573,9 @@ def _hoja_constancia(hoja: Worksheet, periodo: str, asignatura: str, secciones: 
     for numero, (seccion_id, de_la_seccion) in enumerate(secciones, start=inicio + 1):
         carga = cargas.get(seccion_id)
         if carga is None:
-            _fila(hoja, numero, [de_la_seccion, None, None, None, SIN_CARGA_PUBLICADA])
+            _fila(hoja, numero, [de_la_seccion, None, None, None, MOTIVOS[SIN_CARGA_PUBLICADA]])
         else:
-            motivo = DECLARACION_PENDIENTE if acciones[seccion_id].filas is None else None
+            motivo = MOTIVOS[DECLARACION_PENDIENTE] if acciones[seccion_id].filas is None else None
             _fila(hoja, numero, [de_la_seccion, carga["carga_id"], carga["carrera"], carga["conjunto"], motivo])
     _anchos(hoja, (34, 60, 12, 24, 26))
 

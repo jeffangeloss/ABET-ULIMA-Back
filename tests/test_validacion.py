@@ -929,7 +929,7 @@ def test_br_carga_14_columna_de_100_con_notas_de_1_a_4_avisa_y_se_publica() -> N
 
 
 def test_br_carga_14_columna_de_100_con_notas_de_75_a_90_no_avisa_que_se_cargo() -> None:
-    # Lo que no debe pasar: el aviso «sus notas están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
+    # Lo que no debe pasar: el aviso «sus niveles están entre 1 y 4. Se cargó igual» sobre una carga rechazada.
     filas = (*(_fila(f"990000{i:02d}", "75", "80", "90") for i in range(1, 11)), _fila("99000011", "", "", ""))
     validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
     assert not validacion.publicable

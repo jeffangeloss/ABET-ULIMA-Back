@@ -771,20 +771,24 @@ def _constancia_por_seccion(ctx: Escenario) -> None:
         assert fila["Carrera"] == "AMB" and fila["Conjunto de reglas"] == C.BORRADOR and fila["Motivo"] is None
 
 
-@then(parsers.re(r'dice que las cifras salen de abet\.v_r17_por_pi y la versión de la API del archivo VERSION'))
+@then(parsers.re(r'dice que las cifras salen de «R-17 de la carga publicada de cada sección» y la versión de la API del archivo VERSION'))
 def _origen_y_version(ctx: Escenario) -> None:
+    # Cambio del 2026-12-10 (T162 de la spec 020). El origen se dice con palabras y el nombre de la vista ya no sale.
     textos = [str(v) for h, v in valores(libro(ctx)) if h == "Constancia"]
-    assert any("abet.v_r17_por_pi" in t for t in textos)
+    assert "R-17 de la carga publicada de cada sección" in textos
+    assert not any("abet.v_r17_por_pi" in t for t in textos)
     version = (RAIZ / "VERSION").read_text(encoding="utf-8").strip()
     assert version == abet_carga.__version__ and version in textos
 
 
-@then(parsers.re(r'«Constancia» anota la 411 con SIN_CARGA_PUBLICADA y la 412 con DECLARACION_PENDIENTE'))
+@then(parsers.re(r'«Constancia» anota la 411 con «Sin carga publicada\.» y la 412 con «Declaración pendiente\.»'))
 def _omisiones(ctx: Escenario) -> None:
+    # Cambio del 2026-12-10 (T162 de la spec 020). La hoja escribe el texto de cada motivo y no su clave interna.
     filas = {f["Sección"]: f for f in filas_de_constancia(libro(ctx))}
     assert filas["410"]["Motivo"] is None
-    assert filas["411"]["Motivo"] == "SIN_CARGA_PUBLICADA" and filas["411"]["Carga"] is None
-    assert filas["412"]["Motivo"] == "DECLARACION_PENDIENTE" and filas["412"]["Carga"] == ctx.extras["cargas"]["412"]
+    assert filas["411"]["Motivo"] == "Sin carga publicada." and filas["411"]["Carga"] is None
+    assert filas["412"]["Motivo"] == "Declaración pendiente." and filas["412"]["Carga"] == ctx.extras["cargas"]["412"]
+    assert {"SIN_CARGA_PUBLICADA", "DECLARACION_PENDIENTE"}.isdisjoint(f["Motivo"] for f in filas.values())
 
 
 @then(parsers.re(r'ninguna fila de «Constancia» dice SUPERA_PLANTILLA'))

@@ -125,14 +125,17 @@ TABLA = "Tabla26"
 TOPE_DE_PI = 6
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
-FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada en la base, "
+FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada, "
                "no desde fórmulas.")
 # Los dos textos fijos que la fórmula de H24 a H26 de la hoja original elige (plantillas/README.md).
 LOGRADO = "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
 NO_LOGRADO = "El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar"
 ENCABEZADOS_DE_FRECUENCIAS = (
-    "PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Logran / calificados", "% sobre el total",
+    "PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4",
+    "Alumnos que obtuvieron el nivel esperado o más, de los calificados", "% sobre el total de alumnos",
 )
+# Ancho, en caracteres, de M a Q en la tabla ampliada, el de hoy: 10 en M a O, 23 en P y 19 en Q (spec 020, FR-108).
+ANCHOS_DE_FRECUENCIAS = {"M": 10.0, "N": 10.0, "O": 10.0, "P": 23.0, "Q": 19.0}
 # La fuente de la plantilla, que también nombran las celdas que r17.py resalta.
 FUENTE = "Calibri"
 BLANCO = "FFFFFFFF"
@@ -634,13 +637,11 @@ def aplicar_recuadros(hoja: Worksheet, texto_a: str, texto_b: str, *, desplazami
 
 
 def _franja(hoja: Worksheet, cuerpo: dict[str, Any]) -> None:
-    conjunto = cuerpo["conjunto_reglas"]
     if cuerpo["conjunto_reglas_estado"] == "APROBADO":
-        texto = (f"R-17 PROVISIONAL. El conjunto de reglas {conjunto} está aprobado, pero no define todos los "
-                 "parámetros que usa el R-17. No usar como evidencia oficial.")
+        texto = ("R-17 PROVISIONAL. Las reglas de la carrera están aprobadas, pero no definen todos los "
+                 "parámetros que usa el R-17.")
     else:
-        texto = (f"R-17 PROVISIONAL. Las reglas de la carrera (conjunto {conjunto}) aún no están aprobadas. "
-                 "No usar como evidencia oficial.")
+        texto = "R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas."
     hoja.merge_cells("B7:I7")
     _escribir(hoja, "B7", texto)
     hoja["B7"].font = Font(name=FUENTE, size=11, bold=True, color="FFC00000")
@@ -695,11 +696,19 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
         encabezado = f"{columna}{primera - 1}"
         _escribir(hoja, encabezado, rotulo)
         hoja[encabezado].font = Font(name=FUENTE, size=11, bold=True)
-        # K y L traen su ancho de la plantilla; de M a Q la hoja original no fija ninguno.
-        if columna in "MNOPQ":
-            hoja.column_dimensions[columna].width = len(rotulo) + 3
+        # K y L traen su ancho de la plantilla; de M a Q la hoja original no fija ninguno, y los anchos de hoy no cambian
+        # aunque los encabezados sean más largos: se ajustan en varias líneas y la fila crece (spec 020, FR-108).
+        if columna in ANCHOS_DE_FRECUENCIAS:
+            hoja.column_dimensions[columna].width = ANCHOS_DE_FRECUENCIAS[columna]
+            hoja[encabezado].alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    # openpyxl no calcula el alto de una fila, así que se fija el que muestra entero el encabezado más largo.
+    lineas = max(lineas_del_recuadro(rotulo, ANCHOS_DE_FRECUENCIAS[columna])
+                 for columna, rotulo in zip("KLMNOPQ", ENCABEZADOS_DE_FRECUENCIAS, strict=True)
+                 if columna in ANCHOS_DE_FRECUENCIAS)
+    hoja.row_dimensions[primera - 1].height = max(hoja.row_dimensions[primera - 1].height or 0.0,
+                                                 ALTO_DE_LINEA * lineas + 4.0)
     for numero, fila in enumerate(filas, start=primera):
-        # Un PI sin ninguna calificación deja vacías «Logran / calificados» y «% sobre el total» (2026-12-08).
+        # Un PI sin ninguna calificación deja vacías las columnas P y Q, que no tienen denominador (2026-12-08).
         sin_calificar = fila["n_total"] - fila["n_sin_evidencia"] == 0
         valores = (fila["pi"], fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"],
                    _logran(fila), None if sin_calificar else _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
@@ -767,7 +776,7 @@ def _datos(cuerpo: dict[str, Any], provisional: bool) -> list[tuple[object, obje
         ("Archivo", cuerpo["nombre_archivo"]),
         ("Hoja", cuerpo["hoja"] if cuerpo["hoja"] is not None else SIN_HOJA),
         ("Filas de datos / leídas / aceptadas / rechazadas", cuentas),
-        ("Huella SHA-256", cuerpo["sha256"]),
+        ("Huella del archivo (SHA-256)", cuerpo["sha256"]),
         ("Estado", cuerpo["estado"]),
         ("Versión del programa", cuerpo["programa_version"]),
         ("Conjunto de reglas", f"{cuerpo['conjunto_reglas']} ({cuerpo['conjunto_reglas_estado']})"),
@@ -781,7 +790,7 @@ def _datos(cuerpo: dict[str, Any], provisional: bool) -> list[tuple[object, obje
 
 def _columna(columna: dict[str, Any]) -> str:
     puntaje = columna["puntaje_maximo_declarado"]
-    total = f"Total Pts {str(puntaje).replace('.', ',')}" if puntaje is not None else "sin Total Pts en la base"
+    total = constancia.puntos(puntaje) if puntaje is not None else "sin puntaje máximo registrado"
     return f"{columna['pi']} ({total})"
 
 
