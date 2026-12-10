@@ -60,11 +60,13 @@ Característica: Los alumnos que no entran en el resultado
 
   # Cambio del 2026-12-10 (spec 020, G1-104, J-150). El aviso llama «nivel» al valor de 1 a 4. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
   # «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».».
+  # Cambio del 2026-12-10 (spec 021, US-242). Las tarjetas salen de P4 y el aviso va antes de la tabla de niveles. El título del
+  # escenario no cambia. Su paso decía «antes de las tarjetas».
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: La 701 avisa una sola vez que faltan 12 alumnos rechazados por la nota
     Dado el docente701@example.invalid con la 701 de 5643 publicada en la API simulada, con 12 filas rechazadas por NIVEL_FUERA_DE_ESCALA
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces antes de las tarjetas, y una sola vez en la página, un aviso dice «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».»
+    Entonces antes de la tabla de niveles, y una sola vez en la página, un aviso dice «Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».»
     Y el aviso no repite «Reemplazar carga», que la página ya ofrece una vez
 
   # Cambio del 2026-12-10 (spec 020, G1-103, J-150). El aviso llama «nivel» al valor de 1 a 4. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
@@ -88,16 +90,9 @@ Característica: Los alumnos que no entran en el resultado
     Cuando abre «Resultado de la carga» de esa carga
     Entonces la página no trae el aviso de alumnos ni de filas rechazadas
 
-  # Con la columna 5.3 vacía en las filas 2 y 6, 5.3 tiene 9 calificados, 2 sin evidencia y 7 logrados.
-  # Cambio del 2026-12-10 (spec 020, G1-102, J-156). El aviso dice «no han sido considerados». El título del escenario no cambia. Su paso decía, hasta el 2026-12-09,
-  # «2 alumnos sin evidencia en este PI no entran en este porcentaje.».
-  @spec015 @corte1 @US-126 @delegado_a_vitest
-  Escenario: Los alumnos sin evidencia se avisan en la tarjeta de su PI
-    Dado el docente410@example.invalid con la 410 de 450002 publicada con la columna 5.3 vacía en las filas 2 y 6
-    Cuando abre «Resultado de la carga» de esa carga
-    Entonces la tarjeta de 5.3 dice «2 alumnos sin evidencia en este PI no han sido considerados en este porcentaje.»
-    Y las tarjetas de 5.1 y 5.2 no traen ese texto
-    Y el texto no dice que esos alumnos «no cuentan», porque TRATO_SIN_EVIDENCIA sigue pendiente
+  # El escenario «Los alumnos sin evidencia se avisan en la tarjeta de su PI» se retira el 2026-12-10 con la spec 021 (US-247),
+  # porque la tarjeta sale de P4 y la nota pasa al panel de su PI en «Análisis por indicador». Lo reemplaza «Los alumnos sin
+  # evidencia se avisan en el panel de su PI» de specs/021-p4-tabla-y-pestanas/aceptacion/cifras_junto_a_la_escritura.feature.
 
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: La coordinación lee el aviso sin una orden dirigida al profesor

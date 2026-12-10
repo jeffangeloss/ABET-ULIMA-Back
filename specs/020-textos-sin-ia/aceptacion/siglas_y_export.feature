@@ -25,13 +25,14 @@ Característica: Las siglas se explican una vez y el export tiene un solo nombre
       | 5.1            | En Blackboard, una columna por Indicador de Desempeño (PI), con el nombre ABET SO5.1.                           |
       | 5.1, 5.2 y 5.3 | En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO5.1, ABET SO5.2 y ABET SO5.3. |
 
+  # Cambio del 2026-12-10 (spec 021, US-242). La lista de tarjetas sale de P4. El título decía «P4 explica el PI en el encabezado
+  # de la tabla y en el nombre de la lista de tarjetas», y sus pasos sumaban «la lista de tarjetas tiene el nombre accesible «La
+  # meta de cada Indicador de Desempeño (PI)»» y «el título de cada tarjeta sigue diciendo «PI 5.1», «PI 5.2» y «PI 5.3»».
   @spec020 @corte1 @US-225 @delegado_a_vitest
-  Escenario: P4 explica el PI en el encabezado de la tabla y en el nombre de la lista de tarjetas
+  Escenario: P4 explica el PI en el encabezado de la tabla de niveles
     Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
     Cuando abre «Resultado de la carga» de esa carga
     Entonces el primer encabezado de la tabla de niveles dice «Indicador de Desempeño (PI)»
-    Y la lista de tarjetas tiene el nombre accesible «La meta de cada Indicador de Desempeño (PI)»
-    Y el título de cada tarjeta sigue diciendo «PI 5.1», «PI 5.2» y «PI 5.3»
 
   @spec020 @corte1 @US-225 @delegado_a_vitest
   Esquema del escenario: El título de P6 explica el SO para cada cuenta
