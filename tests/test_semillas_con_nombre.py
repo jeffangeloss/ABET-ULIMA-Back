@@ -22,6 +22,9 @@ DATOS = RAIZ / "db" / "datos"
 NOMBRES_DE_LAS_SEMILLAS = {
     "docente410@example.invalid": "Profesor Inventado Cuatrocientos Diez",
     "docente411@example.invalid": "Profesor Inventado Cuatrocientos Once",
+    "docente413@example.invalid": "Profesor Inventado Cuatrocientos Trece",
+    "docente.lenguaje401@example.invalid": "Profesor Inventado Lenguaje Cuatrocientos Uno",
+    "docente.proyectos401@example.invalid": "Profesor Inventado Proyectos Cuatrocientos Uno",
     "docente.varias@example.invalid": "Profesor Inventado Varias",
     "docente701@example.invalid": "Profesor Inventado Setecientos Uno",
     "docente702@example.invalid": "Profesor Inventado Setecientos Dos",
@@ -72,7 +75,7 @@ def test_un_correo_de_otro_dominio_se_rechaza(semillas: ModuleType, correo: str)
 
 # Las semillas cargadas en una base desechable
 
-def test_las_tres_semillas_dejan_solo_nombres_inventados_con_correos_de_example_invalid(
+def test_las_semillas_dejan_solo_nombres_inventados_con_correos_de_example_invalid(
         semillas: ModuleType, base_desechable: ModuleType) -> None:
     with base_desechable.abierta(datos_2026_2=False) as base:
         problemas, nombres = semillas.cargar_y_revisar(base, semillas.SEMILLAS)
@@ -114,10 +117,36 @@ def test_cada_semilla_vuelve_a_correr_sin_cambiar_un_nombre_que_ya_existe(
         for semilla in semillas.SEMILLAS:
             semillas.correr_semilla(base, semilla)
         despues = dict(semillas.nombres_de(base))
+        semillas.correr_sql(base, """
+            INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
+            SELECT u.usuario_id, a.asignatura_id, p.periodo_id
+            FROM acceso.usuario_autorizado u
+            JOIN abet.asignatura a ON a.codigo = '450002'
+            JOIN abet.periodo p ON p.codigo = '2026-2'
+            WHERE u.correo = 'coordinador.quimica@example.invalid'
+        """)
+        with pytest.raises(base_desechable.ErrorDeBase, match="no tiene solo el alcance de 5643"):
+            semillas.correr_semilla(base, DATOS / "quimica_2026_1_inventado.sql")
     assert despues["docente410@example.invalid"] == "Profesor Inventado Anterior"
     assert {correo: nombre for correo, nombre in despues.items() if correo != "docente410@example.invalid"} == {
         correo: nombre for correo, nombre in nombres.items() if correo != "docente410@example.invalid"}
 
+
+def test_la_guarda_de_quimica_rechaza_5643_fuera_de_sus_tres_periodos(
+        semillas: ModuleType, base_desechable: ModuleType) -> None:
+    with base_desechable.abierta(datos_2026_2=False) as base:
+        semillas.cargar_y_revisar(base, semillas.SEMILLAS)
+        # Ninguna semilla da a la coordinación de Química el alcance de 5643 en 2026-2.
+        semillas.correr_sql(base, """
+            INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
+            SELECT u.usuario_id, a.asignatura_id, p.periodo_id
+            FROM acceso.usuario_autorizado u
+            JOIN abet.asignatura a ON a.codigo = '5643'
+            JOIN abet.periodo p ON p.codigo = '2026-2'
+            WHERE u.correo = 'coordinador.quimica@example.invalid'
+        """)
+        with pytest.raises(base_desechable.ErrorDeBase, match="no tiene solo el alcance de 5643"):
+            semillas.correr_semilla(base, DATOS / "quimica_2026_1_inventado.sql")
 
 def test_las_cuentas_coordinador_de_las_semillas_quedan_sin_nombre(
         semillas: ModuleType, base_desechable: ModuleType) -> None:

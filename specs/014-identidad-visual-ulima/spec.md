@@ -95,6 +95,8 @@ Como profesor o coordinación, quiero botones, campos y mensajes con la forma y 
 
 ### US-122: Tablas y gráficos que conservan su significado (Priority: P2)
 
+> **Cambio del 2026-12-09, spec 011.** P8 pasa a replicar «Resumen Curso» del tablero con el estilo de Power BI, sin la barra de dos tramos ni `TRAMOS`. Queda retirado el escenario «La línea de la meta se ve sobre cualquier tramo de la barra de P8». «Las cabeceras de las tablas van en mayúsculas de 12 px y su nombre no cambia» se comprueba en la tabla de P4 (cabecera «Estado»), porque la tabla del tablero lleva el estilo de Power BI (`design-system/abet-ulima/pages/tableros.md` del Front), y «Los colores de los gráficos conservan su significado» lee solo `COLORES` de P6. El resto de esta historia es el texto vigente hasta esa fecha y se conserva como registro.
+
 Como coordinación que revisa P8 o profesor que revisa P6, quiero tablas con la cabecera de la universidad y gráficos que conserven sus colores de meta, para leer los resultados igual que antes y ver la meta en cualquier barra.
 
 **Why this priority**: El pedido nombra las tablas, pero sus columnas y sus datos ya funcionan, así que el cambio es de lectura y no de uso.
@@ -105,7 +107,7 @@ Como coordinación que revisa P8 o profesor que revisa P6, quiero tablas con la 
 
 **Pantalla**: P4, P6 y P8.
 
-**Acceptance Scenarios** (`identidad_visual.feature`): las cabeceras van en mayúsculas de 12 px y su nombre no cambia; los colores de los gráficos conservan su significado; la línea de la meta se ve sobre cualquier tramo de la barra de P8.
+**Acceptance Scenarios** (`identidad_visual.feature`): las cabeceras van en mayúsculas de 12 px y su nombre no cambia; los colores de los gráficos conservan su significado; la línea de la meta se ve sobre cualquier tramo de la barra de P8 (*retirado el 2026-12-09, porque P8 ya no dibuja esa barra*).
 
 ---
 

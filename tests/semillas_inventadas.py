@@ -23,7 +23,8 @@ from typing import Any
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "db" / "datos"
 SEMILLAS = [DATOS / "periodo_2026_2_inventado.sql", DATOS / "varias_secciones_2026_2_inventado.sql",
-            DATOS / "quimica_2026_1_inventado.sql"]
+            DATOS / "quimica_2026_1_inventado.sql", DATOS / "historico_quimica_inventado.sql",
+            DATOS / "competencias_ambiental_inventado.sql"]
 ALCANCE_AMBIENTAL = DATOS / "alcance_coordinacion_ambiental.sql"
 # Una letra Unicode es un carácter de palabra que no es un dígito ni el guion bajo.
 _FORMA_INVENTADA = re.compile(r"Profesor Inventado( [A-ZÁÉÍÓÚÑÜ][^\W\d_]*)+")
@@ -55,7 +56,10 @@ def correr_semilla(base: Any, semilla: Path) -> None:
     desechable = _base_desechable()
     if semilla.name == "quimica_2026_1_inventado.sql":
         desechable._psql(base.nombre, "-v", "aplicar=1", "-f", str(ALCANCE_AMBIENTAL))
-    desechable._psql(base.nombre, "-f", str(semilla))
+    opciones = ("-v", "aplicar=1") if semilla.name in {
+        "historico_quimica_inventado.sql", "competencias_ambiental_inventado.sql",
+    } else ()
+    desechable._psql(base.nombre, *opciones, "-f", str(semilla))
 
 
 def nombres_de(base: Any, solo_coordinadores: bool = False) -> list[tuple[str, str]]:

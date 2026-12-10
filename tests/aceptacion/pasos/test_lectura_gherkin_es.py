@@ -926,11 +926,12 @@ def test_la_spec_008_trae_202_escenarios_con_258_casos_41_van_a_vitest_y_14_a_pl
     assert historias == {f"US-{n}" for n in range(67, 91)}
 
 
-def test_la_spec_009_trae_23_escenarios_con_23_casos_6_van_a_vitest_y_1_a_playwright() -> None:
+def test_la_spec_009_trae_17_escenarios_con_17_casos_1_va_a_vitest_y_ninguno_a_playwright() -> None:
     # T003 y T014 de specs/009-resumen-del-curso/tasks.md. Cada escenario lleva @spec009, @corte1 y una sola historia de
     # las que spec.md asigna a su archivo, y ninguno va a la vez a Vitest y a Playwright. Ningún escenario es un esquema,
-    # así que los casos son los escenarios. Las cuatro historias, de US-91 a US-94, tienen al menos un escenario, y los
-    # siete de pantalla de US-92 son los únicos que no corre el Back.
+    # así que los casos son los escenarios. Las cuatro historias, de US-91 a US-94, tienen al menos un escenario, y el de
+    # pantalla de US-92 es el único que no corre el Back. El 2026-12-09 la spec 011 retiró los otros seis de P8 (US-180 y
+    # US-181 los reemplazan), así que quedan 17 escenarios y no 23.
     escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
     por_archivo: dict[str, int] = {}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_009, SPEC_009, strict=True):
@@ -949,9 +950,9 @@ def test_la_spec_009_trae_23_escenarios_con_23_casos_6_van_a_vitest_y_1_a_playwr
             assert (a_vitest or a_playwright) == (nombre == "pantalla_resumen_del_curso"), escenario.name
             delegados += a_vitest
             del_navegador += a_playwright
-    assert (escenarios, casos) == (23, 23)
-    assert por_archivo == {"resumen_del_curso": 14, "pantalla_resumen_del_curso": 7, "conciliacion_del_curso": 2}
-    assert (delegados, del_navegador) == (6, 1)
+    assert (escenarios, casos) == (17, 17)
+    assert por_archivo == {"resumen_del_curso": 14, "pantalla_resumen_del_curso": 1, "conciliacion_del_curso": 2}
+    assert (delegados, del_navegador) == (1, 0)
     assert historias == {f"US-{n}" for n in range(91, 95)}
 
 
@@ -989,10 +990,11 @@ def test_la_spec_010_trae_30_escenarios_con_42_casos_y_ninguno_va_a_vitest_ni_a_
     assert historias == {f"US-{n}" for n in range(95, 100)}
 
 
-def test_la_spec_014_trae_21_escenarios_con_32_casos_14_van_a_vitest_y_7_a_playwright() -> None:
+def test_la_spec_014_trae_20_escenarios_con_31_casos_13_van_a_vitest_y_7_a_playwright() -> None:
     # T010 de specs/014-identidad-visual-ulima/tasks.md. Cada escenario lleva @spec014, @corte1 y una sola historia de las
     # que spec.md asigna a su archivo, y va a Vitest o a Playwright, nunca a los dos ni al Back, porque la spec solo
-    # cambia el Front. Las cinco historias, de US-119 a US-123, tienen al menos un escenario.
+    # cambia el Front. Las cinco historias, de US-119 a US-123, tienen al menos un escenario. Desde el 2026-12-09 la spec 011
+    # retira «La línea de la meta se ve sobre cualquier tramo de la barra de P8», porque P8 ya no dibuja esa barra.
     escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
     por_archivo: dict[str, int] = {}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_014, SPEC_014, strict=True):
@@ -1009,9 +1011,9 @@ def test_la_spec_014_trae_21_escenarios_con_32_casos_14_van_a_vitest_y_7_a_playw
             assert a_vitest != a_playwright, f"{escenario.name}: {sorted(escenario.tags)}"
             delegados += a_vitest
             del_navegador += a_playwright
-    assert (escenarios, casos) == (21, 32)
-    assert por_archivo == {"identidad_visual": 11, "encabezado_ulima": 5, "pantallas_ulima": 5}
-    assert (delegados, del_navegador) == (14, 7)
+    assert (escenarios, casos) == (20, 31)
+    assert por_archivo == {"identidad_visual": 10, "encabezado_ulima": 5, "pantallas_ulima": 5}
+    assert (delegados, del_navegador) == (13, 7)
     assert historias == {f"US-{n}" for n in range(119, 124)}
 
 

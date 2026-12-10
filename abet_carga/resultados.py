@@ -34,6 +34,11 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
    16 da 81,25, que numeric sube a 81,3 y un float deja en 81,2. cifras_de_la_meta() devuelve, en este orden,
    alumnos_para_la_meta, faltan_para_la_meta (el mayor entre 0 y lo que pide la meta menos los logrados) y pasa_la_meta_por
    (el mayor entre 0 y los logrados menos lo que pide la meta), y las tres son None si y solo si en_meta() es None.
+8. filas_del_tablero() es la consulta de la ruta 28 GET /api/tablero (spec 011, US-187 y US-189, BR-RESULTADOS-16 a
+   BR-RESULTADOS-18). Da una fila por carga PUBLICADA y PI de las secciones dadas, con los conteos de abet.v_r17_por_pi y la
+   competencia y el estadío de la carrera de la carga, y no suma ni redondea nada: P8, P9 y P10 suman en el navegador con los
+   redondeos de PostgreSQL que prueban los vectores compartidos del Front (AD-241). carreras_por_codigo() y
+   carreras_de_las_cargas() dan el código y el nombre de las carreras del selector.
 """
 
 from __future__ import annotations
@@ -290,3 +295,88 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
     with conexion.cursor(row_factory=dict_row) as cursor:
         return [{"codigo": f["codigo"], "nombre": f["nombre"]}
                 for f in cursor.execute(_CURSOS_CON_PLAN, {"secciones": list(secciones)}).fetchall()]
+
+
+# Filas del tablero, ruta 28 (spec 011, US-187 y US-189, BR-RESULTADOS-16 a BR-RESULTADOS-18)
+
+# Una fila por carga PUBLICADA y PI de las secciones dadas, de la vista del R-17, con la competencia y el estadío de la
+# carrera de la carga. Las competencias de la fila son las del catálogo vigente de esa carrera en el periodo de la sección
+# cuyo SO incluye el del PI y que la asignatura tiene en abet.asignatura_competencia, en orden de código, y la lista queda
+# vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60). La meta y el nivel esperado son los de la vista, que solo
+# toma los parámetros DEFINIDO del conjunto de reglas de la carga, como las consultas de la ruta 20.
+_FILAS_DEL_TABLERO = """
+SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2, v.n_nivel_3, v.n_nivel_4,
+       v.n_esperado_o_superior, v.n_sin_evidencia, v.n_total, v.meta_logro_pct, v.nivel_esperado, v.provisional,
+       COALESCE((SELECT json_agg(json_build_object('codigo', co.codigo, 'estadio', ac.estadio) ORDER BY co.codigo)
+                 FROM abet.catalogo_vigencia vig
+                 JOIN abet.pi p ON p.catalogo_version_id = vig.catalogo_version_id AND p.codigo = v.pi
+                 JOIN abet.competencia_so cs ON cs.so_id = p.so_id
+                 JOIN abet.competencia co ON co.competencia_id = cs.competencia_id
+                                         AND co.catalogo_version_id = vig.catalogo_version_id
+                 JOIN abet.asignatura_competencia ac ON ac.competencia_id = co.competencia_id
+                                                    AND ac.catalogo_version_id = vig.catalogo_version_id
+                                                    AND ac.asignatura_id = s.asignatura_id
+                 WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias
+FROM abet.carga c
+JOIN abet.seccion s    ON s.seccion_id = c.seccion_id
+JOIN abet.carrera ca   ON ca.carrera_id = c.carrera_id
+JOIN abet.v_r17_por_pi v ON v.carga_id = c.carga_id
+WHERE c.seccion_id = ANY(CAST(%(secciones)s AS int[])) AND c.estado = 'PUBLICADA'
+  AND (CAST(%(carrera)s AS text) IS NULL OR ca.codigo = %(carrera)s)
+LIMIT %(limite)s
+"""
+_CARRERAS_POR_CODIGO = """
+SELECT codigo, nombre FROM abet.carrera WHERE codigo = ANY(CAST(%(codigos)s AS text[])) ORDER BY codigo
+"""
+_CARRERAS_DE_LAS_CARGAS = """
+SELECT DISTINCT ca.codigo, ca.nombre
+FROM abet.carga c JOIN abet.carrera ca ON ca.carrera_id = c.carrera_id
+WHERE c.seccion_id = ANY(CAST(%(secciones)s AS int[])) AND c.estado = 'PUBLICADA'
+ORDER BY ca.codigo
+"""
+
+
+def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carrera: str | None,
+                      limite: int) -> list[dict[str, Any]]:
+    """Filas de la ruta 28 de las secciones dadas, a lo más limite, con la lista cerrada de claves de la sección 17.2.
+
+    Cada fila trae el seccion_id de la sección, que la ruta cambia por su posición en la lista de secciones, y no trae
+    ningún otro identificador. Una carga que no está PUBLICADA no da fila. carrera, si viene, deja solo las cargas de esa
+    carrera. logrados es n_esperado_o_superior de la vista y queda en None sin nivel esperado, calificados es n_total menos
+    n_sin_evidencia, y meta_pct sale con un decimal o en None si la meta no está DEFINIDO. El orden de las filas es de la
+    ruta. Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, sin escribir.
+    """
+    if not secciones:
+        return []
+    parametros = {"secciones": list(secciones), "carrera": carrera, "limite": limite}
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        filas = cursor.execute(_FILAS_DEL_TABLERO, parametros).fetchall()
+    return [{
+        "seccion_id": f["seccion_id"], "carrera": f["carrera"], "so": f["so"], "pi": f["pi"],
+        "estudiantes_por_nivel": [f["n_nivel_1"], f["n_nivel_2"], f["n_nivel_3"], f["n_nivel_4"]],
+        "logrados": f["n_esperado_o_superior"], "calificados": f["n_total"] - f["n_sin_evidencia"],
+        "sin_evidencia": f["n_sin_evidencia"], "nivel_esperado": f["nivel_esperado"],
+        "meta_pct": cifra(f["meta_logro_pct"]), "provisional": bool(f["provisional"]),
+        "competencias": f["competencias"],
+    } for f in filas]
+
+
+def carreras_por_codigo(conexion: Connection[Any], codigos: Sequence[str]) -> list[dict[str, str]]:
+    """Código y nombre de las carreras dadas, en orden de código, para el selector de la ruta 28."""
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        return [{"codigo": f["codigo"], "nombre": f["nombre"]}
+                for f in cursor.execute(_CARRERAS_POR_CODIGO, {"codigos": list(codigos)}).fetchall()]
+
+
+def carreras_de_las_cargas(conexion: Connection[Any], secciones: Sequence[int]) -> list[dict[str, str]]:
+    """Carreras de las cargas PUBLICADA de las secciones dadas, en orden de código, para la coordinación de cursos."""
+    if not secciones:
+        return []
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        return [{"codigo": f["codigo"], "nombre": f["nombre"]}
+                for f in cursor.execute(_CARRERAS_DE_LAS_CARGAS, {"secciones": list(secciones)}).fetchall()]
+
+
+def orden_de_pi(codigo: str) -> tuple[int, int]:
+    so, numero = codigo.split(".")
+    return int(so), int(numero)

@@ -2,8 +2,8 @@
 -- migración; spec 008, US-69, FR-006, BR-PERIODO-03 y D-48). Registra la vigencia de IND-2026 para la carrera IND en
 -- 2026-1 y la fila del plan de 5643 con el PI de -v pi (6.1 por omisión, el de los R-17 de los profesores, valor
 -- provisional de D-48), el instrumento del par 5643 y SO 6 de IND-2026 («Portafolio 3») y la descripción del
--- instrumento de la variable de entorno DESCRIPCION_INSTRUMENTO, que llega por \getenv y nunca queda escrita en el
--- repositorio, en un argumento ni en la salida.
+-- instrumento de la variable de entorno DESCRIPCION_INSTRUMENTO, que llega por \getenv. En Neon la descripción
+-- se pasa fuera del repositorio, de los argumentos y de la salida. scripts/api_local.sh pasa una descripción inventada.
 -- Corre en seco salvo con -v aplicar=1. En seco hace lo mismo en una transacción que se deshace al final, así el
 -- informe dice lo que registraría y una fila que no cabe detiene la corrida igual. Cada INSERT usa ON CONFLICT DO
 -- NOTHING, así que repetirlo no duplica ni cambia filas, y el bloque final detiene todo, y lo deshace, si la vigencia

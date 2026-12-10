@@ -1,0 +1,13 @@
+periodo,asignatura,seccion,correo,curso_blackboard
+2024-2,450002,413,docente413@example.invalid,SINTETICO_20242_450002_413
+2025-1,5643,701,docente701@example.invalid,SINTETICO_20251_5643_701
+2025-1,5643,702,docente702@example.invalid,SINTETICO_20251_5643_702
+2025-2,5643,701,docente701@example.invalid,SINTETICO_20252_5643_701
+2025-2,5643,702,docente702@example.invalid,SINTETICO_20252_5643_702
+2025-2,5643,703,docente703@example.invalid,SINTETICO_20252_5643_703
+2026-1,5643,701,docente701@example.invalid,SINTETICO_20261_5643_701
+2026-1,5643,702,docente702@example.invalid,SINTETICO_20261_5643_702
+2026-1,5643,703,docente703@example.invalid,SINTETICO_20261_5643_703
+2026-2,450002,413,docente413@example.invalid,SINTETICO_20262_450002_413
+2026-2,5674,401,docente.proyectos401@example.invalid,SINTETICO_20262_5674_401
+2026-2,6511,401,docente.lenguaje401@example.invalid,SINTETICO_20262_6511_401

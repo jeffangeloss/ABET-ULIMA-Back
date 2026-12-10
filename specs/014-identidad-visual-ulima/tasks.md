@@ -43,6 +43,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 ## Fase 6 · Auditoría
 
 - [x] T050 [Back] `audit.md` con historia, escenario, prueba y resultado de los 21 escenarios [US-119..US-123] · 2026-12-05
+- [x] T051 [Back] Enmienda del 2026-12-09 de la spec 011: se retira «La línea de la meta se ve sobre cualquier tramo de la barra de P8», la cabecera de US-122 se comprueba en P4 y los colores de US-122 leen solo `COLORES` de P6, con 20 escenarios en `test_lectura_gherkin_es.py` [US-122] · 2026-12-09
 
 ## Fase 7 · Despliegue
 

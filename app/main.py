@@ -63,7 +63,18 @@ from app.configuracion import (
     error,
     registrar_falla,
 )
-from app.rutas import activacion, avance, cargas, mejora, periodos, resultados, resumen_curso, secciones, sesion
+from app.rutas import (
+    activacion,
+    avance,
+    cargas,
+    mejora,
+    periodos,
+    resultados,
+    resumen_curso,
+    secciones,
+    sesion,
+    tablero,
+)
 
 __all__ = ["Ajustes", "ConfiguracionDeLaApi", "app", "crear_app"]
 _GENERICOS = {404: "La ruta no existe.", 405: "El método no se admite en esta ruta."}
@@ -107,7 +118,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     aplicacion.add_exception_handler(StarletteHTTPException, _http)
     aplicacion.add_exception_handler(RequestValidationError, _validacion)
     aplicacion.middleware("http")(_sin_trazas)
-    for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso):
+    for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, tablero):
         aplicacion.include_router(modulo.router, prefix="/api")
     return aplicacion
 

@@ -78,6 +78,8 @@ Como coordinación de un curso o de una carrera, quiero recibir de una sola vez 
 
 ### US-92: P8 muestra el resumen del curso (Priority: P1)
 
+> **Cambio del 2026-12-09, spec 011.** P8 pasa a replicar «Resumen Curso» del tablero con las filas de la ruta 28, así que los escenarios «P8 escribe las cifras del curso con su barra de dos tramos», «P8 trae una fila por sección con su barra y la línea de la meta», «P8 no muestra profesores ni ordena por resultado», «P8 marca las cifras provisionales», «P8 de un curso sin cargas no dibuja barras de 0 %» y el escenario de Playwright «P8 a 375 px no se desplaza a lo ancho y se recorre con teclado» quedan retirados y los reemplazan US-180 y US-181 de la spec 011 (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`). El escenario «Solo la coordinación ve el enlace al resumen del curso en el menú» sigue vigente aquí. El resto de esta historia, la descripción de la prueba independiente y FR-009 es el texto vigente hasta esa fecha y se conserva como registro.
+
 Como coordinación de Química General, quiero ver en una página las cifras del curso con su barra, una barra por sección con la línea de la meta y la tabla de secciones, para ubicar qué secciones necesitan un plan de acción, como en la página «Resumen Curso» del tablero de Stefanny.
 
 **Why this priority**: es lo que pide Jefferson y lo que la coordinación verá en la capacitación. Sin P8 la ruta 20 no llega a nadie.
@@ -89,13 +91,13 @@ Como coordinación de Química General, quiero ver en una página las cifras del
 
 **Acceptance Scenarios** (`specs/009-resumen-del-curso/aceptacion/pantalla_resumen_del_curso.feature`):
 
-1. **P8 escribe las cifras del curso con su barra de dos tramos.**
-2. **P8 trae una fila por sección con su barra y la línea de la meta**, y la sección sin carga no dibuja una barra de 0 %.
-3. **P8 no muestra profesores ni ordena por resultado**, y no trae torta ni tarjeta de profesores.
-4. **P8 marca las cifras provisionales.**
-5. **P8 de un curso sin cargas no dibuja barras de 0 %.**
+1. *Retirado el 2026-12-09, reemplazado por US-180.* **P8 escribe las cifras del curso con su barra de dos tramos.**
+2. *Retirado el 2026-12-09, reemplazado por US-180 y US-181.* **P8 trae una fila por sección con su barra y la línea de la meta**, y la sección sin carga no dibuja una barra de 0 %.
+3. *Retirado el 2026-12-09, reemplazado por US-181.* **P8 no muestra profesores ni ordena por resultado**, y no trae torta ni tarjeta de profesores.
+4. *Retirado el 2026-12-09, reemplazado por US-180.* **P8 marca las cifras provisionales.**
+5. *Retirado el 2026-12-09, reemplazado por US-180.* **P8 de un curso sin cargas no dibuja barras de 0 %.**
 6. **Solo la coordinación ve el enlace al resumen del curso en el menú.**
-7. **P8 a 375 px no se desplaza a lo ancho y se recorre con teclado** (Playwright).
+7. *Retirado el 2026-12-09, reemplazado por «P8 apila sus visuales a 375 px sin desplazar la página de lado» de US-180.* **P8 a 375 px no se desplaza a lo ancho y se recorre con teclado** (Playwright).
 
 ---
 
