@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, en la copia `wt/back-021`, desde `develop` 6798da0 (PR #119, la spec 021)
 - **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: `descripcion_pi` en la ruta 13 (T241 de la spec 021, entrada del 2026-12-10 16:18). Antes: la spec 021 (entrada del 2026-12-10 15:52), que entró a `develop` con el PR #119. Antes: el cierre de la spec 020 (entrada del 2026-12-10 14:37).
-- **En curso**: la spec 021, con T242 (revisión de otro proveedor) en el Back y T233 y T250 a T259 en el Front; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: la revisión del diff del Back por otro proveedor (T242) y su PR a `develop`, que puede salir antes que el Front (AD-324); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después de esa revisión (AD-326); el esqueleto de P2 entre 391 y 639 px en un cambio aparte del Front; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Último cambio**: `audit.md` de la spec 021, la Verification de BR-MEJORA-26 y BR-MEJORA-27 y el arreglo de la revisión de Codex (T242 y T270, entrada del 2026-12-10 16:40). Antes: `descripcion_pi` en la ruta 13 (T241, entrada del 2026-12-10 16:18).
+- **En curso**: la spec 021 espera la revisión de Jefferson con Claudia en la vista previa del PR #103 del Front; el PR #121 del Back se fusiona después de que la sesión de P8 publique la 0.11.0, que sale sin la 021; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: fusionar el PR #121 cuando la 0.11.0 esté en Production, rebasar el PR #103 del Front sobre `develop` con la 0.11.0 y, tras la revisión de Jefferson con Claudia, el humo con la API local, el merge del Front y Production (T266, T281 y T282, AD-326); T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:40 (Lima) · feat/021-p4-tabla-y-pestanas · Cierre de la spec 021, con su auditoría y la revisión de Codex
+- Quién: Claude Code (Opus 5.5) integró y escribió el cierre. codex-revision-back-021 (Codex gpt-6.2-sol, esfuerzo medio, solo lectura) revisó `a2d23bd` y dejó dos hallazgos menores y ninguno bloqueante; en el Front, Codex construyó P4, OpenCode empezó el centrado y Copilot revisó a Codex (MEMORIA del Front).
+- Qué cambió: `specs/021-p4-tabla-y-pestanas/audit.md` (nuevo) cruza los 47 escenarios con su prueba y su resultado, lista las pruebas retiradas con su escenario y deja las corridas del día. `specs/features/mejora/mejora.spec.md` suma la Verification fechada de BR-MEJORA-26 y BR-MEJORA-27. `tasks.md` marca T233, T242, T250 a T265 y T270. En `tests/aceptacion/pasos/test_descripcion_del_pi_feature.py`, el paso del contrato exige el archivo cuando `ABET_FRONT_RAIZ` está definida y compara los tres indicadores del ejemplo 13.2, y el Dado de la 701 lleva el comentario de por qué no pasa por el lector.
+- Por qué: T242 y T270 de la spec 021 (US-240 a US-247).
+- Lo que debe hacer, cómo se probó: la CI del PR #121 sobre `a2d23bd` pasó en 16 min 33 s, con «RESULTADO: todo pasó» y 4348 aprobadas y 17 omitidas; `ABET_FRONT_RAIZ=../front-021 uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_descripcion_del_pi_feature.py tests/test_api_indicadores.py` da 35 aprobadas; la matriz con `--front ../front-021` da 139 reglas y 0 huecos, y `test_lectura_gherkin_es.py` 506 aprobadas.
+- Lo que no debe hacer, cómo se probó: con `ABET_FRONT_RAIZ=/nada`, el escenario del contrato falla con «ABET_FRONT_RAIZ no tiene /nada/docs/03-api/contrato.md», cuando antes pasaba con un criterio relajado.
+- Correcciones: el paso del contrato aceptaba una copia del Front sin contrato y miraba solo el primer indicador (hallazgo de Codex). El otro hallazgo, cambiar el Dado a «una carga sintética», se rechaza con su razón en `audit.md`, porque el escenario prueba la descripción que lee la ruta 13 y no el lector. SC-092 se comprobó leyendo el código, no celda por celda, y `audit.md` lo dice.
+- Cómo se reporta: `audit.md`, el PR #121 y el PR #103 del Front, con los informes de los agentes copiados a `notas_spec021/revisiones/`, fuera de git.
+- Pendiente y siguiente paso: el PR #121 no se fusiona antes de que la sesión de P8 publique la 0.11.0, que sale sin la 021; los humos con la API local corren en la publicación (T266).
 
 ### 2026-12-10 16:18 (Lima) · feat/021-p4-tabla-y-pestanas · La ruta 13 envía qué mide cada PI
 - Quién: Claude Code (Opus 5.5), líder, sin subagentes en el Back. En paralelo, codex-p4-021 (Codex gpt-6.2-sol) construye P4 y opencode-centrado-021 (OpenCode DeepSeek) centra la columna en `wt/front-021`, cuyo trabajo registra la memoria del Front.

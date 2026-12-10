@@ -80,11 +80,16 @@ def _descripciones(ctx: Escenario, catalogo: str) -> dict[str, str]:
 
 
 def _ejemplo_del_contrato(seccion: str) -> dict[str, Any] | None:
-    """Respuesta de ejemplo de una sección del contrato del Front, o None sin ABET_FRONT_RAIZ, como en la spec 015."""
+    """Respuesta de ejemplo de una sección del contrato del Front, o None sin ABET_FRONT_RAIZ, como en la spec 015.
+
+    Con la variable definida el contrato tiene que existir, para que una copia del Front sin él no deje pasar el paso
+    (hallazgo de la revisión de codex del 2026-12-10, T242).
+    """
     raiz = os.environ.get("ABET_FRONT_RAIZ")
-    contrato = Path(raiz) / "docs" / "03-api" / "contrato.md" if raiz else None
-    if contrato is None or not contrato.is_file():
+    if not raiz:
         return None
+    contrato = Path(raiz) / "docs" / "03-api" / "contrato.md"
+    assert contrato.is_file(), f"ABET_FRONT_RAIZ no tiene {contrato}"
     texto = contrato.read_text(encoding="utf-8")
     bloque = texto.split(f"### {seccion}", 1)[1].split("```jsonc", 1)[1].split("```", 1)[0]
     return json.loads("\n".join(linea for linea in bloque.splitlines() if not linea.lstrip().startswith("//")))
@@ -94,6 +99,8 @@ def _ejemplo_del_contrato(seccion: str) -> dict[str, Any] | None:
 
 @given("el export de 34 filas de la 701 de 5643 publicado")
 def _701_publicada(ctx: Escenario) -> None:
+    # La carga PUBLICADA se arma con la misma ayuda de las specs 009 y 015, sin pasar por el lector, porque el escenario
+    # prueba qué descripción lee la ruta 13 del plan de la carga y no la lectura del export (revisión de codex, T242).
     assert sum(NIVELES_DE_LA_701) == 34
     ctx.carga_id = ctx.publicar_seccion_de_quimica("701", NIVELES_DE_LA_701)
 
@@ -160,4 +167,6 @@ def _contrato_del_front(ctx: Escenario) -> None:
     if ejemplo is None:
         ctx.request.node.user_properties.append(("criterio_relajado", "sin ABET_FRONT_RAIZ no se compara con el contrato"))
     else:
-        assert set(ejemplo["indicadores"][0]) == set(CLAVES_RUTA_13), "las claves no son las de la sección 13.2"
+        assert len(ejemplo["indicadores"]) == 3, "el ejemplo 13.2 trae 5.1, 5.2 y 5.3"
+        for indicador in ejemplo["indicadores"]:
+            assert set(indicador) == set(CLAVES_RUTA_13), (indicador.get("pi"), "las claves no son las de la sección 13.2")

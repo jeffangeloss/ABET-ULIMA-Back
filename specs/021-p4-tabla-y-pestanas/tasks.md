@@ -15,40 +15,40 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T230 [Back] Registro de los seis `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con 47 escenarios, 4 en pytest-bdd, 34 con `@delegado_a_vitest` y 9 con `@playwright`, y los conteos de la 015 y de la 020 después de los retiros [US-240..US-247] · 0,5 h · 2026-12-10 (506 aprobadas)
 - [x] T231 [Back] BR-MEJORA-26 y BR-MEJORA-27, cambios fechados de BR-MEJORA-01, BR-MEJORA-14, BR-MEJORA-16 y BR-RESULTADOS-21, y `cumplimiento.md` regenerado [US-240..US-247] · 0,75 h · 2026-12-10 (matriz con 139 reglas y 0 huecos)
 - [x] T232 [Back] Retiros y cambios fechados de los `.feature` de las specs 005, 014, 015 y 020 que nombran las tarjetas, la rejilla o la franja como recuadro, notas fechadas en US-125 a US-128 de la 015 y en US-221, US-222 y US-225 de la 020, y enmienda de la Clarification del ancho estable y de FR-027 de la 011 (FR-120, AD-323) [US-242] [US-246] [US-247] · 1 h · 2026-12-10
-- [ ] T233 [Front] Sección 13.2 de `docs/03-api/contrato.md` con `descripcion_pi`, `docs/01-arquitectura/frontend.md`, las dos guías de `docs/capacitacion/` con `tests/spec013/guia_del_profesor_ambiental.test.ts` y `tests/spec017/guias_docentes.test.ts`, y el MASTER.md con la pieza «Pestañas» y sin la regla que prohíbe centrar la columna, con `ui-con-nombre` y `ui-ux-pro-max` [US-245] · 1,25 h
+- [x] T233 [Front] Sección 13.2 de `docs/03-api/contrato.md` con `descripcion_pi`, `docs/01-arquitectura/frontend.md`, las dos guías de `docs/capacitacion/` con `tests/spec013/guia_del_profesor_ambiental.test.ts` y `tests/spec017/guias_docentes.test.ts`, y el MASTER.md con la pieza «Pestañas» y sin la regla que prohíbe centrar la columna, con `ui-con-nombre` y `ui-ux-pro-max` [US-245] · 1,25 h · 2026-12-10 (Front `0685fc8`, 78 pruebas de documentos y guías)
 
 ## Fase 3 · Back
 
 - [x] T240 [Back] Rama `feat/021-p4-tabla-y-pestanas` desde `develop`, después de la fusión de esta spec · 0,1 h · 2026-12-10
 - [x] T241 [Back] Pruebas y después `p.descripcion AS descripcion_pi` en `_PLAN` y la clave solo en `armar` de la ruta 13 de `app/rutas/resultados.py`, con `CLAVES_INDICADOR` y `CLAVES_RUTA_13` de 20 claves y el módulo de pasos de `descripcion_del_pi.feature` [US-241] · 1 h · 2026-12-10 (603 aprobadas; enmienda fechada de `alumnos_para_la_meta.feature` de la 015)
-- [ ] T242 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-241] · 0,5 h
+- [x] T242 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-241] · 0,5 h · 2026-12-10 (preflight en la CI del PR #121; revisión de Codex gpt-6.2-sol sin bloqueantes, con el arreglo del paso del contrato)
 
 ## Fase 4 · Front
 
-- [ ] T250 [Front] Rama `feat/021-p4-tabla-y-pestanas` desde `develop` en `wt/front-021` · 0,1 h
-- [ ] T251 [Front] Respuesta simulada de seis PI, de 4.1 a 5.3, con las descripciones de AMB-2026 y cifras inventadas, en `e2e/api_simulada.ts` y en los datos de Vitest de `tests/spec021/` [US-240..US-247] · 0,5 h
-- [ ] T252 [Front] Pruebas y después la descripción del PI entre el título y el hallazgo, en la edición y en la lectura, opcional con un Back anterior (FR-111 y FR-112) [US-240] · 0,75 h
-- [ ] T253 [Front] Pruebas y después «Cómo va su sección» con la tabla sola, el texto provisional bajo la tabla y el esqueleto de una caja; se borran `TarjetaDeLaMeta.tsx`, `LeyendaDeLaRejilla` y las funciones de `meta.ts` sin uso, y se retiran o reescriben las pruebas de la tabla de `plan.md` (FR-113) [US-242] · 1,5 h
-- [ ] T254 [Front] Pruebas y después la lista de pestañas con el patrón de WAI-ARIA APG, la activación automática, el tabulador en la elegida, los paneles con `hidden`, el guardado pendiente al cambiar de pestaña y un solo PI sin lista (FR-114 a FR-116) [US-243] · 2,5 h
-- [ ] T255 [Front] Pruebas y después `estadoDelPi` en `src/servicios/mejora.ts`, compartida con «Guardar declaración», y el estado de ancho fijo dentro de cada pestaña (FR-117) [US-244] · 1 h
-- [ ] T256 [Front] Pruebas y después el bloque de cifras de cada panel y de cada bloque de lectura, con las funciones de la fila de la tabla, `fraseDeAlumnos`, `alumnosSinEvidencia` y «Resultados provisionales.» (FR-118) [US-247] · 1,25 h
-- [ ] T257 [Front] Pruebas y después `mx-auto max-w-3xl` en el `main` de P1 a P7 y P11, `mx-auto` en las tarjetas de `Ingreso.tsx` y `ActivarCuenta.tsx`, y `e2e/ancho_estable.spec.ts` con la columna centrada (FR-119) [US-246] · 1 h
-- [ ] T258 [Front] Las pruebas de Vitest y los humos de Playwright que llenan varios PI eligen la pestaña de cada PI, y `e2e/p4_pestanas.spec.ts` cubre los escenarios de `@playwright` de la spec (AD-325) [US-240] [US-242] [US-243] [US-247] · 1 h
-- [ ] T259 [Front] Revisión de un modelo distinto del autor sobre el diff del Front, con capturas a 375 y 1100 px [US-240..US-247] · 0,5 h
+- [x] T250 [Front] Rama `feat/021-p4-tabla-y-pestanas` desde `develop` en `wt/front-021` · 0,1 h · 2026-12-10
+- [x] T251 [Front] Respuesta simulada de seis PI, de 4.1 a 5.3, con las descripciones de AMB-2026 y cifras inventadas, en `e2e/api_simulada.ts` y en los datos de Vitest de `tests/spec021/` [US-240..US-247] · 0,5 h · 2026-12-10 (Codex)
+- [x] T252 [Front] Pruebas y después la descripción del PI entre el título y el hallazgo, en la edición y en la lectura, opcional con un Back anterior (FR-111 y FR-112) [US-240] · 0,75 h · 2026-12-10 (Codex)
+- [x] T253 [Front] Pruebas y después «Cómo va su sección» con la tabla sola, el texto provisional bajo la tabla y el esqueleto de una caja; se borran `TarjetaDeLaMeta.tsx`, `LeyendaDeLaRejilla` y las funciones de `meta.ts` sin uso, y se retiran o reescriben las pruebas de la tabla de `plan.md` (FR-113) [US-242] · 1,5 h · 2026-12-10 (Codex)
+- [x] T254 [Front] Pruebas y después la lista de pestañas con el patrón de WAI-ARIA APG, la activación automática, el tabulador en la elegida, los paneles con `hidden`, el guardado pendiente al cambiar de pestaña y un solo PI sin lista (FR-114 a FR-116) [US-243] · 2,5 h · 2026-12-10 (Codex)
+- [x] T255 [Front] Pruebas y después `estadoDelPi` en `src/servicios/mejora.ts`, compartida con «Guardar declaración», y el estado de ancho fijo dentro de cada pestaña (FR-117) [US-244] · 1 h · 2026-12-10 (Codex)
+- [x] T256 [Front] Pruebas y después el bloque de cifras de cada panel y de cada bloque de lectura, con las funciones de la fila de la tabla, `fraseDeAlumnos`, `alumnosSinEvidencia` y «Resultados provisionales.» (FR-118) [US-247] · 1,25 h · 2026-12-10 (Codex)
+- [x] T257 [Front] Pruebas y después `mx-auto max-w-3xl` en el `main` de P1 a P7 y P11, `mx-auto` en las tarjetas de `Ingreso.tsx` y `ActivarCuenta.tsx`, y `e2e/ancho_estable.spec.ts` con la columna centrada (FR-119) [US-246] · 1 h · 2026-12-10 (OpenCode y Claude)
+- [x] T258 [Front] Las pruebas de Vitest y los humos de Playwright que llenan varios PI eligen la pestaña de cada PI, y `e2e/p4_pestanas.spec.ts` cubre los escenarios de `@playwright` de la spec (AD-325) [US-240] [US-242] [US-243] [US-247] · 1 h · 2026-12-10 (Codex; los humos con la API local quedan para T266)
+- [x] T259 [Front] Revisión de un modelo distinto del autor sobre el diff del Front, con capturas a 375 y 1100 px [US-240..US-247] · 0,5 h · 2026-12-10 (Copilot gpt-6-luna; capturas de T265)
 
 ## Fase 5 · Pruebas y capturas
 
-- [ ] T260 [Back] Suite completa y `bash db/pruebas/correr_pruebas.sh`, con la cifra de partida de `develop` medida antes del cambio más las pruebas nuevas (SC-091) · 0,5 h
-- [ ] T261 [Front] `npm run build`, `npm test` y `npx playwright test`, con la cifra de partida de `develop` más las pruebas nuevas y menos las retiradas de `plan.md` (SC-091) · 0,75 h
-- [ ] T262 [Back] El R-17 de la 410, la 411 y la 412 y el R-18 de 450002 salen iguales que antes, celda por celda (SC-092) · 0,25 h
-- [ ] T263 [Back] `python scripts/matriz_cumplimiento.py --front <ruta del Front> --comprobar` sin huecos y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde (SC-090) · 0,25 h
-- [ ] T264 [Front] Alto de la región «Análisis por indicador» con la respuesta de seis PI, menor que la mitad de 4472 px a 1100 px y de 5708 px a 375 px (SC-093) · 0,25 h
-- [ ] T265 [Front] Capturas de P4 a 375, 1100 y 1920 px con la API simulada y datos inventados, en `notas_spec021/capturas/`, fuera de git (SC-094) · 0,5 h
+- [x] T260 [Back] Suite completa y `bash db/pruebas/correr_pruebas.sh`, con la cifra de partida de `develop` medida antes del cambio más las pruebas nuevas (SC-091) · 0,5 h · 2026-12-10 (CI del PR #121, 4348 aprobadas y 17 omitidas, «RESULTADO: todo pasó»)
+- [x] T261 [Front] `npm run build`, `npm test` y `npx playwright test`, con la cifra de partida de `develop` más las pruebas nuevas y menos las retiradas de `plan.md` (SC-091) · 0,75 h · 2026-12-10 (1173 aprobadas en Vitest; Playwright sin los humos que piden la API local)
+- [x] T262 [Back] El R-17 de la 410, la 411 y la 412 y el R-18 de 450002 salen iguales que antes, celda por celda (SC-092) · 0,25 h · 2026-12-10 (por lectura del código: el R-17 y el R-18 no importan app/rutas/resultados.py; ver audit.md)
+- [x] T263 [Back] `python scripts/matriz_cumplimiento.py --front <ruta del Front> --comprobar` sin huecos y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde (SC-090) · 0,25 h · 2026-12-10 (0 huecos y 506 aprobadas)
+- [x] T264 [Front] Alto de la región «Análisis por indicador» con la respuesta de seis PI, menor que la mitad de 4472 px a 1100 px y de 5708 px a 375 px (SC-093) · 0,25 h · 2026-12-10 (1216 px a 1100 y 1640 px a 375)
+- [x] T265 [Front] Capturas de P4 a 375, 1100 y 1920 px con la API simulada y datos inventados, en `notas_spec021/capturas/`, fuera de git (SC-094) · 0,5 h · 2026-12-10 (nueve capturas)
 - [ ] T266 [Front] Humo de Playwright en la vista previa de `develop`, después de la fusión [US-240..US-247] · 0,5 h
 
 ## Fase 6 · Auditoría
 
-- [ ] T270 [Back] `audit.md` con historia, escenario, prueba y resultado de los 47 escenarios, las pruebas retiradas con su escenario y la Verification fechada de BR-MEJORA-26 y BR-MEJORA-27 [US-240..US-247] · 1 h
+- [x] T270 [Back] `audit.md` con historia, escenario, prueba y resultado de los 47 escenarios, las pruebas retiradas con su escenario y la Verification fechada de BR-MEJORA-26 y BR-MEJORA-27 [US-240..US-247] · 1 h · 2026-12-10
 
 ## Fase 7 · Despliegue
 
