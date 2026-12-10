@@ -25,6 +25,15 @@
 # - Cambio del 2026-11-23 (cierre del segundo bloque, T048). «Antes de subir» es una sección sin controles, y volverla
 #   enfocable sería un defecto de accesibilidad, así que el escenario del foco de P3 la lee entre el periodo y el archivo
 #   sin que tome el foco. El orden real empieza en «Salir», que encabeza la página antes del menú.
+# - Enmienda del 2026-12-10 (spec 019, US-195 y US-196). Mientras esperan su primera respuesta, P2, P5 y P7 muestran el
+#   componente Esqueleto (src/componentes/Esqueleto.tsx) en lugar de Espera. El componente de las filas «esperando» del
+#   esquema «Cada estado de una pantalla usa su componente y su rol» pasa a ser el esqueleto, que conserva el rol "status",
+#   lleva aria-busy="true" y dice al lector de pantalla el mismo texto de espera en sr-only, y la fila de P4 sigue con Espera.
+#   En «Con movimiento reducido no hay animaciones», el indicador de carga son las cajas del esqueleto, que laten solo con
+#   motion-safe, y «Cargando secciones» sigue para el lector de pantalla dentro del esqueleto. Los títulos, los pasos y las
+#   filas no cambian, porque la matriz de cumplimiento liga estos escenarios por título exacto con sus pruebas del Front.
+# - Enmienda del 2026-12-10 (revisión de la spec 019, AD-269 enmendado). El esqueleto de las filas «esperando» conserva el
+#   rol "status", y aria-busy="true" pasa de esa región al contenedor aria-hidden de sus cajas.
 
 Característica: Sistema visual claro, accesible y usable en cualquier pantalla
   Como profesor o coordinación que usa el sistema una o dos veces por ciclo, quiero pantallas con jerarquía
@@ -45,6 +54,8 @@ Característica: Sistema visual claro, accesible y usable en cualquier pantalla
     Cuando esa cuenta abre <pantalla>
     Entonces ve el componente de <estado> con el rol "<rol>"
 
+    # Enmienda del 2026-12-10 (spec 019, US-195 y US-196). En las filas «esperando» de P2, P5 y P7 el componente es el
+    # esqueleto con role="status", y en la de P4 sigue Espera.
     Ejemplos:
       | pantalla | estado    | rol    | cuenta                              | rol_de_la_cuenta |
       | P2       | esperando | status | docente701@example.invalid          | PROFESOR         |
@@ -128,6 +139,8 @@ Característica: Sistema visual claro, accesible y usable en cualquier pantalla
     Dado que el navegador pide prefers-reduced-motion
     Cuando el profesor abre P2 en espera
     Entonces el indicador de carga no anima y sigue diciendo «Cargando secciones»
+    # Enmienda del 2026-12-10 (spec 019, US-195). El indicador son las cajas del esqueleto, que no animan con movimiento
+    # reducido, y «Cargando secciones» sigue en sr-only dentro de la región con role="status".
 
   @spec008 @corte1 @US-81 @delegado_a_vitest
   Escenario: El rediseño no carga recursos de terceros ni dependencias nuevas

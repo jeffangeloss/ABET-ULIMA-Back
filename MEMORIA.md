@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-09
-- **Rama de trabajo**: `docs/011-cierre` del Back, en la copia `wt/back-cierre-011` desde `develop` (1a90d5b)
+- **Fecha**: 2026-12-10
+- **Rama de trabajo**: `docs/019-precarga-visual`, en la copia `wt/back-019` desde `develop` (verificada sin cambios nuevos el 2026-12-10)
 - **Versión publicada**: 0.8.0 en `main` (1ca6dea) y en Production desde el 2026-12-09 20:38, con el tag `v0.8.0` (PR #108)
-- **Último cambio**: el cierre de la spec 011 (entrada del 2026-12-09 20:41). Antes: el número de versión 0.8.0.
-- **En curso**: nada de la spec 011 en el código; T080 espera que Jefferson revise las capturas lado a lado y decida J-130 y J-131, y T052 y T053 esperan su permiso para la demostración en `demo-011`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: T080 y la demostración de T052 y T053 cuando Jefferson lo decida; de la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida; y la versión siguiente con lo que entre a `develop`.
+- **Último cambio**: la spec 019 «precarga visual» y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: el cierre de la spec 011.
+- **En curso**: la 0.9.0 hacia `develop` y `main`, con el código de la 019 en el Front. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: publicar la 0.9.0, comprobarla y cerrar la 019 con `audit.md` (T170) y la Verification de las specs vivas; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.8.0, con el tag `v0.8.0` sobre bb2847c de `main`, PR #88) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 11:45 (Lima) · docs/019-precarga-visual · Spec 019 «precarga visual» y versión 0.9.0
+- Quién: Claude Code (Opus), líder. Un flujo de auditoría (tres lentes, un crítico de arquitectura y uno de completitud, en Sonnet) intentó refutar las candidatas C-185 a C-198 y dejó su diario en `notas_spec019/`, fuera de git; un flujo de construcción redactó la spec y el código del Front según el plan; la revisión adversarial y sus correcciones enmendaron FR-084, FR-090, FR-095 a FR-097 y sumaron AD-272 a AD-274. El líder verificó cada enmienda contra el código del Front y corrió la matriz.
+- Qué cambió: `specs/019-precarga-visual/` (nuevo) con `spec.md` (US-190 a US-196, FR-082 en adelante, SC-054 en adelante, D-88 a D-90, J-133 a J-137 y AD-253 a AD-274), `revision-historias.md`, `plan.md`, `tasks.md` y 7 `.feature` con 51 escenarios y 10 esquemas. Enmiendas fechadas en la spec 007 (`spec.md` y `siguiente_paso.feature`), en la 008 (`sistema_visual.feature` y `cumplimiento_razones.toml`), en `specs/features/periodo/periodo.spec.md` y en `specs/README.md`. `VERSION` pasa a 0.9.0. No cambia código ni la base.
+- Por qué: pedido de Jefferson del 2026-12-10, que la espera de P2 «Mis secciones» deje de verse, y su elección de las tres primeras opciones («hazlo, implementa los tres primeros»).
+- Lo que debe hacer, cómo se probó: `uv run python scripts/matriz_cumplimiento.py --front ../front-019 --comprobar` da 32 historias, 237 escenarios, 137 reglas, 10 pendientes con su razón y 0 huecos; en el Front, `npx vitest run` da 1094 pruebas y 1 todo, y el humo `e2e/precarga.spec.ts` da 11 de 11.
+- Lo que no debe hacer, cómo se probó: ningún título de escenario ligado por la matriz cambió (la matriz sigue en 0 huecos), el diff no toca `app/`, `db/` ni las pruebas, y no se escribió nada en Neon.
+- Correcciones: la segunda enmienda de FR-090 y AD-259, porque una escritura de la misma sesión durante la llegada perdía la precarga del menú.
+- Cómo se reporta: este registro, `CHANGELOG.md` (0.9.0), el PR hacia `develop` y, al cerrar, `audit.md`.
+- Pendiente y siguiente paso: T170 (`audit.md`) y la Verification de las specs vivas tras la 0.9.0 en Production.
 
 ### 2026-12-09 20:41 (Lima) · docs/011-cierre · Cierre de la spec 011 con la 0.8.0 en Production
 - Quién: Claude Code (Opus), orquestador, con un subagente orchestra:builder (Sonnet, esfuerzo alto) que redactó `audit.md`, las notas de `tasks.md` y la Verification de `resultados.spec.md` y corrió los módulos de la 011 con `test_lectura_gherkin_es.py` (522 passed). El líder cruzó con un guion las 55 filas del audit con ese JUnit y con los tres `.feature` (0 problemas, y 34 pruebas en los dos módulos que cita la tabla por regla), corrigió dos afirmaciones del borrador y publicó la 0.8.0, el Back antes que el Front.

@@ -22,6 +22,11 @@
 #   _sesion_iniciada de tests/aceptacion/pasos/conftest.py no captura, así que su paso solo registra la prueba
 #   de Vitest y no abre la base.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
+# - Enmienda del 2026-12-10 (spec 019, US-191). P2 del profesor pide la ruta 4 y la ruta 8 a la vez, en lugar de esperar
+#   la 4 para pedir la 8, y con la ruta 4 vacía ignora la respuesta de la 8. El escenario «Sin secciones asignadas, P2 dice
+#   a quién acudir y no pide la ruta 8» conserva su título y sus pasos, y se cumple porque P2 no usa esa respuesta.
+# - Enmienda del 2026-12-10 (revisión de la spec 019). Para el profesor, el paso «Y P2 no pide la ruta 8» de ese escenario
+#   deja de valer, y su prueba ligada comprueba que la ruta 8 sale y que su respuesta no se dibuja (nota bajo el escenario).
 
 Característica: P2 dice al profesor lo que falta en cada sección
   Como profesor, quiero ver en cada sección de P2 lo que falta hacer, para registrar la medición en la
@@ -77,6 +82,14 @@ Característica: P2 dice al profesor lo que falta en cada sección
     Entonces ve «No tiene secciones asignadas en este periodo.»
     Y debajo ve «Si dicta una sección con medición ABET en este periodo, escriba a la Coordinación de la carrera.» (propuesta, D-46)
     Y P2 no pide la ruta 8
+    # Enmienda del 2026-12-10 (spec 019, US-191). P2 del profesor pide la ruta 8 junto con la ruta 4 y, con la lista vacía,
+    # ignora su respuesta, así que el paso anterior se cumple porque P2 no usa la ruta 8. El título y los pasos no cambian,
+    # porque la matriz de cumplimiento liga este escenario por título exacto con su prueba del Front.
+    # Enmienda del 2026-12-10 (revisión de la spec 019). La enmienda anterior no dice lo que comprueba la prueba ligada.
+    # Para el profesor el paso «Y P2 no pide la ruta 8» deja de valer, porque la ruta 8 sale junto con la 4. La prueba ligada,
+    # «sin secciones muestra un texto y no una lista vacía» de tests/pantallas/MisSecciones.test.tsx, comprueba que salen la
+    # ruta 4 y la 8, que P2 muestra los dos textos y que no dibuja ninguna lista con la respuesta de la 8. La coordinación sigue
+    # sin pedir la ruta 8. El título y los pasos no cambian.
 
   @US-59 @spec007 @corte1 @etapa_a @delegado_a_vitest
   Escenario: La coordinación no recibe las líneas del profesor

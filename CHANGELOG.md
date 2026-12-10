@@ -4,6 +4,16 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-10
+
+### Agregado
+
+- Spec 019 «precarga visual» (US-190 a US-196), que acompaña la 0.9.0 del Front. El Front pide a la vez la sesión, los periodos y los datos de la pantalla, recuerda en la memoria de la pestaña lo que ya mostraron P2, P5, P6 y P7 y espera con un esqueleto con la forma de sus tarjetas. No cambian las rutas ni la base.
+
+### Cambiado
+
+- Enmiendas fechadas de las specs 007 y 008, de `periodo.spec.md` y del índice de specs por la 019.
+
 ## [0.8.0] - 2026-12-09
 
 ### Agregado
