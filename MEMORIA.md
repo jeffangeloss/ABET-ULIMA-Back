@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/019-precarga-visual`, en la copia `wt/back-019`, al día con `develop` después de la spec 020 (PR #111)
-- **Versión publicada**: 0.8.0 en `main` (1ca6dea) y en Production desde el 2026-12-09 20:38, con el tag `v0.8.0` (PR #108)
-- **Último cambio**: la spec 019 «precarga visual» y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: el cierre de la spec 011.
-- **En curso**: la 0.9.0 hacia `develop` y `main`, con el código de la 019 en el Front; la spec 020 ya está en `develop` y su construcción espera la 0.9.0 en `main`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: publicar la 0.9.0, comprobarla y cerrar la 019 con `audit.md` (T170) y la Verification de las specs vivas; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Rama de trabajo**: `docs/019-cierre`, en la copia `wt/back-cierre-019` desde `develop` (647a26c)
+- **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112); el Front 0.9.0 (f60079b) desde las 12:22
+- **Último cambio**: el cierre de la spec 019 (entrada del 2026-12-10 13:08). Antes: la spec 019 y la versión 0.9.0.
+- **En curso**: la construcción de la spec 020 en otra sesión. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; la 020; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.8.0, con el tag `v0.8.0` sobre bb2847c de `main`, PR #88) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 13:08 (Lima) · docs/019-cierre · Cierre de la spec 019 con la 0.9.0 en Production
+- Quién: Claude Code (Opus), líder, con un subagente Implementer (Sonnet, esfuerzo medio) que hizo T110. El líder corrió de nuevo `test_lectura_gherkin_es.py` (428 passed), cruzó con un guion los 61 escenarios con el JUnit de Vitest del Front para `audit.md` y publicó la 0.9.0, el Front antes que el Back porque el Back no cambia rutas.
+- Qué cambió: `specs/019-precarga-visual/audit.md` (nuevo) cruza los 61 escenarios con su prueba y su resultado; `tasks.md` marca 29 tareas y deja abiertas T153, T162 y T164 con su nota; la Verification de `specs/features/periodo/periodo.spec.md` suma la línea de la 019 (T171); `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los siete `.feature` y suma `test_la_spec_019_trae_61_escenarios_con_84_casos_y_todos_van_a_vitest` (T110).
+- Por qué: el método cierra cada spec con `audit.md` y la Verification fechada, y la 0.9.0 está en Production en los dos repos.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 428 passed; `comprobar_produccion_sin_claves.sh "p2-coordinacion"` sale con 0; Production sin sesión abre P1 sin errores de consola y sin peticiones a `/api/`.
+- Lo que no debe hacer, cómo se probó: con la historia de `p2_en_paralelo` cambiada en una copia, la prueba nueva falla (1 failed y 427 passed, informe del subagente); el diff no toca `app/` ni `db/` y no se escribió nada en Neon.
+- Correcciones: `comprobar_produccion_sin_claves.sh`, fuera de git, daba un falso «FALTA» del texto del JS porque `grep -q` con `pipefail` cortaba la descarga; ahora usa `grep -F … >/dev/null`.
+- Cómo se reporta: `audit.md`, este registro, el PR de cierre hacia `develop` y el informe a Jefferson, fuera de git.
+- Pendiente y siguiente paso: T153 (revisión por otro proveedor), T162 y la recarga con sesión de T164, que piden la contraseña de una cuenta de prueba.
 
 ### 2026-12-10 12:07 (Lima) · docs/019-precarga-visual · La 0.9.0 también en el paquete, en pyproject.toml y en uv.lock
 - Quién: Claude Code (Opus), sin subagentes.
