@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/020-textos-sin-ia`, en la copia `wt/back-020-feat`, desde `develop` con la spec 019 (647a26c)
-- **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112), según el aviso de la sesión de la 019
-- **Último cambio**: el código de la spec 020 y la guarda de las frases retiradas (entrada del 2026-12-10 13:25). Antes: el contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos (entrada del 2026-12-10 13:07).
-- **En curso**: los PR de la spec 020 en esta rama y en `feat/020-textos-sin-ia` del Front, después de traer `develop` con el cierre de la 019 (PR #113, c04ad7e). De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: los PR de la 020 hacia `develop`, el del Front antes, `audit.md` (T200) y la versión 0.10.0; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Rama de trabajo**: `feat/020-textos-sin-ia`, en la copia `wt/back-020-feat`, desde `develop` con la spec 019 (647a26c) y al día con su cierre (PR #113, c04ad7e)
+- **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112); el Front 0.9.0 (f60079b) desde las 12:22
+- **Último cambio**: el código de la spec 020 y la guarda de las frases retiradas (entrada del 2026-12-10 13:25), con el cierre de la 019 (entrada del 2026-12-10 13:08) traído de `develop`. Antes: el contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos (entrada del 2026-12-10 13:07).
+- **En curso**: los PR de la spec 020 en esta rama y en `feat/020-textos-sin-ia` del Front. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: los PR de la 020 hacia `develop`, el del Front antes, `audit.md` (T200) y la versión 0.10.0; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.9.0, con el tag `v0.9.0` sobre f60079b de `main`, PR #92) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -47,6 +47,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el comentario de `abet_carga/r17.py:711` nombraba los encabezados retirados y ahora dice «las columnas P y Q». La revisión de Codex encontró tres huecos en la guarda, y los tres se arreglaron: una `ABET_FRONT_RAIZ` que no nombraba una carpeta omitía la pasada del Front sin avisar (media) y ahora es una falla; `LINEA_FECHADA` aceptaba «Cambio del 2026-99-99x» (baja) y ahora exige un mes de 01 a 12, un día de 01 a 31 y nada pegado; y una frase partida con «+» pasaba (baja) y ahora `_sumada()` une las sumas de cadenas literales. Codex encontró los textos iguales a la tabla de `textos.md`.
 - Cómo se reporta: este registro, `CHANGELOG.md` («Sin publicar»), el PR de la rama hacia `develop` y `audit.md` (T200).
 - Pendiente y siguiente paso: traer `develop` con el cierre de la 019 (PR #113), el commit del Front con sus dos pruebas nuevas, los PR (el del Front se fusiona antes, porque la CI del Back clona su rama), `audit.md` y la versión 0.10.0.
+
+### 2026-12-10 13:08 (Lima) · docs/019-cierre · Cierre de la spec 019 con la 0.9.0 en Production
+- Quién: Claude Code (Opus), líder, con un subagente Implementer (Sonnet, esfuerzo medio) que hizo T110. El líder corrió de nuevo `test_lectura_gherkin_es.py` (428 passed), cruzó con un guion los 61 escenarios con el JUnit de Vitest del Front para `audit.md` y publicó la 0.9.0, el Front antes que el Back porque el Back no cambia rutas.
+- Qué cambió: `specs/019-precarga-visual/audit.md` (nuevo) cruza los 61 escenarios con su prueba y su resultado; `tasks.md` marca 29 tareas y deja abiertas T153, T162 y T164 con su nota; la Verification de `specs/features/periodo/periodo.spec.md` suma la línea de la 019 (T171); `tests/aceptacion/pasos/test_lectura_gherkin_es.py` registra los siete `.feature` y suma `test_la_spec_019_trae_61_escenarios_con_84_casos_y_todos_van_a_vitest` (T110).
+- Por qué: el método cierra cada spec con `audit.md` y la Verification fechada, y la 0.9.0 está en Production en los dos repos.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 428 passed; `comprobar_produccion_sin_claves.sh "p2-coordinacion"` sale con 0; Production sin sesión abre P1 sin errores de consola y sin peticiones a `/api/`.
+- Lo que no debe hacer, cómo se probó: con la historia de `p2_en_paralelo` cambiada en una copia, la prueba nueva falla (1 failed y 427 passed, informe del subagente); el diff no toca `app/` ni `db/` y no se escribió nada en Neon.
+- Correcciones: `comprobar_produccion_sin_claves.sh`, fuera de git, daba un falso «FALTA» del texto del JS porque `grep -q` con `pipefail` cortaba la descarga; ahora usa `grep -F … >/dev/null`.
+- Cómo se reporta: `audit.md`, este registro, el PR de cierre hacia `develop` y el informe a Jefferson, fuera de git.
+- Pendiente y siguiente paso: T153 (revisión por otro proveedor), T162 y la recarga con sesión de T164, que piden la contraseña de una cuenta de prueba.
 
 ### 2026-12-10 13:07 (Lima) · feat/020-textos-sin-ia · Contrato de la spec 020 en las specs, los `.feature` cerrados y sus pasos
 - Quién: Claude Code (Opus 5.5), líder, con el agente B-contrato (Implementer, Sonnet, esfuerzo medio), que hizo T160 a T163 en archivos disjuntos de los de B-codigo. El líder cotejó los textos nuevos y las 11 frases retiradas del Back con `textos.md` y la tabla «Fila del Back» de `plan.md`, regeneró `cumplimiento.md` con la rama del Front y comprobó el rojo en una copia de 647a26c con solo los 38 archivos de este commit.

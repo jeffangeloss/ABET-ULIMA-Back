@@ -1,0 +1,103 @@
+# Auditoría de la spec 019, precarga visual
+
+Este archivo cruza cada escenario de la spec 019 (US-190 a US-196, 61 escenarios en siete `.feature`, 51 escenarios y 10 esquemas) con la prueba del Front que lleva su mismo título y su resultado. La spec nace del pedido de Jefferson del 2026-12-10, que la espera de P2 «Mis secciones» deje de verse, y de su elección de las tres primeras opciones. El código está en la rama `feat/019-precarga-visual` del Front (PR #91, commit `4f4c543`) y la spec en `docs/019-precarga-visual` del Back (PR #110). La versión 0.9.0 está en Production desde el 2026-12-10, el Front a las 12:22 (Lima) con `f60079b` en `main` y el Back a las 13:06 con `b2d9b3f`, los dos con el tag `v0.9.0`.
+
+## Corridas del 2026-12-10
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run build`, en el Front (`4f4c543`) | Sin errores |
+| `npx vitest run --reporter=junit`, en el Front | 77 archivos, 1094 aprobadas y 1 pendiente, sin fallas |
+| `npx playwright test e2e/precarga.spec.ts --project=otros --reporter=junit`, con la API simulada | 11 aprobadas |
+| `npx playwright test`, todos los humos con la API simulada | 102 aprobadas, 10 omitidas y 11 fallidas. Las 11 son de `humo`, `humo_activacion`, `humo_quimica`, `humo_tablero` y `humo_zip`, que piden `ABET_CLAVES_ARCHIVO` de `scripts/api_local.sh` del Back y no corrieron con la API real |
+| `uv run python scripts/matriz_cumplimiento.py --front ../front-019 --comprobar`, en el Back | 32 historias, 237 escenarios, 137 reglas, 10 escenarios pendientes con su razón y 0 huecos |
+| `uv run pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py`, en el Back | 392 aprobadas antes del cierre y 428 con T110, que registra los siete `.feature` y suma `test_la_spec_019_trae_61_escenarios_con_84_casos_y_todos_van_a_vitest` (61 escenarios, 84 casos con las filas de Ejemplos). Con la historia de `p2_en_paralelo` cambiada en una copia, esa prueba falla |
+| `bash scripts/preflight.sh`, en los dos repos, y el hook `pre-commit` de cada commit | Sin fallas |
+| CI del PR #91 del Front, del PR #92 de su versión y del PR #112 de la versión del Back | `pruebas` en verde en los tres |
+| CI del PR #110 del Back | La primera corrida falló en `test_esqueleto.py` y en `test_r18_feature.py`, porque la versión 0.9.0 estaba solo en `VERSION`; el commit `1f14020` la llevó al paquete, a `pyproject.toml` y a `uv.lock` |
+| `esperar_production.sh` del Front | READY a las 12:22 con `f60079b` |
+| JS publicado del Front en Production | Trae la forma `p2-coordinacion` del esqueleto, y «Cargando secciones» queda solo como texto de espera del lector de pantalla |
+| `comprobar_produccion_sin_claves.sh "p2-coordinacion"`, fuera de los repositorios, con los dos alias en `main` | Salida 0. Los dos alias sirven `main` en READY, `/api/cargas` sin cookie da 401 directo y por el Front, el JS trae el esqueleto, las rutas 26 y 27 siguen en 410 y el Front lleva sus cabeceras. La primera corrida dio un falso «FALTA» del texto, porque `grep -q` con `pipefail` cortaba la descarga, y el ayudante pasó a `grep -F … >/dev/null` |
+| Production abierta en el navegador integrado en `#/secciones` sin sesión | P1 sin errores de consola y sin ninguna petición a `/api/`, porque sin la cookie compañera no sale la precarga |
+
+## Escenario, prueba y resultado
+
+Los siete `.feature` llevan `@delegado_a_vitest`, y el Back no tiene una guarda general que exija en el Front una prueba con el título de cada escenario delegado (la de `test_pantallas_del_tablero_feature.py` es solo de la spec 011). Cada escenario tiene en el Front una prueba con su mismo título, o con el título más un sufijo entre paréntesis en los esquemas, y un guion cruzó los 61 títulos con el JUnit de Vitest sin encontrar uno sin prueba. La columna Resultado sale de ese JUnit.
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-190 | La recarga de #/secciones pide las rutas 2, 18, 4 y 8 a la vez | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | P2 dibuja lo precargado sin pedirlo otra vez | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Con otro periodo elegido, P2 pide el suyo | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Si la ruta 18 falla, P2 usa lo precargado sin periodo | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Cada fragmento precarga solo sus rutas | `tests/spec019/arranque_y_llegada.test.tsx` (6 casos) | aprobada |
+| US-190 | El profesor con #/avance llega a P2 sin mensaje del 403 | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | La coordinación con #/secciones no recibe las líneas del profesor | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Con la cookie vencida, nada precargado queda en la memoria | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Una precarga con 401 lleva a P1 al consumirla | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Una precarga que falla no queda en la memoria | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | Con StrictMode, la ruta 4 y la 8 salen una sola vez | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | El profesor que ingresa pide la 4 y la 8 junto con la ruta 18 | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | La coordinación que ingresa pide la ruta 17 junto con la ruta 18 | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | La cuenta que se activa pide su llegada junto con la ruta 18 | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-190 | El mismo profesor que recupera P4 no precarga nada | `tests/spec019/arranque_y_llegada.test.tsx` (1 caso) | aprobada |
+| US-195 | P2 del profesor espera con tarjetas que reservan el camino | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | P2 de la coordinación espera con tarjetas simples | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | El lector de pantalla oye «Cargando secciones» | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | Con movimiento reducido el esqueleto no late | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | El esqueleto usa solo las clases y los colores del sistema visual | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | Al llegar los datos no queda ninguna región de espera | `tests/spec019/esqueleto_p2.test.tsx` (1 caso) | aprobada |
+| US-195 | Las pantallas que no son listas siguen con Espera | `tests/spec019/esqueleto_p2.test.tsx` (3 casos) | aprobada |
+| US-196 | P5 espera con tarjetas de carga por sección | `tests/spec019/esqueleto_p5_p6_p7.test.tsx` (2 casos) | aprobada |
+| US-196 | P6 espera con tarjetas de SO y el texto de su rol | `tests/spec019/esqueleto_p5_p6_p7.test.tsx` (3 casos) | aprobada |
+| US-196 | P7 espera con el resumen y las secciones por curso | `tests/spec019/esqueleto_p5_p6_p7.test.tsx` (2 casos) | aprobada |
+| US-196 | Al cargar P7 queda solo el status del conteo | `tests/spec019/esqueleto_p5_p6_p7.test.tsx` (1 caso) | aprobada |
+| US-196 | Con movimiento reducido ningún esqueleto late | `tests/spec019/esqueleto_p5_p6_p7.test.tsx` (3 casos) | aprobada |
+| US-192 | Volver a P2 desde P5 dibuja la tarjeta en el primer render | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | Volver a P5, P6 o P7 no muestra el esqueleto | `tests/spec019/memoria_de_la_pestana.test.tsx` (3 casos) | aprobada |
+| US-192 | La respuesta nueva reemplaza lo dibujado sin mover el foco | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | Con otro periodo no se dibuja lo del periodo anterior | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | Lo pedido sin periodo sirve para el periodo vigente | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | P5 espera si en la memoria falta la ruta 8 | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | P2 de la coordinación no lee la ruta 8 de la memoria | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | Una falla pasajera deja lo dibujado sin mensaje | `tests/spec019/memoria_de_la_pestana.test.tsx` (4 casos) | aprobada |
+| US-192 | Otro error 4xx borra lo dibujado y muestra su detail | `tests/spec019/memoria_de_la_pestana.test.tsx` (2 casos) | aprobada |
+| US-192 | Sin nada dibujado, el error sale como hoy | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-192 | Un 401 en la actualización lleva a P1 y vacía la memoria | `tests/spec019/memoria_de_la_pestana.test.tsx` (1 caso) | aprobada |
+| US-193 | Otra cuenta no ve lo que vio la anterior | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | La activación de otra cuenta vacía la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Una respuesta tardía de la cuenta anterior no entra a la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Tras subir un export, P2 no dibuja «Sin carga» | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Una lectura que salió antes de la subida no repone la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Una escritura vacía la memoria salga como salga | `tests/spec019/memoria_que_se_vacia.test.tsx` (5 casos) | aprobada |
+| US-193 | Declarar vacía la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Guardar el borrador y consultar un enlace no vacían la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Un 401 callado también vacía la memoria | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Sin la cookie compañera, la memoria no se lee | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-193 | Ninguna clave de la aplicación queda en el almacenamiento del navegador | `tests/spec019/memoria_que_se_vacia.test.tsx` (1 caso) | aprobada |
+| US-191 | La ruta 8 sale antes de que vuelva la ruta 4 | `tests/spec019/p2_en_paralelo.test.tsx` (1 caso) | aprobada |
+| US-191 | Sin secciones, P2 ignora la respuesta de la ruta 8 | `tests/spec019/p2_en_paralelo.test.tsx` (1 caso) | aprobada |
+| US-191 | Si la ruta 8 falla, P2 dibuja la ruta 4 sin mensaje | `tests/spec019/p2_en_paralelo.test.tsx` (1 caso) | aprobada |
+| US-191 | Si fallan la 4 y la 8, P2 muestra solo el error de la 4 | `tests/spec019/p2_en_paralelo.test.tsx` (1 caso) | aprobada |
+| US-191 | La coordinación sigue sin pedir la ruta 8 en P2 | `tests/spec019/p2_en_paralelo.test.tsx` (1 caso) | aprobada |
+| US-194 | El profesor abre P6 sin espera tras la llegada | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | La coordinación precarga P2, P5 y P6 tras su llegada a P7 | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | La precarga del menú espera a que responda la llegada | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | La precarga del menú no pide las rutas del tablero | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | La precarga del menú sale una vez por periodo | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | Una falla de la precarga del menú no muestra mensaje | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+| US-194 | Un 401 de la precarga del menú lleva a P1 | `tests/spec019/precarga_del_menu.test.tsx` (1 caso) | aprobada |
+
+## Mutantes
+
+| Mutante | Prueba que lo detecta | Resultado |
+| --- | --- | --- |
+| `estuvoOculta` arranca en falso, sin leer la pestaña abierta en segundo plano | `tests/spec019/memoria_que_se_vacia.test.tsx` › «Una pestaña abierta en segundo plano vacía la memoria al verse por primera vez» | falla con el mutante y pasa sin él |
+| La precarga del menú se abandona cuando la época cambia durante la llegada, en lugar de reintentar | `tests/spec019/precarga_del_menu.test.tsx` › «Una escritura durante la llegada no pierde la precarga del menú» | falla con el mutante y pasa sin él |
+| El reintento sin la guarda de App montada | `tests/pantallas/Avance.test.tsx` › «Cada cuenta entra a su página (COORDINADOR)», porque el reintento de un caso anterior pedía rutas en el siguiente | falló antes de la guarda y pasa con ella |
+
+## Lo que no se verificó
+
+- T153, la revisión del diff por otro proveedor con los mutantes de FR-095. La revisión adversarial usó dos escépticos por hallazgo y un revisor aparte, todos de Claude.
+- T162 y la parte de T164 con sesión, la recarga de `#/secciones` con una cuenta en la vista previa y en Production, que piden la contraseña de una cuenta de prueba y Jefferson la escribe.
+- Los humos con la API real de `scripts/api_local.sh`.
