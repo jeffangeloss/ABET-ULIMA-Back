@@ -11,9 +11,10 @@ oráculo. El conciliador compara con ella, por sección, lo que el sistema mide 
 1. La tabla maestra es un .xlsx (su primera hoja) o un .csv con las columnas de
    scripts/generar_exports_desde_maestra.py, del que reutiliza la lectura. Lee solo AÑO, CICLO, CÓDIGO DEL CURSO, PI,
    CÓDIGO DEL ESTUDIANTE, SECCIÓN y CALIFICACIÓN, y nunca compara PROFESOR, ARCHIVO ni ESTADO DE EVIDENCIA, porque
-   abet.v_tabla_maestra_pi deja PROFESOR nulo. Las filas de otro periodo o de otra asignatura se omiten. Una fila
-   defectuosa (una sección que no es un número, un código que no tiene 8 cifras, una calificación que no es un entero
-   de 1 a 4 o un estudiante dos veces en el mismo PI) detiene la conciliación con «Fila N. motivo», sin el valor.
+   abet.v_tabla_maestra_pi deja PROFESOR nulo. SIN_EVIDENCIA en una maestra inventada se compara con el nivel nulo.
+   Las filas de otro periodo o de otra asignatura se omiten. Una sección inválida, un código que no tiene ocho cifras,
+   una calificación inválida o un estudiante repetido en un PI detienen la conciliación con «Fila N. motivo»,
+   sin el valor.
 2. Sin --datos-reales, cada código debe ser del rango inventado 99, y una fila con otro código se rechaza por su
    número. --datos-reales (propuesta) acepta cualquier código de 8 cifras, como los de la tabla maestra real.
 3. La base se lee en una sola transacción READ ONLY, con abet_respaldo, el rol de solo lectura del respaldo (FR-018).
@@ -24,8 +25,8 @@ oráculo. El conciliador compara con ella, por sección, lo que el sistema mide 
    redondeado como ROUND de PostgreSQL. En los demás PI de la sección cuenta las filas de la tabla y del sistema y
    nombra la diferencia con D-48, la decisión abierta sobre el PI medido.
 5. Con --r17, lee cada R-17 de la carpeta, reconoce su sección por D8, D11 e I11 y compara M24 y M25 con el conteo de
-   la tabla, M26 con el cociente, E24 con el porcentaje con un decimal y la tabla desde la fila 43 con los códigos y
-   niveles de la tabla maestra (plantillas/README.md).
+   la tabla, M26 con el cociente, el bloque II con el porcentaje de cada PI y la tabla con los códigos y niveles.
+   Las posiciones se desplazan cuando el R-17 amplía sus bloques para más de tres PI.
 6. El informe dice por sección «Sección N. Igual en X de X estudiantes, en el conteo por nivel y en el porcentaje.» o
    cada diferencia por su tipo, y termina con «N de M secciones iguales.». Nunca trae un código, un nombre, el valor
    de una celda ni la ruta de un archivo.
@@ -121,7 +122,8 @@ class Rechazo(Exception):
 
 # Niveles de un lado de la comparación, por sección y PI
 
-Niveles = dict[str, dict[str, dict[str, Any]]]
+Nivel = int | None
+Niveles = dict[str, dict[str, dict[str, Nivel]]]
 
 
 def _plural(n: int, singular: str, plural: str) -> str:
@@ -142,7 +144,7 @@ def _promedio(suma: int, n: int) -> Decimal | None:
 class Logro:
     """Conteo por nivel y logro de una sección y un PI según la tabla maestra."""
 
-    niveles: dict[str, int]
+    niveles: dict[str, Nivel]
 
     @property
     def conteo(self) -> tuple[int, int, int, int]:
@@ -151,7 +153,8 @@ class Logro:
 
     @property
     def cociente(self) -> tuple[int, int]:
-        return sum(1 for nivel in self.niveles.values() if nivel >= LOGRO_DEL_R17_A_MANO), len(self.niveles)
+        n1, n2, n3, n4 = self.conteo
+        return n3 + n4, n1 + n2 + n3 + n4
 
 
 # El curso, de la tabla maestra y del sistema (spec 009, US-94)
@@ -178,9 +181,10 @@ def curso_de_la_tabla(tabla: Niveles, pi: str) -> Curso:
         if not niveles:
             continue
         x, n = Logro(niveles).cociente
+        suma_seccion = sum(nivel for nivel in niveles.values() if nivel is not None)
         porcentaje = _porcentaje(x, n)
-        por_seccion[seccion] = (porcentaje, _promedio(sum(niveles.values()), n))
-        logrados, calificados, suma = logrados + x, calificados + n, suma + sum(niveles.values())
+        por_seccion[seccion] = (porcentaje, _promedio(suma_seccion, n))
+        logrados, calificados, suma = logrados + x, calificados + n, suma + suma_seccion
         en_la_meta += porcentaje is not None and porcentaje >= META_DEL_CURSO
     return Curso(logrados, calificados, _porcentaje(logrados, calificados), _promedio(suma, calificados), en_la_meta,
                  por_seccion)
@@ -382,18 +386,25 @@ def leer_r17(carpeta: Path, periodo: str, asignatura: str) -> tuple[dict[str, li
         cabecera = tuple(M._texto(_celda(filas, referencia)) for referencia in ("D8", "D11", "I11"))
         if cabecera[0] != asignatura or cabecera[2] != periodo or not cabecera[1].isdigit():
             continue
+        encabezado = next((numero for numero, fila in enumerate(filas, start=1) if fila[1:3] == ("SO", "PI")),
+                          PRIMERA_FILA_DE_LA_TABLA - 1)
+        primera = encabezado + 1
+        # El R-17 inserta una fila en cada bloque por cada PI después del tercero.
+        extra = (primera - PRIMERA_FILA_DE_LA_TABLA) // 2
         tabla: dict[str, dict[str, object]] = {}
         repetidos = 0
-        for numero in range(PRIMERA_FILA_DE_LA_TABLA, len(filas) + 1):
+        for numero in range(primera, len(filas) + 1):
             pi, codigo = M._texto(_celda(filas, f"C{numero}")), M._texto(_celda(filas, f"E{numero}"))
             if not pi and not codigo:
                 break
             repetidos += codigo in tabla.get(pi, {})
             tabla.setdefault(pi, {})[codigo] = _celda(filas, f"F{numero}")
-        porcentajes = {M._texto(_celda(filas, f"B{fila}")): _celda(filas, f"E{fila}") for fila in FILAS_DEL_BLOQUE_II
+        bloque_ii = range(FILAS_DEL_BLOQUE_II[0] + extra, FILAS_DEL_BLOQUE_II[-1] + 2 * extra + 1)
+        porcentajes = {M._texto(_celda(filas, f"B{fila}")): _celda(filas, f"E{fila}") for fila in bloque_ii
                        if M._texto(_celda(filas, f"B{fila}"))}
         por_seccion.setdefault(str(int(cabecera[1])), []).append(
-            R17(_celda(filas, "M24"), _celda(filas, "M25"), _celda(filas, "M26"), porcentajes, tabla, repetidos))
+            R17(_celda(filas, f"M{24 + extra}"), _celda(filas, f"M{25 + extra}"), _celda(filas, f"M{26 + extra}"),
+                porcentajes, tabla, repetidos))
     return por_seccion, ilegible
 
 
@@ -401,33 +412,34 @@ def _es_entero(valor: object, esperado: int) -> bool:
     return isinstance(valor, (int, float)) and not isinstance(valor, bool) and valor == esperado
 
 
-def diferencias_del_r17(seccion: str, r17: R17, tabla: dict[str, dict[str, int]], pi: str) -> list[str]:
+def diferencias_del_r17(seccion: str, r17: R17, tabla: dict[str, dict[str, Nivel]], pi: str) -> list[str]:
     """Diferencias del R-17 de la sección con la tabla maestra, en los PI que trae el R-17."""
     lineas = []
     pis = [p for p in r17.porcentajes if p in tabla] or [pi]
-    niveles = [nivel for p in pis for nivel in tabla.get(p, {}).values()]
+    niveles = [nivel for p in pis for nivel in tabla.get(p, {}).values() if nivel is not None]
     bajos = sum(1 for nivel in niveles if nivel < LOGRO_DEL_R17_A_MANO)
     altos = len(niveles) - bajos
     if r17.tabla != {p: dict(tabla.get(p, {})) for p in r17.tabla} or set(r17.tabla) != set(pis) or r17.repetidos:
         lineas.append(f"Sección {seccion}. La tabla de estudiantes del R-17 no es la de la tabla maestra.")
     if not (_es_entero(r17.bajos, bajos) and _es_entero(r17.altos, altos)):
         lineas.append(f"Sección {seccion}. El conteo del R-17 no es el de la tabla maestra.")
-    cociente_igual = (isinstance(r17.cociente, (int, float)) and niveles
-                      and abs(float(r17.cociente) - altos / len(niveles)) < TOLERANCIA)
+    cociente_igual = (isinstance(r17.cociente, (int, float))
+                      and abs(float(r17.cociente) - altos / len(niveles)) < TOLERANCIA
+                      if niveles else r17.cociente is None)
     x, n = Logro(tabla.get(pi, {})).cociente
     esperado = _porcentaje(x, n)
     mostrado = r17.porcentajes.get(pi)
-    porcentaje_igual = (isinstance(mostrado, (int, float)) and esperado is not None
+    porcentaje_igual = (isinstance(mostrado, (int, float))
                         and (Decimal(repr(float(mostrado))) * 100).quantize(UN_DECIMAL, rounding=ROUND_HALF_UP)
-                        == esperado)
-    if not (cociente_igual and porcentaje_igual):
+                        == esperado if esperado is not None else mostrado is None)
+    if not (cociente_igual and porcentaje_igual and pi in r17.porcentajes):
         lineas.append(f"Sección {seccion}. El porcentaje del R-17 no es el de la tabla maestra.")
     return lineas
 
 
 # Comparación
 
-def diferencias_de_la_seccion(seccion: str, tabla: dict[str, dict[str, int]], base: Base, pi: str,
+def diferencias_de_la_seccion(seccion: str, tabla: dict[str, dict[str, Nivel]], base: Base, pi: str,
                               r17: list[R17] | None) -> list[str]:
     """Líneas de las diferencias de la sección, vacía si la sección es igual."""
     if seccion not in base.cargas:
@@ -477,8 +489,8 @@ def _diferencias_de_las_cifras(seccion: str, logro: Logro, cifras: dict[str, Any
         lineas.append(f"Sección {seccion}. El conteo por nivel del sistema no es el de la tabla maestra.")
     x = cifras["x"] if cifras["x"] is not None else cifras["n3"] + cifras["n4"]
     n = cifras["total"] - cifras["sin_evidencia"]
-    pct = cifras["pct"]
-    if (x, n) != logro.cociente or pct is None or Decimal(pct).quantize(UN_DECIMAL) != _porcentaje(*logro.cociente):
+    pct = Decimal(cifras["pct"]).quantize(UN_DECIMAL) if cifras["pct"] is not None else None
+    if (x, n) != logro.cociente or pct != _porcentaje(*logro.cociente):
         lineas.append(f"Sección {seccion}. El porcentaje del sistema no es el de la tabla maestra.")
     return lineas
 

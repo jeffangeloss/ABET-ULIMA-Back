@@ -135,11 +135,11 @@ Característica: Datos inventados de la demostración de punta a punta
     Y la evolución de 5643 sigue con 6 de 10 en 2025-1
 
   @spec011 @corte1 @US-107
-  Escenario: El oráculo escrito a mano coincide con las tablas maestras y con las rutas
-    Dado el oráculo con 6 de 10, 8 de 12 y 12 de 15 para 5643, con 3 de 5, 12 de 15 y 9 de 10 para G4 en 2026-2 y con 9 de 15 para G4 en REFUERZO de 2024-2
-    Cuando la prueba cuenta los niveles de las tablas maestras inventadas y pide las rutas 23, 24 y 25 sobre la base cargada
-    Entonces los conteos de las tablas maestras y de las rutas 23, 24 y 25 coinciden con el oráculo
-    Y el conteo de secciones de cada celda coincide con el del oráculo, con 6 secciones y 5 sin dato en G4 en REFUERZO de 2026-2
+  Escenario: El oráculo escrito a mano coincide con las tablas maestras y con la ruta 28
+    Dado el oráculo escrito a mano, con una fila por sección y PI en la tabla «Cuenta por sección y PI» de oraculo_011.md
+    Cuando la prueba cuenta los niveles de las tablas maestras inventadas y pide GET /api/tablero sobre la base cargada, con la coordinación de Química y con la de Ambiental
+    Entonces los conteos de las tablas maestras coinciden con el oráculo por sección y PI
+    Y las filas de la ruta 28 de cada coordinación coinciden con el oráculo en estudiantes_por_nivel, logrados, calificados y sin_evidencia, sin una fila más ni una menos
 
   @spec011 @corte1 @US-108
   Escenario: Sin --aplicar la siembra de la demostración no escribe y no toca 5643 en 2026-1

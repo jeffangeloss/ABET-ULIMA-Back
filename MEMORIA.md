@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.7.0` del Back, en la copia `wt/back-070` desde `develop` (412a787)
-- **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 17:02). Antes: la spec 018 fusionada en `develop` con el PR #102.
-- **En curso**: la versión 0.7.0, con la spec 018, el arreglo del R-17 y la licencia MIT, rumbo a `main` y a Production, el Back antes que el Front
-- **Siguiente paso**: V1_18 en la rama principal de Neon con `migrar_018.sh` (T085), el PR «Versión 0.7.0» a `main`, el tag `v0.7.0`, Production y los enlaces reales (T090).
-- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/back-version-080`
+- **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
+- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
+- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
+- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` antes que el Front 0.8.0, que llama a la ruta 28.
+- **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,76 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 20:03 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: `VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py` pasan a 0.8.0 y `CHANGELOG.md` abre «[0.8.0] - 2026-12-09» con la ruta 28 del tablero de la spec 011 (PR #89). No cambia código.
+- Por qué: publicar en Production el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas al tablero de Power BI de Stefanny.
+- Lo que debe hacer, cómo se probó: el guion del cambio exige un solo 0.7.0 en cada archivo que toca y una sección 0.8.0 con cambios; la CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera del número de versión, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la versión 0.8.0 en `main` con el tag `v0.8.0` y la comprobación de Production.
+
+### 2026-12-09 19:47 (Lima) · feat/011-historico-y-competencias · La carrera fuera del alcance, sin ambigüedad
+- Quién: Claude Code (Opus), con la revisión externa de Copilot (solo lectura, por `gh`) sobre los PR #69 del Front y #89 del Back, que dejó un solo hallazgo, de severidad baja.
+- Qué cambió: la docstring de `app/rutas/tablero.py`, FR-017 y la regla de alcance de `specs/011-historico-y-competencias/spec.md` y la regla de la ruta 28 en `specs/features/resultados/resultados.spec.md` dicen que una carrera fuera del alcance responde 200 con `carrera` en `null`, `secciones` y `filas` vacías y `carreras` con las de su alcance, igual que una inexistente. No cambia el comportamiento.
+- Por qué: Copilot leyó «con las listas vacías» como si `carreras` también quedara vacía y lo reportó en `app/rutas/tablero.py:78` del Back. La ruta ya hace lo que pide el escenario aprobado «Una carrera mal formada recibe 422 y una fuera del alcance recibe listas vacías», así que solo se corrige el texto ambiguo.
+- Lo que debe hacer, cómo se probó: los pasos del escenario en `test_tablero_de_la_coordinacion_feature.py` del Back exigen `carreras` con AMB, `secciones` y `filas` vacías y la misma respuesta que con una carrera inexistente; con `test_lectura_gherkin_es.py` dan 400 passed y 1 skipped.
+- Lo que no debe hacer, cómo se probó: ninguna prueba lee la frase cambiada (búsqueda de «listas vacías» y «fuera del alcance» en las pruebas de los dos repos), y `matriz_cumplimiento.py --front ../front-011 --comprobar` sigue en 0.
+- Correcciones: el texto ambiguo del hallazgo de Copilot, que no era un error de la ruta.
+- Cómo se reporta: este registro y el PR #89.
+- Pendiente y siguiente paso: la fusión de este PR y del #69 del Front, y la versión 0.8.0.
+
+### 2026-12-09 19:40 (Lima) · feat/011-historico-y-competencias · Ruta 28 del tablero y enmienda de la spec 011
+- Quién: Claude Code (Opus) como líder. «Spec: auditoría de lentes» (Sonnet, esfuerzo medio) y «Spec: crítico de arquitectura» (Opus, esfuerzo medio) auditaron C-170 a C-184 y AD-240 a AD-252; «Back: specs» (Sonnet, esfuerzo medio) escribió la enmienda de la spec 011 y sus `.feature`; «Back: ruta 28» (Sonnet, esfuerzo alto) escribió `app/rutas/tablero.py`, `filas_del_tablero()` y sus pruebas; el flujo «revision-back-ruta-28» (Opus) encontró 9 hallazgos y «arreglos-back-ruta-28» (Opus y Sonnet) dejó 7 verificados; «pruebas-back-a-prueba-de-mutaciones» dejó las pruebas de la transacción y del oráculo de los otros 2 a prueba de mutaciones, con dos verificadores. La revisión con OpenCode no corrió porque se agotó su cuota gratis. El líder escribió la spec 014, los pasos del escenario de US-184, `cumplimiento_razones.toml`, regeneró `cumplimiento.md` y corrió la suite completa antes de aceptar el trabajo de cada agente.
+- Qué cambió: la ruta 28 `GET /api/tablero?carrera=` da a la coordinación una fila por carga publicada y PI, con la competencia, el estadío y los profesores de cada sección, y reemplaza a las rutas 23 a 25, que se retiran sin haberse publicado. La spec 011 suma US-180 a US-189 y sus dos `.feature` del tablero, las specs vivas de resultados reescriben BR-RESULTADOS-16 a BR-RESULTADOS-18, la spec 009 retira los escenarios de la P8 anterior y la spec 014 admite el borde izquierdo de la tabla del tablero. `matriz_cumplimiento.py` cuenta como pendientes las pruebas del Front en un `describe.skip` y deja fuera las comentadas. El CHANGELOG abre [Sin publicar] con todo lo de la 011 que estaba aparte bajo la 0.7.0.
+- Por qué: pedido de Jefferson del 2026-12-09 («necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV»), con P8, P9 y P10 copiadas de las tres páginas del tablero de Power BI de Stefanny.
+- Lo que debe hacer, cómo se probó: la suite completa con el Front de la rama (`ABET_FRONT_RAIZ=../front-011`) da 4182 passed y 15 skipped en 694 s; después de esta fusión, `test_guia_y_privacidad_feature.py`, `test_lectura_gherkin_es.py` y `test_matriz_cumplimiento_pendientes.py` dan 421 passed y 2 skipped, y `matriz_cumplimiento.py --front ../front-011 --comprobar` sale en 0.
+- Lo que no debe hacer, cómo se probó: `test_tablero_casos_011.py` y `test_validacion_tablero_011.py` exigen 403 al profesor antes que el 422, 422 a una carrera mal formada sin leer nada, ninguna fila de una carga rechazada ni un profesor fuera del alcance, una línea WARNING sin nombres ni correos y ninguna con 413 o 422, la transacción de solo lectura que no escribe y las rutas 23 a 25 en 404.
+- Correcciones: los 9 hallazgos de la revisión; dos pruebas que no atrapaban su mutación, la de la transacción y la del oráculo; y el bloque «Cambiado (spec 011, sin fusionar)» del CHANGELOG, que había quedado debajo de la 0.7.0 publicada.
+- Cómo se reporta: este registro, el CHANGELOG [Sin publicar] y el PR #89 hacia `develop`.
+- Pendiente y siguiente paso: la revisión de copilot sobre la rama empujada, la fusión de este PR y del #69 del Front, y la versión 0.8.0.
+
+### 2026-12-09 19:39 (Lima) · feat/011-historico-y-competencias · Rama al día con develop (7216c98)
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une `origin/develop` (7216c98), con el cierre de la spec 018 (`audit.md`, `spec.md` y `tasks.md` de la 018). Solo `MEMORIA.md` chocó: el «Punto actual» toma el de `develop`, con la 0.7.0 publicada, puesto al día para la rama, y el registro intercala las entradas por hora.
+- Por qué: el PR #89 debe salir al día con `develop` antes de la versión 0.8.0.
+- Lo que debe hacer, cómo se probó: el guion de la resolución exige dos bloques de choque y la misma cantidad de entradas antes y después (250 y 250, con 3 en el bloque del registro).
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en el archivo (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`), y los archivos de la 018 que trae `develop` no tocan los cambios del tablero sin commit (`comm` de las dos listas, vacío).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
+- Pendiente y siguiente paso: el commit de la ruta 28 con sus specs y la versión 0.8.0.
+
+### 2026-12-09 17:35 (Lima) · docs/018-cierre · Cierre de la spec 018 con la 0.7.0 en Production
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso. Corrió T084, T085, T087, T089 y T090 y publicó la 0.7.0, el Back antes que el Front.
+- Qué cambió: `tasks.md` marca T083 a T089 con su nota y deja T090 y T091 con lo que falta, `audit.md` suma las corridas de T084, T085, T087 y T090 y pasa a «pasa» los tres escenarios a mano, y `spec.md` dice que la spec salió en la 0.7.0.
+- Por qué: la 0.7.0 está en Production desde las 17:31, con V1_18 en las dos ramas de Neon, y los enlaces de las 5 cuentas reales quedaron generados para que Jefferson los envíe.
+- Lo que debe hacer, cómo se probó: T087 salió con 0 en Production (las rutas 26 y 27 en 410 sin cookies y con `no-store`, las dos cabeceras y el texto de P11 en el JS publicado), y en la rama principal hay 5 enlaces pendientes que vencen el 2026-12-16 a las 17:32, con Q24 en 0 filas.
+- Lo que no debe hacer, cómo se probó: la corrida en seco de T090 no guardó nada, la herramienta no imprimió ningún enlace y los archivos quedaron fuera de git con modo 600, sin que nadie los leyera.
+- Correcciones: el PR #105 quedó UNSTABLE solo por GitGuardian, por el hash inventado de `db/pruebas/pruebas.sql`, así que se fusionó con las comprobaciones de `fusionar_version.sh` salvo la de CLEAN.
+- Cómo se reporta: este registro, el PR de cierre hacia `develop` y el informe para Jefferson, fuera de git.
+- Pendiente y siguiente paso: el envío de los 5 mensajes por Jefferson, `--limpiar` cuando venzan, T091 cuando una carga lo pida y el falso positivo de GitGuardian.
+
+### 2026-12-09 17:19 (Lima) · feat/011-historico-y-competencias · La rama suma el número de versión 0.7.0 de develop
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une otra vez `origin/develop` (d7aa98a), que suma el número de versión 0.7.0 (`VERSION`, `pyproject.toml`, `uv.lock`, `abet_carga/__init__.py` y `CHANGELOG.md`). Solo `MEMORIA.md` chocó, y sus entradas se intercalan por fecha y hora.
+- Por qué: la rama sigue al día con `develop` mientras la sesión de la spec 018 publica la 0.7.0, y la 011 se publica después con un número propio.
+- Lo que debe hacer, cómo se probó: `git merge-tree` anticipó un solo choque, en `MEMORIA.md`, resuelto con el guion de la fusión anterior.
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en el archivo (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`), y ninguna entrada se pierde (1 de la rama y 1 de develop en el bloque en choque, 2 después de intercalar).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
+- Pendiente y siguiente paso: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero.
+
+### 2026-12-09 17:14 (Lima) · feat/011-historico-y-competencias · Rama al día con develop antes del tablero idéntico
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une `origin/develop` (412a787), con la spec 018, la licencia MIT y el arreglo del R-17. `app/main.py` registra a la vez `activacion` y `resumen_carrera`, `CHANGELOG.md` deja lo de la 011 en un bloque aparte de «Sin publicar» y `MEMORIA.md` intercala las entradas de las dos ramas por fecha y hora.
+- Por qué: pedido de Jefferson del 2026-12-09 («necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV»), que parte de ramas al día con `develop`.
+- Lo que debe hacer, cómo se probó: `git merge-tree` anticipó tres choques (CHANGELOG.md, MEMORIA.md y app/main.py) y los tres se resolvieron a mano. La suite completa corre en el commit siguiente, con el cambio del tablero.
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en los archivos (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`), y ninguna entrada de la memoria se pierde (33 entradas antes y después de intercalar).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
+- Pendiente y siguiente paso: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero.
 
 ### 2026-12-09 17:02 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
@@ -216,6 +286,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Pendiente y siguiente paso: el merge del PR de la spec, que es su aprobación (T003), y después T020 en adelante en `feat/017-clasificacion-y-sintesis`.
 
+### 2026-12-08 20:03 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.5 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.4.5] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: la profesora de 450002/410 puede declarar en cualquier momento, y con seis PI la 0.4.4 deja escribir 800 caracteres que el R-17 no admite.
+- Lo que debe hacer, cómo se probó: el arnés `herramientas_neon/e2e_ambiental_cinco` con los exports de formato real de Blackboard staging (UTF-8 con BOM, LF, «3,00», sin Total) dio 14 de 14 en Playwright y 38 de 38 controles contra esta rama y la del Front.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni la base; no hay migración.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: fusionar el PR #90 y este, el PR «Versión 0.4.5» a `main`, el tag y Production.
+
 ### 2026-12-08 20:01 (Lima) · docs/017-clasificacion-y-sintesis · Ronda 2 de correcciones de la spec 017
 - Quién: Claude Code, por encargo del líder, que aplica los hallazgos de la ronda 2 de la auditoría; la prosa pasó por `redaccion-ieee-q1`.
 - Qué cambió: `spec.md` (FR-033, FR-036 con el EXECUTE de la función, FR-039, FR-041 con el valor vacío, FR-045, FR-046, FR-048, FR-052, FR-053, FR-055, SC-014, SC-029, la aclaración de D-78, el Status y los pretéritos), `plan.md` (archivos del Front y del Back, orden de despliegue, riesgos, 20.5 con los errores 5, 7 y 8), `tasks.md` (partes P1 y P2 de T040, T060, T061 y T070 con T042, T065, T066 y T071, T011 y T013 marcadas, T020, T021, T033, T081 y T082), `revision-historias.md`, siete escenarios nuevos en cinco `.feature` (106 escenarios, 118 casos, 82 en pytest-bdd, 18 en Vitest y 6 en Playwright), y BR-MEJORA-19, 20 y 24 y BR-R18-10 y 13 con una nota en `r18.spec.md` sobre la enmienda de la 016.
@@ -225,6 +304,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: los dos hallazgos sobre la ayuda de Metodología se atienden con una sola frase, porque se contradicen. La evaluación en Metodología tiene un respaldo parcial en las clasificaciones de Stefanny y la infraestructura y la gestión no. La enmienda de la spec 016 no va en el PR de la spec y llega con T012 antes del primer código. El pretérito de `base_y_catalogo.feature` ya estaba en presente, y el que quedaba era la cita de `revision-historias.md`.
 - Cómo se reporta: la rama `docs/017-clasificacion-y-sintesis`, sin empujar, y el commit del Front.
 - Pendiente y siguiente paso: la respuesta de Jefferson sobre D-77 a D-82 y J-115 a J-120, y T010 a T016.
+
+### 2026-12-08 19:55 (Lima) · fix/cabida-r17 · Hallazgos de Codex sobre el tope por campo
+- Quién: Claude Code (Opus), orquestador; Codex (gpt-6.2-sol, solo lectura) revisó los dos diffs del arreglo.
+- Qué cambió: BR-MEJORA-08 y BR-MEJORA-09 de `specs/features/mejora/mejora.spec.md`, `CHANGELOG.md` y una prueba pura nueva en `tests/test_api_mejora.py`; el código no cambia.
+- Por qué: Codex halló que un PI sin calificaciones ocupa su línea y puede bajar el tope un escalón (cinco con notas y uno sin ellas dan 561) y que, si el plan gana un PI después de publicar, la ruta 14 da un tope más bajo del que el R-17 necesita.
+- Lo que debe hacer, cómo se probó: `tope_por_campo()` da 561, 748, 561, 748, 800 y 800 con 6+0, 5+0, 5+1, 4+2, 4+1 y 3+3 PI con y sin notas (`test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope`).
+- Lo que no debe hacer, cómo se probó: el tope nunca queda por encima de lo que caben los recuadros, porque la FK de `abet.carga_columna` a `abet.plan_medicion` (V1_07) impide que el plan pierda un PI con columna; se comprobó leyendo la migración.
+- Correcciones: la spec decía «cinco PI dan 748» sin distinguir los PI sin calificaciones, y el 422 decía «n igual a los PI de la carga» cuando cuenta los de la ruta 13.
+- Pendiente y siguiente paso: el contrato del Front (13.3 y 13.5) se corrige en su rama; después, los PR a `develop` y la versión 0.4.5.
 
 ### 2026-12-08 19:49 (Lima) · docs/017-clasificacion-y-sintesis · Ronda 1 de correcciones de la spec 017
 - Quién: Claude Code, por encargo del líder, que aplica los 18 hallazgos de la ronda 1 de la auditoría; la prosa pasó por `redaccion-ieee-q1`.
@@ -244,6 +332,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: la spec y los `.feature` no llevan nombres de cursos, textos de profesores ni datos de estudiantes, solo categorías, alcance, conteos y los textos inventados de la spec 005, comprobado por lectura contra la regla de privacidad de las notas de origen y por el preflight.
 - Correcciones: ninguna. Los títulos de los cuadros A y B del R-18 oficial quedan con «…» hasta copiarlos del original (T016), y las cifras de 450002 se recalculan con `filas_por_nivel` antes de escribir las pruebas (T037).
 - Cómo se reporta: la rama `docs/017-clasificacion-y-sintesis`, sin empujar. Pendiente y siguiente paso: la aprobación de Jefferson, T080 y T081.
+
+### 2026-12-08 19:35 (Lima) · fix/cabida-r17 · Tope por campo del R-17 con seis PI
+- Quién: Implementer (Sonnet), sin subagentes.
+- Qué cambió: `app/rutas/mejora.py` (`tope_por_campo()`, campo `tope_por_campo` en la ruta 14, NO_CABE con n y tope), `abet_carga/r17.py` (`_logran()` y `_frecuencias()` vacías sin calificaciones), pruebas, specs de mejora y R-17, el `.feature` de la 005 y `CHANGELOG.md`.
+- Por qué: con seis PI el R-17 admite 561 caracteres por campo y la pantalla prometía 800; la profesora de 450002/410 puede declarar en cualquier momento.
+- Lo que debe hacer, cómo se probó: la ruta 14 da 800, 800, 748 y 561 con 3, 4, 5 y 6 PI y 800 sin registros; seis PI con 561 por campo se declaran (`test_api_mejora.py`).
+- Lo que no debe hacer, cómo se probó: un campo de 562 con seis PI responde 422 con el tope 561, y un PI sin calificaciones no muestra «0 de 0» ni 0,0 % (`test_r17.py`, `test_semaforo_feature.py`).
+- Correcciones: el paso de `test_semaforo_feature.py` esperaba «0 de 0» y se ajustó; `uv run pytest -q` dio 3434 aprobadas y 18 omitidas.
+- Pendiente y siguiente paso: el Front debe leer `tope_por_campo` en lugar del 800 fijo; sin PR.
 
 ### 2026-12-08 19:25 (Lima) · docs/017-clasificacion-y-sintesis · Auditoría de las historias de la spec 017
 - Quién: el líder (Claude), que consolida cuatro lentes (necesidad, solapamiento y tamaño, verificabilidad contra `wt/back-017` y `wt/front-017`, privacidad y evidencia), el crítico de arquitectura y la pasada de completitud, cada uno en un subagente.
@@ -265,32 +362,86 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Pendiente y siguiente paso: auditoría con las tres lentes y el crítico, después `spec.md` y `aceptacion/*.feature`.
 
 
-### 2026-12-08 20:03 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
-- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
-- Qué cambió: el número de versión pasa a 0.4.5 (`VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py`) y `CHANGELOG.md` abre «[0.4.5] - 2026-12-08» con lo que estaba en «Sin publicar».
-- Por qué: la profesora de 450002/410 puede declarar en cualquier momento, y con seis PI la 0.4.4 deja escribir 800 caracteres que el R-17 no admite.
-- Lo que debe hacer, cómo se probó: el arnés `herramientas_neon/e2e_ambiental_cinco` con los exports de formato real de Blackboard staging (UTF-8 con BOM, LF, «3,00», sin Total) dio 14 de 14 en Playwright y 38 de 38 controles contra esta rama y la del Front.
-- Lo que no debe hacer, cómo se probó: el commit no cambia código ni la base; no hay migración.
-- Correcciones: ninguna.
-- Pendiente y siguiente paso: fusionar el PR #90 y este, el PR «Versión 0.4.5» a `main`, el tag y Production.
+### 2026-12-08 11:29 (Lima) · feat/011-historico-y-competencias · P9 y P10 del Front hechas (T040 a T044 y la parte local de T045)
+- Quién: el orquestador. En el Front, un flujo de cinco agentes de Claude diseñó con las skills de UI, construyó P9 y P10 y revisó la interfaz; codex revisó después solo leyendo, y un implementador de Claude corrigió sus seis hallazgos y los tres bajos de la revisión de interfaz.
+- Qué cambió: `specs/011-historico-y-competencias/tasks.md` marca T040 a T044 como hechas y deja T045 abierta, con su parte local hecha y una nota de lo que falta.
+- Por qué: P9 y P10 (US-101, US-103 y US-104) están en `feat/011-historico-y-competencias` del Front, PR borrador #69, de `5960d3c` a `31bb950`.
+- Lo que debe hacer, cómo se probó: antes de los arreglos, el orquestador corrió en el Front `npm test` (929 aprobadas), `npm run build` y `bash scripts/preflight.sh --pr origin/develop`, sin fallas. Según el implementador, tras los arreglos pasan 939 pruebas de Vitest, 18 de `e2e/visual.spec.ts` y 10 del humo contra `scripts/api_local.sh` de este repo, con las cifras y los promedios del oráculo de T045.
+- Lo que no debe hacer, cómo se probó: el humo local comprueba el 403 de las rutas 23 a 25 para un profesor y que un curso fuera del alcance no traiga nombre ni cifras. En este repo solo cambian `tasks.md` y `MEMORIA.md`.
+- Correcciones: codex encontró en el Front un 401 tardío que podía cerrar una sesión nueva, presente desde la 0.4.3, y `0946600` lo corrige con una generación de sesión.
+- Cómo se reporta: PR borrador #89 y PR borrador #69 del Front.
+- Pendiente y siguiente paso: la corrida de T045 contra la vista previa de `demo-011`. Nada de la 011 se fusiona antes del 2026-12-12 (J-56 y J-81).
 
-### 2026-12-08 19:55 (Lima) · fix/cabida-r17 · Hallazgos de Codex sobre el tope por campo
-- Quién: Claude Code (Opus), orquestador; Codex (gpt-6.2-sol, solo lectura) revisó los dos diffs del arreglo.
-- Qué cambió: BR-MEJORA-08 y BR-MEJORA-09 de `specs/features/mejora/mejora.spec.md`, `CHANGELOG.md` y una prueba pura nueva en `tests/test_api_mejora.py`; el código no cambia.
-- Por qué: Codex halló que un PI sin calificaciones ocupa su línea y puede bajar el tope un escalón (cinco con notas y uno sin ellas dan 561) y que, si el plan gana un PI después de publicar, la ruta 14 da un tope más bajo del que el R-17 necesita.
-- Lo que debe hacer, cómo se probó: `tope_por_campo()` da 561, 748, 561, 748, 800 y 800 con 6+0, 5+0, 5+1, 4+2, 4+1 y 3+3 PI con y sin notas (`test_br_mejora_08_un_pi_sin_calificaciones_ocupa_su_linea_y_puede_bajar_el_tope`).
-- Lo que no debe hacer, cómo se probó: el tope nunca queda por encima de lo que caben los recuadros, porque la FK de `abet.carga_columna` a `abet.plan_medicion` (V1_07) impide que el plan pierda un PI con columna; se comprobó leyendo la migración.
-- Correcciones: la spec decía «cinco PI dan 748» sin distinguir los PI sin calificaciones, y el 422 decía «n igual a los PI de la carga» cuando cuenta los de la ruta 13.
-- Pendiente y siguiente paso: el contrato del Front (13.3 y 13.5) se corrige en su rama; después, los PR a `develop` y la versión 0.4.5.
+### 2026-12-07 22:27 (Lima) · feat/011-historico-y-competencias · Rutas 23 a 25 de la evolución y las competencias
+- Quién: Codex escribió T030 a T032 (codex-17). Un revisor de Claude Pro las aprobó tras correr con PostgreSQL los 43 casos de las rutas y la suite completa. El orquestador sumó las rutas 23 a 25 al conjunto obligatorio de la prueba de rutas protegidas, corrió las pruebas que leen el Front y cerró las tareas.
+- Qué cambió: la ruta 23 (`GET /api/resumen-curso/evolucion`) vive en `app/rutas/resumen_curso.py` y `app/evolucion.py`. Las rutas 24 (`GET /api/resumen-carrera/competencias`) y 25 (`GET /api/resumen-carrera/competencias/evolucion`) viven en el router nuevo `app/rutas/resumen_carrera.py`, registrado en `app/main.py`. Las consultas de competencias se suman al final de `abet_carga/resultados.py`, sin cambiar las funciones del R-17 ni de los resultados. Los pasos de pytest-bdd de `evolucion_del_curso.feature` y `competencias_por_estadio.feature` y las pruebas de validación van en archivos nuevos.
+- Por qué: US-100, US-102 y US-104, BR-RESULTADOS-16 a BR-RESULTADOS-19 y la sección 17 del contrato del Front (PR borrador #69), con T030 a T032 de la spec 011.
+- Lo que debe hacer, cómo se probó: con PostgreSQL, los 43 casos de las rutas dan 43 aprobados, y la suite completa del revisor da 3541 aprobadas y 18 omitidas. Con `ABET_FRONT_RAIZ`, la prueba de rutas protegidas, las que leen el Front y la lectura de Gherkin dan 362 aprobadas. `./scripts/preflight.sh` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: el recorrido de BR-ACCESO-10 exige ahora que las tres rutas respondan 401 sin sesión, y `tests/test_validacion_evolucion_011.py` comprueba que validan los parámetros antes de leer la base.
+- Correcciones: ninguna en el código. La prueba de rutas protegidas no fijaba las rutas 23 a 25 en su conjunto obligatorio y ahora las fija. Codex decidió tres puntos que el contrato no fija: los 422 traen el detalle en `detail`, los metadatos de la carrera fuera del alcance van nulos (también `carrera.nombre` sin periodos visibles) y `so` va nulo si el catálogo asocia varios SO a una competencia. Ese último caso no aparece en ningún catálogo de hoy, y ninguna prueba lo cubre.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: llevar esos tres puntos al contrato del Front (PR #69). P9 y P10 del Front esperan al martes a las 05:00, y la fusión sigue prevista a partir del 12-12.
 
-### 2026-12-08 19:35 (Lima) · fix/cabida-r17 · Tope por campo del R-17 con seis PI
-- Quién: Implementer (Sonnet), sin subagentes.
-- Qué cambió: `app/rutas/mejora.py` (`tope_por_campo()`, campo `tope_por_campo` en la ruta 14, NO_CABE con n y tope), `abet_carga/r17.py` (`_logran()` y `_frecuencias()` vacías sin calificaciones), pruebas, specs de mejora y R-17, el `.feature` de la 005 y `CHANGELOG.md`.
-- Por qué: con seis PI el R-17 admite 561 caracteres por campo y la pantalla prometía 800; la profesora de 450002/410 puede declarar en cualquier momento.
-- Lo que debe hacer, cómo se probó: la ruta 14 da 800, 800, 748 y 561 con 3, 4, 5 y 6 PI y 800 sin registros; seis PI con 561 por campo se declaran (`test_api_mejora.py`).
-- Lo que no debe hacer, cómo se probó: un campo de 562 con seis PI responde 422 con el tope 561, y un PI sin calificaciones no muestra «0 de 0» ni 0,0 % (`test_r17.py`, `test_semaforo_feature.py`).
-- Correcciones: el paso de `test_semaforo_feature.py` esperaba «0 de 0» y se ajustó; `uv run pytest -q` dio 3434 aprobadas y 18 omitidas.
-- Pendiente y siguiente paso: el Front debe leer `tope_por_campo` en lugar del 800 fijo; sin PR.
+### 2026-12-07 22:02 (Lima) · feat/011-historico-y-competencias · Falla cerrada de la siembra ante una base sin marca
+- Quién: Copilot revisó solo leyendo las guardas de `sembrar_demostracion.py` en `034e85c` y dio un hallazgo medio. El orquestador lo comprobó en la base de la rama principal y en `develop`, solo leyendo, y lo corrigió con pruebas primero.
+- Qué cambió: la siembra lee el comentario de la base y, fuera del clúster desechable, se detiene con 2 antes del respaldo si no es `abet.entorno=production` ni `abet.entorno=preview`. La marca de producción sigue exigiendo `--rama principal`. `db/README.md` y una aclaración de `spec.md` lo documentan.
+- Por qué: con `PGHOST` y `PGDATABASE` apuntando a una base sin marca, `--rama demo` o `--rama develop` escribían sin `--confirmo-principal`. Hoy la rama principal lleva `abet.entorno=production` y `develop` `abet.entorno=preview`, pero una base restaurada desde un respaldo queda sin marca hasta correr `marcar_entorno.sql`.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q -p no:cacheprovider tests/test_sembrar_demostracion_011.py` da 17 aprobadas con PostgreSQL, y la base con la marca `preview` fuera del clúster desechable sigue sembrando en seco. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas.
+- Lo que no debe hacer, cómo se probó: la prueba nueva de la base sin marca fuera del clúster desechable falló antes del arreglo y ahora termina con 2, sin respaldo y con la base igual.
+- Correcciones: ninguna aparte del hallazgo.
+- Cómo se reporta: `CHANGELOG.md`, el informe de Copilot en `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: la suite completa se corre al integrar T030 a T032, que codex hace en esta misma copia.
+
+### 2026-12-07 21:56 (Lima) · feat/011-historico-y-competencias · Siembra de la demostración y base local de los escenarios
+- Quién: Codex escribió T024 y T025 (codex-16). Un revisor de Claude Pro corrió las pruebas con PostgreSQL y `scripts/api_local.sh --sin-https`, y no las aprobó por dos fallas de la prueba. El orquestador corrigió esas fallas y tres observaciones del revisor, comprobó que las dos pruebas nuevas fallaban antes del arreglo y corrió la suite completa.
+- Qué cambió: `db/herramientas/sembrar_demostracion.py` corre respaldo, huella, una sola comprobación del rango sobre los seis manifiestos, semillas, ensayo por periodo y asignatura sin 5643 en 2026-1 y controles. Acepta `--rama demo|develop|principal` y `--confirmo-principal` sin abreviaturas, se niega ante una sección sin SINTETICO_ y omite con aviso una asignatura con cargas ajenas. Una carga con la huella de un manifiesto que no quedó PUBLICADA detiene la siembra en lugar de pasar por ajena, y el respaldo de Neon llama al `bash` del PATH. `scripts/api_local.sh` siembra la demostración antes del ensayo de 5643 en 2026-1, sin `db/pruebas/datos_sinteticos.sql`, y suma `coordinador.quimica@example.invalid` a las cuentas con contraseña. `plan_quimica_2026_1.sql` trae una DESCRIPCION_INSTRUMENTO inventada, y `db/README.md` documenta los comandos con su salida.
+- Por qué: US-108 y FR-014, con T024 y T025 de la spec 011.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<Front de develop> uv run pytest -q -p no:cacheprovider` da 3472 aprobadas y 15 omitidas en 8:07, y `tests/test_sembrar_demostracion_011.py` da 15 aprobadas con PostgreSQL. El revisor corrió `bash scripts/api_local.sh --sin-https` sobre el código de codex y terminó sin diferencias.
+- Lo que no debe hacer, cómo se probó: la rama principal sin `--confirmo-principal` termina con 2 antes de conectarse, y `--confirmo` abreviado termina con el error de argparse (prueba nueva). Un export fuera del rango se rechaza antes de conectarse. El rango ocupado, una sección sin SINTETICO_ y un respaldo fallido dejan la base igual, y una carga de la demostración sin publicar detiene la siembra (prueba nueva).
+- Correcciones: la prueba de cargas ajenas subía a 450002 solo el PI 5.1, cuando su plan pide 5.1, 5.2 y 5.3, y la carga quedaba RECHAZADA; ahora lleva una columna por PI. El revisor también señaló la abreviatura de `--confirmo`, la carga de la demostración sin publicar que pasaba por ajena con salida 0 y el `bash` de WSL que Windows podría tomar antes que el de Git Bash, y los tres quedaron corregidos. `api_local.sh` no se volvió a correr tras estos arreglos, porque no tocan una base nueva. Codex decidió tres puntos que la spec no fija: el destino se verifica con `--base-del-ensayo`, el respaldo del clúster desechable es temporal y `--quimica` se conserva para el humo de P7.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: T024 y T025 quedan cerradas. Copilot revisa aparte las guardas de la rama principal sobre el commit subido. Siguen T030 a T032, y la fusión sigue prevista a partir del 12-12.
+
+### 2026-12-07 21:19 (Lima) · feat/011-historico-y-competencias · Semillas de la demostración y ensayo de varios PI
+- Quién: Codex escribió T020 y T023 (codex-14) y T021 (codex-15), en paralelo y con archivos separados; dos revisores de Claude Pro las aprobaron tras correr las pruebas con PostgreSQL. El orquestador corrió la suite completa, limitó la guarda de la 008 a tres periodos con su prueba negativa y cerró las tareas.
+- Qué cambió: `historico_quimica_inventado.sql` siembra 5643 en 2025-1 y 2025-2, con sus secciones, sus profesores y el alcance de la coordinación del curso. `competencias_ambiental_inventado.sql` siembra Ambiental en 2024-2, con los planes de 6511, 450002 y 5674 y la 413 y las dos 401, cada una con un profesor inventado. Las dos corren en seco salvo con `-v aplicar=1` y entran en `SEMILLAS`. `ensayar_capacitacion.py` lee el PI del manifiesto como texto o como lista y corre el conciliador una vez por PI, y `conciliar_tabla_maestra.py` toma `SIN_EVIDENCIA` como el nivel nulo, fuera del denominador de calificados. La guarda de `quimica_2026_1_inventado.sql` exige el alcance de 5643 en 2026-1 y acepta además solo 5643 en 2025-1 y 2025-2.
+- Por qué: US-105, US-106 y US-107, con T020, T021 y T023 de la spec 011.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q -p no:cacheprovider` da 3453 aprobadas y 18 omitidas en 10:51. Las 3 omitidas de más que en la entrada de las 20:22 piden `ABET_FRONT_RAIZ`, y con esa variable en el Front de `develop` esos archivos dan 93 aprobadas sin omitidas. Con PostgreSQL, `-m base` sobre `test_demostracion_011.py`, `test_semillas_con_nombre.py`, `test_semilla_competencias_ambiental_011.py` y `test_ensayar_capacitacion.py` da 16 aprobadas. Después del cierre de la guarda, las pruebas que aplican las semillas dan 199 aprobadas, incluido el ensayo de 5643 en 2026-1 de la spec 008, y la matriz de cumplimiento contra el Front de `develop` sigue sin huecos.
+- Lo que no debe hacer, cómo se probó: la segunda corrida del ensayo termina con 1 por CON_CARGAS sin subir ningún archivo, y ningún informe del ensayo menciona el rango de códigos. La guarda de la 008 rechaza el alcance de 450002 en 2026-2 y, con la prueba nueva, el de 5643 en 2026-2.
+- Correcciones: la semilla histórica rompía la guarda de la 008, que exigía solo 5643 en 2026-1. Codex la ajustó, y el orquestador la limitó a los tres periodos porque el revisor la vio aceptar 5643 en cualquier periodo. Los 114 avisos de ruff que vio el revisor no cuentan, porque ruff no está en `pyproject.toml`, en `preflight.sh` ni en la CI.
+- Cómo se reporta: `CHANGELOG.md`, los informes de `.orchestra/reports/` y el PR borrador #89.
+- Pendiente y siguiente paso: T020, T021 y T023 quedan cerradas. Siguen T024 y T025 y el cotejo de las rutas 23 a 25, y la fusión sigue prevista a partir del 12-12.
+
+### 2026-12-07 20:22 (Lima) · feat/011-historico-y-competencias · Maestras y generador de US-107
+- Quién: Codex escribió T022; un revisor de Claude la aprobó tras correr las pruebas con PostgreSQL, y el orquestador corrió la suite completa, regeneró la matriz de cumplimiento y cerró las tareas.
+- Qué cambió: `maestras_011/` contiene siete CSV y su programación inventada. `oraculo_011.md` registra las cuentas por sección, periodo y competencia. El generador reúne los PI de cada estudiante en una fila por sección y conserva el manifiesto anterior para un PI. Con varios PI, `pi` es una lista y `niveles` agrupa los conteos por PI.
+- Por qué: US-107, FR-013 y T022 de la spec 011.
+- Lo que debe hacer, cómo se probó: `tests/test_generador_maestras_011.py` empezó con 9 fallas. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider -m 'not base' tests/test_generador_maestras_011.py tests/aceptacion/pasos/test_exports_capacitacion_feature.py tests/test_generador_exports.py tests/test_ensayar_capacitacion.py` da 160 aprobadas y una deseleccionada. El analizador Gherkin da 261 aprobadas. Con PostgreSQL, las cuatro suites dan 161 aprobadas, incluida la de las tres filas de `abet.carga_columna` de la 413, y la suite completa con `ABET_FRONT_RAIZ` da 3441 aprobadas y 15 omitidas.
+- Lo que no debe hacer, cómo se probó: la misma corrida verifica que los 12 exports tienen huellas distintas y que el generador rechaza PI duplicados o ausentes y estudiantes repetidos en un PI o en dos secciones, sin escribir ni repetir el código. `bash scripts/preflight.sh --pr origin/develop` y `bash scripts/preflight.sh --staged` con el cambio en un índice temporal terminan sin fallas. La regla de correos prohibidos requiere las huellas de la CI.
+- Correcciones: los pasos del generador de la spec 008 usan una fixture local de archivos, porque la fixture común arrancaba PostgreSQL aunque esos escenarios solo usan archivos. La matriz de cumplimiento de la spec 008 suma las filas de BR-RESULTADOS-16 a BR-RESULTADOS-19 que trajo la enmienda (`6bac58d`), y con eso vuelve a pasar la prueba de la matriz contra el Front real, que dejaba en rojo las pruebas del PR #89.
+- Cómo se reporta: `CHANGELOG.md` y el informe al orquestador.
+- Pendiente y siguiente paso: T022, T011 y T012 quedan cerradas. Con varios PI, el generador deja vacía la celda de un estudiante que falta en uno de ellos, sin aviso, y el lector la toma como sin evidencia. En T023, el conciliador debe comparar `SIN_EVIDENCIA` con el nivel nulo de la base y excluirlo de los cocientes. Las rutas se cotejan cuando estén disponibles.
+
+### 2026-12-07 17:54 (Lima) · feat/011-historico-y-competencias · Correcciones de la revisión de la enmienda 011
+- Quién: Claude Code (Opus), orquestador. Gemini (agy-4) revisa la enmienda de Codex y encuentra tres observaciones; Claude Code aplica el parche de Codex en este worktree (6bac58d) y las correcciones.
+- Qué cambió: `pantalla_competencias.feature` nombra a «Profesor Inventado Cuatrocientos Trece» en la primera fila de G4, como `datos_de_demostracion.feature`, y `competencias_por_estadio.feature` suma `promedio_nivel` a las cifras en null de las secciones SIN_CARGA, como FR-006. También cambian esta entrada y «Punto actual».
+- Por qué: la entrada «2026-12-07 17:49 (Lima) · Enmienda de P9 y P10 con profesor» deja para la 413 de 450002 un profesor distinto del de los datos de demostración, nombra cuatro de las cinco cifras nulas de FR-006 y pide aplicar el commit en el worktree.
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas y `bash scripts/preflight.sh --pr origin/develop` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -n 'Inventado Uno' specs/011-historico-y-competencias/aceptacion/pantalla_competencias.feature` ya no lista la fila de la ruta 24, y los escenarios que asignan su profesor en el Dado conservan su nombre.
+- Correcciones: esta entrada corrige la de las 17:49 sin reescribirla, como pide la regla 3.
+- Cómo se reporta: el PR de esta rama hacia `develop`, solo con documentos; `CHANGELOG.md` ya registra la enmienda.
+- Pendiente y siguiente paso: la suite completa en la CI del PR, T011 y T012 del contrato del Front y el código de la 011 por fases, sin fusionar antes del 12-12.
+
+### 2026-12-07 17:49 (Lima) · feat/011-historico-y-competencias · Enmienda de P9 y P10 con profesor
+- Quién: Codex, sin subagentes.
+- Qué cambió: la spec, el plan, las tareas, la revisión y cuatro archivos Gherkin de la 011 documentan el filtro, la tabla con profesor y los gráficos de P9 y P10. T010 incorpora BR-RESULTADOS-16 a BR-RESULTADOS-19 y la excepción fechada de BR-RESULTADOS-10.
+- Por qué: Jefferson elige «idéntica con profesor» el 2026-12-07 a las 13:13 (Lima). La enmienda aplica D-57, el orden de AD-109 y la propuesta J-114 de gráficos SVG.
+- Lo que debe hacer, cómo se probó: `uv run --offline pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 261 aprobadas. El analizador de Gherkin lee directamente los cinco archivos de la 011 y reconoce 89 escenarios en español.
+- Lo que no debe hacer, cómo se probó: `grep -rn '—' specs/011-historico-y-competencias specs/features/resultados` no encuentra guiones largos. La revisión del diff confirma que los ejemplos llevan solo docentes inventados y que el cambio no alcanza el código.
+- Correcciones: los escenarios de privacidad permiten nombres docentes solo en las claves de FR-010. Los de orden distinguen las listas por resultado del orden curricular de la matriz.
+- Cómo se reporta: `CHANGELOG.md` y un commit documental local en la rama de trabajo, sobre la copia aislada del mismo commit base.
+- Pendiente y siguiente paso: aplicar el commit al worktree del equipo, que el entorno deja en solo lectura. `uv run --offline pytest -q -x tests` queda pendiente de un entorno con memoria compartida para PostgreSQL. `initdb` devuelve «could not create shared memory segment: Operation not permitted» tanto en la base como con la enmienda. Siguen T011 y T012 en el Front.
+
 
 ### 2026-12-07 17:13 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
 - Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.

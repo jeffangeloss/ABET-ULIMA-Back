@@ -4,6 +4,16 @@
 # Las pantallas toman la paleta y la tipografía de la Universidad de Lima con contraste AA (US-119), los botones, los
 # campos y los mensajes toman su forma (US-121) y las tablas y los gráficos conservan su significado (US-122).
 #
+# Cambio del 2026-12-09, spec 011. P8 «Resumen del curso» pasa a replicar «Resumen Curso» del tablero de Stefanny
+# Montaño con el estilo de Power BI (design-system/abet-ulima/pages/tableros.md del Front), sin la barra de dos tramos ni
+# la tabla de la spec 009. Queda retirado el escenario «La línea de la meta se ve sobre cualquier tramo de la barra de
+# P8», porque esa barra ya no existe. «Las cabeceras de las tablas van en mayúsculas de 12 px y su nombre no cambia» pasa
+# a la tabla de P4, porque la del tablero lleva el estilo de Power BI, y «Los colores de los gráficos conservan su
+# significado» lee solo COLORES de P6, porque TRAMOS de P8 ya no existe. «Mensajes, espera y tarjetas de estado llevan un
+# borde completo y no una barra lateral» admite una sola excepción, el borde izquierdo de 3 px en tinta de la tabla del
+# tablero, que marca sin depender del color las celdas debajo de la meta y del tramo bajo (WCAG 1.4.1) y no es la barra
+# de estado de un mensaje.
+#
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
 #
 # Vocabulario de los pasos.
@@ -72,7 +82,8 @@ Característica: Paleta, tipografía, controles y datos con la identidad de la u
     Dado Mensaje, Espera, la franja de ComoVaSuSeccion y las tarjetas de estado de P4 y P5
     Cuando una prueba lee sus clases
     Entonces cada uno lleva un borde completo del color de su tono
-    Y ninguna clase de src/componentes ni de src/pantallas pone un borde de color en un solo lado
+    Y ninguna clase de src/componentes ni de src/pantallas pone un borde de color en un solo lado, salvo TablaDelTablero
+    Y TablaDelTablero solo pone el borde izquierdo de 3 px en tinta, que marca las celdas debajo de la meta y del tramo bajo
 
   @spec014 @corte1 @US-121 @delegado_a_vitest
   Escenario: Los campos conservan la etiqueta, el orden y el error de hoy
@@ -84,23 +95,16 @@ Característica: Paleta, tipografía, controles y datos con la identidad de la u
 
   @spec014 @corte1 @US-122 @playwright
   Escenario: Las cabeceras de las tablas van en mayúsculas de 12 px y su nombre no cambia
-    Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" en P8
+    Dado una sesión de "docente701@example.invalid" con rol "PROFESOR" en P4
     Cuando Playwright lee el estilo calculado de cada th de thead
     Entonces text-transform es uppercase y el tamaño es 12 px
-    Y getByRole("columnheader", { name: "Sección", exact: true }) encuentra su cabecera
+    Y getByRole("columnheader", { name: "Estado", exact: true }) encuentra su cabecera
     Pero los th de fila del cuerpo de la tabla no van en mayúsculas
 
   @spec014 @corte1 @US-122 @delegado_a_vitest
   Escenario: Los colores de los gráficos conservan su significado
-    Dado COLORES de src/pantallas/MisLogros.tsx y TRAMOS de src/pantallas/ResumenCurso.tsx
+    Dado COLORES de src/pantallas/MisLogros.tsx
     Cuando una prueba los lee
     Entonces el verde "en la meta" sigue en #047857 y el ámbar "debajo" sigue en #B45309
-    Y los niveles de P6 y los tramos de P8 conservan sus azules
+    Y los niveles de P6 conservan sus azules
     Y el fondo de las barras es #E6E6E6, con al menos 3 a 1 contra el verde, el ámbar y la meta
-
-  @spec014 @corte1 @US-122 @delegado_a_vitest
-  Escenario: La línea de la meta se ve sobre cualquier tramo de la barra de P8
-    Dado la línea de la meta #0F172A, que sobre el tramo esperado #1E3A8A da 1,72 a 1
-    Cuando P8 dibuja la barra de un PI con el porcentaje sobre la meta
-    Entonces la línea de la meta lleva un contorno blanco de 1 px
-    Y el blanco tiene al menos 3 a 1 contra los dos tramos de la barra

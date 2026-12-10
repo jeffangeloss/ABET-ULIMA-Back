@@ -36,6 +36,7 @@ acceso.coordinacion_alcance y las tablas de organización y catálogo que db/pla
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -90,6 +91,13 @@ _VISIBLES = (
     + _ALCANCE
     + " AND pe.codigo = %(periodo)s ORDER BY a.codigo, s.numero"
 )
+# Las secciones de varios periodos en una sola consulta, con el mismo alcance de _ALCANCE y sin la condición de un solo
+# periodo de _VISIBLES (AD-250). Salen en orden de periodo, de asignatura y de número.
+_VISIBLES_EN_PERIODOS = (
+    "SELECT s.seccion_id, pe.codigo AS periodo, a.codigo AS asignatura, a.nombre AS asignatura_nombre, s.numero"
+    + _ALCANCE
+    + " AND pe.codigo = ANY(CAST(%(periodos)s AS text[])) ORDER BY pe.anio, pe.ciclo, a.codigo, s.numero"
+)
 _UNA = "SELECT 1" + _ALCANCE + " AND s.seccion_id = %(seccion)s"
 _ALGUNAS = "SELECT s.seccion_id" + _ALCANCE + " AND s.seccion_id = ANY(CAST(%(secciones)s AS int[]))"
 _PERIODOS = ("SELECT pe.codigo" + _ALCANCE
@@ -128,6 +136,20 @@ def secciones_visibles(conexion: Connection[Any], usuario_id: int, periodo: str)
     parametros = {"usuario": usuario_id, "periodo": periodo, "coordinador_alcanza": True, "docente_alcanza": False}
     with conexion.transaction(), conexion.cursor(row_factory=class_row(SeccionVisible)) as cursor:
         return cursor.execute(_VISIBLES, parametros).fetchall()
+
+
+def secciones_visibles_en_periodos(
+    conexion: Connection[Any], usuario_id: int, periodos: Sequence[str],
+) -> list[SeccionVisible]:
+    """Secciones de los periodos dados que el usuario ve, por periodo, asignatura y número (AD-250, ruta 28).
+
+    Es secciones_visibles() sin repetir la consulta por periodo: usa la misma condición de alcance, así que el tablero y las
+    demás rutas no discrepan. Con periodos vacíos, o con un usuario inactivo o que no existe, la lista sale vacía.
+    """
+    parametros = {"usuario": usuario_id, "periodos": list(periodos), "coordinador_alcanza": True,
+                  "docente_alcanza": False}
+    with conexion.transaction(), conexion.cursor(row_factory=class_row(SeccionVisible)) as cursor:
+        return cursor.execute(_VISIBLES_EN_PERIODOS, parametros).fetchall()
 
 
 def periodos_visibles(conexion: Connection[Any], usuario_id: int) -> list[str]:
