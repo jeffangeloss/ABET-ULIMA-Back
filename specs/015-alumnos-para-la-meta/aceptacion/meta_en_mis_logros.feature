@@ -1,7 +1,8 @@
 # language: es
 #
 # Escenarios de aceptación de US-127 de la spec 015-alumnos-para-la-meta (épica EP-15, propuesta). P6 «Mis logros por
-# SO» suma a cada PI la misma frase de alumnos que la tarjeta de P4, con las cifras de la ruta 12.
+# SO» suma a cada PI la misma frase de alumnos que P4, con las cifras de la ruta 12. Desde la spec 021, del 2026-12-10, P4
+# escribe la frase en el panel de cada PI de «Análisis por indicador» y no en una tarjeta.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
 #
@@ -34,6 +35,8 @@ Característica: La misma frase de la meta en Mis logros por SO
 
   # Cambio del 2026-12-10 (spec 020, G1-097 a G1-100 y N-01). Solo el PI que no llega a la meta lleva frase, y el título de P6 dice
   # «Student Outcome (SO)». El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «la frase de alumnos de cada PI es la misma» y «Mis logros por SO».
+  # Cambio del 2026-12-10 (spec 021, US-247). En P4 la frase va en el panel de cada PI y no en una tarjeta. El título y los pasos
+  # del escenario no cambian.
   @spec015 @corte1 @US-127 @delegado_a_vitest
   Escenario: P4 y P6 escriben la misma frase con las mismas cifras
     Dado la misma 412 de 450002 en la respuesta simulada de la ruta 12 y en la de la ruta 13

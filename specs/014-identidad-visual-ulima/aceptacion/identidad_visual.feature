@@ -77,9 +77,11 @@ Característica: Paleta, tipografía, controles y datos con la identidad de la u
     Y botonSecundario usa el fondo superficie, el borde tinta y el texto tinta
     Pero ninguna de las dos pone el texto en mayúsculas
 
+  # Cambio del 2026-12-10 (spec 021, J-161). La franja de ComoVaSuSeccion sale y su texto pasa a la leyenda de la tabla. El título
+  # del escenario no cambia. Su paso decía «Dado Mensaje, Espera, la franja de ComoVaSuSeccion y las tarjetas de estado de P4 y P5».
   @spec014 @corte1 @US-121 @delegado_a_vitest
   Escenario: Mensajes, espera y tarjetas de estado llevan un borde completo y no una barra lateral
-    Dado Mensaje, Espera, la franja de ComoVaSuSeccion y las tarjetas de estado de P4 y P5
+    Dado Mensaje, Espera y las tarjetas de estado de P4 y P5
     Cuando una prueba lee sus clases
     Entonces cada uno lleva un borde completo del color de su tono
     Y ninguna clase de src/componentes ni de src/pantallas pone un borde de color en un solo lado, salvo TablaDelTablero

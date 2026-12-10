@@ -35,13 +35,9 @@ Característica: Los documentos citan los textos nuevos y una prueba cuida que n
       | docs/capacitacion/guia_ambiental.md |
       | docs/capacitacion/guia_quimica.md   |
 
-  @spec020 @corte1 @US-231 @delegado_a_vitest
-  Escenario: La guía de Ambiental describe la tarjeta de la meta con la leyenda nueva y sin el excedente
-    Dado la guía "docs/capacitacion/guia_ambiental.md" del Front
-    Cuando se lee su párrafo de «Cómo va su sección»
-    Entonces cita, en este orden, «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta»
-    Y dice cuántos alumnos le faltaron a la sección para la meta sin hablar de los que sobraron
-    Y no cita «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» ni «Borde grueso, ahí se cumple la meta»
+  # El escenario «La guía de Ambiental describe la tarjeta de la meta con la leyenda nueva y sin el excedente» se retira el
+  # 2026-12-10 con la spec 021 (US-245), porque la tarjeta y su leyenda salen de P4. Lo reemplaza «La guía de Ambiental describe
+  # P4 con la tabla sola, la descripción, las cifras y las pestañas» de specs/021-p4-tabla-y-pestanas/aceptacion/documentos.feature.
 
   @spec020 @corte1 @US-231 @delegado_a_vitest
   Esquema del escenario: Cada guía cita el aviso provisional sin la orden de no usar
@@ -62,13 +58,16 @@ Característica: Los documentos citan los textos nuevos y una prueba cuida que n
     Entonces el primero cita el botón «Ver mis logros por SO» y llama a la pantalla «Mis logros por Student Outcome (SO)»
     Y el segundo sigue citando «Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.»
 
+  # Cambio del 2026-12-10 (spec 021, US-245). La rejilla y su leyenda salen de P4 y del MASTER.md. El título del escenario no
+  # cambia. Su paso sumaba «las filas de la rejilla y de la leyenda dicen, en este orden, «Alumno que llegó al nivel esperado»,
+  # «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que
+  # la sección llega a la meta»».
   @spec020 @corte1 @US-232 @delegado_a_vitest
   Escenario: El MASTER.md fija cada decisión de los textos y la lista de chequeo
     Dado "design-system/abet-ulima/MASTER.md" del Front
     Cuando se lee su sección de textos
     Entonces trae una fila por cada decisión de J-150 a J-158, cada una con su maestro o con «sin maestro»
     Y la lista de chequeo de su sección 5 nombra las señales T01 a T16
-    Y las filas de la rejilla y de la leyenda dicen, en este orden, «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta»
     Y el MASTER.md no trae ninguna frase de la lista cerrada de frases retiradas del Front fuera de una línea de un cambio fechado
 
   @spec020 @corte1 @US-233 @delegado_a_vitest

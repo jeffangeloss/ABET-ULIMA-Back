@@ -271,6 +271,9 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
 
   # Cambio del 2026-12-10 (spec 020, G1-140 y G1-141, J-152). La franja de P4 dice «las reglas de la carrera», sin el código del
   # conjunto. El título del escenario no cambia. Su fila decía, hasta el 2026-12-09, «con el texto de su conjunto de reglas».
+  # Cambio del 2026-12-10 (spec 021, J-161). El texto provisional pasa del recuadro sobre la tabla a la leyenda de la tabla, sobre la
+  # del semáforo. El título del escenario no cambia. Sus filas decían «muestra sobre la tabla la franja de la constancia y del R-17,
+  # con el texto de las reglas de la carrera» y «no muestra la franja».
   @US-46 @spec005 @corte1 @delegado_a_vitest
   Esquema del escenario: La franja provisional depende de la respuesta
     Dado una respuesta de la ruta 13 con provisional <valor>
@@ -279,8 +282,8 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
 
     Ejemplos:
       | valor     | resultado                                                                                                                       |
-      | verdadero | muestra sobre la tabla la franja de la constancia y del R-17, con el texto de las reglas de la carrera                          |
-      | falso     | no muestra la franja                                                                                                            |
+      | verdadero | muestra bajo la tabla, sobre la leyenda del semáforo, el texto de la constancia y del R-17 con las reglas de la carrera, sin recuadro |
+      | falso     | no muestra el texto provisional                                                                                                      |
 
   # Cambio del 2026-12-10 (spec 020, G1-131, J-156). El conteo lleva su unidad. El título del escenario no cambia. Su paso decía,
   # hasta el 2026-12-09, «Sin calificaciones (11 sin evidencia)».

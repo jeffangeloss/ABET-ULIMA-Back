@@ -21,6 +21,8 @@ Característica: La franja y los hallazgos hablan de las reglas de la carrera
   franja diga solo que los resultados son provisionales y por qué, sin el código interno del conjunto ni una orden
   seca, para entenderla con una sola lectura.
 
+  # Cambio del 2026-12-10 (spec 021, J-161). En P4 la franja es el texto bajo la tabla de niveles, sobre la leyenda del
+  # semáforo, y no un recuadro. El título y los pasos del escenario no cambian.
   @spec020 @corte1 @US-220 @delegado_a_vitest
   Esquema del escenario: Con las reglas en borrador, la franja de P4 y la de P6 no traen el código del conjunto
     Dado el docente410@example.invalid con la 410 de 450002 publicada con R-2026-BORRADOR en BORRADOR
@@ -33,6 +35,8 @@ Característica: La franja y los hallazgos hablan de las reglas de la carrera
       | «Resultado de la carga» de esa carga   |
       | «Mis logros por Student Outcome (SO)»  |
 
+  # Cambio del 2026-12-10 (spec 021, J-161). En P4 la franja es el texto bajo la tabla de niveles, sobre la leyenda del
+  # semáforo, y no un recuadro. El título y los pasos del escenario no cambian.
   @spec020 @corte1 @US-220 @delegado_a_vitest
   Escenario: Con las reglas aprobadas e incompletas, la franja lo dice sin el código del conjunto
     Dado la respuesta simulada de la ruta 13 de una carga con provisional verdadero, conjunto_reglas "R-PRUEBA-INCOMPLETO" y conjunto_reglas_estado "APROBADO"

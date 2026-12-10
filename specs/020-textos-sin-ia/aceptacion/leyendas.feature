@@ -9,24 +9,14 @@
 # - Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la respuesta simulada de la ruta 13.
 # - La rejilla dibuja primero a los alumnos que llegaron al nivel esperado, después a los que le faltaron a la sección
 #   para llegar a la meta y al final a los demás, y la barra de la meta va en el cuadrito número alumnos_para_la_meta.
+#
+# Retirada parcial del 2026-12-10, spec 021 (US-242). La rejilla y su leyenda salen de P4 con las tarjetas, así que quedan
+# retirados los escenarios «La leyenda de los cuadritos dice qué significa cada muestra, en orden y como lista» y «Ningún
+# rótulo de la leyenda describe cómo se dibuja la muestra». Este archivo conserva el de la leyenda del semáforo.
 
 Característica: Las leyendas dicen qué significa cada muestra
-  Como profesor que mira los cuadritos y los colores de P4, quiero que cada muestra de la leyenda diga qué significa,
-  para leer la rejilla y el semáforo sin adivinar.
-
-  @spec020 @corte1 @US-222 @delegado_a_vitest
-  Escenario: La leyenda de los cuadritos dice qué significa cada muestra, en orden y como lista
-    Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
-    Cuando abre «Resultado de la carga» de esa carga
-    Entonces una sola lista «Leyenda de los cuadritos», antes de las tarjetas, tiene cuatro elementos
-    Y dicen, en este orden, «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta»
-    Y cada muestra se distingue por su borde o su relleno, sin depender del color, también con colores forzados
-
-  @spec020 @corte1 @US-222 @delegado_a_vitest
-  Escenario: Ningún rótulo de la leyenda describe cómo se dibuja la muestra
-    Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
-    Cuando abre «Resultado de la carga» de esa carga
-    Entonces la leyenda no dice «Lleno», «Vacío», «borde doble» ni «Borde grueso»
+  Como profesor que mira los colores de P4, quiero que cada muestra de la leyenda diga qué significa, para leer el
+  semáforo sin adivinar.
 
   @spec020 @corte1 @US-222 @delegado_a_vitest
   Esquema del escenario: La leyenda del semáforo dice qué significa cada color

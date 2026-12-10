@@ -130,7 +130,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
 | BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
-| BR-MEJORA-16 | mejora | 13 | Ninguna | Con escenario |
+| BR-MEJORA-16 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-17 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-18 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-19 | mejora | 9 | test_br_mejora_19_y_20_violacion_lleva_cada_check_de_las_listas_a_su_422, test_br_mejora_19_y_20_violacion_no_traga_un_check_ajeno, test_br_mejora_19_un_pi_repetido_manda_sobre_una_categoria_ajena, test_br_mejora_19_una_categoria_ajena_manda_sobre_una_repetida_en_otra_lista, test_br_mejora_19_el_esquema_openapi_de_la_ruta_15_nombra_las_dos_listas_de_categorias, tests/test_api_mejora.py | Con escenario |
@@ -140,6 +140,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-23 | mejora | 2 | Ninguna | Con escenario |
 | BR-MEJORA-24 | mejora | 4 | test_crear_rol_app_antes_de_v1_17, test_us143_el_bloque_do_final_de_v1_17_da_execute_al_rol_que_existe, test_us143_el_bloque_do_final_de_v1_17_no_falla_ni_concede_si_el_rol_no_existe, tests/test_mejora_base.py | Con escenario |
 | BR-MEJORA-25 | mejora | 5 | Ninguna | Con escenario |
+| BR-MEJORA-26 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-27 | mejora | 17 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
