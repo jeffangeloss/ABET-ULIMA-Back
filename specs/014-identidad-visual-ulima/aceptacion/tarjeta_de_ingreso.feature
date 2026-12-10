@@ -20,7 +20,7 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
   universidad, el nombre del sistema y el formulario, como el de IQBF, para reconocer el sistema oficial y entrar sin
   distracciones.
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: La tarjeta muestra el logo, la sigla, la frase y la franja
     Dado ninguna sesión abierta
     Cuando se abre P1
@@ -30,7 +30,7 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Y el título de nivel 1 "Ingreso" recibe el foco y está oculto a la vista
     Pero la imagen no es un enlace ni toma el foco
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: P1 no muestra el encabezado común ni el borde de la página
     Dado ninguna sesión abierta
     Cuando se abre P1
@@ -38,7 +38,7 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Y la raíz de la página no lleva el borde marca
     Pero después de ingresar como "docente701@example.invalid", P2 muestra el encabezado común con el logo, el borde marca y "Salir"
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: Los campos llevan su rótulo y el foco sigue el orden visual
     Dado ninguna sesión abierta
     Cuando se abre P1
@@ -46,7 +46,7 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Y el orden del foco es el correo, la contraseña, "Mostrar" e "Ingresar"
     Pero ningún campo usa un texto de ejemplo en lugar de su rótulo
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: «Mostrar» deja ver la contraseña y «Ocultar» la vuelve a esconder
     Dado P1 con "clave-de-prueba-1" escrita en la contraseña
     Cuando se pulsa "Mostrar"
@@ -56,7 +56,7 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Entonces el campo vuelve a contraseña y el botón dice "Mostrar", con el nombre accesible "Mostrar contraseña"
     Pero ningún clic envía el formulario ni llama a la API
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: Un ingreso fallido esconde otra vez la contraseña y conserva el correo
     Dado P1 con "docente701@example.invalid" en el correo y "clave-de-prueba-1" visible con "Mostrar"
     Cuando se pulsa "Ingresar" y la API responde 401 con "Correo o contraseña incorrectos."
@@ -64,20 +64,20 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Y el correo conserva "docente701@example.invalid"
     Y la contraseña queda vacía, de tipo contraseña, y el botón dice "Mostrar"
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: El aviso de la sesión vencida va dentro de la tarjeta
     Dado una sesión que venció con el texto "La sesión venció. Ingrese otra vez."
     Cuando se abre P1
     Entonces el aviso aparece dentro de la tarjeta, después de la franja y antes del campo de correo
 
-  @spec014 @US-288 @delegado_a_vitest
+  @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: P1 no ofrece «¿Olvidó su contraseña?» ni ningún enlace
     Dado ninguna sesión abierta
     Cuando se abre P1
     Entonces la página no contiene el texto "¿Olvidó su contraseña?" ni ningún enlace
     Y el párrafo de D-85 va dentro de la tarjeta, después del formulario
 
-  @spec014 @US-288 @playwright
+  @spec014 @corte1 @US-288 @playwright
   Esquema del escenario: La tarjeta queda centrada y sin desborde
     Dado ninguna sesión abierta
     Cuando la ventana mide <ancho> por <alto> px y se abre P1
