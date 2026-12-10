@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (7216c98) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
+- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/back-version-080`
 - **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
-- **Último cambio**: la docstring de la ruta 28, la spec 011 y la spec viva de resultados precisan que una carrera fuera del alcance deja vacías `secciones` y `filas`, no `carreras` (revisión de Copilot). Antes: la ruta 28 con la enmienda de la spec 011.
+- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
-- **Siguiente paso**: el PR #89 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #69 del Front y la versión 0.8.0. De la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
+- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` antes que el Front 0.8.0, que llama a la ruta 28.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 20:03 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: `VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py` pasan a 0.8.0 y `CHANGELOG.md` abre «[0.8.0] - 2026-12-09» con la ruta 28 del tablero de la spec 011 (PR #89). No cambia código.
+- Por qué: publicar en Production el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas al tablero de Power BI de Stefanny.
+- Lo que debe hacer, cómo se probó: el guion del cambio exige un solo 0.7.0 en cada archivo que toca y una sección 0.8.0 con cambios; la CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera del número de versión, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la versión 0.8.0 en `main` con el tag `v0.8.0` y la comprobación de Production.
 
 ### 2026-12-09 19:47 (Lima) · feat/011-historico-y-competencias · La carrera fuera del alcance, sin ambigüedad
 - Quién: Claude Code (Opus), con la revisión externa de Copilot (solo lectura, por `gh`) sobre los PR #69 del Front y #89 del Back, que dejó un solo hallazgo, de severidad baja.
