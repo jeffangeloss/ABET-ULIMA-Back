@@ -19,7 +19,7 @@ La enmienda del 2026-12-09 continúa la numeración. Las historias nuevas son US
 
 Siglas y términos. Las de las specs 001 a 010 valen aquí. El indicador de desempeño (performance indicator, PI) y el resultado del estudiante (student outcome, SO) conservan su sentido. «Nivel esperado o superior» nombra lo que el tablero llama «Aprobados» o «3-4». Una «medición» es el nivel de un estudiante en un PI de una carga PUBLICADA (`uq_medicion` sobre carga, PI y estudiante), y es la unidad de P10. El «estadío» es el nivel de la asignatura en la malla para una competencia (INICIAL, REFUERZO o LOGRADO de `abet.asignatura_competencia`), que el tablero llama «Nivel Asignatura».
 
-Los escenarios viven en `specs/011-historico-y-competencias/aceptacion/`, en español (`# language: es`), en tres archivos. `tablero_de_la_coordinacion.feature` contiene US-187, US-189 y el escenario de PostgreSQL de US-188, `pantallas_del_tablero.feature` US-180 a US-186 y los demás escenarios de US-188, y `datos_de_demostracion.feature` US-105 a US-108. Los cuatro archivos de la primera forma (`evolucion_del_curso.feature`, `pantalla_evolucion_del_curso.feature`, `competencias_por_estadio.feature` y `pantalla_competencias.feature`) se borran con US-100 a US-104. La revisión por refutación está en `revision-historias.md`.
+Los escenarios viven en `specs/011-historico-y-competencias/aceptacion/`, en español (`# language: es`), en tres archivos. `tablero_de_la_coordinacion.feature` contiene US-187, US-189 y el escenario de PostgreSQL de US-188, `pantallas_del_tablero.feature` US-180 a US-186 y los demás escenarios de US-188, y `datos_de_demostracion.feature` US-105 a US-108. Cambio del 2026-12-10: `leyenda_de_competencias.feature` suma US-235 con 6 escenarios, 5 en pytest-bdd y 1 en Vitest, y son cuatro archivos vigentes. Los cuatro archivos de la primera forma (`evolucion_del_curso.feature`, `pantalla_evolucion_del_curso.feature`, `competencias_por_estadio.feature` y `pantalla_competencias.feature`) se borran con US-100 a US-104. La revisión por refutación está en `revision-historias.md`.
 
 ## Datos inventados de la demostración
 
@@ -128,6 +128,23 @@ El pedido del 2026-12-09 reemplaza la decisión «idéntica con profesor» del 2
 El clic en una columna, una tajada o una fila del tablero filtra los demás visuales. El sistema no lo replica y se filtra solo con los segmentadores, lo que Jefferson decide en J-131 (AD-252).
 
 ## Clarifications
+
+### Cambio del 2026-12-10, leyenda de competencias en P8
+
+Pedido de Jefferson del 2026-12-10. P8 «Resumen del curso» debe decir a los coordinadores el nombre de cada competencia (G4, G8...) y su Student Outcome, que el tablero de Stefanny no dice. El ejemplo real de Ambiental es 450002, con G4 «Trabajo colaborativo» para el SO 5 y G8 «Comportamiento ético» para el SO 4, y 450003, con E1 para el SO 1 y G2 sin SO.
+
+- Q: ¿Dónde va el texto? → A: En una leyenda de competencias debajo del lienzo de P8, fuera de él. El lienzo sigue idéntico al .pbix (AD-243, FR-024 y FR-027), y la leyenda no suma ni cambia una tarjeta, un gráfico ni una tabla de la página.
+- Q: ¿Qué cambia en la ruta 28? → A: Cada elemento de `competencias` de una fila suma `nombre` (`abet.competencia.nombre`) y `so`, los números de `abet.competencia_so` de esa versión de catálogo en orden ascendente, y cada fila suma `so_descripcion` (`abet.so.descripcion` del SO de la fila). La lista cerrada de la sección 17.2 pasa de 12 a 13 claves por fila y de 2 a 4 por competencia (FR-109 y BR-RESULTADOS-22).
+- Q: ¿Qué pasa con una competencia sin SO, como G2? → A: Con la consulta vigente no sale en ninguna fila, porque cada fila toma solo las competencias que aportan al SO de su PI (BR-RESULTADOS-17). `so` vale `[]` solo si ese filtro cambia, y la prueba comprueba que G2 asignada a una asignatura no sale y que ninguna lista `so` sale vacía. Si la coordinación quiere ver G2 en la leyenda, hace falta una decisión sobre qué filas la traen (J-163).
+
+### Enmienda del 2026-12-10, ancho estable de la página
+
+Pedido de Jefferson del 2026-12-10, con una captura de P8 en la cuenta de la coordinación: «veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor». La medición con la API simulada da a 1100 px el logo, el menú y el título en 186 px en P2, P5, P6 y P7 y en 24 px en P8 y P9, porque el contenedor de `App.tsx` pasaba de `max-w-3xl` centrado a 1920 px.
+
+- Q: ¿Qué cambia de AD-243 y de FR-027? → A: La variante ancha deja de ser solo de P8 a P10. La cabecera y el contenedor miden hasta 1920 px en todas las pantallas, P8, P9 y P10 usan todo ese ancho, y las demás ponen su contenido en una columna de `max-w-3xl` alineada a la izquierda del marco. El canal de la barra vertical no se reserva, porque el navegador de las pruebas oculta la barra y aun así resta su canal, y con las barras clásicas de Windows esa barra solo corre el borde derecho.
+- Q: ¿Cambian los datos, las rutas o los textos? → A: No. Cambia solo la posición del contenido en las pantallas angostas desde unos 800 px de ancho de ventana, que dejan su centrado y quedan alineadas con el logo. A 375 px nada cambia.
+- Cambio del 2026-12-10, spec 021 (US-246, J-162). Jefferson pide después «colocarlo todo a la izquierda no ayuda, necesito que esté centrado», así que la columna de `max-w-3xl` de P1 a P7 y P11 vuelve a ir centrada dentro del marco de 1920 px. La cabecera y el menú siguen en el mismo lugar en todas las pantallas, P8, P9 y P10 siguen con todo el ancho, y el título se mueve solo al entrar a un tablero.
+- Q: ¿Cómo se comprueba? → A: Con `e2e/ancho_estable.spec.ts` del Front, que recorre el menú de la coordinación a 375, 1100 y 1920 px y exige la misma posición de la cabecera, del menú, del `main` y del título en cada pantalla, y con una prueba de Vitest que falla con el contenedor anterior. Las reglas visuales quedan en `design-system/abet-ulima/MASTER.md` del Front.
 
 ### Decisión del 2026-12-07 a las 13:13 (Lima)
 
@@ -541,6 +558,28 @@ La coordinación escribe parte del código de una competencia y P9 suma solo las
 
 ---
 
+### US-235: P8 dice el nombre y el SO de cada competencia (Priority: P1)
+
+Como coordinación, quiero que P8 diga el nombre de cada competencia y el Student Outcome al que responde, para leer «G4 · Trabajo colaborativo» y, debajo, «SO 5» con su descripción, sin buscar la tabla de equivalencias.
+
+**Why this priority**: Jefferson lo pide el 2026-12-10, porque el tablero de Stefanny muestra G4 y G8 sin decir qué son. Es una leyenda fuera del lienzo y no cambia lo que replica el .pbix.
+
+**Independent Test**: en el clúster desechable, la fila de 6511-401 en el PI 3.1 trae `{"codigo": "G3", "estadio": "INICIAL", "nombre": "Comunicación efectiva", "so": [3]}` y la del PI 5.1 trae G4 con `"so": [5]`, y cada fila trae la descripción de su SO en la versión de catálogo de su carrera.
+
+**Base**: `abet.competencia`, `abet.competencia_so`, `abet.so` y `abet.catalogo_vigencia`, sin migración. `abet_carga/resultados.py` (`filas_del_tablero()`), BR-RESULTADOS-17 y BR-RESULTADOS-22.
+**Pantalla**: P8, con la leyenda debajo del lienzo.
+
+**Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/leyenda_de_competencias.feature`):
+
+1. **Cada competencia de una fila trae su nombre y el SO al que aporta**, con G3 en el SO 3 y G4 en el SO 5.
+2. **Una competencia que aporta a dos SO trae los dos en orden ascendente**, con G4 en [3, 5].
+3. **Una competencia sin SO no sale en ninguna fila y ninguna lista de SO sale vacía**, con G2 asignada a 6511.
+4. **Cada fila trae la descripción del SO de su catálogo**, la del SO 3 y la del SO 5 de AMB-2026.
+5. **La descripción del SO es la de la versión de catálogo de la carrera de la carga**, la del SO 6 de IND-2026 y no la de AMB-2026.
+6. **P8 muestra una leyenda con el nombre y el SO de cada competencia fuera del lienzo** (Vitest).
+
+---
+
 ### US-187: La ruta 28 entrega las filas del tablero (Priority: P1)
 
 La coordinación recibe una fila por PI de cada carga publicada de su alcance, con los profesores de cada sección, y P8, P9 y P10 filtran y suman esas filas en el navegador. Absorbe C-181.
@@ -665,8 +704,10 @@ Casos límite de la enmienda del 2026-12-09.
 - **FR-024** P8 dibuja los visuales de «Resumen Curso» de la sección «Equivalencias con el tablero», con las cifras de FR-021 y FR-022. La tabla ordena por profesor descendente y colorea el porcentaje con `enMeta` de la sección, sin color y con «Sin meta definida» si es nulo, y cada color lleva su texto «En la meta» o «Debajo de la meta». Una sección sin profesor se nombra «(En blanco)» y una con dos suma a cada uno de ellos en el gráfico de columnas. El título, la franja «Cifras provisionales.» y el botón del R-18 quedan sobre el lienzo (AD-244).
 - **FR-025** P9 dibuja el gráfico de área del promedio y el de líneas de aprobados y desaprobados, con los periodos ordenados por su primera medida de mayor a menor y el desempate por año y ciclo. No trae tabla de secciones ni barras.
 - **FR-026** P10 dibuja el área, las barras de secciones aprobadas y no aprobadas, la barra al 100 % y la tabla de secciones con su fila Total. La tabla ordena por porcentaje descendente y colorea con el corte del mínimo más el 80 % de la diferencia, con todas las filas en el tramo alto si el rango es 0, sin color si el porcentaje es nulo, y escribe el veredicto de la meta aparte (AD-244). Solo la cuenta COORDINADOR con alcance CARRERA la ve.
-- **FR-027** P8, P9 y P10 usan una variante ancha del contenedor. Desde 1180 px de ancho el lienzo es una caja 16:9 con cada visual en porcentajes de su caja del `.pbix`, y por debajo es una columna, sin escalar el texto, que se fija en píxeles y no baja de 12 px (AD-243). Los colores son los tokens `tablero-*` con sus pares probados en `estilos.ts`, y la serie dos conserva su relleno #D2B04C con un borde de 1 px #8C6D1F. Los títulos son los de Power BI en español y el formato de cada medida sigue la tabla de la sección 5 de `tableros.md` (AD-246). Cada gráfico es un `svg` con `role="img"` y una tabla `sr-only` con sus cifras, ningún estado depende solo del color y nada se anima. Con un solo periodo, el área y las líneas dibujan solo sus marcadores. J-114 sigue vigente, con SVG dibujado en el Front sin dependencias nuevas.
+- **FR-027** P8, P9 y P10 usan todo el ancho del contenedor, que desde la enmienda del 2026-12-10 mide hasta 1920 px en todas las pantallas, con las demás en una columna de `max-w-3xl` alineada a la izquierda, centrada desde el cambio del 2026-12-10 de la spec 021 (J-162). Desde 1180 px de ancho el lienzo es una caja 16:9 con cada visual en porcentajes de su caja del `.pbix`, y por debajo es una columna, sin escalar el texto, que se fija en píxeles y no baja de 12 px (AD-243). Los colores son los tokens `tablero-*` con sus pares probados en `estilos.ts`, y la serie dos conserva su relleno #D2B04C con un borde de 1 px #8C6D1F. Los títulos son los de Power BI en español y el formato de cada medida sigue la tabla de la sección 5 de `tableros.md` (AD-246). Cada gráfico es un `svg` con `role="img"` y una tabla `sr-only` con sus cifras, ningún estado depende solo del color y nada se anima. Con un solo periodo, el área y las líneas dibujan solo sus marcadores. J-114 sigue vigente, con SVG dibujado en el Front sin dependencias nuevas.
 - **FR-028** La §17 del contrato del Front describe la ruta 28 con su lista cerrada y un ejemplo inventado, y su sección 17.3 describe cómo suma el Front. ADR-011 registra la decisión y reemplaza los diseños `p9-evolucion.md` y `p10-competencias.md` por `tableros.md`. Las rutas 23 a 25, `profesor_valido()` y sus pruebas se retiran antes de publicarse, `profesores_por_seccion()` de `app/evolucion.py` se conserva, y las rutas 20 y 21 siguen publicadas (AD-245).
+- **FR-109** Cambio del 2026-12-10 (US-235, AD-306). Cada elemento de `competencias` de una fila de la ruta 28 trae `codigo`, `estadio`, `nombre` (`abet.competencia.nombre`) y `so`, la lista de enteros de todos los SO de `abet.competencia_so` de esa competencia en la misma versión de catálogo, ascendentes y `[]` si no hubiera ninguno. Cada fila trae `so_descripcion`, la `abet.so.descripcion` del SO de la fila en la versión de catálogo vigente de la carrera de su carga. La lista cerrada de la fila pasa a 13 claves y la de la competencia a 4 (BR-RESULTADOS-22).
+- **FR-130** Cambio del 2026-12-10 (US-235, J-159). P8 muestra debajo del lienzo una leyenda de competencias con el código, el nombre y los SO de cada competencia que traen sus filas, sin cambiar ninguna tarjeta, gráfico ni tabla del lienzo, que sigue idéntico al .pbix (FR-024).
 
 ## Success Criteria *(mandatory)*
 
@@ -706,6 +747,8 @@ De Jefferson (J).
 | J-130 | Con qué se colorea el porcentaje de la tabla de P8 | La meta del R-17 de cada sección (`enMeta`), sin color si es nula, en lugar de los cortes fijos 0,79 y 0,8 del tablero, que dejan sin color lo que está entre los dos |
 | J-131 | Si un clic en una columna, una tajada o una fila filtra los demás visuales, como en Power BI | No filtra. Los segmentadores son la única forma de filtrar, y la diferencia se informa a Jefferson |
 | J-132 | Número de versión de la enmienda | 0.8.0, después de la 0.7.0 de la spec 018, sin tocar main antes de que esa se publique |
+| J-159 | Leyenda de competencias de P8 | Debajo del lienzo, con el nombre y los SO de la ruta 28, sin tocar el lienzo | Jefferson |
+| J-163 | Qué filas traen una competencia sin SO, como G2 | Ninguna, como BR-RESULTADOS-17: la leyenda dice solo las competencias que aportan a un SO medido. Cambiarlo exige una decisión sobre el filtro | Jefferson |
 
 ## Fuera de alcance
 

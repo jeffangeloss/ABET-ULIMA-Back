@@ -47,6 +47,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 | US-187 | La ruta 28 entrega las filas del tablero | spec 011, enmienda del 2026-12-09 |
 | US-188 | Las cifras del tablero suman conteos con los redondeos de PostgreSQL | spec 011, enmienda del 2026-12-09 |
 | US-189 | Cada fila trae su competencia y su estadío | spec 011, enmienda del 2026-12-09 |
+| US-235 | P8 dice el nombre y el SO de cada competencia | spec 011, cambio del 2026-12-10 |
 | US-124 | Cuántos alumnos pide la meta en cada indicador | spec 015 |
 | US-127 | La misma frase de la meta en Mis logros por SO | spec 015 |
 
@@ -194,6 +195,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 ### BR-RESULTADOS-17: Cada fila trae su competencia y su estadío (propuesta)
 - Reescrita el 2026-12-09, spec 011. La regla del 2026-12-07 sobre las rutas 24 y 25 se retira con ellas.
 - Cada fila de la ruta 28 trae `competencias`, la lista de `codigo` y `estadio` (INICIAL, REFUERZO o LOGRADO) de las competencias de su SO en la carrera de su carga, con el estadío de la asignatura en `abet.asignatura_competencia` del catálogo vigente. La lista es vacía si la carrera no tiene el mapeo, como IND-2026 (D-60). El estadío solo agrupa, y el nivel esperado de cada fila es el de su conjunto de reglas (D-38).
+- Cambio del 2026-12-10 (spec 011, US-235 y BR-RESULTADOS-22). Cada competencia suma `nombre` y `so`, y cada fila suma `so_descripcion`. El filtro por el SO del PI no cambia, así que una competencia sin SO, como G2, no sale en ninguna fila (J-163).
 - **Fuente**: US-189 y FR-018 de la spec 011.
 - **Prueba**: «Una fila de Ambiental trae la competencia de su SO con el estadío de la asignatura» y «Una fila de Industrial trae la lista de competencias vacía» (`specs/011-historico-y-competencias/aceptacion/tablero_de_la_coordinacion.feature`).
 
@@ -225,14 +227,22 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - Cambio del 2026-12-10 (spec 020, G1-097 a G1-100, J-154). Salen las frases del excedente y la cifra que pedía la meta. Antes la frase era «Le faltó 1 alumno: la meta pedía A.», «Le faltaron F alumnos: la meta pedía A.», «Pasó la meta por 1 alumno: la meta pedía A.», «Pasó la meta por S alumnos: la meta pedía A.» o «Llegó justo: la meta pedía A y llegaron L.».
 - La arma una función pura del Front que comparten P4 y P6. Recibe las cifras del Back sin compararlas ni redondearlas y no devuelve frase si falta una de las tres claves, así que con un Back anterior P6 queda como antes y ninguna parte dice «undefined», «NaN» ni «null».
 - La sección sin carga y el PI sin calificaciones conservan su texto vigente y no llevan frase. P6 no trae el aviso de filas rechazadas, que vive en P4 (C-08 de la spec 015), y las secciones siguen sin un orden por resultado (BR-RESULTADOS-10).
+- Cambio del 2026-12-10 (spec 021, US-247). En P4 la frase va en el panel de cada PI de «Análisis por indicador» y no en una tarjeta, con la misma función.
 - **Fuente**: US-127, FR-009 y FR-013 de la spec 015 y J-98.
 - **Prueba**: «Cada PI de la 412 lleva su frase de alumnos debajo de su línea vigente», «P4 y P6 escriben la misma frase con las mismas cifras», «Un Back anterior sin las cifras de la meta deja P6 como antes», «Lo que no se mide no lleva frase de alumnos» y «La coordinación ve la frase en P6 sin un orden por resultado» (`specs/015-alumnos-para-la-meta/aceptacion/meta_en_mis_logros.feature`).
+
+### BR-RESULTADOS-22: La ruta 28 trae el nombre y los SO de cada competencia y la descripción del SO de cada fila (propuesta)
+- Cada elemento de `competencias` de una fila de la ruta 28 suma `nombre`, de `abet.competencia.nombre`, y `so`, la lista de enteros de todos los SO de `abet.competencia_so` de esa competencia en la misma versión de catálogo, ascendentes y `[]` si no hubiera ninguno. Cada fila suma `so_descripcion`, de `abet.so.descripcion` del SO de la fila en la versión de catálogo vigente de la carrera de su carga.
+- La lista cerrada de la sección 17.2 pasa a 13 claves por fila y 4 por competencia (`codigo`, `estadio`, `nombre` y `so`), y ninguna otra clave se suma. Con Ambiental, 6511-401 trae G3 con `so` [3] en el PI 3.1 y G4 con `so` [5] en el PI 5.1, y con G4 aportando también al SO 3 trae `so` [3, 5]. Una competencia sin SO, como G2, no sale en ninguna fila, y ninguna lista `so` sale vacía. La fila de 5643 trae la descripción del SO 6 de IND-2026 y no la de AMB-2026.
+- **Fuente**: US-235, FR-109 y AD-306 de la spec 011 y J-159.
+- **Prueba**: «Cada competencia de una fila trae su nombre y el SO al que aporta», «Una competencia que aporta a dos SO trae los dos en orden ascendente», «Una competencia sin SO no sale en ninguna fila y ninguna lista de SO sale vacía», «Cada fila trae la descripción del SO de su catálogo», «La descripción del SO es la de la versión de catálogo de la carrera de la carga» y «La respuesta del tablero trae solo las claves de su lista cerrada y no se guarda» (`specs/011-historico-y-competencias/aceptacion/leyenda_de_competencias.feature` y `tablero_de_la_coordinacion.feature`).
 
 ## Verification
 
 Corrida del 2026-11-18 en el Back y en el Front, rama `feat/004-reportes-docente`, sobre un PostgreSQL 18 desechable que arma la propia suite. La más reciente va primero y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre.
 
 ```text
+- 2026-12-10 · npx vitest run del Front (1168 aprobadas y 1 todo en 85 archivos) y npx playwright test e2e/meta_de_la_seccion.spec.ts (5 passed) · front/tests/spec020/franja_y_hallazgos.test.tsx, front/tests/spec020/nivel_y_siglas.test.tsx, front/tests/spec020/export_y_botones.test.tsx, front/tests/spec020/respuesta_de_la_meta.test.tsx, front/tests/spec015/respuesta_de_la_meta.test.tsx y front/e2e/meta_de_la_seccion.spec.ts → cambios fechados de BR-RESULTADOS-11 y BR-RESULTADOS-21 (spec 020, T181, T182, T185, T186, T191 y T194)
 - 2026-12-09 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider (4182 passed y 15 skipped en 694 s), la corrida aislada de los módulos de la 011 con test_lectura_gherkin_es.py (522 passed in 52.70s), npx vitest run del Front (998 aprobadas y 1 todo en 70 archivos), npm run build, npx playwright test con la API simulada (89 passed) y e2e/humo_tablero.spec.ts contra scripts/api_local.sh --sin-https (8 passed y 3 skipped) · test_tablero_de_la_coordinacion_feature.py, test_pantallas_del_tablero_feature.py, test_tablero_casos_011.py, test_validacion_tablero_011.py, test_rutas_protegidas.py, front/tests/tablero/ y front/e2e/visual.spec.ts → cambios fechados de BR-RESULTADOS-10 y BR-RESULTADOS-13 a BR-RESULTADOS-15 y reglas reescritas BR-RESULTADOS-16 a BR-RESULTADOS-19, con la ruta 28 GET /api/tablero y P8, P9 y P10 idénticas al tablero (spec 011, T051 y audit.md)
 - 2026-12-07 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider (3394 passed y 15 skipped) y bash db/pruebas/correr_pruebas.sh («RESULTADO: todo pasó») · test_cifras_del_curso.py, test_rutas_protegidas.py → cambio fechado de BR-RESULTADOS-12, con la ruta 20 en las mismas claves (spec 016, T031 y T052)
 - 2026-12-06 · ABET_FRONT_RAIZ=../front-015 uv run --frozen --no-build python -m pytest -q -p no:cacheprovider (3026 passed y 15 skipped) y npx vitest run del Front (506 aprobadas y 1 todo) · test_alumnos_para_la_meta_feature.py, test_resultados.py, test_api_resultados.py, test_api_indicadores.py, front/tests/spec015/meta.test.ts, respuesta_de_la_meta.test.tsx y meta_en_mis_logros.test.tsx → BR-RESULTADOS-09, BR-RESULTADOS-11, BR-RESULTADOS-20 y BR-RESULTADOS-21 (spec 015, audit.md)

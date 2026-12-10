@@ -93,6 +93,8 @@ Como profesor que lee «Cómo va su sección», quiero que cada tarjeta diga si 
 
 **Acceptance Scenarios** (`respuesta_de_la_meta_sin_excedente.feature`): la sección que no llega dice cuántos alumnos le faltaron; el singular; la sección que llega no lleva frase y conserva su rejilla y su leyenda; P6 dice lo mismo; los alumnos sin evidencia; los alumnos rechazados por el nivel; desde 61 calificados la tarjeta dice lo mismo sin rejilla; el humo a 375 y 1100 px.
 
+> **Cambio del 2026-12-10, spec 021 (US-242 y US-247).** Las tarjetas salen de P4. Se retiran los escenarios de la tarjeta, de su rejilla y del excedente, y los de la frase en singular, de los alumnos sin evidencia y del aviso de rechazos pasan al panel de cada PI y a la tabla de niveles. «P6 dice lo mismo que la tarjeta en cada PI» pasa a llamarse «P6 dice lo mismo que el panel de P4 en cada PI».
+
 ---
 
 ### US-222: La leyenda de la rejilla y la del semáforo dicen qué significa cada muestra (Priority: P1)
@@ -108,6 +110,8 @@ Como profesor que mira los cuadritos y los colores de P4, quiero que cada muestr
 **Pantalla**: P4 «Resultado de la carga».
 
 **Acceptance Scenarios** (`leyendas.feature`): la leyenda de la rejilla, leída como lista; ningún rótulo describe un borde ni un relleno; la leyenda del semáforo de dos colores; la de tres colores.
+
+> **Cambio del 2026-12-10, spec 021 (US-242).** La leyenda de los cuadritos sale de P4 con la rejilla, y de esta historia sigue vigente la leyenda del semáforo.
 
 ---
 
@@ -144,6 +148,8 @@ Como profesor nuevo en la medición ABET, quiero leer una vez en cada pantalla q
 **Pantalla**: P2, P3, P4 y P6.
 
 **Acceptance Scenarios** (`siglas_y_export.feature`): la primera línea de «Antes de subir» con uno y con varios PI; P4 glosa el PI en el encabezado de la tabla y en el nombre de la lista; P6 glosa el SO en su título y el PI en su párrafo de entrada, con G1-039 de US-223 como la glosa visible de P4; el menú, el botón de P4 y las tarjetas de P2 siguen sin glosa.
+
+> **Cambio del 2026-12-10, spec 021 (US-242).** La lista de tarjetas sale de P4, así que su nombre accesible desaparece y queda la glosa del encabezado de la tabla de niveles. El escenario «P4 explica el PI en el encabezado de la tabla y en el nombre de la lista de tarjetas» pasa a llamarse «P4 explica el PI en el encabezado de la tabla de niveles».
 
 ---
 

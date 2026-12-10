@@ -73,6 +73,8 @@ Como profesor que acaba de subir su export, quiero leer arriba del resultado, en
 
 **Acceptance Scenarios** (`respuesta_de_la_meta.feature`): «Cómo va su sección» va antes de los rechazos y abre con una tarjeta por PI; cada tarjeta de la 412 dice si llegó y cuántos alumnos le faltaron o le sobraron; el singular; otro nivel esperado y otra meta; un PI en ámbar; un PI sin calificaciones; un Back anterior sin las claves; las tarjetas dependen solo de la ruta 13 y reservan su lugar; una carga no publicada no muestra tarjetas; las tarjetas hablan solo de la sección y en orden de SO y PI, con una sola franja provisional; la coordinación ve lo mismo; a 375 px cabe sin desplazar la página a lo ancho.
 
+> **Cambio del 2026-12-10, spec 021 (US-242, J-161).** Las tarjetas de la meta salen de P4, y «Cómo va su sección» queda con el aviso de rechazos, la tabla de niveles, el texto provisional y la leyenda del semáforo. De esta historia sigue vigente solo el orden de la sección antes de «Rechazos» y de la constancia, con el escenario ««Cómo va su sección» va antes de los rechazos y abre con la tabla de niveles». La frase de alumnos pasa al panel de cada PI del análisis (US-247 de la spec 021).
+
 ---
 
 ### US-126: El aviso de los alumnos que no entran en el resultado (Priority: P1)
@@ -88,6 +90,8 @@ Como profesor cuya carga tuvo filas rechazadas o alumnos sin nota, quiero un avi
 **Pantalla**: P4 «Resultado de la carga».
 
 **Acceptance Scenarios** (`alumnos_que_no_cuentan.feature`): la cabecera cuenta los alumnos rechazados por la nota y las filas rechazadas por el código en cuatro exports; el duplicado de un alumno rechazado por la nota cuenta uno y uno; la cabecera trae solo su lista cerrada de claves; la carga que reemplaza a la del error ya no trae rechazados; la 701 avisa una sola vez 12 alumnos; el singular; una fila rechazada por el código se avisa como fila; sin rechazos no hay aviso; los sin evidencia se avisan en la tarjeta de su PI; la coordinación lee el aviso sin una orden dirigida al profesor.
+
+> **Cambio del 2026-12-10, spec 021 (US-242 y US-247).** El aviso de rechazos va antes de la tabla de niveles, y la nota de los alumnos sin evidencia pasa de la tarjeta al panel de su PI en «Análisis por indicador». El escenario «Los alumnos sin evidencia se avisan en la tarjeta de su PI» se retira, y lo reemplaza «Los alumnos sin evidencia se avisan en el panel de su PI» de la spec 021.
 
 ---
 
@@ -105,6 +109,8 @@ Como profesor que vuelve a ver sus resultados en «Mis logros por SO», quiero l
 
 **Acceptance Scenarios** (`meta_en_mis_logros.feature`): cada PI de la 412 lleva su frase debajo de su línea vigente; P4 y P6 escriben la misma frase; un Back anterior deja P6 como antes; lo que no se mide no lleva frase; la coordinación ve la frase sin un orden por resultado.
 
+> **Cambio del 2026-12-10, spec 021 (US-247).** La frase de alumnos de P4 pasa de la tarjeta al panel de cada PI del análisis, con la misma función, así que P4 y P6 siguen escribiendo la misma frase.
+
 ---
 
 ### US-128: Un cuadrito por alumno con la meta marcada (Priority: P2)
@@ -120,6 +126,8 @@ Como profesor, quiero ver en cada tarjeta un cuadrito por alumno calificado, lle
 **Pantalla**: P4 «Resultado de la carga».
 
 **Acceptance Scenarios** (`respuesta_de_la_meta.feature`): cada tarjeta de la 412 dibuja un cuadrito por alumno con la meta marcada; la 701 dibuja 22 cuadritos en tres filas; la leyenda dice con texto qué significa cada cuadrito; sin cifras o con más de 60 calificados no hay dibujo y la frase sigue; con colores forzados los cuadritos se distinguen y sus marcas llegan a 3 a 1.
+
+> **Cambio del 2026-12-10, spec 021 (US-242).** La rejilla de cuadritos y su leyenda salen de P4 con las tarjetas, y la historia queda retirada con sus escenarios.
 
 ---
 
