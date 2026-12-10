@@ -304,10 +304,22 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
 # cuyo SO incluye el del PI y que la asignatura tiene en abet.asignatura_competencia, en orden de código, y la lista queda
 # vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60). La meta y el nivel esperado son los de la vista, que solo
 # toma los parámetros DEFINIDO del conjunto de reglas de la carga, como las consultas de la ruta 20.
+# Cambio del 2026-12-10 (spec 011, US-235). Cada competencia suma su nombre y los números de todos los SO a los que aporta en
+# abet.competencia_so de esa versión de catálogo, ascendentes, y cada fila suma la descripción del SO de la fila en la misma
+# versión. Una competencia sin fila en competencia_so no entra a la lista, porque el filtro por el SO del PI la excluye, así
+# que `so` nunca sale vacío con esta consulta, y el COALESCE solo guarda el contrato si el filtro cambia.
 _FILAS_DEL_TABLERO = """
 SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2, v.n_nivel_3, v.n_nivel_4,
        v.n_esperado_o_superior, v.n_sin_evidencia, v.n_total, v.meta_logro_pct, v.nivel_esperado, v.provisional,
-       COALESCE((SELECT json_agg(json_build_object('codigo', co.codigo, 'estadio', ac.estadio) ORDER BY co.codigo)
+       COALESCE((SELECT json_agg(json_build_object(
+                              'codigo', co.codigo, 'estadio', ac.estadio, 'nombre', co.nombre,
+                              'so', COALESCE((SELECT json_agg(so_c.numero ORDER BY so_c.numero)
+                                              FROM abet.competencia_so cs_c
+                                              JOIN abet.so so_c ON so_c.so_id = cs_c.so_id
+                                                               AND so_c.catalogo_version_id = vig.catalogo_version_id
+                                              WHERE cs_c.competencia_id = co.competencia_id
+                                                AND cs_c.catalogo_version_id = vig.catalogo_version_id), '[]'::json))
+                              ORDER BY co.codigo)
                  FROM abet.catalogo_vigencia vig
                  JOIN abet.pi p ON p.catalogo_version_id = vig.catalogo_version_id AND p.codigo = v.pi
                  JOIN abet.competencia_so cs ON cs.so_id = p.so_id
@@ -316,7 +328,11 @@ SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2,
                  JOIN abet.asignatura_competencia ac ON ac.competencia_id = co.competencia_id
                                                     AND ac.catalogo_version_id = vig.catalogo_version_id
                                                     AND ac.asignatura_id = s.asignatura_id
-                 WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias
+                 WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias,
+       (SELECT so_f.descripcion
+        FROM abet.catalogo_vigencia vig_f
+        JOIN abet.so so_f ON so_f.catalogo_version_id = vig_f.catalogo_version_id AND so_f.numero = v.so
+        WHERE vig_f.periodo_id = s.periodo_id AND vig_f.carrera_id = c.carrera_id) AS so_descripcion
 FROM abet.carga c
 JOIN abet.seccion s    ON s.seccion_id = c.seccion_id
 JOIN abet.carrera ca   ON ca.carrera_id = c.carrera_id
@@ -342,7 +358,9 @@ def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carre
 
     Cada fila trae el seccion_id de la sección, que la ruta cambia por su posición en la lista de secciones, y no trae
     ningún otro identificador. Una carga que no está PUBLICADA no da fila. carrera, si viene, deja solo las cargas de esa
-    carrera. logrados es n_esperado_o_superior de la vista y queda en None sin nivel esperado, calificados es n_total menos
+    carrera. Cada competencia trae codigo, estadio, nombre y so, la lista ascendente de los SO a los que aporta, y cada fila
+    trae so_descripcion, la descripción de su SO en el catálogo vigente de su carrera (spec 011, US-235).
+    logrados es n_esperado_o_superior de la vista y queda en None sin nivel esperado, calificados es n_total menos
     n_sin_evidencia, y meta_pct sale con un decimal o en None si la meta no está DEFINIDO. El orden de las filas es de la
     ruta. Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, sin escribir.
     """
@@ -357,7 +375,7 @@ def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carre
         "logrados": f["n_esperado_o_superior"], "calificados": f["n_total"] - f["n_sin_evidencia"],
         "sin_evidencia": f["n_sin_evidencia"], "nivel_esperado": f["nivel_esperado"],
         "meta_pct": cifra(f["meta_logro_pct"]), "provisional": bool(f["provisional"]),
-        "competencias": f["competencias"],
+        "competencias": f["competencias"], "so_descripcion": f["so_descripcion"],
     } for f in filas]
 
 

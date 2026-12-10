@@ -2,6 +2,16 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.11.0] - 2026-12-10
+
+### Agregado
+
+- La ruta 28, `GET /api/tablero`, suma `nombre` y `so` (los SO de `abet.competencia_so`, ascendentes) a cada competencia de una fila y `so_descripcion` a cada fila, para la leyenda de competencias de P8 (spec 011, US-235, BR-RESULTADOS-22).
+
+### Cambiado
+
+- La spec 011 suma la leyenda de competencias de P8 fuera del lienzo, que sigue idéntico al .pbix. Las claves nuevas no cambian ninguna cifra.
+
 ## [0.10.0] - 2026-12-10
 
 ### Cambiado

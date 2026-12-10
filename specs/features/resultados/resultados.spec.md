@@ -47,6 +47,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 | US-187 | La ruta 28 entrega las filas del tablero | spec 011, enmienda del 2026-12-09 |
 | US-188 | Las cifras del tablero suman conteos con los redondeos de PostgreSQL | spec 011, enmienda del 2026-12-09 |
 | US-189 | Cada fila trae su competencia y su estadío | spec 011, enmienda del 2026-12-09 |
+| US-235 | P8 dice el nombre y el SO de cada competencia | spec 011, cambio del 2026-12-10 |
 | US-124 | Cuántos alumnos pide la meta en cada indicador | spec 015 |
 | US-127 | La misma frase de la meta en Mis logros por SO | spec 015 |
 
@@ -194,6 +195,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 ### BR-RESULTADOS-17: Cada fila trae su competencia y su estadío (propuesta)
 - Reescrita el 2026-12-09, spec 011. La regla del 2026-12-07 sobre las rutas 24 y 25 se retira con ellas.
 - Cada fila de la ruta 28 trae `competencias`, la lista de `codigo` y `estadio` (INICIAL, REFUERZO o LOGRADO) de las competencias de su SO en la carrera de su carga, con el estadío de la asignatura en `abet.asignatura_competencia` del catálogo vigente. La lista es vacía si la carrera no tiene el mapeo, como IND-2026 (D-60). El estadío solo agrupa, y el nivel esperado de cada fila es el de su conjunto de reglas (D-38).
+- Cambio del 2026-12-10 (spec 011, US-235 y BR-RESULTADOS-22). Cada competencia suma `nombre` y `so`, y cada fila suma `so_descripcion`. El filtro por el SO del PI no cambia, así que una competencia sin SO, como G2, no sale en ninguna fila (J-163).
 - **Fuente**: US-189 y FR-018 de la spec 011.
 - **Prueba**: «Una fila de Ambiental trae la competencia de su SO con el estadío de la asignatura» y «Una fila de Industrial trae la lista de competencias vacía» (`specs/011-historico-y-competencias/aceptacion/tablero_de_la_coordinacion.feature`).
 
@@ -228,6 +230,12 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - Cambio del 2026-12-10 (spec 021, US-247). En P4 la frase va en el panel de cada PI de «Análisis por indicador» y no en una tarjeta, con la misma función.
 - **Fuente**: US-127, FR-009 y FR-013 de la spec 015 y J-98.
 - **Prueba**: «Cada PI de la 412 lleva su frase de alumnos debajo de su línea vigente», «P4 y P6 escriben la misma frase con las mismas cifras», «Un Back anterior sin las cifras de la meta deja P6 como antes», «Lo que no se mide no lleva frase de alumnos» y «La coordinación ve la frase en P6 sin un orden por resultado» (`specs/015-alumnos-para-la-meta/aceptacion/meta_en_mis_logros.feature`).
+
+### BR-RESULTADOS-22: La ruta 28 trae el nombre y los SO de cada competencia y la descripción del SO de cada fila (propuesta)
+- Cada elemento de `competencias` de una fila de la ruta 28 suma `nombre`, de `abet.competencia.nombre`, y `so`, la lista de enteros de todos los SO de `abet.competencia_so` de esa competencia en la misma versión de catálogo, ascendentes y `[]` si no hubiera ninguno. Cada fila suma `so_descripcion`, de `abet.so.descripcion` del SO de la fila en la versión de catálogo vigente de la carrera de su carga.
+- La lista cerrada de la sección 17.2 pasa a 13 claves por fila y 4 por competencia (`codigo`, `estadio`, `nombre` y `so`), y ninguna otra clave se suma. Con Ambiental, 6511-401 trae G3 con `so` [3] en el PI 3.1 y G4 con `so` [5] en el PI 5.1, y con G4 aportando también al SO 3 trae `so` [3, 5]. Una competencia sin SO, como G2, no sale en ninguna fila, y ninguna lista `so` sale vacía. La fila de 5643 trae la descripción del SO 6 de IND-2026 y no la de AMB-2026.
+- **Fuente**: US-235, FR-109 y AD-306 de la spec 011 y J-159.
+- **Prueba**: «Cada competencia de una fila trae su nombre y el SO al que aporta», «Una competencia que aporta a dos SO trae los dos en orden ascendente», «Una competencia sin SO no sale en ninguna fila y ninguna lista de SO sale vacía», «Cada fila trae la descripción del SO de su catálogo», «La descripción del SO es la de la versión de catálogo de la carrera de la carga» y «La respuesta del tablero trae solo las claves de su lista cerrada y no se guarda» (`specs/011-historico-y-competencias/aceptacion/leyenda_de_competencias.feature` y `tablero_de_la_coordinacion.feature`).
 
 ## Verification
 

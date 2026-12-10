@@ -38,8 +38,9 @@ CLAVES = {
     "carreras": "codigo nombre",
     "secciones": "periodo asignatura asignatura_nombre numero profesores",
     "filas": "seccion carrera so pi estudiantes_por_nivel logrados calificados sin_evidencia nivel_esperado meta_pct "
-             "provisional competencias",
-    "competencias": "codigo estadio",
+             "provisional competencias so_descripcion",
+    # Cambio del 2026-12-10 (spec 011, US-235). Cada fila suma so_descripcion y cada competencia suma nombre y so.
+    "competencias": "codigo estadio nombre so",
 }
 PERIODOS_DE_QUIMICA = ("2025-1", "2025-2", "2026-1")
 SECCIONES_DE_QUIMICA = [("2025-1", "701"), ("2025-1", "702"), ("2025-2", "701"), ("2025-2", "702"), ("2025-2", "703"),
@@ -358,18 +359,18 @@ def secciones_y_meta(caso):
 
 # US-189, competencias y estadío
 
-@then('la fila de 450002-413 de 2026-2 en el PI 5.1 trae `[{"codigo": "G4", "estadio": "REFUERZO"}]`, y la de 6511-401 en el PI 3.1 trae `[{"codigo": "G3", "estadio": "INICIAL"}]`')
+@then('la fila de 450002-413 de 2026-2 en el PI 5.1 trae `[{"codigo": "G4", "estadio": "REFUERZO", "nombre": "Trabajo colaborativo", "so": [5]}]`, y la de 6511-401 en el PI 3.1 trae `[{"codigo": "G3", "estadio": "INICIAL", "nombre": "Comunicación efectiva", "so": [3]}]`')
 def competencias_de_ambiental(caso):
     datos = cuerpo(caso["respuesta"])
-    assert la_fila(datos, "2026-2", "450002", "413", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "REFUERZO"}]
-    assert la_fila(datos, "2026-2", "6511", "401", "3.1")[1]["competencias"] == [{"codigo": "G3", "estadio": "INICIAL"}]
-    assert la_fila(datos, "2026-2", "5674", "401", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "LOGRADO"}]
+    assert la_fila(datos, "2026-2", "450002", "413", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "REFUERZO", "nombre": "Trabajo colaborativo", "so": [5]}]
+    assert la_fila(datos, "2026-2", "6511", "401", "3.1")[1]["competencias"] == [{"codigo": "G3", "estadio": "INICIAL", "nombre": "Comunicación efectiva", "so": [3]}]
+    assert la_fila(datos, "2026-2", "5674", "401", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "LOGRADO", "nombre": "Trabajo colaborativo", "so": [5]}]
 
 
 @then("la fila de 6511-401 en el PI 5.1 trae `G4` en INICIAL y ninguna fila trae la competencia de otro SO")
 def competencias_de_otro_so(caso):
     datos = cuerpo(caso["respuesta"])
-    assert la_fila(datos, "2026-2", "6511", "401", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "INICIAL"}]
+    assert la_fila(datos, "2026-2", "6511", "401", "5.1")[1]["competencias"] == [{"codigo": "G4", "estadio": "INICIAL", "nombre": "Trabajo colaborativo", "so": [5]}]
     de_cada_so = {3: ["G3"], 5: ["G4"]}
     assert {f["so"] for f in datos["filas"]} == set(de_cada_so)
     for fila in datos["filas"]:

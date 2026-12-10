@@ -15,7 +15,8 @@
 #   cargas del oráculo de 5643 en 2025-1, 2025-2 y 2026-1, y la 704 de 2026-1 no tiene carga.
 # - «Las cargas del oráculo» son las de tests/datos_inventados/oraculo_011.md, publicadas con R-2026-BORRADOR, que es
 #   provisional.
-# - Las claves de la sección 17.2 del contrato del Front son una lista cerrada. La respuesta no trae correos, códigos ni
+# - Las claves de la sección 17.2 del contrato del Front son una lista cerrada, que desde el cambio del 2026-12-10 (US-235) suma
+#   `so_descripcion` a la fila y `nombre` y `so` a cada competencia. La respuesta no trae correos, códigos ni
 #   nombres de estudiantes, seccion_id, carga_id ni sha256, y los nombres de los profesores viajan solo en `profesores`.
 # - El tope de filas es TOPE_DE_FILAS de app/rutas/tablero.py, que la prueba baja para no armar 10 000 filas.
 # - El vector de redondeo es tests/tablero/vectores_redondeo.json del Front, que el Back lee con ABET_FRONT_RAIZ y
@@ -82,11 +83,13 @@ Característica: Filas del tablero para la coordinación
     Entonces cada promedio y cada porcentaje coinciden con el esperado del archivo
     Y cada porcentaje de secciones y cada veredicto de la meta coinciden con el esperado del archivo
 
+  # Cambio del 2026-12-10 (US-235). Las listas de este paso suman `nombre` y `so`. Antes eran `[{"codigo": "G4", "estadio": "REFUERZO"}]` y
+  # `[{"codigo": "G3", "estadio": "INICIAL"}]`.
   @spec011 @corte1 @US-189
   Escenario: Una fila de Ambiental trae la competencia de su SO con el estadío de la asignatura
     Dado coordinacion@example.invalid con la semilla de Ambiental
     Cuando pide GET /api/tablero
-    Entonces la fila de 450002-413 de 2026-2 en el PI 5.1 trae `[{"codigo": "G4", "estadio": "REFUERZO"}]`, y la de 6511-401 en el PI 3.1 trae `[{"codigo": "G3", "estadio": "INICIAL"}]`
+    Entonces la fila de 450002-413 de 2026-2 en el PI 5.1 trae `[{"codigo": "G4", "estadio": "REFUERZO", "nombre": "Trabajo colaborativo", "so": [5]}]`, y la de 6511-401 en el PI 3.1 trae `[{"codigo": "G3", "estadio": "INICIAL", "nombre": "Comunicación efectiva", "so": [3]}]`
     Y la fila de 6511-401 en el PI 5.1 trae `G4` en INICIAL y ninguna fila trae la competencia de otro SO
 
   @spec011 @corte1 @US-189
