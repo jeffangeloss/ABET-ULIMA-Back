@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/so-y-competencias`, en la copia `wt/back-so`, desde `origin/develop` con la 0.10.0, rebasada sobre la spec 021 (6798da0, PR #119)
+- **Rama de trabajo**: `chore/version-0.11.0`, en la copia `wt/back-version`, desde `develop` con la ruta 28 de la leyenda de P8 (PR #120, 28fb62d)
 - **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51). Antes: la spec 021, P4 con la tabla de niveles sola, qué mide cada PI y una pestaña por PI (entrada del 2026-12-10 15:52). Antes: la enmienda del ancho estable de la página en la spec 011 (entrada del 2026-12-10 14:12). Antes: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
+- **Último cambio**: el número de versión 0.11.0 (entrada del 2026-12-10 16:40). Antes: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51), que entró a `develop` con el PR #120.
 - **En curso**: la spec 021, con T240 a T242 en el Back y T233 y T250 a T259 en el Front después de la fusión de esta spec; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: el PR de `feat/so-y-competencias` hacia `develop` y la 0.11.0 con la leyenda de P8; T241 de la 021 (`descripcion_pi` en la ruta 13); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después de esa revisión (AD-326); el esqueleto de P2 entre 391 y 639 px en un cambio aparte del Front; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Siguiente paso**: la 0.11.0 en `main` con el tag `v0.11.0` y en Production, el Back antes que el Front (PR #102 del Front, la leyenda y las cajas de P8); T241 de la 021 (`descripcion_pi` en la ruta 13, PR #121); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:40 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
+- Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
+- Qué cambió: `VERSION`, `pyproject.toml`, la línea de `abet-ulima-back` en `uv.lock` y `abet_carga/__init__.py` pasan a 0.11.0, y `CHANGELOG.md` abre «[0.11.0] - 2026-12-10» con la ruta 28 de la leyenda (PR #120). La frase «la versión del paquete sigue en 0.10.0» sale del CHANGELOG, porque deja de ser cierta. No cambia código. La spec 021 está en `develop` solo como documentación (PR #119); su código (PR #121) no entra.
+- Por qué: publicar en Production la leyenda «Competencias y Student Outcomes» de P8 que pidió Jefferson el 2026-12-10 («Especificar a los coodinadores tanto de los G4 y de los outcomes»), junto con el Front 0.11.0.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_esqueleto.py`, 6 aprobadas, con el número nuevo. La CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera del número de versión, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`), y no queda ningún 0.10.0 del paquete en los cuatro archivos.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.11.0 en `main` con el tag `v0.11.0` y la comprobación de Production.
 
 ### 2026-12-10 15:51 (Lima) · feat/so-y-competencias · Nombre y SO de cada competencia y descripción del SO en la ruta 28
 - Quién: Claude Code (Sonnet 5.5), `Implementer` de la sesión de la spec 011, sin subagentes. El líder retiró a mitad del trabajo todo lo de P4 (la clave `so` de la ruta 13 y la enmienda de la spec 015), que lleva la spec 021, y el diff quedó solo con P8.
