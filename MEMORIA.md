@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `docs/020-cierre`, en la copia `wt/back-020-cierre`, desde `develop` con la 0.10.0 (PR #115, b1bd537)
 - **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
+- **Último cambio**: la enmienda del ancho estable de la página en la spec 011 (entrada del 2026-12-10 14:12). Antes: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
 - **En curso**: de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
 - **Siguiente paso**: el esqueleto de P2 entre 391 y 639 px en un cambio aparte del Front; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -46,6 +46,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la columna Resultado del primer borrador salía del número de casos y ahora sale del resultado de cada prueba; la búsqueda del título con el caso entre paréntesis no aceptaba paréntesis anidados, como en «Mis logros por Student Outcome (SO)»; la razón de T210 nombraba la matriz como si cubriera la 020, cuando cubre las specs 007 y 008; y los informes de la revisión de otro proveedor pasan de la copia de trabajo, que se quita, a `notas_spec020/revisiones/`, fuera de git.
 - Cómo se reporta: este registro, `audit.md` de la spec 020 y el PR de la rama hacia `develop`.
 - Pendiente y siguiente paso: el esqueleto de P2 entre 391 y 639 px, que reserva de 24 a 116 px más que la tarjeta, queda para un cambio aparte del Front; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
+
+### 2026-12-10 14:12 (Lima) · docs/ancho-estable · Enmienda de AD-243 y FR-027 de la spec 011, ancho estable de la página
+- Quién: Claude Code (Opus 5.5), líder. Un flujo de diagnóstico con dos agentes (Sonnet, esfuerzo medio) midió en Playwright, con la API simulada del Front, la posición de la cabecera, del menú, del `main` y del título en seis pantallas de la coordinación a 375, 1100 y 1920 px, y auditó el código y los documentos que fijan anchos. La construcción del Front la hizo codex-1 (Codex gpt-6.2-sol) con revisión de la cuenta pro, y la registra la entrada de la misma hora en `MEMORIA.md` del Front.
+- Qué cambió: `specs/011-historico-y-competencias/spec.md` agrega en Clarifications la «Enmienda del 2026-12-10, ancho estable de la página», con el pedido de Jefferson y tres preguntas, y FR-027 dice que P8, P9 y P10 usan todo el ancho de un contenedor que mide hasta 1920 px en todas las pantallas, con las demás en una columna de `max-w-3xl` alineada a la izquierda. La enmienda dice además por qué no se reserva el canal de la barra vertical con `scrollbar-gutter`.
+- Por qué: pedido de Jefferson del 2026-12-10 («veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor»). A 1100 px el logo, el menú y el título saltaban 162 px entre P7 y P8, y a 1920 px 572 px.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` pasa sin fallas, y la enmienda nombra la prueba del Front que la comprueba.
+- Lo que no debe hacer, cómo se probó: la enmienda no cambia ninguna ruta, regla BR, historia ni texto visible, y el diff solo toca `spec.md` y esta memoria.
+- Correcciones: el merge de `develop` en esta rama (bd3b928) subió con las marcas del choque en esta memoria, porque el guion que resolvía el choque falló y el commit corrió igual en la misma orden. El commit siguiente las quita, antes de fusionar nada en `develop`.
+- Cómo se reporta: este registro y el PR de `docs/ancho-estable` hacia `develop`.
+- Pendiente y siguiente paso: el PR del Front con el código y su publicación en Production después de la 0.10.0.
 
 ### 2026-12-10 13:59 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
 - Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
