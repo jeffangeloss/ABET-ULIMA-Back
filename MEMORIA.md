@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.11.0`, en la copia `wt/back-version`, desde `develop` con la ruta 28 de la leyenda de P8 (PR #120, 28fb62d)
-- **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: el número de versión 0.11.0 (entrada del 2026-12-10 16:40). Antes: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51), que entró a `develop` con el PR #120.
-- **En curso**: la spec 021, con T240 a T242 en el Back y T233 y T250 a T259 en el Front después de la fusión de esta spec; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: la 0.11.0 en `main` con el tag `v0.11.0` y en Production, el Back antes que el Front (PR #102 del Front, la leyenda y las cajas de P8); T241 de la 021 (`descripcion_pi` en la ruta 13, PR #121); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después.
+- **Rama de trabajo**: `docs/0110-production`, en la copia `wt/back-version`, desde `develop` con la 0.11.0 (730bac0)
+- **Versión publicada**: 0.11.0 en `main` (9d2720e, PR #124) y en Production desde el 2026-12-10 17:15, con el tag `v0.11.0`; el Front 0.11.0 (702c810) desde las 17:16
+- **Último cambio**: la 0.11.0 en Production (entrada del 2026-12-10 17:17). Antes: el número de versión 0.11.0 (entrada del 2026-12-10 16:40) y la ruta 28 con el nombre y los SO de cada competencia (entrada del 2026-12-10 15:51).
+- **En curso**: la spec 021 de otra sesión, con T241 (`descripcion_pi` en la ruta 13, PR #121) libre para entrar a `develop` desde la publicación de la 0.11.0; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después (AD-326); T153, T162 y la parte con sesión de T164 de la 019 y T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.11.0, con el tag `v0.11.0` sobre 702c810 de `main`, PR #105) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 17:17 (Lima) · docs/0110-production · La 0.11.0 en Production
+- Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
+- Qué cambió: «Punto actual» de este archivo. La 0.11.0 llegó a `main` con el PR #124 (9d2720e, tag `v0.11.0`) y a Production a las 17:15, antes que el Front (PR #105, 702c810, 17:16). Sin migraciones: la base sigue en V1_18.
+- Por qué: la leyenda «Competencias y Student Outcomes» de P8 que pidió Jefferson el 2026-12-10 necesita las claves `nombre`, `so` y `so_descripcion` de la ruta 28.
+- Lo que debe hacer, cómo se probó: `herramientas_neon/fusionar_version.sh` comprobó cada PR en MERGED y `main` igual al merge antes de crear el tag; `esperar_production.sh` dio READY con el sha de `main` en los dos alias (Back a las 17:15, Front a las 17:16); `comprobar_produccion_sin_claves.sh "Competencias y Student Outcomes"` salió con 0 (alias en `main`, 401 de `/api/cargas` sin cookie directo y por el Front, el texto de la leyenda en el JS publicado, 410 de la activación y las cabeceras); `/api/tablero` sin cookie da 401 directo y por el Front; el JS publicado trae `y:241,w:426,h:180` y `y:449,w:426,h:284` y no las medidas de antes.
+- Lo que no debe hacer, cómo se probó: el código de la spec 021 (Back #121 y Front #103) no entra; develop no cambió entre la apertura y la fusión de los PR a `main` (`gh api repos/<r>/branches/develop` antes de fusionar). La sesión de la 021 esperó la publicación para fusionar.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, los tags `v0.11.0` y el aviso a la sesión de la spec 021.
+- Pendiente y siguiente paso: la CI del push a `main` (run 48660327433) arrancó antes de que el Front llegara a `main`; si falla, se relanza con `gh run rerun`.
 
 ### 2026-12-10 16:40 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
