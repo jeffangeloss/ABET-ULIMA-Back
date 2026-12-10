@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, en la copia `wt/back-021`, desde `develop` 6798da0 (PR #119, la spec 021), con `develop` 730bac0 (la 0.11.0, PR #122) y 98d8003 (los documentos de la spec 022, PR #123) fusionados el 2026-12-10
+- **Rama de trabajo**: `docs/014-p1-tarjeta-de-ingreso`, en la copia `wt/back-ingreso`, desde `origin/develop` en 98d8003, con `develop` c9f6644 (PR #121, la ruta 13 de la spec 021) fusionado el 2026-12-10
 - **Versión publicada**: 0.11.0 en `main` (9d2720e, PR #124) y en Production desde el 2026-12-10 17:15, con el tag `v0.11.0`; el Front 0.11.0 (702c810, PR #105) desde las 17:16
-- **Último cambio**: `develop` 98d8003 fusionado en la rama de la spec 021, con los documentos de la spec 022 (PR #123). Antes: `develop` 730bac0, con la ruta 28 de la leyenda de P8 (PR #120) y el número 0.11.0 (PR #122) (entrada del 2026-12-10 17:22).
+- **Último cambio**: `develop` c9f6644 fusionado en la rama de la enmienda de la spec 014 (entrada del 2026-12-10 18:02). Antes: la enmienda de la spec 014 con P1 en una tarjeta como el ingreso de IQBF, US-288 (entrada del 2026-12-10 17:52). Antes: `develop` 98d8003 fusionado en la rama de la spec 021, con los documentos de la spec 022 (PR #123). Antes: `develop` 730bac0, con la ruta 28 de la leyenda de P8 (PR #120) y el número 0.11.0 (PR #122) (entrada del 2026-12-10 17:22).
 - **En curso**: el PR #121 entra a `develop` con la CI en verde (T280, AD-324), para que la vista previa del PR #103 del Front muestre qué mide cada PI; el Front espera la revisión de Jefferson con Claudia en esa vista previa (AD-326); la spec 022, con T310 a T316 y su Back en la sesión del R-18 (sus documentos entraron a `develop` con el PR #123); de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: la revisión de Jefferson con Claudia en la vista previa del PR #103 del Front (AD-326 y T281); solo después, el merge del #103 a `develop` (T280), el humo de Playwright en la vista previa de `develop` (T266, que cubre los humos con la API local que dejó T258) y la versión a `main` y Production (T282); el Back de la spec 022 en `feat/022-r18-oficial`, desde T310, en su sesión; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Siguiente paso**: el código de US-288 en `feat/p1-tarjeta-de-ingreso` del Front; la revisión de Jefferson con Claudia en la vista previa del PR #103 del Front (AD-326 y T281); solo después, el merge del #103 a `develop` (T280), el humo de Playwright en la vista previa de `develop` (T266, que cubre los humos con la API local que dejó T258) y la versión a `main` y Production (T282); el Back de la spec 022 en `feat/022-r18-oficial`, desde T310, en su sesión; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.11.0, con el tag `v0.11.0` sobre 702c810 de `main`, PR #105) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 18:02 (Lima) · docs/014-p1-tarjeta-de-ingreso · develop con la ruta 13 de la spec 021 fusionado y la lectura de Gherkin con US-288
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (c9f6644, PR #121) trae la ruta 13 con qué mide cada PI, de otra sesión. Solo chocó este archivo: «Punto actual» toma el de `develop` con esta rama, este cambio y el código de US-288 delante, y el registro conserva las entradas de las dos ramas. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` suma `tarjeta_de_ingreso.feature` a la spec 014, con su clase de `scenarios()`, y la cuenta pasa a 28 escenarios con 39 casos, 20 de Vitest y 8 de Playwright; los 8 escenarios de US-288 suman `@corte1`, como el resto de la spec.
+- Por qué: con el PR #121 en `develop`, el PR #126 chocaba en este archivo y su CI no corría.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 511 aprobadas con `tarjeta_de_ingreso.feature`; `scripts/matriz_cumplimiento.py --front ../front-ingreso --comprobar` da 0 huecos con las pruebas del Front de US-288.
+- Lo que no debe hacer, cómo se probó: antes de sumar el archivo nuevo, la misma prueba falló en «la spec 014 trae 20 escenarios con 31 casos», porque la fila quitada de Ingreso bajaba los casos a 30. Ninguna entrada del registro se pierde ni se repite y no queda ningún marcador de choque (`grep -c '^<<<<<<<\|^>>>>>>>' MEMORIA.md` da 0).
+- Correcciones: la entrada de las 17:52 no había corrido `test_lectura_gherkin_es.py`, que cuenta los escenarios de la spec 014.
+- Cómo se reporta: este registro y el PR #126.
+- Pendiente y siguiente paso: el PR #126 a `develop` con la CI en verde y el código de US-288 en el Front.
+
+### 2026-12-10 17:52 (Lima) · docs/014-p1-tarjeta-de-ingreso · Enmienda de la spec 014, P1 como el ingreso de IQBF
+- Quién: Claude Code (Opus 5.5), sesión abierta por la de la medición de la semana 15, sin subagentes.
+- Qué cambió: `specs/014-identidad-visual-ulima/spec.md` suma la enmienda del 2026-12-10 en Clarifications, la historia US-288, FR-014, la decisión J-177, un caso límite y notas en US-120 y US-123, y ajusta FR-003, FR-005 y FR-010. `aceptacion/tarjeta_de_ingreso.feature` es nuevo, con 8 escenarios (7 de Vitest y un esquema de Playwright a 375 y 1280 px). `encabezado_ulima.feature` quita la fila de Ingreso del primer escenario, con un comentario. En la spec 018, US-166 suma una nota y el paso de rótulos y foco de `ingreso_orienta.feature` remite a US-288.
+- Por qué: pedido de Jefferson del 2026-12-10, con una captura del ingreso de IQBF: «cambia el login, por algo así». La sigla «ABET» y la frase «Carga del R-17» salen del nombre del sistema que muestran la cabecera y el título del documento, «ABET ULIMA, carga del R-17». «¿Olvidó su contraseña?» queda fuera porque ninguna historia lo respalda (US-20 espera a Resend y la spec 018 deja fuera la recuperación por correo).
+- Lo que debe hacer, cómo se probó: las medidas de FR-014 se tomaron en el navegador con el código de la rama del Front sin subir, a 320×640, 375×812 y 1280×800 px, con la tarjeta de 288, 343 y 480 px centrada, la franja de 4 px en #FF5117 de lado a lado, los campos y los botones de 44 px, el logo de 36, 40 y 48 px y la fila del logo sin desborde (`scrollWidth` igual al ancho de la ventana). Los escenarios de `ingreso_orienta.feature` que liga pytest-bdd no cambian de título ni de pasos.
+- Lo que no debe hacer, cómo se probó: la spec no toca el Back, la base ni las rutas; `git diff --stat` solo muestra `specs/014-identidad-visual-ulima/` y `specs/018-activacion-por-enlace/`. Ningún escenario con @playwright o @delegado_a_vitest de las specs 007 y 008 cambia, así que la matriz de cumplimiento no se regenera.
+- Correcciones: la primera versión del logo medía 40 px desde 320 px y a 320 px la fila del logo y la sigla pasaba 9 px del ancho de la tarjeta; queda en 36 px por debajo de 360 px.
+- Cómo se reporta: PR hacia `develop` y esta entrada.
+- Pendiente y siguiente paso: el código y las pruebas de US-288 en el Front, en `feat/p1-tarjeta-de-ingreso`.
 
 ### 2026-12-10 17:28 (Lima) · feat/021-p4-tabla-y-pestanas · develop con los documentos de la spec 022 fusionado en la rama de la spec 021
 - Quién: Claude Code (Opus 5.5), sin subagentes; la fusión anterior, de las 17:22, la revisaron dos agentes.
