@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/018-activacion-por-enlace` del Back (spec), nacida de `develop`, con la implementación en `feat/018-activacion-por-enlace` del Back y del Front desde `develop` después de la aprobación
 **Created**: 2026-12-09
-**Status**: Aprobada con el merge del PR #100 del 2026-12-09, con las historias P1 y P2 implementadas en `feat/018-activacion-por-enlace` del Back y del Front. La auditoría de `revision-historias.md` cerró las historias, y Jefferson sigue decidiendo D-83 a D-87 y J-121 a J-125, que se le informan en T003
+**Status**: Aprobada con el merge del PR #100 del 2026-12-09 y publicada en Production con la versión 0.7.0 el mismo día, con las historias P1 y P2 implementadas en `feat/018-activacion-por-enlace` del Back y del Front. La auditoría de `revision-historias.md` cerró las historias, y Jefferson sigue decidiendo D-83 a D-87 y J-121 a J-125, que se le informan en T003
 **Input**: Jefferson, el 2026-12-09. «quiero que cada profesor active su cuenta y escriba su propia contraseña desde un enlace personal que yo le paso. Hoy yo les asigno la contraseña con `herramientas_neon/asignar_claves.py`, y eso tiene que cambiar.» La auditoría debe resolver quién genera los enlaces, cuánto dura un enlace y que sirva una sola vez, que en la base quede solo un hash del token, qué pasa con un profesor que ya tiene contraseña y cómo se reenvía un enlace vencido. «El sistema no envía correos. Deja los enlaces y un texto de mensaje por profesor en archivos fuera de git, y los envío yo.»
 
 ## Épica

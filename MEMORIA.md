@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (d7aa98a) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
-- **Versión publicada**: 0.6.0 en `main` (2947dfa) y en Production desde el 2026-12-09 02:23, con el tag `v0.6.0` (PR #99)
-- **Último cambio**: la rama al día con `develop` y su versión 0.7.0 (entrada del 2026-12-09 17:19). Antes: la primera fusión de `develop` (412a787) en la rama (entrada del 2026-12-09 17:14).
-- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada. La versión 0.7.0 de la spec 018 va por su cuenta rumbo a `main`.
-- **Siguiente paso**: la enmienda de la spec 011 con la decisión del 2026-12-09 y la ruta del tablero, con sus pruebas.
-- **Bloqueos**: las claves de las cuentas reales entran con getpass por la copia fuera de git de `asignar_claves.py` hasta que la 018 las reemplace por los enlaces (US-165 y US-171); la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, así que `migrar_018.sh` terminará con la salida 3 y se reanudará con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.6.0, con el tag `v0.6.0` sobre 0b6a6ff de `main`, PR #80) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (7216c98) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
+- **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
+- **Último cambio**: la rama al día con `develop` (7216c98), que trae el cierre de la spec 018 (entrada del 2026-12-09 17:35). Antes: la rama al día con `develop` y su versión 0.7.0 (entrada del 2026-12-09 17:19).
+- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
+- **Siguiente paso**: el commit de la ruta 28 con sus specs y la versión 0.8.0. De la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
+- **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:39 (Lima) · feat/011-historico-y-competencias · Rama al día con develop (7216c98)
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une `origin/develop` (7216c98), con el cierre de la spec 018 (`audit.md`, `spec.md` y `tasks.md` de la 018). Solo `MEMORIA.md` chocó: el «Punto actual» toma el de `develop`, con la 0.7.0 publicada, puesto al día para la rama, y el registro intercala las entradas por hora.
+- Por qué: el PR #89 debe salir al día con `develop` antes de la versión 0.8.0.
+- Lo que debe hacer, cómo se probó: el guion de la resolución exige dos bloques de choque y la misma cantidad de entradas antes y después (250 y 250, con 3 en el bloque del registro).
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en el archivo (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`), y los archivos de la 018 que trae `develop` no tocan los cambios del tablero sin commit (`comm` de las dos listas, vacío).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #89.
+- Pendiente y siguiente paso: el commit de la ruta 28 con sus specs y la versión 0.8.0.
+
+### 2026-12-09 17:35 (Lima) · docs/018-cierre · Cierre de la spec 018 con la 0.7.0 en Production
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso. Corrió T084, T085, T087, T089 y T090 y publicó la 0.7.0, el Back antes que el Front.
+- Qué cambió: `tasks.md` marca T083 a T089 con su nota y deja T090 y T091 con lo que falta, `audit.md` suma las corridas de T084, T085, T087 y T090 y pasa a «pasa» los tres escenarios a mano, y `spec.md` dice que la spec salió en la 0.7.0.
+- Por qué: la 0.7.0 está en Production desde las 17:31, con V1_18 en las dos ramas de Neon, y los enlaces de las 5 cuentas reales quedaron generados para que Jefferson los envíe.
+- Lo que debe hacer, cómo se probó: T087 salió con 0 en Production (las rutas 26 y 27 en 410 sin cookies y con `no-store`, las dos cabeceras y el texto de P11 en el JS publicado), y en la rama principal hay 5 enlaces pendientes que vencen el 2026-12-16 a las 17:32, con Q24 en 0 filas.
+- Lo que no debe hacer, cómo se probó: la corrida en seco de T090 no guardó nada, la herramienta no imprimió ningún enlace y los archivos quedaron fuera de git con modo 600, sin que nadie los leyera.
+- Correcciones: el PR #105 quedó UNSTABLE solo por GitGuardian, por el hash inventado de `db/pruebas/pruebas.sql`, así que se fusionó con las comprobaciones de `fusionar_version.sh` salvo la de CLEAN.
+- Cómo se reporta: este registro, el PR de cierre hacia `develop` y el informe para Jefferson, fuera de git.
+- Pendiente y siguiente paso: el envío de los 5 mensajes por Jefferson, `--limpiar` cuando venzan, T091 cuando una carga lo pida y el falso positivo de GitGuardian.
 
 ### 2026-12-09 17:19 (Lima) · feat/011-historico-y-competencias · La rama suma el número de versión 0.7.0 de develop
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.

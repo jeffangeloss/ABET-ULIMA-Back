@@ -17,6 +17,10 @@ Este archivo cruza cada escenario de la spec 018 (US-157 a US-174, 198 escenario
 | `npx playwright test --project=humo --project=csv`, sobre una API local recién arrancada | 7 aprobadas y 5 omitidas |
 | `npx playwright test --project=otros` | 54 aprobadas, 3 omitidas y las 3 fallas de los humos de Química, que piden `EXPORTS_QUIMICA`, las mismas de la 017 |
 | Capturas de P11 con Playwright a 1100 y 375 px, contra la API local | enlace vigente, enlace que no sirve y sin token, con el ancho del documento igual al de la ventana y la barra en `#/activar`, sin el token |
+| T084 · `npx playwright test --project=humo --project=csv` y `--project=activacion`, sobre los árboles de `develop` del Back (db8cd3b) y del Front (336f65c) y una API local recién arrancada | 7 aprobadas y 5 omitidas por diseño, y 8 aprobadas |
+| T085 · `herramientas_neon/migrar_018.sh principal db8cd3b --confirmo-principal` desde el Windows, y después con `DESDE_PASO=3` | respaldo cifrado, Flyway en 1.18 con 22 migraciones validadas, salida 3 por la fila conocida de Q22 y, en el paso 3, los permisos de `abet_app` con Q24 en 0 filas y Q25 en 5 |
+| T087 · `herramientas_neon/comprobar_produccion_sin_claves.sh "Repita la contraseña"`, con la 0.7.0 en Production | salida 0, con las rutas 26 y 27 en 410 sin cookies y con `no-store`, las dos cabeceras y el texto de P11 en el JS publicado |
+| T090 · `db/herramientas/generar_enlaces.py --rama principal --confirmo-principal --incluir-con-clave`, en seco y después con `--aplicar` | las 5 cuentas reales como CON_CONTRASENA en seco y 5 enlaces pendientes guardados, con Q24 en 0 filas y Q25 en 5 después |
 
 Cada prueba nueva del Back se vio fallar antes del código, según los informes de los dos implementadores. El agente A vio 24 fallas y 12 errores en `tests/test_api_activacion.py` y `tests/test_rutas_protegidas.py` antes de las rutas 26 y 27, y el agente B vio 7 fallas en `tests/test_textos_de_contrasena_018.py` antes de cambiar los textos. Los cuatro escenarios del Back de `ingreso_orienta.feature` describen una conducta anterior a la 018, así que pasan sin código nuevo; sus tres pasos propios se comprobaron con mutantes, que hacen fallar los tres escenarios que los usan.
 
@@ -143,7 +147,7 @@ Los quince `.feature` reúnen 198 escenarios, con el que `reenvio.feature` suma 
 | US-174 | `humo_activacion.feature` · Ninguna petición lleva el token en su dirección y la barra lo pierde | Front `e2e/humo_activacion.spec.ts` (Playwright) | pasa |
 | US-174 | `humo_activacion.feature` · Con un Back sin la ruta 26 el humo ve el error de red y no rompe el ingreso | Front `e2e/humo_activacion.spec.ts` (Playwright) | pasa |
 | US-174 | `humo_activacion.feature` · El humo se niega a correr contra una dirección que no es local | Front `e2e/humo_activacion.spec.ts` (Playwright) | pasa |
-| US-174 | `humo_activacion.feature` · La comprobación sin claves de Production confirma las rutas y las cabeceras | `herramientas_neon/comprobar_produccion_sin_claves.sh`, a mano | pendiente (T087), después de publicar la 0.7.0 en Production |
+| US-174 | `humo_activacion.feature` · La comprobación sin claves de Production confirma las rutas y las cabeceras | `herramientas_neon/comprobar_produccion_sin_claves.sh`, a mano | pasa a mano el 2026-12-09 a las 17:32 (T087), con la 0.7.0 en Production |
 | US-166 | `ingreso_orienta.feature` · P1 menciona el enlace y a la coordinación | Front `tests/spec018/ingreso_orienta.test.tsx` (Vitest) | pasa |
 | US-166 | `ingreso_orienta.feature` · El párrafo nuevo no cambia los rótulos ni el orden de foco de P1 | Front `tests/spec018/ingreso_orienta.test.tsx` (Vitest) | pasa |
 | US-166 | `ingreso_orienta.feature` · Una cuenta sin contraseña no se distingue de una desconocida | `tests/aceptacion/pasos/test_ingreso_orienta_feature.py::test_una_cuenta_sin_contrasena_no_se_distingue_de_una_desconocida` | pasa |
@@ -157,8 +161,8 @@ Los quince `.feature` reúnen 198 escenarios, con el que `reenvio.feature` suma 
 | US-173 | `migracion_y_publicacion.feature` · El plan fija el orden de publicación | `tests/aceptacion/pasos/test_migracion_y_publicacion_feature.py::test_el_plan_fija_el_orden_de_publicacion` | pasa |
 | US-173 | `migracion_y_publicacion.feature` · Un Front con un Back que todavía no tiene la ruta 26 no rompe el ingreso | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
 | US-173 | `migracion_y_publicacion.feature` · develop se migra desde el Windows con respaldo previo | `herramientas_neon/migrar_018.sh develop`, a mano en el Windows | pasa a mano el 2026-12-09 a las 16:27 (T082), con el respaldo cifrado previo, Flyway en 1.18, `crear_rol_app.sql` en verde y Q01 a Q14 y Q16 a Q24 en 0 filas |
-| US-173 | `migracion_y_publicacion.feature` · La rama principal termina con salida 3 por Q22 y sigue con DESDE_PASO | `herramientas_neon/migrar_018.sh principal` con `DESDE_PASO=3`, a mano en el Windows | pendiente (T085) |
-| US-173 | `migracion_y_publicacion.feature` · Generar los enlaces reales va al final y solo en la rama principal ya publicada | `db/herramientas/generar_enlaces.py --rama principal`, a mano | pendiente (T090), al final y solo en la rama principal |
+| US-173 | `migracion_y_publicacion.feature` · La rama principal termina con salida 3 por Q22 y sigue con DESDE_PASO | `herramientas_neon/migrar_018.sh principal` con `DESDE_PASO=3`, a mano en el Windows | pasa a mano el 2026-12-09 a las 16:58 (T085) |
+| US-173 | `migracion_y_publicacion.feature` · Generar los enlaces reales va al final y solo en la rama principal ya publicada | `db/herramientas/generar_enlaces.py --rama principal`, a mano | pasa a mano el 2026-12-09 a las 17:32 (T090), al final y solo en la rama principal |
 | US-162 | `pantalla_activar.feature` · El Front lee el token del fragmento y lo quita de la dirección antes de pedir nada | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
 | US-162 | `pantalla_activar.feature` · La consulta lleva el token solo en el cuerpo | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
 | US-162 | `pantalla_activar.feature` · Mientras comprueba el enlace la pantalla lo dice y no muestra campos | Front `tests/spec018/pantalla_activar.test.tsx` (Vitest) | pasa |
@@ -249,10 +253,9 @@ Un primer intento del mutante de O1 dejó colgada la corrida, porque el paso nue
 
 ## Lo que no se verificó
 
-- `flyway validate` y la migración de V1_18 en la rama principal de Neon (T085), que corren desde el Windows antes de Production, porque Flyway no llega al clúster desechable de la Mac, que solo tiene socket Unix. En la rama develop corrieron en T082, con 22 migraciones validadas.
-- Los tres escenarios `@manual_windows` que siguen pendientes en la tabla (T085, T087 y T090).
+- La activación de una cuenta real, que ocurre cuando cada profesor abre su enlace. Q25 de la rama principal baja de 5 a 0 a medida que los usan.
+- GitGuardian marca como «Generic High Entropy Secret» el hash argon2 inventado de `db/pruebas/pruebas.sql` en los PR #102 y #105. Su check no es obligatorio, y Jefferson puede marcarlo como falso positivo en su panel.
 - `e2e/humo_quimica.spec.ts`, `e2e/humo_resumen.spec.ts` y `e2e/humo_zip.spec.ts`, que fallan en 0 ms porque piden `EXPORTS_QUIMICA`, igual que en la 017. La 018 no toca esas pantallas.
-- La CI de las dos ramas, que corre recién con el PR.
 - El aviso «fixture 'ctx' not found» que el agente B informó en una corrida suya, que no aparece en la suite completa ni en la corrida aislada.
 - `ruff` y `mypy`, que el entorno local no instala.
 - Una lectura de P11 con un lector de pantalla real.
