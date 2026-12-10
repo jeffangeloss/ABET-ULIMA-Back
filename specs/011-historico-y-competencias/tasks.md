@@ -78,3 +78,8 @@ Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar
 
 - [ ] T080 [Jefferson] Revisar las capturas lado a lado de P8, P9 y P10 con las del tablero de Stefanny que deja T045 fuera de todo repositorio, y decidir J-130 y J-131, o confirmar sus valores provisionales [US-180] [US-182] [US-183] · 1 h
 - [x] T081 [Jefferson] Confirmar el número de versión 0.8.0 (J-132) y que no se toque `main` antes de que se publique la 0.7.0 de la spec 018 · 0,5 h · Hecha el 2026-12-09: la 0.7.0 de la spec 018 estaba en Production desde las 17:31, y la 0.8.0 salió a `main` con el tag `v0.8.0` (PR #108 del Back y #88 del Front) y a Production a las 20:38, con la autorización global de Jefferson del 2026-12-06 para publicar sin pedir el sí
+
+## Fase 11 · Cambio del 2026-12-10, nombre y SO de las competencias
+
+- [x] T215 [Back] Pruebas y después `nombre`, `so` y `so_descripcion` de la ruta 28, con `leyenda_de_competencias.feature`, BR-RESULTADOS-22 y la lista cerrada de su prueba [US-235] · 1 h · 2026-12-10
+- [ ] T216 [Front] La leyenda de competencias de P8 debajo del lienzo, con la respuesta simulada de la ruta 28 con las claves nuevas [US-235] · 1,5 h · en otra copia, en paralelo
