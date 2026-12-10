@@ -27,9 +27,9 @@ El vector de niveles contiene, en orden, los conteos de nivel 1, 2, 3 y 4. Los c
 | 2026-2 | 5674 | 401 | 5.1 | [0, 0, 3, 2] | 0 | 0 + 0 + 3 + 2 + 0 = 5 | 3 + 2 = 5 | 100 × 5/5 = 100,0 | (9 + 8)/5 = 17/5 = 3,40 |
 | 2026-2 | 5674 | 401 | 5.2 | [0, 1, 2, 2] | 0 | 0 + 1 + 2 + 2 + 0 = 5 | 2 + 2 = 4 | 100 × 4/5 = 80,0 | (2 + 6 + 8)/5 = 16/5 = 3,20 |
 
-## Química General, ruta 23
+## Química General, sumas por periodo sobre las filas de la ruta 28
 
-`conteo_secciones` se escribe en el orden total, publicadas, en meta, debajo de meta, sin dato. La sección 704 de 2026-1 se cuenta como sin dato porque carece de carga.
+La tabla suma, por periodo, las filas de la ruta 28 de la primera tabla, que es el cálculo que hace el Front. El conteo de secciones se escribe en el orden total, publicadas, en meta, debajo de meta, sin dato, y es un cálculo a mano que la ruta 28 no entrega. La sección 704 de 2026-1 se cuenta como sin dato porque carece de carga.
 
 | PI | Periodo | Suma por nivel | Logrados y desaprobados | Calificados, sin evidencia y total | Porcentaje (%) | Promedio | Conteo de secciones |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,11 +37,11 @@ El vector de niveles contiene, en orden, los conteos de nivel 1, 2, 3 y 4. Los c
 | 6.1 | 2025-2 | [0+0+1, 1+1+1, 2+3+1, 1+1+0] = [1, 3, 6, 2] | 3 + 4 + 1 = 8, 12 − 8 = 4 | 4 + 5 + 3 = 12, 1, 12 + 1 = 13 | 100 × 8/12 = 66,7 | (12 + 15 + 6)/12 = 33/12 = 2,75 | (3, 3, 1, 2, 0), 702 en meta y 701 y 703 debajo |
 | 6.1 | 2026-1 | [0+0+1, 0+1+1, 3+2+2, 2+2+1] = [1, 2, 7, 5] | 5 + 4 + 3 = 12, 15 − 12 = 3 | 5 + 5 + 5 = 15, 0, 15 + 0 = 15 | 100 × 12/15 = 80,0 | (17 + 16 + 13)/15 = 46/15 = 3,07 | (4, 3, 2, 1, 1), 701 y 702 en meta, 703 debajo y 704 sin dato |
 
-En 2025-2, el promedio simple de los porcentajes de sección da (75,0 + 80,0 + 33,3)/3 = 62,8 %. La ruta entrega 66,7 %, calculado sobre los 12 calificados. En `demo-011` la fila de 2026-1 proviene de develop y queda fuera del cotejo con estas cifras inventadas.
+En 2025-2, el promedio simple de los porcentajes de sección da (75,0 + 80,0 + 33,3)/3 = 62,8 %. El Front muestra 66,7 %, calculado sobre los 12 calificados. En `demo-011` la fila de 2026-1 proviene de develop y queda fuera del cotejo con estas cifras inventadas.
 
-## Ambiental, rutas 24 y 25
+## Ambiental, sumas por celda de competencia y estadío sobre las filas de la ruta 28
 
-Cada estudiante aporta una medición por PI. En el catálogo AMB-2026, el resultado del estudiante (student outcome, SO) 5 aporta a la competencia G4, el SO 3 a G3 y el SO 2 a E2. El total de cada celda con carga coincide con el de calificados, porque las maestras de Ambiental tienen un nivel para cada medición.
+La tabla suma, por celda, las filas de la ruta 28 de la primera tabla que la competencia y el estadío de cada fila asignan a la celda, y ese cálculo es del Front. Cada estudiante aporta una medición por PI. En el catálogo AMB-2026, el resultado del estudiante (student outcome, SO) 5 aporta a la competencia G4, el SO 3 a G3 y el SO 2 a E2. El total de cada celda con carga coincide con el de calificados, porque las maestras de Ambiental tienen un nivel para cada medición.
 
 | Competencia y estadío | Periodo | Secciones de la celda | Suma por nivel | Logrados y desaprobados | Calificados | Porcentaje (%) y promedio | Conteo de secciones |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Cada estudiante aporta una medición por PI. En el catálogo AMB-2026, el result
 | G3 INICIAL | 2026-2 | 6511-401, PI 3.1 | [1, 2, 1, 1] | 2, 5 − 2 = 3 | 5 | 100 × 2/5 = 40,0 y 12/5 = 2,40 | (1, 1, 0, 1, 0), 401 debajo |
 | E2 REFUERZO | 2026-2 | 450010-410 y 412, PI 2.1 y 2.2 | [0, 0, 0, 0] en el recuento de las maestras | 0 de 0 en las maestras | 0 + 0 = 0 en las maestras | `null` en ambas cifras | (2, 0, 0, 0, 2), ambas secciones sin dato |
 
-El detalle de la ruta 25 desglosa las secciones publicadas según la primera tabla. En 2026-2, cinco secciones de G4 en REFUERZO y dos de E2 en REFUERZO tienen planes, estado `SIN_CARGA` y cifras de logro nulas. El orden de G4 en REFUERZO comienza con la 413 de `450002`. Le siguen las secciones 410, 411 y 412 de `450002` y las secciones 410 y 412 de `450010`.
+Las secciones con plan y sin carga, como cinco de G4 en REFUERZO y dos de E2 en REFUERZO en 2026-2, no traen fila en la ruta 28 y el Front no las suma. El conteo de secciones de la tabla las incluye.
 
 G4 en REFUERZO es la única celda con secciones en 2024-2. En 2026-2, G3 en REFUERZO tiene cero secciones de `450006`, `450009` y `560046`. G3 en LOGRADO tiene cero secciones con plan del SO 3 y G8 en REFUERZO tiene cero con plan del SO 4. E2 en INICIAL y LOGRADO y las demás celdas de G6, G8, E1 y E3 tienen conteo (0, 0, 0, 0, 0). G1, G2, G5 y G7 carecen de SO en AMB-2026.
 

@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (7216c98) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
 - **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
-- **Último cambio**: la rama al día con `develop` (7216c98), que trae el cierre de la spec 018 (entrada del 2026-12-09 17:35). Antes: la rama al día con `develop` y su versión 0.7.0 (entrada del 2026-12-09 17:19).
+- **Último cambio**: la ruta 28 `GET /api/tablero` con la enmienda de la spec 011 del 2026-12-09, para P8, P9 y P10 idénticas al tablero de Power BI. Antes: la rama al día con `develop` (7216c98).
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
-- **Siguiente paso**: el commit de la ruta 28 con sus specs y la versión 0.8.0. De la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
+- **Siguiente paso**: el PR #89 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #69 del Front y la versión 0.8.0. De la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:40 (Lima) · feat/011-historico-y-competencias · Ruta 28 del tablero y enmienda de la spec 011
+- Quién: Claude Code (Opus) como líder. «Spec: auditoría de lentes» (Sonnet, esfuerzo medio) y «Spec: crítico de arquitectura» (Opus, esfuerzo medio) auditaron C-170 a C-184 y AD-240 a AD-252; «Back: specs» (Sonnet, esfuerzo medio) escribió la enmienda de la spec 011 y sus `.feature`; «Back: ruta 28» (Sonnet, esfuerzo alto) escribió `app/rutas/tablero.py`, `filas_del_tablero()` y sus pruebas; el flujo «revision-back-ruta-28» (Opus) encontró 9 hallazgos y «arreglos-back-ruta-28» (Opus y Sonnet) dejó 7 verificados; «pruebas-back-a-prueba-de-mutaciones» dejó las pruebas de la transacción y del oráculo de los otros 2 a prueba de mutaciones, con dos verificadores. La revisión con OpenCode no corrió porque se agotó su cuota gratis. El líder escribió la spec 014, los pasos del escenario de US-184, `cumplimiento_razones.toml`, regeneró `cumplimiento.md` y corrió la suite completa antes de aceptar el trabajo de cada agente.
+- Qué cambió: la ruta 28 `GET /api/tablero?carrera=` da a la coordinación una fila por carga publicada y PI, con la competencia, el estadío y los profesores de cada sección, y reemplaza a las rutas 23 a 25, que se retiran sin haberse publicado. La spec 011 suma US-180 a US-189 y sus dos `.feature` del tablero, las specs vivas de resultados reescriben BR-RESULTADOS-16 a BR-RESULTADOS-18, la spec 009 retira los escenarios de la P8 anterior y la spec 014 admite el borde izquierdo de la tabla del tablero. `matriz_cumplimiento.py` cuenta como pendientes las pruebas del Front en un `describe.skip` y deja fuera las comentadas. El CHANGELOG abre [Sin publicar] con todo lo de la 011 que estaba aparte bajo la 0.7.0.
+- Por qué: pedido de Jefferson del 2026-12-09 («necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV»), con P8, P9 y P10 copiadas de las tres páginas del tablero de Power BI de Stefanny.
+- Lo que debe hacer, cómo se probó: la suite completa con el Front de la rama (`ABET_FRONT_RAIZ=../front-011`) da 4182 passed y 15 skipped en 694 s; después de esta fusión, `test_guia_y_privacidad_feature.py`, `test_lectura_gherkin_es.py` y `test_matriz_cumplimiento_pendientes.py` dan 421 passed y 2 skipped, y `matriz_cumplimiento.py --front ../front-011 --comprobar` sale en 0.
+- Lo que no debe hacer, cómo se probó: `test_tablero_casos_011.py` y `test_validacion_tablero_011.py` exigen 403 al profesor antes que el 422, 422 a una carrera mal formada sin leer nada, ninguna fila de una carga rechazada ni un profesor fuera del alcance, una línea WARNING sin nombres ni correos y ninguna con 413 o 422, la transacción de solo lectura que no escribe y las rutas 23 a 25 en 404.
+- Correcciones: los 9 hallazgos de la revisión; dos pruebas que no atrapaban su mutación, la de la transacción y la del oráculo; y el bloque «Cambiado (spec 011, sin fusionar)» del CHANGELOG, que había quedado debajo de la 0.7.0 publicada.
+- Cómo se reporta: este registro, el CHANGELOG [Sin publicar] y el PR #89 hacia `develop`.
+- Pendiente y siguiente paso: la revisión de copilot sobre la rama empujada, la fusión de este PR y del #69 del Front, y la versión 0.8.0.
 
 ### 2026-12-09 19:39 (Lima) · feat/011-historico-y-competencias · Rama al día con develop (7216c98)
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.

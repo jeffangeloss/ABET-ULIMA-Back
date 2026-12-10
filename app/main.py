@@ -70,10 +70,10 @@ from app.rutas import (
     mejora,
     periodos,
     resultados,
-    resumen_carrera,
     resumen_curso,
     secciones,
     sesion,
+    tablero,
 )
 
 __all__ = ["Ajustes", "ConfiguracionDeLaApi", "app", "crear_app"]
@@ -118,7 +118,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     aplicacion.add_exception_handler(StarletteHTTPException, _http)
     aplicacion.add_exception_handler(RequestValidationError, _validacion)
     aplicacion.middleware("http")(_sin_trazas)
-    for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, resumen_carrera):
+    for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, tablero):
         aplicacion.include_router(modulo.router, prefix="/api")
     return aplicacion
 

@@ -236,3 +236,392 @@ La revisión independiente que sigue a las correcciones recalcula a mano el orá
 Jefferson elige «idéntica con profesor» a las 13:13 (Lima). La página 2 sustenta el filtro y el área del promedio. La página 3 sustenta la tabla con profesor, el orden por porcentaje, el color de fondo según el rango y las barras. La decisión aplica el filtro y la tabla a ambas pantallas y pide barras de aprobados y desaprobados en P9, donde la referencia muestra las series como líneas.
 
 La revisión de necesidad conserva las cifras y exige que el filtro cambie también los agregados. La de solapamiento conserva el cálculo de la ruta 20 y la consulta común de las rutas 24 y 25. La de verificabilidad sigue las asignaciones de `acceso.docente_seccion` y el nombre de `acceso.usuario_autorizado`, con las reglas de D10 del R-17. Las pruebas cubren que dos asignaciones de una sección no multipliquen sus cifras y que un docente fuera del alcance no se revele. Los valores de las capturas quedan fuera de los escenarios.
+
+## Enmienda del 2026-12-09, idéntico al tablero
+
+**Fecha**: 2026-12-09
+**Pedido**: «no he visto los gráficos que hizo Steff con su PBI dentro del sistema, insisto, abrelos usando mi windows o algo y necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV» (Jefferson, 2026-12-09).
+**Entrada**: 15 candidatas (C-170 a C-184) escritas desde tres ángulos, el de la coordinación que mira el tablero (C-170 a C-176), el de la base, el Back y las cifras (C-177 a C-180) y el del acceso, la privacidad y la evidencia (C-181 a C-184). Salen de comparar visual por visual las tres páginas del tablero, abiertas el 2026-12-09 en el Power BI Desktop 2.159 del Windows de Jefferson, con P8 de `develop` y con P9 y P10 de esta rama.
+**Fuentes**: las definiciones de cada visual leídas del propio `.pbix` (formato PBIR, `Report/definition/pages/*/visuals/*/visual.json`), con su tipo, su posición en el lienzo de 1920 por 1080, sus campos, su orden y su formato condicional, y las capturas al 100 % de `pbi_stefanny/2026-12-09/`, fuera de todo repositorio. Ninguna candidata copia un valor de las filas del tablero, y los nombres de sus ejemplos son inventados.
+**Salida**: 10 historias nuevas (US-180 a US-189) en 2 archivos `.feature`, 5 historias retiradas (US-100 a US-104), la tarea técnica T063 y la ampliación de T045. La auditoría de las tres lentes, el crítico de arquitectura y la lista final están al cierre de esta enmienda
+
+### Lo que el tablero tiene y el sistema no
+
+- La página «Resumen Curso» muestra profesores, una torta de secciones aprobadas y no aprobadas, la tarjeta «% Profesores Aprobados», un gráfico de columnas del promedio por profesor y PI y una tabla de sección y profesor ordenada por profesor descendente, con el fondo del porcentaje en coral debajo de 0,79 y en verde agua desde 0,8. P8 de `develop` (spec 009) no muestra nada de eso por BR-RESULTADOS-15, que la decisión del 2026-12-07 dejó fuera de su excepción.
+- Las tres páginas filtran todos sus visuales a la vez con segmentadores de lista, de mosaico, de jerarquía de año y ciclo y de texto. P9 y P10 de esta rama tienen un solo filtro, «Profesor», y piden al Back una respuesta nueva cada vez que cambia.
+- Las tres páginas usan el tema Frontier, con fondo #F9F7F2, texto #252423, la serie uno en #426871, la serie dos en #D2B04C y la letra Verdana, y ordenan cada gráfico por su primera medida de mayor a menor (`isDefaultSort`), también el eje de periodos.
+- «Histórico por Profesor» dibuja un gráfico de área del promedio por periodo y un gráfico de líneas de alumnos aprobados y desaprobados, sin tabla.
+- «Resumen Competencias - Nivel» dibuja un gráfico de área, barras horizontales apiladas de secciones aprobadas y no aprobadas por periodo, una barra al 100 % de alumnos aprobados y desaprobados por periodo y una tabla de sección, profesor, alumnos aprobados, promedio y porcentaje, ordenada por porcentaje descendente, con el fondo en verde desde el mínimo más el 80 % del rango y en coral por debajo, y con fila Total.
+
+### Candidatas
+
+#### C-170. P8 replica «Resumen Curso»
+
+Pantalla P8. Base `abet.carga`, `abet.v_r17_por_pi`, `acceso.docente_seccion` y `acceso.usuario_autorizado` por la ruta de C-177.
+
+```gherkin
+# language: es
+Característica: P8 replica la página «Resumen Curso» del tablero
+
+  Antecedentes:
+    Dado la coordinación de Química con las secciones 701 y 702 de 5643 en 2026-1, con el PI 6.1
+    Y la 701 de «Profesor Inventado Uno» con 0, 1, 4 y 5 estudiantes en los niveles 1 a 4
+    Y la 702 de «Profesor Inventado Dos» con 2, 3, 4 y 1 estudiantes en los niveles 1 a 4
+    Y la meta de 80,0 y el nivel esperado 3 en las dos cargas
+
+  Escenario: P8 escribe las tarjetas, la torta, la tabla y la barra al 100 % con las cifras del curso
+    Cuando la coordinación abre P8 con 2026-1 y 5643 elegidos
+    Entonces la tarjeta «Promedio Nota» dice «2,90» y la tarjeta «% Profesores Aprobados» dice «50,00 %»
+    Y la torta «Secciones Aprobadas y Secciones No Aprobadas» rotula «1 (50,00 %)» en cada tajada
+    Y la tabla, en orden de profesor descendente, trae la 701 de «Profesor Inventado Uno» con «3,40» y «90,0 %» antes que la 702 con «2,40» y «50,0 %»
+    Y la fila Total dice «2,90» y «70,0 %»
+    Y la barra al 100 % «Alumnos Aprobados y Alumnos Desaprobados» parte el ancho en 70 y 30
+
+  Escenario: El gráfico de columnas ordena a los profesores por su promedio de mayor a menor
+    Cuando la coordinación abre P8 con 2026-1 y 5643 elegidos
+    Entonces el gráfico «Promedio de CALIFICACIÓN por PROFESOR y PI» pone primero a «Profesor Inventado Uno» con 3,40
+    Y después a «Profesor Inventado Dos» con 2,40, con una columna por PI y la leyenda «6.1»
+```
+
+#### C-171. P9 replica «Histórico por Profesor»
+
+Pantalla P9. Base la de C-177, con las semillas de 2025-1 y 2025-2 de US-105.
+
+```gherkin
+# language: es
+Característica: P9 replica la página «Histórico por Profesor» del tablero
+
+  Escenario: El área del promedio y las líneas de aprobados recorren los periodos elegidos
+    Dado 5643 con 2,40 de promedio en 2025-1, 3,10 en 2025-2 y 2,90 en 2026-1
+    Cuando la coordinación abre P9 sin elegir año ni ciclo
+    Entonces el gráfico de área «Promedio de CALIFICACIÓN por Periodo» pone 2025-2, 2026-1 y 2025-1 en ese orden
+    Y el gráfico de líneas «Alumnos Aprobados y Alumnos Desaprobados por Periodo» ordena los periodos por aprobados de mayor a menor
+
+  Escenario: Elegir un profesor deja solo sus secciones en los dos gráficos
+    Dado «Profesor Inventado Uno» solo en la 701 de 2026-1
+    Cuando la coordinación elige «Profesor Inventado Uno» en el segmentador «PROFESOR»
+    Entonces el mosaico elegido se oscurece y los dos gráficos muestran solo 2026-1 con las cifras de la 701
+```
+
+#### C-172. P10 replica «Resumen Competencias - Nivel»
+
+Pantalla P10. Base la de C-177 y C-180, con la semilla de Ambiental de US-106.
+
+```gherkin
+# language: es
+Característica: P10 replica la página «Resumen Competencias - Nivel» del tablero
+
+  Escenario: La tabla de P10 colorea el porcentaje según el rango de la tabla
+    Dado tres secciones de G4 en 2026-2 con 90,0 %, 70,0 % y 50,0 %
+    Cuando la coordinación de Ambiental abre P10 y elige «G4» en «Competencia»
+    Entonces la tabla ordena 90,0 %, 70,0 % y 50,0 %
+    Y solo 90,0 % lleva el fondo verde, porque el corte es 50,0 más el 80 % de 40,0, que da 82,0
+    Y la fila Total suma los alumnos aprobados y escribe el promedio y el porcentaje del conjunto
+
+  Escenario: Las barras de secciones cuentan las aprobadas y las no aprobadas de cada periodo
+    Dado G4 con 1 sección en la meta y 2 debajo en 2026-2, y 2 en la meta y 1 debajo en 2024-2
+    Cuando la coordinación de Ambiental abre P10 con «G4» elegida
+    Entonces las barras «Secciones Aprobadas y Secciones No Aprobadas por Periodo» ponen 2024-2 antes que 2026-2
+```
+
+#### C-173. Segmentadores como los del tablero
+
+Pantallas P8, P9 y P10. Sin base propia, porque filtran las filas que ya trajo la ruta de C-177.
+
+```gherkin
+# language: es
+Característica: Los segmentadores filtran como en el tablero
+
+  Escenario: Un segmentador muestra solo los valores que dejan los demás y conserva lo elegido
+    Dado la 701 de «Profesor Inventado Uno» y la 702 de «Profesor Inventado Dos» en 2026-1
+    Cuando la coordinación elige la sección 701 en el segmentador «SECCIÓN» de P8
+    Entonces el segmentador «PROFESOR» muestra solo «Profesor Inventado Uno»
+    Y si después elige «Profesor Inventado Dos» en otra visita, la 701 sigue elegida y los visuales quedan sin datos
+
+  Escenario: El segmentador de año y ciclo elige un año entero o un ciclo
+    Cuando la coordinación marca el año 2025 en «AÑO, CICLO» de P9
+    Entonces quedan elegidos 2025-1 y 2025-2, y desmarcar 2025-2 deja elegido solo 2025-1
+
+  Escenario: El segmentador de texto filtra la competencia por lo que se escribe
+    Cuando la coordinación escribe «G4» en «Competencia» de P9
+    Entonces P9 deja solo las filas cuya competencia contiene «G4»
+```
+
+#### C-174. Tabla con formato condicional y fila Total
+
+Pantallas P8 y P10. Sin base propia.
+
+```gherkin
+# language: es
+Característica: La tabla de secciones colorea el porcentaje y suma el total
+
+  Escenario: P8 colorea el porcentaje con la meta del R-17
+    Dado la 701 con 80,0 % y la 702 con 79,9 %, con la meta de 80,0
+    Cuando la coordinación abre P8
+    Entonces el porcentaje de la 701 lleva el fondo verde agua y el de la 702 el coral
+    Y cada color tiene también su texto para el lector de pantalla, «En la meta» o «Debajo de la meta»
+
+  Escenario: Una sección sin meta definida no lleva color
+    Dado la 703 con su conjunto de reglas sin META_LOGRO
+    Cuando la coordinación abre P8
+    Entonces el porcentaje de la 703 va sin fondo y su texto dice «Sin meta definida»
+```
+
+#### C-175. P8 conserva el R-18 y la franja provisional fuera del lienzo
+
+Pantalla P8. Base la de la ruta 22 (spec 016) y `provisional` de las filas de C-177.
+
+```gherkin
+# language: es
+Característica: P8 conserva lo que el tablero no tiene y el sistema ya da
+
+  Escenario: El botón del R-18 y la franja provisional quedan sobre el lienzo
+    Dado una carga de la 701 con su conjunto de reglas provisional
+    Cuando la coordinación abre P8 con 5643 elegido
+    Entonces sobre el lienzo aparece «Cifras provisionales.» y el botón «Descargar el R-18 propuesto»
+    Y el lienzo no repite la franja dentro de ningún visual
+```
+
+#### C-176. P8, P9 y P10 se leen en el teléfono y con el teclado
+
+Pantallas P8, P9 y P10. Sin base propia.
+
+```gherkin
+# language: es
+Característica: El tablero se usa a 375 px y con el teclado
+
+  Escenario: A 375 px los visuales se apilan sin desplazar la página de lado
+    Cuando la coordinación abre P8 a 375 px de ancho
+    Entonces los segmentadores y los visuales quedan en una sola columna y la página no se desplaza de lado
+    Y la tabla se desplaza dentro de su propia región
+
+  Escenario: Cada gráfico tiene sus cifras en texto
+    Cuando la coordinación recorre P9 con el teclado y un lector de pantalla
+    Entonces cada mosaico se elige con Enter o Espacio y anuncia si está elegido
+    Y cada gráfico tiene una tabla oculta a la vista con las mismas cifras que dibuja
+```
+
+#### C-177. La ruta 28 entrega las filas del tablero
+
+Sin pantalla propia; la consumen P8, P9 y P10. Base `abet.carga` (estado PUBLICADA), `abet.v_r17_por_pi`, `abet.seccion`, `abet.periodo`, `abet.asignatura`, `abet.carrera`, `acceso.docente_seccion` y `acceso.usuario_autorizado`, con `periodos_visibles()` y `secciones_visibles()` de `app/permisos.py`.
+
+```gherkin
+# language: es
+Característica: La ruta 28 entrega una fila por carga publicada y PI
+
+  Escenario: La coordinación recibe una fila por cada PI de cada carga publicada de su alcance
+    Dado la coordinación de Química con la 701 y la 702 de 5643 en 2026-1 publicadas con el PI 6.1, y la 703 sin carga
+    Cuando pide GET /api/tablero
+    Entonces recibe 200 con dos filas, la de la 701 y la de la 702, y ninguna de la 703
+    Y la fila de la 701 trae «2026-1», «5643», «701», «Profesor Inventado Uno», el PI «6.1», [0, 1, 4, 5], 9 logrados, 10 calificados, la meta 80.0 y el nivel esperado 3
+
+  Escenario: Los periodos anteriores entran en la misma respuesta
+    Dado 5643 con cargas publicadas en 2025-1, 2025-2 y 2026-1
+    Cuando la coordinación pide GET /api/tablero
+    Entonces cada fila trae su periodo y los tres periodos aparecen en la respuesta
+```
+
+#### C-178. Las cifras del tablero suman conteos con los redondeos de la ruta 20
+
+Pantallas P8, P9 y P10. Sin base propia; calcula sobre las filas de C-177.
+
+```gherkin
+# language: es
+Característica: El tablero suma conteos y redondea como PostgreSQL
+
+  Escenario: El promedio se redondea a dos decimales con la mitad hacia arriba
+    Dado una sección con 2, 3, 3 y 0 estudiantes en los niveles 1 a 4, que suman 17 en 8
+    Cuando P8 escribe su promedio
+    Entonces escribe «2,13» y no «2,12»
+
+  Escenario: El porcentaje sale de sumar logrados y calificados, no de promediar porcentajes
+    Dado la 701 con 9 de 10 y la 702 con 5 de 10, y una 704 con 13 de 16
+    Cuando P8 escribe la fila Total de las tres
+    Entonces escribe «75,0 %», que es 27 de 36, y la 704 sola escribe «81,3 %»
+
+  Escenario: Las cifras de P8 coinciden con la ruta 20 para el mismo curso y periodo
+    Dado el curso 5643 en 2026-1 de la demostración
+    Cuando P8 suma las filas de la ruta 28 sin segmentadores
+    Entonces su promedio y su porcentaje de cada PI son los de la ruta 20
+```
+
+#### C-179. Las rutas 23 a 25 se retiran antes de publicarse
+
+Sin pantalla. Base `app/rutas/resumen_curso.py`, `app/rutas/resumen_carrera.py` y sus pruebas.
+
+```gherkin
+# language: es
+Característica: Las rutas 23 a 25 no llegan a publicarse
+
+  Escenario: Las rutas de la evolución y de las competencias ya no responden
+    Cuando la coordinación pide GET /api/resumen-curso/evolucion?asignatura=5643
+    Entonces recibe 404, como cualquier camino que no existe
+    Y lo mismo pasa con GET /api/resumen-carrera/competencias y su evolución
+```
+
+#### C-180. Cada fila trae su competencia y su estadío
+
+Sin pantalla propia; la consumen los segmentadores «Nivel», «Nivel Asignatura» y «Competencia». Base `abet.catalogo_vigencia`, `abet.plan_estudios`, `abet.asignatura_competencia`, `abet.competencia` y `abet.competencia_so`, con la carrera de la carga.
+
+```gherkin
+# language: es
+Característica: Las filas del tablero traen la competencia y el estadío de la carrera de su carga
+
+  Escenario: Una fila de Ambiental trae cada competencia de su SO con el estadío de la asignatura
+    Dado 450002 de AMB-2026 con G4 en REFUERZO y el PI 5.1 del SO 5, que pertenece a G4
+    Cuando la coordinación de Ambiental pide GET /api/tablero
+    Entonces la fila de la 413 en el PI 5.1 trae la competencia «G4» con el estadío «REFUERZO»
+
+  Escenario: Una fila de Industrial trae la lista de competencias vacía
+    Dado IND-2026 sin competencias ni estadíos (D-60)
+    Cuando la coordinación de Química pide GET /api/tablero
+    Entonces cada fila de 5643 trae la lista de competencias vacía
+    Y P8 muestra «(En blanco)» en los segmentadores «Nivel» y «Competencia»
+```
+
+#### C-181. La ruta 28 no entrega datos de estudiantes ni secciones ajenas
+
+Sin pantalla. Base la de C-177.
+
+```gherkin
+# language: es
+Característica: La ruta 28 respeta el alcance y su lista cerrada
+
+  Escenario: El profesor recibe 403 y sin sesión la respuesta es 401
+    Cuando el profesor de la 701 pide GET /api/tablero
+    Entonces recibe 403 con «Esta página es de la Coordinación.»
+    Y sin sesión la misma ruta responde 401
+
+  Escenario: La respuesta trae solo las claves de su lista cerrada
+    Cuando la coordinación de Química pide GET /api/tablero
+    Entonces ninguna fila trae correos, códigos ni nombres de estudiantes, identificadores de cuenta, carga_id ni sha256
+    Y ninguna fila es de una sección fuera de su alcance
+```
+
+#### C-182. P8 muestra los nombres de los profesores
+
+Pantalla P8. Base `acceso.docente_seccion` y `acceso.usuario_autorizado`.
+
+```gherkin
+# language: es
+Característica: P8 nombra a los profesores como el tablero
+
+  Escenario: La tabla y el gráfico de columnas nombran a cada profesor de su sección
+    Dado la 701 con «Profesor Inventado Uno» y la 704 sin profesor asignado
+    Cuando la coordinación abre P8
+    Entonces la fila de la 701 dice «Profesor Inventado Uno» y la de la 704 dice «(En blanco)»
+```
+
+#### C-183. Capturas lado a lado y humo con datos inventados
+
+Pantallas P8, P9 y P10. Base el clúster desechable de `scripts/api_local.sh` con las semillas de US-105 y US-106.
+
+```gherkin
+# language: es
+Característica: La evidencia del tablero usa solo datos inventados
+
+  Escenario: El humo de Playwright recorre las tres páginas contra la API local
+    Dado la API local con las semillas inventadas de Química y de Ambiental
+    Cuando el humo abre P8, P9 y P10
+    Entonces cada página muestra sus visuales con las cifras del oráculo escrito a mano
+```
+
+#### C-184. Las cifras de P8 coinciden con las del R-17 de cada sección
+
+Pantalla P8. Base `abet.v_r17_por_pi`, la misma vista del R-17.
+
+```gherkin
+# language: es
+Característica: P8 y el R-17 dan la misma cifra para la misma sección
+
+  Escenario: El porcentaje de la 701 en P8 es el del bloque de indicadores de su R-17
+    Dado la carga publicada de la 701 con el PI 6.1
+    Cuando la coordinación abre P8 con la 701 elegida
+    Entonces el porcentaje y el promedio de la fila de la 701 son los de su R-17
+```
+
+### Decisiones de arquitectura propuestas para el crítico
+
+| Decisión | Propuesta |
+| --- | --- |
+| AD-240 | Una sola ruta, la 28, `GET /api/tablero`, entrega las filas de todo el alcance de la cuenta, de todos sus periodos visibles, y las tres pantallas filtran y suman en el Front |
+| AD-241 | El Front suma conteos enteros y redondea con aritmética entera, la mitad hacia arriba, como `ROUND(numeric)` de PostgreSQL, en una excepción fechada a BR-RESULTADOS-11 |
+| AD-242 | Los segmentadores se filtran entre sí como en Power BI, con una función pura sobre las filas, y conservan visible lo que la persona eligió |
+| AD-243 | El lienzo replica la grilla de 1920 por 1080 de cada página con CSS Grid desde 1280 px, apila en una columna por debajo de 1024 px y usa el tema Frontier solo dentro del lienzo |
+| AD-244 | P8 colorea el porcentaje con `en_meta` y la meta del R-17, y P10 con el rango de su tabla, como cada página del tablero |
+| AD-245 | Las rutas 23 a 25, que nunca llegaron a `develop`, se retiran; las rutas 20 y 21 quedan publicadas aunque P8 deje de consumirlas |
+| AD-246 | Los títulos son los automáticos de Power BI traducidos («Promedio de CALIFICACIÓN por PROFESOR y PI»), con coma decimal y dos decimales en el promedio |
+
+### Auditoría de las tres lentes de la enmienda del 2026-12-09
+
+Un auditor por refutación leyó cada candidata contra `spec.md` de las specs 009 y 011, las reglas BR-RESULTADOS-10 a BR-RESULTADOS-21, `abet_carga/resultados.py`, `app/permisos.py`, `app/evolucion.py` y las vistas de la base. La columna «Corrección aplicada» dice qué cambió en la historia final.
+
+| Candidata | Necesidad | Solapamiento y tamaño | Verificabilidad | Veredicto y corrección aplicada |
+| --- | --- | --- | --- | --- |
+| C-170 | Sí. El pedido exige profesores, torta y tarjeta de profesores en P8, que BR-RESULTADOS-15 y US-92.3 prohíben | Refutada por tamaño, porque junta cinco visuales y solapa C-174 y C-182 | Cifras correctas (3,40, 2,40, 90,0 %, 50,0 %, Total 2,90 y 70,0 %), pero no enmienda las dos reglas | PARTIR. Pasa a US-180 (tarjetas, torta y barra al 100 %) y US-181 (tabla y columnas por profesor), con la enmienda de BR-RESULTADOS-10 y BR-RESULTADOS-15 |
+| C-171 | Sí, en lo nuevo, que son las líneas de aprobados y desaprobados | Choca con US-101.1 y US-101.3 sin declarar cuál se retira | Cifras de US-105 mal copiadas (2,40, 3,10 y 2,90) | CORREGIR. Pasa a US-182 con 3,07, 2,75 y 2,70 y aprobados 12, 8 y 6, y retira US-101 |
+| C-172 | Sí en la fila Total y en el orden por la primera medida | El escenario de la tabla es el de C-174 | Dice «alumnos» donde BR-RESULTADOS-19 y US-103.6 piden «mediciones», y las cifras no salen de la semilla de US-106 | CORREGIR y FUSIONAR. Pasa a US-183 con 90,0 %, 80,0 % y 60,0 %, corte 84,0, Total 24, «3,10» y «80,0 %». El rótulo «Alumnos Aprobados» queda por el pedido de idéntico, porque cada medición es un estudiante en un PI |
+| C-173 | Sí, porque hoy solo existe «Profesor» | Refutada por tamaño, con tres tipos de segmentador en tres pantallas | El escenario 1 es inalcanzable (con la 701 elegida «PROFESOR» solo ofrece «Uno») y usa «G4» en un curso sin competencias | PARTIR. Pasa a US-184 (mosaico y lista), US-185 (año y ciclo) y US-186 (texto). Lo elegido que deja de encajar sigue visible y deja los visuales sin datos |
+| C-174 | Parcial, porque el estado «En la meta» ya existe en P8 | Fusionada con C-172 y C-170 | Coral en 79,9 % no es lo que hace el tablero (coral bajo 0,79 y verde desde 0,8) y no se declaraba | FUSIONAR en US-181 y US-183. La diferencia queda declarada como J-130 |
+| C-175 | Regresión, sin cambio de comportamiento | Es un criterio de C-170 | El botón se llama «Descargar el R-18 del curso (propuesta)» | FUSIONAR en US-180 con el rótulo corregido |
+| C-176 | Parcial, porque 375 px y teclado ya están en US-92.7, US-101.10 y US-103.11 | Criterio transversal sin base propia | Sin cifras, y «tabla oculta a la vista» se prueba con Vitest | FUSIONAR en el escenario de 375 px de US-180 y en AD-243 |
+| C-177 | Sí. Sin la ruta no hay filas para filtrar (AD-240) | Reemplaza las rutas 20, 23, 24 y 25 para las pantallas y absorbe C-181 | La sección sin carga es la 704 y no la 703, la sección puede traer varios profesores y el nombre de la semilla es «Setecientos Uno» | CORREGIR. Pasa a US-187 con `profesores` como lista y los nombres de la semilla |
+| C-178 | Sí. AD-241 mueve el cálculo al Front y debe probar que coincide con PostgreSQL | El escenario 3 es el de C-184 | 17/8 da 2,13 y `toFixed` ya lo acierta, así que no atrapa el error de flotante, y la 704 no tiene carga | CORREGIR y FUSIONAR con C-184. Pasa a US-188 con el caso 201 sobre 200 (1,005), la 705 en lugar de la 704 y los vectores compartidos |
+| C-179 | No es valor para el usuario sino limpieza | Reemplaza US-100, US-102 y US-104 | Las rutas existen solo en la rama, no en develop ni en main | REFUTADA como historia. Pasa a tarea técnica (T063) de AD-245 |
+| C-180 | Sí. «Nivel» y «Competencia» no funcionan sin esos campos | Reutiliza `plan_de_competencias` de la ruta 24 | La 413 tiene filas en 2024-2 y 2026-2, así que «la fila de la 413» es ambigua, y faltan `abet.so` y `abet.pi` en la base | CORREGIR. Pasa a US-189 con «de 2026-2» y la base completa |
+| C-181 | Repite BR-RESULTADOS-12 y BR-RESULTADOS-18 para la ruta 28 | Criterio de C-177 | El texto «Esta página es de la Coordinación.» existe, pero la lista cerrada permite nombres | FUSIONAR en US-187 y enmendar BR-RESULTADOS-10 y BR-RESULTADOS-18 |
+| C-182 | Sí. BR-RESULTADOS-10 y BR-RESULTADOS-15 lo prohíben en P8 | Es la tabla y las columnas de C-170 (b) | Falta la sección con varios docentes | FUSIONAR en US-181 con los escenarios de la 705 y la 706 |
+| C-183 | Es verificación, no historia | Duplica T045 | El título promete capturas lado a lado y el Gherkin no las comprueba | REFUTADA como historia. Amplía T045 con P8 y las capturas lado a lado |
+| C-184 | La igualdad con el R-17 ya la da la vista común | Es el escenario 3 de C-178 | El R-17 no trae promedio | FUSIONAR con C-178, comparando el porcentaje con el R-17 y el promedio con la ruta 20 |
+
+Errores de cifras que la auditoría encontró y que la lista final corrige.
+
+- C-171 usaba 2,40, 3,10 y 2,90, que no son de la semilla de US-105. Las cifras son 2025-1 con 2,70, 2025-2 con 2,75 y 2026-1 con 3,07, con aprobados 6, 8 y 12.
+- C-172 usaba 90,0, 70,0 y 50,0 con corte 82,0. La semilla de US-106 da, para G4 en 2026-2, 90,0, 80,0 y 60,0, con corte 84,0, y un Total de 24 de 30 mediciones.
+- C-172 anunciaba barras de «1 en la meta y 2 debajo» en 2026-2. La semilla da 2 en la meta y 1 debajo en 2026-2, y 0 y 1 en 2024-2, así que 2026-2 va antes que 2024-2.
+- C-175 nombraba un botón inexistente. El rótulo vigente es «Descargar el R-18 del curso (propuesta)».
+- C-177 ponía la sección sin carga en la 703. Es la 704.
+- C-184 pedía un promedio al R-17, que no lo trae.
+- Cifras que sí cuadraban: C-170 (3,40, 2,40, 90,0 %, 50,0 %, Total 2,90 y 70,0 %, tarjeta 50,00 % y barra 70 y 30), C-177 (9 de 10) y C-178 (2,13, 75,0 % y 81,3 %).
+
+### Crítico de arquitectura de la enmienda del 2026-12-09
+
+Un crítico juzgó aparte las decisiones AD-240 a AD-252 con SE_SOSTIENE, CAMBIAR o DUDOSA. La columna «Resolución» dice lo que la lista final adoptó.
+
+| Decisión | Veredicto | Razón | Alternativa del crítico | Resolución |
+| --- | --- | --- | --- | --- |
+| AD-240 | CAMBIAR | Todo el alcance y todos los periodos no tienen techo. Una carrera con 30 cursos medidos da unas 960 filas por periodo y, con 8 periodos y unos 400 bytes por fila, unos 3 MB, cerca de los 4,5 MB de Vercel, y el Back no comprime | Una carrera a la vez, filas filtradas en el Front y una prueba de tamaño | Adoptada. Una carrera por consulta, por omisión la primera, todo el alcance con CURSO y tope de 10 000 filas con 413 |
+| AD-241 | CAMBIAR | La aritmética entera es correcta, pero la excepción citaba BR-RESULTADOS-11, que es de P6. Las reglas que P8 a P10 rompen son la 13, la 14, la 15 y la 19, y faltan el promedio en enteros y los nulos de `_CIFRAS_DEL_CURSO` | Excepción fechada a BR-RESULTADOS-13, 14, 15 y 19 y un módulo `cifrasTablero` con vectores compartidos | Adoptada, con los vectores en `tests/tablero/vectores_redondeo.json` del Front que el Back corre contra PostgreSQL |
+| AD-242 | SE_SOSTIENE | Una función pura sobre filas en memoria se prueba en Vitest y no toca el Back, y conservar lo elegido es lo que hace Power BI | Estado en memoria, nunca en `localStorage` ni `sessionStorage` | Adoptada |
+| AD-243 | CAMBIAR | El contenedor mide 768 px, escalar la grilla baja el texto de 12 px y la serie dos #D2B04C da 1,9 a 1 sobre el fondo, debajo del 3 a 1 de WCAG 1.4.11 | Variante ancha solo para P8 a P10, texto sin escalar y tokens con pares probados | Adoptada, con borde de 1 px #8C6D1F en la serie dos para conservar el relleno idéntico |
+| AD-244 | DUDOSA | `en_meta` existe por sección y PI y la tabla tiene una fila por sección y profesor. El rango 0 y los nulos de P10 no estaban definidos y el corte relativo puede pintar de coral una sección que llega a la meta | P8 con `enMeta` del grano de AD-248 y P10 con el corte relativo y el veredicto de la meta en texto | Adoptada. La diferencia con los cortes 0,79 y 0,8 del tablero queda como J-130 |
+| AD-245 | SE_SOSTIENE | Develop solo publica las rutas 20, 21, `r17.zip` y `r18.xlsx`, así que retirar la 23, la 24 y la 25 no rompe a nadie | Marcar BR-RESULTADOS-16 y 17 como retiradas y reescribir la 18 y la 19 | Adoptada. De `app/evolucion.py` queda `profesores_por_seccion()` |
+| AD-246 | CAMBIAR | Solo fijaba el promedio a dos decimales, y «CALIFICACIÓN» y «Promedio Nota» nombran un nivel de rúbrica, no una nota | Tabla de formato por medida y títulos con «nivel» si Jefferson acepta | Adoptada la tabla de formato (`tableros.md`, sección 5). Los títulos quedan en español de Power BI por el pedido de idéntico |
+| AD-247 | CAMBIAR | Faltaba la forma de la fila, y una sección con dos profesores o un SO en dos competencias duplica sumas si cada uno es una fila | Una fila por carga PUBLICADA y PI con clave (periodo, carrera de la carga, sección, SO, PI) | Adoptada, con `profesores` en la sección y `competencias` como lista de código y estadío |
+| AD-248 | CAMBIAR | Faltaba el grano entre PI. BR-RESULTADOS-13 y 14 definen el curso por PI y no definen una sección o un profesor aprobados | Una sección suma sus filas visibles, su porcentaje es nulo si difieren el nivel esperado o la meta, y está aprobada si llega a la meta | Adoptada, con «% Profesores Aprobados» contando secciones como la medida del tablero |
+| AD-249 | CAMBIAR | Sin tope y sin forma compacta, AD-240 depende del crecimiento de los datos | Respuesta normalizada con `secciones` y `filas` por posición | Adoptada, con el tope en 10 000 filas y 413 en lugar de 20 000 y 422 |
+| AD-250 | CAMBIAR | `secciones_visibles()` exige un periodo y la ruta 23 la llamaba en bucle | `secciones_visibles_en_periodos()` en `app/permisos.py` sobre `_ALCANCE` | Adoptada, con una consulta en una transacción READ ONLY y REPEATABLE READ |
+| AD-251 | CAMBIAR | BR-RESULTADOS-10 y 15 prohíben nombres en P8 y la excepción del 2026-12-07 cubría solo P9 y P10 | Cambio fechado que extiende la excepción a P8 y a la ruta 28, con `Cache-Control: no-store` y registro sin nombres | Adoptada, con una línea WARNING `evento=consulta_tablero`, como `evento=descarga_r18` de la spec 016, en cada consulta que responde 200 |
+| AD-252 | DUDOSA | Power BI filtra los demás visuales al hacer clic en uno, y «idéntica» queda abierta si no se decide | Incluirlo como un filtro más con «Quitar el filtro del gráfico», o declarar la diferencia | Adoptada la diferencia. El clic en un visual no filtra, y J-131 la informa a Jefferson |
+
+### Lista final de la enmienda del 2026-12-09
+
+Diez historias nuevas, US-180 a US-189, y cinco retiradas, US-100 a US-104. Los títulos de escenario son literales, porque Vitest y pytest-bdd los usan como nombre de prueba.
+
+| Candidata | Destino | Nota |
+| --- | --- | --- |
+| C-170 y C-175 | US-180 (P1) | Tarjetas, torta y barra al 100 %, el R-18 y la franja, y 375 px |
+| C-170 (b), C-174 y C-182 | US-181 (P1) | Tabla y columnas por profesor, sección sin profesor o con dos, sección sin meta |
+| C-171 | US-182 (P1) | Reemplaza US-101 |
+| C-172 y C-174 | US-183 (P1) | Reemplaza US-103 y US-104 |
+| C-173 | US-184 (P1), US-185 (P2) y US-186 (P2) | Mosaico y lista, año y ciclo, y texto |
+| C-177 y C-181 | US-187 (P1) | Reemplaza US-100 y US-102 |
+| C-178 y C-184 | US-188 (P1) | Redondeos de PostgreSQL y vectores compartidos |
+| C-180 | US-189 (P2) | Competencia y estadío de cada fila |
+| C-176 | US-180 y AD-243 | Absorbida, sin historia propia |
+| C-179 | T063 | Tarea técnica de AD-245, sin historia |
+| C-183 | T045 | Amplía el humo con P8 y las capturas lado a lado, sin historia |
+
+- **Retiradas el 2026-12-09.** US-100 a US-104 se reemplazan por US-180 a US-189. Sus archivos `evolucion_del_curso.feature`, `pantalla_evolucion_del_curso.feature`, `competencias_por_estadio.feature` y `pantalla_competencias.feature` se borran. US-105 a US-108 siguen, porque dan los datos de la demostración.
+- **Archivos nuevos.** `tablero_de_la_coordinacion.feature` (US-187, US-189 y el escenario de PostgreSQL de US-188) y `pantallas_del_tablero.feature` (US-180 a US-186 y los demás escenarios de US-188).
+- **Decisiones para Jefferson.** J-130 (color de P8 con la meta del R-17), J-131 (el clic en un visual no filtra) y J-132 (versión 0.8.0). Las tres quedan con su valor provisional.

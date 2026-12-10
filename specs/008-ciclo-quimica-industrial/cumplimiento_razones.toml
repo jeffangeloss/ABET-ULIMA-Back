@@ -54,7 +54,7 @@ razon = "Sustituido por la spec 009 (J-61). Lo cubre «La respuesta del resumen 
 archivo = "008-ciclo-quimica-industrial/aceptacion/avance_del_curso.feature"
 escenario = "P6 muestra el curso antes de las secciones"
 estado = "Pendiente por decisión"
-razon = "Sustituido por la spec 009 (J-61). Lo cubre «P8 escribe las cifras del curso con su barra de dos tramos» (US-92), porque el curso se muestra en P8 y no en P6."
+razon = "Sustituido por la spec 009 (J-61) y, desde el 2026-12-09, por la spec 011. Lo cubre «P8 escribe las tarjetas, la torta y la barra al 100 % con las cifras del curso» (US-180), porque el curso se muestra en P8 y no en P6."
 
 [[escenarios]]
 archivo = "007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature"

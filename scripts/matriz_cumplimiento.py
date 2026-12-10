@@ -265,18 +265,118 @@ def _sin_escapes(literal: str) -> str:
     return re.sub(r"\\(.)", r"\1", literal)
 
 
+_MODIFICADORES_PENDIENTES = ("todo", "skip", "fixme")
+_CABECERA_DE_DESCRIBE = re.compile(r"\bdescribe((?:\.[A-Za-z]+)*)\s*\(")
+_CADENA_DE_LLAMADA = re.compile(r"[\w$]+(?:\s*\.\s*[\w$]+)*\s*$")
+
+
+def _enmascarar(texto: str) -> tuple[str, str]:
+    """El mismo texto, con la misma longitud, sin comentarios y además sin el contenido de las cadenas.
+
+    La primera versión conserva las cadenas, para leer los títulos, y la segunda las vacía entre sus comillas, para
+    contar paréntesis sin que uno dentro de un título los descuadre. Un comentario de línea o de bloque pasa a espacios y
+    conserva sus saltos de línea. Una cadena con comilla simple o doble termina en su comilla o en el fin de la línea, así
+    que un apóstrofo suelto del texto de un JSX no se come el resto del archivo, y una con acento grave sigue hasta el
+    siguiente acento grave.
+    """
+    sin_comentarios = list(texto)
+    estructura = list(texto)
+    i, n = 0, len(texto)
+    while i < n:
+        c = texto[i]
+        if texto.startswith("//", i) or texto.startswith("/*", i):
+            if texto.startswith("//", i):
+                fin = texto.find("\n", i)
+                fin = n if fin == -1 else fin
+            else:
+                fin = texto.find("*/", i + 2)
+                fin = n if fin == -1 else fin + 2
+            for j in range(i, fin):
+                if texto[j] != "\n":
+                    sin_comentarios[j] = estructura[j] = " "
+            i = fin
+        elif c in "\"'`":
+            j = i + 1
+            while j < n and texto[j] != c and (c == "`" or texto[j] != "\n"):
+                j += 2 if texto[j] == "\\" else 1
+            for k in range(i + 1, min(j, n)):
+                if texto[k] != "\n":
+                    estructura[k] = " "
+            i = j + 1
+        else:
+            i += 1
+    return "".join(sin_comentarios), "".join(estructura)
+
+
+def _cierre(estructura: str, abre: int) -> int:
+    """Posición del paréntesis que cierra al que está en abre, o el fin del texto si no cierra."""
+    profundidad = 0
+    for i in range(abre, len(estructura)):
+        if estructura[i] == "(":
+            profundidad += 1
+        elif estructura[i] == ")":
+            profundidad -= 1
+            if profundidad == 0:
+                return i
+    return len(estructura)
+
+
+def _abre_de(estructura: str, cierra: int) -> int:
+    """Posición del paréntesis que abre al que cierra en cierra, o 0 si no hay."""
+    profundidad = 0
+    for i in range(cierra, -1, -1):
+        if estructura[i] == ")":
+            profundidad += 1
+        elif estructura[i] == "(":
+            profundidad -= 1
+            if profundidad == 0:
+                return i
+    return 0
+
+
+def _tramos_pendientes(estructura: str) -> list[tuple[int, int]]:
+    """Tramos del texto que cubren los describe.skip, describe.todo y describe.fixme, con o sin test. delante."""
+    tramos = []
+    for marca in _CABECERA_DE_DESCRIBE.finditer(estructura):
+        modificadores = marca.group(1).split(".")[1:]
+        if not any(m in _MODIFICADORES_PENDIENTES for m in modificadores):
+            continue
+        abre = marca.end() - 1
+        cierra = _cierre(estructura, abre)
+        if "each" in modificadores:
+            # describe.skip.each(tabla)(título, cuerpo): el cuerpo está en el segundo paréntesis
+            siguiente = re.match(r"\s*\(", estructura[cierra + 1:])
+            if siguiente:
+                cierra = _cierre(estructura, cierra + siguiente.end())
+        tramos.append((abre, cierra))
+    return tramos
+
+
 def pruebas_del_front(front: Path) -> list[PruebaDelFront]:
-    """Título de cada prueba de Vitest de tests/ y de Playwright de e2e/ del Front, leído del código fuente."""
+    """Título de cada prueba de Vitest de tests/ y de Playwright de e2e/ del Front, leído del código fuente.
+
+    Una prueba pendiente es it.skip, it.todo o test.fixme, it.skip.each o test.skip.each con su tabla, y cualquier prueba
+    dentro de un describe.skip, describe.todo o describe.fixme, con o sin test. delante. Una línea comentada con // o dentro
+    de /* */ no es una prueba, y el título de un describe, aunque sea de un describe.each, tampoco.
+    """
     pruebas: list[PruebaDelFront] = []
     fuentes = [("Vitest", r) for patron in ("*.test.ts", "*.test.tsx") for r in (front / "tests").rglob(patron)]
     fuentes += [("Playwright", r) for r in (front / "e2e").rglob("*.spec.ts")]
     for tipo, ruta in sorted(fuentes, key=lambda par: par[1]):
         if "node_modules" in ruta.parts:
             continue
-        texto = ruta.read_text(encoding="utf-8")
+        texto, estructura = _enmascarar(ruta.read_text(encoding="utf-8"))
+        tramos = _tramos_pendientes(estructura)
         for marca in TITULO_DE_PRUEBA.finditer(texto):
-            mods = marca.group("mods") or ""
-            pendiente = any(m in mods for m in (".todo", ".skip", ".fixme"))
+            partes = (marca.group("mods") or "").split(".")[1:]
+            if marca.group("fn") is None:
+                # it.skip.each(tabla)("título"): los modificadores están en la llamada que arma la tabla
+                cabecera = _CADENA_DE_LLAMADA.search(estructura[:_abre_de(estructura, marca.start())])
+                partes = re.split(r"\s*\.\s*", cabecera.group(0).strip()) if cabecera else []
+                if "describe" in partes:
+                    continue
+            pendiente = (any(p in _MODIFICADORES_PENDIENTES for p in partes)
+                         or any(abre < marca.start() < cierra for abre, cierra in tramos))
             pruebas.append(PruebaDelFront(tipo, ruta.relative_to(front).as_posix(), _sin_escapes(marca.group("titulo")),
                                           pendiente))
     return pruebas

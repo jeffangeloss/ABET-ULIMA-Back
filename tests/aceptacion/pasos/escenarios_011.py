@@ -1,4 +1,4 @@
-"""Base y cargas inventadas para las rutas 23 a 25."""
+"""Base y cargas inventadas de la spec 011 para la ruta 28 GET /api/tablero."""
 
 import csv
 import json

@@ -4,6 +4,18 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Spec 011, enmienda del 2026-12-09 (US-180 a US-189). La ruta 28 `GET /api/tablero?carrera=` da a la coordinación una fila por carga publicada y PI de su alcance, en todos sus periodos visibles, con la competencia y el estadío de la carrera y los nombres de los profesores de cada sección, para que P8, P9 y P10 copien las tres páginas del tablero de Power BI y sumen en el navegador (BR-RESULTADOS-16 a BR-RESULTADOS-18, AD-240 a AD-252). Responde 401 sin sesión, 403 al profesor y 422 a una carrera mal formada, lee todo en una transacción READ ONLY con REPEATABLE READ, lleva `Cache-Control: no-store` y deja una línea WARNING `evento=consulta_tablero` sin nombres ni correos. No hace falta migrar la base.
+- `db/herramientas/sembrar_demostracion.py` (T024 y T025 de la spec 011) respalda, toma la huella, comprueba una sola vez el rango de códigos de todos los manifiestos y siembra y ensaya la demostración por periodo y asignatura, con `--rama demo|develop|principal` y `--confirmo-principal` sin abreviaturas. Se detiene antes de escribir ante una base sin la marca `abet.entorno`, salvo en el clúster desechable de `scripts/api_local.sh`, y una carga de la demostración que no quedó publicada detiene la siembra. `scripts/api_local.sh` carga la demostración antes del ensayo de 5643 en 2026-1 y ya no usa `db/pruebas/datos_sinteticos.sql`.
+- Dos semillas inventadas, la del historial de 5643 en 2025-1 y 2025-2 y la de competencias de Ambiental en 2024-2, en seco salvo con `-v aplicar=1` (T020, T021 y T023), y siete maestras inventadas con su oráculo (T022).
+
+### Cambiado
+
+- El ensayo de capacitación acepta manifiestos de uno o varios PI y concilia cada PI por separado, con `SIN_EVIDENCIA` fuera del denominador de calificados, y el generador de exports acepta varios PI en un solo export por sección y conserva el manifiesto de un PI. La guarda de la semilla de Química de la spec 008 acepta los alcances históricos de 5643 y sigue rechazando los de otro curso.
+- La spec 011 y las specs vivas de resultados recogen la enmienda del 2026-12-09, con P8, P9 y P10 idénticas al tablero, la excepción de D-57 y BR-RESULTADOS-10 para los nombres de los profesores en las tres pantallas y las rutas 23 a 25 retiradas antes de publicarse. La spec 009 retira los escenarios de la P8 anterior, con su barra de dos tramos y sin profesores, y la spec 014 admite el borde izquierdo de 3 px en tinta de la tabla del tablero, que marca sin depender del color las celdas debajo de la meta y del tramo bajo.
+- `scripts/matriz_cumplimiento.py` cuenta como pendiente una prueba del Front dentro de un `describe.skip`, `describe.todo` o `describe.fixme` y en `it.skip.each` o `test.skip.each`, y no cuenta la que está comentada (hallazgo de la spec 011). `specs/008-ciclo-quimica-industrial/cumplimiento.md` queda regenerado con el Front de la rama.
+
 ## [0.7.0] - 2026-12-09
 
 ### Agregado
@@ -21,15 +33,6 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Corregido
 
 - El R-17 muestra entera la descripción del instrumento de cada PI. La plantilla solo ajusta el texto en G17, así que desde el segundo PI la descripción salía en una sola línea, cortada en G:I. Cada celda G del bloque I toma ahora la letra de G17 (Calibri 9, en negrita y del mismo azul que el resto del bloque) y su alineación, y su fila crece si la descripción del PI o la del instrumento no cabe en el alto de la plantilla, sin pasar de 409 puntos (BR-R17-11, cambio del 2026-12-09).
-
-### Cambiado (spec 011, sin fusionar)
-
-- T030 a T032 de la spec 011 suman la ruta 23 (`GET /api/resumen-curso/evolucion`) y las rutas 24 y 25 (`GET /api/resumen-carrera/competencias` y `GET /api/resumen-carrera/competencias/evolucion`), con el filtro de profesor y el alcance de la coordinación, para P9 y P10.
-- `sembrar_demostracion.py` se detiene antes de escribir ante una base sin la marca `abet.entorno`, salvo en el clúster desechable de `scripts/api_local.sh`.
-- T024 y T025 de la spec 011 suman `db/herramientas/sembrar_demostracion.py`, que respalda, toma la huella, comprueba una sola vez el rango de códigos de todos los manifiestos y siembra y ensaya la demostración por periodo y asignatura, con `--rama demo|develop|principal` y `--confirmo-principal` sin abreviaturas. Una carga de la demostración que no quedó publicada detiene la siembra. `scripts/api_local.sh` carga la demostración antes del ensayo de 5643 en 2026-1 y ya no usa `db/pruebas/datos_sinteticos.sql`.
-- T020, T021 y T023 de la spec 011 suman dos semillas inventadas, la del historial de 5643 en 2025-1 y 2025-2 y la de competencias de Ambiental en 2024-2, en seco salvo con `-v aplicar=1`. El ensayo de capacitación acepta manifiestos de uno o varios PI y concilia cada PI por separado, con `SIN_EVIDENCIA` fuera del denominador de calificados. La guarda de la semilla de Química de la spec 008 acepta los alcances históricos de 5643 y sigue rechazando los de otro curso.
-- T022 de la spec 011 incorpora siete maestras inventadas y su oráculo. El generador acepta varios PI en un solo export por sección y conserva el manifiesto de un PI.
-- La spec 011 incorpora la decisión del 2026-12-07 para P9 y P10. Ambas pantallas muestran el filtro de profesor, la tabla de secciones por porcentaje descendente con color según el rango y los gráficos de área y barras. T010 documenta las rutas 23 a 25, BR-RESULTADOS-16 a BR-RESULTADOS-19 y la excepción de BR-RESULTADOS-10 limitada a P9 y P10.
 
 ## [0.6.0] - 2026-12-09
 

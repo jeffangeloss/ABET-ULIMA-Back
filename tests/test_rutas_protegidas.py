@@ -56,9 +56,11 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
             # La ruta 22 de la spec 016 (US-129, FR-001) entra al recorrido sin cambiar la prueba y responde el 401 de
             # siempre, con el cuerpo JSON y no un libro de Excel.
             ("GET", "/api/resumen-curso/r18.xlsx"),
-            # Las rutas 23 a 25 de la spec 011 (US-100, US-102 y US-104) entran al recorrido y responden el 401 de siempre.
-            ("GET", "/api/resumen-curso/evolucion"), ("GET", "/api/resumen-carrera/competencias"),
-            ("GET", "/api/resumen-carrera/competencias/evolucion")} <= set(respuestas)
+            # La ruta 28 de la spec 011 (US-187, BR-RESULTADOS-16) entra al recorrido sin cambiar la prueba y responde el
+            # 401 de siempre. Las rutas 23 a 25 se retiraron antes de publicarse y ya no salen en el recorrido.
+            ("GET", "/api/tablero")} <= set(respuestas)
+    assert not {("GET", "/api/resumen-curso/evolucion"), ("GET", "/api/resumen-carrera/competencias"),
+                ("GET", "/api/resumen-carrera/competencias/evolucion")} & set(respuestas)
     assert len(respuestas) >= 8, sorted(respuestas)
     R.exigir_401(respuestas)
     for (metodo, camino), respuesta in respuestas.items():
