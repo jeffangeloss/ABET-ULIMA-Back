@@ -26,7 +26,9 @@ Característica: P1 orienta a quien no tiene contraseña sin revelar cuentas
   Escenario: El párrafo nuevo no cambia los rótulos ni el orden de foco de P1
     Cuando se muestra P1 a 375 px de ancho
     Entonces el párrafo no provoca desborde horizontal
-    Y los campos de P1 conservan sus rótulos y su orden de foco
+    # Cambio del 2026-12-10 (US-288 de la spec 014). Los rótulos son «Correo institucional» y «Contraseña», y el orden del
+    # foco es el correo, la contraseña, «Mostrar» e «Ingresar».
+    Y los campos de P1 conservan los rótulos y el orden de foco que fija US-288 de la spec 014
 
   @spec018 @corte2 @US-166 @SC-044
   Escenario: Una cuenta sin contraseña no se distingue de una desconocida
