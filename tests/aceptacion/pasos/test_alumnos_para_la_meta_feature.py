@@ -41,7 +41,8 @@ VALORES = {"verdadero": True, "falso": False, "nulo": None}
 TRES = ("alumnos_para_la_meta", "faltan_para_la_meta", "pasa_la_meta_por")
 CLAVES_RUTA_12 = ["so", "pi", "instrumento", "nivel_esperado", "estudiantes_por_nivel", "logrados", "calificados",
                   "sin_evidencia", "total", "pct_sobre_calificados", "pct_sobre_total", "meta_pct", "en_meta", *TRES]
-CLAVES_RUTA_13 = [*CLAVES_RUTA_12, "semaforo", "hallazgo", "tipo_registro"]
+# Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). La ruta 13 suma descripcion_pi y llega a 20 claves; la ruta 12 sigue con 16.
+CLAVES_RUTA_13 = [*CLAVES_RUTA_12, "semaforo", "hallazgo", "tipo_registro", "descripcion_pi"]
 OCHO_CIFRAS = re.compile(r"(?<![0-9A-Za-z])[0-9]{8}(?![0-9A-Za-z])")
 
 
@@ -361,11 +362,11 @@ def _lista_de_la_ruta_12(ctx: Escenario) -> None:
         assert set(ejemplo["secciones"][0]["indicadores"][0]) == set(CLAVES_RUTA_12), "las claves no son las de la sección 12.2"
 
 
-@then("cada indicador de la ruta 13 trae esas mismas claves más semaforo, hallazgo y tipo_registro")
+@then("cada indicador de la ruta 13 trae esas mismas claves más semaforo, hallazgo, tipo_registro y descripcion_pi")
 def _lista_de_la_ruta_13(ctx: Escenario) -> None:
     indicadores = ctx.extras["ruta_13"]["indicadores"]
     assert len(indicadores) == 3
-    assert all(set(i) == set(CLAVES_RUTA_13) and len(i) == 19 for i in indicadores), [list(i) for i in indicadores]
+    assert all(set(i) == set(CLAVES_RUTA_13) and len(i) == 20 for i in indicadores), [list(i) for i in indicadores]
     ejemplo = _ejemplo_del_contrato("13.2")
     if ejemplo is None:
         ctx.request.node.user_properties.append(("criterio_relajado", "sin ABET_FRONT_RAIZ no se compara con el contrato"))

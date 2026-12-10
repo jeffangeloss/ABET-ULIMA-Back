@@ -102,11 +102,14 @@ Característica: Cuántos alumnos pide la meta en cada indicador
     Entonces cada indicador trae en_meta nulo y alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por nulos
     Y la API responde 200 y no 500
 
+  # Cambio del 2026-12-10 (spec 021, US-241, BR-MEJORA-26). La ruta 13 suma descripcion_pi y llega a 20 claves, y la ruta 12
+  # sigue con las suyas. El título del escenario no cambia. Su paso decía «Y cada indicador de la ruta 13 trae esas mismas
+  # claves más semaforo, hallazgo y tipo_registro».
   @spec015 @corte1 @US-124
   Escenario: Las rutas 12 y 13 traen solo su lista cerrada de claves con las tres nuevas
     Dado que "docente.varias@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
     Y que "sintetico_20262_450002_412.xlsx" está subido a la sección 412 con respuesta 201 y su carga_id
     Cuando se envían GET /api/cargas/{carga_id}/indicadores y GET /api/resultados?periodo=2026-2
     Entonces cada indicador de la ruta 12 trae solo las claves de BR-RESULTADOS-09 más alumnos_para_la_meta, faltan_para_la_meta y pasa_la_meta_por
-    Y cada indicador de la ruta 13 trae esas mismas claves más semaforo, hallazgo y tipo_registro
+    Y cada indicador de la ruta 13 trae esas mismas claves más semaforo, hallazgo, tipo_registro y descripcion_pi
     Y ningún valor de las tres claves nuevas es un texto, un código, un nombre o un correo
