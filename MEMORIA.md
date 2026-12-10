@@ -13,14 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.10.0`, en la copia `wt/back-version`, desde `develop` con la spec 020 (PR #114, d245fad)
-- **Versión publicada**: 0.9.0 en `main` (b2d9b3f) y en Production desde el 2026-12-10 13:06, con el tag `v0.9.0` (PR #112); el Front 0.9.0 (f60079b) desde las 12:22
-- **Último cambio**: el número de versión 0.10.0 (entrada del 2026-12-10 13:59). Antes: el código de la spec 020 y la guarda de las frases retiradas (entrada del 2026-12-10 13:25), que entró a `develop` con el PR #114 a las 13:54.
-- **En curso**: la versión 0.10.0 del Back y del Front hacia `main` y Production, con el Back primero. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production con el humo de T212 y `audit.md` (T200) en `docs/020-cierre`; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
+- **Rama de trabajo**: `docs/020-cierre`, en la copia `wt/back-020-cierre`, desde `develop` con la 0.10.0 (PR #115, b1bd537)
+- **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
+- **Último cambio**: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
+- **En curso**: de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: el esqueleto de P2 entre 391 y 639 px en un cambio aparte del Front; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.9.0, con el tag `v0.9.0` sobre f60079b de `main`, PR #92) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
-
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 ## Plantilla de una entrada
 
@@ -37,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:37 (Lima) · docs/020-cierre · Cierre de la spec 020 con la 0.10.0 en Production
+- Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso. La tabla de `audit.md` sale de un guion que cruza cada escenario con el JUnit de la corrida aislada del Back y con los JSON de Vitest y de Playwright, y otro guion escribe la Verification y las marcas de `tasks.md`.
+- Qué cambió: `specs/020-textos-sin-ia/audit.md` es nuevo, con las corridas del 2026-12-10, el rojo antes del código, los 62 escenarios con su prueba y su resultado, las enmiendas de la construcción (T210, T161, AD-300, T192 y T196), los hallazgos de la revisión de otro proveedor y lo que no se verificó. Las specs vivas `r17`, `r18`, `resultados`, `mejora` y `carga-export` suman su línea de Verification del 2026-12-10, y `tasks.md` marca T153 a T212 con su detalle y cambia su Estado. No cambia código.
+- Por qué: T200 de la spec 020, con la 0.10.0 en Production (T211 y T212).
+- Lo que debe hacer, cómo se probó: la 0.10.0 del Back entró a `main` con el tag `v0.10.0` a las 14:35 (PR #116) y llegó a Production a las 14:35, y la del Front entró a `main` a las 14:36 (PR #95) y llegó a Production a las 14:36. `comprobar_produccion_sin_claves.sh "Resultados provisionales. Las reglas de la carrera aún no están aprobadas."` sale con 0 a las 14:37, y `comprobar_textos_020.py` (fuera de git, en `notas_spec020/auditoria/`) encuentra el 410 nuevo de la activación en los dos alias, ninguna de las 38 frases retiradas y los cinco textos nuevos de muestra en el JS de Production (T212). Con el cierre, `tests/test_frases_retiradas.py` y `test_lectura_gherkin_es.py` dan 487 aprobadas, la matriz de las specs 007 y 008 sigue con 0 huecos y `bash scripts/preflight.sh` da «Revisión previa sin fallas (todo)».
+- Lo que no debe hacer, cómo se probó: ninguna de las 38 frases retiradas del Front aparece en los JS de Production, y el 410 de los dos alias ya no dice «responda al correo que lo trajo» (`comprobar_textos_020.py`). `git diff --stat` toca solo `specs/` y `MEMORIA.md`.
+- Correcciones: la columna Resultado del primer borrador salía del número de casos y ahora sale del resultado de cada prueba; la búsqueda del título con el caso entre paréntesis no aceptaba paréntesis anidados, como en «Mis logros por Student Outcome (SO)»; la razón de T210 nombraba la matriz como si cubriera la 020, cuando cubre las specs 007 y 008; y los informes de la revisión de otro proveedor pasan de la copia de trabajo, que se quita, a `notas_spec020/revisiones/`, fuera de git.
+- Cómo se reporta: este registro, `audit.md` de la spec 020 y el PR de la rama hacia `develop`.
+- Pendiente y siguiente paso: el esqueleto de P2 entre 391 y 639 px, que reserva de 24 a 116 px más que la tarjeta, queda para un cambio aparte del Front; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
 
 ### 2026-12-10 13:59 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
 - Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
