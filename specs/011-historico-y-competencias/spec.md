@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/011-historico-y-competencias` del Back (PR a `develop`), con el contrato en el Front y la implementación en `feat/011-historico-y-competencias` después de la aprobación
 **Created**: 2026-11-25
-**Status**: Aprobada el 2026-12-07 por la fusión del PR #64 y enmendada por la decisión de Jefferson del mismo día a las 13:13 (Lima) y por la enmienda del 2026-12-09, idéntico al tablero (propuesta, con la dirección aprobada por Jefferson en el chat)
+**Status**: Aprobada el 2026-12-07 por la fusión del PR #64 y enmendada por la decisión de Jefferson del mismo día a las 13:13 (Lima) y por la enmienda del 2026-12-09, idéntico al tablero, con la dirección aprobada por Jefferson en el chat, aprobada por la fusión del PR #89 y publicada en Production con la versión 0.8.0 el mismo día
 **Input**: «Si falta data, genera data, todo para que se pueda ver que el sistema funciona de punta a punta :)». El 2026-12-07 a las 13:13 (Lima), Jefferson elige «idéntica con profesor» para P9 y P10. El 2026-12-09 Jefferson pide: «no he visto los gráficos que hizo Steff con su PBI dentro del sistema, insisto, abrelos usando mi windows o algo y necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV».
 
 ## Épica

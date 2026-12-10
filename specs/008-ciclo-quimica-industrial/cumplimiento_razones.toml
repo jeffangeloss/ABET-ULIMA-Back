@@ -93,7 +93,7 @@ razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título ex
 archivo = "007-experiencia-por-cuenta/aceptacion/siguiente_paso.feature"
 escenario = "Sin secciones asignadas, P2 dice a quién acudir y no pide la ruta 8"
 pruebas = [{ archivo = "tests/pantallas/MisSecciones.test.tsx", titulo = "sin secciones muestra un texto y no una lista vacía" }]
-razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título exacto."
+razon = "Prueba de la etapa A de la spec 007, anterior a la regla del título exacto. Enmienda del 2026-12-10 (spec 019, US-191). Para el profesor el paso «Y P2 no pide la ruta 8» deja de valer, y la prueba comprueba que salen la ruta 4 y la 8, que P2 muestra los dos textos y que no dibuja ninguna lista con la respuesta de la 8."
 
 [[escenarios]]
 archivo = "007-experiencia-por-cuenta/aceptacion/siguiente_paso.feature"
