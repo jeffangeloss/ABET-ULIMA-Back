@@ -24,6 +24,9 @@ declara, así que un seccion_id en la consulta deja la respuesta igual.
 7. Cambio del 2026-12-06 (spec 015, J-95, BR-MEJORA-15). La cabecera de la ruta 13 suma alumnos_rechazados_por_nota y
    filas_rechazadas_por_codigo, dos enteros por carga leídos con COUNT(DISTINCT fila_origen) de abet.rechazo_fila en la misma
    transacción de la ruta, sin abrir otra y sin leer abet.estudiante ni abet.archivo_origen.
+8. Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). El plan de cada carga trae p.descripcion, el texto de abet.pi del
+   catálogo de su carrera, y solo armar() de la ruta 13 la suma como descripcion_pi. _indicador() no la copia, así que la
+   ruta 12 sigue con su lista cerrada de BR-RESULTADOS-09.
 """
 
 from __future__ import annotations
@@ -87,7 +90,7 @@ WHERE v.carga_id = ANY(CAST(%(cargas)s AS int[]))
 
 # El catálogo de cada carga, del plan de su sección y su carrera por pi_id y so_id, en el orden de los indicadores.
 _PLAN = """
-SELECT c.carga_id, p.codigo AS pi, so.numero AS so, i.nombre AS instrumento
+SELECT c.carga_id, p.codigo AS pi, so.numero AS so, i.nombre AS instrumento, p.descripcion AS descripcion_pi
 FROM abet.carga c
 JOIN abet.seccion s          ON s.seccion_id = c.seccion_id
 JOIN abet.plan_medicion pm   ON pm.periodo_id = s.periodo_id AND pm.asignatura_id = s.asignatura_id
@@ -264,7 +267,7 @@ def indicadores_de_la_carga(conexion: psycopg.Connection[Any], carga_id: int) ->
         color = semaforo(logro, meta, corte)
         return {**_indicador(plan, fila), "semaforo": color,
                 "hallazgo": redactar_hallazgo(plan["pi"], logro, meta, fila["nivel_esperado"]),
-                "tipo_registro": tipo_de_registro(color)}
+                "tipo_registro": tipo_de_registro(color), "descripcion_pi": plan["descripcion_pi"]}
 
     carga = _indicadores(conexion, [carga_id], armar).get(carga_id, _Carga())
     return {
