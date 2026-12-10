@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (7216c98) desde el 2026-12-09, en la copia `wt/back-011`, con el PR borrador #89
 - **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
-- **Último cambio**: la ruta 28 `GET /api/tablero` con la enmienda de la spec 011 del 2026-12-09, para P8, P9 y P10 idénticas al tablero de Power BI. Antes: la rama al día con `develop` (7216c98).
+- **Último cambio**: la docstring de la ruta 28, la spec 011 y la spec viva de resultados precisan que una carrera fuera del alcance deja vacías `secciones` y `filas`, no `carreras` (revisión de Copilot). Antes: la ruta 28 con la enmienda de la spec 011.
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
 - **Siguiente paso**: el PR #89 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #69 del Front y la versión 0.8.0. De la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:47 (Lima) · feat/011-historico-y-competencias · La carrera fuera del alcance, sin ambigüedad
+- Quién: Claude Code (Opus), con la revisión externa de Copilot (solo lectura, por `gh`) sobre los PR #69 del Front y #89 del Back, que dejó un solo hallazgo, de severidad baja.
+- Qué cambió: la docstring de `app/rutas/tablero.py`, FR-017 y la regla de alcance de `specs/011-historico-y-competencias/spec.md` y la regla de la ruta 28 en `specs/features/resultados/resultados.spec.md` dicen que una carrera fuera del alcance responde 200 con `carrera` en `null`, `secciones` y `filas` vacías y `carreras` con las de su alcance, igual que una inexistente. No cambia el comportamiento.
+- Por qué: Copilot leyó «con las listas vacías» como si `carreras` también quedara vacía y lo reportó en `app/rutas/tablero.py:78` del Back. La ruta ya hace lo que pide el escenario aprobado «Una carrera mal formada recibe 422 y una fuera del alcance recibe listas vacías», así que solo se corrige el texto ambiguo.
+- Lo que debe hacer, cómo se probó: los pasos del escenario en `test_tablero_de_la_coordinacion_feature.py` del Back exigen `carreras` con AMB, `secciones` y `filas` vacías y la misma respuesta que con una carrera inexistente; con `test_lectura_gherkin_es.py` dan 400 passed y 1 skipped.
+- Lo que no debe hacer, cómo se probó: ninguna prueba lee la frase cambiada (búsqueda de «listas vacías» y «fuera del alcance» en las pruebas de los dos repos), y `matriz_cumplimiento.py --front ../front-011 --comprobar` sigue en 0.
+- Correcciones: el texto ambiguo del hallazgo de Copilot, que no era un error de la ruta.
+- Cómo se reporta: este registro y el PR #89.
+- Pendiente y siguiente paso: la fusión de este PR y del #69 del Front, y la versión 0.8.0.
 
 ### 2026-12-09 19:40 (Lima) · feat/011-historico-y-competencias · Ruta 28 del tablero y enmienda de la spec 011
 - Quién: Claude Code (Opus) como líder. «Spec: auditoría de lentes» (Sonnet, esfuerzo medio) y «Spec: crítico de arquitectura» (Opus, esfuerzo medio) auditaron C-170 a C-184 y AD-240 a AD-252; «Back: specs» (Sonnet, esfuerzo medio) escribió la enmienda de la spec 011 y sus `.feature`; «Back: ruta 28» (Sonnet, esfuerzo alto) escribió `app/rutas/tablero.py`, `filas_del_tablero()` y sus pruebas; el flujo «revision-back-ruta-28» (Opus) encontró 9 hallazgos y «arreglos-back-ruta-28» (Opus y Sonnet) dejó 7 verificados; «pruebas-back-a-prueba-de-mutaciones» dejó las pruebas de la transacción y del oráculo de los otros 2 a prueba de mutaciones, con dos verificadores. La revisión con OpenCode no corrió porque se agotó su cuota gratis. El líder escribió la spec 014, los pasos del escenario de US-184, `cumplimiento_razones.toml`, regeneró `cumplimiento.md` y corrió la suite completa antes de aceptar el trabajo de cada agente.

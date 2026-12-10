@@ -10,9 +10,10 @@ para que P8, P9 y P10 filtren y sumen en el navegador. Reemplaza a las rutas 23 
    Coordinación.» también con una carrera mal formada. Una carrera que no es un código de 2 a 10 letras mayúsculas responde
    422 antes de leer el alcance, las secciones o las cifras.
 2. El alcance sale de permisos.alcance_de(). Con alcance CARRERA, la ruta toma la carrera pedida si está en su alcance y, sin
-   ella, la primera. Una carrera fuera del alcance responde 200 con carrera en null y las listas vacías, sin revelar si
-   existe. Con alcance CURSO, la ruta entrega las filas de las carreras de las cargas de sus cursos, carrera vale null y el
-   parámetro solo filtra la carrera de la carga.
+   ella, la primera. Una carrera fuera del alcance responde 200 con carrera en null, secciones y filas vacías y carreras con
+   las del alcance, lo mismo que una carrera que no existe, así que no revela si existe. Con alcance CURSO, la ruta entrega
+   las filas de las carreras de las cargas de sus cursos, carrera vale null y el parámetro solo filtra la carrera de la
+   carga.
 3. Las secciones salen de permisos.secciones_visibles_en_periodos() sobre permisos.periodos_visibles(), sin condición de
    alcance propia (AD-250). Solo entran a la respuesta las secciones con al menos una fila, en orden de periodo, de código de
    asignatura y de número, y cada fila nombra la suya por su posición (AD-249).
