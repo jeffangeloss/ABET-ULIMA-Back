@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/back-version-080`
-- **Versión publicada**: 0.7.0 en `main` (b673c76) y en Production desde el 2026-12-09 17:31, con el tag `v0.7.0` (PR #105)
-- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
-- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada y la ruta 28. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32.
-- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` antes que el Front 0.8.0, que llama a la ruta 28.
+- **Rama de trabajo**: `docs/011-cierre` del Back, en la copia `wt/back-cierre-011` desde `develop` (1a90d5b)
+- **Versión publicada**: 0.8.0 en `main` (1ca6dea) y en Production desde el 2026-12-09 20:38, con el tag `v0.8.0` (PR #108)
+- **Último cambio**: el cierre de la spec 011 (entrada del 2026-12-09 20:41). Antes: el número de versión 0.8.0.
+- **En curso**: nada de la spec 011 en el código; T080 espera que Jefferson revise las capturas lado a lado y decida J-130 y J-131, y T052 y T053 esperan su permiso para la demostración en `demo-011`. De la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: T080 y la demostración de T052 y T053 cuando Jefferson lo decida; de la spec 018, el envío de los mensajes por Jefferson, `generar_enlaces.py --limpiar` cuando venzan y T091 cuando una carga lo pida; y la versión siguiente con lo que entre a `develop`.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.7.0, con el tag `v0.7.0` sobre 4139ed4 de `main`, PR #85) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.8.0, con el tag `v0.8.0` sobre bb2847c de `main`, PR #88) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 
 ## Plantilla de una entrada
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 20:41 (Lima) · docs/011-cierre · Cierre de la spec 011 con la 0.8.0 en Production
+- Quién: Claude Code (Opus), orquestador, con un subagente orchestra:builder (Sonnet, esfuerzo alto) que redactó `audit.md`, las notas de `tasks.md` y la Verification de `resultados.spec.md` y corrió los módulos de la 011 con `test_lectura_gherkin_es.py` (522 passed). El líder cruzó con un guion las 55 filas del audit con ese JUnit y con los tres `.feature` (0 problemas, y 34 pruebas en los dos módulos que cita la tabla por regla), corrigió dos afirmaciones del borrador y publicó la 0.8.0, el Back antes que el Front.
+- Qué cambió: `specs/011-historico-y-competencias/audit.md` (nuevo) cruza los 55 escenarios vigentes con su prueba y registra US-100 a US-104 y las rutas 23 a 25, retiradas antes de publicarse; `tasks.md` marca T050, T051, T054, T061 a T065, T071 a T078 y T081 con su nota y deja abiertas T003, T045, T052, T053 y T080; `spec.md` dice que la enmienda salió en la 0.8.0; y la Verification de `specs/features/resultados/resultados.spec.md` cubre BR-RESULTADOS-10 y 13 a 19.
+- Por qué: la 0.8.0 está en Production desde las 20:38 con P8, P9 y P10 idénticas al tablero de Power BI de Stefanny (pedido de Jefferson del 2026-12-09), y el método cierra cada spec con `audit.md` y la Verification fechada.
+- Lo que debe hacer, cómo se probó: la CI del PR #89 pasó `pruebas`; `comprobar_produccion_sin_claves.sh "Tablero de Resumen Curso"` salió con 0 (los dos alias sirven `main`, el JS publicado trae el lienzo de P8, las rutas 26 y 27 siguen en 410 y el Front lleva sus cabeceras); y `GET /api/tablero` sin cookie da 401 directo y por el Front.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas (`git diff --stat` solo en `specs/` y `MEMORIA.md`), `bash scripts/preflight.sh` sale sin fallas y la versión no migró ni escribió nada en Neon.
+- Correcciones: el encargo al subagente decía que la enmienda retiraba US-105 a US-108, y el agente lo corrigió con `spec.md`, que retira US-100 a US-104. El borrador decía que el preflight del Front no había corrido y que no constaban las capturas lado a lado; el líder agregó el hook y el check `pruebas` del PR #69 y la carpeta de las capturas, fuera de los repositorios. El PR #108 a `main` quedó UNSTABLE solo por GitGuardian, por el hash inventado de `db/pruebas/pruebas.sql`, y se fusionó con las comprobaciones de `fusionar_version.sh` salvo la de CLEAN.
+- Cómo se reporta: `audit.md`, este registro, el PR de cierre hacia `develop` y el aviso para Jefferson, fuera de git.
+- Pendiente y siguiente paso: T080 de Jefferson, T052 y T053 para la demostración en `demo-011` con su permiso, T003 y la parte de la vista previa de T045.
 
 ### 2026-12-09 20:03 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
