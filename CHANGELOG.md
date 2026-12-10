@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-09
+
 ### Agregado
 
 - Spec 011, enmienda del 2026-12-09 (US-180 a US-189). La ruta 28 `GET /api/tablero?carrera=` da a la coordinación una fila por carga publicada y PI de su alcance, en todos sus periodos visibles, con la competencia y el estadío de la carrera y los nombres de los profesores de cada sección, para que P8, P9 y P10 copien las tres páginas del tablero de Power BI y sumen en el navegador (BR-RESULTADOS-16 a BR-RESULTADOS-18, AD-240 a AD-252). Responde 401 sin sesión, 403 al profesor y 422 a una carrera mal formada, lee todo en una transacción READ ONLY con REPEATABLE READ, lleva `Cache-Control: no-store` y deja una línea WARNING `evento=consulta_tablero` sin nombres ni correos. No hace falta migrar la base.
