@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/022-categorias-del-curso`, en la copia `wt/back-022`, desde `develop` b125e8b, con `origin/develop` acfaabc (la enmienda J-183 de la spec 014, PR #135) fusionado el 2026-12-11 a las 11:30; antes, 66419d9 a las 11:06
-- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.3` en `main` (2d236d2, PR #120), después de la 0.12.1 (b9f240f, PR #115) y la 0.12.2 (b1cec8e, PR #118).
-- **Último cambio**: `origin/develop` con la enmienda J-183 fusionado en la rama de la enmienda de J-173 (entrada del 2026-12-11 11:30). Antes: `origin/develop` con la 0.11.1 y la enmienda J-182 (entrada de las 11:06). Antes: la clasificación del análisis del curso con las cuatro categorías, V1_19_1 y las rutas 29 a 31 (entrada de las 10:50).
-- **En curso**: este PR de la enmienda de J-173 (#137, V1_19_1 sin aplicar en Neon, T338, T339 y T348) y el PR #122 del Front con P12 y sus casillas de categoría (T350 a T357, K6). T345 hecho el 2026-12-11 a las 11:29: cinco libros abren en Excel de la Mac sin pedir reparación (`notas_spec022/t345/final/`, fuera de git). Las versiones son la 0.12.0 del Back y la 0.13.0 del Front (K7).
-- **Siguiente paso**: el merge de este PR a `develop`, V1_19_1 en la rama develop de Neon desde el Windows con `crear_rol_app.sql` enseguida, el merge del PR #122 del Front, T360 y T361 de la 022, y las versiones, con T370 (V1_19 y V1_19_1 en la principal) antes de publicar el Back.
+- **Rama de trabajo**: `feat/022-categorias-del-curso`, en la copia `wt/back-022`, desde `develop` b125e8b, con `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136) fusionado el 2026-12-11 a las 11:37; antes, acfaabc (J-183) a las 11:30 y 66419d9 a las 11:06
+- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.4` en `main` (584e024, PR #123), después de la 0.12.3 (2d236d2, PR #120), en Production desde las 11:10, y la 0.12.2 (b1cec8e, PR #118).
+- **Último cambio**: `origin/develop` con la enmienda J-184 fusionado en la rama de la enmienda de J-173 (entrada del 2026-12-11 11:37). Antes: `origin/develop` con la enmienda J-183 (entrada de las 11:30). Antes: la clasificación del análisis del curso con las cuatro categorías, V1_19_1 y las rutas 29 a 31 (entrada de las 10:50).
+- **En curso**: este PR de la enmienda de J-173 (#137, V1_19_1 sin aplicar en Neon, T338, T339 y T348). P12 del Front ya está en `develop` del Front (PR #122, bac711d) y la versión 0.13.0 del Front espera en el PR #124. T345 hecho el 2026-12-11 a las 11:29: cinco libros abren en Excel de la Mac sin pedir reparación (`notas_spec022/t345/final/`, fuera de git). La spec 023 espera a que la 022 esté en `main` de los dos repos.
+- **Siguiente paso**: el merge de este PR a `develop`, V1_19_1 en la rama develop de Neon desde el Windows con `crear_rol_app.sql` enseguida, el cierre de la 022 (T360, T361 y T363) con la versión 0.12.0, y T370 (V1_19 y V1_19_1 en la principal) antes de publicar el Back.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-11 11:37 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-184 fusionado en la rama de la enmienda de J-173
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR #136 entró a `develop` mientras corría la CI de ab42b04 y GitHub marcó el PR #137 con choque.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` sobre la fusión y el check `pruebas` del PR.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 y V1_19_1 en la rama develop de Neon.
+
 ### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
 - Qué cambió: `origin/develop` acfaabc (la enmienda J-183 de la spec 014, PR #135, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos. «Punto actual» anota además T345: los libros de 1 PI, de 6 PI, de 6 PI con 800 caracteres, PROVISIONAL y con las filas «Curso», generados con el código de a831ed5, abren en Excel de la Mac sin pedir reparación.
@@ -47,6 +57,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR #137.
 - Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde y V1_19_1 en la rama develop de Neon.
 
+### 2026-12-11 11:11 (Lima) · docs/014-j184-icono-pestana · El Front 0.12.2 y 0.12.3 en Production
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes. La 0.12.2 la publicó la sesión «Quita del título», que pidió dejar aquí su hora.
+- Qué cambió: solo este archivo. «Punto actual» da el Front 0.12.3 en Production y la 0.12.2 antes; la entrada de las 11:05 no se reescribe.
+- Por qué: la MEMORIA del Front en `develop` quedó con la versión publicada anterior, y un PR solo para eso gastaría otro despliegue del cupo de Vercel, que iba en 141 en 24 horas.
+- Lo que debe hacer, cómo se probó: la 0.12.2 (b1cec8e, PR #118, tag `v0.12.2`) quedó READY en el alias de Production a las 11:03, según la sesión que la publicó. La 0.12.3 (2d236d2, PR #120, tag `v0.12.3` de release.yml) quedó READY a las 11:10 con `esperar_production.sh`; `comprobar_produccion_sin_claves.sh "ABET ULIMA"` salió con 0, `/icono-abet.svg` de Production responde 200 con `image/svg+xml` y es idéntico al del repositorio, y la página lo enlaza una vez.
+- Lo que no debe hacer, cómo se probó: el PR #120 a `main` solo trajo los archivos del PR #119 (`gh pr view 120 --json files`), y `develop` seguía en 877f968 al fusionar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #136.
+- Pendiente y siguiente paso: el merge del PR #135 y después el de este PR; la MEMORIA del Front se pone al día con su próximo cambio. No se vio la pestaña con una sesión iniciada en Production.
+
 ### 2026-12-11 11:06 (Lima) · feat/022-categorias-del-curso · develop con la 0.11.1 y la enmienda J-182 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. El commit 60c52f1 de la rama lo hizo un agente Implementer (Sonnet 5.5); el líder revisó su diff de las rutas 29 a 31 y del orden de las migraciones antes de fusionar.
 - Qué cambió: `origin/develop` 66419d9 (la 0.11.1 de `main`, PR #133, y la enmienda J-182 y AD-327 de la spec 021, PR #134) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» toma la versión publicada de develop y lo demás de la rama, y el registro conserva las 287 entradas de los dos padres, en orden de hora dentro del bloque de la fusión. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` se fusionó sin choque, con la cuenta de la 021 de develop y la de la 022 de la rama.
@@ -56,6 +76,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de la enmienda de J-173.
 - Pendiente y siguiente paso: el PR a `develop` con `pruebas` en verde, V1_19_1 en la rama develop de Neon desde el Windows y el PR de P12 del Front.
+
+### 2026-12-11 11:05 (Lima) · docs/014-j184-icono-pestana · La enmienda J-184 de la spec 014, el ícono de la pestaña
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `specs/014-identidad-visual-ulima/spec.md` suma la «Enmienda del 2026-12-11, el ícono de la pestaña», FR-015, la fila J-184, una fila de «Qué cambia y qué no» y la nota de «Fuera de alcance» de que la estrella (C-14 y AD-158) sigue fuera; `tasks.md` suma T030 [Front]; `encabezado_ulima.feature` suma el escenario @delegado_a_vitest de US-120 «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen»; `tests/aceptacion/pasos/test_lectura_gherkin_es.py` cuenta 29 escenarios con 40 casos en la spec 014, 21 de ellos en Vitest.
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la pestaña con el globo genérico: «qué logo sería bueno para el sistema? y qué título?». De tres opciones dibujadas eligió la segunda: «aplica la opción 2». El código va en `fix/icono-abet-pestana` del Front, con la versión 0.12.3.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q`, 553 aprobadas. En el Front, la prueba del escenario pasa en `tests/spec014/identidad_visual.test.tsx`.
+- Lo que no debe hacer, cómo se probó: sin el escenario nuevo en `encabezado_ulima.feature` la prueba de la spec 014 falla (mutante restaurado, `git diff` revisado). El escenario exige que el ícono no use la estrella ni el naranja `marca`, y la prueba del Front lo comprueba con fallas simuladas.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, que entra después del PR #135.
+- Pendiente y siguiente paso: el merge del PR #135 y después el de este PR, con `pruebas` en verde; el Front 0.12.3 a `main` y su comprobación en Production.
+
 
 ### 2026-12-11 10:58 (Lima) · docs/014-j183-nombre-abet-ulima · La enmienda J-183 de la spec 014, el nombre del sistema sin «carga del R-17»
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
