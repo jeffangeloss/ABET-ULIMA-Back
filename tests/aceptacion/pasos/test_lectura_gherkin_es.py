@@ -1581,13 +1581,15 @@ def test_cada_escenario_de_pytest_bdd_de_la_spec_020_tiene_su_paso() -> None:
     assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []
 
 
-def test_la_spec_021_trae_54_escenarios_con_65_casos_4_van_a_pytest_bdd_40_a_vitest_y_10_a_playwright() -> None:
+def test_la_spec_021_trae_55_escenarios_con_66_casos_4_van_a_pytest_bdd_41_a_vitest_y_10_a_playwright() -> None:
     # T230 de specs/021-p4-tabla-y-pestanas/tasks.md. Cada escenario lleva @spec021, @corte1 y una sola historia de las que
     # spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a Playwright, nunca a dos. Los cuatro de pytest-bdd son los
     # de la ruta 13 de US-241, y las ocho historias, de US-240 a US-247, tienen al menos un escenario. Ningún título de la
     # 021 se repite en el archivo de otra spec. Cambio del 2026-12-11 (J-181, T283). Suma barra_del_logro.feature, con 6
     # escenarios y 8 casos, y un escenario en documentos.feature, así que pasa de 47 escenarios con 56 casos a 54 con 65, de 34
-    # a 40 en Vitest (de 41 a 48 casos) y de 9 a 10 en Playwright (de 11 a 13 casos), y US-300 es la novena historia.
+    # a 40 en Vitest (de 41 a 48 casos) y de 9 a 10 en Playwright (de 11 a 13 casos), y US-300 es la novena historia. La
+    # revisión del mismo día suma a barra_del_logro.feature el escenario del PI en ámbar, así que quedan 55 escenarios con 66
+    # casos y 41 en Vitest (49 casos).
     escenarios, casos, historias = 0, 0, set()
     por_archivo: dict[str, int] = {}
     destinos = {"pytest-bdd": 0, "vitest": 0, "playwright": 0}
@@ -1609,11 +1611,11 @@ def test_la_spec_021_trae_54_escenarios_con_65_casos_4_van_a_pytest_bdd_40_a_vit
             casos_por_destino[destino] += propios
             if destino == "pytest-bdd":
                 del_back.append(escenario.name)
-    assert (escenarios, casos) == (54, 65), (escenarios, casos)
+    assert (escenarios, casos) == (55, 66), (escenarios, casos)
     assert por_archivo == {"descripcion_del_pi": 9, "tabla_sola": 6, "pestanas_por_pi": 15, "documentos": 4,
-                           "columna_centrada": 6, "cifras_junto_a_la_escritura": 8, "barra_del_logro": 6}
-    assert destinos == {"pytest-bdd": 4, "vitest": 40, "playwright": 10}, destinos
-    assert casos_por_destino == {"pytest-bdd": 4, "vitest": 48, "playwright": 13}, casos_por_destino
+                           "columna_centrada": 6, "cifras_junto_a_la_escritura": 8, "barra_del_logro": 7}
+    assert destinos == {"pytest-bdd": 4, "vitest": 41, "playwright": 10}, destinos
+    assert casos_por_destino == {"pytest-bdd": 4, "vitest": 49, "playwright": 13}, casos_por_destino
     assert historias == {f"US-{n}" for n in (*range(240, 248), 300)}
     propios_021 = {e.name for ruta in SPEC_021 for e in _feature(ruta).scenarios.values()}
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_021 for e in _feature(ruta).scenarios.values()}

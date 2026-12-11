@@ -19,6 +19,8 @@
 # - «Un PI sin calificaciones» es el 5.1 con los cuatro niveles en 0 y 11 alumnos sin evidencia. «Un PI sin meta» es el
 #   5.2 con la meta, el estado y las cifras de alumnos que faltan en null. La tarjeta no dibuja ni la barra del logro, ni
 #   la línea de la meta, ni «Meta M %» en esos dos casos.
+# - «La 410 en ámbar» es la respuesta R-PRUEBA-SEMAFORO de la 410 de 450002, con la meta de 80 % y el corte de 75 %, en
+#   la que 5.3 tiene 7 de 9 (77,8 %), en ámbar, y 2 alumnos sin evidencia.
 
 Característica: «Cómo va su sección» suma la tarjeta del logro de cada PI
   Como profesor, quiero ver en «Cómo va su sección» la tarjeta del logro de cada PI, la misma de «Mis logros», para leer
@@ -32,6 +34,7 @@ Característica: «Cómo va su sección» suma la tarjeta del logro de cada PI
     Y la tarjeta de 5.2 trae «Meta 80 %» y una barra con el nombre «Logro 54,5 %, meta 80 %, debajo de la meta», llena hasta 54,5 % y con la línea de la meta en 80 %
     Y la tarjeta de 5.2 trae una sola barra de niveles y no dice «Sección»
     Y la tarjeta de 5.1, que llega a la meta, no escribe «Le faltó» ni «Le faltaron»
+    Y el relleno de la barra de 5.2 es ámbar (#b45309), su línea de la meta es #0f172a y el relleno de la barra de 5.1 es verde (#047857)
 
   @spec021 @corte1 @US-300 @delegado_a_vitest
   Esquema del escenario: Un PI <caso> escribe su texto y no dibuja ninguna barra de 0 %
@@ -67,6 +70,18 @@ Característica: «Cómo va su sección» suma la tarjeta del logro de cada PI
     Cuando abre «Mis logros por Student Outcome (SO)»
     Entonces la primera línea de cada PI de «SO 5» empieza con el PI y sigue con «Sección N de CÓDIGO»
     Y la de 5.2 dice «5.2 · Sección 412 de 450002 · 54,5 % (6 de 11) · Debajo de la meta»
+
+  # Revisión externa del 2026-12-11. La tarjeta de P6 decide el estado con en_meta, y en P4 escribía «Debajo de la meta» en
+  # un PI en ámbar, las palabras que la tabla y su leyenda reservan para el rojo.
+  @spec021 @corte1 @US-300 @delegado_a_vitest
+  Escenario: Un PI en ámbar dice «Cerca de la meta» en su tarjeta, en su barra y en su fila, y P6 sigue diciendo «Debajo de la meta»
+    Dado la respuesta simulada de la 410 en ámbar
+    Cuando se dibuja «Cómo va su sección» con ella
+    Entonces la tarjeta de 5.3 dice en su primera línea «5.3 · 77,8 % de los calificados (7 de 9) y 63,6 % del total (7 de 11), con 2 alumnos sin evidencia · Cerca de la meta»
+    Y la barra de 5.3 se llama «Logro 77,8 %, meta 80 %, cerca de la meta» y la celda «Estado» de su fila dice «Cerca de la meta»
+    Y la primera línea de cada tarjeta termina con el texto de la celda «Estado» de su fila
+    Y la tarjeta de 5.3 no dice «Debajo de la meta»
+    Y la misma tarjeta de 5.3 dibujada como en P6, con «Sección 410 de 450002», termina en «Debajo de la meta», su barra se llama «Logro 77,8 %, meta 80 %, debajo de la meta» y no dice «Cerca de la meta»
 
   @spec021 @corte1 @US-300 @playwright
   Esquema del escenario: A <ancho> px el esqueleto de «Cómo va su sección» reserva el alto de una tarjeta del logro
