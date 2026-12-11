@@ -177,6 +177,10 @@ VARIANTES = {
     # Enmienda del 2026-12-11 (K1). La base de partida de V1_19_1, que suma las listas de categorías del análisis del curso.
     "antes_de_v1_19_1": {"hasta": (1, 19)},
     # --- fin del bloque de la spec 022 (base) ---
+    # Spec 023. Los datos de 2026-2 con las migraciones hasta V1_18, la base «en V1_18» de los escenarios de V1_20 (US-296 y
+    # US-297). El paso «se aplican las migraciones pendientes hasta V1_20» aplica después, en orden, V1_19 de la spec 022 y
+    # V1_20, como Flyway en una rama de Neon en V1_18, así que V1_20 nunca corre sobre una base sin V1_19 (AD-368).
+    "antes_de_v1_20": {"hasta": (1, 18)},
 }
 
 
@@ -560,6 +564,13 @@ def _pi_vacio(ctx: Escenario, nombre: str, pi: str, f: str) -> tuple[bytes, str]
     return _con_celda(ctx, nombre, f, pi, None), nombre
 
 
+def _vacio_y_celda(ctx: Escenario, nombre: str, pi: str, f: str, v: str, pi2: str, g: str) -> tuple[bytes, str]:
+    """Dos cambios en una copia: la celda del PI vacía en la fila f y el valor v en el PI pi2 de la fila g (spec 023)."""
+    export = ctx.generador.con_celda(_export(ctx, nombre), int(f), pi, None)
+    export = ctx.generador.con_celda(export, int(g), pi2, _valor_de_celda(v))
+    return _a_bytes(ctx, nombre, export), nombre
+
+
 def _pi_vacio_en_todas_las_filas(ctx: Escenario, nombre: str, pi: str) -> tuple[bytes, str]:
     """La columna del PI sin ningún nivel en todas las filas de datos, sea cual sea su número (spec 015, T024)."""
     export = _export(ctx, nombre)
@@ -887,6 +898,8 @@ REGLAS_DE_COPIA: list[tuple[str, Any]] = [
     (r'con el Username (?P<v>vacío|[0-9]+) en la fila (?P<f>[0-9]+)', _celda_username),
     (r'cuya columna (?P<pi>[0-9]\.[0-9]) trae "(?P<v>[^"]*)" en la fila (?P<f>[0-9]+)', _celda_pi),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en la fila (?P<f>[0-9]+)', _pi_vacio),
+    (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en la fila (?P<f>[0-9]+) y "(?P<v>[^"]*)" en la columna "(?P<pi2>[0-9]\.[0-9])" de la fila (?P<g>[0-9]+)',
+     _vacio_y_celda),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en las filas (?P<filas>[0-9]+(?:, [0-9]+)* y [0-9]+)', _pi_vacio_en_filas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en sus (?P<n>[0-9]+) filas', _pi_vacio_en_todas),
     (r'con la columna (?P<pi>[0-9]\.[0-9]) vacía en todas las filas', _pi_vacio_en_todas_las_filas),
@@ -1016,7 +1029,7 @@ def migraciones_que_faltan(ultima: str, carpeta: Path = MIGRACIONES) -> list[str
             if int(version) <= int(ultima) and not list(carpeta.glob(f"V1_{version}__*.sql"))]
 
 
-@given(parsers.re(r'una base PostgreSQL 18 desechable con las migraciones V1_01 a V1_(?P<ultima>09|1[0-5])(?![0-9])(?P<resto>.*)'))
+@given(parsers.re(r'una base PostgreSQL 18 desechable con las migraciones V1_01 a V1_(?P<ultima>09|1[0-5]|20)(?![0-9])(?P<resto>.*)'))
 def _base_desechable(ctx: Escenario, ultima: str, resto: str) -> None:
     faltan = migraciones_que_faltan(ultima)
     assert not faltan, "; ".join(faltan)
@@ -1041,6 +1054,12 @@ def _base_desechable(ctx: Escenario, ultima: str, resto: str) -> None:
         assert ctx.uno("SELECT count(*) FROM pg_tables WHERE schemaname = 'abet' AND tablename IN ('mejora_borrador',"
                        " 'mejora_borrador_pi', 'mejora_declaracion', 'mejora_declaracion_pi')") == 4, \
             "falta la migración V1_15"
+    if ultima == "20":
+        # V1_20 (spec 023) suma NIVEL_VACIO a los motivos y NO_SE_ADMITE a los valores de TRATO_SIN_EVIDENCIA.
+        definiciones = dict(ctx.filas("SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conname IN"
+                                      " ('ck_parametro_valor_trato', 'ck_rechazo_fila_motivo')"))
+        assert "NO_SE_ADMITE" in definiciones.get("ck_parametro_valor_trato", ""), "falta la migración V1_20"
+        assert "NIVEL_VACIO" in definiciones.get("ck_rechazo_fila_motivo", ""), "falta la migración V1_20"
     assert ctx.uno("SELECT count(*) FROM abet.periodo WHERE codigo = '2026-2'") == 1, "faltan los datos de 2026-2"
     if con_varias:
         assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = %s", A.VARIAS_CORREO) == 1
@@ -1050,6 +1069,9 @@ def _base_desechable(ctx: Escenario, ultima: str, resto: str) -> None:
                   r'CONJUNTO_REGLAS "(?P<reglas>[^"]+)" y GUARDIA_DATOS_INVENTADOS "(?P<guardia>[01])"'))
 def _api_conectada(ctx: Escenario, periodo: str, reglas: str, guardia: str) -> None:
     ctx.configurar_api(periodo, reglas, guardia)
+    if ctx.sesiones:
+        # Spec 023. sin_la_regla.feature inicia la sesión antes de este paso, y esa sesión sigue en la API de los ajustes viejos.
+        ctx.reiniciar_api()
     # Crear el cliente arranca la API, y su arranque se niega a seguir con un rol de administración.
     ctx.api.cliente()
     assert conninfo_to_dict(ctx.api.ajustes.database_url)["user"] == ctx.api.base.rol_app
@@ -1065,6 +1087,63 @@ def _plan_registrado(ctx: Escenario, pis: str, asignatura: str, periodo: str) ->
         " JOIN abet.asignatura a USING (asignatura_id) JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id"
         " WHERE a.codigo = %s AND pe.codigo = %s ORDER BY p.codigo", asignatura, periodo)]
     assert registrados == esperados
+
+
+CONJUNTO_NOTAS_COMPLETAS = """
+INSERT INTO abet.conjunto_reglas (carrera_id, version) SELECT carrera_id, %(version)s FROM abet.carrera
+WHERE codigo IN ('AMB', 'IND')
+"""
+PARAMETROS_NOTAS_COMPLETAS = """
+INSERT INTO abet.parametro_valor (conjunto_reglas_id, clave, estado, valor_numero, valor_texto)
+SELECT cr.conjunto_reglas_id, v.clave, v.estado, v.numero, v.texto
+FROM (VALUES ('NIVEL_ESPERADO',       'DEFINIDO',  CAST(3 AS numeric(9, 4)),    CAST(NULL AS varchar(40))),
+             ('META_LOGRO',           'DEFINIDO',  0.80, NULL),
+             ('CORTE_ROJO',           'PENDIENTE', NULL, NULL),
+             ('CONVERSION_NIVEL_0_1', 'PENDIENTE', NULL, NULL),
+             ('TRATO_SIN_EVIDENCIA',  %(estado)s,  NULL, %(texto)s)) AS v (clave, estado, numero, texto)
+JOIN abet.conjunto_reglas cr ON cr.version = %(version)s
+"""
+
+
+def crear_conjunto_de_prueba(ctx: Escenario, version: str, estado: str, texto: str | None) -> None:
+    """Spec 023. Conjunto BORRADOR en AMB e IND con NIVEL_ESPERADO 3 y META_LOGRO 0,80 DEFINIDOS, CORTE_ROJO y
+    CONVERSION_NIVEL_0_1 PENDIENTES y TRATO_SIN_EVIDENCIA con el estado y el valor dados. Solo existe en la base de prueba."""
+    ctx.api.dueno.execute(CONJUNTO_NOTAS_COMPLETAS, {"version": version})
+    ctx.api.dueno.execute(PARAMETROS_NOTAS_COMPLETAS, {"version": version, "estado": estado, "texto": texto})
+
+
+@given(parsers.re(r'el conjunto de reglas "(?P<version>[^"]+)" en BORRADOR de las carreras AMB e IND con TRATO_SIN_EVIDENCIA '
+                  r'DEFINIDO en "NO_SE_ADMITE"'))
+def _conjunto_con_la_regla_3(ctx: Escenario, version: str) -> None:
+    """Spec 023. El conjunto de prueba que deja el guion de db/datos/regla_3_notas_completas.sql en los dos R-2026-BORRADOR, con
+    NIVEL_ESPERADO 3 y META_LOGRO 0,80 DEFINIDOS y CORTE_ROJO y CONVERSION_NIVEL_0_1 PENDIENTES. Solo existe en la base de prueba."""
+    crear_conjunto_de_prueba(ctx, version, "DEFINIDO", "NO_SE_ADMITE")
+    assert ctx.filas("SELECT c.codigo, cr.estado, count(*) FILTER (WHERE pv.estado = 'DEFINIDO'),"
+                     " max(pv.valor_texto) FILTER (WHERE pv.clave = 'TRATO_SIN_EVIDENCIA') FROM abet.conjunto_reglas cr"
+                     " JOIN abet.carrera c USING (carrera_id) JOIN abet.parametro_valor pv USING (conjunto_reglas_id)"
+                     " WHERE cr.version = %s GROUP BY c.codigo, cr.estado ORDER BY c.codigo", version) == [
+        ("AMB", "BORRADOR", 3, "NO_SE_ADMITE"), ("IND", "BORRADOR", 3, "NO_SE_ADMITE")]
+
+
+@given(parsers.re(r'el conjunto de reglas "(?P<version>[^"]+)" en BORRADOR de las carreras AMB e IND con TRATO_SIN_EVIDENCIA '
+                  r'(?:(?P<pendiente>PENDIENTE)|DEFINIDO en "(?P<valor>CUENTA_COMO_NO_LOGRADO|SE_EXCLUYE_DEL_DENOMINADOR)")$'))
+def _conjunto_con_otro_trato(ctx: Escenario, version: str, pendiente: str | None, valor: str | None) -> None:
+    """Spec 023. El mismo conjunto de prueba con TRATO_SIN_EVIDENCIA PENDIENTE o con uno de los dos valores anteriores."""
+    crear_conjunto_de_prueba(ctx, version, "PENDIENTE" if pendiente else "DEFINIDO", valor)
+    assert ctx.uno("SELECT count(*) FROM abet.parametro_valor pv JOIN abet.conjunto_reglas cr USING (conjunto_reglas_id)"
+                   " WHERE cr.version = %s AND pv.clave = 'TRATO_SIN_EVIDENCIA' AND pv.estado = %s AND"
+                   " pv.valor_texto IS NOT DISTINCT FROM %s", version, "PENDIENTE" if pendiente else "DEFINIDO", valor) == 2
+
+
+@given(parsers.re(r'el conjunto de reglas "(?P<version>[^"]+)" pasa TRATO_SIN_EVIDENCIA a DEFINIDO en "(?P<valor>[A-Z_]+)"'))
+@when(parsers.re(r'el conjunto de reglas "(?P<version>[^"]+)" pasa TRATO_SIN_EVIDENCIA a DEFINIDO en "(?P<valor>[A-Z_]+)"'))
+def _conjunto_cambia_de_trato(ctx: Escenario, version: str, valor: str) -> None:
+    """Spec 023. Lo que hace el guion de US-297 con un conjunto de la base de prueba, sin tocar los otros parámetros."""
+    cambiadas = ctx.api.dueno.execute(
+        "UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = %s FROM abet.conjunto_reglas cr"
+        " WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = %s AND pv.clave = 'TRATO_SIN_EVIDENCIA'",
+        (valor, version)).rowcount
+    assert cambiadas == 2, cambiadas
 
 
 @given(parsers.re(r'(?:que )?"(?P<correo>[^"]+)" tiene la sesión iniciada con rol "(?P<rol>[A-Z_]+)"'

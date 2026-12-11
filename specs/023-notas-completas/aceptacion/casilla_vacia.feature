@@ -45,7 +45,7 @@ Característica: La celda de PI vacía rechaza la fila cuando la regla 3 no admi
     Y ninguna medición de esa carga tiene estado_evidencia "SIN_EVIDENCIA"
     Y abet.v_r17_por_pi de esa carga da pct_logro_sobre_calificados 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3
 
-  # La primera celda inválida en el orden del plan decide el motivo (BR-CARGA-15), también entre una celda vacía y
+  # La primera celda inválida en el orden de las columnas del archivo decide el motivo (BR-CARGA-15), también entre una celda vacía y
   # otra que no es un nivel.
   @spec023 @corte1 @US-289
   Esquema del escenario: La primera celda inválida de la fila decide el motivo

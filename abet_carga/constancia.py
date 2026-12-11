@@ -150,6 +150,7 @@ _DE_FILA = {
     "CODIGO_DUPLICADO": "Fila {fila}, el código de estudiante ya aparece en una fila anterior. " + _QUEDA_FUERA + ".",
     "NIVEL_FUERA_DE_ESCALA": "Fila {fila}, PI {pi}, nivel fuera de la escala 1 a 4. " + _QUEDA_FUERA + "{tambien}.",
     "NIVEL_NO_NUMERICO": "Fila {fila}, PI {pi}, valor que no es un nivel de 1 a 4. " + _QUEDA_FUERA + "{tambien}.",
+    "NIVEL_VACIO": "Fila {fila}, PI {pi}, celda sin nivel. " + _QUEDA_FUERA + "{tambien}.",
 }
 _FIJOS = {
     "ARCHIVO_SIN_FILAS": "El archivo no trae filas de estudiantes.",

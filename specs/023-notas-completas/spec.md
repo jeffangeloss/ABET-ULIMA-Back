@@ -71,7 +71,7 @@ Como profesor, quiero un mensaje con la fila y el PI que diga que la celda no ti
 
 **Pantalla**: ninguna. La respuesta de la subida y la constancia de la carga.
 
-**Acceptance Scenarios** (`casilla_vacia.feature`): el mensaje nombra la fila y el primer PI vacío en el orden del plan, con «también de» los otros PI del plan; la constancia de la carga guarda el mismo mensaje y ningún mensaje nombra Blackboard.
+**Acceptance Scenarios** (`casilla_vacia.feature`): el mensaje nombra la fila y el primer PI vacío en el orden de las columnas del archivo, con «también de» los otros PI del plan; la constancia de la carga guarda el mismo mensaje y ningún mensaje nombra Blackboard.
 
 ---
 
@@ -219,8 +219,8 @@ Como profesor que reemplaza su carga, quiero que el export de reemplazo se valid
 
 ### Edge Cases
 
-- Una fila con varias celdas vacías. Deja un solo rechazo, el de la primera celda en el orden del plan (BR-CARGA-15).
-- Una fila con una celda vacía y otra que no es un nivel. Manda la primera en el orden del plan.
+- Una fila con varias celdas vacías. Deja un solo rechazo, el de la primera celda en el orden de las columnas del archivo (BR-CARGA-15).
+- Una fila con una celda vacía y otra que no es un nivel. Manda la primera en el orden de las columnas del archivo.
 - Todas las filas con alguna celda vacía. La carga queda RECHAZADA por BR-CARGA-16, con «Ninguna fila se pudo aceptar. La carga no se publicó.», y P4 muestra CORREGIR_SIN_FILAS_ACEPTADAS.
 - Una columna de PI del plan ausente del archivo. Sigue en PI_DEL_PLAN_AUSENTE, que rechaza la carga antes de mirar celdas.
 - Un PI con Total Pts distinto de 4 y una celda vacía. El aviso PUNTAJE_MAXIMO_DISTINTO sigue, porque la celda vacía no pone niveles fuera de 1 a 4.
@@ -241,7 +241,7 @@ Como profesor que reemplaza su carga, quiero que el export de reemplazo se valid
 - **FR-194** `_DE_FILA["NIVEL_VACIO"]` es «Fila {fila}, PI {pi}, celda sin nivel. La fila completa queda fuera{tambien}.», con el mismo `{tambien}` de NIVEL_NO_NUMERICO (propuesta, J-179). Ningún mensaje lleva el código ni el valor leído (BR-CARGA-17).
 - **FR-195** `QUE_CORREGIR_FILA` del Front suma la clave NIVEL_VACIO con «Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI.» (propuesta, J-179), que no remite a Blackboard. `MOTIVOS_DE_NIVEL` y CORREGIR_SIN_FILAS_ACEPTADAS no cambian.
 - **FR-196** La tercera línea de `LINEAS_FIJAS_ANTES_DE_SUBIR` pasa a «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.» (propuesta, J-179), sin clave nueva en el contrato (AD-364).
-- **FR-197** El mensaje, el consejo y la línea nueva entran a `specs/020-textos-sin-ia/textos.md` con un cambio fechado de G1-147, y las copias del texto viejo cambian con ellos, que son `docs/01-arquitectura/frontend.md` del Front, sus pruebas y las dos filas de los `.feature` del Back que lo copian, `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` y `specs/020-textos-sin-ia/aceptacion/nivel_en_p3_y_constancia.feature`, cada una con un cambio fechado que conserva el texto anterior.
+- **FR-197** El mensaje, el consejo y la línea nueva entran a `specs/020-textos-sin-ia/textos.md` con un cambio fechado de G1-147, y las copias del texto viejo cambian con ellos, que son `docs/01-arquitectura/frontend.md` del Front, sus pruebas y las dos filas de los `.feature` del Back que lo copian, `specs/007-experiencia-por-cuenta/aceptacion/antes_de_subir.feature` y `specs/020-textos-sin-ia/aceptacion/nivel_en_p3_y_constancia.feature`, cada una con un cambio fechado que conserva el texto anterior. Cambio del 2026-12-11 (T433 y T427). La guía del profesor de Ambiental del Front, `docs/capacitacion/guia_ambiental.md`, y su prueba `tests/spec013/guia_del_profesor_ambiental.test.ts` también pedían dejar vacía la celda sin nivel, así que cambian con la línea nueva y dicen que cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0, y que una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa del estudiante.
 - **FR-198** `db/migration/V1_20__notas_completas.sql` reescribe `ck_rechazo_fila_motivo` con la lista de V1_10 más NIVEL_VACIO y su `COMMENT ON COLUMN`, y `ck_parametro_valor_trato` con los tres valores, sin INSERT, UPDATE ni DELETE de datos (AD-368).
 - **FR-199** `R__vista_r17_por_pi.sql` suma `WHEN 'NO_SE_ADMITE' THEN k.pct_sobre_total` al CASE de `pct_logro_segun_regla` y pone al día su `COMMENT ON VIEW` (AD-365).
 - **FR-200** `db/pruebas/pruebas.sql` suma los casos de las dos restricciones con avisos «ok A» siguientes libres, sin consumir Q27 ni tocar `correr_pruebas.sh`.

@@ -133,7 +133,16 @@ JOIN abet.carrera c ON c.carrera_id = pm.carrera_id
 WHERE pm.periodo_id = %s AND pm.asignatura_id = %s
 ORDER BY pm.pi_id
 """
-_REGLAS = "SELECT conjunto_reglas_id FROM abet.conjunto_reglas WHERE carrera_id = %s AND version = %s"
+# El id del conjunto y si su TRATO_SIN_EVIDENCIA está DEFINIDO en NO_SE_ADMITE, que lee en la misma transacción que fija el
+# conjunto de la carga (spec 023, FR-190).
+_REGLAS = """
+SELECT cr.conjunto_reglas_id,
+       EXISTS (SELECT 1 FROM abet.parametro_valor pv
+               WHERE pv.conjunto_reglas_id = cr.conjunto_reglas_id AND pv.clave = 'TRATO_SIN_EVIDENCIA'
+                 AND pv.estado = 'DEFINIDO' AND pv.valor_texto = 'NO_SE_ADMITE')
+FROM abet.conjunto_reglas cr
+WHERE cr.carrera_id = %s AND cr.version = %s
+"""
 # uq_carga_archivo_util admite una sola carga PUBLICADA por archivo, así que la consulta da una fila o ninguna.
 _REGISTRADO = """
 SELECT ao.archivo_id, ao.nombre_archivo, c.carga_id AS publicada, c.seccion_id AS seccion_publicada
@@ -446,6 +455,7 @@ def _seccion(conexion: Connection[Any], seccion_id: int, conjunto_reglas: str) -
         curso_codigo=seccion.asignatura,
         seccion_codigo=seccion.numero,
         plan=tuple(PiDelPlan(pi.pi_id, pi.codigo) for pi in plan),
+        celda_vacia_rechaza_la_fila=bool(reglas[1]),
     )
     return _Seccion(
         seccion_id=seccion_id,

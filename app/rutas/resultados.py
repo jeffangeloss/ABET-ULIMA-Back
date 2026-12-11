@@ -241,7 +241,7 @@ GROUP BY c.estado, cr.version, cr.estado
 # rechaza la nota tienen un código válido y no repetido, y son alumnos que faltan. Las que rechaza el código son filas, porque
 # una fila vacía entre datos o la segunda aparición de un alumno también las dan. Solo cuenta números, nunca la fila ni el valor.
 _RECHAZOS = """
-SELECT COUNT(DISTINCT fila_origen) FILTER (WHERE motivo IN ('NIVEL_FUERA_DE_ESCALA', 'NIVEL_NO_NUMERICO'))
+SELECT COUNT(DISTINCT fila_origen) FILTER (WHERE motivo IN ('NIVEL_FUERA_DE_ESCALA', 'NIVEL_NO_NUMERICO', 'NIVEL_VACIO'))
            AS alumnos_rechazados_por_nota,
        COUNT(DISTINCT fila_origen) FILTER (WHERE motivo IN ('CODIGO_VACIO', 'CODIGO_INVALIDO', 'CODIGO_DUPLICADO'))
            AS filas_rechazadas_por_codigo

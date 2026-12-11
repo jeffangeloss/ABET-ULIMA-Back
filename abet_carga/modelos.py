@@ -177,10 +177,10 @@ class LibroLeido:
 
 
 class Motivo(StrEnum):
-    """Motivo de un rechazo o de un aviso, de la lista cerrada de ck_rechazo_fila_motivo en la versión de V1_10.
+    """Motivo de un rechazo o de un aviso, de la lista cerrada de ck_rechazo_fila_motivo en la versión de V1_10, más NIVEL_VACIO de V1_20.
 
     La validación usa RECHAZA_FILA con CODIGO_VACIO, CODIGO_INVALIDO, CODIGO_DUPLICADO,
-    NIVEL_FUERA_DE_ESCALA y NIVEL_NO_NUMERICO. Usa RECHAZA_CARGA con SECCION_NO_COINCIDE,
+    NIVEL_FUERA_DE_ESCALA, NIVEL_NO_NUMERICO y, desde V1_20 y solo con TRATO_SIN_EVIDENCIA en NO_SE_ADMITE, NIVEL_VACIO. Usa RECHAZA_CARGA con SECCION_NO_COINCIDE,
     PERIODO_NO_COINCIDE, ARCHIVO_SIN_FILAS, COLUMNA_CODIGO_AUSENTE, PI_DEL_PLAN_AUSENTE, PI_REPETIDO y
     SIN_CALIFICACIONES, que agrega V1_10 para las filas aceptadas sin ningún nivel (spec 003, D-31),
     y AVISO con COLUMNA_PI_FUERA_DEL_PLAN, PUNTAJE_MAXIMO_DISTINTO y, desde el corte 2, SECCION_SIN_DECLARAR,
@@ -192,6 +192,7 @@ class Motivo(StrEnum):
     CODIGO_DUPLICADO = "CODIGO_DUPLICADO"
     NIVEL_FUERA_DE_ESCALA = "NIVEL_FUERA_DE_ESCALA"
     NIVEL_NO_NUMERICO = "NIVEL_NO_NUMERICO"
+    NIVEL_VACIO = "NIVEL_VACIO"
     COLUMNA_PI_FUERA_DEL_PLAN = "COLUMNA_PI_FUERA_DEL_PLAN"
     PI_DEL_PLAN_AUSENTE = "PI_DEL_PLAN_AUSENTE"
     ARCHIVO_SIN_FILAS = "ARCHIVO_SIN_FILAS"
@@ -266,6 +267,9 @@ class ContextoSeccion:
     curso_codigo: str
     seccion_codigo: str
     plan: tuple[PiDelPlan, ...]
+    # Spec 023, FR-190. Verdadero solo con TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE en el conjunto de reglas de la
+    # carga, y entonces una celda de PI vacía rechaza la fila con NIVEL_VACIO. Sin el campo, la conducta es la de siempre.
+    celda_vacia_rechaza_la_fila: bool = False
 
     def __post_init__(self) -> None:
         codigos = [pi.codigo for pi in self.plan]
