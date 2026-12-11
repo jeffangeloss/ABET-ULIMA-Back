@@ -175,9 +175,10 @@ VARIANTES = {
     # --- Spec 022 (T320, base). Los datos de 2026-2 con las migraciones hasta V1_18, la base de partida de V1_19 (US-262). ---
     "antes_de_v1_19": {"hasta": (1, 18)},
     # --- fin del bloque de la spec 022 (base) ---
-    # Spec 023. Los datos de 2026-2 con las migraciones hasta V1_19, la base de partida de V1_20 (US-296 y US-297). V1_19 es de
-    # la spec 022 y ya está en db/migration. Flyway no admite outOfOrder, así que V1_20 nunca se prueba sobre una base sin V1_19.
-    "antes_de_v1_20": {"hasta": (1, 19)},
+    # Spec 023. Los datos de 2026-2 con las migraciones hasta V1_18, la base «en V1_18» de los escenarios de V1_20 (US-296 y
+    # US-297). El paso «se aplican las migraciones pendientes hasta V1_20» aplica después, en orden, V1_19 de la spec 022 y
+    # V1_20, como Flyway en una rama de Neon en V1_18, así que V1_20 nunca corre sobre una base sin V1_19 (AD-368).
+    "antes_de_v1_20": {"hasta": (1, 18)},
 }
 
 

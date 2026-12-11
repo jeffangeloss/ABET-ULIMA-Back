@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` d100271 fusionado el 2026-12-11 a las 11:55; antes, desde `docs/023-notas-completas` (fd19011, PR #127)
 - **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`; el Front 0.12.4 en `main` (584e024, PR #123, tag `v0.12.4`)
-- **Último cambio**: `origin/develop` d100271 fusionado en la rama de la 023 (entrada del 2026-12-11 11:55). Antes: `docs/023-notas-completas` 026e805 fusionado en la rama del código (entrada de las 00:29) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
+- **Último cambio**: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (entrada del 2026-12-11 12:18). Antes: `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55), `docs/023-notas-completas` 026e805 fusionado en la rama del código (entrada de las 00:29) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
 - **En curso**: el PR #128 del Back de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 con V1_19 y V1_19_1, y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su V1_20. El PR #110 del Front entra antes que el #128. La sesión de la 022 lleva el PR #137, con V1_19_1, que todavía no está en `develop`.
-- **Siguiente paso**: juntar `develop` otra vez cuando entre el PR #137 y llevar `antes_de_v1_20` a la base con V1_19_1; después, la revisión de otro modelo (T427), el merge del #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463), el humo T464 y una versión aparte para la 023.
+- **Siguiente paso**: juntar `develop` otra vez cuando entre el PR #137, con V1_19_1, que el paso de los escenarios de V1_20 aplica entre V1_19 y V1_20, y correr la suite completa; después, la revisión de otro modelo (T427), el merge del #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463), el humo T464 y una versión aparte para la 023.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:18 (Lima) · feat/023-notas-completas · La base «en V1_18» de los escenarios de V1_20 vuelve a V1_18
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `tests/aceptacion/pasos/conftest.py` deja `antes_de_v1_20` en `{"hasta": (1, 18)}`, con el comentario al día, y `_base_del_guion` de `test_regla_y_base_feature.py` arma el historial falso de Flyway hasta la 1.18 en la base «en V1_18». Con V1_19 en `db/migration`, la base quedaba en V1_19 y el paso «se aplican las migraciones pendientes hasta V1_20», que aplica las posteriores a V1_18, volvía a correr V1_19.
+- Por qué: el escenario «V1_20 no reescribe las cargas publicadas» y la fila «en V1_18» de la tabla de US-297 parten de V1_18, y la cabecera de `regla_y_base.feature` pide que esos escenarios corran antes y después de que V1_19 llegue a `develop` (AD-368).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_regla_y_base_feature.py tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 590 aprobadas en 7,41 s, entre ellas `test_v1_20_no_reescribe_las_cargas_publicadas`, que en c4b599f fallaba con «relation "r18_borrador" already exists».
+- Lo que no debe hacer, cómo se probó: en la misma corrida, el paso Dado comprueba que la base de partida no trae V1_20 (`ck_parametro_valor_trato` sin NO_SE_ADMITE), y la fila «en V1_18» de la tabla de US-297 sigue deteniendo el guion con «Falta la migración V1_20. No se escribió nada.».
+- Correcciones: el comentario de `antes_de_v1_20` escrito en la fusión de las 11:55 decía que la base traía V1_19, y ese valor causaba la falla.
+- Cómo se reporta: este registro y el PR #128.
+- Pendiente y siguiente paso: juntar `develop` otra vez cuando entre el PR #137, con V1_19_1, que el mismo paso aplica entre V1_19 y V1_20, y correr la suite completa.
 
 ### 2026-12-11 11:55 (Lima) · feat/023-notas-completas · develop fusionado en la rama de la 023, con la spec 022 sin la V1_19_1
 - Quién: Claude Code (Opus 5.5), sin subagentes.

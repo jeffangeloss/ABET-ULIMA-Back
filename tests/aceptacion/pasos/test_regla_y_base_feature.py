@@ -289,7 +289,7 @@ def _comentario(ctx: Escenario) -> None:
 def _base_del_guion(ctx: Escenario, estado: str, marca: str, resto: str) -> None:
     v1_18 = estado.startswith("en V1_18")
     ctx.crear_base("antes_de_v1_20" if v1_18 else "periodo")
-    _historial_de_flyway(ctx, (1, 19) if v1_18 else (1, 20))
+    _historial_de_flyway(ctx, (1, 18) if v1_18 else (1, 20))
     _marcar(ctx, marca)
     if "el R-2026-BORRADOR de AMB en estado APROBADO" in resto:
         ctx.api.dueno.execute("UPDATE abet.conjunto_reglas SET estado = 'APROBADO', aprobado_por = 'Comité de prueba',"
