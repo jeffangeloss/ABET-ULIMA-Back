@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `chore/022-cierre-y-0.12.0`, en la copia `wt/back-022-cierre`, con el cierre de la spec 022 y la versión 0.12.0, y `origin/develop` 0e24f0e (el PR #137 de la enmienda de J-173) fusionado el 2026-12-11 12:27
 - **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.4` en `main` (584e024, PR #123), después de la 0.12.3 (2d236d2, PR #120), en Production desde las 11:10, y la 0.12.2 (b1cec8e, PR #118).
-- **Último cambio**: `origin/develop` con el PR #137 fusionado en la rama del cierre (entrada del 2026-12-11 12:27). Antes: el cierre de la spec 022 y la versión 0.12.0 (entrada de las 11:51) y, en el #137, el escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022 (entrada de las 12:09).
+- **Último cambio**: T370, V1_19 y V1_19_1 en la rama principal de Neon (entrada del 2026-12-11 12:30). Antes: `origin/develop` con el PR #137 fusionado en la rama del cierre (entrada de las 12:27).
 - **En curso**: este PR del cierre y la versión, y el PR #125 del Front (0.13.0, de `develop` a `main`). El PR #137 está en `develop` desde 0e24f0e, y la rama develop de Neon está en Flyway 1.19.1 desde antes de las 12:27 (respaldo develop_antes_v1_19_20261211T1225, Q01 a Q24 y Q26 en 0 filas).
-- **Siguiente paso**: el merge de este PR, T370 (V1_19 y V1_19_1 en la principal), el merge de la versión a `main` y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo, primero el Back y después el Front.
+- **Siguiente paso**: el merge de este PR (#138), el merge de la versión a `main` y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo, primero el Back y después el Front. La rama principal de Neon ya está en 1.19.1 (T370).
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:30 (Lima) · chore/022-cierre-y-0.12.0 · T370, V1_19 y V1_19_1 en la rama principal de Neon
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes. Todo corrió desde el Windows con `herramientas_neon/migrar_019.sh`.
+- Qué cambió: la rama principal de Neon pasa de Flyway 1.18 a 1.19.1 con V1_19 y V1_19_1, y `crear_rol_app.sql` de 0e24f0e da a `abet_app` los permisos de las cinco tablas `r18_*`. En el repositorio, `tasks.md` marca T370 y anota en T355 el escenario de la spec 011.
+- Por qué: T370 de la spec 022 (US-262, US-268, AD-357), antes de llevar la 0.12.0 a `main`.
+- Lo que debe hacer, cómo se probó: `migrar_019.sh principal 0e24f0e --confirmo-principal` dejó el respaldo cifrado `principal_antes_v1_19_20261211T1228` y aplicó las dos migraciones. Se detuvo con la salida 3 en los controles por Q22, como la T085 de la 018, y `DESDE_PASO=3` siguió con `crear_rol_app.sql` y la comprobación: `lee_app=true`, `escribe_borrador_app=true`, `inserta_declaracion_app=true`, `categorias_app=true`, `restricciones_categorias=3`, `flyway=1.19.1` y Q26 en 0 filas. Los registros quedan en `notas_spec022/t370/`, fuera de git.
+- Lo que no debe hacer, cómo se probó: `corrige_declaracion_app=false`, `borrador_fuera_de_lo_dado_app=false` y ninguna escritura de PUBLIC, `abet_lectura`, `abet_respaldo` ni `powerbi_lectura`. Solo Q22 (la cuenta de example.invalid, hasta T086 de la 016) y Q25 (informativa) traen filas, igual que antes de migrar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `tasks.md` y el PR #138.
+- Pendiente y siguiente paso: el merge de este PR con `fusionar_version.sh` y el PR de la versión a `main`. Production espera el cupo de Vercel; el Back 0.11.1 sigue publicado sobre la base en 1.19.1, que solo suma tablas y columnas nuevas.
 
 ### 2026-12-11 12:27 (Lima) · chore/022-cierre-y-0.12.0 · develop con el PR #137 fusionado en la rama del cierre de la 022
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
