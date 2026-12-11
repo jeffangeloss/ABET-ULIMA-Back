@@ -8,7 +8,7 @@
 #
 # Vocabulario de los pasos.
 # - Todos los escenarios llevan @delegado_a_vitest. Los prueba Vitest en el Front, con la respuesta simulada de las
-#   rutas, en tests/spec023/ (T430 y T431), y scripts/matriz_cumplimiento.py del Back lee sus títulos.
+#   rutas, en tests/spec023/ (T430 y T431), con el título exacto de cada escenario.
 # - Los textos son la propuesta de J-179 y pasan por specs/020-textos-sin-ia/textos.md (T404) y por ui-con-nombre,
 #   ui-ux-pro-max y el MASTER.md del Front antes del código (T403).
 # - El texto de un consejo nunca remite a Blackboard, porque el export de Química General lo genera la Oficina de

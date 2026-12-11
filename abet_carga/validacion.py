@@ -48,7 +48,9 @@ validar(libro, contexto) sigue los pasos 8 y 9 de BR-CARGA-03.
    o «4.0», mientras «3.50», «1,000» y «3.000» siguen sin ser niveles (spec 003, US-29). Un texto con
    más de cuatro cifras significativas queda fuera de la escala sin convertirse a entero, porque
    int() lanza ValueError desde las 4 300 cifras. Una celda de PI vacía no rechaza la fila y se
-   guarda SIN_EVIDENCIA.
+   guarda SIN_EVIDENCIA, salvo que el conjunto de reglas de la carga tenga TRATO_SIN_EVIDENCIA DEFINIDO en
+   NO_SE_ADMITE (spec 023, V1_20): entonces rechaza la fila completa con NIVEL_VACIO, que cuenta en su orden como
+   cualquier otra celda inválida pero no es un motivo de _MOTIVOS_DE_NIVEL.
 5. Si hay filas aceptadas, ninguna trae un nivel en las columnas de los PI del plan y ninguna fila se
    rechaza por NIVEL_FUERA_DE_ESCALA ni NIVEL_NO_NUMERICO, la carga entera queda rechazada con
    SIN_CALIFICACIONES y RECHAZA_CARGA, con la forma del paso 2 (spec 003, US-36 y D-31). Si alguna fila
@@ -147,7 +149,7 @@ def validar(libro: LibroLeido, contexto: ContextoSeccion, *, confirmar_seccion: 
     columnas, avisos = _columnas(libro, contexto)
     if declarada is None:
         avisos = (*avisos, Rechazo(Motivo.SECCION_SIN_DECLARAR, Efecto.AVISO, None, None))
-    aceptadas, rechazos = _filas(libro, columnas)
+    aceptadas, rechazos = _filas(libro, columnas, contexto)
     # Cambio del 2026-12-07. Una fila rechazada por su nivel trae un nivel del archivo fuera de la escala o que no es un
     # número, así que no es SIN_CALIFICACIONES: la carga queda sin publicar con sus rechazos de fila y sus avisos.
     sin_niveles = not any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones)
@@ -256,7 +258,7 @@ def _columnas(libro: LibroLeido, contexto: ContextoSeccion) -> tuple[tuple[Colum
 
 
 def _filas(
-    libro: LibroLeido, columnas: Sequence[ColumnaDelPlan]
+    libro: LibroLeido, columnas: Sequence[ColumnaDelPlan], contexto: ContextoSeccion
 ) -> tuple[tuple[FilaAceptada, ...], tuple[Rechazo, ...]]:
     del_plan = {columna.posicion for columna in columnas}
     celdas = [(i, c.pi_codigo or "") for i, c in enumerate(libro.columnas_pi) if c.posicion in del_plan]
@@ -264,7 +266,7 @@ def _filas(
     aceptadas: list[FilaAceptada] = []
     rechazos: list[Rechazo] = []
     for fila in libro.filas:
-        resultado = _revisar_fila(fila, celdas, vistos)
+        resultado = _revisar_fila(fila, celdas, vistos, contexto)
         if isinstance(resultado, Rechazo):
             rechazos.append(resultado)
         else:
@@ -272,7 +274,9 @@ def _filas(
     return tuple(aceptadas), tuple(rechazos)
 
 
-def _revisar_fila(fila: FilaLeida, celdas: Sequence[tuple[int, str]], vistos: set[str]) -> FilaAceptada | Rechazo:
+def _revisar_fila(
+    fila: FilaLeida, celdas: Sequence[tuple[int, str]], vistos: set[str], contexto: ContextoSeccion
+) -> FilaAceptada | Rechazo:
     codigo = normalizar_codigo(fila.codigo)
     if codigo is None:
         return _de_fila(Motivo.CODIGO_VACIO, fila)
@@ -283,17 +287,20 @@ def _revisar_fila(fila: FilaLeida, celdas: Sequence[tuple[int, str]], vistos: se
     vistos.add(codigo)
     mediciones = []
     for indice, pi_codigo in celdas:
-        motivo, nivel = _nivel(fila.valores_pi[indice])
+        motivo, nivel = _nivel(fila.valores_pi[indice], contexto)
         if motivo is not None:
             return _de_fila(motivo, fila, pi_codigo)
         mediciones.append(MedicionAceptada(pi_codigo, nivel))
     return FilaAceptada(fila.fila_origen, codigo, tuple(mediciones))
 
 
-def _nivel(valor: object) -> tuple[Motivo | None, int | None]:
-    """Motivo por el que la celda rechaza la fila o, si no la rechaza, su nivel, que es None en una celda vacía."""
+def _nivel(valor: object, contexto: ContextoSeccion) -> tuple[Motivo | None, int | None]:
+    """Motivo por el que la celda rechaza la fila o, si no la rechaza, su nivel, que es None en una celda vacía.
+
+    Una celda vacía rechaza la fila con NIVEL_VACIO solo si el contexto de la sección lo pide (spec 023, FR-190).
+    """
     if es_celda_vacia(valor):
-        return None, None
+        return (Motivo.NIVEL_VACIO, None) if contexto.celda_vacia_rechaza_la_fila else (None, None)
     entero = _entero(valor)
     if entero is None:
         return Motivo.NIVEL_NO_NUMERICO, None

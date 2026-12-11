@@ -708,6 +708,63 @@ BEGIN
     RAISE NOTICE 'ok A11 V1_16 agrega nombre opcional con ck_usuario_autorizado_nombre, que rechaza % casos y acepta un nombre normalizado', v_n;
 END $$;
 
+-- A12 (spec 023, US-296). V1_20 amplía dos listas cerradas y no toca datos. NIVEL_VACIO entra en ck_rechazo_fila_motivo con
+-- RECHAZA_FILA, y NO_SE_ADMITE entra en ck_parametro_valor_trato como valor DEFINIDO de TRATO_SIN_EVIDENCIA. Cada alta se
+-- hace en un subbloque que se deshace. Los casos que deben fallar (OTRO_MOTIVO, OTRO y NO_SE_ADMITE en PENDIENTE) son R66 a
+-- R68, y el comentario de la columna nombra el motivo nuevo.
+DO $$
+DECLARE
+    v_filas int;
+BEGIN
+    BEGIN
+        INSERT INTO abet.rechazo_fila (carga_id, fila_origen, carga_columna_id, motivo, efecto)
+        SELECT c.carga_id, 3, cc.carga_columna_id, 'NIVEL_VACIO', 'RECHAZA_FILA'
+        FROM abet.carga c JOIN abet.archivo_origen ao ON ao.archivo_id = c.archivo_id
+             AND ao.nombre_archivo = 'sintetico_20262_450002_410.xlsx'
+             JOIN abet.carga_columna cc ON cc.carga_id = c.carga_id AND cc.pi_codigo = '5.2';
+        GET DIAGNOSTICS v_filas = ROW_COUNT;
+        IF v_filas <> 1 THEN
+            RAISE EXCEPTION 'FALLA A12: NIVEL_VACIO con RECHAZA_FILA debe aceptarse (filas: %)', v_filas;
+        END IF;
+        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'deshacer A12 motivo';
+    EXCEPTION WHEN SQLSTATE 'P0001' THEN
+        IF SQLERRM <> 'deshacer A12 motivo' THEN
+            RAISE;
+        END IF;
+    END;
+    BEGIN
+        UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = 'NO_SE_ADMITE'
+        FROM abet.conjunto_reglas cr
+        WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+          AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA';
+        GET DIAGNOSTICS v_filas = ROW_COUNT;
+        IF v_filas <> 1 THEN
+            RAISE EXCEPTION 'FALLA A12: NO_SE_ADMITE DEFINIDO debe aceptarse (filas: %)', v_filas;
+        END IF;
+        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'deshacer A12 valor';
+    EXCEPTION WHEN SQLSTATE 'P0001' THEN
+        IF SQLERRM <> 'deshacer A12 valor' THEN
+            RAISE;
+        END IF;
+    END;
+    IF EXISTS (SELECT 1 FROM abet.rechazo_fila WHERE motivo = 'NIVEL_VACIO')
+       OR EXISTS (SELECT 1 FROM abet.parametro_valor WHERE valor_texto = 'NO_SE_ADMITE') THEN
+        RAISE EXCEPTION 'FALLA A12: las altas de prueba deben deshacerse';
+    END IF;
+    -- Los tres valores admitidos para TRATO_SIN_EVIDENCIA y el comentario con el motivo nuevo.
+    IF pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'ck_parametro_valor_trato')) !~ 'NO_SE_ADMITE'
+       OR pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'ck_parametro_valor_trato')) !~ 'CUENTA_COMO_NO_LOGRADO'
+       OR pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'ck_parametro_valor_trato')) !~ 'SE_EXCLUYE_DEL_DENOMINADOR' THEN
+        RAISE EXCEPTION 'FALLA A12: ck_parametro_valor_trato debe admitir los tres valores';
+    END IF;
+    IF col_description('abet.rechazo_fila'::regclass, (SELECT attnum FROM pg_attribute
+                         WHERE attrelid = 'abet.rechazo_fila'::regclass AND attname = 'motivo')) !~ 'NIVEL_VACIO'
+       OR obj_description((SELECT oid FROM pg_constraint WHERE conname = 'ck_parametro_valor_trato'), 'pg_constraint') IS NULL THEN
+        RAISE EXCEPTION 'FALLA A12: el comentario del motivo debe nombrar NIVEL_VACIO y la restricción del trato debe tener su comentario';
+    END IF;
+    RAISE NOTICE 'ok A12 V1_20 admite NIVEL_VACIO con RECHAZA_FILA y NO_SE_ADMITE DEFINIDO, con sus comentarios, y no deja datos';
+END $$;
+
 -- ---------------------------------------------------------------------------------------------
 -- 3. Números del R-17 de la sección 410 de 450002 (misma distribución que el caso real)
 -- ---------------------------------------------------------------------------------------------
@@ -762,6 +819,52 @@ BEGIN
         RAISE EXCEPTION 'FALLA R-17 con TRATO DEFINIDO en BORRADOR: debe seguir provisional y usar el porcentaje sobre el total';
     END IF;
     RAISE NOTICE 'ok R-17 con TRATO DEFINIDO en BORRADOR sigue provisional y elige el porcentaje según la regla';
+END $$;
+ROLLBACK;
+
+-- R-17 con TRATO_SIN_EVIDENCIA en NO_SE_ADMITE (spec 023, US-295, AD-365). Un estudiante de la 410 queda SIN_EVIDENCIA en
+-- el PI 5.2, como el de una carga anterior al guion de db/datos/regla_3_notas_completas.sql. Con el nivel esperado 3
+-- y 11 estudiantes, 6 de ellos en nivel 3 o más en 5.2: sobre el total 6 / 11 = 54,5 y sobre calificados 6 / 10 = 60,0. La
+-- columna según la regla debe valer 54,5 y no 60,0 ni NULL. El 5.1 y el 5.3 no cambian. Con CUENTA_COMO_NO_LOGRADO el
+-- valor es el mismo, y con SE_EXCLUYE_DEL_DENOMINADOR es el de calificados, que prueba que la rama nueva no pisa las otras.
+BEGIN;
+UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = 'NO_SE_ADMITE'
+FROM abet.conjunto_reglas cr
+WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+  AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA';
+UPDATE abet.medicion SET estado_evidencia = 'SIN_EVIDENCIA', nivel_original = NULL
+WHERE medicion_id = (SELECT m.medicion_id FROM abet.medicion m JOIN abet.pi p ON p.pi_id = m.pi_id AND p.codigo = '5.2'
+                     JOIN abet.carga c ON c.carga_id = m.carga_id
+                     JOIN abet.archivo_origen ao ON ao.archivo_id = c.archivo_id
+                          AND ao.nombre_archivo = 'sintetico_20262_450002_410.xlsx'
+                     WHERE m.nivel_original >= 3 ORDER BY m.fila_origen LIMIT 1);
+DO $$
+DECLARE
+    v_n int;
+BEGIN
+    SELECT count(*) INTO v_n
+    FROM abet.v_r17_por_pi v
+    JOIN (VALUES ('5.1', 0, 63.6, 63.6, 63.6), ('5.2', 1, 60.0, 54.5, 54.5), ('5.3', 0, 72.7, 72.7, 72.7))
+         AS e (pi_e, sin_e, cal_e, tot_e, regla_e) ON e.pi_e = v.pi
+    WHERE v.codigo_asignatura = '450002' AND v.seccion = '410' AND v.trato_sin_evidencia = 'NO_SE_ADMITE' AND v.provisional
+      AND v.n_sin_evidencia = e.sin_e AND v.pct_logro_sobre_calificados = e.cal_e
+      AND v.pct_logro_sobre_total_con_sin_evidencia = e.tot_e AND v.pct_logro_segun_regla = e.regla_e;
+    IF v_n <> 3 THEN
+        RAISE EXCEPTION 'FALLA R-17 con NO_SE_ADMITE: 3 PI debían coincidir con 63,6 / 54,5 / 72,7 según la regla y coinciden %', v_n;
+    END IF;
+    RAISE NOTICE 'ok R-17 con NO_SE_ADMITE usa el porcentaje sobre el total (63,6 / 54,5 / 72,7), distinto del de calificados en 5.2 (60,0), y sigue provisional';
+END $$;
+-- Las otras dos reglas siguen eligiendo su porcentaje: sobre el total y sobre calificados.
+UPDATE abet.parametro_valor pv SET valor_texto = 'SE_EXCLUYE_DEL_DENOMINADOR'
+FROM abet.conjunto_reglas cr
+WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+  AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA';
+DO $$
+BEGIN
+    IF (SELECT pct_logro_segun_regla FROM abet.v_r17_por_pi WHERE codigo_asignatura = '450002' AND seccion = '410' AND pi = '5.2') <> 60.0 THEN
+        RAISE EXCEPTION 'FALLA R-17: SE_EXCLUYE_DEL_DENOMINADOR debe seguir dando el porcentaje sobre calificados (60,0)';
+    END IF;
+    RAISE NOTICE 'ok R-17 con SE_EXCLUYE_DEL_DENOMINADOR sigue dando 60,0 en 5.2';
 END $$;
 ROLLBACK;
 
@@ -1142,6 +1245,22 @@ $q$, '23514', 'ck_rechazo_fila_pi'),
  FROM abet.carga c JOIN abet.archivo_origen ao ON ao.archivo_id = c.archivo_id
       AND ao.nombre_archivo = 'sintetico_20262_450002_410.xlsx'
 $q$, '23503', 'fk_rechazo_fila_pi'),
+('R66', 'rechazo con un motivo que no existe (OTRO_MOTIVO), que V1_20 no admite aunque sí admite NIVEL_VACIO', $q$
+ INSERT INTO abet.rechazo_fila (carga_id, fila_origen, motivo, efecto)
+ SELECT carga_id, 3, 'OTRO_MOTIVO', 'RECHAZA_FILA' FROM abet.carga LIMIT 1
+$q$, '23514', 'ck_rechazo_fila_motivo'),
+('R67', 'TRATO_SIN_EVIDENCIA DEFINIDO en un valor que no existe (OTRO)', $q$
+ UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = 'OTRO'
+ FROM abet.conjunto_reglas cr
+ WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+   AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA'
+$q$, '23514', 'ck_parametro_valor_trato'),
+('R68', 'TRATO_SIN_EVIDENCIA PENDIENTE con el valor NO_SE_ADMITE, que un parámetro pendiente no lleva', $q$
+ UPDATE abet.parametro_valor pv SET estado = 'PENDIENTE', valor_texto = 'NO_SE_ADMITE'
+ FROM abet.conjunto_reglas cr
+ WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+   AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA'
+$q$, '23514', 'ck_parametro_valor_pendiente'),
 ('R63', 'encabezado «ABET SO 5.10 …» para el PI 5.1: el prefijo no deja que «5.10» pase como 5.1 (V1_10, J-19)', $q$
  UPDATE abet.carga_columna cc SET encabezado = 'ABET SO 5.10 [Total Pts: 100 Score] |9000051'
  FROM abet.pi p WHERE p.pi_id = cc.pi_id AND p.codigo = '5.1'

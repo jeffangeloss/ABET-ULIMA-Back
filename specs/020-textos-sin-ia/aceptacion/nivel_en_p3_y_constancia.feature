@@ -20,7 +20,8 @@ Característica: El valor de 1 a 4 se llama nivel en P3 y en la Constancia
     Dado el docente410@example.invalid con la 410 de 450002, cuyo plan mide 5.1, 5.2 y 5.3
     Cuando abre «Subir export» de esa sección
     Entonces «Antes de subir» dice «La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.»
-    Y dice «Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.»
+    # Cambio del 2026-12-10 (spec 023, G1-147, FR-196 y J-179). La línea pasa a la de abajo. Hasta ese cambio decía «Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.».
+    Y dice «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.»
     Y sigue diciendo «El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.»
 
   @spec020 @corte1 @US-224 @delegado_a_vitest

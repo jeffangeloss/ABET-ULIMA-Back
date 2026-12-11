@@ -66,7 +66,7 @@ ABET-ULIMA-Front/
 ## Restricciones y orden de publicación
 
 - **V1_19 antes de V1_20.** `db/flyway.toml` fija `outOfOrder = false`. Una base nueva de la CI migra V1_18 y V1_20 sin queja, pero una rama de Neon ya en V1_20 no admite después V1_19. El PR del Back de esta spec entra a `develop` después de que `V1_19__analisis_del_curso.sql` de la spec 022 esté en `develop`, y la migración de cada rama de Neon empieza por comprobar que `flyway_schema_history` trae la versión 1.19 con éxito (T461). Si la 022 se retrasa, la 023 no renumera su migración sin acuerdo con esa sesión.
-- **Front antes que Back.** El PR del Front con el contrato y las pruebas que lee `scripts/matriz_cumplimiento.py` entra primero, y la rama del Back se llama igual que la del Front (AD-370).
+- **Front antes que Back.** El PR del Front con el contrato y las pruebas de Vitest entra primero, y la rama del Back se llama igual que la del Front, porque la CI del Back clona la rama del Front del mismo nombre (AD-370).
 - **Escrituras de base desde el Windows.** Toda migración, el guion de `db/datos/` y su comprobación en Neon corren desde el Windows de la casa de Jefferson con `en_windows.py`, en seco primero.
 - **Congelamiento J-56.** `develop` sigue congelada hasta el 2026-12-12. Con la autorización global no se pregunta, pero el informe del PR dice que, desde el guion en la rama develop de Neon, Química rechaza la celda vacía en la vista previa (J-180).
 - **Choques con la 022.** La 023 no toca `db/pruebas/correr_pruebas.sh`, `controles_neon.sql` ni `crear_rol_app.sql`, ni las partes de `docs/03-api/contrato.md` que cambia la rama `feat/022-r18-oficial`. Su cambio del contrato va donde viven BR-CARGA-15 y la tabla de motivos, y si suma una nota al comienzo la pone como nota aparte.

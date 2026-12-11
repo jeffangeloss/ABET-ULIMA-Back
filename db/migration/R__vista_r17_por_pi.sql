@@ -5,7 +5,8 @@
 -- salen del conjunto de reglas de la carga; si el nivel esperado no está DEFINIDO, los conteos contra el
 -- esperado y los porcentajes salen NULL, nunca 0. La columna provisional es verdadera mientras el conjunto
 -- de reglas no esté APROBADO o le falte DEFINIR NIVEL_ESPERADO, META_LOGRO o TRATO_SIN_EVIDENCIA.
--- pct_logro_segun_regla toma el porcentaje que fija TRATO_SIN_EVIDENCIA y sale NULL mientras esté PENDIENTE.
+-- pct_logro_segun_regla toma el porcentaje que fija TRATO_SIN_EVIDENCIA y sale NULL mientras esté PENDIENTE. Con NO_SE_ADMITE
+-- (spec 023) toma el porcentaje sobre el total.
 -- security_barrier impide que una función escrita por quien consulta se evalúe antes del filtro de la vista
 -- y vea filas que la vista oculta, como las de cargas que no están PUBLICADAS.
 -- Migración repetible: Flyway la vuelve a aplicar cada vez que cambia su contenido.
@@ -89,6 +90,9 @@ SELECT pe.codigo                AS periodo,
        CASE k.trato_sin_evidencia
             WHEN 'CUENTA_COMO_NO_LOGRADO'     THEN k.pct_sobre_total
             WHEN 'SE_EXCLUYE_DEL_DENOMINADOR' THEN k.pct_sobre_calificados
+            -- Con NO_SE_ADMITE la carga rechaza la fila de una celda vacía (spec 023, V1_20). Una carga anterior a esa regla
+            -- puede traer SIN_EVIDENCIA, y el porcentaje sobre el total no esconde a ese estudiante (AD-365).
+            WHEN 'NO_SE_ADMITE'               THEN k.pct_sobre_total
        END                      AS pct_logro_segun_regla,
        ROUND(100.0 * k.meta_logro, 1) AS meta_logro_pct
 FROM porcentaje k
@@ -98,4 +102,4 @@ JOIN abet.periodo pe   ON pe.periodo_id = s.periodo_id
 JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id
 JOIN abet.pi p         ON p.pi_id = k.pi_id;
 
-COMMENT ON VIEW abet.v_r17_por_pi IS 'R-17 por carga PUBLICADA y PI. Muestra el porcentaje sobre calificados, el porcentaje sobre el total con SIN_EVIDENCIA y el que vale según TRATO_SIN_EVIDENCIA (NULL mientras esté PENDIENTE, H08). Es provisional mientras el conjunto de reglas no esté APROBADO con NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA DEFINIDOS; sin NIVEL_ESPERADO DEFINIDO los porcentajes son NULL.';
+COMMENT ON VIEW abet.v_r17_por_pi IS 'R-17 por carga PUBLICADA y PI. Muestra el porcentaje sobre calificados, el porcentaje sobre el total con SIN_EVIDENCIA y el que vale según TRATO_SIN_EVIDENCIA (NULL mientras esté PENDIENTE, H08; con NO_SE_ADMITE, el porcentaje sobre el total). Es provisional mientras el conjunto de reglas no esté APROBADO con NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA DEFINIDOS; sin NIVEL_ESPERADO DEFINIDO los porcentajes son NULL.';

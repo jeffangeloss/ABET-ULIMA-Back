@@ -118,7 +118,7 @@ def _cargas_de_la_410(conexion: psycopg.Connection) -> dict[str, int]:
         filas=[CARGAS.Fila(fila, f"990001{fila:02d}", (3, 3, 3)) for fila in (2, 6, 7, 8, 9, 10, 11)],
         nombre_archivo="export_411_con_codigos.xlsx", hoja="gc_SINTETICO_20262_450002_411_f",
         rechazos_de_fila=[(12, None, "CODIGO_DUPLICADO"), (3, None, "CODIGO_VACIO"), (5, "5.1", "NIVEL_NO_NUMERICO"),
-                          (4, None, "CODIGO_INVALIDO")],
+                          (4, None, "CODIGO_INVALIDO"), (13, "5.2", "NIVEL_VACIO")],
         avisos=[(None, "COLUMNA_PI_FUERA_DEL_PLAN"), ("5.3", "PUNTAJE_MAXIMO_DISTINTO"),
                 ("5.2", "PUNTAJE_MAXIMO_DISTINTO")],
         puntajes={"5.2": 4.5, "5.3": None},
@@ -354,7 +354,7 @@ def test_br_r17_10_un_rechazo_por_codigo_no_trae_pi_y_ninguno_trae_el_codigo(
     base, ids = base_410
     cuerpo = _armar(base, ids["por_codigo"])
     por_fila = {r["fila"]: r for r in cuerpo["rechazos"]}
-    assert [r["fila"] for r in cuerpo["rechazos"]] == [3, 4, 5, 12]
+    assert [r["fila"] for r in cuerpo["rechazos"]] == [3, 4, 5, 12, 13]  # La 13 es el NIVEL_VACIO de la spec 023
     for fila, motivo in ((3, "CODIGO_VACIO"), (4, "CODIGO_INVALIDO"), (12, "CODIGO_DUPLICADO")):
         rechazo = por_fila[fila]
         assert (rechazo["pi"], rechazo["motivo"], rechazo["efecto"]) == (None, motivo, "RECHAZA_FILA")
@@ -401,6 +401,20 @@ def test_br_r17_10_cada_motivo_de_la_lista_cerrada_tiene_su_mensaje(base_410: tu
     elementos = [e for carga_id in ids.values() for c in [_armar(base, carga_id)] for e in c["rechazos"] + c["avisos"]]
     assert {e["motivo"] for e in elementos} == {motivo.value for motivo in Motivo}
     assert all(e["mensaje"] and e["mensaje"].endswith(".") for e in elementos)
+
+
+def test_fr_194_el_mensaje_de_nivel_vacio_nombra_la_fila_y_el_pi_y_no_trae_el_codigo_ni_el_valor(
+    base_410: tuple[Any, dict[str, int]],
+) -> None:
+    """Spec 023, FR-194 y BR-CARGA-17. El texto es el de J-179, con «también de» los otros PI del plan de la carga."""
+    base, ids = base_410
+    cuerpo = _armar(base, ids["por_codigo"])
+    vacios = [r for r in cuerpo["rechazos"] if r["motivo"] == "NIVEL_VACIO"]
+    assert [(r["fila"], r["pi"], r["efecto"], r["mensaje"]) for r in vacios] == [
+        (13, "5.2", "RECHAZA_FILA", "Fila 13, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.")]
+    # Lo que no debe pasar: ningún mensaje de la carga trae un código de motivo ni un código de estudiante.
+    mensajes = [e["mensaje"] for e in cuerpo["rechazos"] + cuerpo["avisos"]]
+    assert not any(re.search(r"NIVEL_|CODIGO_|[0-9]{8}", mensaje) for mensaje in mensajes), mensajes
 
 
 def test_br_r17_10_una_carga_que_no_existe_no_tiene_constancia(base_410: tuple[Any, dict[str, int]]) -> None:
