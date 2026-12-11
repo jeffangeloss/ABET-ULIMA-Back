@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import openpyxl
+from psycopg.conninfo import make_conninfo
 
 C = sys.modules["cargas_de_prueba"]
 PERIODO = "2026-2"
@@ -93,7 +94,7 @@ def estado(ctx: Any) -> dict[str, Any]:
     """Descripción del escenario, que se crea con el primer paso que la pide."""
     if "r18" not in ctx.extras:
         ctx.extras["r18"] = {"cursos": {}, "cuentas": {}, "carrera": None, "nombres": {}, "secuencias": {}, "primer_estudiante": None, "despues": [],
-                             "listo": False, "mundo": None}
+                             "listo": False, "mundo": None, "utc": False}
     return ctx.extras["r18"]
 
 
@@ -193,6 +194,10 @@ def materializar(ctx: Any) -> dict[str, Any]:
     if w["listo"]:
         return w["mundo"]
     ctx.crear_base("periodo")
+    if w["utc"]:
+        # El clúster desechable hereda la zona del equipo, America/Lima en la Mac de Jefferson, y entrega cada fecha ya en hora de Lima.
+        # Neon y la integración continua leen en UTC, así que un generador que no convierte la hora solo falla allá.
+        ctx.reiniciar_api(database_url=make_conninfo(ctx.api.ajustes.database_url, options="-c timezone=UTC"))
     d = ctx.api.dueno
     assert ctx.uno("SELECT to_regclass('abet.r18_borrador') IS NOT NULL") is True
     mundo: dict[str, Any] = {"siguiente_estudiante": w["primer_estudiante"] or 99200000, "seccion": {}, "carga": {}, "r17": {}, "usuario": {}, "declaracion": {}}

@@ -158,12 +158,16 @@ Característica: Descarga del R-18 oficial de un curso
     Entonces la respuesta es 401 con el detail «La sesión venció. Ingrese otra vez.» y el tipo JSON
     Y la respuesta no trae Content-Disposition
 
+  # Corrección del PR 129 (D12). El estado del curso, la vigencia del análisis y el libro salen de la misma instantánea. Si el estado y la
+  # vigencia se leyeran en una transacción anterior, una redeclaración de un R-17 confirmada entre las dos dejaría un libro sin el 409
+  # de desactualizado. Las tres lecturas comparten la conexión y el inicio de la transacción, y el contenido de las seis tablas, no
+  # solo su número de filas, queda igual.
   @spec022 @corte1 @US-267
   Escenario: La descarga es de solo lectura y deja una línea de registro sin textos ni personas
     Dado que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo y el análisis del curso está vigente
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999001"
-    Entonces la ruta lee en una sola transacción REPEATABLE READ y READ ONLY
-    Y las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas
+    Entonces la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY
+    Y las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas con el mismo contenido
     Y el registro de abet.api trae una línea WARNING con evento=descarga_r18, el usuario_id de la cuenta, periodo=2026-2, asignatura=999001, incluidas=901,902,903, omitidas=- y analisis=curso
     Y la línea no trae correos, nombres ni el texto de ninguna causa o acción
 

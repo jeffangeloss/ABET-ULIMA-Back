@@ -12,6 +12,7 @@ secciones con el R-17 completo) viven en tests/aceptacion/pasos/conftest.py.
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import re
@@ -21,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
 
+import openpyxl
 import psycopg
 from psycopg.conninfo import make_conninfo
 from pytest_bdd import given, parsers, scenario, then, when
@@ -37,6 +39,7 @@ TIPOS = {"1.1": "BUENA_PRACTICA", "2.1": "OPORTUNIDAD_MEJORA"}
 DETAIL_CODIGOS = ("La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de "
                   "estudiantes.")
 RUTAS = {"la ruta 30": ("PUT", A.RUTA_30), "la ruta 31": ("POST", A.RUTA_31)}
+RUTA_22 = "/api/resumen-curso/r18.xlsx"
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -191,6 +194,38 @@ def test_otra_carrera_lee_y_no_edita() -> None:
 @scenario(FEATURE, "Sin sesión las rutas del análisis del curso responden 401")
 def test_sin_sesion() -> None:
     """US-265, escenario 6, con dos casos."""
+
+
+# Correcciones del PR 129 (2026-12-11).
+
+@scenario(FEATURE, "Un indicador que solo mide otra carrera no pertenece a este curso")
+def test_indicador_de_otra_carrera() -> None:
+    """US-263, corrección D7."""
+
+
+@scenario(FEATURE, "Una versión vieja manda sobre un campo en blanco del borrador")
+def test_version_vieja_manda_sobre_el_blanco() -> None:
+    """US-264, corrección D8."""
+
+
+@scenario(FEATURE, "Un guardado que confirma mientras la declaración espera deja un 409 y no un 500")
+def test_guardado_que_confirma_mientras_se_declara() -> None:
+    """US-264, corrección D9."""
+
+
+@scenario(FEATURE, "Un análisis que no cabe en su renglón del R-18 no se declara")
+def test_analisis_que_no_cabe_en_su_renglon() -> None:
+    """US-264, corrección D3, con cuatro casos."""
+
+
+@scenario(FEATURE, "Un análisis de 27 líneas con el rótulo cabe en su renglón y el libro lo muestra entero")
+def test_analisis_de_27_lineas_cabe() -> None:
+    """US-264, corrección D3."""
+
+
+@scenario(FEATURE, "La coordinación que pierde el curso mientras la ruta lee el cuerpo recibe 403 y no escribe nada")
+def test_pierde_el_curso_mientras_lee_el_cuerpo() -> None:
+    """US-265, corrección D1, con dos casos."""
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -747,3 +782,128 @@ def _la_fila_con_la_cuenta(ctx: Escenario, tabla: str, columna: str) -> None:
     orden = "declaracion_id DESC" if tabla.endswith("declaracion") else "actualizado_en DESC"
     assert ctx.filas(f"SELECT {columna} FROM {tabla} WHERE asignatura_id = %s ORDER BY {orden} LIMIT 1", _asignatura(ctx)) == [
         (_mundo(ctx)["usuario"][ctx.extras["con_sesion"]],)]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Correcciones del PR 129 (2026-12-11): D1, D3, D7, D8 y D9
+# ---------------------------------------------------------------------------------------------------------------------
+
+def _vinietas(cuantas: int, palabra: str) -> str:
+    """Un texto de viñetas de una línea cada una, «- Punto 01 del ciclo.», que mide 21 caracteres por viñeta con «Punto» y 20 con «Paso»."""
+    return "\n".join(f"- {palabra} {numero:02d} del ciclo." for numero in range(1, cuantas + 1))
+
+
+def _esperar_bloqueos(control: psycopg.Connection, cuantos: int) -> None:
+    """Espera a que haya al menos cuantos procesos con un bloqueo sin conceder, porque pg_stat_activity no deja ver otros roles."""
+    limite = time.monotonic() + 30
+    while control.execute("SELECT count(DISTINCT pid) FROM pg_locks WHERE NOT granted").fetchone()[0] < cuantos:
+        assert time.monotonic() < limite, f"no llegaron {cuantos} peticiones al bloqueo del borrador"
+        time.sleep(0.05)
+
+
+@given("que el plan de IND en 999001 trae además el PI 3.1, que el plan de AMB no trae")
+def _el_plan_de_ind_trae_el_3_1(ctx: Escenario) -> None:
+    mundo = _mundo(ctx)
+    C.sumar_pi_de_industrial_022(ctx.api.dueno, mundo, "3.1")
+    consulta = ("SELECT count(*) FROM abet.plan_medicion pm JOIN abet.carrera ca USING (carrera_id) JOIN abet.pi p USING (pi_id)"
+                " WHERE ca.codigo = %s AND p.codigo = '3.1' AND pm.asignatura_id = %s")
+    assert ctx.uno(consulta, "IND", mundo["asignatura"]["999001"]) == 1
+    assert ctx.uno(consulta, "AMB", mundo["asignatura"]["999001"]) == 0
+
+
+@given("que el borrador de 999001 está en la versión 3 con la acción del PI 2.1 vacía")
+def _borrador_con_la_accion_vacia(ctx: Escenario) -> None:
+    C.guardar_borrador_022(ctx.api.dueno, _mundo(ctx), 3, {"1.1": C.TEXTOS_BORRADOR_022["1.1"],
+                                                           "2.1": (C.TEXTOS_BORRADOR_022["2.1"][0], "")})
+
+
+@given(parsers.re(r"que el borrador de 999001 está en la versión 3 con (?P<cuantas>[0-9]+) viñetas de una línea en "
+                  r"(?P<donde>la (?:causa|acción) del PI [0-9.]+(?: y en la (?:causa|acción) del PI [0-9.]+)?)"))
+def _borrador_con_vinietas(ctx: Escenario, cuantas: str, donde: str) -> None:
+    textos = {pi: list(C.TEXTOS_BORRADOR_022[pi]) for pi in ("1.1", "2.1")}
+    for campo, pi in re.findall(r"la (causa|acción) del PI ([0-9.]+)", donde):
+        textos[pi][0 if campo == "causa" else 1] = _vinietas(int(cuantas), "Punto" if campo == "causa" else "Paso")
+    C.guardar_borrador_022(ctx.api.dueno, _mundo(ctx), 3, {pi: (causa, accion) for pi, (causa, accion) in textos.items()})
+
+
+@when(parsers.re(r'"(?P<correo>[^"]+)" envía (?P<ruta>la ruta 30|la ruta 31) y, antes de que la ruta devuelva el cuerpo, el dueño de la base '
+                 r'cambia su fila de asignatura 999001 por una fila de carrera IND'))
+def _envia_y_pierde_el_curso(ctx: Escenario, correo: str, ruta: str) -> None:
+    """Reemplaza la lectura del cuerpo por una que, antes de devolverlo, le quita a la cuenta su fila de asignatura y le da una de IND.
+
+    Con la fila de IND la cuenta sigue viendo 999001 por el plan de estudios de IND, que no es la carrera de las cargas, y deja de
+    escribirlo. El 403 de antes del cuerpo ya pasó, así que solo lo atrapa la comprobación de dentro de la escritura.
+    """
+    from app.rutas import mejora
+
+    usuario = _mundo(ctx)["usuario"][correo]
+    dueno, leer = ctx.api.dueno, mejora._cuerpo_json
+
+    async def cuerpo_y_cambio_de_alcance(request: Any) -> Any:
+        cuerpo = await leer(request)
+        dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = %s", (usuario,))
+        dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id)"
+                      " SELECT %s, carrera_id FROM abet.carrera WHERE codigo = 'IND'", (usuario,))
+        return cuerpo
+
+    ctx.request.getfixturevalue("monkeypatch").setattr(mejora, "_cuerpo_json", cuerpo_y_cambio_de_alcance)
+    cuerpo = ({"version": 1, "indicadores": [_indicador("1.1", causa="Texto que el 403 no debe dejar en el borrador del curso.")]}
+              if ruta == "la ruta 30" else {"version": 1})
+    _pedir(ctx, correo, ruta, cuerpo=cuerpo)
+    assert ctx.filas("SELECT ca.codigo FROM acceso.coordinacion_alcance co JOIN abet.carrera ca USING (carrera_id)"
+                     " WHERE co.usuario_id = %s", usuario) == [("IND",)]
+
+
+@when(parsers.re(r'"(?P<correo>[^"]+)" declara con la ruta 31 y la versión 3 mientras "(?P<otro>[^"]+)" guarda con la ruta 30 la versión 4'))
+def _declara_mientras_otro_guarda(ctx: Escenario, correo: str, otro: str) -> None:
+    """La declaración y el guardado esperan el mismo bloqueo del borrador, el guardado primero, y un control lo suelta.
+
+    El guardado toma la fila y confirma la versión 4. La declaración, que ya tenía su instantánea con la versión 3, encuentra la fila
+    cambiada y su SELECT … FOR UPDATE falla con el SQLSTATE 40001 (REPEATABLE READ), que mejora._una_vez_mas repite hasta el 409.
+    """
+    api, mundo = ctx.api, _mundo(ctx)
+    opciones = f"-c lock_timeout=30s -c application_name={APLICACION}"
+    ajustes = replace(api.ajustes, database_url=make_conninfo(api.ajustes.database_url, options=opciones))
+    clientes = {}
+    for cuenta in (otro, correo):
+        cliente = api.cliente(ajustes)
+        acceso = cliente.post("/api/sesion", json={"correo": cuenta, "contrasena": api.claves.get(cuenta) or api.asignar(cuenta)})
+        assert acceso.status_code == 200
+        clientes[cuenta] = cliente
+    ctx.extras["tablas_antes"] = _tablas(ctx)
+    guardado = {"version": 3, "indicadores": [_indicador("1.1", causa="Texto que la otra pestaña deja en la versión 4 del borrador.")]}
+    with psycopg.connect(api.base.conexion, autocommit=False) as control, ThreadPoolExecutor(max_workers=2) as hilos:
+        control.execute("SELECT 1 FROM abet.r18_borrador WHERE asignatura_id = %s FOR UPDATE", (mundo["asignatura"]["999001"],))
+        guarda = hilos.submit(A.pedir_r18, clientes[otro], "PUT", A.RUTA_30, asignatura="999001", cuerpo=guardado)
+        _esperar_bloqueos(control, 1)
+        declara = hilos.submit(A.pedir_r18, clientes[correo], "POST", A.RUTA_31, asignatura="999001", cuerpo={"version": 3})
+        _esperar_bloqueos(control, 2)
+        control.commit()
+        respuesta_del_guardado = guarda.result(timeout=60)
+        ctx.respuesta = declara.result(timeout=60)
+    assert respuesta_del_guardado.status_code == 200 and respuesta_del_guardado.json()["version"] == 4, respuesta_del_guardado.text
+    ctx.extras["con_sesion"] = correo
+
+
+@then("la respuesta es 201")
+def _responde_201(ctx: Escenario) -> None:
+    assert ctx.respuesta.status_code == 201, ctx.respuesta.text
+
+
+@then("el libro de la ruta 22 deja los renglones de esos dos PI con 27 líneas, 405 puntos de alto y sus 26 viñetas completas")
+def _el_libro_con_los_renglones_de_27_lineas(ctx: Escenario) -> None:
+    descarga = A.pedir_r18(ctx.sesion(COORD), "GET", RUTA_22, asignatura="999001")
+    assert descarga.status_code == 200, descarga.text
+    hoja = openpyxl.load_workbook(io.BytesIO(descarga.content))["III_y_IV"]
+    renglones = {fila: hoja.cell(fila, 2).value for fila in range(1, hoja.max_row + 1)
+                 if isinstance(hoja.cell(fila, 2).value, str) and hoja.cell(fila, 2).value.startswith("PI ")}
+    largos = {fila: texto for fila, texto in renglones.items() if texto.count("\n") == 26}
+    assert sorted(texto.split("\n")[0] for texto in largos.values()) == ["PI 1.1 · Buena práctica", "PI 2.1 · Oportunidad de mejora"], renglones
+    assert len(renglones) == 4, renglones
+    esperados = {"PI 1.1 · Buena práctica": _vinietas(26, "Punto"), "PI 2.1 · Oportunidad de mejora": _vinietas(26, "Paso")}
+    for fila, texto in largos.items():
+        rotulo, cuerpo = texto.split("\n", 1)
+        assert cuerpo == esperados[rotulo], (fila, texto)
+        assert hoja.row_dimensions[fila].height == 405.0, (fila, hoja.row_dimensions[fila].height)
+    assert all((hoja.row_dimensions[fila].height or 0) <= 409.0 for fila in range(1, hoja.max_row + 1))
+

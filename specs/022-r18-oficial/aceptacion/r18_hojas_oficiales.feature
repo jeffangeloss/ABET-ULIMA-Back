@@ -120,6 +120,17 @@ Característica: Hojas oficiales del R-18
     Y F70 guarda 0.75, porque 30 de los 40 calificados logran
     # 16 + 14 = 30 logrados de 20 + 20 = 40 calificados = 75,0 %, y los 5 SIN_EVIDENCIA no cuentan.
 
+  # Corrección del PR 129 (D5). 4 + 14 = 18 calificados, y los 2 SIN_EVIDENCIA no cuentan, así que H dice 18 y no los 20 alumnos de
+  # la sección. Es la fórmula del adjunto, H = F + G, y la E24 de su R-17 da 14 de 18 = 77,8 %, con el porcentaje redondeado a un decimal. Los escenarios anteriores o no traen
+  # ningún SIN_EVIDENCIA o los traen todos, y en los dos casos el total de alumnos y los calificados coinciden.
+  @spec022 @corte1 @US-270
+  Escenario: Una sección con calificados y con alumnos SIN_EVIDENCIA suma solo a los calificados en H
+    Dado que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo, y mide el PI 5.1 con 4 calificados en los niveles 1 y 2, 14 en los niveles 3 y 4 y 2 SIN_EVIDENCIA
+    Cuando la coordinación descarga el R-18 de 999002 y el R-17 de su única sección
+    Entonces la fila 26 de "I_y_II" dice 901 en B, 4 en F, 14 en G y 18 en H
+    Y I26 guarda 0.778, 14 de 18 calificados con un decimal de porcentaje, y es igual a E24 de "Cursos de Carrera" del R-17 de la 901
+    Y H26 no cuenta a los 2 estudiantes SIN_EVIDENCIA y no dice 20
+
   @spec022 @corte1 @US-270
   Escenario: Un PI que ningún alumno califica en todo el curso deja vacío el total de su bloque
     Dado que 999001 mide los PI 5.1 y 5.2 en 2026-2 con las secciones 901, 902 y 903 completas y el análisis del curso declarado
@@ -322,6 +333,18 @@ Característica: Hojas oficiales del R-18
     Y que el PI 5.3 tiene 4 y 16 en la 901, 4 y 16 en la 902 y 8 y 32 en la 903
     Cuando la coordinación descarga el R-18 de 999001
     Entonces F7 de "III_y_IV" guarda 0.8 y G7 guarda 0.8
+    Y H7 dice "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
+
+  # Corrección del PR 129 (D10). META_LOGRO admite decimales, y la vista los redondea a uno (meta_logro_pct). Con el formato «0%» una
+  # meta de 72,5 % se leería 73 %, junto a un logro de 72,5 % y a «Logró alcanzar». G lleva «0%» si la meta es entera y «0.0%» si
+  # no. 58 de 80 = 72,5 %, justo la meta, y en_meta() usa «mayor o igual».
+  @spec022 @corte1 @US-272
+  Escenario: Una meta con decimales se muestra con su decimal y no se redondea junto a un logro que la alcanza
+    Dado que 999001 mide solo el PI 5.1 en 2026-2 con las secciones 901, 902 y 903 completas y el análisis del curso declarado
+    Y que el conjunto de reglas tiene META_LOGRO 72,5, que la base guarda como 0,725
+    Y que el PI 5.1 logra 58 de 80 calificados
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces F7 de "III_y_IV" guarda 0.725 con formato "0.0%" y G7 guarda 0.725 con formato "0.0%"
     Y H7 dice "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
 
   # D-112. La instrucción de B10 se copia literal aunque la meta sea otra, y se le avisa a la carrera fuera del libro.

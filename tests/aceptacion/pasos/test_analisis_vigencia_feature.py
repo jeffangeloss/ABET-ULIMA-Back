@@ -70,6 +70,11 @@ def test_una_meta_corregida_sin_cambio_de_tipo_deja_el_analisis_desactualizado()
     """US-266, escenario 7."""
 
 
+@scenario(FEATURE, "Un logro de la foto que ya no es el del curso deja el análisis desactualizado, aunque la meta y el semáforo sigan iguales")
+def test_un_logro_distinto_deja_el_analisis_desactualizado() -> None:
+    """US-266, corrección D6 del PR 129."""
+
+
 @scenario(FEATURE, "Una declaración a la que le falta la fila de un PI con calificados queda desactualizada")
 def test_una_declaracion_sin_la_fila_de_un_pi_queda_desactualizada() -> None:
     """US-266, escenario 8."""
@@ -208,6 +213,17 @@ def _cambia_la_meta(ctx: Escenario, de: str, a: str) -> None:
     _cambiar_meta(ctx, de, a)
 
 
+@given("que el dueño de la base cambia a 60,0 el logro_pct del PI 2.1 de la declaración vigente, y su meta, su tipo y su semáforo siguen iguales")
+def _cambia_el_logro_de_la_foto(ctx: Escenario) -> None:
+    """Solo el logro de la foto difiere del curso. La meta de 70,0 %, el tipo y el semáforo ROJO quedan como los declaró la ruta 31."""
+    mundo = _mundo(ctx)
+    cambiadas = ctx.api.dueno.execute("UPDATE abet.r18_declaracion_pi SET logro_pct = 60.0 WHERE declaracion_id = %s AND pi_id = %s",
+                                      (_declaraciones(ctx)[-1], mundo["pi"]["2.1"])).rowcount
+    assert cambiadas == 1
+    assert ctx.filas("SELECT d.tipo, d.logro_pct, d.meta_pct, d.semaforo FROM abet.r18_declaracion_pi d WHERE d.declaracion_id = %s"
+                     " AND d.pi_id = %s", _declaraciones(ctx)[-1], mundo["pi"]["2.1"]) == [("OPORTUNIDAD_MEJORA", 60.0, 70.0, "ROJO")]
+
+
 @given("que el dueño de la base borra la fila del PI 2.1 de la declaración vigente, que la ruta 31 nunca deja sin esa fila")
 def _borra_la_fila_del_pi_2_1(ctx: Escenario) -> None:
     mundo = _mundo(ctx)
@@ -326,6 +342,13 @@ def _la_ruta_29_trae_desactualizada_falso(ctx: Escenario) -> None:
 def _el_pi_2_1_con_la_meta_nueva(ctx: Escenario, meta: str, tipo: str) -> None:
     fila = {i["pi"]: i for i in ctx.respuesta.json()["indicadores"]}["2.1"]
     assert (fila["logro_pct"], fila["meta_pct"], fila["tipo"]) == (50.0, float(meta), tipo)
+
+
+@then("la ruta 22 responde 409 con el detail «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.»")
+def _la_ruta_22_responde_409(ctx: Escenario) -> None:
+    descarga = A.pedir_r18(ctx.sesion(COORD), "GET", "/api/resumen-curso/r18.xlsx", asignatura="999001")
+    assert descarga.status_code == 409, descarga.text[:200]
+    assert descarga.json()["detail"] == "El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18."
 
 
 @then("la declaración vigente sigue con el PI 2.1 como OPORTUNIDAD_MEJORA y meta 70,0 %")

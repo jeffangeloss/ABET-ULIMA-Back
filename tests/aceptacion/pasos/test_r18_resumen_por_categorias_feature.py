@@ -60,6 +60,16 @@ def test_los_textos_van_ordenados_por_tipo_campo_y_seccion() -> None:
     """US-275."""
 
 
+@scenario(FEATURE, "Un texto de muchas líneas ocupa filas seguidas de 27 líneas o menos y no pierde ninguna")
+def test_un_texto_de_muchas_lineas_ocupa_filas_seguidas_de_27_lineas_o_menos_y_no_pierde() -> None:
+    """US-275, corrección del PR 129 (D4)."""
+
+
+@scenario(FEATURE, "Un párrafo largo no se parte por la mitad y pasa entero a la fila siguiente")
+def test_un_parrafo_largo_no_se_parte_por_la_mitad_y_pasa_entero_a_la_fila_siguiente() -> None:
+    """US-275, corrección del PR 129 (D4)."""
+
+
 @scenario(FEATURE, "Una declaración anterior a V1_17 cuenta en «Sin clasificar» de su tipo y de sus dos campos")
 def test_una_declaracion_anterior_a_v1_17_cuenta_en_sin_clasificar_de_su_tipo_y_de_sus_do() -> None:
     """US-275."""
@@ -133,6 +143,27 @@ def dado_901_declaro_dos_veces(ctx: Escenario, causa: str, categoria: str) -> No
     s.extra_r17 = [{"5.1": (primera, accion)}]
     s.textos["5.1"] = (causa, accion)
     s.categorias["5.1"] = ([categoria], list(de_accion))
+
+
+def _declarar_la_causa_de_la_902(ctx: Escenario, causa: str) -> None:
+    """La causa de la 902 en el PI 5.1 pasa a ser el texto largo, con la acción y las categorías del vocabulario."""
+    s = R.seccion(R.curso(ctx, R.CURSO), "902")
+    s.textos["5.1"] = (causa, s.textos["5.1"][1])
+    ctx.extras["texto_largo"] = causa
+
+
+@given(parsers.re(r"que la 902 declaró en el PI 5\.1 una causa de (?P<n>[0-9]+) viñetas de una línea cada una, «- Punto 01», «- Punto 02» "
+                  r"y así hasta la última"))
+def dado_causa_de_n_vinetas(ctx: Escenario, n: str) -> None:
+    _declarar_la_causa_de_la_902(ctx, "\n".join(f"- Punto {k:02d}" for k in range(1, int(n) + 1)))
+
+
+@given(parsers.re(r"que la 902 declaró en el PI 5\.1 una causa de (?P<n>[0-9]+) viñetas de una línea cada una y, debajo, un párrafo de "
+                  r"(?P<largo>[0-9]+) caracteres sin saltos de línea"))
+def dado_causa_con_un_parrafo(ctx: Escenario, n: str, largo: str) -> None:
+    parrafo = " ".join(["práctica"] * 60)
+    assert len(parrafo) == int(largo), len(parrafo)
+    _declarar_la_causa_de_la_902(ctx, "\n".join([*(f"- Punto {k:02d}" for k in range(1, int(n) + 1)), parrafo]))
 
 
 @given(parsers.re(r'que la profesora de la 902 guarda un borrador nuevo del PI 5\.1 con la causa "(?P<causa>[^"]+)"'))
@@ -425,3 +456,57 @@ def entonces_sin_columnas(ctx: Escenario) -> None:
 def entonces_ninguna_celda_de_la_hoja(ctx: Escenario, texto: str) -> None:
     for celda in R.todas_las_celdas(hoja(ctx, HOJA_RESUMEN)):
         assert texto not in str(celda.value), f"{celda.coordinate} dice {celda.value!r}"
+
+
+# D4. Un texto largo del R-17 ocupa filas seguidas, partido en sus saltos de línea. Las líneas se cuentan a mano, a 63 caracteres por
+# línea (la columna Texto mide 70 de ancho y se usa el 90 %), y cada fila mide 15 puntos por línea, con 30 como mínimo.
+
+CARACTERES_POR_LINEA = 63
+ALTO_POR_LINEA = 15
+
+
+def lineas_a_mano(texto: str) -> int:
+    return sum(max(1, -(-len(renglon) // CARACTERES_POR_LINEA)) for renglon in texto.split("\n"))
+
+
+def filas_de_la_causa_de_la_902(ctx: Escenario) -> list[tuple[int, list[Any]]]:
+    """Las filas de texto de la causa de la 902 en el bloque del PI 5.1, con su número de fila en la hoja, que deben ser seguidas."""
+    todas = [(n, f) for n, f in enumerate(filas_de(ctx), start=1) if str(f[0]) == "902" and f[2] == "Causa"]
+    assert todas, "el bloque no trae filas de la causa de la 902"
+    assert [n for n, _ in todas] == list(range(todas[0][0], todas[0][0] + len(todas))), [n for n, _ in todas]
+    return todas
+
+
+@then(parsers.re(r"la causa de la 902 ocupa filas seguidas del bloque del PI 5\.1 con (?P<reparto>[0-9]+(?:, [0-9]+)*(?: y [0-9]+)?) líneas"))
+def entonces_filas_seguidas_con_su_reparto(ctx: Escenario, reparto: str) -> None:
+    esperado = [int(n) for n in re.findall(r"[0-9]+", reparto)]
+    obtenido = [lineas_a_mano(str(f[5])) for _, f in filas_de_la_causa_de_la_902(ctx)]
+    assert obtenido == esperado, f"las filas de la causa de la 902 miden {obtenido} líneas y se esperaba {esperado}"
+    assert all(n <= 27 for n in obtenido)
+
+
+@then('ninguna fila de texto de "Resumen por categorías" mide más de 409 puntos y cada una mide 15 puntos por línea, con 30 como mínimo')
+def entonces_alto_de_las_filas_de_texto(ctx: Escenario) -> None:
+    hoja_ = hoja(ctx, HOJA_RESUMEN)
+    for fila, dimension in hoja_.row_dimensions.items():
+        assert dimension.height is None or dimension.height <= 409, (fila, dimension.height)
+    for numero, f in filas_de_la_causa_de_la_902(ctx):
+        esperado = ALTO_POR_LINEA * max(lineas_a_mano(str(f[5])), 2)
+        assert hoja_.row_dimensions[numero].height == esperado, (numero, hoja_.row_dimensions[numero].height, esperado)
+
+
+@then('las filas de la causa de la 902 repiten Sección 902, Tipo «Oportunidad de mejora», Campo «Causa» y Categorías «Alumnos»')
+def entonces_las_filas_repiten_el_encabezado(ctx: Escenario) -> None:
+    for _, f in filas_de_la_causa_de_la_902(ctx):
+        assert (str(f[0]), f[1], f[2], f[3]) == ("902", "Oportunidad de mejora", "Causa", "Alumnos"), f
+
+
+@then("las filas de la causa de la 902, unidas por saltos de línea, dicen el texto completo de la causa")
+def entonces_el_texto_completo(ctx: Escenario) -> None:
+    unido = "\n".join(str(f[5]) for _, f in filas_de_la_causa_de_la_902(ctx))
+    assert unido == ctx.extras["texto_largo"]
+
+
+@then("«Textos» del PI 5.1 suma 6, uno por texto y no uno por fila")
+def entonces_textos_suman_seis(ctx: Escenario) -> None:
+    assert sum(conteo(ctx, "5.1", fila)[5] for fila in FILAS) == 6

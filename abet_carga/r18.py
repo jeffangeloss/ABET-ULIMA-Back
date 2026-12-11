@@ -124,6 +124,8 @@ BORDE = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
 ENVOLVER = Alignment(wrap_text=True, vertical="top")
 ANCHO_DE_LOS_TEXTOS = 70
 ANCHO_DE_LAS_CATEGORIAS = 28
+# Las líneas que caben en una fila sin pasar de los 409 puntos de Excel, 27 a 15 puntos.
+LINEAS_POR_FILA = int(r17.TOPE_DE_ALTO // r17.ALTO_DE_LINEA)
 
 _CARGAS = """
 SELECT c.carga_id, c.carrera_id, ca.codigo AS carrera, ca.nombre AS carrera_nombre, cr.version AS conjunto,
@@ -274,6 +276,40 @@ def _insertar_filas(hoja: Worksheet, despues: int, cantidad: int, modelo: int) -
 def _lineas_maximas(textos: Sequence[tuple[str | None, float]]) -> int:
     """El mayor número de líneas que ocupa un texto de cada par (texto, ancho), de una línea si no hay texto."""
     return max([1] + [r17.lineas_del_recuadro(texto, ancho) for texto, ancho in textos if texto])
+
+
+def lineas_del_renglon(texto: str) -> int:
+    """Las líneas que ocupa el texto de un renglón combinado de B a J de los cuadros A y B, con la del rótulo del PI (AD-348).
+
+    Cada salto de línea ocupa un renglón y cada renglón se parte a ANCHO_DE_LOS_CUADROS caracteres. La usan el libro, para el alto
+    de la fila, y la ruta 31, para rechazar el análisis que no cabe (corrección D3 del PR 129), así que las dos miden igual.
+    """
+    return r17.lineas_del_recuadro(texto, ANCHO_DE_LOS_CUADROS)
+
+
+def cabe_en_el_renglon(texto: str) -> bool:
+    """Si el renglón muestra entero su texto, esto es, si sus líneas a 15 puntos no pasan de los 409 del tope de Excel.
+
+    27 líneas miden 405 puntos y caben. 28 miden 420 y Excel cortaría el final sin avisar.
+    """
+    return ALTO_DE_LINEA * lineas_del_renglon(texto) <= TOPE_DE_ALTO
+
+
+def _partes_del_texto(texto: str, ancho: float) -> list[str]:
+    """El texto partido solo en sus saltos de línea, en partes de LINEAS_POR_FILA líneas o menos al ancho dado (D4 del PR 129).
+
+    Un renglón nunca se parte por la mitad. Unidas por «\\n», las partes dan el texto completo.
+    """
+    partes: list[list[str]] = [[]]
+    ocupadas = 0
+    for renglon in texto.split("\n"):
+        lineas = r17.lineas_del_recuadro(renglon, ancho)
+        if partes[-1] and ocupadas + lineas > LINEAS_POR_FILA:
+            partes.append([])
+            ocupadas = 0
+        partes[-1].append(renglon)
+        ocupadas += lineas
+    return ["\n".join(parte) for parte in partes]
 
 
 def _alto(lineas: int, minimo: float = ALTO_DE_LINEA) -> float:
@@ -436,7 +472,9 @@ def _hoja_iii_y_iv(hoja: Worksheet, estado: EstadoDelCurso, analisis: AnalisisVi
         celdas.escribir(hoja, f"D{fila}", detalle.get("instrumento"))
         celdas.escribir(hoja, f"E{fila}", detalle.get("descripcion_instrumento"))
         fila_del_curso = estado.cifras.del_curso.get((elemento["so"], elemento["pi"]))
-        celdas.escribir(hoja, f"G{fila}", _fraccion(fila_del_curso["meta_logro_pct"]) if fila_del_curso else None, "0%")
+        meta = fila_del_curso["meta_logro_pct"] if fila_del_curso else None
+        # «0%» redondea una meta como 72,5 % a 73 %, junto a un logro de 72,5 % y a «Logró alcanzar», así que solo la meta entera lo usa.
+        celdas.escribir(hoja, f"G{fila}", _fraccion(meta), "0%" if meta is None or meta == int(meta) else "0.0%")
         indicador = con_calificados.get((elemento["so"], elemento["pi"]))
         plan_de_accion = None
         if indicador is not None:
@@ -465,7 +503,7 @@ def _renglon(hoja: Worksheet, fila: int, texto: str) -> None:
     """Un renglón combinado de B a J de un cuadro, con ajuste de texto, alineación arriba y el alto de AD-348."""
     celdas.escribir(hoja, f"B{fila}", texto)
     hoja[f"B{fila}"].alignment = ENVUELTO
-    hoja.row_dimensions[fila].height = _alto(r17.lineas_del_recuadro(texto, ANCHO_DE_LOS_CUADROS))
+    hoja.row_dimensions[fila].height = _alto(lineas_del_renglon(texto))
 
 
 # Resumen por categorías
@@ -534,14 +572,17 @@ def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoD
         hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=8)
         fila += 1
         for t in textos:
-            for k, valor in {1: t["seccion"], 2: TIPOS[t["tipo"]], 3: CAMPO_UNO[t["campo"]], 4: t["categorias"], 6: t["texto"]}.items():
-                _texto(hoja, fila, k, valor, borde=True, envolver=True)
-            hoja.merge_cells(start_row=fila, start_column=4, end_row=fila, end_column=5)
-            hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=8)
-            lineas = max(r17.lineas_del_recuadro(t["texto"], ANCHO_DE_LOS_TEXTOS),
-                         r17.lineas_del_recuadro(t["categorias"], ANCHO_DE_LAS_CATEGORIAS), 2)
-            hoja.row_dimensions[fila].height = _alto(lineas)
-            fila += 1
+            # Un texto de un R-17 ya declarado puede pasar de los 409 puntos de una fila a este ancho, y no se rechaza. Sigue en filas
+            # seguidas, partido en sus saltos de línea, y las de continuación repiten la sección, el tipo, el campo y las categorías.
+            for parte in _partes_del_texto(t["texto"], ANCHO_DE_LOS_TEXTOS):
+                for k, valor in {1: t["seccion"], 2: TIPOS[t["tipo"]], 3: CAMPO_UNO[t["campo"]], 4: t["categorias"], 6: parte}.items():
+                    _texto(hoja, fila, k, valor, borde=True, envolver=True)
+                hoja.merge_cells(start_row=fila, start_column=4, end_row=fila, end_column=5)
+                hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=8)
+                lineas = max(r17.lineas_del_recuadro(parte, ANCHO_DE_LOS_TEXTOS),
+                             r17.lineas_del_recuadro(t["categorias"], ANCHO_DE_LAS_CATEGORIAS), 2)
+                hoja.row_dimensions[fila].height = _alto(lineas)
+                fila += 1
         fila += 1
     for columna, ancho in zip("ABCDEFGH", (40, 20, 14, 16, 16, 16, 16, 26), strict=True):
         hoja.column_dimensions[columna].width = ancho
@@ -594,6 +635,11 @@ def _hoja_constancia(hoja: Worksheet, estado: EstadoDelCurso, analisis: Analisis
     celdas.escribir(hoja, f"A{fila}", FRASE_FINAL)
     for columna, ancho in zip("ABCDE", (34, 60, 12, 30, 22), strict=True):
         hoja.column_dimensions[columna].width = ancho
+    # Una página A4 de ancho y tantas de alto como haga falta, para que rótulos y valores no se separen (como _hoja_constancia() del R-17).
+    hoja.page_setup.paperSize = hoja.PAPERSIZE_A4
+    hoja.page_setup.fitToWidth = 1
+    hoja.page_setup.fitToHeight = 0
+    hoja.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
 
 
 def _encabezado(hoja: Worksheet, fila: int, nombres: Sequence[str]) -> None:

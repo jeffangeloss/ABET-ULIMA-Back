@@ -86,6 +86,39 @@ Característica: Hoja «Resumen por categorías» del R-18
     Y la acción de la 901 dice Sección 901, Tipo «Buena práctica», Campo «Acción», Categorías «Contenido; Metodología» y el texto «Mantener la rúbrica y ampliar el tema de muestreo.»
     Y un texto con dos categorías aparece en una sola fila
 
+  # Corrección del PR 129 (D4). La columna Texto de esta hoja mide 70 de ancho, 63 caracteres por línea, y la del R-17 mide 187. Un
+  # texto que cabe en el R-17 puede pasar de los 409 puntos que Excel admite en una fila de esta hoja, y Excel corta el final sin
+  # aviso. Esos textos ya están declarados y la hoja no los rechaza. El texto sigue en filas seguidas, partido en sus saltos de línea,
+  # con 27 líneas o menos en cada una (27 por 15 son 405 puntos). Las filas de continuación repiten Sección, Tipo, Campo y
+  # Categorías, y el conteo cuenta textos y no filas.
+  @spec022 @corte1 @US-275
+  Esquema del escenario: Un texto de muchas líneas ocupa filas seguidas de 27 líneas o menos y no pierde ninguna
+    Dado que la 902 declaró en el PI 5.1 una causa de <viñetas> viñetas de una línea cada una, «- Punto 01», «- Punto 02» y así hasta la última
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces la causa de la 902 ocupa filas seguidas del bloque del PI 5.1 con <reparto> líneas
+    Y ninguna fila de texto de "Resumen por categorías" mide más de 409 puntos y cada una mide 15 puntos por línea, con 30 como mínimo
+    Y las filas de la causa de la 902 repiten Sección 902, Tipo «Oportunidad de mejora», Campo «Causa» y Categorías «Alumnos»
+    Y las filas de la causa de la 902, unidas por saltos de línea, dicen el texto completo de la causa
+    Y «Textos» del PI 5.1 suma 6, uno por texto y no uno por fila
+
+    Ejemplos:
+      | viñetas | reparto    |
+      | 27      | 27         |
+      | 28      | 27 y 1     |
+      | 36      | 27 y 9     |
+      | 55      | 27, 27 y 1 |
+
+  # Cada línea cuenta lo que ocupa a 63 caracteres, y el texto se parte solo donde ya hay un salto de línea. 22 viñetas y un
+  # párrafo de 539 caracteres, 9 líneas, suman 31 líneas, así que el párrafo pasa entero a la fila siguiente.
+  @spec022 @corte1 @US-275
+  Escenario: Un párrafo largo no se parte por la mitad y pasa entero a la fila siguiente
+    Dado que la 902 declaró en el PI 5.1 una causa de 22 viñetas de una línea cada una y, debajo, un párrafo de 539 caracteres sin saltos de línea
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces la causa de la 902 ocupa filas seguidas del bloque del PI 5.1 con 22 y 9 líneas
+    Y ninguna fila de texto de "Resumen por categorías" mide más de 409 puntos y cada una mide 15 puntos por línea, con 30 como mínimo
+    Y las filas de la causa de la 902, unidas por saltos de línea, dicen el texto completo de la causa
+    Y «Textos» del PI 5.1 suma 6, uno por texto y no uno por fila
+
   @spec022 @corte1 @US-275
   Escenario: Los textos van ordenados por tipo, campo y sección
     Cuando la coordinación descarga el R-18 de 999001

@@ -89,6 +89,11 @@ def test_con_nivel_esperado_3_la_constancia_no_agrega_la_nota_de_los_niveles() -
     """US-276."""
 
 
+@scenario(FEATURE, "La Constancia se imprime en una página A4 de ancho para que los rótulos y sus valores no se separen")
+def test_la_constancia_se_imprime_en_una_pagina_a4_de_ancho_para_que_los_rotulos_y_sus_va() -> None:
+    """US-276, corrección del PR 129 (D2)."""
+
+
 @scenario(FEATURE, "La Constancia repite el carácter del R-18 que dicen la franja y el nombre del archivo")
 def test_la_constancia_repite_el_caracter_del_r_18_que_dicen_la_franja_y_el_nombre_del_ar() -> None:
     """US-276."""
@@ -450,6 +455,21 @@ def filas_de_seccion(ctx: Escenario) -> list[list[Any]]:
             break
         cuerpo.append(fila)
     return cuerpo
+
+
+@given("que la API lee la base con la zona horaria UTC, como Neon y la integración continua")
+def dado_la_api_lee_en_utc(ctx: Escenario) -> None:
+    """D11. El mundo reinicia la API con la zona UTC al materializarse, antes de la primera petición."""
+    R.estado(ctx)["utc"] = True
+
+
+@then('"Constancia" se ajusta a una página A4 de ancho y a las de alto que hagan falta')
+def entonces_constancia_a4_de_ancho(ctx: Escenario) -> None:
+    """D2. Papel A4 (código 9), una página de ancho y las de alto que hagan falta, como la Constancia del R-17."""
+    hoja_ = R.libro(ctx)[HOJA_CONSTANCIA]
+    assert hoja_.page_setup.paperSize == 9, hoja_.page_setup.paperSize
+    assert hoja_.sheet_properties.pageSetUpPr.fitToPage is True
+    assert hoja_.page_setup.fitToWidth == 1 and hoja_.page_setup.fitToHeight == 0, (hoja_.page_setup.fitToWidth, hoja_.page_setup.fitToHeight)
 
 
 @then(parsers.re(r'la última hoja es "Constancia", y su primer campo dice "Documento" con el valor "Constancia del R-18"'))

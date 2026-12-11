@@ -14,13 +14,14 @@ from pathlib import Path
 from typing import Any
 
 import openpyxl
-from pytest_bdd import parsers, scenario, then
+from pytest_bdd import given, parsers, scenario, then, when
 
 from .pasos_r18_oficial import *  # noqa: F403  (los pasos compartidos se registran por este import)
 from .pasos_r18_oficial import (
     HOJA_I,
     HOJA_III,
     R,
+    _comprobar_logrados,
     comparar,
     esperado,
     hoja,
@@ -69,6 +70,11 @@ def test_con_un_nivel_esperado_distinto_de_3_f_cuenta_los_que_no_llegan_y_g_los_
 @scenario(FEATURE, "Una sección sin calificados deja vacíos el total y el porcentaje, no un cero")
 def test_una_seccion_sin_calificados_deja_vacios_el_total_y_el_porcentaje_no_un_cero() -> None:
     """US-270."""
+
+
+@scenario(FEATURE, "Una sección con calificados y con alumnos SIN_EVIDENCIA suma solo a los calificados en H")
+def test_una_seccion_con_calificados_y_con_alumnos_sin_evidencia_suma_solo_a_los_calificados() -> None:
+    """US-270, corrección del PR 129 (D5)."""
 
 
 @scenario(FEATURE, "Un PI que ningún alumno califica en todo el curso deja vacío el total de su bloque")
@@ -149,6 +155,11 @@ def test_con_una_meta_de_80_el_pi_que_no_la_alcanza_trae_el_texto_completo_de_la
 @scenario(FEATURE, "Un logro igual a la meta felicita")
 def test_un_logro_igual_a_la_meta_felicita() -> None:
     """US-272."""
+
+
+@scenario(FEATURE, "Una meta con decimales se muestra con su decimal y no se redondea junto a un logro que la alcanza")
+def test_una_meta_con_decimales_se_muestra_con_su_decimal_y_no_se_redondea_junto_a_un_log() -> None:
+    """US-272, corrección del PR 129 (D10)."""
 
 
 @scenario(FEATURE, "La instrucción de los cuadros se copia literal aunque la meta sea 70 %")
@@ -264,6 +275,52 @@ def manejador_i_igual_a_e24(ctx: Escenario) -> None:
         del_r17 = ctx.extras["r17"][numero]["Cursos de Carrera"]["E24"].value
         assert isinstance(propio, (int, float)) and isinstance(del_r17, (int, float)), (propio, del_r17)
         assert abs(propio - del_r17) < 1e-9, f"I{fila} vale {propio!r} y E24 del R-17 de la {numero} vale {del_r17!r}"
+
+
+@given(parsers.re(r"que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo, y mide el PI 5\.1 con (?P<bajos>[0-9]+) calificados "
+                  r"en los niveles 1 y 2, (?P<altos>[0-9]+) en los niveles 3 y 4 y (?P<sin>[0-9]+) SIN_EVIDENCIA"))
+def dado_calificados_y_sin_evidencia_a_la_vez(ctx: Escenario, bajos: str, altos: str, sin: str) -> None:
+    """D5. La sección trae calificados y SIN_EVIDENCIA a la vez, que ningún otro escenario del libro arma."""
+    c = R.curso(ctx, R.UNA)
+    c.pis = ["5.1"]
+    c.secciones = [R.Seccion("901", conjunto=c.conjunto)]
+    c.secciones[0].cifras["5.1"] = R.niveles(int(bajos), int(altos), int(sin))
+
+
+@when("la coordinación descarga el R-18 de 999002 y el R-17 de su única sección")
+def cuando_descarga_con_el_r17_de_la_unica(ctx: Escenario) -> None:
+    R.descargar(ctx, R.UNA)
+    ctx.extras["r17"] = {"901": R.r17_de(ctx, R.UNA, "901")}
+
+
+@manejador(r'I26 guarda 0\.778, 14 de 18 calificados con un decimal de porcentaje, y es igual a E24 de "Cursos de Carrera" del R-17 de la 901')
+def manejador_i26_es_14_de_18(ctx: Escenario) -> None:
+    propio = hoja(ctx, HOJA_I)["I26"].value
+    del_r17 = ctx.extras["r17"]["901"]["Cursos de Carrera"]["E24"].value
+    assert isinstance(propio, (int, float)) and isinstance(del_r17, (int, float)), (propio, del_r17)
+    # La vista redondea el porcentaje a un decimal, 77,8 %, y la E24 del R-17 trae el mismo valor.
+    assert abs(propio - 0.778) < 1e-9, propio
+    assert abs(propio - del_r17) < 1e-9, f"I26 vale {propio!r} y E24 del R-17 vale {del_r17!r}"
+
+
+@manejador(r"H26 no cuenta a los 2 estudiantes SIN_EVIDENCIA y no dice 20")
+def manejador_h26_no_dice_20(ctx: Escenario) -> None:
+    valor = hoja(ctx, HOJA_I)["H26"].value
+    assert valor != 20 and valor == 18, f"H26 dice {valor!r}, los calificados son 18 y los alumnos de la sección son 20"
+
+
+@given(parsers.re(r"que el conjunto de reglas tiene META_LOGRO (?P<meta>[0-9]+,[0-9]+), que la base guarda como (?P<fraccion>[0-9]+,[0-9]+)"))
+def dado_conjunto_con_meta_decimal(ctx: Escenario, meta: str, fraccion: str) -> None:
+    """D10. La meta del .feature va en por ciento («72,5») y la base la guarda como fracción («0,725»)."""
+    guardada = float(fraccion.replace(",", "."))
+    assert abs(float(meta.replace(",", ".")) / 100 - guardada) < 1e-12
+    R.con_conjunto(R.curso(ctx, R.CURSO), meta=guardada)
+
+
+@given("que el PI 5.1 logra 58 de 80 calificados")
+def dado_pi_logra_58_de_80(ctx: Escenario) -> None:
+    c = R.curso(ctx, R.CURSO)
+    _comprobar_logrados(c, "5.1", 58, 80)
 
 
 @manejador(r'H28 e I28 están vacías, sin "0%" ni "#DIV/0!"')

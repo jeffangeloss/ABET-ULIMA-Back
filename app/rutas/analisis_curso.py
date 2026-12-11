@@ -10,7 +10,9 @@ rutas 15 y 16, en app/rutas/mejora.py.
    de la asignatura, sin leer ni una sección. En la ruta 29 sigue el 409 de un curso sin secciones a su cargo, que es el mismo de
    un curso ajeno (J-106). En las rutas 30 y 31 sigue el 403 «El curso no está a su cargo.» de puede_analizar_curso() antes de leer el
    cuerpo (AD-23 y AD-343), y después los 422 del cuerpo, los 409 del curso en el orden de 22.3 del plan (una sola sección, R-17
-   pendientes, reglas distintas, varias carreras y más de 44 secciones), los 422 del contenido y el 409 de la versión.
+   pendientes, reglas distintas, varias carreras y más de 44 secciones), los 422 del contenido y el 409 de la versión. La escritura
+   repite ese 403 dentro de su transacción (_revisar_el_alcance), porque la cuenta puede perder el curso mientras la petición lee el
+   cuerpo. La ruta 31 suma un 422 si el análisis de un PI no cabe en su renglón del R-18 (r18.cabe_en_el_renglon), como la ruta 16.
 2. El estado sale de una sola transacción REPEATABLE READ. La ruta 29 la abre READ ONLY. Las rutas 30 y 31 la abren de escritura, y
    la ruta 31 toma la foto de las secciones y de sus R-17 vigentes con el borrador bloqueado con SELECT … FOR UPDATE, como la ruta 16
    (AD-342), así que dos declaraciones simultáneas se serializan y la foto nunca es más nueva que lo que se comparó. Las dos
@@ -35,7 +37,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from psycopg.rows import dict_row
 
-from abet_carga import analisis_curso, categorias, resultados
+from abet_carga import analisis_curso, categorias, r17, r18, resultados
 from abet_carga.analisis_curso import EstadoDelCurso
 from app import permisos, sesion
 from app.configuracion import (
@@ -64,6 +66,8 @@ VARIAS_CARRERAS = "El curso tiene cargas de más de una carrera en el periodo, y
 MAS_DE_44 = "El curso tiene {total} secciones y el R-18 admite hasta 44."
 FUERA_DEL_PLAN = "El indicador {pi} no pertenece a este curso."
 SIN_DATO = "El indicador {pi} no lleva registro porque su semáforo no tiene dato."
+NO_CABE_EN_EL_RENGLON = ("El análisis del PI {pi} no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. "
+                         "Acorte su causa o su acción.")
 _CLAVES_DEL_BORRADOR = frozenset({"version", "indicadores"})
 _CLAVES_DEL_INDICADOR = frozenset({"pi", "tipo", "causa", "accion"})
 ESCRITURA = mejora.ESCRITURA
@@ -98,10 +102,12 @@ WHERE periodo_id = %s AND asignatura_id = %s AND NOT (pi_id = ANY(CAST(%s AS sma
 _BORRADOR_PARA_DECLARAR = """
 SELECT version FROM abet.r18_borrador WHERE periodo_id = %s AND asignatura_id = %s FOR UPDATE
 """
+# El plan de medición es por carrera, y el curso mide los PI del plan de la carrera de sus cargas, no los de otra carrera que comparta
+# asignatura y periodo (corrección D7 del PR 129, como _PI_DEL_PLAN de abet_carga/analisis_curso.py).
 _PI_DEL_PLAN = """
 SELECT p.codigo AS pi, p.pi_id
 FROM abet.plan_medicion pm JOIN abet.pi p ON p.pi_id = pm.pi_id
-WHERE pm.periodo_id = %s AND pm.asignatura_id = %s
+WHERE pm.periodo_id = %s AND pm.asignatura_id = %s AND pm.carrera_id = ANY(CAST(%s AS int[]))
 """
 
 _CUERPO_DEL_BORRADOR = {"requestBody": {"required": True, "content": {"application/json": {"schema": {
@@ -260,6 +266,17 @@ def _puede_escribir(abierta: psycopg.Connection[Any], usuario_id: int, periodo: 
     return permisos.puede_analizar_curso(abierta, usuario_id, periodo, asignatura)
 
 
+def _revisar_el_alcance(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str) -> None:
+    """Rechazo 403 si la cuenta ya no escribe el curso, dentro de la transacción que escribe (corrección D1 del PR 129).
+
+    El 403 de antes de leer el cuerpo (AD-23) puede quedar viejo si la coordinación de la cuenta cambia mientras la petición lee el
+    cuerpo, y _visibles() deja pasar a una cuenta que todavía ve el curso por el plan de estudios de otra carrera. Por eso la
+    escritura vuelve a preguntar con la misma puede_analizar_curso() antes de leer el estado del curso.
+    """
+    if not permisos.puede_analizar_curso(abierta, usuario_id, periodo, asignatura):
+        raise Rechazo(403, permisos.SIN_ALCANCE_DEL_CURSO)
+
+
 def _violacion(falla: psycopg.errors.CheckViolation) -> JSONResponse:
     """422 de un CHECK de V1_19, nunca un 500: el patrón de códigos, el texto en blanco y la coherencia del tipo (AD-353)."""
     restriccion = falla.diag.constraint_name or ""
@@ -300,8 +317,10 @@ def _guardar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, as
     try:
         with abierta.transaction():
             abierta.execute(ESCRITURA)
+            _revisar_el_alcance(abierta, usuario_id, periodo, asignatura)
             estado = _estado_para_escribir(abierta, usuario_id, periodo, asignatura)
-            plan = {f["pi"]: f["pi_id"] for f in _filas(abierta, _PI_DEL_PLAN, estado.periodo_id, estado.asignatura_id)}
+            carreras = sorted({seccion.carrera_id for seccion in estado.secciones if seccion.carga_id is not None})
+            plan = {f["pi"]: f["pi_id"] for f in _filas(abierta, _PI_DEL_PLAN, estado.periodo_id, estado.asignatura_id, carreras)}
             con_registro = {i.pi: i for i in estado.indicadores}
             for elemento in elementos:
                 if elemento["pi"] not in plan:
@@ -354,6 +373,7 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, a
     try:
         with abierta.transaction():
             abierta.execute(ESCRITURA)
+            _revisar_el_alcance(abierta, usuario_id, periodo, asignatura)
             # El bloqueo del borrador va primero: es la compuerta que serializa dos declaraciones y deja la foto en la misma
             # instantánea que el estado que se compara (AD-342).
             [ids] = _filas(abierta, "SELECT pe.periodo_id, a.asignatura_id FROM abet.periodo pe, abet.asignatura a"
@@ -370,6 +390,12 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, a
                 raise Rechazo(422, mejora.INCOMPLETA)
             for _, causa, accion in registros:
                 mejora.normalizar(causa), mejora.normalizar(accion)
+            # Cada PI tiene su renglón en los cuadros A y B y Excel corta sin avisar el que pasa de 409 puntos. Se mide el recuadro que
+            # el libro escribe, con la función que el libro usa, como la ruta 16 con NO_CABE (corrección D3 del PR 129).
+            for indicador, causa, accion in registros:
+                recuadros = r17.componer_recuadros([(indicador.pi, indicador.tipo, causa, accion)])
+                if not all(r18.cabe_en_el_renglon(recuadro) for recuadro in recuadros):
+                    raise Rechazo(422, NO_CABE_EN_EL_RENGLON.format(pi=indicador.pi))
             _, declarada_en = analisis_curso.guardar_declaracion(
                 abierta, estado, usuario_id, version, {i.pi: (causa, accion) for i, causa, accion in registros})
     except psycopg.errors.CheckViolation as falla:

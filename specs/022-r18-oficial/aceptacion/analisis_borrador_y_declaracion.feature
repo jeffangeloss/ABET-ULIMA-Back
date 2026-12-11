@@ -21,7 +21,12 @@
 #   si la cuenta no escribe en el curso, 422 del cuerpo, 409 de un curso de una sección, 409 de R-17 pendientes, de reglas
 #   distintas o de varias carreras, 422 del contenido y 409 de la versión. En la ruta 31 el 409 de la versión separa los dos 422 de
 #   «Complete la causa y la acción de cada indicador.» (sin borrador y con campos en blanco), como la ruta 16 (app/rutas/mejora.py:565-572;
-#   enmienda del 2026-12-11). El guardián va antes de leer el cuerpo (AD-23, app/rutas/mejora.py:11-13 y :461-474). Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297).
+#   enmienda del 2026-12-11). El guardián va antes de leer el cuerpo (AD-23, app/rutas/mejora.py:11-13 y :461-474), y la escritura lo
+#   repite dentro de su transacción, antes de leer el estado del curso (corrección D1 del PR 129, 2026-12-11). Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297).
+# - La ruta 31 mide el renglón de cada PI antes de escribir (corrección D3 del PR 129, 2026-12-11). Cada salto de línea de la causa o de
+#   la acción ocupa un renglón del R-18, a 15 puntos, y Excel corta sin avisar un renglón de más de 409 puntos, así que la ruta compone el
+#   recuadro de cada PI con r17.componer_recuadros(), como lo escribe el libro, y lo mide con cabe_en_el_renglon() de abet_carga/r18.py. 27
+#   líneas a 15 puntos, con la del rótulo del PI, miden 405 y caben. 28 miden 420 y no caben. La ruta 30 no mide, como la ruta 15.
 # - Escribe el análisis del curso una cuenta COORDINADOR activa con una fila de asignatura del curso en el periodo o con una fila
 #   de carrera cuya carrera es la de las cargas del curso, que es una sola (cambio de diseño 7, BR-R18-07). La fila de carrera
 #   de otra carrera que alcanza el curso por plan de estudios (app/permisos.py:66-72) lo lee y no lo firma.
@@ -158,6 +163,16 @@ Característica: Borrador y declaración del análisis del curso
       | el plan de 999001 no incluye el PI 3.1             | 3.1 | «El indicador 3.1 no pertenece a este curso.»                                |
       | ninguna sección tiene calificados en el PI 2.1     | 2.1 | «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.»       |
 
+  # Corrección D7 del PR 129 (2026-12-11). El plan de medición es por carrera, y el curso mide los PI del plan de la carrera de sus cargas.
+  @spec022 @corte1 @US-263
+  Escenario: Un indicador que solo mide otra carrera no pertenece a este curso
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el plan de IND en 999001 trae además el PI 3.1, que el plan de AMB no trae
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 3.1 con tipo OPORTUNIDAD_MEJORA, causa y acción
+    Entonces la respuesta es 422 con el detail «El indicador 3.1 no pertenece a este curso.»
+    Y abet.r18_borrador no trae filas de 999001
+    # las cargas de 999001 son de AMB, así que el PI 3.1 de IND no es del curso aunque exista en un plan de medición del mismo curso y periodo
+
   @spec022 @corte1 @US-263
   Esquema del escenario: Un cuerpo con claves que la ruta no admite o un PI repetido responde 422
     Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
@@ -248,6 +263,26 @@ Característica: Borrador y declaración del análisis del curso
     Y la respuesta trae el borrador de la versión 3
     Y abet.r18_declaracion no trae filas de 999001
 
+  # Corrección D8 del PR 129 (2026-12-11). El 409 de la versión va antes del segundo 422 de «Complete…», como en la ruta 16.
+  @spec022 @corte1 @US-264
+  Escenario: Una versión vieja manda sobre un campo en blanco del borrador
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con la acción del PI 2.1 vacía
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 31 con versión 2
+    Entonces la respuesta es 409 con el detail «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.»
+    Y la respuesta trae el borrador de la versión 3
+    Y abet.r18_declaracion no trae filas de 999001
+
+  # Corrección D9 del PR 129 (2026-12-11). Con la declaración esperando el bloqueo del borrador, un guardado que confirma la versión 4
+  # hace fallar ese bloqueo con el SQLSTATE 40001 (REPEATABLE READ), y mejora._una_vez_mas lo repite hasta el 409.
+  @spec022 @corte1 @US-264
+  Escenario: Un guardado que confirma mientras la declaración espera deja un 409 y no un 500
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el borrador completo está en la versión 3
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y la versión 3 mientras "direccion.amb@example.invalid" guarda con la ruta 30 la versión 4
+    Entonces la respuesta es 409 con el detail «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.»
+    Y la respuesta trae el borrador de la versión 4
+    Y abet.r18_declaracion no trae filas de 999001
+
   @spec022 @corte1 @US-264
   Escenario: Una declaración nueva reemplaza a la anterior y no la borra
     Dado que 999001 tiene la declaración 1 del análisis del curso con la causa del PI 2.1 «Las tres secciones llegan al informe final sin una rúbrica compartida.»
@@ -278,6 +313,34 @@ Característica: Borrador y declaración del análisis del curso
     Entonces la respuesta es 201 con seis indicadores
     Y la ruta no responde 422 de cabida, porque cada PI tiene su propio renglón en los cuadros A y B (cambio de diseño 6)
     # la comprobación de que ningún alto de fila pasa de 409 puntos es del libro, en US-272
+
+  # Corrección D3 del PR 129 (2026-12-11). 36 viñetas de una línea llenan 37 renglones con el rótulo y pasan de 409 puntos (555), así que
+  # no se declaran, y 27 viñetas con el rótulo son 28 renglones, 420 puntos, el primer caso que ya no cabe. 26 viñetas y el rótulo son
+  # 27 renglones, 405 puntos, el último que cabe.
+  @spec022 @corte1 @US-264
+  Esquema del escenario: Un análisis que no cabe en su renglón del R-18 no se declara
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con <texto>
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 422 con el detail «El análisis del PI <pi> no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. Acorte su causa o su acción.»
+    Y abet.r18_declaracion no trae filas de 999001
+    # el borrador se escribe en la base porque la ruta 30 no mide y guarda hasta 800 caracteres con saltos de línea, como la ruta 15
+
+    Ejemplos:
+      | texto                                                                                 | pi  |
+      | 27 viñetas de una línea en la causa del PI 1.1                                        | 1.1 |
+      | 36 viñetas de una línea en la causa del PI 1.1                                        | 1.1 |
+      | 36 viñetas de una línea en la acción del PI 2.1                                       | 2.1 |
+      | 36 viñetas de una línea en la acción del PI 2.1 y en la causa del PI 1.1              | 1.1 |
+
+  @spec022 @corte1 @US-264
+  Escenario: Un análisis de 27 líneas con el rótulo cabe en su renglón y el libro lo muestra entero
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con 26 viñetas de una línea en la causa del PI 1.1 y en la acción del PI 2.1
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 201
+    Y el libro de la ruta 22 deja los renglones de esos dos PI con 27 líneas, 405 puntos de alto y sus 26 viñetas completas
+    # 27 × 15 = 405, por debajo de los 409 de Excel
 
   @spec022 @corte1 @US-264
   Escenario: Un PI sin calificados en el curso no lleva fila en la declaración
@@ -343,6 +406,22 @@ Característica: Borrador y declaración del análisis del curso
     Cuando envía <ruta> para 999001 en 2026-2 con el cuerpo «no es json»
     Entonces la respuesta es 403 con el detail «El curso no está a su cargo.»
     Y abet.r18_borrador y abet.r18_declaracion no cambian
+
+    Ejemplos:
+      | ruta                  |
+      | la ruta 30            |
+      | la ruta 31            |
+
+  # Corrección D1 del PR 129 (2026-12-11). El 403 de antes del cuerpo no basta si la cuenta pierde el curso mientras la ruta lee el cuerpo y
+  # todavía lo ve por otro alcance, y por eso la escritura repite puede_analizar_curso() en su propia transacción.
+  @spec022 @corte1 @US-265
+  Esquema del escenario: La coordinación que pierde el curso mientras la ruta lee el cuerpo recibe 403 y no escribe nada
+    Dado que "direccion.ind@example.invalid" tiene una fila de carrera IND, y las cargas de 999001 en 2026-2 son de AMB
+    Y que las tres secciones de 999001 tienen el R-17 completo y el borrador está en la versión 1
+    Cuando "coordinacion.curso@example.invalid" envía <ruta> y, antes de que la ruta devuelva el cuerpo, el dueño de la base cambia su fila de asignatura 999001 por una fila de carrera IND
+    Entonces la respuesta es 403 con el detail «El curso no está a su cargo.»
+    Y abet.r18_borrador y abet.r18_declaracion no cambian
+    # con la fila de carrera IND la cuenta sigue viendo 999001 por el plan de estudios de IND y ya no lo escribe, porque sus cargas son de AMB
 
     Ejemplos:
       | ruta                  |

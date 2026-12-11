@@ -911,6 +911,26 @@ def sembrar_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any]) 
     conjunto_aprobado(d, CONJUNTO_022, meta_logro=0.70, nivel_esperado=3, corte_rojo=0.50, carrera="IND")
 
 
+def sumar_pi_de_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any], pi: str) -> None:
+    """El plan de medición de IND en 999001 suma un PI que el plan de AMB no trae, sin cargas de IND.
+
+    Necesita sembrar_industrial_022(), que se corre antes si hace falta. El PI es del catálogo IND-2026 y su SO se suma a los de la
+    asignatura en IND, y las cargas de 999001 siguen siendo de AMB (revisión del PR 129, 2026-12-11).
+    """
+    d = conexion
+    if d.execute("SELECT 1 FROM abet.plan_medicion pm JOIN abet.carrera ca USING (carrera_id) WHERE ca.codigo = 'IND'").fetchone() is None:
+        sembrar_industrial_022(d, mundo)
+    d.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+              " SELECT cv.catalogo_version_id, a.asignatura_id, p.so_id FROM abet.catalogo_version cv"
+              " JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo = %s,"
+              " abet.asignatura a WHERE cv.codigo = 'IND-2026' AND a.codigo = '999001' ON CONFLICT DO NOTHING", (pi,))
+    d.execute("INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id)"
+              " SELECT %s, a.asignatura_id, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id"
+              " FROM abet.catalogo_version cv JOIN abet.asignatura a ON a.codigo = '999001'"
+              " JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo = %s"
+              " WHERE cv.codigo = 'IND-2026'", (mundo["periodo"], pi))
+
+
 def pasar_seccion_a_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any], numero: str, rotulo: int,
                                    rotulo_r17: int) -> int:
     """La carga PUBLICADA de la sección de 999001 deja de serlo y otra de la carrera IND, con las mismas cifras y su R-17

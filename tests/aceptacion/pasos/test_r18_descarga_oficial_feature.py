@@ -150,8 +150,9 @@ def cambiar_la_meta(ctx: Escenario, de: float, a: float) -> None:
     assert cambiadas == 1
 
 
-def conteos_del_analisis(ctx: Escenario) -> list[int]:
-    return [ctx.uno(f"SELECT count(*) FROM abet.{t}") for t in (*TABLAS_DEL_ANALISIS, "mejora_declaracion")]
+def filas_del_analisis(ctx: Escenario) -> dict[str, list[str]]:
+    """Cada fila de las cinco tablas de V1_19 y de abet.mejora_declaracion como texto, para comparar su contenido y no solo su número."""
+    return {t: sorted(f[0] for f in ctx.filas(f"SELECT x::text FROM abet.{t} x")) for t in (*TABLAS_DEL_ANALISIS, "mejora_declaracion")}
 
 
 def pedir_22(ctx: Escenario, correo: str | None, periodo: Any, asignatura: Any, caplog: Any = None) -> Any:
@@ -160,7 +161,7 @@ def pedir_22(ctx: Escenario, correo: str | None, periodo: Any, asignatura: Any, 
     ctx.extras["con_sesion"] = correo
     cliente = ctx.sesion(correo)
     ctx.extras["pedido"] = (periodo, asignatura)
-    ctx.extras["conteos_antes"] = conteos_del_analisis(ctx)
+    ctx.extras["filas_antes"] = filas_del_analisis(ctx)
     if caplog is not None:
         caplog.set_level(logging.INFO, logger="abet.api")
         ctx.extras["caplog"] = caplog
@@ -487,30 +488,45 @@ def _sin_filas_de_999002(ctx: Escenario) -> None:
     assert [ctx.uno(f"SELECT count(*) FROM abet.{t} WHERE asignatura_id = %s", asignatura) for t in TABLAS_DEL_ANALISIS] == [0] * 5
 
 
-@then("la ruta lee en una sola transacción REPEATABLE READ y READ ONLY")
+@then("la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY")
 def _una_sola_transaccion(ctx: Escenario, monkeypatch: Any) -> None:
-    from abet_carga import r18
+    """D12. Las tres lecturas de la ruta comparten conexión e inicio de transacción, y cada una la ve REPEATABLE READ y READ ONLY.
 
-    visto: dict[str, str] = {}
-    real = r18.armar
+    now() es la hora de inicio de la transacción, igual en todas sus sentencias, y en una conexión sin transacción abierta cada
+    sentencia es la suya. Dos transacciones seguidas, aunque usen la misma conexión, no comparten ese instante.
+    """
+    from abet_carga import analisis_curso, r18
 
-    def espia(conexion: Any, *argumentos: Any, **opciones: Any) -> Any:
-        visto["solo_lectura"] = conexion.execute("SHOW transaction_read_only").fetchone()[0]
-        visto["aislamiento"] = conexion.execute("SHOW transaction_isolation").fetchone()[0]
-        return real(conexion, *argumentos, **opciones)
+    visto: list[tuple[str, tuple[Any, ...]]] = []
 
-    monkeypatch.setattr(r18, "armar", espia)
+    def vigilar(modulo: Any, nombre: str) -> None:
+        real = getattr(modulo, nombre)
+
+        def espia(conexion: Any, *argumentos: Any, **opciones: Any) -> Any:
+            visto.append((nombre, conexion.execute("SELECT now(), pg_backend_pid(), current_setting('transaction_read_only'),"
+                                                   " current_setting('transaction_isolation')").fetchone()))
+            return real(conexion, *argumentos, **opciones)
+
+        monkeypatch.setattr(modulo, nombre, espia)
+
+    vigilar(analisis_curso, "estado_del_curso")
+    vigilar(analisis_curso, "analisis_vigente")
+    vigilar(r18, "armar")
     # La descarga del «Cuando» ya dejó su línea, y la que se pide ahora es la única que los pasos siguientes revisan.
     ctx.extras["caplog"].clear()
     periodo, asignatura = ctx.extras["pedido"]
     assert A.pedir_r18(ctx.sesion(ctx.extras["con_sesion"]), "GET", RUTA_22, periodo=periodo, asignatura=asignatura).status_code == 200
-    assert visto == {"solo_lectura": "on", "aislamiento": "repeatable read"}
+    assert [nombre for nombre, _ in visto] == ["estado_del_curso", "analisis_vigente", "armar"], visto
+    assert len({(ahora, pid) for _, (ahora, pid, _, _) in visto}) == 1, visto
+    assert {(solo_lectura, aislamiento) for _, (_, _, solo_lectura, aislamiento) in visto} == {("on", "repeatable read")}, visto
 
 
-@then("las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas")
+@then("las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas con el mismo contenido")
 def _mismas_filas(ctx: Escenario) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
-    assert conteos_del_analisis(ctx) == ctx.extras["conteos_antes"]
+    antes = ctx.extras["filas_antes"]
+    assert antes["r18_declaracion"] and antes["r18_declaracion_pi"] and antes["mejora_declaracion"], antes
+    assert filas_del_analisis(ctx) == antes
 
 
 def lineas_de_descarga(ctx: Escenario) -> list[Any]:
