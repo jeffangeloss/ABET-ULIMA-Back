@@ -39,10 +39,17 @@ Los escenarios viven en `specs/014-identidad-visual-ulima/aceptacion/`, en espa�
 Pedido de Jefferson del 2026-12-10, con una captura del ingreso del sistema de IQBF de la universidad: «cambia el login, por algo así». La captura muestra una tarjeta blanca centrada sobre un fondo claro, con el logo de la Universidad de Lima, una línea vertical y la sigla «IQBF» en grande, la frase del sistema en negrita, una franja naranja de lado a lado, los campos «Correo institucional» y «Contraseña» con su rótulo encima, un botón «Mostrar» junto a la contraseña, un botón naranja ancho «Ingresar» y el enlace «¿Olvidó su contraseña?» centrado debajo.
 
 - Q: ¿Qué cambia en P1? → A: P1 deja el encabezado común y el borde naranja de la página, y muestra una tarjeta centrada en la ventana. La cabecera de la tarjeta lleva el logo, una línea vertical, la sigla «ABET» en grande y la frase «Carga del R-17» en negrita, y debajo va la franja `marca` de lado a lado. El formulario conserva el correo, la contraseña e «Ingresar», con el rótulo «Correo institucional» y un botón «Mostrar» que deja ver la contraseña escrita (US-288, J-177).
-- Q: ¿De dónde salen la sigla y la frase? → A: Del nombre del sistema que muestran hoy la cabecera y el título del documento, «ABET ULIMA, carga del R-17» (`MarcaDelSistema` de `src/App.tsx` e `index.html` del Front). «ABET» ocupa el lugar de «IQBF», la frase toma el resto del nombre y «ULIMA» queda dicho por el logo. Las pantallas con sesión y P11 conservan el nombre completo en su encabezado.
+- Q: ¿De dónde salen la sigla y la frase? → A: Del nombre del sistema que muestran hoy la cabecera y el título del documento, «ABET ULIMA, carga del R-17» (`MarcaDelSistema` de `src/App.tsx` e `index.html` del Front). «ABET» ocupa el lugar de «IQBF», la frase toma el resto del nombre y «ULIMA» queda dicho por el logo. Las pantallas con sesión y P11 conservaban el nombre completo en su encabezado hasta la enmienda del 2026-12-11 (J-183), que lo deja en «ABET ULIMA».
 - Q: ¿Por qué no aparece «¿Olvidó su contraseña?»? → A: Ninguna historia lo respalda. La recuperación por correo con código (US-20 de la spec 001) espera el dominio y la cuenta de Resend de Jefferson, la spec 018 la deja fuera de su alcance y las cuentas se activan por enlace. En su lugar queda, dentro de la tarjeta y bajo el formulario, el párrafo de D-85 (US-166 de la spec 018), que manda a la coordinación de la carrera a quien olvidó su contraseña.
 - Q: ¿Qué pasa con el título «Ingreso»? → A: Sigue como el `h1` de P1 que recibe el foco al montarse, para que el lector de pantalla anuncie la pantalla, pero va oculto a la vista (`sr-only`), porque la captura no lo muestra y la cabecera de la tarjeta ya dice qué sistema es.
 - Q: ¿Qué no cambia? → A: La ruta del ingreso, los mensajes de la API, el correo que se conserva y la contraseña que se vacía tras un fallo (US-81 de la spec 008), el aviso de la sesión vencida, P4 oculta bajo el ingreso con su texto sin guardar (AD-22), los tokens, P11 y las pantallas con sesión. «Ingresar» sigue en `institucional` con texto blanco, porque el texto blanco sobre `marca` no llega a 4,5 a 1 (J-89).
+
+### Enmienda del 2026-12-11, el nombre del sistema sin «carga del R-17»
+
+Pedido de Jefferson del 2026-12-11, con una captura de la cabecera de P2 a P10 donde marca «, CARGA DEL R-17» junto a «ABET ULIMA»: «quita del título».
+
+- Q: ¿Qué cambia? → A: El nombre del sistema en la cabecera de las pantallas con sesión y de P11 (`MarcaDelSistema` de `src/App.tsx` del Front) y el título del documento (`index.html`) pasan de «ABET ULIMA, carga del R-17» a «ABET ULIMA» (J-183). Las mayúsculas siguen siendo de CSS (FR-007).
+- Q: ¿Qué no cambia? → A: La tarjeta de P1 conserva la sigla «ABET» y la frase «Carga del R-17» (FR-014 y J-177), que el pedido no nombra. El logo, el menú, la cuenta, «Salir» y el ancho de la cabecera quedan igual, y el asunto del correo de activación ya decía «ABET ULIMA».
 
 ### Session 2026-12-05
 
@@ -225,6 +232,7 @@ Los tokens del bloque `@theme` de `src/index.css`. Las razones las calcula la f�
 | J-93 | Paso actual y SIN_CARGA | `ocre` y el paso «Ahora» conservan su ámbar | Jefferson |
 | J-94 | Fusión | PR en borrador; después del 12-12, en el orden 012, 013 y 014 con rebase | Jefferson |
 | J-177 | P1 como el ingreso de IQBF (2026-12-10) | Tarjeta centrada con el logo, «ABET», «Carga del R-17», la franja, «Correo institucional» y «Mostrar», sin «¿Olvidó su contraseña?» (FR-014) | Jefferson |
+| J-183 | Nombre del sistema sin «carga del R-17» (2026-12-11) | La cabecera de la sesión, P11 y la pestaña del navegador dicen «ABET ULIMA»; la tarjeta de P1 no cambia | Jefferson |
 
 ## Fuera de alcance
 
