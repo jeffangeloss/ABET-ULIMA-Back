@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-10
+- **Fecha**: 2026-12-11
 - **Rama de trabajo**: `docs/023-notas-completas`, en la copia `wt/back-casilla-vacia`, desde `origin/develop` en 593d7f7 y al día con `develop` 258fb42 (PR #125), con la spec 023 en el PR #127; la sesión de la versión sigue en `docs/0110-production` (`wt/back-version`)
 - **Versión publicada**: 0.11.0 en `main` (9d2720e, PR #124) y en Production desde el 2026-12-10 17:15, con el tag `v0.11.0`; el Front 0.11.0 (702c810, PR #105) desde las 17:16
-- **Último cambio**: `develop` 258fb42 (PR #125, la 0.11.0 en Production) fusionado en la rama de la spec 023. Antes: la spec 023, notas completas, en borrador para aprobación (entrada del 2026-12-10 22:57). Antes: la enmienda de la spec 014, P1 como el ingreso de IQBF, US-288 (entradas del 2026-12-10 17:52 y 18:02), que entró a `develop` con el PR #126, y el código de P1 en el Front (PR #107). Antes: la ruta 13 de la spec 021 en `develop` (PR #121, c9f6644, entradas de las 17:22 y las 17:28) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
+- **Último cambio**: la línea **Prueba** de BR-CARGA-21 nombra sus seis escenarios y `cumplimiento.md` de la 008 queda al día, para que la matriz del PR #127 dé 0 huecos (entrada del 2026-12-11 00:26). Antes: `develop` 258fb42 (PR #125, la 0.11.0 en Production) fusionado en la rama de la spec 023. Antes: la spec 023, notas completas, en borrador para aprobación (entrada del 2026-12-10 22:57). Antes: la enmienda de la spec 014, P1 como el ingreso de IQBF, US-288 (entradas del 2026-12-10 17:52 y 18:02), que entró a `develop` con el PR #126, y el código de P1 en el Front (PR #107). Antes: la ruta 13 de la spec 021 en `develop` (PR #121, c9f6644, entradas de las 17:22 y las 17:28) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
 - **En curso**: la spec 023 en el PR #127, que se aprueba con su fusión con la autorización global; el PR #121 ya está en `develop` (c9f6644), así que la vista previa del PR #103 del Front muestra qué mide cada PI; el Front espera la revisión de Jefferson con Claudia en esa vista previa (AD-326); la spec 022, con T310 a T316 y su Back en la sesión del R-18 (sus documentos entraron a `develop` con el PR #123); de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
 - **Siguiente paso**: de la spec 023, T401 a T404 y la construcción en `feat/023-notas-completas` del Front primero y del Back después, con V1_20 solo tras V1_19 de la 022; la revisión de Jefferson con Claudia en la vista previa del PR #103 del Front (AD-326 y T281); solo después, el merge del #103 a `develop` (T280), el humo de Playwright en la vista previa de `develop` (T266, que cubre los humos con la API local que dejó T258) y la versión a `main` y Production (T282); el Back de la spec 022 en `feat/022-r18-oficial`, desde T310, en su sesión; T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 00:26 (Lima) · docs/023-notas-completas · La línea Prueba de BR-CARGA-21 con sus escenarios
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: la línea **Prueba** de BR-CARGA-21 en `specs/features/carga-export/carga-export.spec.md` deja de decir «los cuatro `.feature`» y nombra por su título los seis escenarios que la prueban. `specs/008-ciclo-quimica-industrial/cumplimiento.md` se regenera con `scripts/matriz_cumplimiento.py` y suma la fila de BR-CARGA-21 y las cuentas nuevas de BR-CARGA-15, BR-MEJORA-15 y BR-R17-05.
+- Por qué: la CI del PR #127 (corrida 48710503051) falló con 10 pruebas de `test_matriz_cumplimiento_feature.py`, porque la matriz solo cuenta una regla cubierta si su línea **Prueba** nombra un escenario o una prueba, y BR-CARGA-21 quedaba como 1 hueco. La rama `feat/023-notas-completas` ya traía la misma línea.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front en origin/develop bd8457c>` da «32 historias, 237 escenarios, 141 reglas, 10 escenarios pendientes con su razón, 0 huecos», y `ABET_FRONT_RAIZ=<el mismo Front> uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 552 aprobadas.
+- Lo que no debe hacer, cómo se probó: la misma corrida de la matriz antes del cambio daba 1 hueco, y `--comprobar` de la matriz, que corre en esas pruebas, falla si `cumplimiento.md` no está al día.
+- Correcciones: la línea **Prueba** de la spec se escribió sin títulos de escenario; se corrige aquí.
+- Cómo se reporta: este registro y el PR #127.
+- Pendiente y siguiente paso: el PR #127 a `develop` con la CI en verde; después, el commit del Front y del Back de la 023 en `feat/023-notas-completas`.
 
 ### 2026-12-10 23:04 (Lima) · docs/023-notas-completas · develop con la 0.11.0 en Production fusionado en la spec 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.

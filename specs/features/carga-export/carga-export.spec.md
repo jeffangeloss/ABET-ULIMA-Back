@@ -259,7 +259,7 @@ Esta spec viva fija cómo la interfaz de programación de aplicaciones (applicat
 - El rechazo no guarda el código ni el valor leído (BR-CARGA-17), y NIVEL_VACIO cuenta en `alumnos_rechazados_por_nota` de la cabecera de la ruta 13 (cambio del 2026-12-10 de BR-MEJORA-15).
 - V1_20 amplía `ck_rechazo_fila_motivo` con NIVEL_VACIO y `ck_parametro_valor_trato` con NO_SE_ADMITE, sin tocar datos. Las migraciones dejan TRATO_SIN_EVIDENCIA en PENDIENTE, y el valor se fija en Neon con `db/datos/regla_3_notas_completas.sql`, en seco salvo con `-v aplicar=1`, solo sobre conjuntos en BORRADOR (AD-368 y AD-369).
 - **Fuente**: US-289 a US-299, FR-188 a FR-207, J-178 a J-180 y AD-358 a AD-371 de la spec 023, `ck_rechazo_fila_motivo` y `ck_parametro_valor_trato`.
-- **Prueba**: los cuatro `.feature` de `specs/023-notas-completas/aceptacion/`.
+- **Prueba**: «Una celda de PI vacía rechaza la fila completa con NIVEL_VACIO», «Una celda vacía se carga como SIN_EVIDENCIA con cualquier otro trato», «Con NO_SE_ADMITE la vista usa el porcentaje sobre el total», «El mismo archivo ya publicado no se revalida con la regla nueva», «La base V1_20 admite el motivo y el valor nuevos» y «El guion aplicado define la regla 3 en los dos conjuntos y repetirlo no cambia nada».
 
 ## Verification
 
