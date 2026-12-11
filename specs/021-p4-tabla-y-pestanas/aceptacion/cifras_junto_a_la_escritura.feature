@@ -15,6 +15,8 @@
 #   meta no se repiten, porque los dice el hallazgo del Back.
 # - La 412 de 450002 da 9, 6 y 10 de 11 en 5.1, 5.2 y 5.3, y la meta pide 9 (spec 015). Con la columna 5.3 vacía en las
 #   filas 2 y 6, la 410 tiene en 5.3 9 calificados, 2 sin evidencia y 7 logrados.
+# - Cambio del 2026-12-11 (AD-327). Lo provisional se dice con el texto de franjaProvisional() de
+#   src/servicios/formato.ts del Front, el mismo de la leyenda de la tabla, con el motivo.
 
 Característica: Cada PI se escribe con sus cifras a la vista
   Como profesor que escribe la causa y la acción de un PI, o como coordinadora que las lee, quiero ver en el mismo panel
@@ -59,10 +61,16 @@ Característica: Cada PI se escribe con sus cifras a la vista
     Y no escribe «0,0 %», «0 de 0» ni una frase de alumnos que faltan
 
   @spec021 @corte1 @US-247 @delegado_a_vitest
-  Escenario: Con resultados provisionales el bloque de cifras lo dice
-    Dado la respuesta simulada de la 410 de 450002 con R-2026-BORRADOR en BORRADOR
-    Cuando el profesor abre «Resultado de la carga» de esa carga
-    Entonces el bloque de cifras del panel de 5.1 empieza con «Resultados provisionales.»
+  Esquema del escenario: El bloque de cifras dice si los resultados son provisionales y por qué
+    Dado la respuesta simulada de la 410 de 450002 con <reglas>
+    Cuando el profesor abre «Resultado de la carga» de esa carga, y la coordinación la abre con una declaración vigente
+    Entonces el bloque de cifras de 5.1, en el panel del profesor y en el bloque de lectura de la coordinación, <provisional>
+
+    Ejemplos:
+      | reglas                                      | provisional                                                                                                                                       |
+      | R-2026-BORRADOR en BORRADOR                 | empieza con «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.»                                                          |
+      | reglas APROBADAS con un parámetro pendiente | empieza con «Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.» |
+      | reglas APROBADAS con todos sus parámetros   | no dice «Resultados provisionales»                                                                                                                |
 
   @spec021 @corte1 @US-247 @delegado_a_vitest
   Escenario: La coordinación lee lo declarado junto a las cifras del PI

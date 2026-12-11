@@ -38,6 +38,8 @@ Característica: Los documentos citan los textos nuevos y una prueba cuida que n
   # El escenario «La guía de Ambiental describe la tarjeta de la meta con la leyenda nueva y sin el excedente» se retira el
   # 2026-12-10 con la spec 021 (US-245), porque la tarjeta y su leyenda salen de P4. Lo reemplaza «La guía de Ambiental describe
   # P4 con la tabla sola, la descripción, las cifras y las pestañas» de specs/021-p4-tabla-y-pestanas/aceptacion/documentos.feature.
+  # Cambio del 2026-12-11 (spec 021, J-181). Ese escenario de la 021 se llama desde entonces «La guía de Ambiental describe P4 con
+  # la barra del logro, la tabla, la descripción, las cifras y las pestañas».
 
   @spec020 @corte1 @US-231 @delegado_a_vitest
   Esquema del escenario: Cada guía cita el aviso provisional sin la orden de no usar

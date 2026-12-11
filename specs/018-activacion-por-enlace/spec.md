@@ -207,6 +207,8 @@ Como profesor que todavía no activó su cuenta, quiero que el ingreso me diga c
 
 **Acceptance Scenarios** (`ingreso_orienta.feature`, 6 escenarios): P1 menciona el enlace y a la coordinación; el párrafo nuevo no cambia los rótulos ni el orden de foco de P1; una cuenta sin contraseña no se distingue de una desconocida; un enlace pendiente no abre sesión ni cambia el mensaje; un token ya usado tampoco entra por el ingreso; el límite de cinco fallos del ingreso no cambia.
 
+> **Cambio del 2026-12-10 (US-288 de la spec 014).** P1 pasa a una tarjeta centrada, como el ingreso de IQBF. El párrafo de D-85 queda dentro de la tarjeta, bajo el formulario y con su ancho, en lugar de `max-w-sm`. El rótulo del correo pasa a «Correo institucional» y el orden del foco suma «Mostrar» entre la contraseña e «Ingresar». El escenario «El párrafo nuevo no cambia los rótulos ni el orden de foco de P1» conserva su título, porque el párrafo sigue sin cambiarlos, y comprueba los rótulos y el orden que fija US-288.
+
 ---
 
 ### US-167: Jefferson genera los enlaces de una lista con una corrida en seco (Priority: P1)

@@ -89,6 +89,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-24 | acceso | 2 | Ninguna | Con escenario |
 | BR-ACCESO-25 | acceso | 3 | Ninguna | Con escenario |
 | BR-ACCESO-26 | acceso | 5 | Ninguna | Con escenario |
+| BR-ACCESO-27 | acceso | 6 | Ninguna | Con escenario |
+| BR-ACCESO-28 | acceso | 6 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
@@ -109,12 +111,13 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-12 | carga-export | 1 | Ninguna | Con escenario |
 | BR-CARGA-13 | carga-export | 3 | tests/test_carga.py, tests/test_constancia.py | Con escenario |
 | BR-CARGA-14 | carga-export | 10 | tests/test_lector.py | Con escenario |
-| BR-CARGA-15 | carga-export | 10 | tests/test_lector.py | Con escenario |
+| BR-CARGA-15 | carga-export | 14 | tests/test_lector.py | Con escenario |
 | BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
 | BR-CARGA-17 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-18 | carga-export | 6 | Ninguna | Con escenario |
 | BR-CARGA-19 | carga-export | 11 | Ninguna | Con escenario |
 | BR-CARGA-20 | carga-export | 8 | Ninguna | Con escenario |
+| BR-CARGA-21 | carga-export | 6 | Ninguna | Con escenario |
 | BR-MEJORA-01 | mejora | 3 | Ninguna | Con escenario |
 | BR-MEJORA-02 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-03 | mejora | 2 | Ninguna | Con escenario |
@@ -129,7 +132,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-12 | mejora | 1 | Ninguna | Con escenario |
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
-| BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-15 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-16 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-17 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-18 | mejora | 5 | Ninguna | Con escenario |
@@ -142,6 +145,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-25 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-26 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-27 | mejora | 17 | Ninguna | Con escenario |
+| BR-MEJORA-28 | mejora | 3 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
@@ -154,7 +158,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py, test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre | Con escenario |
-| BR-R17-05 | r17 | 2 | Ninguna | Con escenario |
+| BR-R17-05 | r17 | 5 | Ninguna | Con escenario |
 | BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-08 | r17 | 7 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas, test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
@@ -166,21 +170,42 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-14 | r17 | 15 | Ninguna | Con escenario |
 | BR-R17-15 | r17 | 15 | Ninguna | Con escenario |
 | BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
-| BR-R18-01 | r18 | 5 | tests/rutas_registradas.py, tests/test_rutas_protegidas.py | Con escenario |
+| BR-R18-01 | r18 | 2 | tests/rutas_registradas.py, tests/test_rutas_protegidas.py | Con escenario |
 | BR-R18-02 | r18 | 2 | Ninguna | Con escenario |
-| BR-R18-03 | r18 | 5 | Ninguna | Con escenario |
-| BR-R18-04 | r18 | 4 | Ninguna | Con escenario |
-| BR-R18-05 | r18 | 2 | Ninguna | Con escenario |
-| BR-R18-06 | r18 | 3 | Ninguna | Con escenario |
-| BR-R18-07 | r18 | 1 | Ninguna | Con escenario |
-| BR-R18-08 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-03 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-04 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-05 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-06 | r18 | 1 | Ninguna | Con escenario |
+| BR-R18-07 | r18 | 2 | Ninguna | Con escenario |
+| BR-R18-08 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-09 | r18 | 1 | Ninguna | Con escenario |
-| BR-R18-10 | r18 | 7 | Ninguna | Con escenario |
-| BR-R18-11 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-10 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-11 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-12 | r18 | 2 | Ninguna | Con escenario |
-| BR-R18-13 | r18 | 4 | Ninguna | Con escenario |
-| BR-R18-14 | r18 | 3 | Ninguna | Con escenario |
-| BR-R18-15 | r18 | 2 | Ninguna | Con escenario |
+| BR-R18-13 | r18 | 1 | Ninguna | Con escenario |
+| BR-R18-14 | r18 | 1 | Ninguna | Con escenario |
+| BR-R18-15 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-16 | r18 | 14 | Ninguna | Con escenario |
+| BR-R18-17 | r18 | 5 | Ninguna | Con escenario |
+| BR-R18-18 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-19 | r18 | 16 | Ninguna | Con escenario |
+| BR-R18-20 | r18 | 14 | Ninguna | Con escenario |
+| BR-R18-21 | r18 | 14 | Ninguna | Con escenario |
+| BR-R18-22 | r18 | 15 | Ninguna | Con escenario |
+| BR-R18-23 | r18 | 8 | Ninguna | Con escenario |
+| BR-R18-24 | r18 | 10 | tests/test_plantilla_r18.py | Con escenario |
+| BR-R18-25 | r18 | 13 | Ninguna | Con escenario |
+| BR-R18-26 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-27 | r18 | 11 | Ninguna | Con escenario |
+| BR-R18-28 | r18 | 5 | Ninguna | Con escenario |
+| BR-R18-29 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-30 | r18 | 15 | Ninguna | Con escenario |
+| BR-R18-31 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-32 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-33 | r18 | 3 | Ninguna | Con escenario |
+| BR-R18-34 | r18 | 17 | Ninguna | Con escenario |
+| BR-R18-35 | r18 | 28 | Ninguna | Con escenario |
+| BR-R18-36 | r18 | 7 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
@@ -192,7 +217,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-09 | resultados | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-10 | resultados | 5 | Ninguna | Con escenario |
 | BR-RESULTADOS-11 | resultados | 0 | tests/pantallas/MisLogros.test.tsx, tests/App.test.tsx, e2e/humo.spec.ts | Con prueba nombrada |
-| BR-RESULTADOS-12 | resultados | 4 | Ninguna | Con escenario |
+| BR-RESULTADOS-12 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-13 | resultados | 5 | Ninguna | Con escenario |
 | BR-RESULTADOS-14 | resultados | 6 | Ninguna | Con escenario |
 | BR-RESULTADOS-15 | resultados | 7 | Ninguna | Con escenario |

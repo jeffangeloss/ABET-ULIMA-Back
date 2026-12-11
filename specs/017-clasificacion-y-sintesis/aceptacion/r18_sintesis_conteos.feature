@@ -20,101 +20,71 @@
 #   por tipo, campo y sección.
 # - La prueba de privacidad busca los nombres y correos inventados de la semilla (tests/semillas_inventadas.py) y los
 #   patrones de un código de 8 dígitos y de un correo, no «un nombre» en general.
+#
+# Retirada del 2026-12-10, spec 022 (US-275). Los conteos por categoría y los textos de cada PI pasan a la hoja «Resumen por
+# categorías» del libro oficial, que cuenta solo lo que declaró cada sección y conserva BR-R18-12 y BR-R18-14. Los catorce
+# escenarios de este archivo se retiran, y cada uno deja su comentario con el escenario que lo reemplaza en
+# specs/022-r18-oficial/aceptacion/r18_resumen_por_categorias.feature. El texto anterior de cada escenario está en el historial
+# de git.
 
 Característica: Conteos, cobertura y textos de la hoja «Síntesis por PI»
   Como coordinación, quiero ver por PI cuántas causas y cuántas acciones caen en cada categoría, cuántas secciones
   declararon y leer los textos con su sección, para sintetizar sin releer toda la declaración.
 
-  @spec017 @corte2 @US-153 @SC-028
-  Escenario: El conteo separa oportunidades y buenas prácticas, causas y acciones
-    Dado que 5.1 tiene dos secciones declaradas, la 410 como OPORTUNIDAD_MEJORA y la 412 como BUENA_PRACTICA, con las categorías de los pasos
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el cuadro de 5.1 trae Alumnos 1 en «Oportunidad de mejora · Causas» y Alumnos 1 y Contenido 1 en «Buena práctica · Causas»
-    Y Metodología 1 en «Oportunidad de mejora · Acciones» y Metodología 1 en «Buena práctica · Acciones»
+  # El escenario «El conteo separa oportunidades y buenas prácticas, causas y acciones» se retira el 2026-12-10 con la spec 022
+  # (US-153), porque la hoja «Síntesis por PI» sale del libro. La reemplaza el escenario del mismo título de
+  # r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-153 @SC-028
-  Escenario: Un texto con varias categorías cuenta una vez en cada una y «Textos» lo cuenta una vez
-    Dado que la causa de la 412 en 5.1 trae las categorías ALUMNOS y CONTENIDO
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la fila «Buena práctica · Causas» de 5.1 trae Alumnos 1, Contenido 1 y Textos 1
-    Y la nota junto al cuadro dice que un texto con varias categorías cuenta una vez en cada una
+  # El escenario «Un texto con varias categorías cuenta una vez en cada una y «Textos» lo cuenta una vez» se retira el
+  # 2026-12-10 con la spec 022 (US-153), porque la hoja «Síntesis por PI» sale del libro. La reemplaza «Un texto con varias
+  # categorías cuenta una vez en cada una y una vez en «Textos»».
 
-  @spec017 @corte2 @US-153 @SC-028
-  Escenario: Una declaración sin clasificar cuenta en «Sin clasificar» de su tipo y campo
-    Dado que la 411 declara 5.1 antes de V1_17 como OPORTUNIDAD_MEJORA
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el cuadro de 5.1 trae 1 en «Sin clasificar» de «Oportunidad de mejora · Causas» y de «Oportunidad de mejora · Acciones»
-    Y la hoja «Constancia» no cambia
+  # El escenario «Una declaración sin clasificar cuenta en «Sin clasificar» de su tipo y campo» se retira el 2026-12-10 con la
+  # spec 022 (US-153), porque la hoja «Síntesis por PI» sale del libro. La reemplaza «Una declaración anterior a V1_17 cuenta en
+  # «Sin clasificar» de su tipo y de sus dos campos».
 
-  @spec017 @corte2 @US-153 @SC-028
-  Escenario: Las columnas de categorías siguen el orden del catálogo
-    Dado que la hoja «Síntesis por PI» tiene un cuadro de conteos
-    Cuando la prueba lee su cabecera
-    Entonces las columnas son Contenido, Metodología, Alumnos, Articulación curricular, «Sin clasificar» y «Textos», en ese orden
+  # El escenario «Las columnas de categorías siguen el orden del catálogo» se retira el 2026-12-10 con la spec 022 (US-153),
+  # porque la hoja «Síntesis por PI» sale del libro. La reemplaza el escenario del mismo título de
+  # r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-153 @SC-029
-  Escenario: Cada bloque dice cuántas secciones tienen carga y cuántas declararon
-    Dado que 450002 tiene la 410 y la 412 con carga PUBLICADA, la 410 con declaración vigente y la 412 solo con borrador
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces cada bloque dice «Secciones con carga publicada 2», «Secciones con declaración vigente 1» y «Secciones pendientes 1»
-    Y nombra las secciones por su número y no por su profesor
+  # El escenario «Cada bloque dice cuántas secciones tienen carga y cuántas declararon» se retira el 2026-12-10 con la spec 022
+  # (US-154), porque la ruta 22 solo entrega el libro con todos los R-17 completos, así que ya no hay secciones pendientes que
+  # contar. Lo cubre «La ruta 22 no entrega ningún libro mientras el curso no esté listo» de r18_descarga_oficial.feature.
 
-  @spec017 @corte2 @US-153 @SC-029
-  Escenario: Un PI sin calificados en una sección no cuenta como pendiente
-    Dado que la 412 tiene el PI 4.3 sin ningún calificado y una declaración vigente en los demás PI
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el bloque de 4.3 cuenta la 412 como sin calificados y no como pendiente (D-40)
+  # El escenario «Un PI sin calificados en una sección no cuenta como pendiente» se retira el 2026-12-10 con la spec 022
+  # (US-154), porque la hoja ya no cuenta secciones pendientes. Lo reemplaza «Un PI que ninguna sección califica no trae textos
+  # declarados» de r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-153 @SC-029
-  Escenario: Las secciones con carga se reparten en declaradas, pendientes y sin calificados
-    Dado que 450002 tiene la 410 con declaración vigente, la 411 con carga PUBLICADA y solo borrador, la 412 con el PI 4.3 sin ningún calificado y la 413 con carga PUBLICADA que no mide 4.3
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el bloque de 4.3 dice «Secciones con carga publicada 3», «Secciones con declaración vigente 1», «Secciones pendientes 1» y «Secciones sin calificados en este indicador 1», con la 412 nombrada
-    Y la 413 no cuenta en «Secciones con carga publicada» de ese bloque
-    Y la carga publicada es igual a declaradas más pendientes más sin calificados
+  # El escenario «Las secciones con carga se reparten en declaradas, pendientes y sin calificados» se retira el 2026-12-10 con
+  # la spec 022 (US-154), porque la ruta 22 solo entrega el libro con todos los R-17 completos, así que ya no hay secciones
+  # pendientes que repartir. Lo cubre «La ruta 22 no entrega ningún libro mientras el curso no esté listo» de
+  # r18_descarga_oficial.feature.
 
-  @spec017 @corte2 @US-153 @SC-029
-  Escenario: Los totales del curso suman los cuadros de los bloques
-    Dado que 450002 tiene declaraciones clasificadas en los seis PI de la 410 y de la 412
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la hoja abre con «Totales del curso» y la fila de cada tipo y campo es la suma de los cuadros de los seis bloques, columna por columna
-    Y la nota explica que la suma por categoría puede superar el número de textos
+  # El escenario «Los totales del curso suman los cuadros de los bloques» se retira el 2026-12-10 con la spec 022 (US-154),
+  # porque «Resumen por categorías» cuenta por PI y no repite un total del curso, y las cifras del curso están en «I_y_II». La
+  # hoja nueva no tiene un escenario de totales.
 
-  @spec017 @corte2 @US-154 @SC-030
-  Escenario: Los textos aparecen una fila por texto con su sección y sus categorías
-    Dado que la causa de la 410 en 5.1 es «La entrega coincidió con la semana de parciales.» con la categoría ALUMNOS
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el bloque de 5.1 trae una fila con Sección 410, Tipo «Oportunidad de mejora», Campo «Causa», Categorías «Alumnos» y ese texto
+  # El escenario «Los textos aparecen una fila por texto con su sección y sus categorías» se retira el 2026-12-10 con la spec
+  # 022 (US-154), porque la hoja «Síntesis por PI» sale del libro. La reemplaza «Cada texto ocupa una fila con su sección, su
+  # tipo, su campo y sus categorías» de r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-154 @SC-030
-  Escenario: Un texto con dos categorías aparece una sola vez
-    Dado que la acción de la 412 en 5.1 trae las categorías CONTENIDO y METODOLOGIA
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces el bloque de 5.1 trae una sola fila con ese texto y «Contenido; Metodología» en Categorías
+  # El escenario «Un texto con dos categorías aparece una sola vez» se retira el 2026-12-10 con la spec 022 (US-154), porque la
+  # hoja «Síntesis por PI» sale del libro. La reemplazan «Cada texto ocupa una fila con su sección, su tipo, su campo y sus
+  # categorías» y «Un texto con varias categorías cuenta una vez en cada una y una vez en «Textos»» de
+  # r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-154 @SC-030
-  Escenario: Un texto sin clasificar dice «Sin clasificar» y un texto con signo de fórmula sale como texto
-    Dado que la 411 declara antes de V1_17 una acción que empieza por «=»
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la fila de esa acción dice «Sin clasificar» en Categorías
-    Y la celda del texto se guarda como texto con prefijo de comilla
+  # El escenario «Un texto sin clasificar dice «Sin clasificar» y un texto con signo de fórmula sale como texto» se retira el
+  # 2026-12-10 con la spec 022 (US-154), porque la hoja «Síntesis por PI» sale del libro. La reemplazan «Una declaración
+  # anterior a V1_17 cuenta en «Sin clasificar» de su tipo y de sus dos campos» y «Un texto que empieza por un signo de fórmula
+  # sale como texto» de r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-154 @SC-030
-  Escenario: Los textos van ordenados por tipo, campo y sección
-    Dado que 5.1 tiene textos declarados en la 410 y en la 412
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces las filas del bloque van con oportunidad de mejora antes de buena práctica, causa antes de acción y sección de menor a mayor
+  # El escenario «Los textos van ordenados por tipo, campo y sección» se retira el 2026-12-10 con la spec 022 (US-154), porque
+  # la hoja «Síntesis por PI» sale del libro. La reemplaza el escenario del mismo título de r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-154 @SC-033
-  Escenario: La hoja no lleva nombres, correos ni códigos de estudiante
-    Dado que las declaraciones inventadas de 450002 no traen datos de personas
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces ninguna celda de «Síntesis por PI» contiene los nombres ni los correos inventados de la semilla
-    Y ninguna celda coincide con el patrón de un código de 8 dígitos ni con el de un correo
-    Y la hoja no trae declarada_por ni el nombre de un profesor
+  # El escenario «La hoja no lleva nombres, correos ni códigos de estudiante» se retira el 2026-12-10 con la spec 022 (US-154),
+  # porque la hoja «Síntesis por PI» sale del libro. La reemplaza «La hoja nombra a cada sección por su número, sin su profesor,
+  # sin quien declaró y sin datos de estudiantes» de r18_resumen_por_categorias.feature.
 
-  @spec017 @corte2 @US-153 @SC-033
-  Escenario: La descarga sigue dejando una línea de registro sin textos ni categorías
-    Dado que la coordinación descarga el R-18 de 450002 con declaraciones clasificadas
-    Cuando la prueba lee la línea evento=descarga_r18 de abet.api
-    Entonces la línea trae las mismas claves de la spec 016 y no trae causas, acciones ni categorías
+  # El escenario «La descarga sigue dejando una línea de registro sin textos ni categorías» se retira el 2026-12-10 con la spec
+  # 022 (US-154), porque la línea de registro suma el campo analisis. La reemplaza «La descarga es de solo lectura y deja una
+  # línea de registro sin textos ni personas» de r18_descarga_oficial.feature.

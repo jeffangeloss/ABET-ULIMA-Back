@@ -1329,6 +1329,25 @@ $q$),
  SELECT e.usuario_id, 'ENLACE_USADO_SIN_CREDENCIAL'
  FROM acceso.enlace_activacion e
  WHERE e.usado_en IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acceso.credencial c WHERE c.usuario_id = e.usuario_id)
+$q$),
+('Q26', 'fila del análisis del curso que la aplicación nunca deja: declaración sin foto o con la de una sola sección, o texto con un código o un correo (spec 022)', $q$
+ SELECT 'r18_declaracion' AS tabla, d.periodo_id, d.asignatura_id, 'R18_DECLARACION_SIN_FOTO' AS motivo
+ FROM abet.r18_declaracion d
+ WHERE NOT EXISTS (SELECT 1 FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id)
+ UNION ALL
+ SELECT 'r18_declaracion', d.periodo_id, d.asignatura_id, 'R18_DECLARACION_DE_UNA_SECCION'
+ FROM abet.r18_declaracion d
+ WHERE (SELECT count(*) FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id) = 1
+ UNION ALL
+ SELECT 'r18_borrador_pi', b.periodo_id, b.asignatura_id, 'R18_TEXTO_CON_CODIGO'
+ FROM abet.r18_borrador_pi b
+ WHERE b.causa ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+    OR b.accion ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+ UNION ALL
+ SELECT 'r18_declaracion_pi', p.periodo_id, p.asignatura_id, 'R18_TEXTO_CON_CODIGO'
+ FROM abet.r18_declaracion_pi p
+ WHERE p.causa ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+    OR p.accion ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no
@@ -1736,11 +1755,106 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14 y Q16 a Q24 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintitrés (T025 y FR-021 de la spec 008, T039 de la
--- spec 005, T025 de la spec 016, T022 de la spec 017 y T023 de la spec 018). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
--- \set q17 0 en el \else, Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, y Q24 va con Q25 dentro de otro \if con V1_18, con su \gset y un
--- \set q24 0 en su \else, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
+-- Q26 (spec 022, US-268). Con la base sembrada Q26 da 0 filas, porque ninguna tabla de V1_19 trae datos (el ciclo de «control_cero» de más
+-- abajo lo comprueba con todas las consultas). Después, en una transacción que se deshace, la 410 de 450002 y una sección 413 con una
+-- carga EN_CURSO propia declaran el análisis del curso con la foto de sus dos secciones y un PI, y Q26 da 0 filas. Cada dato que la aplicación
+-- nunca deja suma una fila con la tabla, el periodo_id, el asignatura_id y su motivo, y ningún texto de la causa ni de la acción: una declaración
+-- con la foto de una sola sección (R18_DECLARACION_DE_UNA_SECCION), una sin foto (R18_DECLARACION_SIN_FOTO) y, sin los dos CHECK de códigos,
+-- una causa con un código de estudiante en el borrador y una acción con un correo en la declaración (R18_TEXTO_CON_CODIGO).
+BEGIN;
+INSERT INTO abet.seccion (periodo_id, asignatura_id, numero)
+SELECT s.periodo_id, s.asignatura_id, '413'
+FROM abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002'
+WHERE s.numero = '410';
+INSERT INTO abet.archivo_origen (sha256, nombre_archivo, filas_de_datos)
+VALUES (encode(sha256(convert_to('sondeo q26 413', 'UTF8')), 'hex'), 'sondeo_q26_413.csv', 1);
+INSERT INTO abet.carga (seccion_id, archivo_id, filas_de_datos, carrera_id, conjunto_reglas_id, programa_version)
+SELECT s.seccion_id, ao.archivo_id, ao.filas_de_datos, cr.carrera_id, cr.conjunto_reglas_id, 'v0.0.0-prueba'
+FROM abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002',
+     abet.archivo_origen ao, abet.conjunto_reglas cr
+WHERE s.numero = '413' AND ao.nombre_archivo = 'sondeo_q26_413.csv' AND cr.version = 'R-2026-BORRADOR'
+  AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB');
+INSERT INTO abet.mejora_declaracion (carga_id, version_borrador, declarada_por)
+SELECT c.carga_id, 1, u.usuario_id
+FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002', acceso.usuario_autorizado u
+WHERE ((s.numero = '410' AND c.estado = 'PUBLICADA') OR s.numero = '413') AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.r18_borrador (periodo_id, asignatura_id, version, actualizado_por)
+SELECT s.periodo_id, s.asignatura_id, 1, u.usuario_id
+FROM abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002', acceso.usuario_autorizado u
+WHERE s.numero = '410' AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion)
+SELECT b.periodo_id, b.asignatura_id, pm.pi_id, 'La entrega coincidió con la semana de parciales.', 'Publicar la rúbrica en la semana 8.'
+FROM abet.r18_borrador b JOIN abet.plan_medicion pm ON pm.periodo_id = b.periodo_id AND pm.asignatura_id = b.asignatura_id
+JOIN abet.pi p ON p.pi_id = pm.pi_id AND p.codigo = '5.1';
+INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)
+SELECT b.periodo_id, b.asignatura_id, b.version, b.actualizado_por FROM abet.r18_borrador b;
+INSERT INTO abet.r18_declaracion_pi (declaracion_id, pi_id, periodo_id, asignatura_id, tipo, causa, accion, logro_pct, meta_pct, semaforo)
+SELECT d.declaracion_id, b.pi_id, d.periodo_id, d.asignatura_id, 'OPORTUNIDAD_MEJORA', b.causa, b.accion, 63.6, 80.0, 'ROJO'
+FROM abet.r18_declaracion d JOIN abet.r18_borrador_pi b ON b.periodo_id = d.periodo_id AND b.asignatura_id = d.asignatura_id;
+INSERT INTO abet.r18_declaracion_seccion (declaracion_id, periodo_id, asignatura_id, seccion_id, carga_id, carrera_id, mejora_declaracion_id)
+SELECT d.declaracion_id, d.periodo_id, d.asignatura_id, s.seccion_id, c.carga_id, c.carrera_id, m.declaracion_id
+FROM abet.r18_declaracion d JOIN abet.seccion s ON s.periodo_id = d.periodo_id AND s.asignatura_id = d.asignatura_id
+JOIN abet.carga c ON c.seccion_id = s.seccion_id AND (s.numero = '413' OR c.estado = 'PUBLICADA')
+JOIN abet.mejora_declaracion m ON m.carga_id = c.carga_id
+WHERE s.numero IN ('410', '413');
+DO $$
+DECLARE
+    q26     text := (SELECT consulta FROM control_cero WHERE id = 'Q26');
+    v_n     bigint;
+    v_filas text;
+    v_texto bigint;
+    v_curso text;
+BEGIN
+    IF (SELECT count(*) FROM abet.r18_declaracion_seccion) <> 2 OR (SELECT count(*) FROM abet.r18_declaracion) <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q26: la base de prueba debía traer una declaración con la foto de dos secciones';
+    END IF;
+    EXECUTE 'SELECT count(*) FROM (' || q26 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q26: con la declaración sana de la 410 y la 413 devuelve % filas', v_n;
+    END IF;
+    -- La foto de una sola sección.
+    DELETE FROM abet.r18_declaracion_seccion WHERE seccion_id = (SELECT s.seccion_id FROM abet.seccion s WHERE s.numero = '413'
+                                                                 AND s.asignatura_id = (SELECT asignatura_id FROM abet.asignatura WHERE codigo = '450002'));
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q26 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'r18_declaracion:R18_DECLARACION_DE_UNA_SECCION' THEN
+        RAISE EXCEPTION 'FALLA Q26: una declaración con la foto de una sola sección debía dar su motivo y dio %', v_filas;
+    END IF;
+    -- Sin foto.
+    DELETE FROM abet.r18_declaracion_seccion;
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q26 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'r18_declaracion:R18_DECLARACION_SIN_FOTO' THEN
+        RAISE EXCEPTION 'FALLA Q26: una declaración sin foto debía dar su motivo y dio %', v_filas;
+    END IF;
+    -- Solo la tabla, el periodo_id, el asignatura_id y el motivo, del curso de la declaración.
+    EXECUTE 'SELECT count(*) FROM (' || q26 || ') AS t JOIN abet.asignatura a ON a.asignatura_id = t.asignatura_id AND a.codigo = ''450002'''
+            || ' JOIN abet.periodo pe ON pe.periodo_id = t.periodo_id AND pe.codigo = ''2026-2''' INTO v_n;
+    IF v_n <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q26: la fila debía traer el periodo_id y el asignatura_id de 450002 en 2026-2';
+    END IF;
+    -- Texto con un código y con un correo, que la transacción deja pasar al quitar los dos CHECK.
+    ALTER TABLE abet.r18_borrador_pi DROP CONSTRAINT ck_r18_borrador_pi_sin_codigos;
+    ALTER TABLE abet.r18_declaracion_pi DROP CONSTRAINT ck_r18_declaracion_pi_sin_codigos;
+    UPDATE abet.r18_borrador_pi SET causa = 'Falta del alumno 99000003';
+    UPDATE abet.r18_declaracion_pi SET accion = 'Escribir a profe.q26@example.invalid';
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.tabla) FROM (' || q26 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'r18_borrador_pi:R18_TEXTO_CON_CODIGO,r18_declaracion:R18_DECLARACION_SIN_FOTO,r18_declaracion_pi:R18_TEXTO_CON_CODIGO' THEN
+        RAISE EXCEPTION 'FALLA Q26: debía devolver una fila por el código, otra por el correo y la de la declaración sin foto y devolvió %', v_filas;
+    END IF;
+    -- Q26 devuelve solo la tabla y tres datos más, nunca la causa ni la acción.
+    EXECUTE 'SELECT count(*) FROM (' || q26 || ') AS t WHERE t::text ~ ''(parciales|rúbrica|alumno|profe)''' INTO v_texto;
+    IF v_texto <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q26: devolvió texto de la causa o de la acción';
+    END IF;
+    RAISE NOTICE 'ok Q26 en 0 filas con la 410 y la 413 declaradas, una fila por la foto de una sola sección, por la declaración sin foto y por cada texto con un código o un correo, sin ningún texto';
+END $$;
+ROLLBACK;
+
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veinticuatro (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018 y T323 de la spec 022). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- \set q17 0 en el \else, Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, Q24 va con Q25 dentro de otro \if con V1_18, con su \gset y un
+-- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
 -- a una consulta o una consulta comentada rompen la prueba. correr_pruebas.sh pasa la ruta del archivo en la variable
@@ -1770,10 +1884,12 @@ BEGIN
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
         UNION ALL SELECT '\set q23 0'
         UNION ALL SELECT '\set q24 0'
+        UNION ALL SELECT '\set q26 0'
     )
     SELECT (SELECT string_agg(orden, ' | ' ORDER BY orden COLLATE "C")
               FROM (SELECT orden FROM archivo EXCEPT ALL SELECT orden FROM esperado) AS s),
@@ -1799,9 +1915,9 @@ BEGIN
     END IF;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintitrés consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veinticuatro consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14 y Q16 a Q24 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'

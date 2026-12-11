@@ -20,113 +20,78 @@
 # - Un conjunto de reglas provisional es uno que no está APROBADO con NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA
 #   DEFINIDOS, la columna provisional de abet.v_r17_por_pi. No tiene relación con los PI provisionales de D-66.
 # - Lo marcado «(propuesta)» no está fijado en las decisiones y lo decide la revisión de la spec.
+#
+# Retirada del 2026-12-10, spec 022 (US-270 a US-272, US-274 a US-278). El libro oficial trae las hojas «I_y_II», «III_y_IV»,
+# «Resumen por categorías» y «Constancia», y ya no trae «Curso», «Indicadores del curso», «Por sección» ni «Acciones de mejora».
+# Los catorce escenarios de este archivo se retiran, y cada uno deja su comentario con el escenario que lo reemplaza en
+# specs/022-r18-oficial/aceptacion/. El texto anterior de cada escenario está en el historial de git.
 
 Característica: Hojas del R-18 propuesto
   Como coordinación, quiero las cifras del curso y de cada sección, las acciones declaradas y la constancia en el R-18,
   para preparar la reunión de mejora y respaldar cada número ante ABET.
 
-  @spec016 @corte1 @US-130
-  Escenario: La hoja de indicadores del curso trae las mismas cifras que la ruta 20
-    Dado que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA
-    Cuando la coordinación descarga el R-18 de 450002 y pide GET /api/resumen-curso de 450002 en el mismo periodo
-    Entonces cada fila de «Indicadores del curso» trae, para su SO y su PI, los niveles 1 a 4, sin evidencia, total, calificados, logrados, logro sobre calificados, en la meta y los tres conteos de secciones de la ruta 20
-    Y el orden de las filas es el de la ruta 20, por SO y por PI
+  # El escenario «La hoja de indicadores del curso trae las mismas cifras que la ruta 20» se retira el 2026-12-10 con la spec
+  # 022 (US-130), porque la hoja «Indicadores del curso» sale del libro. Lo reemplaza «Cada sección ocupa una fila del bloque de
+  # su PI y el total suma los alumnos del curso» de r18_hojas_oficiales.feature, y «El porcentaje de cada sección es el mismo
+  # que su R-17 escribe en E24» conserva la igualdad con el R-17.
 
-  @spec016 @corte1 @US-130
-  Escenario: Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones
-    # Cambio del 2026-12-07 (BR-R18-04). Stefanny decidió que cada curso de Ambiental mide todos los PI de cada SO, y el
-    # 450002 queda con 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3. El R-18 no tiene tope de PI ni plantilla.
-    Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y declaración vigente en sus seis PI, del 4.1 al 5.3
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Indicadores del curso», «Por sección» y «Acciones de mejora» traen una fila por cada uno de los seis PI, en el orden de SO y PI
+  # El escenario «Un curso con seis PI trae sus seis PI en las hojas de indicadores, por sección y de acciones» se retira el
+  # 2026-12-10 con la spec 022 (US-130), porque las tres hojas salen del libro. Lo reemplaza «Un curso de seis PI ocupa seis
+  # filas en I y en III y seis bloques en II» de r18_hojas_oficiales.feature.
 
-  @spec016 @corte1 @US-130
-  Escenario: Los niveles de las secciones suman los del curso en cada PI
-    Dado que 450002 tiene en 2026-2 la sección 410 con los niveles 1, 2, 4 y 4 en el PI 5.1 y la 411 con 2, 2, 1 y 1
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la fila del PI 5.1 de «Indicadores del curso» trae los niveles 3, 4, 5 y 5, con 10 logrados de 17 calificados y logro 58.8
-    Y la suma de los niveles 1 a 4 de las dos secciones en «Por sección» es igual a la del curso en cada PI
+  # El escenario «Los niveles de las secciones suman los del curso en cada PI» se retira el 2026-12-10 con la spec 022 (US-130),
+  # porque el libro oficial trae por sección los alumnos que no llegan y los que llegan al nivel esperado, no los cuatro
+  # niveles. Lo reemplaza «Cada sección ocupa una fila del bloque de su PI y el total suma los alumnos del curso» de
+  # r18_hojas_oficiales.feature.
 
-  @spec016 @corte1 @US-130
-  Escenario: Una sección sin carga aparece con el estado Sin carga y las cifras vacías
-    Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y la 411 sin carga
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Por sección» trae en cada PI la fila de la sección 411 con el estado «Sin carga» y las cifras vacías
-    Y la columna «Secciones sin dato» de «Indicadores del curso» vale 1 en cada PI
+  # El escenario «Una sección sin carga aparece con el estado Sin carga y las cifras vacías» se retira el 2026-12-10 con la spec
+  # 022 (US-130), porque la ruta 22 ya no entrega el libro con una sección sin R-17 completo, sino un 409. Lo reemplaza «La ruta
+  # 22 no entrega ningún libro mientras el curso no esté listo» de r18_descarga_oficial.feature.
 
-  @spec016 @corte1 @US-130
-  Escenario: Un PI con distinto nivel esperado entre secciones deja vacío el logro del curso y lo conserva por sección
-    Dado que la carga de la sección 410 de 450002 usa un conjunto con nivel esperado 3 y la de la 411 uno con nivel esperado 2
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la fila de cada PI de «Indicadores del curso» deja vacías «Logrados», «Logro sobre calificados (%)» y «En la meta»
-    Y «Por sección» trae el logro y la meta de cada sección por separado
+  # El escenario «Un PI con distinto nivel esperado entre secciones deja vacío el logro del curso y lo conserva por sección» se
+  # retira el 2026-12-10 con la spec 022 (US-130), porque un curso con reglas distintas entre sus secciones responde 409 y no
+  # entrega libro. Lo reemplaza la fila de la meta distinta de «La ruta 22 no entrega ningún libro mientras el curso no esté
+  # listo» de r18_descarga_oficial.feature.
 
-  @spec016 @corte1 @US-130
-  Escenario: Un conjunto de reglas provisional marca los indicadores y la hoja del curso
-    Dado que la carga de la sección 410 de 450002 usa un conjunto de reglas que no está APROBADO con sus tres parámetros DEFINIDOS
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la columna «Provisional» de «Indicadores del curso» dice «Sí» en cada PI
-    Y la hoja «Curso» dice «Sí» en «Indicadores provisionales»
+  # El escenario «Un conjunto de reglas provisional marca los indicadores y la hoja del curso» se retira el 2026-12-10 con la
+  # spec 022 (US-130), porque la marca provisional pasa a la franja, al nombre y al título del libro. La reemplaza «Una sección
+  # con reglas sin aprobar marca todo el R-18 como provisional» de r18_marcas_y_constancia.feature.
 
-  @spec016 @corte1 @US-131
-  Escenario: Entra solo la declaración vigente de cada carga
-    Dado que la carga de la sección 410 de 450002 tiene dos declaraciones y la segunda cambia la acción del PI 5.1
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Acciones de mejora» trae en el PI 5.1 de la sección 410 solo la causa y la acción de la segunda declaración, con su tipo, su logro, su meta y su semáforo
+  # El escenario «Entra solo la declaración vigente de cada carga» se retira el 2026-12-10 con la spec 022 (US-131), porque la
+  # hoja «Acciones de mejora» sale del libro. La reemplaza «Entra solo la declaración vigente de cada sección» de
+  # r18_resumen_por_categorias.feature.
 
-  @spec016 @corte1 @US-131
-  Escenario: Una sección sin declaración aparece como pendiente y su borrador no entra
-    Dado que la carga de la sección 411 de 450002 está PUBLICADA con un borrador guardado y sin declaración
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Acciones de mejora» trae una fila de la sección 411 con «Estado de la declaración» igual a «Pendiente», sin causa ni acción
-    Y ninguna celda del libro trae el texto del borrador
+  # El escenario «Una sección sin declaración aparece como pendiente y su borrador no entra» se retira el 2026-12-10 con la spec
+  # 022 (US-131), porque una sección sin declaración deja el R-17 pendiente y la ruta 22 responde 409. Lo reemplazan «Un
+  # borrador sin declarar no entra en la hoja» de r18_resumen_por_categorias.feature y «La ruta 22 no entrega ningún libro
+  # mientras el curso no esté listo» de r18_descarga_oficial.feature.
 
-  @spec016 @corte1 @US-131
-  Escenario: Un PI sin calificados no lleva acción
-    Dado que la carga de la sección 410 de 450002 tiene la columna del PI 5.3 vacía en todas las filas y su declaración vigente
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Acciones de mejora» no trae fila del PI 5.3 de la sección 410, como pide BR-MEJORA-04
+  # El escenario «Un PI sin calificados no lleva acción» se retira el 2026-12-10 con la spec 022 (US-131), porque la hoja
+  # «Acciones de mejora» sale del libro. Lo reemplazan «Un PI sin calificados no recibe renglón en los cuadros ni cifra en el
+  # plan de acción» de r18_hojas_oficiales.feature y «Un PI que ninguna sección califica no trae textos declarados» de
+  # r18_resumen_por_categorias.feature.
 
-  @spec016 @corte1 @US-131
-  Escenario: El R-18 no inventa responsable, plazo ni estado, ni nombra a quien declara
-    Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y su declaración vigente
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces ninguna hoja tiene las columnas «Responsable», «Plazo», «Revisado», «Aprobado» ni «declarada_por»
+  # El escenario «El R-18 no inventa responsable, plazo ni estado, ni nombra a quien declara» se retira el 2026-12-10 con la
+  # spec 022 (US-131), porque D13 de «I_y_II» lleva ahora el nombre del coordinador. Lo reemplazan «La hoja nombra a cada
+  # sección por su número, sin su profesor, sin quien declaró y sin datos de estudiantes» de r18_resumen_por_categorias.feature
+  # y «La Constancia nombra a quien declaró solo como la coordinación del curso» de r18_marcas_y_constancia.feature.
 
-  @spec016 @corte1 @US-131
-  Esquema del escenario: Una acción que empieza por un signo de fórmula sale como texto
-    Dado que la declaración vigente de la sección 410 de 450002 trae en el PI 5.1 la acción «<signo>SUMA(A1:A9) revisar la rúbrica»
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces la celda de esa acción en «Acciones de mejora» tiene el tipo de dato texto y el mismo texto
-    Y openpyxl no la lee como fórmula
+  # El escenario «Una acción que empieza por un signo de fórmula sale como texto» se retira el 2026-12-10 con la spec 022
+  # (US-131), porque la hoja «Acciones de mejora» sale del libro. Lo reemplazan «Un texto que empieza por un signo de fórmula
+  # sale como texto» de r18_resumen_por_categorias.feature y «Una descripción que empieza por un signo de fórmula sale como
+  # texto» de r18_hojas_oficiales.feature.
 
-    Ejemplos:
-      | signo |
-      | =     |
-      | +     |
-      | -     |
-      | @     |
+  # El escenario «La constancia lista la carga, la carrera y el conjunto de reglas de cada sección incluida» se retira el
+  # 2026-12-10 con la spec 022 (US-142), porque la Constancia del libro oficial lista además la declaración del R-17 de cada
+  # sección y el análisis del curso. La reemplaza «Un curso de tres secciones nombra cada R-17 que cubre y el análisis del
+  # curso» de r18_marcas_y_constancia.feature.
 
-  # Cambio del 2026-12-10 (spec 020, G4-177). El origen de las cifras se dice con palabras y no con el nombre de la vista. El título del escenario no cambia. 
-  # Su paso decía, hasta el 2026-12-09, «Y dice que las cifras salen de abet.v_r17_por_pi».
-  @spec016 @corte1 @US-142
-  Escenario: La constancia lista la carga, la carrera y el conjunto de reglas de cada sección incluida
-    Dado que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA y su declaración vigente
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Constancia» trae una fila por sección con su carga_id, la carrera de la carga y el código del conjunto de reglas
-    Y dice que las cifras salen de «R-17 de la carga publicada de cada sección» y la versión de la API del archivo VERSION
+  # El escenario «La constancia explica cada omisión con el motivo propio del R-18» se retira el 2026-12-10 con la spec 022
+  # (US-142), porque ya no hay secciones omitidas, porque la ruta 22 responde 409 mientras falte un R-17. Lo reemplaza el último
+  # paso de «Un curso de tres secciones nombra cada R-17 que cubre y el análisis del curso» de r18_marcas_y_constancia.feature,
+  # donde ninguna fila dice «Sin carga publicada.» ni «Declaración pendiente.».
 
-  # Cambio del 2026-12-10 (spec 020, G4-224 y G4-225). La hoja escribe el texto de cada motivo y no su clave. El título del escenario no cambia. Su paso decía,
-  # hasta el 2026-12-09, «anota la 411 con SIN_CARGA_PUBLICADA y la 412 con DECLARACION_PENDIENTE».
-  @spec016 @corte1 @US-142
-  Escenario: La constancia explica cada omisión con el motivo propio del R-18
-    Dado que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y declaración, la 411 sin carga y la 412 con carga PUBLICADA sin declaración
-    Cuando la coordinación descarga el R-18 de 450002
-    Entonces «Constancia» anota la 411 con «Sin carga publicada.» y la 412 con «Declaración pendiente.»
-    Y ninguna fila de «Constancia» dice SUPERA_PLANTILLA
-
-  @spec016 @corte1 @US-142
-  Escenario: Dos descargas sin cambios dan las mismas celdas salvo la hora de generación
-    Dado que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA y su declaración vigente
-    Cuando la coordinación descarga dos veces el R-18 de 450002 sin subir ni declarar entre las dos
-    Entonces las hojas de los dos libros son iguales celda por celda, salvo «Generado en» de la hoja «Curso»
+  # El escenario «Dos descargas sin cambios dan las mismas celdas salvo la hora de generación» se retira el 2026-12-10 con la
+  # spec 022 (US-142), porque el libro oficial no trae la hoja «Curso» con la hora de generación, y sus propiedades llevan
+  # fechas fijas. La igualdad de dos libros descargados ya no tiene un escenario en la spec 022 (queda como pendiente de la
+  # spec).

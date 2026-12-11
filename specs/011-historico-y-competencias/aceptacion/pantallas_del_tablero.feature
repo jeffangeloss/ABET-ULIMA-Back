@@ -31,11 +31,13 @@ Característica: Pantallas P8, P9 y P10 idénticas al tablero
     Y la torta «Secciones Aprobadas y Secciones No Aprobadas» rotula «2 (66,67 %)» y «1 (33,33 %)»
     Y la barra «Alumnos Aprobados y Alumnos Desaprobados» parte el ancho en 80 y 20
 
+  # El 2026-12-11 la spec 022 (US-279, T355) cambia el título y el botón de este escenario, porque en P8 la entrada a P12
+  # «Ver el R-18 del curso» reemplaza a la descarga del R-18 propuesto.
   @spec011 @corte1 @US-180 @delegado_a_vitest
-  Escenario: P8 conserva el R-18 y la franja provisional sobre el lienzo
+  Escenario: P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo
     Dado las cargas con R-2026-BORRADOR
     Cuando abre P8 con 5643 elegido
-    Entonces sobre el lienzo aparecen «Cifras provisionales.» y el botón «Descargar el R-18 del curso (propuesta)»
+    Entonces sobre el lienzo aparecen «Cifras provisionales.» y el botón «Ver el R-18 del curso»
     Y ningún visual del lienzo repite la franja
 
   @spec011 @corte1 @US-180 @playwright

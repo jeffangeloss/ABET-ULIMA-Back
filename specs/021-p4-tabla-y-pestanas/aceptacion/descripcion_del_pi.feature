@@ -13,6 +13,8 @@
 #   @playwright los prueba Playwright en e2e/ del Front con la API simulada (e2e/api_simulada.ts).
 # - Las descripciones son las de V1_03__cargar_referencia_ambiental.sql (AMB-2026) y V1_12__cargar_referencia_industrial.sql
 #   (IND-2026). abet.pi es único por versión del catálogo y código, así que 6.1 tiene un texto en cada carrera.
+# - Cambio del 2026-12-11 (J-182). Lo que mide el PI va como subtítulo, con el rótulo «Qué mide el PI <código>» en
+#   un párrafo y la descripción debajo, en 16 px. Los escenarios de Vitest suman el rótulo y conservan su título.
 
 Característica: Cada PI dice qué mide junto a su análisis
   Como profesor que escribe la causa y la acción de un PI, o como coordinadora que las lee, quiero ver qué mide ese PI
@@ -56,26 +58,28 @@ Característica: Cada PI dice qué mide junto a su análisis
   Escenario: Bajo el título de cada PI se lee qué mide, antes del hallazgo
     Dado el docente410@example.invalid con la 410 de 450002 publicada y la ruta 13 con descripcion_pi
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces el panel de 5.1 dice «Contribuye al cumplimiento de tareas y metas del equipo» entre «5.1 · Oportunidad de mejora» y su hallazgo
-    Y la descripción va en un párrafo, y el panel conserva un solo encabezado
+    Entonces el panel de 5.1 lleva, entre «5.1 · Oportunidad de mejora» y su hallazgo, el rótulo «Qué mide el PI 5.1» y debajo «Contribuye al cumplimiento de tareas y metas del equipo»
+    Y la descripción va en 16 px y el hallazgo en 14 px, y el rótulo va en el gris de las notas
+    Y el rótulo y la descripción van en párrafos, y el panel conserva un solo encabezado
 
   @spec021 @corte1 @US-240 @delegado_a_vitest
   Escenario: Un PI sin dato también dice qué mide
     Dado el docente410@example.invalid con la 410 de 450002 publicada con la columna 5.3 vacía en todas las filas
     Cuando abre «Resultado de la carga» de esa carga y elige la pestaña de 5.3
-    Entonces el panel de 5.3 dice «Favorece un entorno colaborativo e inclusivo y ejerce liderazgo compartido cuando corresponde»
+    Entonces el panel de 5.3 dice «Qué mide el PI 5.3» y debajo «Favorece un entorno colaborativo e inclusivo y ejerce liderazgo compartido cuando corresponde»
 
   @spec021 @corte1 @US-240 @delegado_a_vitest
   Escenario: La coordinación lee qué mide cada PI en lo declarado
     Dado una cuenta COORDINADOR de Ambiental sin puede_editar y la 410 de 450002 con una declaración vigente
     Cuando abre «Resultado de la carga» de esa carga
-    Entonces el bloque de lectura de 5.1 dice «Contribuye al cumplimiento de tareas y metas del equipo» entre su título y su hallazgo
+    Entonces el bloque de lectura de 5.1 dice «Qué mide el PI 5.1» y debajo «Contribuye al cumplimiento de tareas y metas del equipo», entre su título y su hallazgo
 
   @spec021 @corte1 @US-240 @delegado_a_vitest
   Esquema del escenario: Con un Back anterior sin la descripción, el panel queda como hoy
     Dado la respuesta simulada de la ruta 13 de la 410 <caso>
     Cuando el profesor abre «Resultado de la carga» de esa carga
     Entonces el panel de 5.1 lleva su título y, a continuación, su hallazgo
+    Y ningún panel dice «Qué mide el PI»
     Y ninguna parte del análisis dice «undefined» ni «null»
 
     Ejemplos:

@@ -159,7 +159,7 @@ def exigir_sin_restos() -> None:
 
 
 def _version(ruta: Path) -> tuple[int, ...]:
-    """Versión de V1_09__crear_acceso.sql como (1, 9), el orden de sort -t_ -k1,1V -k2,2n."""
+    """Versión de V1_09__crear_acceso.sql como (1, 9), el orden de sort -t_ -k1,1V -k2,2n -k3,3n, donde V1_19_1 va después de V1_19."""
     return tuple(int(parte) for parte in ruta.name[1:].split("__", 1)[0].split("_"))
 
 

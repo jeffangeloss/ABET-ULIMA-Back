@@ -160,3 +160,30 @@ def api(base: Any) -> Iterator[Api]:
 @pytest.fixture
 def con_sesion(api: Api) -> Callable[[str], TestClient]:
     return api.sesion
+
+
+# --- Spec 022 (T330 a T334). Las rutas 29 a 31, el R-18 oficial y el análisis del curso ---
+
+RUTA_29 = "/api/r18"
+RUTA_30 = "/api/r18/borrador"
+RUTA_31 = "/api/r18/declaracion"
+SIN_CUERPO = object()
+SIN_CLAVE = object()
+
+
+def pedir_r18(cliente: Any, metodo: str, camino: str, *, periodo: Any = PERIODO, asignatura: Any = "999001",
+              cuerpo: Any = SIN_CUERPO, texto: str | None = None) -> Any:
+    """Petición a una de las rutas 29 a 31 con periodo y asignatura en la consulta. SIN_CLAVE deja la clave fuera de la consulta.
+
+    cuerpo se envía como JSON y texto se envía tal cual, para el cuerpo que no es JSON.
+    """
+    consulta = {clave: valor for clave, valor in (("periodo", periodo), ("asignatura", asignatura)) if valor is not SIN_CLAVE}
+    opciones: dict[str, Any] = {}
+    if texto is not None:
+        opciones["content"] = texto.encode("utf-8")
+    elif cuerpo is not SIN_CUERPO:
+        opciones["json"] = cuerpo
+    return cliente.request(metodo, camino, params=consulta, **opciones)
+
+
+# --- fin del bloque de la spec 022 (T330 a T334) ---

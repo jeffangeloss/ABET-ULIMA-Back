@@ -272,7 +272,7 @@ def test_sin_un_cluster_desechable_borrar_no_corre_ninguna_orden(
 def test_migraciones_sigue_el_orden_de_version_y_despues_las_repetibles(
     modulo_base_desechable: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    # El orden de sort -t_ -k1,1V -k2,2n de db/pruebas/correr_pruebas.sh, en el que V1_9 va antes que
+    # El orden de sort -t_ -k1,1V -k2,2n -k3,3n de db/pruebas/correr_pruebas.sh, en el que V1_9 va antes que
     # V1_10, y las repetibles en orden alfabético después de todas las versionadas.
     for nombre in ("V1_10__d.sql", "R__z.sql", "V1_9__c.sql", "V2_01__e.sql", "R__a.sql", "V1_01__a.sql", "notas.sql"):
         (tmp_path / nombre).write_text("SELECT 1;\n", encoding="utf-8")

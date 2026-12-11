@@ -188,7 +188,7 @@ def controles(ctx: Escenario) -> None:
     corrida = psql(ctx, CONTROLES)
     assert corrida.returncode == 0, corrida.stderr
     # Desde V1_18 (spec 018, T023) la línea final nombra también Q22, Q23 y Q24.
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in corrida.stdout, corrida.stdout
+    assert "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas." in corrida.stdout, corrida.stdout
 
 
 # Antecedentes

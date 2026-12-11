@@ -86,10 +86,10 @@ diff -u "$RAIZ/migration/V1_12__cargar_referencia_industrial.sql" "$TMP/V1_12.sq
 echo "ok V1_12 regenerada es idéntica a la guardada"
 
 # Versionadas en orden de versión (V1_01 < V1_02 < ... < V2_01) y repetibles en orden alfabético.
-VERSIONADAS=$(cd "$RAIZ/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n)
+VERSIONADAS=$(cd "$RAIZ/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 REPETIBLES=$(cd "$RAIZ/migration" && ls R__*.sql 2>/dev/null | LC_ALL=C sort || true)
 # V1_01 a V1_08 son las que T021 aplica en Neon desde ABET_ULIMA; las que siguen llegan con T027.
-EN_NEON=$(cd "$RAIZ/migration" && ls V1_0[1-8]__*.sql | sort -t_ -k1,1V -k2,2n)
+EN_NEON=$(cd "$RAIZ/migration" && ls V1_0[1-8]__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 NUEVAS=$(printf '%s\n' $VERSIONADAS | grep -vxF "$(printf '%s\n' $EN_NEON)" || true)
 
 crear_base() {
@@ -124,12 +124,12 @@ crear_rol() { env -u APP_DB_CLAVE "$PSQL" -X -q -v ON_ERROR_STOP=1 -v rol_app="$
 controles() {
     local salida
     if ! salida="$("$PSQL" -X -q -d "$1" -f "$RAIZ/plataforma/neon/controles_neon.sql" 2>&1)" \
-       || ! grep -qxF 'RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.' <<<"$salida"; then
+       || ! grep -qxF 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas.' <<<"$salida"; then
         printf '%s\n' "$salida"
         echo "FALLA controles_neon.sql en $1"
         return 1
     fi
-    echo "ok controles_neon.sql en $1  Q01 a Q14 y Q16 a Q24 devuelven 0 filas."
+    echo "ok controles_neon.sql en $1  Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas."
 }
 
 # Un caso que debe fallar. Exige la salida 3 de psql, la de un error con ON_ERROR_STOP, y el texto esperado en la

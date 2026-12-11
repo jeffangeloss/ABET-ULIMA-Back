@@ -2,7 +2,7 @@
 # API local en la Mac sobre un clúster desechable, para probar el Front con su proxy de Vite (T036 a T038).
 #
 # Uso.
-#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica]
+#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica | --humo-022]
 #
 # El guion arma con db/pruebas/cluster_desechable.sh un clúster de PostgreSQL 18 desechable, con su socket
 # propio y sin TCP, así que nunca toca el clúster de la Mac (localhost:5432) ni abet_sis_med_dev. En ese
@@ -14,9 +14,18 @@
 # corre primero la siembra de la demostración (spec 011) y luego el ensayo de 5643 en 2026-1.
 # Con --quimica prepara el humo de P7 (spec 012), que sube sus propios exports de 5643 en 2026-1.
 #
+# Con --humo-022 prepara el humo del R-18 oficial (spec 022, T356, humo_r18_oficial.feature). Salta la demostración 011 y la
+# siembra de Química, y suma db/datos/humo_022_inventado.sql, con los cursos 999001 y 999002, sus tres secciones, el PI 5.1, las
+# cinco cuentas del feature y el conjunto de reglas R-HUMO-022 de Ambiental, APROBADO con meta de 0,80. CONJUNTO_REGLAS apunta a
+# él solo en este modo. Las cargas no se siembran, que las suben los profesores con los exports humo_022_*.xlsx de
+# tests/datos_inventados/. Imprime la línea ABET_CLAVES_ARCHIVO=<ruta> del archivo de contraseñas, que el Front lee con la misma
+# variable. Excluye a --quimica, y el guion sale con 2 antes de armar nada.
+#
 # Asigna contraseñas al azar a los profesores de prueba y a las coordinaciones de Ambiental y Química.
 # scripts/asignar_clave.py las lee por la entrada estándar. Solo quedan en un archivo temporal con permisos 600
 # fuera del repositorio, cuya ruta se imprime. SESION_SECRETO también se genera al azar y no se imprime.
+#
+# Con ABET_API_LOCAL_SECO=1 el guion solo imprime CONJUNTO y USUARIOS y sale con 0 sin armar nada (lo usa tests/test_humo_022.py).
 #
 # Después arranca uvicorn en 127.0.0.1 con la conexión del rol de la aplicación. --sin-https deja la cookie
 # abet_sesion sin el atributo Secure, porque el navegador no devuelve una cookie Secure por http, y la API
@@ -29,21 +38,42 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PUERTO=8000
 SIN_HTTPS=0
 QUIMICA=0
+HUMO_022=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --sin-https) SIN_HTTPS=1 ;;
         --puerto) PUERTO="${2:?Falta el número de puerto}"; shift ;;
         --quimica) QUIMICA=1 ;;
-        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica]" >&2; exit 2 ;;
+        --humo-022) HUMO_022=1 ;;
+        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica] [--humo-022]" >&2
+           exit 2 ;;
     esac
     shift
 done
+if [ "$QUIMICA" -eq 1 ] && [ "$HUMO_022" -eq 1 ]; then
+    echo "--humo-022 y --quimica se excluyen entre sí: cada una prepara su propia base. Elija una." >&2
+    exit 2
+fi
 
 BD="abet_local"
 ROL="abet_app"
 USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
           docente701@example.invalid docente702@example.invalid docente703@example.invalid coordinador.quimica@example.invalid)
 CLAVES=""
+CONJUNTO="R-2026-BORRADOR"
+if [ "$HUMO_022" -eq 1 ]; then
+    # Los cinco de humo_022_inventado.sql y los tres de 2026-2 que no dependen de la siembra de Química.
+    USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
+              profesor.901@example.invalid profesor.902@example.invalid profesor.999002@example.invalid
+              coordinacion.curso@example.invalid direccion.amb@example.invalid)
+    CONJUNTO="R-HUMO-022"
+fi
+if [ "${ABET_API_LOCAL_SECO:-0}" = "1" ]; then
+    # Modo seco, para las pruebas. Imprime el conjunto de reglas y las cuentas que reciben clave, y sale antes de armar el clúster.
+    echo "CONJUNTO=$CONJUNTO"
+    echo "USUARIOS=${USUARIOS[*]}"
+    exit 0
+fi
 
 unset PGHOSTADDR PGSERVICE PGPASSWORD PGPASSWORD_LECTURA
 source "$RAIZ/db/pruebas/cluster_desechable.sh"
@@ -66,7 +96,7 @@ psql_bd() { psql -X -q -v ON_ERROR_STOP=1 -d "$BD" "$@"; }
 
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "CREATE DATABASE $BD TEMPLATE template0 ENCODING 'UTF8'"
 psql_bd -c "CREATE SCHEMA abet" -c "CREATE SCHEMA acceso"
-VERSIONADAS=$(cd "$RAIZ/db/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n)
+VERSIONADAS=$(cd "$RAIZ/db/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 REPETIBLES=$(cd "$RAIZ/db/migration" && ls R__*.sql | LC_ALL=C sort)
 for migracion in $VERSIONADAS $REPETIBLES; do
     PGOPTIONS="-c client_min_messages=warning" psql_bd -1 -f "$RAIZ/db/migration/$migracion" >/dev/null
@@ -79,12 +109,17 @@ for datos in periodo_2026_2_inventado.sql varias_secciones_2026_2_inventado.sql;
     psql_bd -f "$RAIZ/db/datos/$datos" >/dev/null
 done
 echo "ok guardia, rol $ROL sin contraseña y datos inventados de 2026-2"
-psql_bd -f "$RAIZ/db/datos/quimica_2026_1_inventado.sql" >/dev/null
-DESCRIPCION_INSTRUMENTO="Portafolio inventado de Química General." \
-    psql_bd -v aplicar=1 -v pi=6.1 -f "$RAIZ/db/datos/plan_quimica_2026_1.sql" >/dev/null
-echo "ok plan inventado de Química General (5643) en 2026-1"
+if [ "$HUMO_022" -eq 1 ]; then
+    psql_bd -f "$RAIZ/db/datos/humo_022_inventado.sql" >/dev/null
+    echo "ok datos del humo 022 (999001 con 901 y 902, 999002 con 901, PI 5.1, cinco cuentas y $CONJUNTO aprobado)"
+else
+    psql_bd -f "$RAIZ/db/datos/quimica_2026_1_inventado.sql" >/dev/null
+    DESCRIPCION_INSTRUMENTO="Portafolio inventado de Química General." \
+        psql_bd -v aplicar=1 -v pi=6.1 -f "$RAIZ/db/datos/plan_quimica_2026_1.sql" >/dev/null
+    echo "ok plan inventado de Química General (5643) en 2026-1"
+fi
 
-if [ "$QUIMICA" -eq 0 ]; then
+if [ "$QUIMICA" -eq 0 ] && [ "$HUMO_022" -eq 0 ]; then
     # Los archivos del ensayo y su respaldo se borran junto con el clúster.
     DEMOSTRACION="$(mktemp -d "$PGHOST/abet_demo_011_XXXXXX")"
     MAESTRAS="$RAIZ/tests/datos_inventados/maestras_011"
@@ -115,6 +150,10 @@ for correo in "${USUARIOS[@]}"; do
 done
 unset clave
 echo "ok contraseñas de ${USUARIOS[*]} en $CLAVES (permisos 600; se borra al cortar el guion)"
+if [ "$HUMO_022" -eq 1 ]; then
+    # El Front lee esta ruta como ABET_CLAVES_ARCHIVO, con una línea «correo clave» por cuenta.
+    echo "ABET_CLAVES_ARCHIVO=$CLAVES"
+fi
 # Spec 018. generar_enlaces.py --local escribe en acceso.enlace_activacion, que solo el dueño ve. El socket es local y
 # sin contraseña, así que la línea no trae ningún secreto; el humo de la activación del Front la usa.
 echo "Dueño de la base, para generar_enlaces.py --local: DATABASE_URL=\"$DUENO\""
@@ -122,7 +161,7 @@ echo "Dueño de la base, para generar_enlaces.py --local: DATABASE_URL=\"$DUENO\
 export DATABASE_URL="host=$PGHOST port=$PGPORT dbname=$BD user=$ROL"
 SESION_SECRETO="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 export SESION_SECRETO
-export PERIODO_VIGENTE=2026-2 CONJUNTO_REGLAS=R-2026-BORRADOR GUARDIA_DATOS_INVENTADOS=1
+export PERIODO_VIGENTE=2026-2 CONJUNTO_REGLAS="$CONJUNTO" GUARDIA_DATOS_INVENTADOS=1
 if [ "$SIN_HTTPS" -eq 1 ]; then
     export ABET_COOKIE_SIN_SECURE=1
     echo "Aviso: la cookie abet_sesion va sin Secure, solo en este servidor local."

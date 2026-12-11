@@ -16,9 +16,10 @@ respaldo/
 # inventados, porque sus pruebas lo arman en tmp_path (spec 006, FR-009). Va después de las negaciones para
 # seguir valiendo dentro de tests/datos_inventados/, como segunda barrera detrás de *.csv.
 programacion_*.csv
-# La plantilla del R-17 vaciada (T034) es la única planilla fuera de esa carpeta, y scripts/preflight.sh
-# la admite solo en esta ruta exacta (reglas 1 y 2).
+# Las plantillas del R-17 (T034) y del R-18 (T340) vaciadas son las únicas planillas fuera de esa carpeta, y
+# scripts/preflight.sh las admite solo en estas rutas exactas (reglas 1 y 2).
 !plantillas/R017_ambiental_general.xlsx
+!plantillas/R018_oficial.xlsx
 
 # Secretos y configuración local
 .env
