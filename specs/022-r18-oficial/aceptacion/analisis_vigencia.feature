@@ -99,6 +99,17 @@ Característica: Análisis del curso desactualizado
     Y indicadores trae el PI 1.1 con tipo BUENA_PRACTICA y el PI 2.1 con tipo OPORTUNIDAD_MEJORA, los mismos tipos declarados
     # 30 de 40 = 75,0 %, mayor o igual que 72,0 %, y 20 de 40 = 50,0 %, menor que 72,0 %. La meta de la foto, 70,0 %, ya no es la del curso
 
+  # Corrección D6 del PR 129 (2026-12-11). Con la meta y el semáforo iguales, solo el logro distingue la foto del curso, y un cambio de
+  # NIVEL_ESPERADO que mueve el logro sin cruzar la meta llega a esta misma situación.
+  @spec022 @corte1 @US-266
+  Escenario: Un logro de la foto que ya no es el del curso deja el análisis desactualizado, aunque la meta y el semáforo sigan iguales
+    Dado que el dueño de la base cambia a 60,0 el logro_pct del PI 2.1 de la declaración vigente, y su meta, su tipo y su semáforo siguen iguales
+    Cuando "coordinacion.curso@example.invalid" pide la ruta 29 de 999001 en 2026-2
+    Entonces la respuesta trae desactualizada verdadero
+    Y indicadores trae el PI 2.1 con logro_pct 50.0, meta_pct 70.0 y tipo OPORTUNIDAD_MEJORA
+    Y la ruta 22 responde 409 con el detail «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.»
+    # 20 de 40 = 50,0 % hoy y 60,0 % en la foto. La meta de 70,0 % y el semáforo ROJO son los mismos
+
   @spec022 @corte1 @US-266
   Escenario: Una declaración a la que le falta la fila de un PI con calificados queda desactualizada
     Dado que el dueño de la base borra la fila del PI 2.1 de la declaración vigente, que la ruta 31 nunca deja sin esa fila

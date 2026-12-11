@@ -1,6 +1,6 @@
 # Tasks: P4 con la tabla de niveles sola, qué mide cada PI, sus cifras en una pestaña por PI y la columna centrada
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-10**: spec propuesta en la rama `docs/021-p4-tabla-y-pestanas` del Back.
+**Input**: spec.md, plan.md · **Estado al 2026-12-10**: spec propuesta en la rama `docs/021-p4-tabla-y-pestanas` del Back. **Estado al 2026-12-11**: J-181 enmienda el Front con la tarjeta del logro (T283, PR #103 del Front). J-182 y AD-327 enmiendan el panel de cada PI (T284 y T285, hotfix 0.12.1 del Front).
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide. Cada tarea de código escribe primero la prueba de sus escenarios y la ve fallar con el código actual.
 
@@ -55,3 +55,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T280 PR del Back y del Front hacia `develop`, fusionados con el Back primero, sin pedir el sí (permiso del 2026-12-06, AD-324) · 0,25 h
 - [ ] T281 Vista previa de `develop` del Back y del Front con el cupo de Vercel comprobado antes, para que Jefferson la revise con Claudia (AD-326) · 0,5 h
 - [ ] T282 [Jefferson] Versión nueva de `develop` a `main` y Production, con el Back primero, el Front enseguida y el humo sobre Production, después de su revisión · 0,5 h
+
+> **Cambio del 2026-12-11 (J-181).** Los cuatro pedidos del 2026-12-11 son los cambios de esta spec más J-181, así que T281 y T282 no esperan la revisión en la vista previa que pedía AD-326. La spec sale a Production con el Front 0.12.0 y el Back 0.11.1. T253 se lee con T283, porque «Cómo va su sección» ya no queda con la tabla sola ni con un esqueleto de una caja.
+
+## Fase 8 · Enmienda J-181 del 2026-12-11
+
+- [x] T283 [Front] J-181 en el Front, PR #103. La tarjeta del logro de P6 (`TarjetaDelLogro` de `src/componentes/LogroDelPi.tsx`) va antes de la tabla en «Cómo va su sección», sin «Sección N de CÓDIGO», con `MisLogros.tsx` que la comparte; `EsqueletoDeComoVa` reserva tres tarjetas del logro y la caja de la tabla; la celda «% sobre el total» escribe «Sin dato» solo sin calificaciones o sin nivel esperado; la tarjeta escribe el estado de su fila, así que un PI en ámbar dice «Cerca de la meta»; las dos barras llevan `forced-colors:forced-color-adjust-none`; el MASTER.md, `frontend.md` y la guía de Ambiental lo describen (FR-208) [US-300] [US-242] [US-245] · 2026-12-11 (`tests/spec021/barra_del_logro.test.tsx`, `resultado_carga.test.tsx` y `documentos.test.ts` y `e2e/p4_pestanas.spec.ts`)
+
+## Fase 9 · Enmienda J-182 y AD-327 del 2026-12-11
+
+- [x] T284 [Front] J-182 y AD-327 en el Front, por `hotfix/0.12.1` hacia `main` (Front 0.12.1). `InicioDelPi` de `src/componentes/AnalisisPorIndicador.tsx` dibuja el rótulo «Qué mide el PI <código>» sobre la descripción en `text-base`, y el bloque de cifras empieza con `franjaProvisional(datos)` en la edición y en la lectura. `tests/spec021/resultado_carga.test.tsx` enmienda cuatro pruebas y reemplaza la de lo provisional por un esquema de tres casos, y MASTER.md, `frontend.md`, las guías de Ambiental y de Química y `tests/spec021/documentos.test.ts` describen el cambio.
+- [x] T285 [Back] La spec, `descripcion_del_pi.feature`, `cifras_junto_a_la_escritura.feature`, `documentos.feature`, BR-MEJORA-27 y la cuenta de `test_lectura_gherkin_es.py`, que pasa de 66 a 68 casos y de 49 a 51 en Vitest.

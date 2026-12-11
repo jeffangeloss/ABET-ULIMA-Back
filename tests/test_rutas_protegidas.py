@@ -58,7 +58,10 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
             ("GET", "/api/resumen-curso/r18.xlsx"),
             # La ruta 28 de la spec 011 (US-187, BR-RESULTADOS-16) entra al recorrido sin cambiar la prueba y responde el
             # 401 de siempre. Las rutas 23 a 25 se retiraron antes de publicarse y ya no salen en el recorrido.
-            ("GET", "/api/tablero")} <= set(respuestas)
+            ("GET", "/api/tablero"),
+            # Las rutas 29 a 31 de la spec 022 (US-260, US-263 y US-264, AD-342) entran al recorrido sin cambiar la prueba y
+            # responden el 401 de siempre antes de leer el cuerpo, con la clave del curso en la consulta y no en el camino.
+            ("GET", "/api/r18"), ("PUT", "/api/r18/borrador"), ("POST", "/api/r18/declaracion")} <= set(respuestas)
     assert not {("GET", "/api/resumen-curso/evolucion"), ("GET", "/api/resumen-carrera/competencias"),
                 ("GET", "/api/resumen-carrera/competencias/evolucion")} & set(respuestas)
     assert len(respuestas) >= 8, sorted(respuestas)
@@ -72,6 +75,13 @@ def test_br_acceso_10_cada_ruta_fuera_de_la_lista_publica_responde_401_sin_cooki
     for zip_ in (respuestas[("GET", "/api/resumen-curso/r17.zip")], bien_formada):
         assert zip_.status_code == 401 and zip_.json() == R.VENCIDA
         assert zip_.headers["content-type"].startswith("application/json") and "content-disposition" not in zip_.headers
+    # Las rutas 29 a 31 sin sesión no leen el borrador ni la declaración, ni sin cuerpo (el del recorrido) ni con un curso, un periodo
+    # y un cuerpo bien formados, que se piden aparte.
+    for metodo, camino in (("GET", "/api/r18"), ("PUT", "/api/r18/borrador"), ("POST", "/api/r18/declaracion")):
+        bien_formada = api.cliente().request(metodo, camino, params={"periodo": A.PERIODO, "asignatura": "450002"},
+                                             json={"version": 0, "indicadores": []})
+        for analisis in (respuestas[(metodo, camino)], bien_formada):
+            assert analisis.status_code == 401 and analisis.json() == R.VENCIDA, f"{metodo} {camino}"
     # Lo mismo para la ruta 22 de la spec 016: sin sesión no entrega ningún libro.
     r18 = api.cliente().get("/api/resumen-curso/r18.xlsx", params={"periodo": A.PERIODO, "asignatura": "450002"})
     for libro in (respuestas[("GET", "/api/resumen-curso/r18.xlsx")], r18):
@@ -103,6 +113,8 @@ def test_br_acceso_10_cada_ruta_con_un_identificador_ajeno_responde_el_403_unico
     # entran a esta lista.
     assert {("GET", "/api/resumen-curso"), ("GET", "/api/resumen-curso/cursos"),
             ("GET", "/api/resumen-curso/r17.zip"), ("GET", "/api/resumen-curso/r18.xlsx")}.isdisjoint(respuestas)
+    # Las rutas 29 a 31 de la spec 022 llevan el curso en la consulta, así que tampoco entran.
+    assert {("GET", "/api/r18"), ("PUT", "/api/r18/borrador"), ("POST", "/api/r18/declaracion")}.isdisjoint(respuestas)
 
 
 def test_br_acceso_10_una_ruta_con_un_parametro_desconocido_detiene_el_recorrido() -> None:
@@ -110,7 +122,7 @@ def test_br_acceso_10_una_ruta_con_un_parametro_desconocido_detiene_el_recorrido
         R.url("/api/estudiantes/{codigo}", {"seccion": 1, "carga": 1}, [])
 
 
-@pytest.mark.parametrize("modulo", ["secciones", "cargas", "resultados", "mejora"])
+@pytest.mark.parametrize("modulo", ["secciones", "cargas", "resultados", "mejora", "analisis_curso"])
 def test_br_acceso_10_cada_router_con_datos_declara_la_dependencia_de_sesion(modulo: str) -> None:
     # J-25 fija la dependencia en el router y no ruta por ruta, para que una ruta nueva del router no pueda olvidarla.
     router = importlib.import_module(f"app.rutas.{modulo}").router

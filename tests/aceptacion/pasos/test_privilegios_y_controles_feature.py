@@ -640,7 +640,11 @@ def _salida_lista(ctx: Escenario, nombre: str, filas: str) -> None:
 @then(parsers.re(r'el mensaje final es "(?P<mensaje>RESULTADO: [^"]+)"'))
 def _mensaje_final(ctx: Escenario, mensaje: str) -> None:
     corrida = ctx.extras["corrida"]
-    resultados = [linea for linea in corrida.stdout.splitlines() if linea.startswith("RESULTADO:")]
+    lineas = corrida.stdout.splitlines()
+    resultados = [linea for linea in lineas if linea.startswith("RESULTADO:")]
+    # Desde V1_19 (spec 022, T323) una base que la trae corre también Q26 y su cierre nombra «Q01 a Q14, Q16 a Q24 y Q26».
+    if any(linea.startswith("Q26.") for linea in lineas):
+        mensaje = mensaje.replace("Q01 a Q14 y Q16 a Q24", "Q01 a Q14, Q16 a Q24 y Q26")
     assert resultados == [mensaje], (resultados, corrida.stderr[-500:])
 
 
@@ -694,7 +698,7 @@ def _lista_de_ceros(ctx: Escenario) -> None:
     lista = pruebas.split("CREATE TEMP TABLE control_cero", 1)[1].split("CREATE TEMP TABLE control_informativo", 1)[0]
     nombres = re.findall(r"^\('(Q[0-9]{2})', '", lista, flags=re.M)
     assert "Q24" in nombres and "Q25" not in nombres, nombres
-    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))], nombres
+    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26)], nombres
     controles = ctx.extras["controles"]
     assert re.sub(r"\s+", " ", _consulta_de_control("Q24")) in re.sub(r"\s+", " ", pruebas)
     assert "\\set q24 :ROW_COUNT" in controles and "\\set q25" not in controles

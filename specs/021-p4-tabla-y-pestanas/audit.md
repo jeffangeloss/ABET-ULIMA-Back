@@ -2,6 +2,10 @@
 
 Este archivo cruza cada escenario de la spec 021 (US-240 a US-247, 47 escenarios en seis `.feature`) con la prueba que lo comprueba y su resultado. El código del Back está en `feat/021-p4-tabla-y-pestanas` (`a2d23bd` y el commit de este cierre, PR #121) y el del Front en la rama del mismo nombre (`8a47955`, PR #103 del Front). El Front no se fusiona a `develop` ni sale a Production sin la revisión de Jefferson con Claudia en la vista previa (AD-326), y el Back puede salir antes porque el Front trata `descripcion_pi` como opcional (AD-324).
 
+> **Cambio del 2026-12-11, por la tarde (J-182 y AD-327).** AD-327 reemplaza «Con resultados provisionales el bloque de cifras lo dice» por el esquema «El bloque de cifras dice si los resultados son provisionales y por qué», con tres casos, y J-182 enmienda los pasos de cuatro escenarios de `descripcion_del_pi.feature` y de dos de `documentos.feature`, que conservan su título. La spec sigue con 55 escenarios y pasa de 66 a 68 casos. La fila de abajo con el título de entonces se lee con la sección «Enmienda J-182 y AD-327 del 2026-12-11».
+
+> **Cambio del 2026-12-11 (J-181, US-300).** La enmienda J-181 renombra cuatro escenarios de `tabla_sola.feature`, uno de `documentos.feature` y uno de `respuesta_de_la_meta.feature` de la spec 015, y suma `barra_del_logro.feature` con 6 escenarios y un escenario en `documentos.feature`. La spec pasa de 47 a 54 escenarios. Las filas de abajo con el título de entonces se leen con los títulos de la sección «Enmienda J-181 del 2026-12-11», que trae los títulos vigentes con su prueba. Las pruebas del Front están en el PR #103 del Front. La spec sale a Production con el Front 0.12.0 y el Back 0.11.1 sin esperar la revisión en la vista previa que pedía AD-326, así que el primer párrafo de este archivo y el último punto de «Lo que queda abierto» describen la situación del 2026-12-10.
+
 ## Corridas del 2026-12-10
 
 | Comando | Resultado |
@@ -73,6 +77,41 @@ Los 4 escenarios de pytest-bdd quedan enlazados con `@scenario` en `tests/acepta
 | US-242 | `tabla_sola.feature` · Mientras la ruta 13 responde, el esqueleto es una sola caja | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa |
 | US-242 | `tabla_sola.feature` · Quitar las tarjetas de P4 no cambia Mis logros | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa |
 | US-242 | `tabla_sola.feature` · A 375 y 1100 px «Cómo va su sección» no tiene tarjetas y la página no se desplaza a lo ancho | Front `e2e/p4_pestanas.spec.ts` (Playwright) | pasa |
+
+## Enmienda J-181 del 2026-12-11
+
+Cada escenario de esta sección se prueba en el Front con un `it` o un `test` cuyo título es el del escenario. Los de `@delegado_a_vitest` están en `tests/spec021/` y `tests/spec015/`, y los de `@playwright` en `e2e/p4_pestanas.spec.ts`.
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-242 | `tabla_sola.feature` · «Cómo va su sección» muestra la barra del logro de cada PI y la tabla con sus leyendas (antes «… muestra solo la tabla y sus leyendas») | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-242 | `tabla_sola.feature` · Mientras la ruta 13 responde, el esqueleto reserva tres tarjetas del logro y la tabla (antes «… el esqueleto es una sola caja») | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-242 | `tabla_sola.feature` · La barra del logro de P4 no cambia Mis logros (antes «Quitar las tarjetas de P4 no cambia Mis logros») | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-242 | `tabla_sola.feature` · A 375 y 1100 px «Cómo va su sección» dibuja la barra del logro y la página no se desplaza a lo ancho (antes «… no tiene tarjetas y …») | Front `e2e/p4_pestanas.spec.ts` (Playwright) | pasa (PR #103 del Front) |
+| US-245 | `documentos.feature` · La guía de Ambiental describe P4 con la barra del logro, la tabla, la descripción, las cifras y las pestañas (antes «… con la tabla sola, …») | Front `tests/spec021/documentos.test.ts` (Vitest) | pasa (PR #103 del Front) |
+| US-125 | spec 015 `respuesta_de_la_meta.feature` · «Cómo va su sección» va antes de los rechazos y abre con la barra del logro de cada PI (antes «… abre con la tabla de niveles») | Front `tests/spec015/respuesta_de_la_meta.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · Un PI debajo de la meta dibuja la frase de los alumnos que faltaron, la barra con su meta y una línea sin «Sección» | Front `tests/spec021/barra_del_logro.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · Un PI <caso> escribe su texto y no dibuja ninguna barra de 0 % (casos «sin calificaciones» y «sin meta») | Front `tests/spec021/barra_del_logro.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · Un PI sin meta y con alumnos sin evidencia escribe el mismo porcentaje sobre el total en su tarjeta y en la tabla | Front `tests/spec021/barra_del_logro.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · Las dos barras llevan forced-colors:forced-color-adjust-none para que el alto contraste no las borre | Front `tests/spec021/barra_del_logro.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · P6 conserva «Sección N de CÓDIGO» en la primera línea de cada PI con los mismos datos | Front `tests/spec021/barra_del_logro.test.tsx` (Vitest) | pasa (PR #103 del Front) |
+| US-300 | `barra_del_logro.feature` · A <ancho> px el esqueleto de «Cómo va su sección» reserva el alto de una tarjeta del logro (casos 375 y 1100) | Front `e2e/p4_pestanas.spec.ts` (Playwright) | pasa (PR #103 del Front) |
+| US-300 | `documentos.feature` · Los documentos del Front describen la tarjeta del logro de cada PI en P4 | Front `tests/spec021/documentos.test.ts` (Vitest) | pasa (PR #103 del Front) |
+
+## Enmienda J-182 y AD-327 del 2026-12-11
+
+Las pruebas del Front están en `hotfix/0.12.1` del Front, que sale como la 0.12.1. `npx vitest run` da 1198 aprobadas y 1 todo en 93 archivos, y `PUERTO_VISUAL=5235 npx playwright test e2e/p4_pestanas.spec.ts --project=otros` da 7 de 7. Cinco mutantes del Front, cada uno restaurado, hacen fallar al menos una prueba (sin el rótulo, la descripción en `text-sm`, el rótulo sin descripción y el texto fijo en la edición o en la lectura).
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-240 | `descripcion_del_pi.feature` · Bajo el título de cada PI se lee qué mide, antes del hallazgo (pasos con el rótulo) | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-240 | `descripcion_del_pi.feature` · Un PI sin dato también dice qué mide (pasos con el rótulo) | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-240 | `descripcion_del_pi.feature` · La coordinación lee qué mide cada PI en lo declarado (pasos con el rótulo) | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-240 | `descripcion_del_pi.feature` · Con un Back anterior sin la descripción, el panel queda como hoy (sin rótulo) | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-240 | `descripcion_del_pi.feature` · La descripción más larga cabe a 375 px sin desplazar la página a lo ancho (sin cambios, corrida con el rótulo) | Front `e2e/p4_pestanas.spec.ts` (Playwright) | pasa (hotfix 0.12.1 del Front) |
+| US-245 | `documentos.feature` · La guía de Ambiental describe P4 con la barra del logro, la tabla, la descripción, las cifras y las pestañas (pasos del subtítulo y de lo provisional) | Front `tests/spec021/documentos.test.ts` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-245 | `documentos.feature` · La guía de Química sigue cierta con un solo PI (paso del subtítulo) | Front `tests/spec021/documentos.test.ts` (Vitest) | pasa (hotfix 0.12.1 del Front) |
+| US-247 | `cifras_junto_a_la_escritura.feature` · El bloque de cifras dice si los resultados son provisionales y por qué (casos «borrador», «parámetro pendiente» y «aprobadas»; antes «Con resultados provisionales el bloque de cifras lo dice») | Front `tests/spec021/resultado_carga.test.tsx` (Vitest) | pasa (hotfix 0.12.1 del Front) |
 
 ## Pruebas retiradas con su escenario
 

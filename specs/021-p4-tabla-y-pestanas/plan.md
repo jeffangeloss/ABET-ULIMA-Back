@@ -8,6 +8,10 @@ El Back suma `descripcion_pi` a cada indicador de la ruta 13, leída de `abet.pi
 
 El Front cambia P4 en cuatro puntos. «Cómo va su sección» queda con el aviso de rechazos, la tabla «Niveles y semáforo por PI», el texto provisional bajo la tabla y la leyenda del semáforo, sin tarjetas, sin rejilla y sin su leyenda (J-161). «Análisis por indicador» en edición pasa a una lista de pestañas con el patrón de WAI-ARIA APG, una por PI, con su estado escrito y un panel que trae la descripción, el hallazgo, las cifras de su fila y los campos (J-160). Cada bloque de lectura trae la descripción y las mismas cifras. La columna de lectura de P1 a P7 y P11 vuelve a ir centrada, y los tableros P8 a P10 siguen con todo el ancho (J-162).
 
+> **Cambio del 2026-12-11, spec 021 (J-181, US-300).** «Cómo va su sección» ya no queda con la tabla sola. El Front suma antes de la tabla la tarjeta del logro de P6 de cada PI (`TarjetaDelLogro` de `src/componentes/LogroDelPi.tsx`), sin «Sección N de CÓDIGO», y `MisLogros.tsx` la comparte. El esqueleto `EsqueletoDeComoVa` de `src/pantallas/ResultadoCarga.tsx` reserva tres tarjetas del logro y la caja de la tabla, y la celda «% sobre el total» de la tabla escribe «Sin dato» solo sin calificaciones o sin nivel esperado. La primera línea de cada tarjeta escribe el estado de su fila, así que un PI en ámbar dice «Cerca de la meta». La spec pasa a 54 escenarios con 65 casos, con 4 en pytest-bdd, 40 con `@delegado_a_vitest` (48 casos) y 10 con `@playwright` (13 casos), porque suma `barra_del_logro.feature` con 6 escenarios y 1 escenario en `documentos.feature`. El Back no cambia de código. Donde este plan dice «sin tarjetas» o «la tabla sola» para «Cómo va su sección», valen estas líneas. Los cambios del Front están en el PR #103.
+
+> **Cambio del 2026-12-11, por la tarde (J-182 y AD-327).** El Front cambia dos cosas del panel de cada PI, sin tocar el Back. Lo que mide el PI va como subtítulo, con el rótulo «Qué mide el PI <código>» encima de la descripción en 16 px, y el bloque de cifras empieza con el texto de `franjaProvisional`, el de la leyenda de la tabla. Sale por `hotfix/0.12.1` del Front hacia `main`, que después vuelve a `develop`. La spec queda con 55 escenarios y 68 casos, con 4 en pytest-bdd, 41 con `@delegado_a_vitest` (51 casos) y 10 con `@playwright` (13 casos), porque el esquema de lo provisional trae tres casos y la revisión de J-181 ya había sumado a `barra_del_logro.feature` el escenario del PI en ámbar, que la nota de arriba no cuenta.
+
 ## Technical Context
 
 - **Back.** Python 3.12, FastAPI, psycopg 3 y pytest-bdd 9. Cambia solo `app/rutas/resultados.py`, con `p.descripcion AS descripcion_pi` en `_PLAN` y la clave en `armar` de la ruta 13. Cambian las listas `CLAVES_INDICADOR` de `tests/test_api_indicadores.py` y `CLAVES_RUTA_13` de `tests/aceptacion/pasos/test_alumnos_para_la_meta_feature.py`, y se suma el módulo de pasos de `descripcion_del_pi.feature`.
@@ -38,6 +42,8 @@ Las decisiones AD-310 a AD-316, AD-318 a AD-320 y AD-322 están en `spec.md` con
 | AD-325 | Las pruebas que llenan varios PI, en Vitest y en Playwright, eligen la pestaña de cada PI antes de escribir, y los paneles ocultos se buscan con `{ hidden: true }` solo donde la prueba lo pide | Testing Library y Playwright excluyen de `getByRole` los elementos ocultos, y `fill` falla sobre un campo oculto |
 | AD-326 | La versión sale primero en la vista previa de `develop` y llega a Production después de que Jefferson la revise con Claudia | El pedido es de la coordinación y cambia la pantalla que más usa el profesor |
 
+> **Cambio del 2026-12-11 (J-181).** AD-326 pedía la revisión de Jefferson con Claudia en la vista previa de `develop` antes de Production. Los cuatro pedidos del 2026-12-11 son los cambios de esta spec más J-181, así que la spec sale a Production con el Front 0.12.0 y el Back 0.11.1 sin esperar esa revisión. No hay una decisión de arquitectura nueva.
+
 ## Project Structure
 
 ```text
@@ -45,6 +51,7 @@ ABET-ULIMA-Back/specs/021-p4-tabla-y-pestanas/
   revision-historias.md  spec.md  plan.md  tasks.md
   aceptacion/descripcion_del_pi.feature  tabla_sola.feature  pestanas_por_pi.feature
   aceptacion/cifras_junto_a_la_escritura.feature  columna_centrada.feature  documentos.feature
+  aceptacion/barra_del_logro.feature (nuevo, 2026-12-11, J-181)
 ABET-ULIMA-Back/
   app/rutas/resultados.py
   tests/test_api_indicadores.py  tests/aceptacion/pasos/test_alumnos_para_la_meta_feature.py

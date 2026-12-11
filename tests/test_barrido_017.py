@@ -17,9 +17,10 @@ CORREO = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 DOMINIOS = {"example.invalid", "ejemplo.test"}
 # Las pruebas de la 017 y sus archivos de apoyo. Los .feature, spec, plan, tasks y el resto de la carpeta de la spec se
 # recorren completos. Las demás pruebas del repositorio tienen su propio barrido. Los dos módulos de pasos de las P2 entran
-# con T041 repetido en T085 (2026-12-09). test_r18_feature.py es de la spec 016 y queda con su barrido.
+# con T041 repetido en T085 (2026-12-09). test_r18_feature.py es de la spec 016 y queda con su barrido. Cambio del 2026-12-10 (spec 022,
+# T346): test_sintesis_por_pi_feature.py se retira con la hoja «Síntesis por PI» y sale de la lista.
 PRUEBAS = ("tests/test_categorias.py", "tests/test_barrido_017.py", "tests/aceptacion/pasos/test_clasificacion_feature.py",
-           "tests/aceptacion/pasos/test_sintesis_por_pi_feature.py", "tests/aceptacion/pasos/test_controles_017_feature.py")
+           "tests/aceptacion/pasos/test_controles_017_feature.py")
 
 
 def hallazgos(texto: str) -> list[str]:

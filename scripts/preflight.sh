@@ -8,8 +8,9 @@
 #                                              referencias dadas) con la regla del correo prohibido
 #
 # Reglas.
-#   1. Planillas, exports y respaldos solo dentro de tests/datos_inventados/, más la plantilla del
-#      R-17 en su ruta exacta, plantillas/R017_ambiental_general.xlsx.
+#   1. Planillas, exports y respaldos solo dentro de tests/datos_inventados/, más las plantillas del
+#      R-17 y del R-18 en su ruta exacta, plantillas/R017_ambiental_general.xlsx y
+#      plantillas/R018_oficial.xlsx.
 #   2. En esa carpeta, todo número de 8 dígitos empieza con 99 (códigos inventados). Se revisa cada
 #      archivo POR CONTENIDO, sea cual sea su extensión (también los .md, que hoy no dan falsos
 #      positivos; si el README llegara a darlos, se excluyen aquí y se anota el motivo).
@@ -20,7 +21,7 @@
 #          sus bytes.
 #        - Todo lo demás (.csv, .tsv, .txt, .xls en texto, UTF-16, Windows-1252, .dat...) pasa por
 #          LC_ALL=C tr -d '\000' antes de contar, para que un texto UTF-16 se lea como ASCII.
-#      La plantilla del R-17 cumple la misma regla en el texto y en los atributos de texto libre
+#      Las plantillas del R-17 y del R-18 cumplen la misma regla en el texto y en los atributos de texto libre
 #      (nombres de hoja, de tabla y de columna, entre otros) de todas sus partes XML y no trae ningún
 #      correo. La regla 1 no incluye .txt, porque rompería requirements.txt: un export real renombrado
 #      .txt fuera de la carpeta no lo detiene ninguna regla (riesgo residual en docs/devops.md).
@@ -69,6 +70,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 INVENTADOS="tests/datos_inventados/"
 PLANTILLA_R17="plantillas/R017_ambiental_general.xlsx"
+PLANTILLA_R18="plantillas/R018_oficial.xlsx"
 fallas=0
 falla() { echo "::error::$1"; fallas=$((fallas + 1)); }
 
@@ -225,7 +227,9 @@ encabezado_tabular() {
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   # La plantilla del R-17 del Back nombra esas columnas en su tabla, y la regla 2 ya revisa sus textos y sus correos.
+  # La del R-18 no las nombra, y pasa por la misma salvedad para que un cambio de sus rótulos no la tumbe por esta regla.
   [ "$f" = "${PLANTILLA_R17:-}" ] && continue
+  [ "$f" = "${PLANTILLA_R18:-}" ] && continue
   encabezado="$(encabezado_tabular "$f")"
   if printf '%s' "$encabezado" | LC_ALL=C grep -aiqE 'C.{0,2}DIGO[ _]+DEL[ _]+ESTUDIANTE' \
      && printf '%s' "$encabezado" | LC_ALL=C grep -aiqE 'CALIFICACI.{0,2}N'; then
@@ -244,19 +248,19 @@ $(printf '%s\n' "$ARCHIVOS" | grep -Ei '(^|/)tarjetas?([_ .-][^/]*)?$|(^|/)tarje
   | grep -Evi '\.(ts|tsx|js|jsx|mjs|cjs|py|sh|css|sql|feature)$' || true)
 EOF
 
-# 1. Planillas, exports y respaldos fuera de la carpeta de datos inventados. La plantilla del R-17
-#    pasa solo con su ruta exacta, con las mismas mayúsculas.
+# 1. Planillas, exports y respaldos fuera de la carpeta de datos inventados. Las plantillas del R-17
+#    y del R-18 pasan solo con su ruta exacta, con las mismas mayúsculas.
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   case "$f" in
-    "$INVENTADOS"* | "$PLANTILLA_R17") ;;
-    *) falla "$f: planilla, export o respaldo fuera de $INVENTADOS y distinto de $PLANTILLA_R17 (regla 1)" ;;
+    "$INVENTADOS"* | "$PLANTILLA_R17" | "$PLANTILLA_R18") ;;
+    *) falla "$f: planilla, export o respaldo fuera de $INVENTADOS y distinto de $PLANTILLA_R17 y $PLANTILLA_R18 (regla 1)" ;;
   esac
 done <<EOF
 $(printf '%s\n' "$ARCHIVOS" | grep -Ei '\.(csv|tsv|xls|xlsx|xlsm|ods|dump|gpg|bak)$' || true)
 EOF
 
-# 2. Solo códigos inventados en la carpeta de datos inventados y en la plantilla del R-17.
+# 2. Solo códigos inventados en la carpeta de datos inventados y en las plantillas del R-17 y del R-18.
 codigos_reales() {
   # Imprime cuántos números de exactamente 8 dígitos no empiezan con 99, sin mostrarlos. LC_ALL=C y
   # -a hacen que grep lea como texto cualquier byte, también un texto con nulos o en Windows-1252.
@@ -301,7 +305,7 @@ textos_de_la_plantilla() {
   partes_xml "$1" | tr '\r\n' '  ' \
     | { grep -oE ">[^<]+<|[[:space:]](${ATRIBUTOS_DE_TEXTO})=\"[^\"]*\"" || true; }
 }
-revisar_plantilla_r17() {
+revisar_plantilla() {
   # Los números de 8 dígitos se buscan en los textos de la plantilla, y los correos en el contenido
   # entero de sus partes.
   local f="$1" n c
@@ -316,8 +320,8 @@ revisar_plantilla_r17() {
 }
 while IFS= read -r f; do
   [ -z "$f" ] && continue
-  if [ "$f" = "$PLANTILLA_R17" ]; then
-    revisar_plantilla_r17 "$f"
+  if [ "$f" = "$PLANTILLA_R17" ] || [ "$f" = "$PLANTILLA_R18" ]; then
+    revisar_plantilla "$f"
     continue
   fi
   if [ ! -f "$f" ]; then continue; fi
@@ -332,7 +336,7 @@ while IFS= read -r f; do
   fi
 done <<EOF
 $(printf '%s\n' "$ARCHIVOS" | grep -E "^${INVENTADOS}" || true)
-$(printf '%s\n' "$ARCHIVOS" | grep -xF "$PLANTILLA_R17" || true)
+$(printf '%s\n' "$ARCHIVOS" | grep -xF -e "$PLANTILLA_R17" -e "$PLANTILLA_R18" || true)
 EOF
 
 # Planillas anidadas (spec 012, FR-014). Un zip de tests/datos_inventados/ con un .xlsx, .xlsm, .xls o .zip adentro,

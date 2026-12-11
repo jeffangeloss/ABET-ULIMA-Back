@@ -163,7 +163,8 @@ def test_br_mejora_08_las_causas_y_las_acciones_son_varchar_800(base: Any) -> No
     with psycopg.connect(base.conexion) as conexion:
         filas = conexion.execute(
             "SELECT table_name, column_name, character_maximum_length, is_nullable FROM information_schema.columns"
-            " WHERE table_schema = 'abet' AND column_name IN ('causa', 'accion') ORDER BY table_name, column_name"
+            " WHERE table_schema = 'abet' AND table_name LIKE 'mejora%' AND column_name IN ('causa', 'accion')"
+                " ORDER BY table_name, column_name"
         ).fetchall()
     assert filas == [("mejora_borrador_pi", "accion", 800, "YES"), ("mejora_borrador_pi", "causa", 800, "YES"),
                      ("mejora_declaracion_pi", "accion", 800, "NO"), ("mejora_declaracion_pi", "causa", 800, "NO")]
@@ -419,7 +420,7 @@ CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
 
 def _consultas_de_control() -> dict[str, str]:
     texto = CONTROLES.read_text(encoding="utf-8")
-    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
+    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n((?:(?!\\echo).)*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     return {nombre: consulta.strip() for nombre, consulta in bloques}
 
 
@@ -433,7 +434,7 @@ def _declarar_410(conexion: psycopg.Connection, pis: tuple[str, ...] = ("5.1", "
 
 def test_br_mejora_11_controles_neon_trae_q16_y_q17() -> None:
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26)]
     assert "mejora_borrador_pi" in consultas["Q16"] and "mejora_declaracion_pi" in consultas["Q16"]
     assert "CALIFICADO" in consultas["Q17"] and "PUBLICADA" in consultas["Q17"]
 
@@ -504,7 +505,7 @@ def test_br_mejora_11_q16_ve_un_codigo_que_salta_el_check(dueno: psycopg.Connect
 def test_br_mejora_11_controles_neon_cierra_con_q16_a_q23_desde_v1_17(base_desechable: ModuleType,
                                                                      base: Any) -> None:
     salida = base_desechable._psql(base.nombre, "-f", str(CONTROLES))
-    assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
+    assert "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas." in salida.splitlines()
     assert "Q23. Listas de categorías que no son canónicas o declaración con una sola lista llena (spec 017)." in salida
 
 
@@ -555,7 +556,7 @@ def test_br_mejora_25_controles_neon_se_detiene_si_el_rol_que_lee_no_ejecuta_la_
             assert "categorias_canonicas" in str(falla.value)
             conexion.execute(sql.SQL("GRANT EXECUTE ON FUNCTION abet.categorias_canonicas(text[]) TO {}").format(rol))
             salida = base_desechable._psql(propia.nombre, "-U", nombre, "-f", str(CONTROLES))
-            assert "RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas." in salida.splitlines()
+            assert "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas." in salida.splitlines()
         finally:
             conexion.execute(sql.SQL("DROP OWNED BY {}").format(rol))
             conexion.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(rol))

@@ -32,6 +32,12 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
     Dado que la cuenta "coordinacion.curso@example.invalid" es COORDINADOR con nombre "Coordinación Prueba" y fila de asignatura para 999001 y 999002 en 2026-2
     Y que la carrera AMB se llama "Ingeniería Ambiental"
     Y que 999001 se llama "Curso de prueba de varias secciones" y 999002 se llama "Curso de prueba de una sección"
+    Y que la API lee la base con la zona horaria UTC, como Neon y la integración continua
+
+  # Corrección del PR 129 (D11). El clúster desechable de una Mac con hora de Lima entrega cada fecha ya en hora de Lima, y un
+  # generador que escribe el día o la hora sin convertirlos daría el mismo resultado que el correcto. La conexión de la API
+  # lee en UTC, así que 2026-12-11 04:30 UTC llega como tal y solo la conversión a hora de Lima da el 2026-12-10 de D14 y la
+  # hora de «Declarado el (hora de Lima)» de la Constancia.
 
   # ---------------------------------------------------------------------------------------------------------------
   # US-274 · Franja PROVISIONAL, nombre del archivo y título
@@ -137,6 +143,15 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
     Entonces ninguna celda de "Constancia" dice "Nivel esperado del PI"
     Y ninguna celda dice que F y G no son los niveles 1 y 2 ni 3 y 4
 
+  # Corrección del PR 129 (D2). La Constancia del R-17 se ajusta a una página A4 de ancho «para que rótulos y valores no se
+  # separen» (abet_carga/r17.py:762-766). Sin ese ajuste, las columnas A y B de la Constancia del R-18 suman unos 494 puntos y el
+  # ancho imprimible de una hoja A4 es de unos 487, así que los valores salen en otra página que sus rótulos.
+  @spec022 @corte1 @US-276
+  Escenario: La Constancia se imprime en una página A4 de ancho para que los rótulos y sus valores no se separen
+    Dado que 999001 tiene las secciones 901, 902 y 903 completas
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces "Constancia" se ajusta a una página A4 de ancho y a las de alto que hagan falta
+
   # Mismo vocabulario de la Constancia del R-17, «Carácter del R-17», con «PROVISIONAL» y «OFICIAL» (abet_carga/r17.py:784).
   @spec022 @corte1 @US-276
   Esquema del escenario: La Constancia repite el carácter del R-18 que dicen la franja y el nombre del archivo
@@ -220,6 +235,16 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
       | "Beatriz Prueba" y "Ángel Prueba"                               | dice "Ángel Prueba, Beatriz Prueba"      |
       | "Ana Prueba" y un profesor sin nombre registrado                | dice "Ana Prueba"                        |
       | dos profesores sin nombre registrado                            | está vacía                               |
+
+  # Revisión del 2026-12-10. D13:I13 mide 74 de ancho (columnas D a I de la plantilla) y la fila 13 trae 19,5 puntos, así que tres
+  # nombres largos unidos con «, » se cortaban en pantalla y al imprimir. Como D10 del R-17 (abet_carga/r17.py:579-588), D13 lleva
+  # ajuste de texto y la fila 13 crece a 15 puntos por línea cuando el texto pasa de una línea (AD-348).
+  @spec022 @corte1 @US-277
+  Escenario: D13 de un curso de una sección con varios profesores ajusta el texto y alza la fila
+    Dado que 999002 tiene solo la sección 901, dictada por "Alejandra Beatriz Prueba Quispe", "Bernardo Camilo Prueba Salazar" y "Carolina Daniela Prueba Valdivia"
+    Cuando la coordinación descarga el R-18 de 999002
+    Entonces D13 de "I_y_II" dice los tres nombres en orden alfabético, con ajuste de texto y alineación arriba
+    Y la fila 13 de "I_y_II" mide 30 puntos
 
   # abet_carga/celdas.py:22 y :27-35. Un nombre que parece fórmula queda como texto con el prefijo de comilla. El arroba y la
   # coma no se admiten en un nombre (ck_usuario_autorizado_nombre, specs/features/acceso/acceso.spec.md:197).

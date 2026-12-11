@@ -37,11 +37,14 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    una respuesta de Vercel. Cada descarga entregada deja una línea en el registro abet.api con evento=descarga_r17, el
    usuario_id, el periodo, la asignatura y los números de las secciones incluidas y omitidas, sin correos, nombres ni
    códigos de estudiantes (FR-007). La ruta no escribe nada en la base.
-7. La ruta 22 (propuesta, spec 016, BR-R18-01 a BR-R18-07) entrega en un libro de Excel el R-18 propuesto del curso, con el mismo
-   guardián y el mismo orden 401, 403 y 422 que la ruta 20, y después los 409 CURSO_DE_VARIAS_CARRERAS y SIN_R18_LISTO. Las
-   secciones salen solo de app/permisos.secciones_visibles() filtradas por la asignatura, y abet_carga.r18.armar() arma el
-   libro en una sola transacción READ ONLY con REPEATABLE READ, sin escribir. Cada descarga entregada deja una línea WARNING con
-   evento=descarga_r18, el usuario_id, el periodo, la asignatura y las secciones incluidas y omitidas, sin correos ni nombres.
+7. La ruta 22 (spec 022, BR-R18-01 a BR-R18-07) entrega en un libro de Excel el R-18 oficial del curso, con el mismo guardián y el
+   mismo orden 401, 403 y 422 que la ruta 20. Las secciones salen solo de app/permisos.secciones_visibles() filtradas por la
+   asignatura, y el estado, la vigencia y el análisis salen de abet_carga/analisis_curso.py, la misma función que la ruta 29. Después
+   van los 409 de un curso sin secciones a su cargo, de varias carreras, de reglas distintas, de R-17 pendientes, de análisis sin
+   declarar y de análisis desactualizado, y los 422 de más de 44 secciones y de más de seis PI. Nunca entrega un libro incompleto.
+   abet_carga.r18.armar() arma el libro en una sola transacción READ ONLY con REPEATABLE READ, sin escribir. Cada descarga entregada
+   deja una línea WARNING con evento=descarga_r18, el usuario_id, el periodo, la asignatura, las secciones incluidas y omitidas y
+   analisis=curso o seccion, sin correos, nombres ni textos.
 """
 
 from __future__ import annotations
@@ -55,7 +58,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
-from abet_carga import avance, r17, r17_zip, r18, resultados
+from abet_carga import analisis_curso, avance, r17, r17_zip, r18, resultados
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.configuracion import (
@@ -68,6 +71,7 @@ from app.configuracion import (
     conexion,
     error,
 )
+from app.rutas import analisis_curso as analisis_del_curso
 
 # BR-ACCESO-10. El router exige la sesión, así que ninguna ruta suya responde sin ella aunque la olvide.
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
@@ -78,11 +82,12 @@ _SOLO_LECTURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
 ZIP = "application/zip"
 TOPE_DEL_ZIP = 4_000_000
 SIN_R17_LISTO = "Ninguna sección del curso tiene R-17 listo en el periodo."
-# Ruta 22 (spec 016). Los dos 409 son propuestas de la sección 19 del contrato, con el mismo detail para un curso fuera del
-# alcance y para uno sin cargas publicadas.
+# Ruta 22 (spec 022). Los textos de sección, carreras, reglas, R-17 pendientes y tope de secciones son los de la ruta 29, que vive en
+# app/rutas/analisis_curso.py. Los otros tres son propuestas que pasan por specs/020-textos-sin-ia/textos.md.
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-SIN_R18_LISTO = "Ninguna sección del curso tiene una carga publicada para el R-18."
-CURSO_DE_VARIAS_CARRERAS = "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto."
+SIN_DECLARAR = "Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar."
+DESACTUALIZADO = "El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18."
+MAS_DE_SEIS_PI = "El curso mide {total} PI y el R-18 admite hasta 6."
 ZIP_DEMASIADO_GRANDE = ("El .zip del curso supera el tamaño que el servidor puede entregar. "
                         "Descargue los R-17 de cada sección en Cargas.")
 
@@ -198,32 +203,57 @@ def r18_del_curso(
         return error(422, PERIODO_MAL_FORMADO)
     if asignatura is None or not ASIGNATURA.fullmatch(asignatura):
         return error(422, ASIGNATURA_MAL_FORMADA)
-    try:
-        with abierta.transaction():
-            abierta.execute(_SOLO_LECTURA)
-            visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
-                        if v.asignatura == asignatura]
-            nombre = visibles[0].asignatura_nombre if visibles else ""
-            libro = r18.armar(abierta, periodo, asignatura, nombre, [(v.seccion_id, v.numero) for v in visibles])
-    except r18.CursoDeVariasCarreras:
-        return error(409, CURSO_DE_VARIAS_CARRERAS)
-    except r18.SinR18Listo:
-        # El mismo mensaje para un curso fuera del alcance, sin secciones o sin ninguna carga publicada (J-106).
-        return error(409, SIN_R18_LISTO)
-    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas)
+    with abierta.transaction():
+        abierta.execute(_SOLO_LECTURA)
+        visibles = [(v.seccion_id, v.numero) for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
+                    if v.asignatura == asignatura]
+        # El mismo texto para un curso fuera del alcance y para uno sin secciones (J-106).
+        if not visibles:
+            return error(409, analisis_del_curso.SIN_SECCIONES)
+        estado = analisis_curso.estado_del_curso(abierta, periodo, asignatura, visibles)
+        if (rechazo := _rechazo_del_r18(estado)) is not None:
+            return rechazo
+        # La misma función de vigencia que la ruta 29 (AD-341), así que el botón y la ruta no se contradicen.
+        analisis = analisis_curso.analisis_vigente(abierta, estado)
+        if analisis is None:
+            return error(409, SIN_DECLARAR)
+        if analisis.desactualizada:
+            return error(409, DESACTUALIZADO)
+        libro = r18.armar(abierta, estado, analisis)
+    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas, libro.analisis)
     cabeceras = {
-        "Content-Disposition": f'attachment; filename="R018_{asignatura}_{periodo}_PROPUESTA.xlsx"',
+        "Content-Disposition": f'attachment; filename="{libro.nombre}"',
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     }
     return Response(libro.contenido, media_type=XLSX, headers=cabeceras)
 
 
-def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:
-    """Línea de la descarga del R-18, con solo el identificador de la cuenta y los números de sección, como descarga_r17."""
+def _rechazo_del_r18(estado: analisis_curso.EstadoDelCurso) -> Response | None:
+    """409 o 422 de un curso que no puede dar libro, en el orden de la spec 022: carreras, reglas, R-17 pendientes y topes (AD-351)."""
+    if estado.bloqueo == analisis_curso.CURSO_DE_VARIAS_CARRERAS:
+        return error(409, analisis_del_curso.VARIAS_CARRERAS)
+    if estado.bloqueo == analisis_curso.REGLAS_DISTINTAS:
+        return error(409, analisis_del_curso.REGLAS_DISTINTAS)
+    # Un R-17 pendiente manda sobre el análisis sin declarar y sobre el desactualizado, y sobre los topes del libro.
+    if estado.faltan:
+        return error(409, analisis_del_curso.R17_PENDIENTES.format(listos=estado.total - estado.faltan, total=estado.total))
+    if estado.total > r18.TOPE_DE_SECCIONES:
+        return error(422, analisis_del_curso.MAS_DE_44.format(total=estado.total))
+    if len(estado.cifras.plan) > r18.TOPE_DE_PI:
+        return error(422, MAS_DE_SEIS_PI.format(total=len(estado.cifras.plan)))
+    return None
+
+
+def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str],
+                   analisis: str) -> None:
+    """Línea de la descarga del R-18, con solo el identificador de la cuenta y los números de sección, como descarga_r17.
+
+    analisis es «curso» si el libro toma el análisis declarado del curso y «seccion» si toma el del R-17 de su única sección.
+    """
     REGISTRO.warning(f"evento=descarga_r18 hora={datetime.now(HORA_DE_LIMA).isoformat()} usuario_id={usuario_id}"
                      f" periodo={periodo} asignatura={asignatura} incluidas={','.join(incluidas) or '-'}"
-                     f" omitidas={','.join(omitidas) or '-'}")
+                     f" omitidas={','.join(omitidas) or '-'} analisis={analisis}")
 
 
 def _registrar(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:

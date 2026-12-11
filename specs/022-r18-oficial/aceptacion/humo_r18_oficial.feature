@@ -21,11 +21,12 @@
 # - Todos los escenarios llevan @playwright. Extienden e2e/humo.spec.ts del Front, leen el libro con celdasDelLibro y
 #   todasLasCeldas (e2e/comun.ts:121 y :149), y las contraseñas salen de ABET_CLAVES_ARCHIVO (e2e/comun.ts:14), el archivo que
 #   imprime scripts/api_local.sh del Back. Las celdas se buscan por su rótulo y no por una dirección fija cuando el libro inserta
-#   filas, como lo hace conteosDeSintesis (e2e/comun.ts:252).
+#   filas, como lo hace conteosDeSintesis (e2e/comun.ts:270).
 # - El humo corre solo con HUMO_022=1 sobre scripts/api_local.sh con la base desechable, nunca contra Preview ni Production ni
 #   contra localhost:5432, porque una declaración es de solo INSERT y no se borra. Es la misma regla que HUMO_017
-#   (e2e/humo.spec.ts:266-272). La base local con 999001 y 999002, sus cuentas y sus exports inventados
-#   (scripts/generar_exports_inventados.py) es una tarea de la spec, porque api_local.sh crea hoy otras cuentas (scripts/api_local.sh:44-45).
+#   (e2e/humo.spec.ts:269-275). La base local con 999001 y 999002, sus cuentas y sus exports inventados fue una tarea de la spec,
+#   porque api_local.sh creaba otras cuentas. Desde T356 (enmienda del 2026-12-11) la prepara `bash scripts/api_local.sh --humo-022`
+#   con db/datos/humo_022_inventado.sql y los exports tests/datos_inventados/humo_022_*.xlsx de scripts/generar_exports_inventados.py.
 # - El R-17 y el R-18 son los reportes de medición de los indicadores de desempeño (performance indicators, PI) de una sección
 #   y de una asignatura. «Análisis del curso» es la causa y la acción de cada PI que escribe la coordinación del curso. «R-18
 #   oficial» es el libro de Excel con las hojas «I_y_II», «III_y_IV», «Resumen por categorías» y «Constancia».
@@ -35,12 +36,13 @@
 # - D13 y D14 siguen la decisión 8. Con una sección, D13 lleva el nombre de la profesora y D14 el día de su declaración. Con
 #   varias, D13 lleva el nombre de la cuenta que declaró y D14 el día de la declaración del curso. D14 tiene el formato
 #   «dd/mm/yyyy».
-# - El humo existente se reapunta como tarea. HUMO_017 busca el botón «(propuesta)» (e2e/humo.spec.ts:277) y el humo de la cuenta
-#   del Director busca el nombre «_PROPUESTA.xlsx» y ese botón (e2e/humo_r18.spec.ts:20-21).
-# - La guarda guardaDeLocalhost (e2e/comun.ts:227-244) se generaliza para que su mensaje no hable solo de la clasificación.
+# - El humo existente se reapunta como tarea. HUMO_017 buscaba el botón «(propuesta)» y el humo de la cuenta del Director buscaba
+#   el nombre «_PROPUESTA.xlsx» y ese botón. Las líneas e2e/humo.spec.ts:277 y e2e/humo_r18.spec.ts:20-21 hoy son comentarios y
+#   ya no buscan esos textos (enmienda del 2026-12-11, T356).
+# - La guarda guardaDeLocalhost (e2e/comun.ts:245-262) se generaliza para que su mensaje no hable solo de la clasificación.
 #
-# Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan. P12 es una columna de max-w-3xl pegada a la izquierda
-# y no se desplaza a lo ancho a 375 px, el logo, el menú y el título no se mueven al pasar de pantalla (MASTER.md, sección
+# Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan. P12 es una columna de max-w-3xl centrada, como P1 a P7 y P11 desde la
+# 021 (enmienda del 2026-12-11, J-162; antes decía «pegada a la izquierda»), y no se desplaza a lo ancho a 375 px, el logo, el menú y el título no se mueven al pasar de pantalla (MASTER.md, sección
 # «Cambio del 2026-12-10, el ancho estable de la página»), el foco se ve con focus-visible y ningún estado depende solo del color.
 #
 # Conflictos y supuestos que ningún maestro del repo resuelve.
@@ -91,6 +93,9 @@ Característica: Humo del R-18 oficial de punta a punta
 
   # La profesora declara 12 calificados con 10 en los niveles 3 y 4.
   # 12 - 10 = 2, 10 de 12 = 83,3 %. Es igual o mayor que la meta de 80,0 %, así que el plan de acción es el de logro.
+  # Enmienda del 2026-12-11 (T356). El libro escribe el logro con un decimal del porcentaje, 83,3 %, es decir 0.833, igual que la
+  # E24 del R-17 de la sección y que la corrección D5 del PR 129. Antes decía 0.8333, 10 entre 12 sin redondear, y la primera
+  # corrida del humo contra la API local leyó 0.833.
   @spec022 @corte1 @US-287 @playwright
   Escenario: El curso de una sección descarga el R-18 con lo que declaró la profesora y sin análisis de la coordinación
     Dado que 999002 del 2026-2 tiene solo la sección 901 de "profesor.999002@example.invalid", con 12 calificados y 10 en los niveles 3 y 4
@@ -101,20 +106,22 @@ Característica: Humo del R-18 oficial de punta a punta
     Y P12 no ofrece campos de texto ni «Guardar declaración»
     Cuando la coordinación descarga el R-18 desde P12
     Entonces el archivo se llama "R018_999002_2026-2.xlsx"
-    Y la fila de la sección 901 de «I_y_II» trae 2, 10, 12 y 0.8333 (10 entre 12, con tolerancia de 0.0001), y el porcentaje del PI 5.1 es el mismo valor
+    Y la fila de la sección 901 de «I_y_II» trae 2, 10, 12 y 0.833 (83,3 %, con tolerancia de 0.0001), y el porcentaje del PI 5.1 es el mismo valor
     Y la celda del plan de acción de «III_y_IV» empieza con «¡Felicidades!»
     Y los cuadros A y B traen la causa y la acción que declaró la profesora
     Y D13 de «I_y_II» dice «Ana Prueba Uno» y D14 trae el día en que la profesora declaró, con el formato «dd/mm/yyyy»
 
   # El ancho estable se mide como en e2e/ancho_estable.spec.ts. En 1100 y 1920 px el contenido es una columna de max-w-3xl, que son
-  # 768 px, pegada a la izquierda del marco.
+  # 768 px, centrada en el marco (enmienda del 2026-12-11, J-162; antes decía «pegada a la izquierda»).
   @spec022 @corte1 @US-287 @playwright
   Escenario: P12 no desplaza la página a lo ancho ni mueve la cabecera en 375, 1100 y 1920 px
     Dado la API local con 999001 del 2026-2 con las dos secciones con el R-17 listo y el formulario del análisis del curso abierto
     Cuando "coordinacion.curso@example.invalid" abre P7 y después P12 en cada uno de los tres anchos
     Entonces el ancho desplazable de la página no supera su ancho visible en P12
     Y el logo, el menú y el título están en el mismo lugar en P7 y en P12
-    Y en 1100 y 1920 px el contenido de P12 no pasa de 768 px de ancho y queda alineado a la izquierda con el logo
+    # Enmienda del 2026-12-11 (T356). El paso decía «queda alineado a la izquierda con el logo» y contradecía J-162, la columna
+    # max-w-3xl centrada de MASTER.md del Front, así que ahora dice «queda centrado en el marco».
+    Y en 1100 y 1920 px el contenido de P12 no pasa de 768 px de ancho y queda centrado en el marco
     Y con la tecla Tab el foco se ve en los dos campos de texto y en el botón «Guardar declaración»
 
   @spec022 @corte1 @US-287 @playwright

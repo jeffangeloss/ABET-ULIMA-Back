@@ -517,7 +517,7 @@ def _cada_control_en_cero(ctx: Escenario, lista: str) -> None:
     consultas = _consultas_de_control()
     # Q16 y Q17 llegan con la spec 005, Q18 a Q21 con la spec 008 (FR-021), Q22 con la 016 y Q23 con la 017, y estos
     # escenarios nombran solo consultas de Q01 a Q14.
-    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25))]
+    assert sorted(consultas) == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26)]
     for nombre in lista.replace(" y ", ", ").split(", "):
         assert ctx.filas(consultas[nombre]) == [], f"{nombre} devuelve filas"
 
@@ -525,7 +525,7 @@ def _cada_control_en_cero(ctx: Escenario, lista: str) -> None:
 def _consultas_de_control() -> dict[str, str]:
     """Q01 a Q14 de controles_neon.sql, con la misma lectura que el conftest.py de esta carpeta."""
     texto = CONTROLES.read_text(encoding="utf-8")
-    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
+    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n((?:(?!\\echo).)*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     return {nombre: consulta.strip() for nombre, consulta in bloques}
 
 

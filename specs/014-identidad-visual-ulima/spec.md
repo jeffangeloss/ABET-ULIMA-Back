@@ -24,7 +24,8 @@ Los escenarios viven en `specs/014-identidad-visual-ulima/aceptacion/`, en espa�
 | Tokens de `src/index.css` | papel, tinta, tinta-suave, línea, borde-campo, institucional, institucional-hondo, pendiente-texto, pendiente-fondo, espera-fondo, `--font-sans`, `--font-titulo`, `--radius-tarjeta` y el token nuevo `marca` | Los nombres de los tokens, superficie, sobre-institucional, foco, ocre, ahora, hecho, corregir, error, aviso y confirmación |
 | `src/componentes/estilos.ts` | `boton`, `botonSecundario`, `campo` y `paresDeComponente` | `tarjeta`, la lista de `paresDeTexto` y el nombre de cada clase |
 | Encabezado de `src/App.tsx` | Fondo blanco de ancho completo, logo, nombre en mayúsculas, menú en mayúsculas con subrayado naranja y franja como borde de la página | El orden del foco, los rótulos del menú, el selector de periodo y `aria-current` |
-| `public/logo-ulima.svg` | Archivo nuevo, copia saneada del logo oficial | Ningún otro archivo de `public/` |
+| `public/logo-ulima.svg` | Archivo nuevo, copia saneada del logo oficial | Ningún otro archivo de `public/`, salvo el ícono de la pestaña que suma la enmienda J-184 |
+| `public/icono-abet.svg` e `index.html` | Desde la enmienda del 2026-12-11 (J-184), el ícono de la pestaña y su único enlace `rel="icon"` | El logo oficial, que no se recorta para la pestaña |
 | `Titulo.tsx` | Mayúsculas por CSS y negrita | El texto, el nivel 1 y el foco al montar |
 | Mensajes, espera y tarjetas de estado | Borde completo del color del tono en vez de la barra lateral | Sus roles `alert` y `status`, sus textos y sus colores de tono |
 | Tablas | Cabecera en mayúsculas de 12 px | Las columnas, su `scope` y la región que se desplaza |
@@ -39,10 +40,25 @@ Los escenarios viven en `specs/014-identidad-visual-ulima/aceptacion/`, en espa�
 Pedido de Jefferson del 2026-12-10, con una captura del ingreso del sistema de IQBF de la universidad: «cambia el login, por algo así». La captura muestra una tarjeta blanca centrada sobre un fondo claro, con el logo de la Universidad de Lima, una línea vertical y la sigla «IQBF» en grande, la frase del sistema en negrita, una franja naranja de lado a lado, los campos «Correo institucional» y «Contraseña» con su rótulo encima, un botón «Mostrar» junto a la contraseña, un botón naranja ancho «Ingresar» y el enlace «¿Olvidó su contraseña?» centrado debajo.
 
 - Q: ¿Qué cambia en P1? → A: P1 deja el encabezado común y el borde naranja de la página, y muestra una tarjeta centrada en la ventana. La cabecera de la tarjeta lleva el logo, una línea vertical, la sigla «ABET» en grande y la frase «Carga del R-17» en negrita, y debajo va la franja `marca` de lado a lado. El formulario conserva el correo, la contraseña e «Ingresar», con el rótulo «Correo institucional» y un botón «Mostrar» que deja ver la contraseña escrita (US-288, J-177).
-- Q: ¿De dónde salen la sigla y la frase? → A: Del nombre del sistema que muestran hoy la cabecera y el título del documento, «ABET ULIMA, carga del R-17» (`MarcaDelSistema` de `src/App.tsx` e `index.html` del Front). «ABET» ocupa el lugar de «IQBF», la frase toma el resto del nombre y «ULIMA» queda dicho por el logo. Las pantallas con sesión y P11 conservan el nombre completo en su encabezado.
+- Q: ¿De dónde salen la sigla y la frase? → A: Del nombre del sistema que muestran hoy la cabecera y el título del documento, «ABET ULIMA, carga del R-17» (`MarcaDelSistema` de `src/App.tsx` e `index.html` del Front). «ABET» ocupa el lugar de «IQBF», la frase toma el resto del nombre y «ULIMA» queda dicho por el logo. Las pantallas con sesión y P11 conservaban el nombre completo en su encabezado hasta la enmienda del 2026-12-11 (J-183), que lo deja en «ABET ULIMA».
 - Q: ¿Por qué no aparece «¿Olvidó su contraseña?»? → A: Ninguna historia lo respalda. La recuperación por correo con código (US-20 de la spec 001) espera el dominio y la cuenta de Resend de Jefferson, la spec 018 la deja fuera de su alcance y las cuentas se activan por enlace. En su lugar queda, dentro de la tarjeta y bajo el formulario, el párrafo de D-85 (US-166 de la spec 018), que manda a la coordinación de la carrera a quien olvidó su contraseña.
 - Q: ¿Qué pasa con el título «Ingreso»? → A: Sigue como el `h1` de P1 que recibe el foco al montarse, para que el lector de pantalla anuncie la pantalla, pero va oculto a la vista (`sr-only`), porque la captura no lo muestra y la cabecera de la tarjeta ya dice qué sistema es.
 - Q: ¿Qué no cambia? → A: La ruta del ingreso, los mensajes de la API, el correo que se conserva y la contraseña que se vacía tras un fallo (US-81 de la spec 008), el aviso de la sesión vencida, P4 oculta bajo el ingreso con su texto sin guardar (AD-22), los tokens, P11 y las pantallas con sesión. «Ingresar» sigue en `institucional` con texto blanco, porque el texto blanco sobre `marca` no llega a 4,5 a 1 (J-89).
+
+### Enmienda del 2026-12-11, el nombre del sistema sin «carga del R-17»
+
+Pedido de Jefferson del 2026-12-11, con una captura de la cabecera de P2 a P10 donde marca «, CARGA DEL R-17» junto a «ABET ULIMA»: «quita del título».
+
+- Q: ¿Qué cambia? → A: El nombre del sistema en la cabecera de las pantallas con sesión y de P11 (`MarcaDelSistema` de `src/App.tsx` del Front) y el título del documento (`index.html`) pasan de «ABET ULIMA, carga del R-17» a «ABET ULIMA» (J-183). Las mayúsculas siguen siendo de CSS (FR-007).
+- Q: ¿Qué no cambia? → A: La tarjeta de P1 conserva la sigla «ABET» y la frase «Carga del R-17» (FR-014 y J-177), que el pedido no nombra. El logo, el menú, la cuenta, «Salir» y el ancho de la cabecera quedan igual, y el asunto del correo de activación ya decía «ABET ULIMA».
+
+### Enmienda del 2026-12-11, el ícono de la pestaña
+
+Pedido de Jefferson del 2026-12-11, con una captura de la pestaña del navegador, que muestra el globo genérico junto al título: «qué logo sería bueno para el sistema? y qué título?». De las tres opciones dibujadas (la estrella de la universidad, barras con la meta y un monograma «A»), eligió la segunda: «aplica la opción 2».
+
+- Q: ¿Qué cambia? → A: La pestaña muestra el ícono `public/icono-abet.svg`, enlazado una sola vez desde `index.html` con `rel="icon"` y `type="image/svg+xml"` (J-184, FR-015). Es un cuadrado `institucional` (#C93C0C) con tres barras blancas que suben y una línea de la meta en `tinta` (#1D1D1B) que la tercera barra pasa y la segunda no, que es lo que el sistema muestra: el logro de cada sección frente a la meta.
+- Q: ¿Por qué no la estrella de la universidad? → A: La revisión de las historias la dejó fuera (C-14 y AD-158), porque ninguna historia la pedía y sumaba otro uso de la marca, cuyo permiso sigue en D-71. El ícono nuevo no usa la estrella ni el naranja `marca`, y la pestaña se distingue de las otras páginas de la universidad que el profesor tenga abiertas.
+- Q: ¿Qué no cambia? → A: El título del documento sigue siendo «ABET ULIMA» (J-183), el logo de la cabecera y de la tarjeta de P1 sigue siendo `public/logo-ulima.svg`, y no se suman tokens, archivos PNG ni ICO, ni recursos de otro dominio (FR-013).
 
 ### Session 2026-12-05
 
@@ -181,6 +197,7 @@ Como profesor o coordinación que entra al sistema, quiero un ingreso en una sol
 - **FR-012** Las guardias negativas de correos de `e2e/humo_resumen.spec.ts` ignoran mayúsculas (bandera `i`).
 - **FR-013** El Front no suma dependencias ni recursos de otro dominio, y la prueba de recursos de la spec 008 sigue en verde.
 - **FR-014** Enmienda del 2026-12-10 (US-288, J-177). Sin sesión, P1 es una tarjeta `tarjeta` sin relleno propio, de hasta 480 px de ancho, centrada en la ventana en horizontal y en vertical sobre el papel, sin el encabezado común ni el borde `marca` de la página. Su cabecera lleva `public/logo-ulima.svg` como `<img>` de 36 px de alto por debajo de 360 px, de 40 px desde 360 px y de 48 px desde 640 px, sin enlace y sin foco, una línea vertical `linea` y la sigla «ABET» en `font-titulo` negrita, y debajo la frase «Carga del R-17» en negrita. Sigue una franja `marca` de 4 px de lado a lado, oculta para el lector de pantalla. El cuerpo lleva el `h1` «Ingreso» oculto a la vista con el foco al montarse, el aviso de la sesión vencida, los campos «Correo institucional» y «Contraseña» con su rótulo encima, el botón secundario «Mostrar» junto a la contraseña, el mensaje de error, «Ingresar» a todo el ancho y el párrafo de D-85. «Mostrar» cambia el campo a texto y su texto a «Ocultar», con el nombre accesible «Mostrar contraseña» u «Ocultar contraseña» y `aria-controls` hacia el campo, y cada envío vuelve el campo a contraseña. Los campos y los botones de P1 miden al menos 44 px de alto. P1 no muestra «¿Olvidó su contraseña?» ni ningún enlace mientras US-20 siga pendiente.
+- **FR-015** Enmienda del 2026-12-11 (J-184). `index.html` enlaza un solo ícono, `<link rel="icon" type="image/svg+xml" href="/icono-abet.svg">`, servido desde el mismo origen. `public/icono-abet.svg` es un SVG de 16 por 16 unidades, de menos de 1 KB, con un cuadrado `institucional` de esquinas de 2 unidades, tres barras blancas de 2 unidades de ancho que suben desde la misma base y una línea de la meta en `tinta` de 1 unidad de alto, que la tercera barra cruza y sobre la que la segunda no llega. Solo usa #C93C0C, #FFFFFF y #1D1D1B; las barras y la línea llegan a 3 a 1 contra el cuadrado. No trae `<script>`, atributos `on…=`, `href`, `url(` ni `<image>`, ni la estrella ni el naranja `marca`.
 
 ## Key Entities
 
@@ -225,10 +242,12 @@ Los tokens del bloque `@theme` de `src/index.css`. Las razones las calcula la f�
 | J-93 | Paso actual y SIN_CARGA | `ocre` y el paso «Ahora» conservan su ámbar | Jefferson |
 | J-94 | Fusión | PR en borrador; después del 12-12, en el orden 012, 013 y 014 con rebase | Jefferson |
 | J-177 | P1 como el ingreso de IQBF (2026-12-10) | Tarjeta centrada con el logo, «ABET», «Carga del R-17», la franja, «Correo institucional» y «Mostrar», sin «¿Olvidó su contraseña?» (FR-014) | Jefferson |
+| J-183 | Nombre del sistema sin «carga del R-17» (2026-12-11) | La cabecera de la sesión, P11 y la pestaña del navegador dicen «ABET ULIMA»; la tarjeta de P1 no cambia | Jefferson |
+| J-184 | Ícono de la pestaña (2026-12-11) | Barras con la meta sobre el naranja `institucional`, sin la estrella ni el naranja `marca` (FR-015) | Jefferson |
 
 ## Fuera de alcance
 
-- El favicon con la estrella de la universidad (C-14), que ninguna historia pide.
+- El favicon con la estrella de la universidad (C-14 y AD-158), que ninguna historia pide. Desde la enmienda del 2026-12-11 (J-184) la pestaña lleva un ícono propio del sistema, sin la estrella ni el naranja `marca` (FR-015).
 - El menú de la coordinación en una sola fila a 1100 px, que ya ocupa dos filas en `develop`.
 - Alojar una DIN libre, como D-DIN, que exige cambiar J-59.
 - Cualquier cambio del Back, de la base, de Neon, de las rutas o de los textos.

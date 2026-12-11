@@ -28,11 +28,16 @@ Característica: Las siglas se explican una vez y el export tiene un solo nombre
   # Cambio del 2026-12-10 (spec 021, US-242). La lista de tarjetas sale de P4. El título decía «P4 explica el PI en el encabezado
   # de la tabla y en el nombre de la lista de tarjetas», y sus pasos sumaban «la lista de tarjetas tiene el nombre accesible «La
   # meta de cada Indicador de Desempeño (PI)»» y «el título de cada tarjeta sigue diciendo «PI 5.1», «PI 5.2» y «PI 5.3»».
+  # Cambio del 2026-12-11 (spec 021, J-181). La sección vuelve a tener una lista, la de la tarjeta del logro de cada PI, con el
+  # nombre accesible «El logro de cada Indicador de Desempeño (PI) frente a la meta». El título no cambia, y el escenario suma el
+  # paso «Y la única lista de la sección es «El logro de cada Indicador de Desempeño (PI) frente a la meta», sin rejilla de
+  # cuadritos» (tests/spec020/nivel_y_siglas.test.tsx del Front).
   @spec020 @corte1 @US-225 @delegado_a_vitest
   Escenario: P4 explica el PI en el encabezado de la tabla de niveles
     Dado el docente.varias@example.invalid con la 412 de 450002 publicada desde "sintetico_20262_450002_412.xlsx"
     Cuando abre «Resultado de la carga» de esa carga
     Entonces el primer encabezado de la tabla de niveles dice «Indicador de Desempeño (PI)»
+    Y la única lista de la sección es «El logro de cada Indicador de Desempeño (PI) frente a la meta», sin rejilla de cuadritos
 
   @spec020 @corte1 @US-225 @delegado_a_vitest
   Esquema del escenario: El título de P6 explica el SO para cada cuenta

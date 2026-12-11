@@ -360,7 +360,8 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
   Escenario: Declarar de nuevo quita el aviso y vuelve a ofrecer la descarga
     Dado que P12 de 999001 del 2026-2 muestra el aviso de análisis desactualizado
     Cuando la coordinación pulsa «Guardar declaración» y la ruta 31 responde 201
-    Y la ruta 29 simulada responde después con desactualizada falso
+    # 2026-12-11 (T353). Se quita «Y la ruta 29 simulada responde después con desactualizada falso»: P12 no vuelve a pedir la ruta 29
+    # después del 201 de la ruta 31, porque la respuesta trae lo declarado y la pantalla se apoya en ella.
     Entonces P12 deja de mostrar «El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.»
     Y ve el botón «Descargar el R-18»
 
