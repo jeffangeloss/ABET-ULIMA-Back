@@ -9,6 +9,7 @@ set -u
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 PREFLIGHT="$SCRIPTS/preflight.sh"
 PLANTILLA_REAL="$SCRIPTS/../plantillas/R017_ambiental_general.xlsx"
+PLANTILLA_REAL_R18="$SCRIPTS/../plantillas/R018_oficial.xlsx"
 PROTEGIDO_410="$SCRIPTS/../tests/datos_inventados/protegido_410.xlsx"
 GITIGNORE="$SCRIPTS/../.gitignore"
 T="$(mktemp -d)"
@@ -192,6 +193,22 @@ caso_por "plantilla con un código en el nombre de una hoja falla" "regla 2" bas
 caso_por "plantilla con un correo falla" "regla 2" bash -c "$CON_PLANTILLA; plantilla plantillas/R017_ambiental_general.xlsx correo; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
 caso "gitignore no ignora la plantilla en su ruta" 0 bash -c "cp '$GITIGNORE' .gitignore; ! git check-ignore -q plantillas/R017_ambiental_general.xlsx"
 caso "gitignore ignora otro .xlsx en plantillas/" 0 bash -c "cp '$GITIGNORE' .gitignore; git check-ignore -q plantillas/R017_capstone.xlsx"
+
+# Plantilla del R-18 oficial (T340, spec 022, US-269). Se admite como la del R-17, solo en su ruta exacta, y la regla 2 revisa
+# el texto de todas sus partes y sus correos. El libro mínimo de «plantilla» sirve para las dos plantillas.
+caso "plantilla del R-18 en su ruta pasa" 0 bash -c "$CON_PLANTILLA; plantilla plantillas/R018_oficial.xlsx limpia; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso "plantilla real del R-18 en su ruta pasa" 0 bash -c "mkdir -p plantillas; cp '$PLANTILLA_REAL_R18' plantillas/; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso "las dos plantillas reales juntas, en su ruta, pasan" 0 bash -c "mkdir -p plantillas; cp '$PLANTILLA_REAL' '$PLANTILLA_REAL_R18' plantillas/; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso "modo completo con la plantilla del R-18 versionada pasa" 0 bash -c "$CON_PLANTILLA; git checkout -qb plantilla_r18; plantilla plantillas/R018_oficial.xlsx limpia; echo e >> MEMORIA.md; git add -f -A; git commit -qm p --no-verify; bash scripts/preflight.sh"
+caso_por "otro .xlsx del R-18 en plantillas/ falla" "regla 1" bash -c "$CON_PLANTILLA; plantilla plantillas/R018_otra.xlsx limpia; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso_por "la plantilla del R-18 con otras mayúsculas falla" "regla 1" bash -c "$CON_PLANTILLA; plantilla plantillas/r018_oficial.xlsx limpia; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso_por "la plantilla del R-18 en otra carpeta falla" "regla 1" bash -c "$CON_PLANTILLA; mkdir -p plantillas/copia; plantilla plantillas/copia/R018_oficial.xlsx limpia; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso_por "plantilla del R-18 con un código que no empieza con 99 falla" "regla 2" bash -c "$CON_PLANTILLA; plantilla plantillas/R018_oficial.xlsx codigo_en_hoja; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso_por "plantilla del R-18 con un código en sus propiedades falla" "regla 2" bash -c "$CON_PLANTILLA; plantilla plantillas/R018_oficial.xlsx codigo_en_propiedades; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso_por "plantilla del R-18 con un correo falla" "regla 2" bash -c "$CON_PLANTILLA; plantilla plantillas/R018_oficial.xlsx correo; echo e >> MEMORIA.md; git add -f -A; bash scripts/preflight.sh --staged"
+caso "gitignore no ignora la plantilla del R-18 en su ruta" 0 bash -c "cp '$GITIGNORE' .gitignore; ! git check-ignore -q plantillas/R018_oficial.xlsx"
+caso "gitignore ignora otro .xlsx del R-18 en plantillas/" 0 bash -c "cp '$GITIGNORE' .gitignore; git check-ignore -q plantillas/R018_otra.xlsx"
+caso "gitignore ignora la plantilla del R-18 en otra carpeta" 0 bash -c "cp '$GITIGNORE' .gitignore; git check-ignore -q plantillas/copia/R018_oficial.xlsx"
 
 # Reglas de privacidad de la spec 008 (US-88). Los escenarios viven en guia_y_privacidad.feature y los corre pytest
 # en el Back; estos casos repiten los bordes con el mismo bloque de reglas en el Back y en el Front.

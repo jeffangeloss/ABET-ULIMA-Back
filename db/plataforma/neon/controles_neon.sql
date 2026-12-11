@@ -1,5 +1,5 @@
--- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017 y Q24 desde la spec 018 para la base de
--- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008, FR-018 y FR-023 de la spec 016, FR-057 de la spec 017 y FR-077 de la spec 018). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
+-- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017, Q24 desde la spec 018 y Q26 desde la spec 022 para la base de
+-- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008, FR-018 y FR-023 de la spec 016, FR-057 de la spec 017, FR-077 de la spec 018 y FR-158 de la spec 022). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
 -- db/pruebas/correr_pruebas.sh comprueba que no se aparten de ellas. Cada consulta debe devolver 0 filas.
 -- Se corre con el usuario abet_respaldo, de solo lectura, y la conexión directa, en cada rama de Neon.
 --
@@ -14,8 +14,10 @@
 -- conserva en Neon; si alguien lo revoca, el archivo se detiene con permiso denegado y la salida 3 hasta que abet_respaldo
 -- reciba la concesión (revisión del 2026-12-09). Q24 lee la tabla de enlaces de activación de V1_18 y corre solo si la base ya la tiene, así que en una base de V1_17
 -- o anterior se omite sin error. Q24 devuelve el usuario_id y el motivo, nunca un correo ni un hash. Q25 es informativa, como Q15 de pruebas.sql: cuenta
--- las contraseñas de personas reales que ningún enlace reemplazó, no entra en la suma de ceros y corre con Q24. Al final informa si las veintitrés consultas
--- de ceros devuelven 0 filas, con Q22, Q23 y Q24 en la suma. El texto del RESULTADO nombra Q01 a Q14 y Q16 a Q24 desde V1_18,
+-- las contraseñas de personas reales que ningún enlace reemplazó, no entra en la suma de ceros y corre con Q24. Q26 lee las cinco tablas del análisis del curso de V1_19 y corre solo si la base
+-- ya las tiene, así que en una base de V1_18 o anterior se omite sin error («Q26 espera a V1_19»). Q26 devuelve la tabla, el periodo_id, el asignatura_id y un motivo (R18_DECLARACION_SIN_FOTO,
+-- R18_DECLARACION_DE_UNA_SECCION o R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Al final informa si las veinticuatro consultas
+-- de ceros devuelven 0 filas, con Q22, Q23, Q24 y Q26 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
 -- Q01 a Q14 y Q16 a Q23 con V1_17 pero sin V1_18, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
 -- si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra
@@ -215,10 +217,38 @@ SELECT to_regclass('acceso.enlace_activacion') IS NOT NULL AS con_v1_18 \gset
 \set q24 0
 \endif
 
-SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24) = 0
+SELECT to_regclass('abet.r18_declaracion') IS NOT NULL AS con_v1_19 \gset
+\if :con_v1_19
+\echo 'Q26. Fila del análisis del curso que la aplicación nunca deja: declaración sin la foto de sus secciones o con la de una sola, o texto con un código o un correo (spec 022).'
+ SELECT 'r18_declaracion' AS tabla, d.periodo_id, d.asignatura_id, 'R18_DECLARACION_SIN_FOTO' AS motivo
+ FROM abet.r18_declaracion d
+ WHERE NOT EXISTS (SELECT 1 FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id)
+ UNION ALL
+ SELECT 'r18_declaracion', d.periodo_id, d.asignatura_id, 'R18_DECLARACION_DE_UNA_SECCION'
+ FROM abet.r18_declaracion d
+ WHERE (SELECT count(*) FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id) = 1
+ UNION ALL
+ SELECT 'r18_borrador_pi', b.periodo_id, b.asignatura_id, 'R18_TEXTO_CON_CODIGO'
+ FROM abet.r18_borrador_pi b
+ WHERE b.causa ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+    OR b.accion ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+ UNION ALL
+ SELECT 'r18_declaracion_pi', p.periodo_id, p.asignatura_id, 'R18_TEXTO_CON_CODIGO'
+ FROM abet.r18_declaracion_pi p
+ WHERE p.causa ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+    OR p.accion ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+';
+\set q26 :ROW_COUNT
+\else
+\echo 'Q26 espera a V1_19 (spec 022), que esta base todavía no tiene.'
+\set q26 0
+\endif
+
+SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26) = 0
        AS controles_en_cero \gset
 \if :controles_en_cero
-    \if :con_v1_18
+    \if :con_v1_19
+        \echo 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas.'
+    \elif :con_v1_18
         \echo 'RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.'
     \elif :con_v1_17
         \echo 'RESULTADO: Q01 a Q14 y Q16 a Q23 devuelven 0 filas.'

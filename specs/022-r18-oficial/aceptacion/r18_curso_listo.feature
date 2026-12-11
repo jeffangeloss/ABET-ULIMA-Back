@@ -189,8 +189,9 @@ Característica: Curso listo para el R-18 oficial
     Y declaracion trae declarada_en «2026-12-05T10:15:00-05:00»
     Y la respuesta no trae el nombre ni el correo de quien declaró
 
+  # 2026-12-11. Renombrado: el título repetía el de p12_entrada_y_estados.feature, que el Front liga a una prueba de Vitest.
   @spec022 @corte1 @US-261
-  Escenario: Sin la declaración del profesor el curso de una sección no está completo
+  Escenario: Sin la declaración del profesor la sección única del curso no está completa
     Dado que la sección 901 de 999002 tiene la carga 601 PUBLICADA y ninguna declaración
     Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
     Entonces la respuesta trae listo falso, una_seccion verdadero, faltan 1 y total 1

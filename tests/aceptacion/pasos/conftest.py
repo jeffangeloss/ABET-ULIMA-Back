@@ -172,6 +172,9 @@ VARIANTES = {
     # Spec 018. Los datos de 2026-2 con las migraciones hasta V1_17, la base de partida de V1_18 (US-173).
     "antes_de_v1_18": {"hasta": (1, 17)},
     "antes_de_v1_18_sin_rol": {"hasta": (1, 17), "rol_app": False},
+    # --- Spec 022 (T320, base). Los datos de 2026-2 con las migraciones hasta V1_18, la base de partida de V1_19 (US-262). ---
+    "antes_de_v1_19": {"hasta": (1, 18)},
+    # --- fin del bloque de la spec 022 (base) ---
 }
 
 
@@ -1347,17 +1350,17 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
 # Entonces, consultas de control Q01 a Q14 y, desde la spec 008, Q18 a Q21
 
 # controles_neon.sql trae siempre Q01 a Q14 y admite Q16 y Q17 de la spec 005, Q18 a Q21 de la spec 008 (FR-021),
-# Q22 de la spec 016, Q23 de la spec 017 y Q24 de la spec 018 (Q25 es informativa y no lleva \set).
+# Q22 de la spec 016, Q23 de la spec 017, Q24 de la spec 018 y Q26 de la spec 022 (Q25 es informativa y no lleva \set).
 # Q15 vive solo en db/pruebas/pruebas.sql.
 CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
-CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 25)}
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 25)} | {"Q26"}
 CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
 
 
 def consultas_de_control() -> dict[str, str]:
     """Consultas de controles_neon.sql, copia literal de las de db/pruebas/pruebas.sql."""
     texto = CONTROLES.read_text(encoding="utf-8")
-    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
+    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n((?:(?!\\echo).)*?);\n\\set q[0-9]{2} :ROW_COUNT", texto, flags=re.S)
     return {nombre: consulta.strip() for nombre, consulta in bloques}
 
 
@@ -2353,3 +2356,196 @@ def _sigue_sin_fallos_018(ctx: Escenario) -> None:
 def _registro_sin_secretos_018(ctx: Escenario) -> None:
     mensajes = [r.getMessage() for r in E.registro(ctx).records]
     assert not [m for m in mensajes if E.CLAVE in m or E.token(ctx, "T1") in m or E.hash_de(E.token(ctx, "T1")) in m]
+
+
+# --- Spec 022 (T330 a T334, el estado del curso, la vigencia y las rutas 29 a 31). Pasos que comparten r18_curso_listo.feature,
+# analisis_vigencia.feature y analisis_borrador_y_declaracion.feature. Los de cada .feature viven en su módulo. ---
+
+VALORES_022 = {"verdadero": True, "falso": False, "nulo": None}
+# Una clave y su valor en el texto de un paso, como «listo verdadero», «faltan 0» o «bloqueo REGLAS_DISTINTAS», y su forma con «es».
+_CAMPO_022 = re.compile(r"\b(?P<clave>[a-z_]+)(?: es)? (?P<valor>verdadero|falso|nulo|[0-9]+|[A-Z][A-Z_0-9]+)\b")
+
+
+def campos_022(cuerpo: dict[str, Any], texto: str) -> None:
+    """Compara con el cuerpo cada «clave valor» del texto, y falla si el texto trae algo que no sea uno de ellos."""
+    resto = _CAMPO_022.sub("", texto)
+    assert re.fullmatch(r"[\s,y]*", resto), f"el paso trae algo que no es «clave valor»: {resto!r}"
+    encontrados = list(_CAMPO_022.finditer(texto))
+    assert encontrados, texto
+    for campo in encontrados:
+        valor = campo["valor"]
+        esperado = VALORES_022[valor] if valor in VALORES_022 else int(valor) if valor.isdigit() else valor
+        assert campo["clave"] in cuerpo, f"la respuesta no trae {campo['clave']}: {sorted(cuerpo)}"
+        assert cuerpo[campo["clave"]] == esperado, f"{campo['clave']} vale {cuerpo[campo['clave']]!r} y se esperaba {esperado!r}"
+
+
+@then(parsers.re(r"la respuesta es 200 con (?P<texto>(?:listo|puede_editar|desactualizada|una_seccion|faltan|total|bloqueo) .+)"))
+def _respuesta_200_con_campos_022(ctx: Escenario, texto: str) -> None:
+    assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    campos_022(ctx.respuesta.json(), texto)
+
+
+@then(parsers.re(r"la respuesta trae (?P<texto>(?:listo|desactualizada|una_seccion|faltan|total|bloqueo) .+)"))
+def _respuesta_trae_campos_022(ctx: Escenario, texto: str) -> None:
+    assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    campos_022(ctx.respuesta.json(), texto)
+
+
+@then(parsers.re(r"(?P<texto>(?:puede_editar|desactualizada|borrador|declaracion) es (?:verdadero|falso|nulo)"
+                 r"(?: y (?:puede_editar|desactualizada|borrador|declaracion) es (?:verdadero|falso|nulo))*)"))
+def _campos_es_022(ctx: Escenario, texto: str) -> None:
+    campos_022(ctx.respuesta.json(), texto)
+
+
+@then(parsers.re(r"la respuesta es (?P<codigo>[0-9]+) con el detail «(?P<detail>[^»]+)»"))
+def _respuesta_con_detail_022(ctx: Escenario, codigo: str, detail: str) -> None:
+    assert ctx.respuesta.status_code == int(codigo), ctx.respuesta.text
+    assert ctx.respuesta.json()["detail"] == detail
+
+# Pasos de los tres .feature de la spec 022 que repiten sus Antecedentes y sus escenarios. Las cláusulas que siguen a «tienen el R-17
+# completo» se leen una por una, para que cada frase del .feature tenga su propio efecto y ninguna se pase por alto.
+
+SEIS_PI_022 = ("1.1", "1.2", "1.3", "2.1", "2.2", "3.1")
+
+
+def _version_del_borrador_022(ctx: Escenario, version: str) -> None:
+    mundo = C.mundo_de(ctx)
+    C.guardar_borrador_022(ctx.api.dueno, mundo, int(version))
+
+
+def _borrador_con_textos_022(ctx: Escenario, textos: dict[str, tuple[str | None, str | None]]) -> None:
+    mundo = C.mundo_de(ctx)
+    C.guardar_borrador_022(ctx.api.dueno, mundo, 1, textos)
+
+
+def _sin_calificados_en_el_pi_2_1_022(ctx: Escenario) -> None:
+    """Las mediciones del PI 2.1 de 999001 quedan SIN_EVIDENCIA, así que el PI 2.1 no tiene calificados en el curso."""
+    mundo = C.mundo_de(ctx)
+    cargas = [mundo["carga"][r] for r in (501, 502, 503)]
+    ctx.api.dueno.execute("UPDATE abet.medicion SET estado_evidencia = 'SIN_EVIDENCIA', nivel_original = NULL"
+                          " WHERE pi_id = %s AND carga_id = ANY(%s)", (mundo["pi"]["2.1"], cargas))
+    assert ctx.uno("SELECT count(*) FROM abet.medicion WHERE pi_id = %s AND estado_evidencia = 'CALIFICADO'"
+                   " AND carga_id = ANY(%s)", mundo["pi"]["2.1"], cargas) == 0
+
+
+_CLAUSULAS_022 = [
+    (r"el curso no tiene borrador",
+     lambda ctx, m: ctx.uno("SELECT count(*) FROM abet.r18_borrador") == 0 or pytest.fail("el curso ya tiene borrador")),
+    (r"el periodo vigente es 2026-2", lambda ctx, m: ctx.api.ajustes.periodo_vigente == "2026-2" or pytest.fail("periodo")),
+    (r"el borrador(?: completo)? está en la versión (?P<v>[0-9]+)(?: con los textos del borrador completo)?",
+     lambda ctx, m: _version_del_borrador_022(ctx, m["v"])),
+    (r"el curso tiene el borrador completo en la versión (?P<v>[0-9]+)", lambda ctx, m: _version_del_borrador_022(ctx, m["v"])),
+    (r"el plan de 999001 no incluye el PI 3\.1",
+     lambda ctx, m: ctx.uno("SELECT count(*) FROM abet.plan_medicion pm JOIN abet.pi p USING (pi_id) WHERE p.codigo = '3.1'"
+                            " AND pm.asignatura_id = %s", C.mundo_de(ctx)["asignatura"]["999001"]) == 0 or pytest.fail("plan")),
+    (r"ninguna sección tiene calificados en el PI 2\.1", lambda ctx, m: _sin_calificados_en_el_pi_2_1_022(ctx)),
+    (r"el curso no tiene ningún borrador",
+     lambda ctx, m: ctx.uno("SELECT count(*) FROM abet.r18_borrador") == 0 or pytest.fail("el curso ya tiene borrador")),
+    (r"el borrador trae el PI 1\.1 sin causa",
+     lambda ctx, m: _borrador_con_textos_022(ctx, {"1.1": (None, "Acción del PI 1.1"), "2.1": C.TEXTOS_BORRADOR_022["2.1"]})),
+    (r"el borrador trae el PI 2\.1 con la acción (?P<cual>vacía|de solo espacios)",
+     lambda ctx, m: _borrador_con_textos_022(ctx, {"1.1": C.TEXTOS_BORRADOR_022["1.1"],
+                                                  "2.1": (C.TEXTOS_BORRADOR_022["2.1"][0], "" if m["cual"] == "vacía" else "   ")})),
+    (r"el borrador trae solo el PI 1\.1, y el PI 2\.1 tiene calificados",
+     lambda ctx, m: _borrador_con_textos_022(ctx, {"1.1": C.TEXTOS_BORRADOR_022["1.1"]})),
+]
+
+
+def aplicar_clausulas_022(ctx: Escenario, resto: str) -> None:
+    """Aplica en orden las cláusulas de resto, y falla si alguna no es una de las que el arnés conoce."""
+    resto = resto.strip()
+    while resto:
+        resto = re.sub(r"^(?:,\s*)?(?:y\s+)?(?:que\s+)?", "", resto)
+        for patron, aplicar in _CLAUSULAS_022:
+            if (m := re.match(patron, resto)):
+                aplicar(ctx, m)
+                resto = resto[m.end():].strip()
+                break
+        else:
+            raise AssertionError(f"el arnés no conoce la cláusula «{resto}»")
+
+
+@given(parsers.re(r"que las tres secciones de 999001 tienen el R-17 completo(?: en 2026-2)?(?P<resto>.*)"))
+def _tres_secciones_completas_022(ctx: Escenario, resto: str) -> None:
+    mundo = C.mundo_de(ctx)
+    assert sorted(mundo["carga"]) == [501, 502, 503, 601] and sorted(mundo["r17"]) == [701, 702, 703, 801]
+    assert ctx.uno("SELECT count(*) FROM abet.mejora_declaracion WHERE carga_id = ANY(%s)",
+                   [mundo["carga"][r] for r in (501, 502, 503)]) == 3
+    aplicar_clausulas_022(ctx, resto)
+
+
+@given(parsers.re(r"que la revisión de códigos de la API está desactivada en la prueba y las tres secciones de 999001 tienen el "
+                  r"R-17 completo"))
+def _sin_revision_de_codigos_022(ctx: Escenario) -> None:
+    """La API deja pasar un código de estudiante en el texto, para que sea el CHECK de la base quien lo rechace."""
+    from app.rutas import mejora
+
+    C.mundo_de(ctx)
+    ctx.request.getfixturevalue("monkeypatch").setattr(mejora, "CODIGO_O_CORREO", re.compile(r"(?!x)x"))
+
+
+@given(parsers.re(r"que ninguna sección de 999001 tiene mediciones calificadas del PI 2\.1 y las tres secciones tienen el R-17 completo"))
+def _ninguna_seccion_con_calificados_022(ctx: Escenario) -> None:
+    C.mundo_de(ctx)
+    _sin_calificados_en_el_pi_2_1_022(ctx)
+
+
+@given(parsers.re(r"que (?:el borrador(?: completo)?(?: de 999001)?|la coordinación guardó el borrador de 999001) "
+                  r"(?:está )?en la versión (?P<v>[0-9]+)(?: con los textos (?:del borrador completo|de los PI 1\.1 y 2\.1))?"))
+def _borrador_en_la_version_022(ctx: Escenario, v: str) -> None:
+    _version_del_borrador_022(ctx, v)
+
+
+@given(parsers.re(r'que "(?P<correo>[^"]+)" guardó el borrador de 999001 en la versión (?P<v>[0-9]+)'))
+def _cuenta_guardo_el_borrador_022(ctx: Escenario, correo: str, v: str) -> None:
+    mundo = C.mundo_de(ctx)
+    C.guardar_borrador_022(ctx.api.dueno, mundo, int(v), correo=correo)
+    ctx.extras["con_sesion"] = correo
+
+
+@when(parsers.re(r'(?:"(?P<correo>[^"]+)" |la misma cuenta )?pide la ruta 29 de (?P<asignatura>[0-9]+)(?: en (?P<periodo>[0-9]{4}-[0-9]))?'))
+def _pide_la_ruta_29_022(ctx: Escenario, correo: str | None, asignatura: str, periodo: str | None) -> None:
+    C.pedir_29(ctx, correo, periodo or "2026-2", asignatura)
+
+
+# Pasos de la ruta 29 que usan dos .feature de la 022: una sección de 999002 y los motivos de cada sección.
+
+@given("que 999002 tiene solo la sección 901, con su carga PUBLICADA y su declaración vigente completa")
+def _una_seccion_completa_022(ctx: Escenario) -> None:
+    mundo = C.mundo_de(ctx)
+    assert ctx.uno("SELECT count(*) FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)"
+                   " WHERE a.codigo = '999002'") == 1
+    assert ctx.uno("SELECT estado FROM abet.carga WHERE carga_id = %s", mundo["carga"][601]) == "PUBLICADA"
+
+
+@given(parsers.re(r"que 999002 tiene solo la sección 901 con su R-17 completo"))
+def _una_seccion_con_r17_022(ctx: Escenario) -> None:
+    _una_seccion_completa_022(ctx)
+
+
+def _secciones(ctx: Escenario) -> dict[str, dict[str, Any]]:
+    return {s["numero"]: s for s in ctx.respuesta.json()["secciones"]}
+
+
+@then(parsers.re(r"la (?P<numeros>[0-9]+(?:(?:, | y )la [0-9]+)*) traen? (?:listo (?P<listo>verdadero|falso) y )?motivo "
+                 r"(?P<motivo>nulo|[A-Z_]+)"))
+def _seccion_con_motivo(ctx: Escenario, numeros: str, listo: str | None, motivo: str) -> None:
+    secciones = _secciones(ctx)
+    esperado_motivo = None if motivo == "nulo" else motivo
+    esperado_listo = (listo == "verdadero") if listo is not None else (esperado_motivo is None)
+    for numero in [n for n in numeros.replace(" y la ", ", la ").replace("la ", "").split(", ")]:
+        assert secciones[numero]["motivo"] == esperado_motivo, secciones[numero]
+        assert secciones[numero]["listo"] is esperado_listo, secciones[numero]
+
+
+@given('que "coordinacion.otra@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y solo el curso 999003 en su alcance')
+def _otra_coordinacion_022(ctx: Escenario) -> None:
+    C.mundo_de(ctx)
+    assert ctx.filas("SELECT a.codigo FROM acceso.coordinacion_alcance ca JOIN abet.asignatura a USING (asignatura_id)"
+                     " JOIN acceso.usuario_autorizado u USING (usuario_id) WHERE u.correo = %s",
+                     "coordinacion.otra@example.invalid") == [("999003",)]
+    ctx.sesion("coordinacion.otra@example.invalid")
+    ctx.extras["con_sesion"] = "coordinacion.otra@example.invalid"
+
+
+# --- fin del bloque de la spec 022 (T330 a T334) ---

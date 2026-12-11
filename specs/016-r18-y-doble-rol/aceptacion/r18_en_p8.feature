@@ -13,44 +13,30 @@
 # - Los textos del botón, de la espera y del aviso son propuestas, y antes de construir pasan por ui-con-nombre,
 #   ui-ux-pro-max y design-system/abet-ulima/MASTER.md del Front.
 # - Que un PROFESOR no llega a P8 ya lo prueba tests/spec009/resumen_del_curso.test.tsx, que queda como regresión.
+#
+# Retirada del 2026-12-10, spec 022 (US-279 y US-286). El botón de P8 pasa a «Ver el R-18 del curso» y abre P12, y la descarga
+# con sus estados y errores vive en P12. Los cinco escenarios de este archivo se retiran, y cada uno deja su comentario con el
+# escenario que lo reemplaza en specs/022-r18-oficial/aceptacion/p12_entrada_y_estados.feature. El texto anterior de cada
+# escenario está en el historial de git.
 
 Característica: Descarga del R-18 desde P8
   Como coordinación, quiero descargar el R-18 propuesto desde P8, para no salir de la pantalla del resumen del curso.
 
-  @spec016 @corte1 @US-132 @delegado_a_vitest
-  Escenario: La coordinación ve en P8 el botón del R-18 con su aviso de propuesta
-    Dado que "direccion.amb@example.invalid" abre P8 de 450002 del 2026-2 con la respuesta simulada de la ruta 20
-    Entonces ve el botón secundario «Descargar el R-18 del curso (propuesta)»
-    Y ve un aviso que dice que el formato no es la plantilla oficial del R-18 de la carrera
+  # El escenario «La coordinación ve en P8 el botón del R-18 con su aviso de propuesta» se retira el 2026-12-10 con la spec 022
+  # (US-132), porque el botón «Descargar el R-18 del curso (propuesta)» y su aviso salen de P8. Lo reemplaza «P8 con un curso y
+  # un periodo ofrece la entrada a P12 y no la descarga propuesta».
 
-  @spec016 @corte1 @US-132 @delegado_a_vitest
-  Escenario: El botón se deshabilita mientras se arma el archivo
-    Dado que la ruta 22 todavía no responde
-    Cuando la coordinación pulsa «Descargar el R-18 del curso (propuesta)» en P8
-    Entonces el botón dice «Preparando el R-18…» y está deshabilitado
-    Y una región role="status" lo anuncia
+  # El escenario «El botón se deshabilita mientras se arma el archivo» se retira el 2026-12-10 con la spec 022 (US-132), porque
+  # la descarga pasa a P12. La reemplaza «La descarga prepara el libro y lo guarda con el nombre oficial».
 
-  @spec016 @corte1 @US-132 @delegado_a_vitest
-  Esquema del escenario: Un error de la ruta 22 muestra el detail de la API
-    Dado que la ruta 22 responde <estado> con el detail «<detail>»
-    Cuando la coordinación pulsa el botón del R-18 en P8
-    Entonces ve un mensaje de error con «<detail>»
-    Y el botón vuelve a estar habilitado
+  # El escenario «Un error de la ruta 22 muestra el detail de la API» se retira el 2026-12-10 con la spec 022 (US-132), porque
+  # los errores de la descarga pasan a P12 con los textos nuevos de la ruta 22. Lo reemplaza «Un error de la ruta 22 se escribe
+  # debajo del botón con el detail de la API».
 
-    Ejemplos:
-      | estado | detail                                                           |
-      | 409    | Ninguna sección del curso tiene una carga publicada para el R-18. |
-      | 403    | Esta página es de la Coordinación.                               |
+  # El escenario «Sin respuesta del servicio P8 lo dice sin inventar un archivo» se retira el 2026-12-10 con la spec 022
+  # (US-132), porque la descarga pasa a P12. La reemplaza «Una respuesta que no es un libro de Excel no se entrega como
+  # archivo».
 
-  @spec016 @corte1 @US-132 @delegado_a_vitest
-  Escenario: Sin respuesta del servicio P8 lo dice sin inventar un archivo
-    Dado que la ruta 22 falla por la red
-    Cuando la coordinación pulsa el botón del R-18 en P8
-    Entonces ve un mensaje de error con «El servicio no respondió. Intente de nuevo.»
-    Y no se guarda ningún archivo
-
-  @spec016 @corte1 @US-132 @delegado_a_vitest
-  Escenario: Un nombre de archivo que no cumple el patrón se reemplaza por el nombre por defecto
-    Dado que la ruta 22 responde 200 con un libro y un Content-Disposition con el nombre «../R018 raro.xlsx»
-    Cuando la coordinación pulsa el botón del R-18 en P8 de 450002 del 2026-2
-    Entonces el archivo se guarda como «R018_450002_2026-2_PROPUESTA.xlsx»
+  # El escenario «Un nombre de archivo que no cumple el patrón se reemplaza por el nombre por defecto» se retira el 2026-12-10
+  # con la spec 022 (US-132), porque el nombre por defecto pierde el sufijo _PROPUESTA y la descarga pasa a P12. Lo reemplaza
+  # «Un nombre que no cumple el patrón se reemplaza por el nombre por defecto sin la marca de propuesta».

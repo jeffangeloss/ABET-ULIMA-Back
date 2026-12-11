@@ -120,6 +120,17 @@ Característica: Hojas oficiales del R-18
     Y F70 guarda 0.75, porque 30 de los 40 calificados logran
     # 16 + 14 = 30 logrados de 20 + 20 = 40 calificados = 75,0 %, y los 5 SIN_EVIDENCIA no cuentan.
 
+  # Corrección del PR 129 (D5). 4 + 14 = 18 calificados, y los 2 SIN_EVIDENCIA no cuentan, así que H dice 18 y no los 20 alumnos de
+  # la sección. Es la fórmula del adjunto, H = F + G, y la E24 de su R-17 da 14 de 18 = 77,8 %, con el porcentaje redondeado a un decimal. Los escenarios anteriores o no traen
+  # ningún SIN_EVIDENCIA o los traen todos, y en los dos casos el total de alumnos y los calificados coinciden.
+  @spec022 @corte1 @US-270
+  Escenario: Una sección con calificados y con alumnos SIN_EVIDENCIA suma solo a los calificados en H
+    Dado que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo, y mide el PI 5.1 con 4 calificados en los niveles 1 y 2, 14 en los niveles 3 y 4 y 2 SIN_EVIDENCIA
+    Cuando la coordinación descarga el R-18 de 999002 y el R-17 de su única sección
+    Entonces la fila 26 de "I_y_II" dice 901 en B, 4 en F, 14 en G y 18 en H
+    Y I26 guarda 0.778, 14 de 18 calificados con un decimal de porcentaje, y es igual a E24 de "Cursos de Carrera" del R-17 de la 901
+    Y H26 no cuenta a los 2 estudiantes SIN_EVIDENCIA y no dice 20
+
   @spec022 @corte1 @US-270
   Escenario: Un PI que ningún alumno califica en todo el curso deja vacío el total de su bloque
     Dado que 999001 mide los PI 5.1 y 5.2 en 2026-2 con las secciones 901, 902 y 903 completas y el análisis del curso declarado
@@ -234,26 +245,48 @@ Característica: Hojas oficiales del R-18
     Y el título II sigue en B22 y los bloques empiezan en las filas 24 y 73, con totales en F70 y F119
     Y el área de impresión de "I_y_II" llega hasta la fila 119
 
-  # Los 7 PI del curso salen de la unión de los planes de las dos cargas, cada una dentro de las seis filas de su R-17.
-  # Una sola carga de siete PI daría antes el 409 del escenario siguiente, porque r17.disponibilidad() la rechaza con
-  # SUPERA_PLANTILLA (abet_carga/r17.py:293-294), así que este es el único caso en que se alcanza el 422.
+  # Revisión del 2026-12-10, hallazgos de impresión y de vista. El adjunto trae «ajustar a una página» (fitToPage) sin fitToHeight, y
+  # Excel toma 1 por omisión, así que un área de 319 filas se encogía a una sola hoja A4 y no se leía. El libro la ajusta al ancho y
+  # deja el alto libre (fitToHeight 0). La vista de I_y_II venía guardada en B64, en medio del primer bloque, y el libro abre en A1.
   @spec022 @corte1 @US-271
-  Escenario: Un curso que mide siete PI en total responde 422 y no recibe un libro truncado
-    Dado que el plan de 999001 en 2026-2 tiene los PI 4.1, 4.2, 4.3, 5.1, 5.2, 5.3 y 6.1
-    Y que la sección 901 tiene una carga PUBLICADA con los PI 4.1 a 5.3, seis en total, y su declaración completa
-    Y que la sección 902 tiene una carga PUBLICADA con los PI 5.1, 5.2, 5.3 y 6.1, y su declaración completa
-    Y que el análisis del curso está declarado
+  Escenario: Las dos hojas se imprimen a todo el ancho de la página en las hojas que haga falta y abren en la primera celda
+    Dado que 999001 mide los PI 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3 en 2026-2 con las secciones 901 y 902 completas y el análisis del curso declarado
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces "I_y_II" y "III_y_IV" se ajustan a una página de ancho y a las de alto que hagan falta
+    Y "I_y_II" y "III_y_IV" abren con su primera celda a la vista, en A1
+
+  # Revisión del 2026-12-10. El plan de medición se guarda por carrera, y las secciones de las cargas son de una sola carrera
+  # (409 de varias carreras en otro caso), así que el libro lleva los PI del plan de esa carrera. Los PI de otra carrera del mismo
+  # curso (abet.plan_medicion, uq_plan_medicion) no entran: saldrían con el código solo, sin descripción ni instrumento.
+  @spec022 @corte1 @US-271
+  Escenario: El plan de otra carrera no suma PI sin descripción al libro
+    Dado que 999001 mide los PI 5.1 y 5.2 en 2026-2 con las secciones 901, 902 y 903 completas y el análisis del curso declarado
+    Y que el plan de 999001 en 2026-2 trae además los PI 1.1 y 2.1 de la carrera IND, sin cargas de esa carrera
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces la sección I de "I_y_II" lleva solo los PI 5.1 en B19 y 5.2 en B20, y los bloques empiezan en las filas 24 y 73
+    Y "III_y_IV" lleva solo los PI 5.1 en B7 y 5.2 en B8
+    Y ninguna hoja menciona los PI 1.1 ni 2.1
+
+  # Revisión del 2026-12-10. Un curso de siete PI no se alcanza con datos. Cada carga cuenta como PI suyos todos los del plan de su
+  # carrera (abet.v_r17_por_pi trae una fila por PI del plan, abet_carga/r17.py:215), así que con un plan de siete PI cada sección
+  # queda en SUPERA_PLANTILLA y el 409 de R-17 pendientes llega antes (escenario siguiente). El 422 es la guarda que AD-351 deja en la
+  # ruta 22 por si el plan que lee el sistema trae más de seis PI, y este escenario fuerza esa lectura sin tocar r17.py.
+  @spec022 @corte1 @US-271
+  Escenario: Si el plan que lee el sistema trae siete PI la ruta 22 responde 422 y no entrega un libro truncado
+    Dado que 999001 mide los PI 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3 en 2026-2 con las secciones 901 y 902 completas y el análisis del curso declarado
+    Y que la lectura del plan del curso trae además el PI 6.1
     Cuando la coordinación pide el R-18 de 999001
     Entonces la respuesta es 422 con el detail "El curso mide 7 PI y el R-18 admite hasta 6." (propuesta)
     Y la respuesta no es un archivo .xlsx y no trae Content-Disposition
 
   # El texto del 409 es el de US-267 (notas_spec022/candidatas_d.md, C-291), propuesta que pasa por textos.md.
   @spec022 @corte1 @US-271
-  Escenario: Una carga de siete PI deja el R-17 de su sección pendiente y no se entrega el libro
-    Dado que la sección 901 de 999001 tiene una carga PUBLICADA con siete PI y su declaración vigente
-    Y que la sección 902 tiene una carga PUBLICADA con seis PI y su declaración completa
+  Escenario: Un plan de siete PI deja el R-17 de cada sección pendiente y no se entrega el libro
+    Dado que el plan de 999001 en 2026-2 tiene los PI 4.1, 4.2, 4.3, 5.1, 5.2, 5.3 y 6.1
+    Y que las secciones 901 y 902 tienen una carga PUBLICADA y su declaración completa
+    Y que el análisis del curso está declarado
     Cuando la coordinación pide el R-18 de 999001
-    Entonces la respuesta es 409 con el detail "Faltan R-17 del curso en el periodo (completos 1 de 2). El R-18 se arma cuando todos están completos." (propuesta)
+    Entonces la respuesta es 409 con el detail "Faltan R-17 del curso en el periodo (completos 0 de 2). El R-18 se arma cuando todos están completos." (propuesta)
     Y la respuesta no es un archivo .xlsx
     Y la respuesta no es un 422
 
@@ -300,6 +333,18 @@ Característica: Hojas oficiales del R-18
     Y que el PI 5.3 tiene 4 y 16 en la 901, 4 y 16 en la 902 y 8 y 32 en la 903
     Cuando la coordinación descarga el R-18 de 999001
     Entonces F7 de "III_y_IV" guarda 0.8 y G7 guarda 0.8
+    Y H7 dice "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
+
+  # Corrección del PR 129 (D10). META_LOGRO admite decimales, y la vista los redondea a uno (meta_logro_pct). Con el formato «0%» una
+  # meta de 72,5 % se leería 73 %, junto a un logro de 72,5 % y a «Logró alcanzar». G lleva «0%» si la meta es entera y «0.0%» si
+  # no. 58 de 80 = 72,5 %, justo la meta, y en_meta() usa «mayor o igual».
+  @spec022 @corte1 @US-272
+  Escenario: Una meta con decimales se muestra con su decimal y no se redondea junto a un logro que la alcanza
+    Dado que 999001 mide solo el PI 5.1 en 2026-2 con las secciones 901, 902 y 903 completas y el análisis del curso declarado
+    Y que el conjunto de reglas tiene META_LOGRO 72,5, que la base guarda como 0,725
+    Y que el PI 5.1 logra 58 de 80 calificados
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces F7 de "III_y_IV" guarda 0.725 con formato "0.0%" y G7 guarda 0.725 con formato "0.0%"
     Y H7 dice "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
 
   # D-112. La instrucción de B10 se copia literal aunque la meta sea otra, y se le avisa a la carrera fuera del libro.
