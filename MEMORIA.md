@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/022-categorias-del-curso`, en la copia `wt/back-022`, desde `develop` b125e8b, con `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136) fusionado el 2026-12-11 a las 11:37; antes, acfaabc (J-183) a las 11:30 y 66419d9 a las 11:06
 - **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.4` en `main` (584e024, PR #123), después de la 0.12.3 (2d236d2, PR #120), en Production desde las 11:10, y la 0.12.2 (b1cec8e, PR #118).
-- **Último cambio**: `origin/develop` con la enmienda J-184 fusionado en la rama de la enmienda de J-173 (entrada del 2026-12-11 11:37). Antes: `origin/develop` con la enmienda J-183 (entrada de las 11:30). Antes: la clasificación del análisis del curso con las cuatro categorías, V1_19_1 y las rutas 29 a 31 (entrada de las 10:50).
+- **Último cambio**: el escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022 (entrada del 2026-12-11 12:09). Antes: `origin/develop` con la enmienda J-183 fusionado en la rama de la enmienda de J-173 (entrada de las 11:30).
 - **En curso**: este PR de la enmienda de J-173 (#137, V1_19_1 sin aplicar en Neon, T338, T339 y T348). P12 del Front ya está en `develop` del Front (PR #122, bac711d) y la versión 0.13.0 del Front espera en el PR #124. T345 hecho el 2026-12-11 a las 11:29: cinco libros abren en Excel de la Mac sin pedir reparación (`notas_spec022/t345/final/`, fuera de git). La spec 023 espera a que la 022 esté en `main` de los dos repos.
 - **Siguiente paso**: el merge de este PR a `develop`, V1_19_1 en la rama develop de Neon desde el Windows con `crear_rol_app.sql` enseguida, el cierre de la 022 (T360, T361 y T363) con la versión 0.12.0, y T370 (V1_19 y V1_19_1 en la principal) antes de publicar el Back.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:09 (Lima) · feat/022-categorias-del-curso · El escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes.
+- Qué cambió: `specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature` pasa el escenario «P8 conserva el R-18 y la franja provisional sobre el lienzo» a «P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo», con el botón «Ver el R-18 del curso» y un comentario fechado, y `specs/features/resultados/resultados.spec.md` nombra el título nuevo.
+- Por qué: el check `pruebas` del PR #137 sobre 580a2ad falló con «el Front no tiene una prueba de Vitest con el título exacto», porque el PR #122 del Front (T355, US-279) renombró esa prueba de `tests/tablero/resumen_del_curso.test.tsx` y ya está en `develop`. La spec 022 enmendó los escenarios de la 016 y dejó fuera este de la 011.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=../front-022 uv run --frozen --no-build pytest -q -p no:cacheprovider -m "not base"` sobre los 33 módulos que leen el Front o llevan `@delegado_a_vitest`, con el Front en `origin/develop` ca6bb9e, da 1046 aprobadas, 9 omitidas y 0 fallas.
+- Lo que no debe hacer, cómo se probó: `test_frases_retiradas.py` pasa, así que ninguna spec viva trae la frase retirada fuera de una línea fechada, y la CI anterior (4768 aprobadas) no tenía otra falla.
+- Correcciones: el título del escenario de la 011 que la spec 022 no enmendó.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde, V1_19_1 en la rama develop de Neon y el PR del cierre con la 0.12.0.
 
 ### 2026-12-11 11:37 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-184 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
