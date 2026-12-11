@@ -32,6 +32,7 @@ Escenario = Any
 RAIZ = Path(__file__).resolve().parents[3]
 FEATURE = "specs/022-r18-oficial/aceptacion/analisis_base.feature"
 V1_19 = RAIZ / "db" / "migration" / "V1_19__analisis_del_curso.sql"
+V1_19_1 = RAIZ / "db" / "migration" / "V1_19_1__categorias_del_analisis_del_curso.sql"
 V1_16 = RAIZ / "db" / "migration" / "V1_16__nombre_del_usuario.sql"
 ROL_APP = RAIZ / "db" / "plataforma" / "neon" / "crear_rol_app.sql"
 CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
@@ -107,6 +108,36 @@ def test_crear_rol_app_se_detiene_si_sobra_un_permiso() -> None:
 @scenario(FEATURE, "crear_rol_app.sql sigue sirviendo en una base anterior a V1_19")
 def test_crear_rol_app_sirve_antes_de_v1_19() -> None:
     """US-268, escenario 11."""
+
+
+@scenario(FEATURE, "V1_19_1 suma las listas de categorías al borrador y a la declaración del curso sin cambiar las filas anteriores")
+def test_v1_19_1_suma_las_listas() -> None:
+    """US-262, enmienda del 2026-12-11 (K1)."""
+
+
+@scenario(FEATURE, "La base rechaza una lista de categorías que no es canónica en el borrador y en la declaración del curso")
+def test_la_base_rechaza_una_lista_no_canonica() -> None:
+    """US-262, enmienda del 2026-12-11, con seis casos."""
+
+
+@scenario(FEATURE, "La declaración del curso trae las dos listas llenas o las dos vacías")
+def test_la_declaracion_trae_las_dos_listas_llenas_o_vacias() -> None:
+    """US-262, enmienda del 2026-12-11, con cuatro casos."""
+
+
+@scenario(FEATURE, "El borrador del curso admite una sola lista llena")
+def test_el_borrador_admite_una_sola_lista_llena() -> None:
+    """US-262, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "crear_rol_app.sql se detiene si sobra un permiso de las listas del curso")
+def test_crear_rol_app_se_detiene_si_sobra_un_permiso_de_las_listas() -> None:
+    """US-268, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "crear_rol_app.sql sigue sirviendo en una base con V1_19 y sin V1_19_1")
+def test_crear_rol_app_sirve_con_v1_19_y_sin_v1_19_1() -> None:
+    """US-268, enmienda del 2026-12-11."""
 
 
 @scenario(FEATURE, "Q26 da 0 filas con un análisis del curso correcto")
@@ -295,6 +326,40 @@ def _base_v1_18_con_el_comentario_de_v1_16(ctx: Escenario) -> None:
     ctx.extras["comentario_antes"] = comentario
 
 
+@given("que la base V1_19 sin V1_19_1 tiene el borrador versión 1 y la declaración 1 con su foto de 999001 en 2026-2")
+def _base_v1_19_sin_v1_19_1(ctx: Escenario) -> None:
+    ctx.crear_base("antes_de_v1_19_1")
+    assert ctx.uno("SELECT to_regclass('abet.r18_borrador') IS NOT NULL") is True
+    assert ctx.filas("SELECT column_name FROM information_schema.columns WHERE table_schema = 'abet'"
+                     " AND table_name LIKE 'r18\\_%' AND column_name LIKE 'categorias%'") == []
+    _sembrar_cursos(ctx)
+    _borrador(ctx, con_pi=True)
+    _declaracion(ctx, 1, "999001", con_pi=True)
+    _foto(ctx)
+
+
+@given(parsers.re(r"que la base V1_19_1 tiene (?P<resto>.+)"))
+def _base_v1_19_1_con(ctx: Escenario, resto: str) -> None:
+    """Base con todas las migraciones, la siembra y lo que el texto pide, sin filas de PI, que cada escenario escribe a su modo."""
+    ctx.crear_base("periodo")
+    assert ctx.filas("SELECT column_name FROM information_schema.columns WHERE table_schema = 'abet'"
+                     " AND table_name LIKE 'r18\\_%' AND column_name LIKE 'categorias%' ORDER BY table_name, column_name") == [
+        ("categorias_accion",), ("categorias_causa",), ("categorias_accion",), ("categorias_causa",)]
+    _sembrar_cursos(ctx)
+    if "borrador versión 1" in resto:
+        _borrador(ctx)
+    if "declaración 1" in resto:
+        _declaracion(ctx, 1, "999001")
+
+
+@given("que la base está en V1_19 sin V1_19_1")
+def _base_esta_en_v1_19_sin_v1_19_1(ctx: Escenario) -> None:
+    ctx.crear_base("antes_de_v1_19_1")
+    assert ctx.uno("SELECT to_regclass('abet.r18_borrador_pi') IS NOT NULL") is True
+    assert ctx.filas("SELECT column_name FROM information_schema.columns WHERE table_schema = 'abet'"
+                     " AND table_name = 'r18_borrador_pi' AND column_name LIKE 'categorias%'") == []
+
+
 @given("que la base está en V1_18")
 def _base_esta_en_v1_18(ctx: Escenario) -> None:
     ctx.crear_base("antes_de_v1_19")
@@ -350,6 +415,12 @@ def _base_v1_19_con_el_rol(ctx: Escenario) -> None:
     assert ctx.uno("SELECT to_regclass('abet.r18_borrador') IS NOT NULL") is True
 
 
+@given("que abet_app tiene además UPDATE de categorias_causa en abet.r18_declaracion_pi")
+def _permiso_de_mas_en_las_listas(ctx: Escenario) -> None:
+    ctx.crear_base("periodo")
+    ctx.extras["variante"] = f"GRANT UPDATE (categorias_causa) ON abet.r18_declaracion_pi TO {ctx.api.base.rol_app};\n"
+
+
 @given("que abet_app tiene además UPDATE de causa en abet.r18_declaracion_pi")
 def _permiso_de_mas(ctx: Escenario) -> None:
     ctx.crear_base("periodo")
@@ -387,6 +458,11 @@ def _se_aplica_v1_19(ctx: Escenario) -> None:
     ctx.extras["migracion"] = _psql(ctx, V1_19, transaccion=True)
 
 
+@when("se aplica la migración V1_19_1")
+def _se_aplica_v1_19_1(ctx: Escenario) -> None:
+    ctx.extras["migracion"] = _psql(ctx, V1_19_1, transaccion=True)
+
+
 def _fila_del_borrador_pi(ctx: Escenario, causa: str | None, accion: str | None) -> None:
     ids = _ids(ctx)
     _intentar(ctx, "INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s, %s)",
@@ -404,6 +480,8 @@ def _fila_de_la_declaracion_pi(ctx: Escenario, pi: str, tipo: str, semaforo: str
                                "asignatura_id": ids["asignatura"][asignatura], "tipo": tipo, "causa": causa, "accion": accion,
                                "semaforo": semaforo}
     parametros: list[Any] = []
+    for columna, valor in (literal or {}).items():
+        columnas.setdefault(columna, valor)
     for columna in columnas:
         if literal and columna in literal:
             columnas[columna] = literal[columna]
@@ -417,7 +495,7 @@ def _por_campo(ctx: Escenario, tabla: str, campo: str, valor: str) -> None:
     """INSERT con un campo igual a un literal SQL del .feature (entre comillas simples, con o sin U&, o un número)."""
     ids = _ids(ctx)
     if tabla == "abet.r18_borrador_pi":
-        assert campo in ("causa", "accion"), campo
+        assert campo in ("causa", "accion", "categorias_causa", "categorias_accion"), campo
         _intentar(ctx, f"INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, {campo}) VALUES (%s, %s, %s, {valor})",
                   (ids["periodo"], ids["asignatura"]["999001"], ids["pi"]["1.1"]))
     elif tabla == "abet.r18_declaracion_pi":
@@ -433,6 +511,19 @@ def _por_campo(ctx: Escenario, tabla: str, campo: str, valor: str) -> None:
                   (ids["periodo"], ids["asignatura"]["999002"], ids["usuario"]))
     else:
         raise AssertionError(f"tabla no prevista: {tabla}")
+
+
+def _por_las_dos_listas(ctx: Escenario, tabla: str, causa: str, accion: str) -> None:
+    """INSERT con las dos listas de categorías como literales SQL del .feature, en el PI 1.1 de 999001."""
+    ids = _ids(ctx)
+    if tabla == "abet.r18_borrador_pi":
+        _intentar(ctx, "INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, categorias_causa, categorias_accion)"
+                       f" VALUES (%s, %s, %s, {causa}, {accion})",
+                  (ids["periodo"], ids["asignatura"]["999001"], ids["pi"]["1.1"]))
+    else:
+        assert tabla == "abet.r18_declaracion_pi", tabla
+        _fila_de_la_declaracion_pi(ctx, "1.1", "OPORTUNIDAD_MEJORA", "ROJO",
+                                   literal={"categorias_causa": causa, "categorias_accion": accion})
 
 
 def _la_fila(ctx: Escenario, tabla: str, fila: str) -> None:
@@ -485,8 +576,10 @@ def _intentar_seccion(ctx: Escenario, rotulo: int, asignatura: str, seccion: tup
 
 @when(parsers.re(r"un INSERT en (?P<tabla>abet\.r18_[a-z_]+) trae (?P<resto>.+)"))
 def _insert_que_trae(ctx: Escenario, tabla: str, resto: str) -> None:
-    if (m := re.fullmatch(r"(causa|accion|tipo|semaforo|version|version_borrador) igual a (.+)", resto)):
+    if (m := re.fullmatch(r"(causa|accion|tipo|semaforo|version|version_borrador|categorias_causa|categorias_accion) igual a (.+)", resto)):
         _por_campo(ctx, tabla, m[1], m[2])
+    elif (m := re.fullmatch(r"categorias_causa ('[^']*') y categorias_accion ('[^']*')", resto)):
+        _por_las_dos_listas(ctx, tabla, m[1], m[2])
     else:
         _la_fila(ctx, tabla, resto)
 
@@ -605,6 +698,53 @@ def _sin_columnas_de_categorias(ctx: Escenario) -> None:
     assert ctx.uno("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'abet' AND table_name LIKE 'r18\\_%'") > 15
 
 
+@then("abet.r18_borrador_pi y abet.r18_declaracion_pi traen las columnas categorias_causa y categorias_accion, de tipo text[], no nulas y con "
+      "valor por defecto vacío")
+def _traen_las_dos_listas(ctx: Escenario) -> None:
+    corrida = ctx.extras["migracion"]
+    assert corrida.returncode == 0, corrida.stderr
+    filas = ctx.filas("SELECT table_name, column_name, udt_name, is_nullable, column_default FROM information_schema.columns"
+                      " WHERE table_schema = 'abet' AND table_name IN ('r18_borrador_pi', 'r18_declaracion_pi')"
+                      " AND column_name LIKE 'categorias%' ORDER BY table_name, column_name")
+    assert filas == [(tabla, columna, "_text", "NO", "'{}'::text[]")
+                     for tabla in ("r18_borrador_pi", "r18_declaracion_pi") for columna in ("categorias_accion", "categorias_causa")], filas
+
+
+@then("las filas anteriores de las dos tablas conservan su causa y su acción y traen las dos listas vacías")
+def _las_filas_anteriores_siguen(ctx: Escenario) -> None:
+    assert ctx.filas("SELECT causa, accion, categorias_causa, categorias_accion FROM abet.r18_borrador_pi") == [
+        ("Causa del borrador del curso", "Acción del borrador del curso", [], [])]
+    assert ctx.filas("SELECT causa, accion, categorias_causa, categorias_accion FROM abet.r18_declaracion_pi ORDER BY pi_id") == [
+        ("Causa del curso en el PI 1.1", "Acción del curso en el PI 1.1", [], []),
+        ("Causa del curso en el PI 2.1", "Acción del curso en el PI 2.1", [], [])]
+
+
+@then("las otras tres tablas de V1_19 no traen ninguna columna cuyo nombre empiece por categorias")
+def _las_otras_tres_sin_listas(ctx: Escenario) -> None:
+    assert ctx.filas("SELECT DISTINCT table_name FROM information_schema.columns WHERE table_schema = 'abet'"
+                     " AND table_name LIKE 'r18\\_%' AND column_name LIKE 'categorias%' ORDER BY 1") == [
+        ("r18_borrador_pi",), ("r18_declaracion_pi",)]
+    assert ctx.uno("SELECT count(DISTINCT table_name) FROM information_schema.columns WHERE table_schema = 'abet'"
+                   " AND table_name LIKE 'r18\\_%'") == 5
+
+
+@then("el comentario de cada columna nueva dice que la lista queda vacía mientras la coordinación del curso no clasifica")
+def _el_comentario_de_las_listas(ctx: Escenario) -> None:
+    comentarios = ctx.filas(
+        "SELECT c.relname, a.attname, col_description(c.oid, a.attnum) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid"
+        " WHERE c.relname IN ('r18_borrador_pi', 'r18_declaracion_pi') AND a.attname LIKE 'categorias%' AND NOT a.attisdropped"
+        " ORDER BY 1, 2")
+    assert len(comentarios) == 4, comentarios
+    for _, columna, comentario in comentarios:
+        assert comentario and "vacía mientras la coordinación del curso no clasifica" in comentario, (columna, comentario)
+
+
+@then(parsers.re(r"la base admite la fila del borrador con categorias_causa \{ALUMNOS\} y categorias_accion vacía"))
+def _admite_la_fila_del_borrador(ctx: Escenario) -> None:
+    assert ctx.error_directo is None, str(ctx.error_directo)
+    assert ctx.filas("SELECT categorias_causa, categorias_accion FROM abet.r18_borrador_pi") == [(["ALUMNOS"], [])]
+
+
 @then(parsers.re(r"la base responde con la violación de (?P<restriccion>.+)"))
 def _violacion_de(ctx: Escenario, restriccion: str) -> None:
     falla = ctx.error_directo
@@ -687,12 +827,14 @@ def _app_escribe_el_borrador(ctx: Escenario) -> None:
     assert _columnas_con(ctx, "r18_borrador", "UPDATE") == ["version", "actualizado_en", "actualizado_por"]
 
 
-@then("abet_app tiene INSERT de periodo_id, asignatura_id, pi_id, causa y accion, y UPDATE de causa y accion, en "
-      "abet.r18_borrador_pi")
+@then("abet_app tiene INSERT de periodo_id, asignatura_id, pi_id, causa, accion, categorias_causa y categorias_accion, y UPDATE de "
+      "causa, accion, categorias_causa y categorias_accion, en abet.r18_borrador_pi")
 def _app_escribe_el_borrador_pi(ctx: Escenario) -> None:
+    # Enmienda del 2026-12-11 (K1). Antes eran cinco columnas de INSERT y dos de UPDATE, sin las listas.
     assert ctx.uno("SELECT has_table_privilege(%s, 'abet.r18_borrador_pi', 'INSERT')", ctx.api.base.rol_app) is False
-    assert _columnas_con(ctx, "r18_borrador_pi", "INSERT") == ["periodo_id", "asignatura_id", "pi_id", "causa", "accion"]
-    assert _columnas_con(ctx, "r18_borrador_pi", "UPDATE") == ["causa", "accion"]
+    assert _columnas_con(ctx, "r18_borrador_pi", "INSERT") == ["periodo_id", "asignatura_id", "pi_id", "causa", "accion",
+                                                               "categorias_causa", "categorias_accion"]
+    assert _columnas_con(ctx, "r18_borrador_pi", "UPDATE") == ["causa", "accion", "categorias_causa", "categorias_accion"]
 
 
 @then("abet_app tiene INSERT de tabla completa en abet.r18_declaracion, abet.r18_declaracion_pi y abet.r18_declaracion_seccion")
@@ -738,6 +880,38 @@ def _se_detiene_con_un_aviso(ctx: Escenario) -> None:
     assert "actualiza otras columnas" in corrida.stderr and "abet.r18_declaracion_pi.causa" in corrida.stderr, corrida.stderr
     assert ctx.extras["permisos_despues"] == ctx.extras["permisos_antes"]
     assert ctx.uno("SELECT has_column_privilege(%s, 'abet.r18_declaracion_pi', 'causa', 'UPDATE')", ctx.api.base.rol_app) is False
+
+
+@then("el archivo se detiene con un aviso que nombra la columna abet.r18_declaracion_pi.categorias_causa y no deja ningún cambio")
+def _se_detiene_por_las_listas(ctx: Escenario) -> None:
+    corrida = ctx.extras["corrida"]
+    assert corrida.returncode != 0
+    assert "actualiza otras columnas" in corrida.stderr and "abet.r18_declaracion_pi.categorias_causa" in corrida.stderr, corrida.stderr
+    assert ctx.extras["permisos_despues"] == ctx.extras["permisos_antes"]
+    assert ctx.uno("SELECT has_column_privilege(%s, 'abet.r18_declaracion_pi', 'categorias_causa', 'UPDATE')",
+                   ctx.api.base.rol_app) is False
+
+
+@then("el archivo termina sin error y abet_app conserva exactamente los permisos de V1_19")
+def _termina_sin_error_con_los_permisos_de_v1_19(ctx: Escenario) -> None:
+    corrida = ctx.extras["corrida"]
+    assert corrida.returncode == 0, corrida.stderr
+    assert "con los permisos de la aplicación" in corrida.stderr
+    assert ctx.extras["permisos_despues"] == ctx.extras["permisos_antes"]
+    assert _columnas_con(ctx, "r18_borrador_pi", "INSERT") == ["periodo_id", "asignatura_id", "pi_id", "causa", "accion"]
+    assert _columnas_con(ctx, "r18_borrador_pi", "UPDATE") == ["causa", "accion"]
+
+
+@then("el archivo no intenta ninguna concesión sobre las listas de categorías del curso, que no existen")
+def _no_intenta_concesiones_sobre_las_listas(ctx: Escenario) -> None:
+    # Una orden GRANT de una columna que no existe habría detenido el archivo, que corre con ON_ERROR_STOP.
+    assert ctx.filas("SELECT 1 FROM information_schema.columns WHERE table_schema = 'abet' AND table_name = 'r18_borrador_pi'"
+                     " AND column_name LIKE 'categorias%'") == []
+    assert ctx.extras["corrida"].returncode == 0
+    texto = ROL_APP.read_text(encoding="utf-8")
+    concesion = [pedazo for pedazo in texto.split("\\gexec") if "ON abet.r18_borrador_pi" in pedazo and "categorias_causa" in pedazo]
+    assert len(concesion) == 1, concesion
+    assert "attname = 'categorias_causa'" in concesion[0] and "to_regclass('abet.r18_borrador_pi')" in concesion[0]
 
 
 @then("el archivo termina sin error y abet_app conserva exactamente los permisos de la spec 018")

@@ -313,6 +313,15 @@ def dado_analisis_con_textos(ctx: Escenario, pi: str | None, causa: str, accion:
     c.analisis[pi or c.pis[0]] = (causa, accion)
 
 
+@given(parsers.re(r'que el análisis del curso declara para el PI (?P<pi>[0-9.]+) la causa "(?P<causa>[^"]+)" \[(?P<de_causa>[A-Z_]+(?:, [A-Z_]+)*)\] y la '
+                  r'acción "(?P<accion>[^"]+)" \[(?P<de_accion>[A-Z_]+(?:, [A-Z_]+)*)\]'))
+def dado_analisis_con_categorias(ctx: Escenario, pi: str, causa: str, de_causa: str, accion: str, de_accion: str) -> None:
+    """Enmienda del 2026-12-11 (K5). El análisis del curso declara sus textos y las categorías de cada uno."""
+    c = R.curso(ctx, R.CURSO)
+    c.analisis[pi] = (causa, accion)
+    c.categorias_analisis[pi] = (de_causa.split(", "), de_accion.split(", "))
+
+
 @given(parsers.re(r'que declara para el PI (?P<pi>[0-9.]+) la causa "(?P<causa>[^"]+)" y la acción "(?P<accion>[^"]+)"'))
 def dado_declara_para_el_pi(ctx: Escenario, pi: str, causa: str, accion: str) -> None:
     R.curso(ctx, R.CURSO).analisis[pi] = (causa, accion)

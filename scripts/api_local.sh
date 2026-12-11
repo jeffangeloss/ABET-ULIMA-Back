@@ -96,7 +96,7 @@ psql_bd() { psql -X -q -v ON_ERROR_STOP=1 -d "$BD" "$@"; }
 
 psql -X -q -v ON_ERROR_STOP=1 -d postgres -c "CREATE DATABASE $BD TEMPLATE template0 ENCODING 'UTF8'"
 psql_bd -c "CREATE SCHEMA abet" -c "CREATE SCHEMA acceso"
-VERSIONADAS=$(cd "$RAIZ/db/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n)
+VERSIONADAS=$(cd "$RAIZ/db/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 REPETIBLES=$(cd "$RAIZ/db/migration" && ls R__*.sql | LC_ALL=C sort)
 for migracion in $VERSIONADAS $REPETIBLES; do
     PGOPTIONS="-c client_min_messages=warning" psql_bd -1 -f "$RAIZ/db/migration/$migracion" >/dev/null

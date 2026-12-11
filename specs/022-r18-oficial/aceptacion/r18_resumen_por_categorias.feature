@@ -5,8 +5,20 @@
 # las causas y las acciones que declaró cada sección en su R-17, según las cuatro categorías de Claudia, y lista cada texto
 # con su sección. Es lo que pidió Jefferson el 2026-12-10, «una hoja con el resumen por las categorías de Claudia», y
 # reemplaza a la hoja «Síntesis por PI» del R-18 propuesto de la spec 017. Las reglas de los conteos y de los textos siguen
-# vivas (BR-R18-12 y BR-R18-14, specs/features/r18/r18.spec.md:110 y :122). El análisis del curso no se clasifica (J-173),
-# así que la hoja cuenta solo lo que declararon las secciones.
+# vivas (BR-R18-12 y BR-R18-14, specs/features/r18/r18.spec.md:110 y :122). Los conteos cuentan solo lo que declararon las
+# secciones.
+#
+# Enmienda del 2026-12-11 (J-173, K5). Este encabezado decía «El análisis del curso no se clasifica (J-173), así que la hoja cuenta
+# solo lo que declararon las secciones». Jefferson pidió el 2026-12-11: «la petición era que se genere en base a la nueva plantilla que
+# nos pasó la profesora claudia, nos faltaba además poder escribir y ver en base a los comentarios de los profesores del curso, y cómo
+# coordinador del curso, este ya podría simplemente comentar de forma más macro, pero con la misma especificación que lo hizo el
+# profesor.» Por eso el análisis del curso lleva categorías, y en un curso de varias secciones cada bloque de PI lista, después de las
+# filas de las secciones, dos filas del análisis del curso (causa y acción) con «Curso» en la columna Sección, su tipo, su campo, sus
+# categorías y su texto. La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso
+# sintetiza esas mismas secciones y sumarlo las contaría dos veces. En un curso de una sección no hay filas «Curso», porque su
+# análisis es el R-17 de esa sección, que ya está listado. Las hojas I_y_II y III_y_IV no cambian, porque la plantilla de Claudia no
+# trae celdas de categoría. Los pasos que cuentan «filas de texto» cuentan las filas de las secciones, y las filas «Curso» tienen sus
+# propios escenarios. La historia no se borra.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid, estudiantes del rango 99000001
 # a 99000099, periodo 2026-2, carrera AMB (Ingeniería Ambiental) y los cursos 999001 «Curso de prueba de varias secciones» (secciones 901 a
@@ -81,7 +93,7 @@ Característica: Hoja «Resumen por categorías» del R-18
   @spec022 @corte1 @US-275
   Escenario: Cada texto ocupa una fila con su sección, su tipo, su campo y sus categorías
     Cuando la coordinación descarga el R-18 de 999001
-    Entonces el bloque del PI 5.1 trae 6 filas de texto, tres causas y tres acciones
+    Entonces el bloque del PI 5.1 trae 6 filas de texto de las secciones, tres causas y tres acciones
     Y la causa de la 903 dice Sección 903, Tipo «Oportunidad de mejora», Campo «Causa», Categorías «Contenido; Alumnos» y el texto «El tema de muestreo se vio tarde y pocos asistieron a la práctica.»
     Y la acción de la 901 dice Sección 901, Tipo «Buena práctica», Campo «Acción», Categorías «Contenido; Metodología» y el texto «Mantener la rúbrica y ampliar el tema de muestreo.»
     Y un texto con dos categorías aparece en una sola fila
@@ -168,13 +180,32 @@ Característica: Hoja «Resumen por categorías» del R-18
     Entonces ninguna celda de "Resumen por categorías" dice "Texto del borrador sin declarar."
     Y la 902 sigue con su causa declarada "La entrega coincidió con la semana de parciales."
 
-  # El análisis del curso lo escribe la coordinación sin categorías (J-173), y vive en los cuadros A y B de III_y_IV.
+  # Enmienda del 2026-12-11 (J-173, K5). Antes decía «El análisis del curso lo escribe la coordinación sin categorías (J-173), y vive en
+  # los cuadros A y B de III_y_IV» y el escenario se llamaba «La hoja no trae el análisis del curso ni le asigna categorías». El
+  # análisis del curso ahora se clasifica y sus filas «Curso» no entran en los conteos.
   @spec022 @corte1 @US-275
-  Escenario: La hoja no trae el análisis del curso ni le asigna categorías
-    Dado que el análisis del curso declara para el PI 5.1 la causa "Las tres secciones dedicaron poco tiempo a la práctica." y la acción "Coordinar una sesión de práctica común."
+  Escenario: El análisis del curso no entra en los conteos de las secciones
+    Dado que el análisis del curso declara para el PI 5.1 la causa "Las tres secciones dedicaron poco tiempo a la práctica." [ALUMNOS] y la acción "Coordinar una sesión de práctica común." [METODOLOGIA]
     Cuando la coordinación descarga el R-18 de 999001
-    Entonces ninguna celda de "Resumen por categorías" dice "Las tres secciones dedicaron poco tiempo a la práctica."
+    Entonces la fila «Oportunidad de mejora · Causas» del PI 5.1 dice 1, 0, 2, 0, 0 y 2
+    Y la fila «Oportunidad de mejora · Acciones» del PI 5.1 dice 1, 1, 0, 0, 0 y 2
     Y los conteos del PI 5.1 siguen contando 6 textos, los de las tres secciones
+
+  @spec022 @corte1 @US-275
+  Escenario: El análisis del curso va en dos filas «Curso» después de las filas de las secciones, con su tipo y sus categorías
+    Dado que el análisis del curso declara para el PI 5.1 la causa "Las tres secciones dedicaron poco tiempo a la práctica." [ALUMNOS, ARTICULACION_CURRICULAR] y la acción "Coordinar una sesión de práctica común." [METODOLOGIA]
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces el bloque del PI 5.1 trae, después de las 6 filas de las secciones, dos filas con Sección «Curso», la causa y luego la acción
+    Y la causa del curso dice Tipo «Oportunidad de mejora», Campo «Causa», Categorías «Alumnos; Articulación curricular» y el texto «Las tres secciones dedicaron poco tiempo a la práctica.»
+    Y la acción del curso dice Tipo «Oportunidad de mejora», Campo «Acción», Categorías «Metodología» y el texto «Coordinar una sesión de práctica común.»
+
+  # Con las listas vacías, que es lo que guarda una declaración del curso anterior a V1_19_1, las filas «Curso» dicen «Sin clasificar».
+  @spec022 @corte1 @US-275
+  Escenario: Un análisis del curso sin categorías sale como «Sin clasificar» en sus filas «Curso»
+    Dado que el análisis del curso se declaró sin categorías
+    Cuando la coordinación descarga el R-18 de 999001
+    Entonces la causa y la acción del curso del PI 5.1 dicen «Sin clasificar» en la columna Categorías
+    Y la fila «Oportunidad de mejora · Causas» del PI 5.1 dice 1, 0, 2, 0, 0 y 2
 
   # Con una sección, el análisis del curso es la declaración vigente de su R-17 (J-172), y la hoja la muestra igual.
   @spec022 @corte1 @US-275
@@ -184,6 +215,15 @@ Característica: Hoja «Resumen por categorías» del R-18
     Cuando la coordinación descarga el R-18 de 999002
     Entonces la fila «Oportunidad de mejora · Causas» del PI 5.1 dice 0, 0, 1, 0, 0 y 1
     Y la fila «Oportunidad de mejora · Acciones» del PI 5.1 dice 0, 1, 0, 0, 0 y 1
+    Y el bloque trae dos filas de texto, las dos con Sección 901
+
+  # Enmienda del 2026-12-11 (K5). En un curso de una sección el análisis del curso es el R-17 de esa sección, que ya está listado.
+  @spec022 @corte1 @US-275
+  Escenario: Un curso de una sección no trae filas «Curso»
+    Dado que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo y META_LOGRO 80
+    Y que su declaración vigente del PI 5.1 es "Oportunidad de mejora" con la causa "Dos entregas coincidieron con el cierre del ciclo." [ALUMNOS] y la acción "Mover la segunda entrega una semana antes." [METODOLOGIA]
+    Cuando la coordinación descarga el R-18 de 999002
+    Entonces ninguna fila del bloque del PI 5.1 trae «Curso» en la columna Sección
     Y el bloque trae dos filas de texto, las dos con Sección 901
 
   # abet_carga/celdas.py:22 lista los cuatro signos y :27-35 escribe el texto como texto con el prefijo de comilla.
