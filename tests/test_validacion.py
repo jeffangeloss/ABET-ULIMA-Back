@@ -22,15 +22,18 @@ import pytest
 from abet_carga.lector import leer
 from abet_carga.modelos import (
     CodigoNoInventado,
+    ColumnaLeida,
     ContextoSeccion,
     Efecto,
     FilaAceptada,
+    FilaLeida,
     LibroLeido,
     Motivo,
     PiDelPlan,
     Rechazo,
     SeccionDeclarada,
     SeccionSinDeclarar,
+    TipoColumna,
     Validacion,
 )
 from abet_carga.validacion import guardia, normalizar_codigo, seccion_declarada, validar
@@ -1102,3 +1105,15 @@ def test_fr_193_una_columna_vacia_en_todas_las_filas_rechaza_la_carga_sin_sin_ca
     assert _cuentas(validacion) == (11, 0, 11)
     assert {r.motivo for r in validacion.rechazos_de_fila} == {Motivo.NIVEL_VACIO}
     assert Motivo.SIN_CALIFICACIONES not in {r.motivo for r in validacion.rechazos_de_fila}
+
+
+def test_fr_190_la_primera_celda_invalida_es_la_de_la_izquierda_del_archivo_y_no_la_del_plan() -> None:
+    """Spec 023, FR-190. Con las columnas del archivo en el orden 5.2, 5.1, 5.3 y el plan en 5.1, 5.2, 5.3, la fila con 5.2 y 5.1
+    vacías se rechaza una sola vez, con el PI 5.2, que es el primero de izquierda a derecha en el archivo."""
+    columnas = (ColumnaLeida(1, "Username", TipoColumna.CODIGO), ColumnaLeida(2, "5.2", TipoColumna.PI, "5.2"),
+                ColumnaLeida(3, "5.1", TipoColumna.PI, "5.1"), ColumnaLeida(4, "5.3", TipoColumna.PI, "5.3"))
+    libro = LibroLeido("notas_450002_410.csv", None, columnas, (FilaLeida(2, "99000001", (None, None, 3)),))
+    contexto = ContextoSeccion("2026-2", "450002", "410", PLAN, celda_vacia_rechaza_la_fila=True)
+    validacion = validar(libro, contexto, confirmar_seccion=True)
+    assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_VACIO, Efecto.RECHAZA_FILA, 2, "5.2"),)
+    assert validacion.filas_aceptadas == ()

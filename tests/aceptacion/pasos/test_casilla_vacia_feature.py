@@ -1,6 +1,6 @@
 """Pasos de casilla_vacia.feature (spec 023, T420 a T425, US-289, US-290, US-298 y US-299), ejecutables con pytest-bdd.
 
-El .feature manda. Los 9 escenarios corren aquí con 17 casos contra la API real y una base desechable del clúster de
+El .feature manda. Los 10 escenarios corren aquí con 16 casos contra la API real y una base desechable del clúster de
 tests/cluster_desechable.py, con las migraciones hasta V1_20 y el conjunto R-PRUEBA-NOTAS-COMPLETAS de los Antecedentes, que
 deja TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE. Ninguna cifra ni texto cambia para que un escenario pase, y cada «Entonces»
 se comprueba contra la respuesta o contra la base, nunca contra un doble. Los pasos que repiten los de las specs 001, 004 y 015

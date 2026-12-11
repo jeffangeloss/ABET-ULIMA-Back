@@ -8,7 +8,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T390 Contexto con el pedido de Jefferson y los hechos verificados, 32 candidatas desde cuatro ángulos, tres lentes y la crítica de arquitectura, fuera de git en `notas_spec023/` · 2026-12-10
 - [x] T391 `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los cuatro `.feature` [US-289..US-299] · 2026-12-10
-- [ ] T392 [Jefferson] Aprobación por la fusión del PR de la spec, con J-178 a J-180 en su valor provisional y la autorización global · 0,1 h
+- [x] T392 [Jefferson] Aprobación por la fusión del PR de la spec, con J-178 a J-180 en su valor provisional y la autorización global · 0,1 h · 2026-12-11 (00:43, merge del PR #127)
 
 ## Fase 1 · Contrato
 
@@ -34,14 +34,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T424 [Back] Pruebas y después NIVEL_VACIO en el primer filtro de `_RECHAZOS` de `app/rutas/resultados.py`, con la lista cerrada de la ruta 13 sin cambios [US-298] · 2026-12-11
 - [x] T425 [Back] Escenarios del reemplazo con una celda vacía y del mismo archivo con la regla nueva [US-299] · 2026-12-11
 - [x] T426 [Back] Regresión de los escenarios de las specs 001, 003, 004, 005, 015, 017, 020 y 021 que suben una celda vacía, con `pytest -k` antes y después del cambio y la misma cuenta de aprobadas [US-293] · 2026-12-11
-- [ ] T427 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-289..US-299] · 0,75 h
+- [x] T427 [Back] `bash scripts/preflight.sh` y revisión de un modelo distinto del autor sobre el diff del Back [US-289..US-299] · 0,75 h · 2026-12-11, OpenCode (`opencode/deepseek-v4.1-flash-free`) y un workflow de Claude sin fallas altas, con los hallazgos y sus arreglos en `audit.md` («T427 · Revisión del Back por otros modelos») y `scripts/preflight.sh --staged` antes del commit
 
 ## Fase 4 · Front
 
 - [x] T430 [Front] Rama `feat/023-notas-completas` desde `develop`. Pruebas en `tests/spec023/` y después la clave NIVEL_VACIO de `QUE_CORREGIR_FILA`, con `MOTIVOS_DE_NIVEL` y CORREGIR_SIN_FILAS_ACEPTADAS sin cambios [US-291] · 2026-12-11
 - [x] T431 [Front] Pruebas y después la tercera línea de `LINEAS_FIJAS_ANTES_DE_SUBIR`, y las pruebas que copian el texto viejo (`tests/pantallas/SubirExport.test.tsx`, `tests/servicios/ayudas.test.ts`, `tests/spec013/` y `tests/spec020/nivel_y_siglas.test.tsx`) al día [US-292] · 2026-12-11
 - [x] T432 [Front] `e2e/api_simulada.ts` con una carga que trae un rechazo NIVEL_VACIO [US-291] · 2026-12-11
-- [ ] T433 [Front] Revisión de un modelo distinto del autor sobre el diff del Front [US-291] [US-292] · 0,5 h
+- [x] T433 [Front] Revisión de un modelo distinto del autor sobre el diff del Front [US-291] [US-292] · 0,5 h · 2026-12-11, OpenCode (`opencode/deepseek-v4.1-flash-free`) sin hallazgos altos ni medios y con tres bajos de documentación, arreglados en el Front (3cd3fc1) y en FR-197
 
 ## Fase 5 · Pruebas
 
@@ -60,6 +60,6 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T461 [Base] Puerta de V1_19. El PR del Back entra a `develop` solo con `V1_19__analisis_del_curso.sql` ya en `develop`, y antes de migrar cada rama de Neon una consulta de solo lectura desde el Windows comprueba que `flyway_schema_history` trae la versión 1.19 con éxito; sin ella, la tarea se detiene [US-296] · 0,25 h
 - [ ] T462 [Base] V1_20 en la rama develop de Neon desde el Windows, después de T461, y la consulta de solo lectura de las dos restricciones. Cambiar `R__vista_r17_por_pi.sql` hace que Flyway la vuelva a aplicar con `DROP VIEW ... CASCADE` y quite a `abet_app` el SELECT de `v_r17_por_pi`, así que la migración va con un guion como `herramientas_neon/migrar_018.sh`, que corre `crear_rol_app.sql` sin `APP_DB_CLAVE` después de `migrar_neon.sh`, y nunca con `flyway migrate` solo. La consulta de solo lectura comprueba también que `abet_app` tiene SELECT en `v_r17_por_pi` y en `v_tabla_maestra_pi` [US-296] · 0,5 h
 - [ ] T463 [Base] `db/datos/regla_3_notas_completas.sql` en la rama develop de Neon desde el Windows, en seco y después con `-v aplicar=1`, y la consulta de SC-134 [US-297] · 0,5 h
-- [ ] T464 [Front] Humo de Playwright en la vista previa de `develop` (`e2e/humo_notas_completas.spec.ts`), que sube un export inventado con una celda vacía y ve el rechazo NIVEL_VACIO y su consejo en P4, y la línea nueva de «Antes de subir» en P3 (C-30) [US-289] [US-291] [US-292] · 1 h
+- [x] T464 [Front] Humo de Playwright en la vista previa de `develop` (`e2e/humo_notas_completas.spec.ts`), que sube un export inventado con una celda vacía y ve el rechazo NIVEL_VACIO y su consejo en P4, y la línea nueva de «Antes de subir» en P3 (C-30) [US-289] [US-291] [US-292] · 1 h · 2026-12-11, en local con `scripts/api_local.sh --sin-https --quimica` y no en la vista previa, porque sus secciones 5643-3NN son reales de Química en capacitación y Vercel no tenía cupo; Playwright 1 de 1, con las capturas fuera de git en `notas_spec023/capturas/`
 - [ ] T465 [Base] V1_20 y el guion en la rama principal de Neon desde el Windows con la 0.12.0 de la spec 022 o después, con `-v principal=1` y la huella de la corrida en seco, y la consulta de SC-134. La migración va con el mismo guion de T462, que vuelve a correr `crear_rol_app.sql` sin `APP_DB_CLAVE` después de `migrar_neon.sh`, y la consulta de solo lectura comprueba que `abet_app` tiene SELECT en `v_r17_por_pi` y en `v_tabla_maestra_pi` antes de dar la tarea por hecha [US-296] [US-297] · 0,75 h
 - [ ] T466 [Back] Informe de cierre con lo que cambia para Química en la vista previa (J-180), las cifras de las suites y la versión publicada [US-293] · 0,25 h

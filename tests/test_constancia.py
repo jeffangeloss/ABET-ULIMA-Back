@@ -414,7 +414,7 @@ def test_fr_194_el_mensaje_de_nivel_vacio_nombra_la_fila_y_el_pi_y_no_trae_el_co
         (13, "5.2", "RECHAZA_FILA", "Fila 13, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.")]
     # Lo que no debe pasar: ningún mensaje de la carga trae un código de motivo ni un código de estudiante.
     mensajes = [e["mensaje"] for e in cuerpo["rechazos"] + cuerpo["avisos"]]
-    assert not any(re.search(r"NIVEL_|CODIGO_|[0-9]{8}", mensaje) for mensaje in mensajes), mensajes
+    assert not any(re.search(r"NIVEL_|CODIGO_|NO_SE_ADMITE|CUENTA_COMO_NO_LOGRADO|SE_EXCLUYE_DEL_DENOMINADOR|[0-9]{8}", mensaje) for mensaje in mensajes), mensajes
 
 
 def test_br_r17_10_una_carga_que_no_existe_no_tiene_constancia(base_410: tuple[Any, dict[str, int]]) -> None:

@@ -1,6 +1,6 @@
 """Pasos de regla_y_base.feature (spec 023, T410 a T413, US-294, US-296 y US-297).
 
-El .feature manda. Los 8 escenarios corren aquí con pytest-bdd, con 13 casos. Ninguna prueba toca Neon: la base es una copia
+El .feature manda. Los 8 escenarios corren aquí con pytest-bdd, con 22 casos en el módulo, contadas las pruebas de pytest de la rama principal y de las guardas. Ninguna prueba toca Neon: la base es una copia
 desechable del clúster de tests/cluster_desechable.py, y V1_20 y db/datos/regla_3_notas_completas.sql corren con psql como
 procesos aparte, con las variables de libpq de la copia. flyway_schema_history, que la copia no trae porque las migraciones se
 aplican con psql, se arma como un doble con las versiones de db/migration que la base tiene, para que el guion compruebe V1_20.
@@ -387,6 +387,48 @@ def test_la_rama_principal_no_escribe_sin_la_huella_correcta(ctx: Escenario, esp
     assert aviso in corrida.stderr, corrida.stderr
     assert _estado_del_trato(ctx) == [("AMB", "PENDIENTE", None), ("IND", "PENDIENTE", None)]
     assert _parametros(ctx) == ctx.extras["antes_parametros"]
+
+
+_AMB = "(SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB')"
+_IND = "(SELECT carrera_id FROM abet.carrera WHERE codigo = 'IND')"
+_GUARDAS = [
+    ("staging", None, "La base debe estar marcada con abet.entorno=preview"),
+    (None, None, "La base debe estar marcada con abet.entorno=preview"),
+    ("preview", "UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = 'CUENTA_COMO_NO_LOGRADO'"
+                " FROM abet.conjunto_reglas cr WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id"
+                f" AND cr.version = 'R-2026-BORRADOR' AND cr.carrera_id = {_AMB} AND pv.clave = 'TRATO_SIN_EVIDENCIA'",
+     "ya está definido con otro valor"),
+    ("preview", f"UPDATE abet.conjunto_reglas SET version = 'R-2026-OTRO' WHERE version = 'R-2026-BORRADOR' AND carrera_id = {_AMB}",
+     "no existe"),
+    ("preview", "UPDATE abet.conjunto_reglas SET estado = 'APROBADO', aprobado_por = 'Comité de prueba',"
+                f" aprobado_en = DATE '2026-10-01' WHERE version = 'R-2026-BORRADOR' AND carrera_id = {_IND}",
+     "no está en BORRADOR"),
+    ("preview", "DELETE FROM abet.parametro_valor pv USING abet.conjunto_reglas cr"
+                " WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'"
+                f" AND cr.carrera_id = {_AMB} AND pv.clave = 'TRATO_SIN_EVIDENCIA'",
+     "no tiene TRATO_SIN_EVIDENCIA"),
+]
+
+
+@pytest.mark.parametrize(("marca", "cambio", "aviso"), _GUARDAS,
+                         ids=["marca_staging", "sin_marca", "trato_con_otro_valor", "conjunto_inexistente",
+                              "ind_aprobado", "sin_la_fila_del_trato"])
+def test_el_guion_aplicado_se_detiene_en_cada_comprobacion_previa(
+    ctx: Escenario, marca: str | None, cambio: str | None, aviso: str
+) -> None:
+    """US-297. Cada guarda de las comprobaciones previas sale con 3, con su aviso y sin escribir nada, también con aplicar=1."""
+    ctx.crear_base("periodo")
+    _historial_de_flyway(ctx, (1, 20))
+    if marca is not None:
+        _marcar(ctx, marca)
+    if cambio is not None:
+        ctx.api.dueno.execute(cambio)
+    antes = _parametros(ctx)
+    corrida = _psql(ctx, GUION, "aplicar=1")
+    assert corrida.returncode == 3, (corrida.returncode, corrida.stderr)
+    assert aviso in corrida.stderr, corrida.stderr
+    assert _parametros(ctx) == antes
+    assert [f for f in _estado_del_trato(ctx) if f[1] == "DEFINIDO" and f[2] == "NO_SE_ADMITE"] == []
 
 
 def test_la_rama_principal_escribe_con_la_huella_de_la_corrida_en_seco(ctx: Escenario) -> None:

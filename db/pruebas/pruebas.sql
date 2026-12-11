@@ -710,8 +710,8 @@ END $$;
 
 -- A12 (spec 023, US-296). V1_20 amplía dos listas cerradas y no toca datos. NIVEL_VACIO entra en ck_rechazo_fila_motivo con
 -- RECHAZA_FILA, y NO_SE_ADMITE entra en ck_parametro_valor_trato como valor DEFINIDO de TRATO_SIN_EVIDENCIA. Cada alta se
--- hace en un subbloque que se deshace. Los casos que deben fallar (OTRO_MOTIVO, OTRO y NO_SE_ADMITE en PENDIENTE) son R66 a
--- R68, y el comentario de la columna nombra el motivo nuevo.
+-- hace en un subbloque que se deshace. Los casos que deben fallar (OTRO_MOTIVO, OTRO, NO_SE_ADMITE en PENDIENTE y NO_SE_ADMITE con valor_numero) son R66 a
+-- R69, y el comentario de la columna nombra el motivo nuevo.
 DO $$
 DECLARE
     v_filas int;
@@ -1261,6 +1261,12 @@ $q$, '23514', 'ck_parametro_valor_trato'),
  WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
    AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA'
 $q$, '23514', 'ck_parametro_valor_pendiente'),
+('R69', 'TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE con un valor_numero, que V1_20 no admite junto al texto', $q$
+ UPDATE abet.parametro_valor pv SET estado = 'DEFINIDO', valor_texto = 'NO_SE_ADMITE', valor_numero = 1
+ FROM abet.conjunto_reglas cr
+ WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-2026-BORRADOR'
+   AND cr.carrera_id = (SELECT carrera_id FROM abet.carrera WHERE codigo = 'AMB') AND pv.clave = 'TRATO_SIN_EVIDENCIA'
+$q$, '23514', 'ck_parametro_valor_trato'),
 ('R63', 'encabezado «ABET SO 5.10 …» para el PI 5.1: el prefijo no deja que «5.10» pase como 5.1 (V1_10, J-19)', $q$
  UPDATE abet.carga_columna cc SET encabezado = 'ABET SO 5.10 [Total Pts: 100 Score] |9000051'
  FROM abet.pi p WHERE p.pi_id = cc.pi_id AND p.codigo = '5.1'

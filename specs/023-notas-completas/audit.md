@@ -69,11 +69,32 @@ En el Windows, con un clúster propio de PostgreSQL 18.1 y `outOfOrder=false`: u
 - Front: quitar `NIVEL_VACIO` del mapa, dejar la línea vieja de P3, sumarlo a `MOTIVOS_DE_NIVEL`, quitar el atajo de «sin filas aceptadas» y ordenar los consejos por el mapa. Las cinco las detecta una prueba.
 - Esta etapa: una migración versionada modificada hace fallar el escenario de Flyway.
 
+## T427 · Revisión del Back por otros modelos
+
+El 2026-12-11 revisaron el diff del Back OpenCode (`opencode/deepseek-v4.1-flash-free`) y un workflow de Claude con cuatro frentes (código, SQL, pruebas y textos), cada uno con un verificador que intentó refutar sus hallazgos. Ninguno halló fallas altas. Los informes quedan fuera de git, en `notas_spec023/revisiones/back_opencode_2026-12-11.md` y `back_flujo_claude_2026-12-11.json`.
+
+- sql-1 (media). Las tres consultas de la versión de Flyway de `herramientas_neon/migrar_020.sh` leían la última fila de `flyway_schema_history`, que después de V1_20 es la R__ de la vista, con versión NULL, así que la comprobación posterior a la migración habría fallado con la base ya migrada. Las tres llevan ahora `AND version IS NOT NULL`, como `comprobar_version_020.sh`. El guion está fuera de git, como los otros ayudantes de Neon.
+- Guardas del guion de la regla 3 (media de OpenCode, pruebas-2 y una baja de OpenCode). La marca de entorno distinta o ausente, el trato ya DEFINIDO con otro valor, el conjunto inexistente, IND aprobado y la falta de la fila del trato no tenían prueba. `test_el_guion_aplicado_se_detiene_en_cada_comprobacion_previa` cubre los seis casos y exige la salida 3, el aviso de la guarda y `abet.parametro_valor` sin cambios.
+- pruebas-1 (baja). Ninguna prueba distinguía el conjunto de la carga de otro conjunto de la carrera con NO_SE_ADMITE, así que nada guardaba la correlación del EXISTS de `_REGLAS` en `abet_carga/carga.py`. `test_el_trato_de_otro_conjunto_de_la_carrera_no_cambia_la_regla_de_la_carga` deja la carga PUBLICADA, sin NIVEL_VACIO y con una medición SIN_EVIDENCIA.
+- codigo-1 y pruebas-3 (bajas). La spec decía que manda la primera celda inválida «en el orden del plan», y `validacion.py` revisa las celdas en el orden de las columnas del archivo, como con los otros motivos de nivel (BR-CARGA-15). Cambia el texto y no el código: `spec.md`, el comentario de `casilla_vacia.feature` y la prueba nueva `test_fr_190_la_primera_celda_invalida_es_la_de_la_izquierda_del_archivo_y_no_la_del_plan`.
+- pruebas-4 (baja). Los docstrings de los módulos de pasos traían cifras viejas, y quedan al día.
+- pruebas-5 (baja). Ninguna prueba de base rechazaba NO_SE_ADMITE junto a un `valor_numero`. R69 de `pruebas.sql` lo intenta y espera 23514 en `ck_parametro_valor_trato`.
+- Baja de OpenCode. La aserción de fuga de `tests/test_constancia.py` no buscaba el valor de la regla, y su expresión regular suma NO_SE_ADMITE, CUENTA_COMO_NO_LOGRADO y SE_EXCLUYE_DEL_DENOMINADOR.
+- textos-1 a textos-4 (bajas). La guía de Ambiental del Front decía «deja fuera» donde P3 dice «puede dejar fuera» (1fc8e64, en el PR #110); `specs/020-textos-sin-ia/textos.md` citaba líneas viejas de `ayudas.ts`; `carga-export.spec.md` y `r17.spec.md` suman su «Estado al 2026-12-11»; y dos frases del borrador del CHANGELOG se corrigen antes de entrar a «Sin publicar».
+
+Cada prueba nueva falla con su mutante: las líneas 56, 80, 81, 90 y 91 del guion de la regla 3, la correlación de `_REGLAS`, el orden de `validacion.py`, `valor_numero IS NULL` en V1_20 y un mensaje de `constancia.py` con el valor de la regla.
+
+Refutado. sql-2 decía que el `DROP VIEW ... CASCADE` de la R__ deja la vista sin el SELECT de `abet_lectura`, `powerbi_lectura`, `abet_respaldo` y `abet_app`. El callback `afterMigrate__permisos_lectura.sql` los repone, porque `migrar_neon.sh` corre Flyway en `db/`, y `db/flyway.toml` declara `locations = ["filesystem:migration", "filesystem:callbacks"]`.
+
+Sin cambio. El guion no bloquea el conjunto con `FOR UPDATE` entre sus comprobaciones y el UPDATE. En Neon ningún conjunto se aprueba dentro del MVP (`ck_conjunto_reglas_aprobado` y la consulta de control Q11, según `r17.spec.md`), el guion lo corre una sola persona desde el Windows y el UPDATE vuelve a filtrar las filas en PENDIENTE.
+
+Para T466. El R-17 (`abet_carga/r17.py:676` y `:687`) y los resultados de la API (`_indicador` e `indicadores_de_la_carga` de `app/rutas/resultados.py`) usan `pct_logro_sobre_calificados` y no `pct_logro_segun_regla`. Con NO_SE_ADMITE una carga nueva no deja SIN_EVIDENCIA y los dos porcentajes coinciden. Solo difieren en una carga publicada antes de la regla que traiga SIN_EVIDENCIA, que según `plan.md` hoy no existe en ninguna base. T466 lo comprueba con una consulta de solo lectura en las dos ramas de Neon y, si aparece alguna, lo informa a Jefferson como decisión.
+
 ## Pendiente y riesgo
 
-- T392 (aprobación de Jefferson), T427 y T433 (revisión de un modelo distinto), T460 a T466 (PR, V1_19 como puerta, migrar Neon, humo `e2e/humo_notas_completas.spec.ts` y cierre). T462 y T465 necesitan un guion `migrar_020.sh` como `migrar_018.sh`, que hoy no existe.
-- `ruff` y `scripts/preflight.sh` no corrieron: `ruff` no está en el entorno.
-- `docs/capacitacion/guia_ambiental.md` línea 22 del Front dice que la celda sin nivel va vacía, y su prueba de `spec013` exige ese texto. Contradice la línea nueva de «Antes de subir».
+- T460 a T463, T465 y T466 (PR, V1_19 como puerta, migrar Neon y cierre). T392, T427, T433 y T464 se cerraron el 2026-12-11. T462 y T465 usan `herramientas_neon/migrar_020.sh`, escrito el 2026-12-11 como `migrar_018.sh` y fuera de git.
+- `ruff` no está en el entorno y `scripts/preflight.sh` no lo pide. El preflight con `--staged` pasó antes del commit de T427.
+- `docs/capacitacion/guia_ambiental.md` línea 22 del Front dice que la celda sin nivel va vacía, y su prueba de `spec013` exige ese texto. Contradice la línea nueva de «Antes de subir». Corregido el 2026-12-11 en el PR #110 del Front, que cambia esa línea y su prueba con la línea nueva, y FR-197 suma la guía a las copias del texto viejo (T433). La revisión T427 halló después que la guía decía «deja fuera» donde P3 dice «puede dejar fuera», y el Front la alinea con P3 el mismo día (1fc8e64).
 - Corregido el 2026-12-11. `matriz_cumplimiento.py` solo cubre las specs 007 y 008 (`SPECS_DE_LA_MATRIZ`), así que la cabecera de `consejo_y_antes_de_subir.feature` y la línea «Front antes que Back» de `plan.md` dejan de afirmar que el script lee los títulos de Vitest de la 023. Los cinco títulos de `tests/spec023/consejo_y_antes_de_subir.test.tsx` coinciden con los escenarios, comprobado por el revisor del Front con un guion.
 - `ok A12` en `pruebas.sql` puede chocar de texto con la spec 022 al fusionar, igual que `VARIANTES` en `conftest.py` de los pasos.
 - Una corrida de pytest que mezcla `tests/test_*.py` con los módulos de pasos da «fixture ctx not found» en los de pasos; por directorio y en la suite completa pasan.

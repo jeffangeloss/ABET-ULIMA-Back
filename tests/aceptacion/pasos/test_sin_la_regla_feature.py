@@ -1,6 +1,6 @@
 """Pasos de sin_la_regla.feature (spec 023, T420, US-293, US-295 y US-299), ejecutables con pytest-bdd en español.
 
-El .feature manda. Los 4 escenarios corren aquí con 6 casos contra la API real y una base desechable del clúster de
+El .feature manda. Los 4 escenarios corren aquí con 6 casos, y una prueba de pytest suma el 7.º contra la API real y una base desechable del clúster de
 tests/cluster_desechable.py. El conjunto R-PRUEBA-TRATO y su cambio de trato salen de los pasos compartidos de conftest.py.
 Ningún paso cambia una cifra ni un texto para que el escenario pase.
 """
@@ -146,3 +146,31 @@ def _no_ganan(ctx: Escenario) -> None:
 @then(parsers.re(r'la carga A sigue en estado "(?P<estado>[A-Z]+)"'))
 def _a_sigue(ctx: Escenario, estado: str) -> None:
     assert ctx.uno("SELECT estado FROM abet.carga WHERE carga_id = %s", ctx.extras["cargas"]["A"]) == estado
+
+
+def _arnes(ctx: Escenario) -> Any:
+    for plugin in ctx.request.config.pluginmanager.get_plugins():
+        if (getattr(plugin, "__file__", "") or "").endswith("aceptacion/pasos/conftest.py"):
+            return plugin
+    raise AssertionError("no se encontró el conftest.py del arnés de aceptación")
+
+
+def test_el_trato_de_otro_conjunto_de_la_carrera_no_cambia_la_regla_de_la_carga(ctx: Escenario) -> None:
+    """US-293, FR-190. El conjunto de la carga tiene TRATO_SIN_EVIDENCIA PENDIENTE y otro conjunto de las mismas carreras lo
+    tiene en NO_SE_ADMITE: la celda vacía se guarda SIN_EVIDENCIA, porque la regla sale del conjunto de la carga y no de otro."""
+    ctx.crear_base("periodo")
+    arnes = _arnes(ctx)
+    arnes.crear_conjunto_de_prueba(ctx, "R-PRUEBA-TRATO", "PENDIENTE", None)
+    arnes.crear_conjunto_de_prueba(ctx, "R-PRUEBA-OTRO", "DEFINIDO", "NO_SE_ADMITE")
+    assert ctx.uno("SELECT count(*) FROM abet.parametro_valor pv JOIN abet.conjunto_reglas cr USING (conjunto_reglas_id)"
+                   " WHERE pv.clave = 'TRATO_SIN_EVIDENCIA' AND pv.valor_texto = 'NO_SE_ADMITE'") == 2
+    ctx.configurar_api("2026-2", "R-PRUEBA-TRATO", "1")
+    ctx.api.cliente()
+    correo = "docente410@example.invalid"
+    ctx.sesion(correo)
+    ctx.profesor = correo
+    contenido, nombre = ctx.copia_de('una copia de "sintetico_20262_450002_410.xlsx" con la columna 5.2 vacía en la fila 3')
+    assert ctx.subir(correo, contenido, nombre, "410").status_code == 201, ctx.respuesta.text
+    assert ctx.cuerpo()["estado"] == "PUBLICADA"
+    assert ctx.cuenta("rechazo_fila", "carga_id = %s AND motivo = 'NIVEL_VACIO'", ctx.carga_id) == 0
+    assert ctx.cuenta("medicion", "carga_id = %s AND estado_evidencia = 'SIN_EVIDENCIA'", ctx.carga_id) == 1
