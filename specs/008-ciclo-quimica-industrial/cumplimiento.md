@@ -111,12 +111,13 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-CARGA-12 | carga-export | 1 | Ninguna | Con escenario |
 | BR-CARGA-13 | carga-export | 3 | tests/test_carga.py, tests/test_constancia.py | Con escenario |
 | BR-CARGA-14 | carga-export | 10 | tests/test_lector.py | Con escenario |
-| BR-CARGA-15 | carga-export | 10 | tests/test_lector.py | Con escenario |
+| BR-CARGA-15 | carga-export | 14 | tests/test_lector.py | Con escenario |
 | BR-CARGA-16 | carga-export | 7 | test_br_carga_16_niveles_invalidos_y_un_estudiante_sin_nota_dan_sus_rechazos_por_fila, test_br_carga_16_spec003_un_nivel_fuera_de_escala_no_es_sin_calificaciones, test_br_carga_16_un_rechazo_solo_por_codigo_sigue_en_sin_calificaciones, test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, test_br_carga_16_niveles_no_numericos_y_un_estudiante_sin_nota_guardan_sus_rechazos_por_fila, tests/test_validacion.py, tests/test_carga.py | Con escenario |
 | BR-CARGA-17 | carga-export | 5 | Ninguna | Con escenario |
 | BR-CARGA-18 | carga-export | 6 | Ninguna | Con escenario |
 | BR-CARGA-19 | carga-export | 11 | Ninguna | Con escenario |
 | BR-CARGA-20 | carga-export | 8 | Ninguna | Con escenario |
+| BR-CARGA-21 | carga-export | 6 | Ninguna | Con escenario |
 | BR-MEJORA-01 | mejora | 3 | Ninguna | Con escenario |
 | BR-MEJORA-02 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-03 | mejora | 2 | Ninguna | Con escenario |
@@ -131,7 +132,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-12 | mejora | 1 | Ninguna | Con escenario |
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
-| BR-MEJORA-15 | mejora | 4 | Ninguna | Con escenario |
+| BR-MEJORA-15 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-16 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-17 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-18 | mejora | 5 | Ninguna | Con escenario |
@@ -156,7 +157,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py, test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre | Con escenario |
-| BR-R17-05 | r17 | 2 | Ninguna | Con escenario |
+| BR-R17-05 | r17 | 5 | Ninguna | Con escenario |
 | BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-08 | r17 | 7 | test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima, test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden, test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas, test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
