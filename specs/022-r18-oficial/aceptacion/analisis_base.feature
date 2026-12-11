@@ -5,6 +5,17 @@
 # secciones que esa declaración cubre, con las mismas restricciones de V1_15 y sin categorías (cambio de diseño 1 y J-173). Los
 # permisos del rol de la aplicación y la consulta de control Q26 son P2 y llevan @corte2.
 #
+# Enmienda del 2026-12-11 (J-173, K1). La migración nueva V1_19_1 suma las listas categorias_causa y categorias_accion a
+# abet.r18_borrador_pi y a abet.r18_declaracion_pi, porque Jefferson pidió el 2026-12-11: «la petición era que se genere en base
+# a la nueva plantilla que nos pasó la profesora claudia, nos faltaba además poder escribir y ver en base a los comentarios de
+# los profesores del curso, y cómo coordinador del curso, este ya podría simplemente comentar de forma más macro, pero con la
+# misma especificación que lo hizo el profesor.» V1_19 no se edita, porque ya está aplicada en develop de Neon, y sigue «sin
+# categorías» por sí sola, como dicen los escenarios 1 y 7. V1_19_1 copia lo que V1_17 hizo con mejora_borrador_pi y
+# mejora_declaracion_pi (db/migration/V1_17__clasificacion_de_causas_y_acciones.sql:47-62), con ck_r18_borrador_pi_categorias,
+# ck_r18_declaracion_pi_categorias y ck_r18_declaracion_pi_clasificacion, y V1_20 es de la spec 023. Los escenarios nuevos van al final
+# del archivo, y el escenario de los permisos del borrador (el 8) suma las dos listas en su paso. «V1_19_1» es la base con las migraciones
+# hasta V1_19_1, y «V1_19 sin V1_19_1» es la que tiene hasta V1_19.
+#
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes del rango
 # 99000000 a 99999999.
 #
@@ -29,7 +40,7 @@
 #   _seccion hacia uq_seccion_extendida (db/migration/V1_01__crear_organizacion.sql:63), _carga hacia uq_carga_seccion
 #   (db/migration/V1_07__crear_registro_cargas.sql:48) y _mejora hacia uq_mejora_declaracion_carga
 #   (db/migration/V1_15__mejora_borrador_y_declaracion.sql:57), y pk_r18_declaracion_seccion sobre declaracion_id y seccion_id.
-#   Ninguna lleva columnas de estado, responsable, plazo ni categorías.
+#   Ninguna lleva columnas de estado, responsable, plazo ni categorías (V1_19 sola; la enmienda del 2026-12-11 suma las listas en V1_19_1).
 # - Los CHECK y las FK de las tablas por PI copian a las de V1_15. El texto de la declaración no puede ser vacío ni de solo
 #   blancos, entre ellos los 29 de str.isspace() que fija ck_mejora_declaracion_pi_texto
 #   (db/migration/V1_15__mejora_borrador_y_declaracion.sql:80-83). La coherencia exige BUENA_PRACTICA solo con VERDE, y
@@ -140,7 +151,8 @@ Característica: Migración V1_19 del análisis del curso
     Dado que la base V1_19 y db/plataforma/neon/crear_rol_app.sql corrido para el rol abet_app
     Entonces abet_app tiene SELECT en las cinco tablas de V1_19
     Y abet_app tiene INSERT de periodo_id, asignatura_id, version y actualizado_por, y UPDATE de version, actualizado_en y actualizado_por, en abet.r18_borrador
-    Y abet_app tiene INSERT de periodo_id, asignatura_id, pi_id, causa y accion, y UPDATE de causa y accion, en abet.r18_borrador_pi
+    # Enmienda del 2026-12-11 (K1). Antes decía «INSERT de periodo_id, asignatura_id, pi_id, causa y accion, y UPDATE de causa y accion».
+    Y abet_app tiene INSERT de periodo_id, asignatura_id, pi_id, causa, accion, categorias_causa y categorias_accion, y UPDATE de causa, accion, categorias_causa y categorias_accion, en abet.r18_borrador_pi
     Y abet_app tiene INSERT de tabla completa en abet.r18_declaracion, abet.r18_declaracion_pi y abet.r18_declaracion_seccion
     Y abet_app no tiene UPDATE, DELETE ni TRUNCATE en esas tres tablas de la declaración
     Y la comprobación final de crear_rol_app.sql termina sin excepción
@@ -213,3 +225,69 @@ Característica: Migración V1_19 del análisis del curso
     Cuando abet_respaldo corre db/plataforma/neon/controles_neon.sql
     Entonces el archivo dice que Q26 espera a V1_19 y termina sin error
     Y el RESULTADO dice «Q01 a Q14 y Q16 a Q24 devuelven 0 filas.»
+
+
+  # ------------------------------------------------------------------------------------------------------------------------
+  # Enmienda del 2026-12-11 (J-173, K1). V1_19_1 clasifica el análisis del curso con las listas de V1_17.
+  # ------------------------------------------------------------------------------------------------------------------------
+
+  @spec022 @corte1 @US-262
+  Escenario: V1_19_1 suma las listas de categorías al borrador y a la declaración del curso sin cambiar las filas anteriores
+    Dado que la base V1_19 sin V1_19_1 tiene el borrador versión 1 y la declaración 1 con su foto de 999001 en 2026-2
+    Cuando se aplica la migración V1_19_1
+    Entonces abet.r18_borrador_pi y abet.r18_declaracion_pi traen las columnas categorias_causa y categorias_accion, de tipo text[], no nulas y con valor por defecto vacío
+    Y las filas anteriores de las dos tablas conservan su causa y su acción y traen las dos listas vacías
+    Y las otras tres tablas de V1_19 no traen ninguna columna cuyo nombre empiece por categorias
+    Y el comentario de cada columna nueva dice que la lista queda vacía mientras la coordinación del curso no clasifica
+    # una fila anterior queda «sin clasificar», y la declaración la admite porque las dos listas vacías cumplen ck_r18_declaracion_pi_clasificacion
+
+  @spec022 @corte1 @US-262
+  Esquema del escenario: La base rechaza una lista de categorías que no es canónica en el borrador y en la declaración del curso
+    Dado que la base V1_19_1 tiene el borrador versión 1 y la declaración 1 de 999001 en 2026-2
+    Cuando un INSERT en <tabla> trae <campo> igual a <valor>
+    Entonces la base responde con la violación de <restriccion>
+
+    Ejemplos:
+      | tabla                      | campo             | valor                  | restriccion                          |
+      | abet.r18_borrador_pi       | categorias_causa  | '{ALUMNOS,CONTENIDO}'  | ck_r18_borrador_pi_categorias        |
+      | abet.r18_borrador_pi       | categorias_accion | '{OTRA}'               | ck_r18_borrador_pi_categorias        |
+      | abet.r18_borrador_pi       | categorias_causa  | '{ALUMNOS,ALUMNOS}'    | ck_r18_borrador_pi_categorias        |
+      | abet.r18_declaracion_pi    | categorias_causa  | '{ALUMNOS,CONTENIDO}'  | ck_r18_declaracion_pi_categorias     |
+      | abet.r18_declaracion_pi    | categorias_accion | '{OTRA}'               | ck_r18_declaracion_pi_categorias     |
+      | abet.r18_declaracion_pi    | categorias_causa  | '{ALUMNOS,ALUMNOS}'    | ck_r18_declaracion_pi_categorias     |
+    # abet.categorias_canonicas() rechaza el desorden, el código ajeno y el repetido, como en las dos tablas de V1_17
+
+  @spec022 @corte1 @US-262
+  Esquema del escenario: La declaración del curso trae las dos listas llenas o las dos vacías
+    Dado que la base V1_19_1 tiene la declaración 1 de 999001 en 2026-2
+    Cuando un INSERT en abet.r18_declaracion_pi trae categorias_causa <causa> y categorias_accion <accion>
+    Entonces la base <resultado>
+
+    Ejemplos:
+      | causa         | accion                  | resultado                                                          |
+      | '{ALUMNOS}'   | '{}'                    | responde con la violación de ck_r18_declaracion_pi_clasificacion   |
+      | '{}'          | '{CONTENIDO}'           | responde con la violación de ck_r18_declaracion_pi_clasificacion   |
+      | '{ALUMNOS}'   | '{CONTENIDO,METODOLOGIA}' | admite la fila                                                   |
+      | '{}'          | '{}'                    | admite la fila                                                     |
+
+  @spec022 @corte1 @US-262
+  Escenario: El borrador del curso admite una sola lista llena
+    Dado que la base V1_19_1 tiene el borrador versión 1 de 999001 en 2026-2
+    Cuando un INSERT en abet.r18_borrador_pi trae categorias_causa '{ALUMNOS}' y categorias_accion '{}'
+    Entonces la base admite la fila del borrador con categorias_causa {ALUMNOS} y categorias_accion vacía
+    # J-117. El borrador es parcial, y la exigencia de clasificar es de la ruta 31 con EXIGIR_CLASIFICACION
+
+  @spec022 @corte2 @US-268
+  Escenario: crear_rol_app.sql se detiene si sobra un permiso de las listas del curso
+    Dado que abet_app tiene además UPDATE de categorias_causa en abet.r18_declaracion_pi
+    Cuando se aplica db/plataforma/neon/crear_rol_app.sql
+    Entonces el archivo se detiene con un aviso que nombra la columna abet.r18_declaracion_pi.categorias_causa y no deja ningún cambio
+
+  @spec022 @corte2 @US-268
+  Escenario: crear_rol_app.sql sigue sirviendo en una base con V1_19 y sin V1_19_1
+    Dado que la base está en V1_19 sin V1_19_1
+    Cuando se aplica db/plataforma/neon/crear_rol_app.sql
+    Entonces el archivo termina sin error y abet_app conserva exactamente los permisos de V1_19
+    Y el archivo no intenta ninguna concesión sobre las listas de categorías del curso, que no existen
+    # como el bloque de V1_17, que se condiciona con to_regprocedure (db/plataforma/neon/crear_rol_app.sql:151-156)
+

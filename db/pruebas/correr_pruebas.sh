@@ -86,10 +86,10 @@ diff -u "$RAIZ/migration/V1_12__cargar_referencia_industrial.sql" "$TMP/V1_12.sq
 echo "ok V1_12 regenerada es idéntica a la guardada"
 
 # Versionadas en orden de versión (V1_01 < V1_02 < ... < V2_01) y repetibles en orden alfabético.
-VERSIONADAS=$(cd "$RAIZ/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n)
+VERSIONADAS=$(cd "$RAIZ/migration" && ls V*__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 REPETIBLES=$(cd "$RAIZ/migration" && ls R__*.sql 2>/dev/null | LC_ALL=C sort || true)
 # V1_01 a V1_08 son las que T021 aplica en Neon desde ABET_ULIMA; las que siguen llegan con T027.
-EN_NEON=$(cd "$RAIZ/migration" && ls V1_0[1-8]__*.sql | sort -t_ -k1,1V -k2,2n)
+EN_NEON=$(cd "$RAIZ/migration" && ls V1_0[1-8]__*.sql | sort -t_ -k1,1V -k2,2n -k3,3n)
 NUEVAS=$(printf '%s\n' $VERSIONADAS | grep -vxF "$(printf '%s\n' $EN_NEON)" || true)
 
 crear_base() {

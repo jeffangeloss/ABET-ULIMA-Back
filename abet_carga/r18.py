@@ -27,8 +27,11 @@ vigente, así que armar() nunca produce un libro con una parte sin llenar.
    (resultados.py, bool_or de la vista del R-17). La forma «Código: SIG-01-3-FI-R-18» se reinyecta al final, una sola vez, con
    abet_carga/forma_r18.py, porque openpyxl no conserva las formas al guardar (AD-349).
 6. «Resumen por categorías» cuenta, por PI, las causas y las acciones que declaró cada sección en su R-17 vigente según las cuatro
-   categorías de Claudia, y lista cada texto con su sección (BR-R18-12 y BR-R18-14). No lleva el análisis del curso, ni nombres, ni
-   totales del curso, que mezclarían indicadores distintos. «Constancia» dice de dónde sale cada cifra, qué R-17 y qué análisis cubre
+   categorías de Claudia, y lista cada texto con su sección (BR-R18-12 y BR-R18-14). Desde la enmienda del 2026-12-11 (J-173, K5) el
+   análisis del curso, que ya se clasifica, va en dos filas «Curso» al final de cada bloque de un curso de varias secciones, después de
+   las filas de las secciones y sin entrar en los conteos, que sintetiza ese mismo análisis y los contaría dos veces. Un curso de una
+   sección no las lleva, porque su análisis es el R-17 de esa sección. La hoja no lleva nombres ni totales del curso, que mezclarían
+   indicadores distintos. «Constancia» dice de dónde sale cada cifra, qué R-17 y qué análisis cubre
    el libro y el nivel esperado de los PI que no usan el 3.
 """
 
@@ -108,6 +111,8 @@ NOTA_DEL_NIVEL = "F cuenta los calificados que no llegan al nivel esperado y G l
 ENCABEZADOS_DE_LA_CONSTANCIA = ("Sección", "Carga", "Carrera", "Conjunto de reglas", "Declaración del R-17")
 SIN_TEXTOS = "Sin textos declarados en este indicador."
 SIN_CLASIFICAR = "Sin clasificar"
+# Enmienda del 2026-12-11 (K5). El valor de la columna Sección de las dos filas del análisis del curso en «Resumen por categorías».
+CURSO = "Curso"
 TIPOS = {analisis_curso.OPORTUNIDAD_MEJORA: "Oportunidad de mejora", analisis_curso.BUENA_PRACTICA: "Buena práctica"}
 NOTA_CONTEO = ("Un texto con varias categorías cuenta una vez en cada una de ellas y una sola vez en «Textos», así que la suma "
                "por categoría puede superar el número de textos.")
@@ -190,7 +195,7 @@ def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: Analis
                  [c["conjunto_estado"] for c in cargas.values()])
     _hoja_iii_y_iv(libro[HOJA_III], estado, analisis, plan)
     _ajustar_la_impresion(libro[HOJA_I], libro[HOJA_III])
-    _hoja_resumen(libro.create_sheet(HOJA_RESUMEN), conexion, estado)
+    _hoja_resumen(libro.create_sheet(HOJA_RESUMEN), conexion, estado, analisis)
     _hoja_constancia(libro.create_sheet(HOJA_CONSTANCIA), estado, analisis, secciones, cargas, asignatura, provisional, ahora)
     _propiedades(libro, estado, provisional, ahora)
     _logotipo(libro[HOJA_I])
@@ -539,9 +544,11 @@ def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[
     return fila + 1 + len(FILAS_DE_CONTEO)
 
 
-def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDelCurso) -> None:
-    """Un bloque por PI del plan, con su conteo por categoría y los textos que declararon las secciones en su R-17 vigente."""
+def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente) -> None:
+    """Un bloque por PI del plan, con su conteo por categoría y los textos que declararon las secciones en su R-17 vigente y, en un
+    curso de varias secciones, dos filas «Curso» con el análisis del curso, que no entran en el conteo (K5)."""
     declarado = analisis_curso.declarado_por_seccion(conexion, estado)
+    del_curso = ({(i.so, i.pi): i for i in analisis.indicadores} if analisis.origen == analisis_curso.ORIGEN_CURSO else {})
     fila = 1
     for elemento in estado.cifras.plan:
         entradas = declarado.get((elemento["so"], elemento["pi"]), [])
@@ -559,6 +566,11 @@ def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoD
                 cuenta[-1] += 1
         textos.sort(key=lambda t: (t["tipo"] != analisis_curso.OPORTUNIDAD_MEJORA, t["campo"] != "causa",
                                    _numero_de_seccion(t["seccion"])))
+        # Las filas «Curso» van después de las de las secciones, la causa y luego la acción, y no suman al conteo.
+        if (indicador := del_curso.get((elemento["so"], elemento["pi"]))) is not None:
+            for campo in ("causa", "accion"):
+                textos.append({"seccion": CURSO, "tipo": indicador.tipo, "campo": campo,
+                               "categorias": _nombres(getattr(indicador, f"categorias_{campo}")), "texto": getattr(indicador, campo)})
         fila = _tabla_de_conteo(hoja, fila, f"Conteo por categoría del PI {elemento['pi']}", conteo)
         _texto(hoja, fila, 1, NOTA_CONTEO)
         fila += 2

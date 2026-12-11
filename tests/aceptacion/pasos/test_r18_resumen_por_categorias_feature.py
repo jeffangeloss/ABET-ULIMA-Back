@@ -95,9 +95,24 @@ def test_un_borrador_sin_declarar_no_entra_en_la_hoja() -> None:
     """US-275."""
 
 
-@scenario(FEATURE, "La hoja no trae el análisis del curso ni le asigna categorías")
-def test_la_hoja_no_trae_el_analisis_del_curso_ni_le_asigna_categorias() -> None:
-    """US-275."""
+@scenario(FEATURE, "El análisis del curso no entra en los conteos de las secciones")
+def test_el_analisis_del_curso_no_entra_en_los_conteos() -> None:
+    """US-275, enmienda del 2026-12-11 (K5)."""
+
+
+@scenario(FEATURE, "El análisis del curso va en dos filas «Curso» después de las filas de las secciones, con su tipo y sus categorías")
+def test_el_analisis_del_curso_va_en_dos_filas_curso() -> None:
+    """US-275, enmienda del 2026-12-11 (K5)."""
+
+
+@scenario(FEATURE, "Un análisis del curso sin categorías sale como «Sin clasificar» en sus filas «Curso»")
+def test_un_analisis_del_curso_sin_categorias_sale_sin_clasificar() -> None:
+    """US-275, enmienda del 2026-12-11 (K5)."""
+
+
+@scenario(FEATURE, "Un curso de una sección no trae filas «Curso»")
+def test_un_curso_de_una_seccion_no_trae_filas_curso() -> None:
+    """US-275, enmienda del 2026-12-11 (K5)."""
 
 
 @scenario(FEATURE, "Un curso de una sección cuenta lo que declaró esa sección")
@@ -250,7 +265,12 @@ def conteo(ctx: Escenario, pi: str, fila: str) -> list[Any]:
 
 
 def bloque_de_textos(ctx: Escenario, pi: str) -> list[list[Any]]:
-    """Las filas de texto del bloque del PI, sin la cabecera «Sección, Tipo, Campo, Categorías, Texto»."""
+    """Las filas de texto de las secciones del bloque del PI, sin la cabecera y sin las filas «Curso» (enmienda del 2026-12-11)."""
+    return [fila for fila in bloque_con_el_curso(ctx, pi) if str(fila[0]) != "Curso"]
+
+
+def bloque_con_el_curso(ctx: Escenario, pi: str) -> list[list[Any]]:
+    """Todas las filas de texto del bloque del PI, las de las secciones y después las del análisis del curso."""
     filas = filas_de(ctx)
     inicio = fila_del_cuadro(ctx, pi)
     siguiente = next((n for n in range(inicio, len(filas)) if filas[n][0] and str(filas[n][0]).startswith("Conteo por categoría del PI")),
@@ -362,7 +382,7 @@ def entonces_ceros(ctx: Escenario) -> None:
 # Entonces: textos
 # ---------------------------------------------------------------------------------------------------------------------
 
-@then(parsers.re(r"el bloque del PI (?P<pi>[0-9.]+) trae 6 filas de texto, tres causas y tres acciones"))
+@then(parsers.re(r"el bloque del PI (?P<pi>[0-9.]+) trae 6 filas de texto de las secciones, tres causas y tres acciones"))
 def entonces_seis_filas(ctx: Escenario, pi: str) -> None:
     pi_actual(ctx, pi)
     filas = bloque_de_textos(ctx, pi)
@@ -414,6 +434,45 @@ def entonces_901_con_la_causa_nueva(ctx: Escenario, pi: str, causa: str, categor
 @then(parsers.re(r'la 902 sigue con su causa declarada "(?P<causa>[^"]+)"'))
 def entonces_902_sigue(ctx: Escenario, causa: str) -> None:
     assert fila_de_texto(ctx, "902", "causa")[5] == causa
+
+
+@given("que el análisis del curso se declaró sin categorías")
+def dado_el_analisis_sin_categorias(ctx: Escenario) -> None:
+    c = R.curso(ctx, R.CURSO)
+    assert c.categorias_analisis == {} and c.declara_analisis
+
+
+def filas_del_curso(ctx: Escenario, pi: str) -> list[list[Any]]:
+    return [fila for fila in bloque_con_el_curso(ctx, pi) if str(fila[0]) == "Curso"]
+
+
+@then(parsers.re(r"el bloque del PI (?P<pi>[0-9.]+) trae, después de las 6 filas de las secciones, dos filas con Sección «Curso», la causa y "
+                 r"luego la acción"))
+def entonces_dos_filas_curso(ctx: Escenario, pi: str) -> None:
+    pi_actual(ctx, pi)
+    todas = bloque_con_el_curso(ctx, pi)
+    assert len(todas) == 8, todas
+    assert all(str(f[0]) != "Curso" for f in todas[:6]), todas
+    assert [(str(f[0]), f[2]) for f in todas[6:]] == [("Curso", "Causa"), ("Curso", "Acción")], todas
+
+
+@then(parsers.re(r"la (?P<campo>causa|acción) del curso dice Tipo «(?P<tipo>[^»]+)», Campo «(?P<nombre>[^»]+)», Categorías «(?P<categorias>[^»]+)» "
+                 r"y el texto «(?P<texto>[^»]+)»"))
+def entonces_la_fila_del_curso(ctx: Escenario, campo: str, tipo: str, nombre: str, categorias: str, texto: str) -> None:
+    filas = [f for f in filas_del_curso(ctx, pi_actual(ctx)) if f[2] == nombre]
+    assert len(filas) == 1, filas
+    assert (filas[0][1], filas[0][3], filas[0][5]) == (tipo, categorias, texto), filas[0]
+
+
+@then(parsers.re(r"la causa y la acción del curso del PI (?P<pi>[0-9.]+) dicen «Sin clasificar» en la columna Categorías"))
+def entonces_el_curso_sin_clasificar(ctx: Escenario, pi: str) -> None:
+    filas = filas_del_curso(ctx, pi)
+    assert [(f[2], f[3]) for f in filas] == [("Causa", "Sin clasificar"), ("Acción", "Sin clasificar")], filas
+
+
+@then(parsers.re(r"ninguna fila del bloque del PI (?P<pi>[0-9.]+) trae «Curso» en la columna Sección"))
+def entonces_sin_filas_curso(ctx: Escenario, pi: str) -> None:
+    assert filas_del_curso(ctx, pi) == [] and len(bloque_con_el_curso(ctx, pi)) == 2
 
 
 @then("los conteos del PI 5.1 siguen contando 6 textos, los de las tres secciones")

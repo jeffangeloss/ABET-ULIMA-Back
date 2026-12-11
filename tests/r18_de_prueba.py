@@ -70,6 +70,8 @@ class Curso:
     pis: list[str]
     secciones: list[Seccion] = field(default_factory=list)
     analisis: dict[str, tuple[str, str]] = field(default_factory=dict)
+    # Enmienda del 2026-12-11 (K5). Las categorías de la causa y de la acción del análisis del curso por PI, vacías por omisión.
+    categorias_analisis: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)
     declara_analisis: bool = True
     declarado_por: str = COORD
     declarado_en: datetime | None = None
@@ -289,7 +291,8 @@ def _analisis(d: Any, c: Curso, mundo: dict[str, Any]) -> None:
     d.execute("INSERT INTO abet.r18_borrador (periodo_id, asignatura_id, version, actualizado_por)"
               " SELECT p.periodo_id, a.asignatura_id, 1, %s FROM abet.periodo p, abet.asignatura a WHERE p.codigo = %s AND a.codigo = %s"
               " ON CONFLICT DO NOTHING", (mundo["usuario"][c.declarado_por], c.periodo, c.codigo))
-    declaracion, _ = analisis_curso.guardar_declaracion(d, estado_del_curso, mundo["usuario"][c.declarado_por], 1, textos)
+    declaracion, _ = analisis_curso.guardar_declaracion(d, estado_del_curso, mundo["usuario"][c.declarado_por], 1, textos,
+                                                        categorias=c.categorias_analisis or None)
     mundo["declaracion"][c.codigo] = declaracion
     if c.declarado_en is not None:
         d.execute("UPDATE abet.r18_declaracion SET declarada_en = %s WHERE declaracion_id = %s", (c.declarado_en, declaracion))

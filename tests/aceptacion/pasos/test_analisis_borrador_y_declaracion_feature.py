@@ -40,6 +40,10 @@ DETAIL_CODIGOS = ("La declaración no puede llevar códigos ni correos. Describa
                   "estudiantes.")
 RUTAS = {"la ruta 30": ("PUT", A.RUTA_30), "la ruta 31": ("POST", A.RUTA_31)}
 RUTA_22 = "/api/resumen-curso/r18.xlsx"
+# Enmienda del 2026-12-11 (K2 a K4). Las categorías de cada PI del borrador clasificado, en el orden del catálogo. El PI 1.1 es buena
+# práctica y el 2.1 oportunidad de mejora, y los dos llevan las dos listas llenas.
+CLASIFICADO = {"1.1": (["METODOLOGIA"], ["CONTENIDO", "METODOLOGIA"]), "2.1": (["ALUMNOS"], ["METODOLOGIA"])}
+CODIGOS_DE_CATEGORIA = ("CONTENIDO", "METODOLOGIA", "ALUMNOS", "ARTICULACION_CURRICULAR", "OTRA", "alumnos")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -228,6 +232,81 @@ def test_pierde_el_curso_mientras_lee_el_cuerpo() -> None:
     """US-265, corrección D1, con dos casos."""
 
 
+@scenario(FEATURE, "La coordinación guarda las categorías de la causa y de la acción y la ruta 29 las devuelve")
+def test_guarda_las_categorias() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Las categorías se guardan en el orden del catálogo aunque lleguen desordenadas")
+def test_categorias_en_orden_del_catalogo() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "El borrador del curso admite una sola lista llena y un PI sin categorías")
+def test_borrador_con_una_sola_lista() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "El guardado siguiente vacía las categorías del PI que ya no viaja y las de un PI sin la clave")
+def test_guardado_siguiente_vacia_las_categorias() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Una lista inválida se rechaza con 422, sin repetir el valor y sin cambiar nada en el análisis del curso")
+def test_lista_invalida() -> None:
+    """US-263, enmienda del 2026-12-11, con seis casos."""
+
+
+@scenario(FEATURE, "La validación de las categorías va antes del 409 de un R-17 pendiente")
+def test_validacion_antes_del_409() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Una categoría que la API deja pasar y el CHECK rechaza sale como 422 y no como 500 en el análisis del curso")
+def test_categoria_rechazada_por_el_check() -> None:
+    """US-263, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Con la exigencia encendida, declarar con un PI sin clasificar responde 422 en el análisis del curso")
+def test_exigencia_encendida_sin_clasificar() -> None:
+    """US-264, enmienda del 2026-12-11, con dos casos."""
+
+
+@scenario(FEATURE, "Con la exigencia encendida, la declaración guarda las categorías de cada PI, también en una buena práctica en el análisis del curso")
+def test_exigencia_encendida_guarda_las_categorias() -> None:
+    """US-264, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Con la exigencia apagada, declarar sin categorías se admite y deja las listas vacías en el análisis del curso")
+def test_exigencia_apagada_sin_categorias() -> None:
+    """US-264, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "Con la exigencia apagada, un PI con una sola lista llena responde el mismo 422 en el análisis del curso")
+def test_exigencia_apagada_una_sola_lista() -> None:
+    """US-264, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "El 422 de la clasificación va después de «Complete la causa y la acción» y antes del 422 de cabida en el análisis del curso")
+def test_orden_de_los_422() -> None:
+    """US-264, enmienda del 2026-12-11, con tres casos."""
+
+
+@scenario(FEATURE, "Una declaración a medias que la API deja pasar y el CHECK rechaza sale como 422 y no como 500 en el análisis del curso")
+def test_declaracion_a_medias_rechazada_por_el_check() -> None:
+    """US-264, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "La ruta 29 trae las categorías del borrador y de la declaración, y reclasificar el borrador no desactualiza la declaración")
+def test_la_ruta_29_trae_las_categorias() -> None:
+    """US-264, enmienda del 2026-12-11."""
+
+
+@scenario(FEATURE, "En un curso de una sección la ruta 29 trae las categorías que el profesor declaró en su R-17")
+def test_un_curso_de_una_seccion_trae_las_categorias_del_profesor() -> None:
+    """US-264, enmienda del 2026-12-11, con dos casos."""
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Ayudas
 # ---------------------------------------------------------------------------------------------------------------------
@@ -292,7 +371,9 @@ def _cuerpo_de_la_ruta_30(ctx: Escenario, resto: str) -> Any:
     elif "una versión y un cuerpo válidos" in resto:
         version = _version_guardada(ctx)
     pi_unico = re.search(r"el PI (?P<pi>[0-9.]+) con tipo (?P<tipo>[A-Z_]+)(?:, causa y acción)?$", resto)
-    if "los textos del borrador completo" in resto:
+    if (m := re.search(r"el PI (?P<pi>[0-9.]+) con categorias_causa (?P<c>.+) y categorias_accion (?P<a>.+)$", resto)):
+        indicadores = [_indicador(m["pi"], categorias_causa=json.loads(m["c"]), categorias_accion=json.loads(m["a"]))]
+    elif "los textos del borrador completo" in resto:
         indicadores = _completo()
     elif "solo el PI 1.1 con su causa y su acción" in resto or resto.endswith("y el PI 1.1") or "una versión y un cuerpo válidos" in resto:
         indicadores = [_indicador("1.1")]
@@ -308,8 +389,8 @@ def _cuerpo_de_la_ruta_30(ctx: Escenario, resto: str) -> Any:
         indicadores = [_indicador("2.1", causa="Evaluación sin criterio\r\n")]
     elif pi_unico:
         indicadores = [_indicador(pi_unico["pi"], tipo=pi_unico["tipo"])]
-    elif "el PI 2.1 con una clave categorias_causa" in resto:
-        indicadores = [_indicador("2.1", categorias_causa=["ALUMNOS"])]
+    elif "el PI 2.1 con una clave estado" in resto:
+        indicadores = [_indicador("2.1", estado="ABIERTO")]
     elif "el PI 2.1 dos veces" in resto:
         indicadores = [_indicador("2.1"), _indicador("2.1")]
     elif "una clave carga_id en la raíz del cuerpo" in resto:
@@ -557,15 +638,17 @@ def _responde_200_con_version(ctx: Escenario, version: str, hora: str | None) ->
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?-05:00", cuerpo["actualizado_en"]), cuerpo
 
 
-@then(parsers.re(r"la respuesta es 201 con declarada_en en hora de Lima y los indicadores 1\.1 y 2\.1 con su tipo, su causa y su acción"))
+@then(parsers.re(r"la respuesta es 201 con declarada_en en hora de Lima y los indicadores 1\.1 y 2\.1 con su tipo, su causa, su acción y las dos listas de categorías vacías"))
 def _responde_201_con_los_indicadores(ctx: Escenario) -> None:
     assert ctx.respuesta.status_code == 201, ctx.respuesta.text
     cuerpo = ctx.respuesta.json()
     assert set(cuerpo) == {"declarada_en", "indicadores"}
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?-05:00", cuerpo["declarada_en"]), cuerpo
     assert cuerpo["indicadores"] == [
-        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": C.TEXTOS_BORRADOR_022["1.1"][0], "accion": C.TEXTOS_BORRADOR_022["1.1"][1]},
-        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": C.TEXTOS_BORRADOR_022["2.1"][0], "accion": C.TEXTOS_BORRADOR_022["2.1"][1]}]
+        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": C.TEXTOS_BORRADOR_022["1.1"][0], "accion": C.TEXTOS_BORRADOR_022["1.1"][1],
+         "categorias_causa": [], "categorias_accion": []},
+        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": C.TEXTOS_BORRADOR_022["2.1"][0], "accion": C.TEXTOS_BORRADOR_022["2.1"][1],
+         "categorias_causa": [], "categorias_accion": []}]
 
 
 @then("la respuesta es 201 con seis indicadores")
@@ -608,21 +691,23 @@ def _ninguna_responde_500(ctx: Escenario) -> None:
     assert all(r.status_code < 500 for r in ctx.extras["respuestas"])
 
 
-@then(parsers.re(r"borrador trae la versión 1 y los textos guardados en los PI 1\.1 y 2\.1"))
+@then(parsers.re(r"borrador trae la versión 1 y los textos guardados en los PI 1\.1 y 2\.1, con sus listas de categorías vacías"))
 def _borrador_con_los_textos(ctx: Escenario) -> None:
     borrador = ctx.respuesta.json()["borrador"]
     assert borrador["version"] == 1
     # El tipo del PI (el que fija la meta, FR-148) llega también en el borrador: el Front lo declara obligatorio (hallazgo de la revisión del 2026-12-10).
     assert borrador["indicadores"] == [
-        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": C.TEXTOS_BORRADOR_022["1.1"][0], "accion": C.TEXTOS_BORRADOR_022["1.1"][1]},
-        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": C.TEXTOS_BORRADOR_022["2.1"][0], "accion": C.TEXTOS_BORRADOR_022["2.1"][1]}]
+        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": C.TEXTOS_BORRADOR_022["1.1"][0], "accion": C.TEXTOS_BORRADOR_022["1.1"][1],
+         "categorias_causa": [], "categorias_accion": []},
+        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": C.TEXTOS_BORRADOR_022["2.1"][0], "accion": C.TEXTOS_BORRADOR_022["2.1"][1],
+         "categorias_causa": [], "categorias_accion": []}]
 
 
 @then("declaracion trae declarada_en y los indicadores, sin el nombre de la cuenta y sin su correo")
 def _declaracion_sin_nombre_ni_correo(ctx: Escenario) -> None:
     declaracion = ctx.respuesta.json()["declaracion"]
     assert set(declaracion) == {"declarada_en", "indicadores"}
-    assert all(set(i) == {"pi", "tipo", "causa", "accion"} for i in declaracion["indicadores"])
+    assert all(set(i) == {"pi", "tipo", "causa", "accion", "categorias_causa", "categorias_accion"} for i in declaracion["indicadores"])
     assert "@" not in ctx.respuesta.text and "example.invalid" not in ctx.respuesta.text
 
 
@@ -782,6 +867,153 @@ def _la_fila_con_la_cuenta(ctx: Escenario, tabla: str, columna: str) -> None:
     orden = "declaracion_id DESC" if tabla.endswith("declaracion") else "actualizado_en DESC"
     assert ctx.filas(f"SELECT {columna} FROM {tabla} WHERE asignatura_id = %s ORDER BY {orden} LIMIT 1", _asignatura(ctx)) == [
         (_mundo(ctx)["usuario"][ctx.extras["con_sesion"]],)]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Enmienda del 2026-12-11 (J-173, K2 a K4): las categorías del análisis del curso
+# ---------------------------------------------------------------------------------------------------------------------
+
+def _lista(texto: str) -> list[str]:
+    """La lista JSON que el .feature escribe como [\"CONTENIDO\", \"ALUMNOS\"]."""
+    valor = json.loads(texto)
+    assert isinstance(valor, list), texto
+    return valor
+
+
+def _poner_las_categorias_del_borrador(ctx: Escenario, categorias: dict[str, tuple[list[str], list[str]]]) -> None:
+    """Escribe con la conexión del dueño las listas de cada PI en el borrador de 999001, y crea el borrador de la versión 1 si no existe."""
+    mundo, d = _mundo(ctx), ctx.api.dueno
+    if not ctx.filas("SELECT 1 FROM abet.r18_borrador WHERE asignatura_id = %s", mundo["asignatura"]["999001"]):
+        C.guardar_borrador_022(d, mundo, 1)
+    for pi, (causa, accion) in categorias.items():
+        d.execute("UPDATE abet.r18_borrador_pi SET categorias_causa = %s, categorias_accion = %s WHERE asignatura_id = %s AND pi_id = %s",
+                  (causa, accion, mundo["asignatura"]["999001"], mundo["pi"][pi]))
+
+
+@given(parsers.re(r"que EXIGIR_CLASIFICACION vale (?P<valor>[01])(?P<desactivada> y la revisión de la clasificación de la API está "
+                  r"desactivada en la prueba)?"))
+def _exigir_clasificacion(ctx: Escenario, valor: str, desactivada: str | None) -> None:
+    _mundo(ctx)
+    ctx.reiniciar_api(exigir_clasificacion=valor == "1")
+    if desactivada:
+        from app.rutas import mejora
+
+        ctx.request.getfixturevalue("monkeypatch").setattr(mejora, "_revisar_clasificacion", lambda registros, exigir: None)
+        ctx.request.getfixturevalue("caplog").set_level(logging.ERROR, logger="abet.api")
+
+
+@given(parsers.re(r"que la revisión de categorías de la API está desactivada en la prueba y las tres secciones de 999001 tienen el R-17 "
+                  r"completo"))
+def _sin_revision_de_categorias(ctx: Escenario) -> None:
+    from app.rutas import mejora
+
+    _mundo(ctx)
+    ctx.request.getfixturevalue("monkeypatch").setattr(mejora, "_revisar_categorias", lambda elementos: None)
+    ctx.request.getfixturevalue("caplog").set_level(logging.ERROR, logger="abet.api")
+
+
+@given("que el borrador de 999001 trae los PI 1.1 y 2.1 clasificados")
+def _borrador_clasificado(ctx: Escenario) -> None:
+    _poner_las_categorias_del_borrador(ctx, CLASIFICADO)
+
+
+@given(parsers.re(r'que el borrador de 999001 trae el PI 1\.1 clasificado y el PI 2\.1 (?P<como>sin categorías|solo con categorias_causa '
+                  r'(?P<lista>\[[^\]]*\]))'))
+def _borrador_con_el_2_1_incompleto(ctx: Escenario, como: str, lista: str | None) -> None:
+    _poner_las_categorias_del_borrador(ctx, {"1.1": CLASIFICADO["1.1"], "2.1": (_lista(lista) if lista else [], [])})
+
+
+@given(parsers.re(r"que el borrador de 999001 está en la versión 3 con (?P<resto>la causa del PI 2\.1 vacía|36 viñetas de una línea en la "
+                  r"acción del PI 2\.1) y (?P<clasificacion>ninguna categoría|los dos PI clasificados)"))
+def _borrador_con_texto_y_categorias(ctx: Escenario, resto: str, clasificacion: str) -> None:
+    mundo = _mundo(ctx)
+    causa, accion = C.TEXTOS_BORRADOR_022["2.1"]
+    textos = {"1.1": C.TEXTOS_BORRADOR_022["1.1"],
+              "2.1": ("", accion) if resto.startswith("la causa") else (causa, _vinietas(36, "Paso"))}
+    C.guardar_borrador_022(ctx.api.dueno, mundo, 3, textos)
+    if clasificacion.startswith("los dos"):
+        _poner_las_categorias_del_borrador(ctx, CLASIFICADO)
+
+
+@given("que 999001 tiene su análisis declarado con la versión 3 del borrador")
+def _analisis_declarado_con_la_version_3(ctx: Escenario) -> None:
+    respuesta = A.pedir_r18(ctx.sesion(COORD), "POST", A.RUTA_31, cuerpo={"version": 3})
+    assert respuesta.status_code == 201, respuesta.text
+    ctx.extras["con_sesion"] = COORD
+
+
+@given(parsers.re(r'que después el borrador de 999001 pasa a la versión 4 con el PI 2\.1 en categorias_causa (?P<causa>\[[^\]]*\]) y '
+                  r'categorias_accion (?P<accion>\[[^\]]*\])'))
+def _el_borrador_pasa_a_la_version_4(ctx: Escenario, causa: str, accion: str) -> None:
+    d, mundo = ctx.api.dueno, _mundo(ctx)
+    d.execute("UPDATE abet.r18_borrador SET version = 4 WHERE asignatura_id = %s", (mundo["asignatura"]["999001"],))
+    d.execute("UPDATE abet.r18_borrador_pi SET categorias_causa = %s, categorias_accion = %s WHERE asignatura_id = %s AND pi_id = %s",
+              (_lista(causa), _lista(accion), mundo["asignatura"]["999001"], mundo["pi"]["2.1"]))
+
+
+@given(parsers.re(r"que el profesor de 999002 (?P<como>clasificó el PI 2\.1 con ALUMNOS en la causa y CONTENIDO y METODOLOGIA en la acción"
+                  r"|declaró el PI 2\.1 sin clasificar)"))
+def _el_profesor_clasifico(ctx: Escenario, como: str) -> None:
+    mundo = _mundo(ctx)
+    causa, accion = (["ALUMNOS"], ["CONTENIDO", "METODOLOGIA"]) if como.startswith("clasificó") else ([], [])
+    ctx.api.dueno.execute("UPDATE abet.mejora_declaracion_pi SET categorias_causa = %s, categorias_accion = %s"
+                          " WHERE declaracion_id = %s AND pi_id = %s", (causa, accion, mundo["r17"][801], mundo["pi"]["2.1"]))
+    assert ctx.uno("SELECT count(*) FROM abet.mejora_declaracion_pi WHERE declaracion_id = %s AND categorias_causa = %s",
+                   mundo["r17"][801], causa) >= 1
+
+
+def _listas_de_la_ruta_29(ctx: Escenario, parte: str, pi: str) -> tuple[list[str], list[str]]:
+    cuerpo = ctx.respuesta.json()
+    assert cuerpo[parte] is not None, f"la ruta 29 trae {parte} nulo"
+    [indicador] = [i for i in cuerpo[parte]["indicadores"] if i["pi"] == pi]
+    return indicador["categorias_causa"], indicador["categorias_accion"]
+
+
+@then(parsers.re(r"la ruta 29 de 999001 trae en el borrador, para el PI (?P<pi>[0-9.]+), categorias_causa (?P<causa>\[[^\]]*\]) y "
+                 r"categorias_accion (?P<accion>\[[^\]]*\])"))
+def _la_ruta_29_trae_el_borrador(ctx: Escenario, pi: str, causa: str, accion: str) -> None:
+    C.pedir_29(ctx, None, "2026-2", "999001")
+    assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    assert _listas_de_la_ruta_29(ctx, "borrador", pi) == (_lista(causa), _lista(accion))
+
+
+@then(parsers.re(r"(?P<parte>declaracion|borrador) trae en el PI (?P<pi>[0-9.]+) categorias_causa (?P<causa>\[[^\]]*\]) y "
+                 r"categorias_accion (?P<accion>\[[^\]]*\])"))
+def _la_ruta_29_trae_las_listas(ctx: Escenario, parte: str, pi: str, causa: str, accion: str) -> None:
+    assert _listas_de_la_ruta_29(ctx, parte, pi) == (_lista(causa), _lista(accion))
+
+
+@then(parsers.re(r"(?P<tabla>abet\.r18_borrador_pi|abet\.r18_declaracion_pi) guarda en el PI (?P<pi>[0-9.]+) categorias_causa "
+                 r"(?P<causa>\[[^\]]*\]) y categorias_accion (?P<accion>\[[^\]]*\])"))
+def _la_base_guarda_las_listas(ctx: Escenario, tabla: str, pi: str, causa: str, accion: str) -> None:
+    mundo = _mundo(ctx)
+    filas = ctx.filas(f"SELECT categorias_causa, categorias_accion FROM {tabla} WHERE asignatura_id = %s AND pi_id = %s"
+                      " ORDER BY 1 DESC", mundo["asignatura"]["999001"], mundo["pi"][pi])
+    assert filas == [(_lista(causa), _lista(accion))], filas
+
+
+@then("la respuesta no repite ninguna categoría enviada")
+def _la_respuesta_no_repite_categorias(ctx: Escenario) -> None:
+    repetidas = [codigo for codigo in CODIGOS_DE_CATEGORIA if codigo in ctx.respuesta.text]
+    assert repetidas == [], (repetidas, ctx.respuesta.text)
+
+
+@then("la respuesta es 201 con las categorías de los PI 1.1 y 2.1")
+def _201_con_las_categorias(ctx: Escenario) -> None:
+    assert ctx.respuesta.status_code == 201, ctx.respuesta.text
+    assert {i["pi"]: (i["categorias_causa"], i["categorias_accion"]) for i in ctx.respuesta.json()["indicadores"]} == CLASIFICADO
+
+
+@then("la respuesta es 201 con las listas de categorías vacías en los PI 1.1 y 2.1")
+def _201_con_las_listas_vacias(ctx: Escenario) -> None:
+    assert ctx.respuesta.status_code == 201, ctx.respuesta.text
+    assert {i["pi"]: (i["categorias_causa"], i["categorias_accion"]) for i in ctx.respuesta.json()["indicadores"]} == {
+        "1.1": ([], []), "2.1": ([], [])}
+
+
+@then(parsers.re(r"ninguna línea del registro trae «(?P<texto>[A-Z]+)»"))
+def _el_registro_sin_la_categoria(ctx: Escenario, texto: str) -> None:
+    assert texto not in ctx.request.getfixturevalue("caplog").text
 
 
 # ---------------------------------------------------------------------------------------------------------------------
