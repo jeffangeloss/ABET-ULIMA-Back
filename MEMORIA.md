@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` 86729e2 (la 0.12.0 de la 022, PR #138) fusionado el 2026-12-11 a las 14:01; antes, 0e24f0e a las 12:26, d100271 a las 11:55 y desde `docs/023-notas-completas` (fd19011, PR #127)
-- **Versión publicada**: 0.12.0 en `main` (8abf3ac, PR #139) con el tag `v0.12.0` y su Release de las 13:32, y en Production según el aviso de la sesión de la 022; el Front 0.13.0 en `main` (6f0d41a) con el tag `v0.13.0` y su Release de las 13:33
-- **Último cambio**: `origin/develop` 86729e2 fusionado en la rama de la 023 (entrada del 2026-12-11 14:01). Antes: los arreglos de la revisión T427 del Back (7d95361, entrada de las 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
-- **En curso**: la 022 llegó a `main` y a Production en los dos repos (Back 0.12.0 y Front 0.13.0, aviso de su sesión del 2026-12-11), así que el PR #110 del Front y el #128 del Back quedan libres, con el #110 primero.
-- **Siguiente paso**: subir y fusionar el #110 del Front y después el #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463) y una versión aparte para la 023 (T465 y T466).
+- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` 55ead09 (la 022 en Production, PR #140) fusionado el 2026-12-11 a las 14:13; antes, 86729e2 a las 14:01, 0e24f0e a las 12:26, d100271 a las 11:55 y desde `docs/023-notas-completas` (fd19011, PR #127)
+- **Versión publicada**: 0.12.0 en `main` (8abf3ac, PR #139) y en Production desde el 2026-12-11 13:32, con el tag `v0.12.0`, y Neon principal en Flyway 1.19.1 desde las 12:29 (T370, según el `installed_on` de Flyway). El Front tiene la 0.13.0 en `main` (6f0d41a, PR #125) y en Production desde las 13:33, con el tag `v0.13.0`.
+- **Último cambio**: `origin/develop` 55ead09 fusionado en la rama de la 023 (entrada del 2026-12-11 14:13). Antes: `origin/develop` 86729e2 fusionado en la rama de la 023 (4ca46e1, entrada de las 14:01). Antes: los arreglos de la revisión T427 del Back (7d95361, entrada de las 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
+- **En curso**: el PR #128 del Back de la spec 023, que vuelve a correr su CI después de esta fusión. El PR #110 del Front ya está en `develop` (3fa6eff, desde las 14:11).
+- **Siguiente paso**: fusionar el #128 con `pruebas` en verde, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` y `herramientas_neon/sql_develop.sh` (T461 a T463) y una versión aparte para la 023 (Back 0.13.0 y Front 0.14.0, T465 y T466).
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.13.0, con el tag `v0.13.0` sobre 6f0d41a de `main`, PR #125) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 14:13 (Lima) · feat/023-notas-completas · develop con el PR #140 de la 022 fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (55ead09) trae el PR #140 de la sesión de la 022, fusionado a las 14:10 mientras corría la CI del #128: la memoria de la 022 en Production y T371 a T373 en `specs/022-r18-oficial/audit.md` y `tasks.md`. Solo chocó `MEMORIA.md`: «Punto actual» se reescribe y el registro guarda las entradas de los dos lados, las de la 023 primero.
+- Por qué: con el #140 en `develop`, el #128 quedó en CONFLICTING y sin el check `pruebas` de su base nueva.
+- Lo que debe hacer, cómo se probó: sobre la fusión y con `ABET_FRONT_RAIZ` en el Front de `develop` 3fa6eff (con el PR #110), `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_validacion.py tests/test_constancia.py tests/test_esqueleto.py` da 221 aprobadas; los tres módulos de pasos de la 023 con `test_lectura_gherkin_es.py`, en otra corrida, dan 619 aprobadas; y `bash db/pruebas/correr_pruebas.sh` termina con «RESULTADO: todo pasó» y 361 líneas «ok». El PR #140 solo cambia documentación, así que la suite completa queda para el check `pruebas` del #128.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque da 0 y cada cabecera del registro de los dos lados aparece una sola vez.
+- Correcciones: la sesión de la 023 avisó a la de la 022 después de subir el #128, cuando el #140 ya estaba en `develop`. El aviso va antes de subir.
+- Cómo se reporta: este registro y el PR #128.
+- Pendiente y siguiente paso: la CI del #128 y su merge; después, la rama develop de Neon.
 
 ### 2026-12-11 14:01 (Lima) · feat/023-notas-completas · develop con la 0.12.0 de la 022 fusionado en la rama de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -106,6 +116,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la suite completa dio 11 fallas, 10 de la matriz porque la línea **Prueba** de BR-CARGA-21 no nombraba escenarios y 1 porque el paso de las migraciones rechazaba el cambio de un `R__`; `suites` las corrigió. `revision-back` halló la línea de G4-250 en `textos.md`, la rama principal del guion sin prueba, la variante `antes_de_v1_20` y los permisos de `abet_app` tras recrear la vista; `fix-back` los corrigió y T462 y T465 dicen que la migración va con un guion como `herramientas_neon/migrar_018.sh`.
 - Cómo se reporta: este registro, `specs/023-notas-completas/audit.md` y el PR del Back a `develop`.
 - Pendiente y siguiente paso: el PR del Back, que espera el PR #127, el PR #110 del Front y la V1_19 de la 022 en `develop`; después, `herramientas_neon/migrar_020.sh` y el despliegue (T461 a T466).
+
+### 2026-12-11 13:54 (Lima) · docs/022-produccion · La spec 022 en Production, con el Back 0.12.0 y el Front 0.13.0
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Dos agentes de Claude Sonnet revisaron los guiones de publicación, uno por el flujo de bash y otro por la semántica de Vercel y gh, y sus cuatro hallazgos se corrigieron antes de usarlos (`notas_spec022/revisiones/guiones_publicacion_022.md`).
+- Qué cambió: `tasks.md` marca T371 y T372 y anota T373, y `audit.md` deja abierta solo la parte con sesión de T373. En Production están el Back 0.12.0 (`main` 8abf3ac, PR #139, tag `v0.12.0`) desde las 13:32 y el Front 0.13.0 (`main` 6f0d41a, PR #125, tag `v0.13.0`) desde las 13:33.
+- Por qué: T371 a T373 de la spec 022 (US-260 a US-287) y el pedido de Jefferson de avisar al publicar.
+- Lo que debe hacer, cómo se probó: `herramientas_neon/publicar_022.sh 8abf3ac 125 v0.13.0` esperó el alias del Back en READY y recién después fusionó el PR #125 del Front y esperó su alias (registro en `notas_spec022/publicar_022.log`). `comprobar_produccion_sin_claves.sh "Ver el R-18 del curso"` da los dos alias con el sha de `main`, el texto en el JS, el 410 de las rutas 26 y 27 y las cabeceras del Front; `/api/r18` y `/api/resumen-curso/r18.xlsx` dan 401 sin sesión.
+- Lo que no debe hacer, cómo se probó: el humo no escribe nada, porque usa solo GET sin cookie. Una ruta inexistente da 404, así que el 401 de las rutas 29 y 22 prueba que el Back nuevo las sirve. El Front no llegó a Production antes que el Back, porque el registro muestra el READY del Back a las 13:32:46 y el merge del Front después.
+- Correcciones: `/api/cargas` por el Front dio una vez 000, sin respuesta en 20 s, y repetida tres veces dio 401 en menos de un segundo. Los guiones nuevos `fusionar_version_cupo.sh` y `publicar_022.sh`, y el modo «solo el Back» de `publicar_produccion_reintento.sh`, quedan en `herramientas_neon/`.
+- Cómo se reporta: este registro, `tasks.md`, `audit.md`, los Releases v0.12.0 y v0.13.0 y el aviso a Jefferson.
+- Pendiente y siguiente paso: la parte con sesión de T373, que hace Jefferson con una cuenta real. La sesión de la spec 023 sigue con #110, #128 y V1_20.
 
 ### 2026-12-11 12:30 (Lima) · chore/022-cierre-y-0.12.0 · T370, V1_19 y V1_19_1 en la rama principal de Neon
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes. Todo corrió desde el Windows con `herramientas_neon/migrar_019.sh`.
