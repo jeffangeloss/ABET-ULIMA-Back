@@ -1240,13 +1240,14 @@ def test_la_spec_010_trae_30_escenarios_con_42_casos_y_ninguno_va_a_vitest_ni_a_
     assert historias == {f"US-{n}" for n in range(95, 100)}
 
 
-def test_la_spec_014_trae_28_escenarios_con_39_casos_20_van_a_vitest_y_8_a_playwright() -> None:
+def test_la_spec_014_trae_29_escenarios_con_40_casos_21_van_a_vitest_y_8_a_playwright() -> None:
     # T010 de specs/014-identidad-visual-ulima/tasks.md. Cada escenario lleva @spec014, @corte1 y una sola historia de las
     # que spec.md asigna a su archivo, y va a Vitest o a Playwright, nunca a los dos ni al Back, porque la spec solo
     # cambia el Front. Las cinco historias, de US-119 a US-123, tienen al menos un escenario. Desde el 2026-12-09 la spec 011
     # retira «La línea de la meta se ve sobre cualquier tramo de la barra de P8», porque P8 ya no dibuja esa barra. Desde la
     # enmienda del 2026-12-10, encabezado_ulima.feature quita la fila de Ingreso y tarjeta_de_ingreso.feature suma US-288, con 7
-    # escenarios de Vitest y un esquema de Playwright de 2 casos.
+    # escenarios de Vitest y un esquema de Playwright de 2 casos. La enmienda del 2026-12-11 (J-184) suma a encabezado_ulima.feature el
+    # escenario de Vitest del ícono de la pestaña.
     escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
     por_archivo: dict[str, int] = {}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_014, SPEC_014, strict=True):
@@ -1263,9 +1264,9 @@ def test_la_spec_014_trae_28_escenarios_con_39_casos_20_van_a_vitest_y_8_a_playw
             assert a_vitest != a_playwright, f"{escenario.name}: {sorted(escenario.tags)}"
             delegados += a_vitest
             del_navegador += a_playwright
-    assert (escenarios, casos) == (28, 39)
-    assert por_archivo == {"identidad_visual": 10, "encabezado_ulima": 5, "pantallas_ulima": 5, "tarjeta_de_ingreso": 8}
-    assert (delegados, del_navegador) == (20, 8)
+    assert (escenarios, casos) == (29, 40)
+    assert por_archivo == {"identidad_visual": 10, "encabezado_ulima": 6, "pantallas_ulima": 5, "tarjeta_de_ingreso": 8}
+    assert (delegados, del_navegador) == (21, 8)
     assert historias == {f"US-{n}" for n in range(119, 124)} | {"US-288"}
 
 

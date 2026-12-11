@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/022-cierre-y-0.12.0`, en la copia `wt/back-022-cierre`, con el cierre de la spec 022 y la versión 0.12.0
-- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.3` en `main` (2d236d2, PR #120), después de la 0.12.1 (b9f240f, PR #115) y la 0.12.2 (b1cec8e, PR #118).
-- **Último cambio**: el cierre de la spec 022 y la versión 0.12.0 (entrada del 2026-12-11 11:51). Antes: `origin/develop` con la enmienda J-183 fusionado en la rama de la enmienda de J-173 (entrada de las 11:30).
-- **En curso**: este PR del cierre y la versión, el PR #137 de la enmienda de J-173 y el PR #125 del Front (0.13.0, de `develop` a `main`). El PR #126 del Front (títulos de escenario) está en `develop` desde ca6bb9e.
-- **Siguiente paso**: V1_19_1 en la rama develop de Neon tras el merge del #137, el merge de este PR, T370 (V1_19 y V1_19_1 en la principal), el merge de la versión a `main` y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo, primero el Back y después el Front.
+- **Rama de trabajo**: `chore/022-cierre-y-0.12.0`, en la copia `wt/back-022-cierre`, con el cierre de la spec 022 y la versión 0.12.0, y `origin/develop` 0e24f0e (el PR #137 de la enmienda de J-173) fusionado el 2026-12-11 12:27
+- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.4` en `main` (584e024, PR #123), después de la 0.12.3 (2d236d2, PR #120), en Production desde las 11:10, y la 0.12.2 (b1cec8e, PR #118).
+- **Último cambio**: `origin/develop` con el PR #137 fusionado en la rama del cierre (entrada del 2026-12-11 12:27). Antes: el cierre de la spec 022 y la versión 0.12.0 (entrada de las 11:51) y, en el #137, el escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022 (entrada de las 12:09).
+- **En curso**: este PR del cierre y la versión, y el PR #125 del Front (0.13.0, de `develop` a `main`). El PR #137 está en `develop` desde 0e24f0e, y la rama develop de Neon está en Flyway 1.19.1 desde antes de las 12:27 (respaldo develop_antes_v1_19_20261211T1225, Q01 a Q24 y Q26 en 0 filas).
+- **Siguiente paso**: el merge de este PR, T370 (V1_19 y V1_19_1 en la principal), el merge de la versión a `main` y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo, primero el Back y después el Front.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -37,6 +37,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-11 12:27 (Lima) · chore/022-cierre-y-0.12.0 · develop con el PR #137 fusionado en la rama del cierre de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` 0e24f0e (el PR #137, con V1_19_1, las rutas 29 a 31 con categorías y el escenario de P8 de la spec 011) entra en `chore/022-cierre-y-0.12.0`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR del cierre y la versión 0.12.0 debe llevar el código del #137, que entró en `develop` a las 12:25 con `pruebas` en verde (15 min 7 s sobre 7d39c9f).
+- Lo que debe hacer, cómo se probó: `migrar_019.sh develop 0e24f0e` dejó la rama develop de Neon en Flyway 1.19.1, con `categorias_app=true`, tres restricciones de categorías y Q01 a Q24 y Q26 en 0 filas. El check `pruebas` de este PR corre la suite completa sobre la fusión.
+- Lo que no debe hacer, cómo se probó: un guion compara los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR del cierre.
+- Pendiente y siguiente paso: el merge de este PR con `fusionar_version.sh`, T370 en la principal y la versión a `main`.
+
+### 2026-12-11 12:09 (Lima) · feat/022-categorias-del-curso · El escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes.
+- Qué cambió: `specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature` pasa el escenario «P8 conserva el R-18 y la franja provisional sobre el lienzo» a «P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo», con el botón «Ver el R-18 del curso» y un comentario fechado, y `specs/features/resultados/resultados.spec.md` nombra el título nuevo.
+- Por qué: el check `pruebas` del PR #137 sobre 580a2ad falló con «el Front no tiene una prueba de Vitest con el título exacto», porque el PR #122 del Front (T355, US-279) renombró esa prueba de `tests/tablero/resumen_del_curso.test.tsx` y ya está en `develop`. La spec 022 enmendó los escenarios de la 016 y dejó fuera este de la 011.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=../front-022 uv run --frozen --no-build pytest -q -p no:cacheprovider -m "not base"` sobre los 33 módulos que leen el Front o llevan `@delegado_a_vitest`, con el Front en `origin/develop` ca6bb9e, da 1046 aprobadas, 9 omitidas y 0 fallas.
+- Lo que no debe hacer, cómo se probó: `test_frases_retiradas.py` pasa, así que ninguna spec viva trae la frase retirada fuera de una línea fechada, y la CI anterior (4768 aprobadas) no tenía otra falla.
+- Correcciones: el título del escenario de la 011 que la spec 022 no enmendó.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde, V1_19_1 en la rama develop de Neon y el PR del cierre con la 0.12.0.
+
 ### 2026-12-11 11:51 (Lima) · chore/022-cierre-y-0.12.0 · El cierre de la spec 022 y la versión 0.12.0 del Back
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol, por orchestra) redactó el primer `audit.md`, con su informe copiado a `notas_spec022/revisiones/codex_audit_022.md`; la sesión cotejó cada título con un guion, corrigió las trece filas sin prueba, el intro y las corridas, y verificó el conteo de 270 escenarios.
 - Qué cambió: `specs/022-r18-oficial/audit.md` nuevo, con los 270 escenarios y su prueba (205 en pytest-bdd, 56 en Vitest, 6 en Playwright y 3 manuales); la Verification del 2026-12-11 en `specs/features/r18/r18.spec.md` y `specs/features/acceso/acceso.spec.md` (T361); T345, T350 a T357, T360, T361, T362 y T363 marcadas en `tasks.md`; la versión 0.12.0 en `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`, y su entrada en CHANGELOG.
@@ -46,6 +66,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el borrador de Codex dejaba trece escenarios sin prueba. Nueve eran títulos de `it.each` con el sufijo «($…)», y cuatro faltaban de verdad, que el PR #126 del Front agrega (3 mutantes caen).
 - Cómo se reporta: `audit.md`, CHANGELOG [0.12.0] y este PR.
 - Pendiente y siguiente paso: el PR de la versión a `main` con `fusionar_version.sh`, T370 en la principal antes del merge a `main`, y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo (el 2026-12-11 a las 11:50 había 159 despliegues en 24 horas, con un tope de 100).
+
+### 2026-12-11 11:37 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-184 fusionado en la rama de la enmienda de J-173
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR #136 entró a `develop` mientras corría la CI de ab42b04 y GitHub marcó el PR #137 con choque.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` sobre la fusión y el check `pruebas` del PR.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 y V1_19_1 en la rama develop de Neon.
+
 
 ### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
@@ -57,6 +88,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR #137.
 - Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde y V1_19_1 en la rama develop de Neon.
 
+### 2026-12-11 11:11 (Lima) · docs/014-j184-icono-pestana · El Front 0.12.2 y 0.12.3 en Production
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes. La 0.12.2 la publicó la sesión «Quita del título», que pidió dejar aquí su hora.
+- Qué cambió: solo este archivo. «Punto actual» da el Front 0.12.3 en Production y la 0.12.2 antes; la entrada de las 11:05 no se reescribe.
+- Por qué: la MEMORIA del Front en `develop` quedó con la versión publicada anterior, y un PR solo para eso gastaría otro despliegue del cupo de Vercel, que iba en 141 en 24 horas.
+- Lo que debe hacer, cómo se probó: la 0.12.2 (b1cec8e, PR #118, tag `v0.12.2`) quedó READY en el alias de Production a las 11:03, según la sesión que la publicó. La 0.12.3 (2d236d2, PR #120, tag `v0.12.3` de release.yml) quedó READY a las 11:10 con `esperar_production.sh`; `comprobar_produccion_sin_claves.sh "ABET ULIMA"` salió con 0, `/icono-abet.svg` de Production responde 200 con `image/svg+xml` y es idéntico al del repositorio, y la página lo enlaza una vez.
+- Lo que no debe hacer, cómo se probó: el PR #120 a `main` solo trajo los archivos del PR #119 (`gh pr view 120 --json files`), y `develop` seguía en 877f968 al fusionar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #136.
+- Pendiente y siguiente paso: el merge del PR #135 y después el de este PR; la MEMORIA del Front se pone al día con su próximo cambio. No se vio la pestaña con una sesión iniciada en Production.
+
 ### 2026-12-11 11:06 (Lima) · feat/022-categorias-del-curso · develop con la 0.11.1 y la enmienda J-182 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. El commit 60c52f1 de la rama lo hizo un agente Implementer (Sonnet 5.5); el líder revisó su diff de las rutas 29 a 31 y del orden de las migraciones antes de fusionar.
 - Qué cambió: `origin/develop` 66419d9 (la 0.11.1 de `main`, PR #133, y la enmienda J-182 y AD-327 de la spec 021, PR #134) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» toma la versión publicada de develop y lo demás de la rama, y el registro conserva las 287 entradas de los dos padres, en orden de hora dentro del bloque de la fusión. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` se fusionó sin choque, con la cuenta de la 021 de develop y la de la 022 de la rama.
@@ -66,6 +107,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de la enmienda de J-173.
 - Pendiente y siguiente paso: el PR a `develop` con `pruebas` en verde, V1_19_1 en la rama develop de Neon desde el Windows y el PR de P12 del Front.
+
+### 2026-12-11 11:05 (Lima) · docs/014-j184-icono-pestana · La enmienda J-184 de la spec 014, el ícono de la pestaña
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `specs/014-identidad-visual-ulima/spec.md` suma la «Enmienda del 2026-12-11, el ícono de la pestaña», FR-015, la fila J-184, una fila de «Qué cambia y qué no» y la nota de «Fuera de alcance» de que la estrella (C-14 y AD-158) sigue fuera; `tasks.md` suma T030 [Front]; `encabezado_ulima.feature` suma el escenario @delegado_a_vitest de US-120 «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen»; `tests/aceptacion/pasos/test_lectura_gherkin_es.py` cuenta 29 escenarios con 40 casos en la spec 014, 21 de ellos en Vitest.
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la pestaña con el globo genérico: «qué logo sería bueno para el sistema? y qué título?». De tres opciones dibujadas eligió la segunda: «aplica la opción 2». El código va en `fix/icono-abet-pestana` del Front, con la versión 0.12.3.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q`, 553 aprobadas. En el Front, la prueba del escenario pasa en `tests/spec014/identidad_visual.test.tsx`.
+- Lo que no debe hacer, cómo se probó: sin el escenario nuevo en `encabezado_ulima.feature` la prueba de la spec 014 falla (mutante restaurado, `git diff` revisado). El escenario exige que el ícono no use la estrella ni el naranja `marca`, y la prueba del Front lo comprueba con fallas simuladas.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, que entra después del PR #135.
+- Pendiente y siguiente paso: el merge del PR #135 y después el de este PR, con `pruebas` en verde; el Front 0.12.3 a `main` y su comprobación en Production.
+
 
 ### 2026-12-11 10:58 (Lima) · docs/014-j183-nombre-abet-ulima · La enmienda J-183 de la spec 014, el nombre del sistema sin «carga del R-17»
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.

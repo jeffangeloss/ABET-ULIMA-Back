@@ -43,6 +43,18 @@ Característica: Encabezado con el logo oficial de la universidad
     Y su raíz declara role="img" y aria-label="Universidad de Lima"
     Y pesa menos de 12 KB
 
+  # Enmienda del 2026-12-11 (J-184). La pestaña lleva un ícono propio del sistema, que no es la estrella de la universidad.
+  @spec014 @corte1 @US-120 @delegado_a_vitest
+  Escenario: La pestaña muestra el ícono de barras con la meta servido desde el mismo origen
+    Dado los archivos index.html y public/icono-abet.svg del Front
+    Cuando una prueba los lee como texto
+    Entonces index.html enlaza un solo ícono, con rel="icon", type="image/svg+xml" y href "/icono-abet.svg", que no empieza por http
+    Y el ícono es un cuadrado #C93C0C con tres barras #FFFFFF que suben y una línea de la meta #1D1D1B
+    Y la tercera barra cruza la línea de la meta y la segunda no llega a ella
+    Y las barras y la línea llegan a 3 a 1 contra el cuadrado
+    Pero el ícono no trae <script>, atributos on…=, href, url( ni <image>, ni la estrella ni el naranja #FF5117
+    Y pesa menos de 1 KB
+
   @spec014 @corte1 @US-120 @playwright
   Escenario: La pantalla actual se subraya en naranja sobre el encabezado blanco
     Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" en P8
