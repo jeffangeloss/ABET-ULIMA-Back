@@ -2,6 +2,18 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.13.0] - 2026-12-11
+
+### Agregado
+
+- Con TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE en el conjunto de reglas de la carga, una celda de PI vacía rechaza la fila completa del estudiante con el motivo NIVEL_VACIO, y las demás filas válidas de la sección se cargan. Si ninguna fila se acepta, la carga queda rechazada, como con los otros motivos de fila. El rechazo dice «Fila {fila}, PI {pi}, celda sin nivel. La fila completa queda fuera{tambien}.», sin el código del estudiante ni el valor leído, y `alumnos_rechazados_por_nota` de la ruta 13 cuenta también esas filas. Con PENDIENTE, CUENTA_COMO_NO_LOGRADO o SE_EXCLUYE_DEL_DENOMINADOR, la celda vacía se sigue guardando como SIN_EVIDENCIA (spec 023, US-289 a US-299, AD-361).
+- `db/migration/V1_20__notas_completas.sql` suma NIVEL_VACIO a `ck_rechazo_fila_motivo` y NO_SE_ADMITE a `ck_parametro_valor_trato`, sin tocar datos, y `R__vista_r17_por_pi.sql` toma con NO_SE_ADMITE el porcentaje sobre el total de alumnos (AD-365 y AD-368).
+- `db/datos/regla_3_notas_completas.sql` pasa TRATO_SIN_EVIDENCIA de PENDIENTE a DEFINIDO con NO_SE_ADMITE en el R-2026-BORRADOR de AMB y en el de IND. Corre en seco salvo con `-v aplicar=1`, y en la rama principal pide `-v principal=1` y la huella de la corrida en seco. Los conjuntos siguen en BORRADOR, así que el R-17 sigue PROVISIONAL, y TRATO_SIN_EVIDENCIA sale de los parámetros pendientes (FR-201, FR-203 y FR-204).
+
+### Cambiado
+
+- La línea de «Antes de subir» que copian `specs/020-textos-sin-ia/textos.md` y los `.feature` `antes_de_subir.feature` de la spec 007 y `nivel_en_p3_y_constancia.feature` de la spec 020 pasa a «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.», con un cambio fechado que conserva el texto anterior (FR-197).
+
 ## [0.12.0] - 2026-12-11
 
 ### Agregado

@@ -215,7 +215,10 @@ def _public_sin_execute(ctx: Escenario) -> None:
 
 @then("la validación no encuentra un cambio en una migración ya aplicada")
 def _sin_cambios_en_migraciones(ctx: Escenario) -> None:
-    modificadas = [linea for linea in ctx.extras["cambios"] if not linea.startswith("A\t")]
+    # Una migración repetible (R__) no figura en la validación de Flyway: se vuelve a aplicar cuando cambia su contenido
+    # (la vista del R-17 cambia con la spec 023, T411). Una versionada modificada sí rompe la validación.
+    modificadas = [linea for linea in ctx.extras["cambios"]
+                   if not linea.startswith("A\t") and not linea.split("\t")[-1].rsplit("/", 1)[-1].startswith("R__")]
     assert modificadas == [], modificadas
 
 

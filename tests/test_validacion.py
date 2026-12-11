@@ -22,15 +22,18 @@ import pytest
 from abet_carga.lector import leer
 from abet_carga.modelos import (
     CodigoNoInventado,
+    ColumnaLeida,
     ContextoSeccion,
     Efecto,
     FilaAceptada,
+    FilaLeida,
     LibroLeido,
     Motivo,
     PiDelPlan,
     Rechazo,
     SeccionDeclarada,
     SeccionSinDeclarar,
+    TipoColumna,
     Validacion,
 )
 from abet_carga.validacion import guardia, normalizar_codigo, seccion_declarada, validar
@@ -1034,3 +1037,83 @@ def test_br_carga_18_13_una_carga_confirmada_rechazada_por_su_estructura_no_guar
 def test_br_carga_18_sin_confirmar_la_seccion_el_archivo_sigue_detenido() -> None:
     with pytest.raises(SeccionSinDeclarar):
         validar(_leido(HOJA1, "notas.xlsx"), CONTEXTO_410, confirmar_seccion=False)
+
+
+# Spec 023, US-289, FR-190 a FR-192. Con el contexto que pide la regla, una celda de PI vacía rechaza la fila con NIVEL_VACIO.
+
+SIN_CELDAS_VACIAS = ContextoSeccion(periodo="2026-2", curso_codigo="450002", seccion_codigo="410", plan=PLAN,
+                                    celda_vacia_rechaza_la_fila=False)
+CON_LA_REGLA_3 = ContextoSeccion(periodo="2026-2", curso_codigo="450002", seccion_codigo="410", plan=PLAN,
+                                 celda_vacia_rechaza_la_fila=True)
+
+
+@pytest.mark.parametrize("vacia", [None, "   "], ids=["sin_valor", "con_espacios"])
+def test_fr_190_con_la_regla_3_una_celda_vacia_rechaza_la_fila_con_nivel_vacio(
+    generador: ModuleType, tmp_path: Path, vacia: object
+) -> None:
+    libro = _libro(generador, generador.con_celda(_export(generador), 3, "5.2", vacia), tmp_path)
+    validacion = validar(libro, CON_LA_REGLA_3)
+    assert _cuentas(validacion) == (11, 10, 1)
+    assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_VACIO, Efecto.RECHAZA_FILA, 3, "5.2"),)
+    assert all(fila.fila_origen != 3 for fila in validacion.filas_aceptadas)
+    assert _mediciones(validacion) == 30
+    assert not any(m.estado_evidencia == "SIN_EVIDENCIA" for f in validacion.filas_aceptadas for m in f.mediciones)
+
+
+def test_fr_191_sin_la_regla_3_la_misma_celda_vacia_sigue_como_sin_evidencia(generador: ModuleType, tmp_path: Path) -> None:
+    libro = _libro(generador, generador.con_celda(_export(generador), 3, "5.2", None), tmp_path)
+    por_omision, falso = validar(libro, CONTEXTO_410), validar(libro, SIN_CELDAS_VACIAS)
+    assert por_omision == falso and CONTEXTO_410.celda_vacia_rechaza_la_fila is False
+    assert _cuentas(por_omision) == (11, 11, 0) and por_omision.rechazos_de_fila == ()
+
+
+@pytest.mark.parametrize(
+    ("primera", "segunda", "motivo", "pi"),
+    [(None, "Needs Grading", Motivo.NIVEL_VACIO, "5.1"), ("Needs Grading", None, Motivo.NIVEL_NO_NUMERICO, "5.1"),
+     (3, None, Motivo.NIVEL_VACIO, "5.2"), (None, None, Motivo.NIVEL_VACIO, "5.1"), (5, None, Motivo.NIVEL_FUERA_DE_ESCALA, "5.1")],
+)
+def test_fr_189_manda_la_primera_celda_invalida_en_el_orden_del_plan(
+    generador: ModuleType, tmp_path: Path, primera: object, segunda: object, motivo: Motivo, pi: str
+) -> None:
+    export = _con_celdas(generador, _export(generador), 3, {"5.1": primera, "5.2": segunda})
+    validacion = validar(_libro(generador, export, tmp_path), CON_LA_REGLA_3)
+    assert validacion.rechazos_de_fila == (Rechazo(motivo, Efecto.RECHAZA_FILA, 3, pi),)
+
+
+def test_fr_192_nivel_vacio_no_es_un_motivo_de_nivel_y_el_aviso_del_puntaje_sigue(generador: ModuleType, tmp_path: Path) -> None:
+    from abet_carga.validacion import _MOTIVOS_DE_NIVEL
+
+    assert _MOTIVOS_DE_NIVEL == {Motivo.NIVEL_FUERA_DE_ESCALA, Motivo.NIVEL_NO_NUMERICO}
+    # El 5.3 declara 20 puntos en el export inventado. Una celda vacía en el 5.3 no deja un nivel fuera de 1 a 4.
+    libro = _libro(generador, generador.con_celda(_export(generador), 3, "5.3", None), tmp_path)
+    validacion = validar(libro, CON_LA_REGLA_3)
+    assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_VACIO, Efecto.RECHAZA_FILA, 3, "5.3"),)
+    assert AVISO_5_3 in validacion.avisos
+    # Contraste, un nivel inválido en el mismo PI sí quita el aviso.
+    invalido = validar(_libro(generador, generador.con_celda(_export(generador), 3, "5.3", 5), tmp_path), CON_LA_REGLA_3)
+    assert AVISO_5_3 not in invalido.avisos
+
+
+def test_fr_193_una_columna_vacia_en_todas_las_filas_rechaza_la_carga_sin_sin_calificaciones(
+    generador: ModuleType, tmp_path: Path
+) -> None:
+    export = _export(generador)
+    for fila in range(2, 13):
+        export = generador.con_celda(export, fila, "5.3", None)
+    validacion = validar(_libro(generador, export, tmp_path), CON_LA_REGLA_3)
+    assert validacion.rechazo_de_carga is None
+    assert _cuentas(validacion) == (11, 0, 11)
+    assert {r.motivo for r in validacion.rechazos_de_fila} == {Motivo.NIVEL_VACIO}
+    assert Motivo.SIN_CALIFICACIONES not in {r.motivo for r in validacion.rechazos_de_fila}
+
+
+def test_fr_190_la_primera_celda_invalida_es_la_de_la_izquierda_del_archivo_y_no_la_del_plan() -> None:
+    """Spec 023, FR-190. Con las columnas del archivo en el orden 5.2, 5.1, 5.3 y el plan en 5.1, 5.2, 5.3, la fila con 5.2 y 5.1
+    vacías se rechaza una sola vez, con el PI 5.2, que es el primero de izquierda a derecha en el archivo."""
+    columnas = (ColumnaLeida(1, "Username", TipoColumna.CODIGO), ColumnaLeida(2, "5.2", TipoColumna.PI, "5.2"),
+                ColumnaLeida(3, "5.1", TipoColumna.PI, "5.1"), ColumnaLeida(4, "5.3", TipoColumna.PI, "5.3"))
+    libro = LibroLeido("notas_450002_410.csv", None, columnas, (FilaLeida(2, "99000001", (None, None, 3)),))
+    contexto = ContextoSeccion("2026-2", "450002", "410", PLAN, celda_vacia_rechaza_la_fila=True)
+    validacion = validar(libro, contexto, confirmar_seccion=True)
+    assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_VACIO, Efecto.RECHAZA_FILA, 2, "5.2"),)
+    assert validacion.filas_aceptadas == ()
