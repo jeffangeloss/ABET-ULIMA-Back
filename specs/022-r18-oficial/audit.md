@@ -296,8 +296,8 @@ La memoria del Front registra la corrida local de `e2e/p12_entrada.spec.ts` con 
 
 ## Lo que queda abierto
 
-- La publicación del Back requiere el respaldo y las migraciones de T370 en la rama principal de Neon.
-- El 2026-12-11 a las 11:50 Vercel no acepta despliegues nuevos, porque el equipo suma 159 en 24 horas y el plan Hobby admite 100, compartidos con IQBF. Production se publica con `herramientas_neon/publicar_produccion_reintento.sh`, primero el Back y después el Front.
+- T370 se hace el 2026-12-11 a las 12:29 y la versión sale a Production el mismo día, el Back 0.12.0 a las 13:32 y el Front 0.13.0 a las 13:33. El cupo de Vercel, agotado a las 11:50, se libera de a poco y `herramientas_neon/publicar_022.sh` publica el Back antes de fusionar el Front.
+- De T373 queda la parte con sesión, la ruta 29 de un curso y la ruta 22 con 409 o 200, que pide la contraseña de una cuenta real. La parte sin claves pasa.
 
 ## Escenarios sin prueba hallada
 
