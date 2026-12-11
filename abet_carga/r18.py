@@ -1,326 +1,474 @@
-"""R-18 propuesto de un curso en un periodo, un libro de seis hojas armado desde la base (spec 016, BR-R18-01 a BR-R18-07, y spec 017, BR-R18-08 a BR-R18-15).
+"""R-18 oficial de un curso en un periodo, un libro de cuatro hojas armado sobre la plantilla de la carrera (spec 022, T341 a T343).
 
-Las reglas viven en specs/features/r18/r18.spec.md. Este módulo no conoce FastAPI. armar() lee con la conexión y la transacción
-que recibe, sin escribir en la base ni confirmar o deshacer, y devuelve el libro en bytes junto con los números de las
-secciones incluidas y omitidas, para la línea de registro de la ruta 22 GET /api/resumen-curso/r18.xlsx.
+Las reglas viven en specs/features/r18/r18.spec.md (BR-R18-01 a BR-R18-16) y el diseño en specs/022-r18-oficial/plan.md (AD-345 a
+AD-351). Este módulo no conoce FastAPI. armar() lee con la conexión y la transacción que recibe, sin escribir ni confirmar, y
+devuelve el libro en bytes junto con el nombre del archivo y los números de las secciones, para la línea de registro de la ruta 22
+GET /api/resumen-curso/r18.xlsx. La ruta decide antes, con abet_carga/analisis_curso.py, si el curso está listo y su análisis
+vigente, así que armar() nunca produce un libro con una parte sin llenar.
 
-1. Mientras no llegue la plantilla oficial del R-18 de la carrera (D-72), el libro es una propuesta armada con openpyxl, sin
-   plantilla, con las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora», «Síntesis por PI» y
-   «Constancia», en ese orden. La celda A1 de cada hoja dice MARCA, las cabeceras de cada tabla empiezan en la fila 2, salvo
-   en «Síntesis por PI», que abre con los totales del curso, y el título y el asunto de las propiedades del libro dicen
-   «R-18 propuesto».
-2. Las cifras salen de resultados.cifras_del_curso(), la función que comparten la ruta 20 y este libro (AD-177), y los conteos
-   de secciones, los porcentajes y la meta del curso de resultados.resumen_sobre(), así que las dos salidas coinciden. Una
-   cifra nula queda como celda vacía y nunca como 0 (D-73).
-3. Las acciones salen solo de la declaración vigente de cada carga, la de mayor declaracion_id, y nunca del borrador. Un PI sin
-   calificados no lleva fila (BR-MEJORA-04), y una sección con carga publicada y sin declaración completa aparece con una sola
-   fila Pendiente, sin causa ni acción, mientras sus cifras entran (D-74). La hoja suma al final las columnas «Categorías de
-   la causa» y «Categorías de la acción», con los nombres del catálogo de abet_carga/categorias.py unidos por «; » y
-   «Sin clasificar» si la lista está vacía (BR-R18-08).
-4. El libro no lleva códigos de estudiante, correos, nombres de profesores ni declarada_por. Todo texto pasa por
-   abet_carga/celdas.py, que lo guarda como texto, con prefijo de comilla si empieza por «=», «+», «-» o «@».
-5. «Constancia» dice el periodo, la asignatura, el origen de las cifras, la versión de la API y, por cada sección, su carga, la
-   carrera de la carga, el código del conjunto de reglas y el motivo de la omisión o de la declaración pendiente
-   (SIN_CARGA_PUBLICADA o DECLARACION_PENDIENTE, sin el tope de la plantilla del R-17).
-6. «Síntesis por PI» abre con los totales del curso y sigue con un bloque por PI del plan, que sigue la sección III del R-18
-   oficial de Industrial: el instrumento, el porcentaje que cumple y la meta de las cifras del curso, el «Plan de acción»
-   (R18_LOGRADO o R18_NO_LOGRADO), qué cuadros llenar, la cobertura de secciones, el cuadro de conteos por categoría, los
-   textos declarados una fila por texto y los cuadros A y B vacíos como rangos combinados. Sale de la declaración vigente
-   de cada carga y no escribe en la base (BR-R18-09 a BR-R18-15). Un texto con varias categorías cuenta una vez en cada una.
-7. Un curso con cargas PUBLICADA de más de una carrera lanza CursoDeVariasCarreras, y uno sin ninguna carga publicada, SinR18Listo.
-   Dos libros armados sin cambios en la base traen las mismas celdas, salvo «Generado en» de la hoja «Curso».
+1. El libro sale de plantillas/R018_oficial.xlsx, las hojas I_y_II y III_y_IV del formato SIG-01-3-FI-R-18 vaciadas, y suma
+   «Resumen por categorías» y «Constancia», en ese orden. Solo escribe valores y nunca fórmulas (BR-R17-04): cada texto pasa por
+   abet_carga/celdas.py, que lo guarda como texto con el prefijo de comilla si empieza por «=», «+», «-» o «@». Las cifras salen de
+   resultados.cifras_del_curso() y del estado del curso, las mismas de la ruta 20 y de la ruta 29, y una cifra nula queda como celda
+   vacía y nunca como 0 (D-73).
+2. La plantilla trae dos PI. Con uno se ocultan la fila 20 de I_y_II, sus filas 73 a 119 y la fila 8 de III_y_IV. Con n mayores
+   que 2 se abren n - 2 filas en la sección I de I_y_II, y cada bloque de 49 filas de la sección II se copia hasta el sexto. Los
+   cuadros A y B de III_y_IV llevan un renglón combinado de B a J por cada PI con calificados (AD-348), y las áreas de impresión se
+   recalculan. Con más de seis PI o de 44 secciones no hay libro: la ruta responde 422 antes de llamar a armar().
+3. El alto de cada renglón de los cuadros A y B es de 15 puntos por línea, contando la línea del rótulo del PI, entre 15 y 409. El de
+   cada fila de la sección I toma el mayor número de líneas de las tres celdas de texto. No se usa alto_de_fila_final(), que descuenta
+   los 30 puntos de los recuadros de tres filas del R-17.
+4. D13 y D14 siguen AD-350. En un curso de una sección, D13 lleva los profesores de esa sección con nombre, como D10 del R-17, y D14 el
+   día, en hora de Lima, de su declaración vigente del R-17. En un curso de varias secciones, D13 lleva el nombre de la cuenta que
+   declaró el análisis del curso, o queda vacía si no tiene nombre, y D14 el día de esa declaración. El correo nunca sale, y el nombre
+   de una persona sale solo en D13 (BR-R18-05, enmendada).
+5. El libro es PROVISIONAL, con la franja en B8:I8, el título «R-18 … PROVISIONAL» y el sufijo del nombre del archivo, si alguna cifra
+   del curso viene de un conjunto de reglas que no está aprobado o no define NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA
+   (resultados.py, bool_or de la vista del R-17). La forma «Código: SIG-01-3-FI-R-18» se reinyecta al final, una sola vez, con
+   abet_carga/forma_r18.py, porque openpyxl no conserva las formas al guardar (AD-349).
+6. «Resumen por categorías» cuenta, por PI, las causas y las acciones que declaró cada sección en su R-17 vigente según las cuatro
+   categorías de Claudia, y lista cada texto con su sección (BR-R18-12 y BR-R18-14). No lleva el análisis del curso, ni nombres, ni
+   totales del curso, que mezclarían indicadores distintos. «Constancia» dice de dónde sale cada cifra, qué R-17 y qué análisis cubre
+   el libro y el nivel esperado de los PI que no usan el 3.
 """
 
 from __future__ import annotations
 
 import io
-import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from copy import copy
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
+import openpyxl
 import psycopg
-from openpyxl import Workbook
+from openpyxl.drawing.image import Image
+from openpyxl.cell.cell import MergedCell
+from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.cell_range import CellRange
+from openpyxl.worksheet.merge import MergedCellRange
 from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.rows import dict_row
 
 import abet_carga
-from abet_carga import categorias, celdas, resultados
+from abet_carga import analisis_curso, categorias, celdas, forma_r18, r17, resultados
+from abet_carga.analisis_curso import AnalisisVigente, EstadoDelCurso
 from abet_carga.constancia import HORA_DE_LIMA
 
-MARCA = "PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera."
-TITULO = "R-18 propuesto"
-AUTOR = "ABET_SIS_MED"
-FUENTE = "Calibri"
-HOJA_SINTESIS = "Síntesis por PI"
-HOJAS = ("Curso", "Indicadores del curso", "Por sección", "Acciones de mejora", HOJA_SINTESIS, "Constancia")
-ORIGEN = "R-17 de la carga publicada de cada sección"
-TIPOS = {"OPORTUNIDAD_MEJORA": "Oportunidad de mejora", "BUENA_PRACTICA": "Buena práctica"}
-ENCABEZADOS_DEL_CURSO = ("SO", "PI", "Nivel esperado", "Meta (%)", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Sin evidencia",
-                         "Total", "Calificados", "Logrados", "Logro sobre calificados (%)", "En la meta",
-                         "Secciones en la meta", "Secciones debajo de la meta", "Secciones sin dato", "Provisional")
-ENCABEZADOS_POR_SECCION = ("SO", "PI", "Sección", "Estado", "Nivel esperado", "Meta (%)", "Nivel 1", "Nivel 2", "Nivel 3",
-                           "Nivel 4", "Sin evidencia", "Calificados", "Logrados", "Logro sobre calificados (%)", "En la meta")
-ENCABEZADOS_DE_ACCIONES = ("SO", "PI", "Sección", "Tipo", "Causa", "Acción", "Logro declarado (%)", "Meta declarada (%)",
-                           "Semáforo", "Declarada en", "Estado de la declaración", "Categorías de la causa",
-                           "Categorías de la acción")
-ENCABEZADOS_DE_LA_CONSTANCIA = ("Sección", "Carga", "Carrera", "Conjunto de reglas", "Motivo")
-SIN_CARGA_PUBLICADA = "SIN_CARGA_PUBLICADA"
-DECLARACION_PENDIENTE = "DECLARACION_PENDIENTE"
-# La hoja Constancia escribe el texto de cada motivo y no su clave, que sigue como clave interna (spec 020, AD-300).
-MOTIVOS = {SIN_CARGA_PUBLICADA: "Sin carga publicada.", DECLARACION_PENDIENTE: "Declaración pendiente."}
+RAIZ = Path(__file__).resolve().parent.parent
+PLANTILLA = RAIZ / "plantillas" / "R018_oficial.xlsx"
+LOGOTIPO = r17.LOGOTIPO
+AUTOR = r17.AUTOR
+FUENTE = r17.FUENTE
+HOJA_I = "I_y_II"
+HOJA_III = "III_y_IV"
+HOJA_RESUMEN = "Resumen por categorías"
+HOJA_CONSTANCIA = "Constancia"
+HOJAS = (HOJA_I, HOJA_III, HOJA_RESUMEN, HOJA_CONSTANCIA)
+TOPE_DE_PI = r17.TOPE_DE_PI
+TOPE_DE_SECCIONES = analisis_curso.TOPE_DE_SECCIONES
+SECCIONES_POR_BLOQUE = TOPE_DE_SECCIONES
 
-# «Plan de acción» de «Síntesis por PI» (spec 017, D-79, propuesta). R18_LOGRADO copia el texto oficial de logro del R-18 de
-# Industrial y R18_NO_LOGRADO copia el oficial hasta «inicie el proceso de mejora», sin la lista de talleres. Las constantes
-# LOGRADO y NO_LOGRADO de abet_carga/r17.py no cambian, y R18_NO_LOGRADO es NO_LOGRADO más «, inicie el proceso de mejora.».
-R18_LOGRADO = "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
-R18_NO_LOGRADO = ("El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar, inicie el proceso de "
-                  "mejora.")
+# Geometría de la plantilla, en filas de las dos hojas (plan.md, «Mapa de celdas del libro»).
+PRIMERA_FILA_DE_PI = 19
+FILA_DEL_PRIMER_BLOQUE = 24
+FILAS_DEL_BLOQUE = 49
+SECCIONES_DEL_BLOQUE = 44
+FILA_DE_LA_FRANJA = 8
+FILA_DE_LOS_PI_DE_III = 7
+FILA_DEL_CUADRO_A = 13
+# Ancho, en caracteres, de las celdas donde el texto envuelve: C:D, E:F y G:I de la sección I, y B a J de III_y_IV (plan.md, AD-348).
+ANCHOS_DE_LA_SECCION_I = (28.8, 27.0, 34.0)
+ANCHOS_DE_III = {"C": 26.2, "D": 14.2, "E": 25.9, "H": 49.0}
+ANCHO_DE_LOS_CUADROS = 147.5
+# D13:I13 de I_y_II, la suma de las columnas D a I de la plantilla (13,0 + 15,2 + 11,8 + 13,0 + 8,8 + 12,2).
+ANCHO_DE_D13_I13 = 74.0
+ALTO_DE_LINEA = r17.ALTO_DE_LINEA
+TOPE_DE_ALTO = r17.TOPE_DE_ALTO
+ENVUELTO = Alignment(horizontal="left", vertical="top", wrap_text=True)
+
+# Textos que ve la persona, literales de los .feature (r18_hojas_oficiales, r18_marcas_y_constancia y r18_resumen_por_categorias).
+LOGRADO = r17.LOGRADO
+NO_LOGRADO = ("El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar, inicie el proceso de mejora: "
+              "Taller Alumnos, Taller Docentes, Plan de Mejora de la Asignatura")
+FRANJA_SIN_APROBAR = "R-18 PROVISIONAL. Las reglas de la carrera aún no están aprobadas."
+FRANJA_SIN_DEFINIR = ("R-18 PROVISIONAL. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usa el "
+                      "R-18.")
+DOCUMENTO = "Constancia del R-18"
+ORIGEN = "R-17 de la carga publicada de cada sección"
+DECLARADO_POR = "Coordinación del curso"
+FRASE_FINAL = "Los números de este R-18 los calcula el sistema desde las cargas registradas, no desde fórmulas."
+NOTA_DEL_NIVEL = "F cuenta los calificados que no llegan al nivel esperado y G los que llegan, y no los niveles 1 y 2 ni 3 y 4."
+ENCABEZADOS_DE_LA_CONSTANCIA = ("Sección", "Carga", "Carrera", "Conjunto de reglas", "Declaración del R-17")
+SIN_TEXTOS = "Sin textos declarados en este indicador."
 SIN_CLASIFICAR = "Sin clasificar"
-SIN_INSTRUMENTO = "Sin instrumento registrado"
-METAS_DISTINTAS = "Metas distintas entre secciones"
-SIN_CARGAS = "Sin cargas publicadas que midan este indicador"
-SIN_CALIFICADOS = "Sin calificados o con niveles esperados distintos"
-SIN_CIFRA = "Sin cifra del curso para decidir el plan de acción."
-LLENE_AB = "Llene los cuadros A y B"
-LLENE_B = "Llene solo el cuadro B"
-NOTA_OPORTUNIDAD = "Hay secciones con oportunidad de mejora en este indicador"
-INSTRUCCION = "Llene ambos cuadros (A y B) cuando el indicador sale menor a la meta; de superarse, llene solo el segundo (B)"
+TIPOS = {analisis_curso.OPORTUNIDAD_MEJORA: "Oportunidad de mejora", analisis_curso.BUENA_PRACTICA: "Buena práctica"}
 NOTA_CONTEO = ("Un texto con varias categorías cuenta una vez en cada una de ellas y una sola vez en «Textos», así que la suma "
                "por categoría puede superar el número de textos.")
-NOTA_DEL_PLAN = ("El «Plan de acción» usa textos propuestos, sin la lista de talleres de Industrial. Los cuadros A y B salen "
-                 "vacíos y la síntesis no se guarda en la app.")
-MARCA_DE_BLOQUE = "PROPUESTA. Este bloque sigue la sección III del R-18 oficial de Industrial y no es la plantilla oficial."
-# Redacción completa copiada de la sección III del R-18 oficial de Industrial (carpeta «R-18 Pruebas»).
-TITULO_A = ("A. Identifique las causas principales que pudieron influir en no alcanzar el indicador (por ejemplo: planificación, "
-            "participación, recursos, tiempos, entre otros).")
-TITULO_B = "B. Proponga acciones concretas que permitan superar las causas identificadas y/o mejorar el resultado del indicador"
-FILAS_DE_CONTEO = (("OPORTUNIDAD_MEJORA", "causa"), ("OPORTUNIDAD_MEJORA", "accion"),
-                   ("BUENA_PRACTICA", "causa"), ("BUENA_PRACTICA", "accion"))
+FILAS_DE_CONTEO = ((analisis_curso.OPORTUNIDAD_MEJORA, "causa"), (analisis_curso.OPORTUNIDAD_MEJORA, "accion"),
+                   (analisis_curso.BUENA_PRACTICA, "causa"), (analisis_curso.BUENA_PRACTICA, "accion"))
 CAMPOS = {"causa": "Causas", "accion": "Acciones"}
 CAMPO_UNO = {"causa": "Causa", "accion": "Acción"}
 COLUMNAS_DE_CONTEO = [c.nombre for c in categorias.CATALOGO] + [SIN_CLASIFICAR, "Textos"]
-ANCHO_UTIL = 8  # columnas A a H de «Síntesis por PI»
+NEGRITA = Font(name=FUENTE, bold=True)
+NORMAL = Font(name=FUENTE)
+GRIS = PatternFill("solid", fgColor="D9D9D9")
+LINEA = Side(style="thin", color="808080")
+BORDE = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
+ENVOLVER = Alignment(wrap_text=True, vertical="top")
+ANCHO_DE_LOS_TEXTOS = 70
+ANCHO_DE_LAS_CATEGORIAS = 28
 
-# Las cargas PUBLICADA de las secciones dadas, con su carrera y el código de su conjunto de reglas.
 _CARGAS = """
-SELECT c.seccion_id, c.carga_id, c.carrera_id, ca.codigo AS carrera, ca.nombre AS carrera_nombre, cr.version AS conjunto
+SELECT c.carga_id, c.carrera_id, ca.codigo AS carrera, ca.nombre AS carrera_nombre, cr.version AS conjunto,
+       cr.estado AS conjunto_estado
 FROM abet.carga c
 JOIN abet.carrera ca         ON ca.carrera_id = c.carrera_id
 JOIN abet.conjunto_reglas cr ON cr.conjunto_reglas_id = c.conjunto_reglas_id
-WHERE c.seccion_id = ANY(CAST(%s AS int[])) AND c.estado = 'PUBLICADA'
+WHERE c.carga_id = ANY(CAST(%s AS bigint[]))
 """
-# La declaración vigente de una carga y cuándo se declaró.
-_VIGENTE = """
-SELECT declaracion_id, declarada_en FROM abet.mejora_declaracion WHERE carga_id = %s ORDER BY declaracion_id DESC LIMIT 1
-"""
-# Cada PI de la carga con su registro en la declaración vigente, si lo tiene, y si tiene calificados.
-_ANALISIS = """
-SELECT p.so_numero AS so, p.codigo AS pi, d.tipo, d.causa, d.accion, d.logro_pct, d.meta_pct, d.semaforo,
-       d.categorias_causa, d.categorias_accion,
-       EXISTS (SELECT 1 FROM abet.medicion m
-               WHERE m.carga_columna_id = cc.carga_columna_id AND m.estado_evidencia = 'CALIFICADO') AS con_calificados
-FROM abet.carga_columna cc
-JOIN abet.pi p ON p.pi_id = cc.pi_id
-LEFT JOIN abet.mejora_declaracion_pi d ON d.pi_id = cc.pi_id AND d.declaracion_id = %(vigente)s
-WHERE cc.carga_id = %(carga)s
-ORDER BY p.so_numero, p.numero
-"""
-# El instrumento y la descripción de cada PI del plan del curso, unidos como en r17._PLAN: por el periodo y la asignatura de
-# las secciones y la carrera de las cargas.
+_ASIGNATURA = "SELECT nombre FROM abet.asignatura WHERE asignatura_id = %s"
+# El instrumento y la descripción de cada PI del plan del curso, unidos como en r17._PLAN: por el periodo y la asignatura y la
+# carrera de las cargas.
 _PLAN = """
 SELECT DISTINCT p.so_numero AS so, p.codigo AS pi, p.descripcion, i.nombre AS instrumento, pm.descripcion_instrumento
-FROM abet.seccion s
-JOIN abet.plan_medicion pm ON pm.periodo_id = s.periodo_id AND pm.asignatura_id = s.asignatura_id
-                          AND pm.carrera_id = %(carrera)s
+FROM abet.plan_medicion pm
 JOIN abet.pi p             ON p.pi_id = pm.pi_id
 LEFT JOIN abet.instrumento i ON i.instrumento_id = pm.instrumento_id
-WHERE s.seccion_id = ANY(CAST(%(secciones)s AS int[]))
+WHERE pm.periodo_id = %s AND pm.asignatura_id = %s AND pm.carrera_id = %s
 """
-
-
-class R18NoDisponible(Exception):
-    """El curso no tiene R-18 propuesto, y la ruta 22 lo responde con un 409."""
-
-
-class SinR18Listo(R18NoDisponible):
-    """Ninguna sección del curso tiene una carga PUBLICADA, o el curso no está al alcance de la cuenta."""
-
-
-class CursoDeVariasCarreras(R18NoDisponible):
-    """Las cargas PUBLICADA del curso en el periodo son de más de una carrera, y el R-18 propuesto no las mezcla (J-112)."""
 
 
 @dataclass(frozen=True)
 class R18:
-    """El libro ya guardado en bytes y los números de las secciones que entraron y las que se omitieron."""
+    """El libro ya guardado en bytes, el nombre del archivo y los números de las secciones que cubre.
+
+    analisis dice de dónde sale el análisis de los cuadros, CURSO si es la declaración del curso y SECCION si es la del R-17 de su
+    única sección, y la ruta lo escribe en la línea de registro (AD-345). omitidas queda vacía, porque el libro solo sale con todas
+    las secciones, y existe para que la línea conserve las claves de BR-R18-01.
+    """
 
     contenido: bytes
+    nombre: str
     incluidas: list[str]
     omitidas: list[str]
+    analisis: str
+    provisional: bool
 
 
-def armar(conexion: psycopg.Connection, periodo: str, asignatura: str, asignatura_nombre: str,
-          secciones: Sequence[tuple[int, str]], ahora: datetime | None = None) -> R18:
-    """Arma el R-18 propuesto de las secciones dadas, que son las que la cuenta ve del curso en el periodo.
+def nombre_del_archivo(asignatura: str, periodo: str, provisional: bool) -> str:
+    """R018_{codigo}_{periodo}[_PROVISIONAL].xlsx. ck_asignatura_codigo y ck_periodo_codigo dejan solo cifras y guiones."""
+    return f"R018_{asignatura}_{periodo}{'_PROVISIONAL' if provisional else ''}.xlsx"
 
-    secciones trae el seccion_id y el número de cada una, en el orden en que salen en el libro. Se llama dentro de la
-    transacción READ ONLY y REPEATABLE READ de la ruta, y no escribe. Lanza SinR18Listo o CursoDeVariasCarreras.
+
+def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente, ahora: datetime | None = None) -> R18:
+    """Arma el R-18 oficial del curso del estado dado, ya listo, sin bloqueo y con su análisis vigente.
+
+    Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, así que el estado, el plan, las cargas y el nombre de
+    quien declaró salen de la misma instantánea, y no escribe. estado.indicadores y analisis traen un PI por cada PI con calificados.
     """
-    ids = [seccion_id for seccion_id, _ in secciones]
-    with conexion.cursor(row_factory=dict_row) as cursor:
-        cargas = {f["seccion_id"]: f for f in cursor.execute(_CARGAS, (ids,)).fetchall()}
-    if len({c["carrera"] for c in cargas.values()}) > 1:
-        raise CursoDeVariasCarreras
-    if not cargas:
-        raise SinR18Listo
-    cifras = resultados.cifras_del_curso(conexion, secciones)
-    indicadores = resultados.resumen_sobre(cifras, secciones)
-    acciones = {seccion_id: _acciones(conexion, carga["carga_id"]) for seccion_id, carga in cargas.items()}
-    libro = Workbook()
-    libro.remove(libro.active)
-    hojas = {nombre: libro.create_sheet(nombre) for nombre in HOJAS}
-    for hoja in hojas.values():
-        celdas.escribir(hoja, "A1", MARCA)
+    assert estado.listo and not estado.bloqueo and not analisis.desactualizada, "el R-18 solo se arma con el curso listo y vigente"
+    pis = estado.cifras.plan
+    assert 1 <= len(pis) <= TOPE_DE_PI and estado.total <= TOPE_DE_SECCIONES
     ahora = ahora or datetime.now(HORA_DE_LIMA)
-    carrera = next(iter(cargas.values()))["carrera_nombre"]
-    _hoja_curso(hojas["Curso"], periodo, asignatura, asignatura_nombre, carrera, len(secciones), len(cargas),
-                any(i["provisional"] for i in indicadores), ahora)
-    _hoja_indicadores(hojas["Indicadores del curso"], indicadores)
-    _hoja_por_seccion(hojas["Por sección"], indicadores, cifras, secciones)
-    _hoja_acciones(hojas["Acciones de mejora"], secciones, cargas, acciones)
-    _hoja_sintesis(hojas[HOJA_SINTESIS], _bloques(conexion, secciones, cargas, acciones, indicadores))
-    _hoja_constancia(hojas["Constancia"], periodo, asignatura, secciones, cargas, acciones)
-    _propiedades(libro, ahora)
+    cargas = _cargas(conexion, estado)
+    carrera = next(iter(cargas.values()))
+    plan = _plan(conexion, estado, carrera["carrera_id"])
+    provisional = any(fila["provisional"] for fila in estado.cifras.del_curso.values())
+    secciones = sorted(estado.secciones, key=lambda s: _numero_de_seccion(s.numero))
+    libro = openpyxl.load_workbook(PLANTILLA)
+    asignatura = _asignatura(conexion, estado)
+    _hoja_i_y_ii(libro[HOJA_I], conexion, estado, analisis, secciones, plan, carrera["carrera_nombre"], asignatura, provisional,
+                 [c["conjunto_estado"] for c in cargas.values()])
+    _hoja_iii_y_iv(libro[HOJA_III], estado, analisis, plan)
+    _ajustar_la_impresion(libro[HOJA_I], libro[HOJA_III])
+    _hoja_resumen(libro.create_sheet(HOJA_RESUMEN), conexion, estado)
+    _hoja_constancia(libro.create_sheet(HOJA_CONSTANCIA), estado, analisis, secciones, cargas, asignatura, provisional, ahora)
+    _propiedades(libro, estado, provisional, ahora)
+    _logotipo(libro[HOJA_I])
     salida = io.BytesIO()
     libro.save(salida)
-    return R18(salida.getvalue(), [n for s, n in secciones if s in cargas], [n for s, n in secciones if s not in cargas])
+    contenido = forma_r18.reinyectar_forma(salida.getvalue())
+    return R18(contenido, nombre_del_archivo(estado.asignatura, estado.periodo, provisional), [s.numero for s in secciones], [],
+               "curso" if analisis.origen == analisis_curso.ORIGEN_CURSO else "seccion", provisional)
 
 
-# Lectura de la declaración vigente
+# Lectura
 
-@dataclass(frozen=True)
-class _Acciones:
-    """La declaración vigente de una carga, o None en filas si falta o está incompleta (estado Pendiente)."""
-
-    filas: list[dict[str, Any]] | None
-    declarada_en: str | None
-    # Cada PI que la carga mide, con (so, pi) como clave y si tiene calificados como valor, aunque la declaración falte.
-    cobertura: dict[tuple[int, str], bool] = field(default_factory=dict)
+def _numero_de_seccion(numero: str) -> tuple[int, str]:
+    return (int(numero), numero) if numero.isdigit() else (10 ** 9, numero)
 
 
-def _acciones(conexion: psycopg.Connection, carga_id: int) -> _Acciones:
+def _cargas(conexion: psycopg.Connection, estado: EstadoDelCurso) -> dict[int, dict[str, Any]]:
+    """La carrera y el conjunto de reglas de cada carga PUBLICADA del curso, por carga_id."""
     with conexion.cursor(row_factory=dict_row) as cursor:
-        vigente = cursor.execute(_VIGENTE, (carga_id,)).fetchone()
-        # Sin declaración vigente el LEFT JOIN no trae ninguna, y la consulta sigue dando los PI que la carga mide.
-        pis = cursor.execute(_ANALISIS, {"vigente": vigente["declaracion_id"] if vigente else None, "carga": carga_id}).fetchall()
-    cobertura = {(pi["so"], pi["pi"]): pi["con_calificados"] for pi in pis}
-    if vigente is None or any(pi["con_calificados"] and pi["tipo"] is None for pi in pis):
-        return _Acciones(None, None, cobertura)
-    fecha = vigente["declarada_en"].astimezone(HORA_DE_LIMA).date().isoformat()
-    return _Acciones([pi for pi in pis if pi["con_calificados"] and pi["tipo"] is not None], fecha, cobertura)
+        filas = cursor.execute(_CARGAS, ([s.carga_id for s in estado.secciones if s.carga_id is not None],)).fetchall()
+    return {fila["carga_id"]: fila for fila in filas}
 
 
-# Hojas
-
-def _cifra(valor: Any) -> float | None:
-    return float(valor) if valor is not None else None
-
-
-def _si_no(valor: bool | None) -> str | None:
-    return None if valor is None else ("Sí" if valor else "No")
+def _asignatura(conexion: psycopg.Connection, estado: EstadoDelCurso) -> str:
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        fila = cursor.execute(_ASIGNATURA, (estado.asignatura_id,)).fetchone()
+    assert fila is not None
+    return str(fila["nombre"])
 
 
-def _encabezado(hoja: Worksheet, fila: int, nombres: Sequence[str]) -> None:
-    for columna, nombre in enumerate(nombres, start=1):
-        celdas.escribir(hoja, f"{get_column_letter(columna)}{fila}", nombre)
-        hoja.cell(row=fila, column=columna).font = Font(name=FUENTE, bold=True)
-        hoja.cell(row=fila, column=columna).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+def _plan(conexion: psycopg.Connection, estado: EstadoDelCurso, carrera_id: int) -> dict[tuple[int, str], dict[str, Any]]:
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        filas = cursor.execute(_PLAN, (estado.periodo_id, estado.asignatura_id, carrera_id)).fetchall()
+    return {(fila["so"], fila["pi"]): fila for fila in filas}
 
 
-def _fila(hoja: Worksheet, fila: int, valores: Sequence[object], formatos: dict[int, str] | None = None) -> None:
-    for columna, valor in enumerate(valores, start=1):
-        celdas.escribir(hoja, f"{get_column_letter(columna)}{fila}", valor, (formatos or {}).get(columna))
+# Geometría de las hojas oficiales
+
+def _clonar_fila(hoja: Worksheet, origen: int, destino: int) -> None:
+    """Copia a la fila destino el formato, los valores, el alto y las combinaciones de una sola fila de la fila origen."""
+    for celda in hoja[origen]:
+        nueva = hoja.cell(row=destino, column=celda.column)
+        if celda.has_style:
+            nueva._style = copy(celda._style)
+        if celda.value is not None:
+            nueva.value = celda.value
+    dimension = hoja.row_dimensions[origen]
+    hoja.row_dimensions[destino].height = dimension.height
+    for rango in list(hoja.merged_cells.ranges):
+        if rango.min_row == rango.max_row == origen:
+            hoja.merge_cells(start_row=destino, start_column=rango.min_col, end_row=destino, end_column=rango.max_col)
 
 
-def _anchos(hoja: Worksheet, anchos: Sequence[float]) -> None:
-    for columna, ancho in enumerate(anchos, start=1):
-        hoja.column_dimensions[get_column_letter(columna)].width = ancho
-    hoja["A1"].font = Font(name=FUENTE, bold=True)
+def _insertar_filas(hoja: Worksheet, despues: int, cantidad: int, modelo: int) -> None:
+    """Abre cantidad filas después de la fila dada, con el formato de la fila modelo, y baja todo lo que estaba debajo.
+
+    openpyxl no mueve las combinaciones ni los altos al mover celdas, así que se guardan y se vuelven a poner. La fila modelo
+    debe estar en la fila dada o arriba, para que no se mueva.
+    """
+    if cantidad <= 0:
+        return
+    ultima, columnas = hoja.max_row, hoja.max_column
+    debajo = [CellRange(rango.coord) for rango in hoja.merged_cells.ranges if rango.min_row > despues]
+    for rango in list(hoja.merged_cells.ranges):
+        if rango.min_row > despues:
+            hoja.merged_cells.remove(rango)
+    alturas = {fila: (dim.height, dim.hidden) for fila, dim in hoja.row_dimensions.items() if fila > despues}
+    if ultima > despues:
+        hoja.move_range(f"A{despues + 1}:{get_column_letter(columnas)}{ultima}", rows=cantidad)
+    for rango in debajo:
+        rango.shift(row_shift=cantidad)
+        hoja.merged_cells.add(MergedCellRange(hoja, rango.coord))
+    for fila in alturas:
+        hoja.row_dimensions[fila].height = None
+        hoja.row_dimensions[fila].hidden = False
+    for fila, (alto, oculta) in alturas.items():
+        hoja.row_dimensions[fila + cantidad].height = alto
+        hoja.row_dimensions[fila + cantidad].hidden = oculta
+    for desplazamiento in range(1, cantidad + 1):
+        _clonar_fila(hoja, modelo, despues + desplazamiento)
 
 
-def _hoja_curso(hoja: Worksheet, periodo: str, asignatura: str, nombre: str, carrera: str, secciones: int, publicadas: int,
-                provisional: bool, ahora: datetime) -> None:
-    _encabezado(hoja, 2, ("Campo", "Valor"))
-    datos = [("Documento", "R-18 por asignatura (propuesta)"), ("Carrera", carrera), ("Periodo", periodo),
-             ("Código", asignatura), ("Asignatura", nombre), ("Secciones del curso", secciones),
-             ("Secciones con carga publicada", publicadas), ("Indicadores provisionales", _si_no(provisional)),
-             ("Generado en", ahora.strftime("%Y-%m-%d %H:%M:%S") + " (hora de Lima)")]
-    for numero, par in enumerate(datos, start=3):
-        _fila(hoja, numero, par)
-    _anchos(hoja, (34, 60))
+def _lineas_maximas(textos: Sequence[tuple[str | None, float]]) -> int:
+    """El mayor número de líneas que ocupa un texto de cada par (texto, ancho), de una línea si no hay texto."""
+    return max([1] + [r17.lineas_del_recuadro(texto, ancho) for texto, ancho in textos if texto])
 
 
-def _hoja_indicadores(hoja: Worksheet, indicadores: list[dict[str, Any]]) -> None:
-    _encabezado(hoja, 2, ENCABEZADOS_DEL_CURSO)
-    for numero, i in enumerate(indicadores, start=3):
-        curso, conteo = i["curso"], i["conteo_secciones"]
-        _fila(hoja, numero, [i["so"], i["pi"], i["nivel_esperado"], i["meta_pct"], *curso["estudiantes_por_nivel"],
-                             curso["sin_evidencia"], curso["total"], curso["calificados"], curso["logrados"],
-                             curso["pct_sobre_calificados"], _si_no(curso["en_meta"]), conteo["en_meta"],
-                             conteo["debajo_de_la_meta"], conteo["sin_dato"], _si_no(i["provisional"])],
-              {4: "0.0", 13: "0.0"})
-    _anchos(hoja, [6, 8, 10, 10, *([9] * 4), 10, 8, 11, 10, 14, 10, 12, 14, 12, 12])
+def _alto(lineas: int, minimo: float = ALTO_DE_LINEA) -> float:
+    """15 puntos por línea, entre el mínimo y los 409 puntos del tope de Excel (AD-348)."""
+    return min(TOPE_DE_ALTO, max(minimo, ALTO_DE_LINEA * lineas))
 
 
-def _hoja_por_seccion(hoja: Worksheet, indicadores: list[dict[str, Any]], cifras: resultados.CifrasDelCurso,
-                      secciones: Sequence[tuple[int, str]]) -> None:
-    _encabezado(hoja, 2, ENCABEZADOS_POR_SECCION)
-    numero = 3
-    for i in indicadores:
-        for seccion_id, de_la_seccion in secciones:
-            fila = cifras.por_seccion.get((seccion_id, i["so"], i["pi"]))
-            if fila is None:
-                valores: list[object] = [i["so"], i["pi"], de_la_seccion, "Sin carga", *([None] * 11)]
-            else:
-                logro = fila["pct_logro_sobre_calificados"]
-                valores = [i["so"], i["pi"], de_la_seccion, "Publicada", fila["nivel_esperado"], _cifra(fila["meta_logro_pct"]),
-                           fila["n_nivel_1"], fila["n_nivel_2"], fila["n_nivel_3"], fila["n_nivel_4"],
-                           fila["n_sin_evidencia"], fila["n_total"] - fila["n_sin_evidencia"],
-                           fila["n_esperado_o_superior"], _cifra(logro),
-                           _si_no(resultados.en_meta(logro, fila["meta_logro_pct"]))]
-            _fila(hoja, numero, valores, {6: "0.0", 14: "0.0"})
-            numero += 1
-    _anchos(hoja, [6, 8, 10, 12, 10, 10, 9, 9, 9, 9, 10, 11, 10, 14, 10])
+def _fraccion(porcentaje: Decimal | None) -> float | None:
+    """Porcentaje de la base, como 72,5, en la fracción que muestra el formato de Excel, 0,725, o None si no hay cifra."""
+    return None if porcentaje is None else float(porcentaje / 100)
 
 
-def _hoja_acciones(hoja: Worksheet, secciones: Sequence[tuple[int, str]], cargas: dict[int, dict[str, Any]],
-                   acciones: dict[int, _Acciones]) -> None:
-    _encabezado(hoja, 2, ENCABEZADOS_DE_ACCIONES)
-    numero = 3
-    for seccion_id, de_la_seccion in secciones:
-        if seccion_id not in cargas:
+def _dia_de_lima(momento: datetime) -> date:
+    return momento.astimezone(HORA_DE_LIMA).date()
+
+
+# I_y_II
+
+def _hoja_i_y_ii(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente,
+                 secciones: Sequence[analisis_curso.SeccionDelCurso], plan: dict[tuple[int, str], dict[str, Any]], carrera: str,
+                 asignatura: str, provisional: bool, estados_de_reglas: Sequence[str]) -> None:
+    pis = estado.cifras.plan
+    cantidad = len(pis)
+    extra = max(cantidad - 2, 0)
+    primera = FILA_DEL_PRIMER_BLOQUE + extra
+    _insertar_filas(hoja, 20, extra, 20)
+    for k in range(2, cantidad):
+        for desplazamiento in range(FILAS_DEL_BLOQUE):
+            origen = primera + FILAS_DEL_BLOQUE + desplazamiento
+            _clonar_fila(hoja, origen, primera + FILAS_DEL_BLOQUE * k + desplazamiento)
+    celdas.escribir(hoja, "B7", f"Carrera de {carrera}")
+    celdas.escribir(hoja, "D11", estado.asignatura)
+    celdas.escribir(hoja, "D12", asignatura)
+    _d13(hoja, _coordinador(conexion, estado, analisis))
+    celdas.escribir(hoja, "D14", _dia_de_lima(analisis.declarada_en), "dd/mm/yyyy")
+    celdas.escribir(hoja, "H14", estado.periodo)
+    if provisional:
+        _franja(hoja, FRANJA_SIN_APROBAR if any(e != "APROBADO" for e in estados_de_reglas) else FRANJA_SIN_DEFINIR)
+    for indice, elemento in enumerate(pis):
+        detalle = plan.get((elemento["so"], elemento["pi"]), {})
+        fila = PRIMERA_FILA_DE_PI + indice
+        descripcion, instrumento, de_instrumento = detalle.get("descripcion"), detalle.get("instrumento"), detalle.get(
+            "descripcion_instrumento")
+        celdas.escribir(hoja, f"B{fila}", elemento["pi"])
+        celdas.escribir(hoja, f"C{fila}", descripcion)
+        celdas.escribir(hoja, f"E{fila}", instrumento)
+        celdas.escribir(hoja, f"G{fila}", de_instrumento)
+        hoja.row_dimensions[fila].height = _alto(_lineas_maximas(list(zip((descripcion, instrumento, de_instrumento),
+                                                                           ANCHOS_DE_LA_SECCION_I, strict=True))))
+        _bloque_de_la_seccion_ii(hoja, primera + FILAS_DEL_BLOQUE * indice, estado, secciones, elemento)
+    if cantidad == 1:
+        # La plantilla trae dos PI, así que con uno se ocultan la segunda fila de la sección I y el segundo bloque entero.
+        for fila in [20, *range(primera + FILAS_DEL_BLOQUE, primera + FILAS_DEL_BLOQUE + 47)]:
+            _ocultar(hoja, fila)
+    ultimo = primera + FILAS_DEL_BLOQUE * (cantidad - 1) + 46 if cantidad > 1 else primera + 46
+    hoja.print_area = f"A1:J{ultimo}"
+
+
+def _ajustar_la_impresion(*hojas: Worksheet) -> None:
+    """Ajusta cada hoja al ancho de una página y deja el alto libre, y la abre en A1.
+
+    El adjunto trae «ajustar a una página» sin fitToHeight, que Excel toma como 1, y con seis PI el área llega a 319 filas y se
+    encogía a una sola hoja A4. La vista de I_y_II venía guardada en B64, en medio del primer bloque.
+    """
+    for hoja in hojas:
+        hoja.page_setup.fitToWidth = 1
+        hoja.page_setup.fitToHeight = 0
+        hoja.sheet_view.topLeftCell = "A1"
+
+
+def _d13(hoja: Worksheet, texto: str | None) -> None:
+    """D13:I13 con ajuste de texto y la fila 13 tan alta como pide el texto, como D10 del R-17 (r17._profesores_en_d10).
+
+    Con tres profesores de nombre largo el texto pasa de una línea y se cortaba, porque la fila de la plantilla es de 19,5 puntos.
+    """
+    celdas.escribir(hoja, "D13", texto)
+    if not texto:
+        return
+    hoja["D13"].alignment = ENVUELTO
+    lineas = r17.lineas_del_recuadro(texto, ANCHO_DE_D13_I13)
+    if lineas > 1:
+        hoja.row_dimensions[13].height = _alto(lineas)
+
+
+def _ocultar(hoja: Worksheet, fila: int) -> None:
+    """Oculta una fila y la deja sin valores, con el formato de la plantilla, como las filas de PI sin uso del R-17."""
+    for celda in hoja[fila]:
+        if not isinstance(celda, MergedCell):
+            celda.value = None
+    hoja.row_dimensions[fila].hidden = True
+
+
+def _coordinador(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente) -> str | None:
+    """D13 de AD-350. Los profesores de la única sección o el nombre de la cuenta que declaró el análisis del curso."""
+    if estado.una_seccion:
+        carga_id = estado.secciones[0].carga_id
+        assert carga_id is not None
+        return r17._profesores(conexion, carga_id)
+    return analisis_curso.quien_declaro(conexion, analisis.declarada_por)
+
+
+def _franja(hoja: Worksheet, texto: str) -> None:
+    """La franja PROVISIONAL de B8:I8, con el estilo de la del R-17: letra roja en negrita sobre relleno amarillo y alto 30."""
+    hoja.merge_cells(f"B{FILA_DE_LA_FRANJA}:I{FILA_DE_LA_FRANJA}")
+    celdas.escribir(hoja, f"B{FILA_DE_LA_FRANJA}", texto)
+    celda = hoja[f"B{FILA_DE_LA_FRANJA}"]
+    celda.font = Font(name=FUENTE, size=11, bold=True, color="FFC00000")
+    celda.fill = PatternFill(fill_type="solid", start_color="FFFFF2CC", end_color="FFFFF2CC")
+    celda.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    hoja.row_dimensions[FILA_DE_LA_FRANJA].height = 30
+
+
+def _bloque_de_la_seccion_ii(hoja: Worksheet, inicio: int, estado: EstadoDelCurso,
+                             secciones: Sequence[analisis_curso.SeccionDelCurso], elemento: dict[str, Any]) -> None:
+    """El bloque de un PI: su código, una fila por sección y el porcentaje del curso al final (AD-347)."""
+    so, pi = elemento["so"], elemento["pi"]
+    celdas.escribir(hoja, f"F{inicio}", pi)
+    for indice, seccion in enumerate(secciones):
+        fila = inicio + 2 + indice
+        celdas.escribir(hoja, f"B{fila}", seccion.numero)
+        cifras = estado.cifras.por_seccion.get((seccion.seccion_id, so, pi))
+        if cifras is None:
             continue
-        declaracion = acciones[seccion_id]
-        if declaracion.filas is None:
-            _fila(hoja, numero, [None, None, de_la_seccion, *([None] * 7), "Pendiente", None, None])
-            numero += 1
-            continue
-        for fila in declaracion.filas:
-            _fila(hoja, numero, [fila["so"], fila["pi"], de_la_seccion, TIPOS[fila["tipo"]], fila["causa"], fila["accion"],
-                                 _cifra(fila["logro_pct"]), _cifra(fila["meta_pct"]), fila["semaforo"],
-                                 declaracion.declarada_en, "Vigente", _nombres(fila["categorias_causa"]),
-                                 _nombres(fila["categorias_accion"])], {7: "0.0", 8: "0.0"})
-            numero += 1
-    for fila in hoja.iter_rows(min_row=3, min_col=5, max_col=6):
-        for celda in fila:
-            celda.alignment = Alignment(wrap_text=True, vertical="top")
-    _anchos(hoja, [6, 8, 10, 22, 50, 50, 12, 12, 10, 13, 18, 30, 30])
+        calificados = int(cifras["n_total"]) - int(cifras["n_sin_evidencia"])
+        if cifras["n_esperado_o_superior"] is not None:
+            # Sin nivel esperado definido no hay con qué comparar y F, G e I quedan vacías, nunca en 0 (D-73).
+            logrados = int(cifras["n_esperado_o_superior"])
+            celdas.escribir(hoja, f"F{fila}", calificados - logrados)
+            celdas.escribir(hoja, f"G{fila}", logrados)
+        if calificados:
+            celdas.escribir(hoja, f"H{fila}", calificados)
+            celdas.escribir(hoja, f"I{fila}", _fraccion(cifras["pct_logro_sobre_calificados"]), "0.0%")
+    del_curso = estado.cifras.del_curso.get((so, pi))
+    if del_curso is not None and int(del_curso["calificados"]):
+        celdas.escribir(hoja, f"F{inicio + 46}", _fraccion(del_curso["pct_sobre_calificados"]), "0.00%")
 
+
+# III_y_IV
+
+def _hoja_iii_y_iv(hoja: Worksheet, estado: EstadoDelCurso, analisis: AnalisisVigente,
+                   plan: dict[tuple[int, str], dict[str, Any]]) -> None:
+    pis = estado.cifras.plan
+    cantidad = len(pis)
+    con_calificados = {(i.so, i.pi): i for i in estado.indicadores}
+    declarados = {(i.so, i.pi): i for i in analisis.indicadores}
+    renglones = [(i.so, i.pi) for i in estado.indicadores] or [(pis[0]["so"], pis[0]["pi"])]
+    extra_de_pi = max(cantidad - 2, 0)
+    por_cuadro = len(renglones)
+    _insertar_filas(hoja, 8, extra_de_pi, 8)
+    fila_a = FILA_DEL_CUADRO_A + extra_de_pi
+    _insertar_filas(hoja, fila_a, por_cuadro - 1, fila_a)
+    fila_rotulo_b = fila_a + por_cuadro + 1
+    fila_b = fila_rotulo_b + 1
+    _insertar_filas(hoja, fila_b, por_cuadro - 1, fila_b)
+    for indice, elemento in enumerate(pis):
+        fila = FILA_DE_LOS_PI_DE_III + indice
+        detalle = plan.get((elemento["so"], elemento["pi"]), {})
+        celdas.escribir(hoja, f"B{fila}", elemento["pi"])
+        celdas.escribir(hoja, f"C{fila}", detalle.get("descripcion"))
+        celdas.escribir(hoja, f"D{fila}", detalle.get("instrumento"))
+        celdas.escribir(hoja, f"E{fila}", detalle.get("descripcion_instrumento"))
+        fila_del_curso = estado.cifras.del_curso.get((elemento["so"], elemento["pi"]))
+        celdas.escribir(hoja, f"G{fila}", _fraccion(fila_del_curso["meta_logro_pct"]) if fila_del_curso else None, "0%")
+        indicador = con_calificados.get((elemento["so"], elemento["pi"]))
+        plan_de_accion = None
+        if indicador is not None:
+            celdas.escribir(hoja, f"F{fila}", _fraccion(indicador.logro), "0.0%")
+            llega = resultados.en_meta(indicador.logro, indicador.meta)
+            plan_de_accion = None if llega is None else (LOGRADO if llega else NO_LOGRADO)
+        celdas.escribir(hoja, f"H{fila}", plan_de_accion)
+        textos = [detalle.get("descripcion"), detalle.get("instrumento"), detalle.get("descripcion_instrumento"), plan_de_accion]
+        anchos = [ANCHOS_DE_III["C"], ANCHOS_DE_III["D"], ANCHOS_DE_III["E"], ANCHOS_DE_III["H"]]
+        hoja.row_dimensions[fila].height = _alto(_lineas_maximas(list(zip(textos, anchos, strict=True))), 30)
+    for indice, clave in enumerate(renglones):
+        elemento = declarados.get(clave)
+        indicador = con_calificados.get(clave)
+        if indicador is None or elemento is None:
+            continue
+        causa, accion = r17.componer_recuadros([(clave[1], indicador.tipo or elemento.tipo, elemento.causa, elemento.accion)])
+        _renglon(hoja, fila_a + indice, causa)
+        _renglon(hoja, fila_b + indice, accion)
+    if cantidad == 1:
+        _ocultar(hoja, FILA_DE_LOS_PI_DE_III + 1)
+    firma = fila_b + por_cuadro + 2
+    hoja.print_area = f"B1:J{firma + 1}"
+
+
+def _renglon(hoja: Worksheet, fila: int, texto: str) -> None:
+    """Un renglón combinado de B a J de un cuadro, con ajuste de texto, alineación arriba y el alto de AD-348."""
+    celdas.escribir(hoja, f"B{fila}", texto)
+    hoja[f"B{fila}"].alignment = ENVUELTO
+    hoja.row_dimensions[fila].height = _alto(r17.lineas_del_recuadro(texto, ANCHO_DE_LOS_CUADROS))
+
+
+# Resumen por categorías
 
 def _nombres(codigos: Sequence[str] | None) -> str:
     """Los nombres de las categorías, unidos por «; » y en el orden del catálogo, o «Sin clasificar» si no hay ninguna."""
@@ -328,108 +476,10 @@ def _nombres(codigos: Sequence[str] | None) -> str:
     return "; ".join(ordenados) if ordenados else SIN_CLASIFICAR
 
 
-# «Síntesis por PI» (spec 017, BR-R18-09 a BR-R18-15)
-
-@dataclass
-class _Bloque:
-    """Lo que dice la hoja de un PI, ya decidido, antes de escribirlo en celdas."""
-
-    so: int
-    pi: str
-    descripcion: str | None
-    instrumento: str
-    pct: float | None
-    pct_texto: str | None
-    meta: float | None
-    meta_texto: str | None
-    provisional: bool
-    plan: str
-    indicacion: str
-    nota: str | None
-    instruccion: str
-    cargadas: list[str]
-    declaradas: list[str]
-    pendientes: list[str]
-    sin_calificados: list[str]
-    textos: list[dict[str, Any]]
-    conteo: dict[tuple[str, str], list[int]]
-
-
-def _meta_texto(meta: float) -> str:
-    return f"{meta:g}".replace(".", ",") + " %"
-
-
-def _numero_de_seccion(numero: str) -> tuple[int, str]:
-    return (int(numero), numero) if numero.isdigit() else (10 ** 9, numero)
-
-
-def _instrumento(plan: dict[str, Any] | None) -> str:
-    """«{nombre}. {descripción}», solo la descripción si no hay nombre, y «Sin instrumento registrado» si no hay descripción."""
-    if plan is None or plan["descripcion_instrumento"] is None:
-        return SIN_INSTRUMENTO
-    nombre = plan["instrumento"]
-    return f"{nombre}. {plan['descripcion_instrumento']}" if nombre else plan["descripcion_instrumento"]
-
-
-def _bloques(conexion: psycopg.Connection, secciones: Sequence[tuple[int, str]], cargas: dict[int, dict[str, Any]],
-             acciones: dict[int, _Acciones], indicadores: list[dict[str, Any]]) -> list[_Bloque]:
-    """Un bloque por PI del plan, en el orden de SO y PI de los indicadores, con los datos de las cargas PUBLICADA."""
-    with conexion.cursor(row_factory=dict_row) as cursor:
-        carrera_id = next(iter(cargas.values()))["carrera_id"]
-        plan = {(f["so"], f["pi"]): f for f in cursor.execute(
-            _PLAN, {"carrera": carrera_id, "secciones": [seccion_id for seccion_id, _ in secciones]}).fetchall()}
-    publicadas = [(seccion_id, numero) for seccion_id, numero in secciones if seccion_id in cargas]
-    bloques = []
-    for i in indicadores:
-        so, pi, meta, curso = i["so"], i["pi"], i["meta_pct"], i["curso"]
-        miden = [(s, n) for s, n in publicadas if (so, pi) in acciones[s].cobertura]
-        con_calificados = [(s, n) for s, n in miden if acciones[s].cobertura[(so, pi)]]
-        cargadas = [n for _, n in miden]
-        sin_calificados = [n for s, n in miden if not acciones[s].cobertura[(so, pi)]]
-        declaradas = [n for s, n in con_calificados if acciones[s].filas is not None]
-        pendientes = [n for s, n in con_calificados if acciones[s].filas is None]
-        meta_texto = None if meta is not None else (METAS_DISTINTAS if miden else SIN_CARGAS)
-        pct = curso["pct_sobre_calificados"]
-        pct_texto = None if pct is not None else (SIN_CALIFICADOS if miden else SIN_CARGAS)
-        en_meta = curso["en_meta"]
-        textos: list[dict[str, Any]] = []
-        conteo = {fila: [0] * len(COLUMNAS_DE_CONTEO) for fila in FILAS_DE_CONTEO}
-        for seccion_id, numero in publicadas:
-            for f in acciones[seccion_id].filas or ():
-                if (f["so"], f["pi"]) != (so, pi):
-                    continue
-                for campo in ("causa", "accion"):
-                    codigos = f[f"categorias_{campo}"] or []
-                    textos.append({"seccion": numero, "tipo": f["tipo"], "campo": campo, "categorias": _nombres(codigos),
-                                   "texto": f[campo]})
-                    cuenta = conteo[(f["tipo"], campo)]
-                    for k, c in enumerate(categorias.CATALOGO):
-                        cuenta[k] += c.codigo in codigos
-                    cuenta[len(categorias.CATALOGO)] += not any(c in codigos for c in categorias.CODIGOS)
-                    cuenta[-1] += 1
-        textos.sort(key=lambda t: (t["tipo"] != "OPORTUNIDAD_MEJORA", t["campo"] != "causa", _numero_de_seccion(t["seccion"])))
-        con_oportunidad = any(t["tipo"] == "OPORTUNIDAD_MEJORA" for t in textos)
-        bloques.append(_Bloque(
-            so, pi, plan[(so, pi)]["descripcion"] if (so, pi) in plan else None, _instrumento(plan.get((so, pi))), pct, pct_texto,
-            meta, meta_texto, i["provisional"], SIN_CIFRA if en_meta is None else (R18_LOGRADO if en_meta else R18_NO_LOGRADO),
-            LLENE_B if en_meta else LLENE_AB, NOTA_OPORTUNIDAD if en_meta and con_oportunidad else None,
-            INSTRUCCION if meta is None else INSTRUCCION.replace("la meta", _meta_texto(meta)),
-            cargadas, declaradas, pendientes, sin_calificados, textos, conteo))
-    return bloques
-
-
-NEGRITA = Font(name=FUENTE, bold=True)
-NORMAL = Font(name=FUENTE)
-GRIS = PatternFill("solid", fgColor="D9D9D9")
-LINEA = Side(style="thin", color="808080")
-BORDE = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
-ENVOLVER = Alignment(wrap_text=True, vertical="top")
-
-
-def _texto(hoja: Worksheet, fila: int, columna: int, valor: object, negrita: bool = False, formato: str | None = None,
-           relleno: PatternFill | None = None, borde: bool = False, envolver: bool = False) -> None:
+def _texto(hoja: Worksheet, fila: int, columna: int, valor: object, negrita: bool = False, relleno: PatternFill | None = None,
+           borde: bool = False, envolver: bool = False) -> None:
     referencia = f"{get_column_letter(columna)}{fila}"
-    celdas.escribir(hoja, referencia, valor, formato)
+    celdas.escribir(hoja, referencia, valor)
     celda = hoja[referencia]
     celda.font = NEGRITA if negrita else NORMAL
     if relleno is not None:
@@ -437,10 +487,6 @@ def _texto(hoja: Worksheet, fila: int, columna: int, valor: object, negrita: boo
     if borde:
         celda.border = BORDE
     celda.alignment = ENVOLVER if envolver else Alignment(vertical="top")
-
-
-def _a_la_izquierda(hoja: Worksheet, fila: int, columna: int) -> None:
-    hoja.cell(row=fila, column=columna).alignment = Alignment(horizontal="left", vertical="top")
 
 
 def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[str, str], list[int]]) -> int:
@@ -455,103 +501,47 @@ def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[
     return fila + 1 + len(FILAS_DE_CONTEO)
 
 
-def _cuadro(hoja: Worksheet, fila: int, titulo: str, alto: int = 6) -> int:
-    """Título y un rango combinado con borde, vacío, para que la coordinación escriba. Devuelve la fila siguiente al cuadro."""
-    _texto(hoja, fila, 1, titulo, negrita=True)
-    primera, ultima = fila + 1, fila + alto
-    for f in range(primera, ultima + 1):
-        for c in range(1, ANCHO_UTIL + 1):
-            hoja.cell(row=f, column=c).border = BORDE
-        hoja.row_dimensions[f].height = 18
-    hoja.merge_cells(start_row=primera, start_column=1, end_row=ultima, end_column=ANCHO_UTIL)
-    return ultima + 2
-
-
-def _hoja_sintesis(hoja: Worksheet, bloques: list[_Bloque]) -> None:
-    celdas.escribir(hoja, "A1", MARCA)
-    hoja["A1"].font = NEGRITA
-    fila = 2
-    _texto(hoja, fila, 1, "Totales del curso", negrita=True)
-    totales = {clave: [sum(b.conteo[clave][k] for b in bloques) for k in range(len(COLUMNAS_DE_CONTEO))]
-               for clave in FILAS_DE_CONTEO}
-    fila = _tabla_de_conteo(hoja, fila + 1, "Tipo y campo", totales)
-    _texto(hoja, fila, 1, NOTA_CONTEO)
-    _texto(hoja, fila + 1, 1, NOTA_DEL_PLAN)
-    fila += 3
-    for b in bloques:
-        for c in range(1, ANCHO_UTIL + 1):
-            hoja.cell(row=fila, column=c).fill = GRIS
-        _texto(hoja, fila, 1, f"SO {b.so} · PI {b.pi}", negrita=True, relleno=GRIS)
-        _texto(hoja, fila, 2, MARCA_DE_BLOQUE, negrita=True, relleno=GRIS)
-        fila += 1
-        for etiqueta, valor in (("Instrumento", b.instrumento), ("Descripción del PI", b.descripcion)):
-            _texto(hoja, fila, 1, etiqueta, negrita=True)
-            _texto(hoja, fila, 2, valor)
-            fila += 1
-        _texto(hoja, fila, 1, "Porcentaje que cumple (%)", negrita=True)
-        _texto(hoja, fila, 2, b.pct if b.pct is not None else b.pct_texto, formato="0.0")
-        _a_la_izquierda(hoja, fila, 2)
-        fila += 1
-        _texto(hoja, fila, 1, "Meta (%)", negrita=True)
-        _texto(hoja, fila, 2, b.meta if b.meta is not None else b.meta_texto, formato="0.0")
-        _a_la_izquierda(hoja, fila, 2)
-        fila += 1
-        if b.provisional:
-            _texto(hoja, fila, 1, "Aviso", negrita=True)
-            _texto(hoja, fila, 2, "Indicador provisional")
-            fila += 1
-        for etiqueta, valor in (("Plan de acción", b.plan), ("Cuadros por llenar", b.indicacion)):
-            _texto(hoja, fila, 1, etiqueta, negrita=True)
-            _texto(hoja, fila, 2, valor)
-            fila += 1
-        if b.nota:
-            _texto(hoja, fila, 1, "Nota", negrita=True)
-            _texto(hoja, fila, 2, b.nota)
-            fila += 1
-        _texto(hoja, fila, 1, "Instrucción", negrita=True)
-        _texto(hoja, fila, 2, b.instruccion)
-        fila += 2
-        # Cobertura de secciones, nombradas por su número.
-        for etiqueta, secciones in (("Secciones con carga publicada", b.cargadas),
-                                    ("Secciones con declaración vigente", b.declaradas), ("Secciones pendientes", b.pendientes),
-                                    ("Secciones sin calificados en este indicador", b.sin_calificados)):
-            _texto(hoja, fila, 1, etiqueta, negrita=True)
-            _texto(hoja, fila, 2, len(secciones))
-            _a_la_izquierda(hoja, fila, 2)
-            _texto(hoja, fila, 3, ", ".join(secciones) if secciones else None)
-            fila += 1
-        fila += 1
-        fila = _tabla_de_conteo(hoja, fila, f"Conteo por categoría del PI {b.pi}", b.conteo)
+def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDelCurso) -> None:
+    """Un bloque por PI del plan, con su conteo por categoría y los textos que declararon las secciones en su R-17 vigente."""
+    declarado = analisis_curso.declarado_por_seccion(conexion, estado)
+    fila = 1
+    for elemento in estado.cifras.plan:
+        entradas = declarado.get((elemento["so"], elemento["pi"]), [])
+        conteo = {clave: [0] * len(COLUMNAS_DE_CONTEO) for clave in FILAS_DE_CONTEO}
+        textos = []
+        for entrada in entradas:
+            for campo in ("causa", "accion"):
+                codigos = entrada[f"categorias_{campo}"] or []
+                textos.append({"seccion": entrada["numero"], "tipo": entrada["tipo"], "campo": campo,
+                               "categorias": _nombres(codigos), "texto": entrada[campo]})
+                cuenta = conteo[(entrada["tipo"], campo)]
+                for k, categoria in enumerate(categorias.CATALOGO):
+                    cuenta[k] += categoria.codigo in codigos
+                cuenta[len(categorias.CATALOGO)] += not any(c in codigos for c in categorias.CODIGOS)
+                cuenta[-1] += 1
+        textos.sort(key=lambda t: (t["tipo"] != analisis_curso.OPORTUNIDAD_MEJORA, t["campo"] != "causa",
+                                   _numero_de_seccion(t["seccion"])))
+        fila = _tabla_de_conteo(hoja, fila, f"Conteo por categoría del PI {elemento['pi']}", conteo)
         _texto(hoja, fila, 1, NOTA_CONTEO)
         fila += 2
-        _texto(hoja, fila, 1, "Textos declarados", negrita=True)
-        fila += 1
-        if not b.textos:
-            _texto(hoja, fila, 1, "Sin textos declarados en este indicador.")
+        if not textos:
+            _texto(hoja, fila, 1, SIN_TEXTOS)
             fila += 2
-        else:
-            for k, nombre in ((1, "Sección"), (2, "Tipo"), (3, "Campo"), (4, "Categorías"), (6, "Texto")):
-                _texto(hoja, fila, k, nombre, negrita=True, relleno=GRIS, borde=True)
-            for c in range(1, ANCHO_UTIL + 1):
-                hoja.cell(row=fila, column=c).fill = GRIS
-                hoja.cell(row=fila, column=c).border = BORDE
+            continue
+        for k, nombre in ((1, "Sección"), (2, "Tipo"), (3, "Campo"), (4, "Categorías"), (6, "Texto")):
+            _texto(hoja, fila, k, nombre, negrita=True, relleno=GRIS, borde=True)
+        hoja.merge_cells(start_row=fila, start_column=4, end_row=fila, end_column=5)
+        hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=8)
+        fila += 1
+        for t in textos:
+            for k, valor in {1: t["seccion"], 2: TIPOS[t["tipo"]], 3: CAMPO_UNO[t["campo"]], 4: t["categorias"], 6: t["texto"]}.items():
+                _texto(hoja, fila, k, valor, borde=True, envolver=True)
             hoja.merge_cells(start_row=fila, start_column=4, end_row=fila, end_column=5)
-            hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=ANCHO_UTIL)
+            hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=8)
+            lineas = max(r17.lineas_del_recuadro(t["texto"], ANCHO_DE_LOS_TEXTOS),
+                         r17.lineas_del_recuadro(t["categorias"], ANCHO_DE_LAS_CATEGORIAS), 2)
+            hoja.row_dimensions[fila].height = _alto(lineas)
             fila += 1
-            for t in b.textos:
-                valores = {1: t["seccion"], 2: TIPOS[t["tipo"]], 3: CAMPO_UNO[t["campo"]], 4: t["categorias"], 6: t["texto"]}
-                for c in range(1, ANCHO_UTIL + 1):
-                    hoja.cell(row=fila, column=c).border = BORDE
-                for k, valor in valores.items():
-                    _texto(hoja, fila, k, valor, borde=True, envolver=True)
-                hoja.merge_cells(start_row=fila, start_column=4, end_row=fila, end_column=5)
-                hoja.merge_cells(start_row=fila, start_column=6, end_row=fila, end_column=ANCHO_UTIL)
-                lineas = max(math.ceil(len(t["texto"]) / 70), math.ceil(len(t["categorias"]) / 28), 2)
-                hoja.row_dimensions[fila].height = 15 * lineas
-                fila += 1
-            fila += 1
-        fila = _cuadro(hoja, fila, TITULO_A)
-        fila = _cuadro(hoja, fila, TITULO_B)
         fila += 1
     for columna, ancho in zip("ABCDEFGH", (40, 20, 14, 16, 16, 16, 16, 26), strict=True):
         hoja.column_dimensions[columna].width = ancho
@@ -561,28 +551,71 @@ def _hoja_sintesis(hoja: Worksheet, bloques: list[_Bloque]) -> None:
     hoja.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
 
 
-def _hoja_constancia(hoja: Worksheet, periodo: str, asignatura: str, secciones: Sequence[tuple[int, str]],
-                     cargas: dict[int, dict[str, Any]], acciones: dict[int, _Acciones]) -> None:
-    _encabezado(hoja, 2, ("Campo", "Valor"))
-    datos = [("Documento", "Constancia del R-18 propuesto"), ("Periodo", periodo), ("Asignatura", asignatura),
-             ("Origen de las cifras", ORIGEN), ("Versión de la API", abet_carga.__version__), ("Aviso", MARCA)]
-    for numero, par in enumerate(datos, start=3):
-        _fila(hoja, numero, par)
-    inicio = 3 + len(datos) + 1
-    _encabezado(hoja, inicio, ENCABEZADOS_DE_LA_CONSTANCIA)
-    for numero, (seccion_id, de_la_seccion) in enumerate(secciones, start=inicio + 1):
-        carga = cargas.get(seccion_id)
-        if carga is None:
-            _fila(hoja, numero, [de_la_seccion, None, None, None, MOTIVOS[SIN_CARGA_PUBLICADA]])
-        else:
-            motivo = MOTIVOS[DECLARACION_PENDIENTE] if acciones[seccion_id].filas is None else None
-            _fila(hoja, numero, [de_la_seccion, carga["carga_id"], carga["carrera"], carga["conjunto"], motivo])
-    _anchos(hoja, (34, 60, 12, 24, 26))
+# Constancia
+
+def _hoja_constancia(hoja: Worksheet, estado: EstadoDelCurso, analisis: AnalisisVigente,
+                     secciones: Sequence[analisis_curso.SeccionDelCurso], cargas: dict[int, dict[str, Any]], asignatura: str,
+                     provisional: bool, ahora: datetime) -> None:
+    del ahora
+    de_curso = analisis.origen == analisis_curso.ORIGEN_CURSO
+    declaracion = (f"Declaración {analisis.declaracion_id} del R-18" if de_curso
+                   else f"Declaración {analisis.declaracion_id} del R-17 de la sección {estado.secciones[0].numero}")
+    datos: list[tuple[str, object]] = [
+        ("Documento", DOCUMENTO), ("Periodo", estado.periodo), ("Asignatura", f"{estado.asignatura} {asignatura}"),
+        ("Origen", ORIGEN), ("Versión de la API", abet_carga.__version__), ("Análisis del curso", declaracion)]
+    if de_curso:
+        datos.append(("Declarado por", DECLARADO_POR))
+    datos.append(("Declarado el (hora de Lima)", analisis.declarada_en.astimezone(HORA_DE_LIMA).strftime("%Y-%m-%d %H:%M")))
+    datos.append(("Carácter del R-18", "PROVISIONAL" if provisional else "OFICIAL"))
+    niveles = [(e["pi"], estado.cifras.del_curso[(e["so"], e["pi"])]["nivel_esperado"]) for e in estado.cifras.plan
+               if (e["so"], e["pi"]) in estado.cifras.del_curso]
+    distintos = [(pi, nivel) for pi, nivel in niveles if nivel is not None and nivel != 3]
+    datos += [(f"Nivel esperado del PI {pi}", str(nivel)) for pi, nivel in distintos]
+    fila = 1
+    for rotulo, valor in datos:
+        celdas.escribir(hoja, f"A{fila}", rotulo)
+        celdas.escribir(hoja, f"B{fila}", valor)
+        fila += 1
+    if distintos:
+        celdas.escribir(hoja, f"A{fila}", NOTA_DEL_NIVEL)
+        fila += 1
+    fila += 1
+    _encabezado(hoja, fila, ENCABEZADOS_DE_LA_CONSTANCIA)
+    for seccion in secciones:
+        fila += 1
+        carga = cargas.get(seccion.carga_id) if seccion.carga_id is not None else None
+        assert carga is not None
+        for columna, valor in zip("ABCDE", (seccion.numero, seccion.carga_id, carga["carrera"],
+                                            f"{carga['conjunto']} ({carga['conjunto_estado']})", seccion.declaracion_r17),
+                                  strict=True):
+            celdas.escribir(hoja, f"{columna}{fila}", valor)
+            hoja[f"{columna}{fila}"].alignment = Alignment(horizontal="left", vertical="top")
+    fila += 2
+    celdas.escribir(hoja, f"A{fila}", FRASE_FINAL)
+    for columna, ancho in zip("ABCDE", (34, 60, 12, 30, 22), strict=True):
+        hoja.column_dimensions[columna].width = ancho
 
 
-def _propiedades(libro: Workbook, ahora: datetime) -> None:
-    libro.properties.title = TITULO
-    libro.properties.subject = TITULO
+def _encabezado(hoja: Worksheet, fila: int, nombres: Sequence[str]) -> None:
+    for columna, nombre in enumerate(nombres, start=1):
+        celdas.escribir(hoja, f"{get_column_letter(columna)}{fila}", nombre)
+        hoja.cell(row=fila, column=columna).font = NEGRITA
+        hoja.cell(row=fila, column=columna).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+
+
+# Libro entero
+
+def _logotipo(hoja: Worksheet) -> None:
+    """El logotipo del R-17 con el ancla del adjunto, de B1 a C5, y solo en I_y_II (r18_plantilla.feature)."""
+    imagen = Image(str(LOGOTIPO))
+    imagen.anchor = TwoCellAnchor(editAs="oneCell", _from=AnchorMarker(col=1, colOff=137583, row=0, rowOff=52916),
+                                  to=AnchorMarker(col=2, colOff=338667, row=4, rowOff=31724))
+    hoja.add_image(imagen)
+
+
+def _propiedades(libro: openpyxl.Workbook, estado: EstadoDelCurso, provisional: bool, ahora: datetime) -> None:
+    titulo = f"R-18 {estado.asignatura} {estado.periodo}"
+    libro.properties.title = f"{titulo} PROVISIONAL" if provisional else titulo
     libro.properties.creator = AUTOR
     libro.properties.lastModifiedBy = AUTOR
     # openpyxl guarda las fechas de las propiedades en hora universal y sin huso.

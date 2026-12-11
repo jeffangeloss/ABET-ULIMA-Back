@@ -190,6 +190,8 @@ Como profesor que se capacita, quiero que la guía diga cómo clasificar una cau
 
 ### US-151: «Acciones de mejora» suma las categorías de la causa y de la acción (Priority: P2)
 
+> **Cambio del 2026-12-10, spec 022 (US-151, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-275 (hoja «Resumen por categorías») de la spec 022.
+
 Como coordinación, quiero que cada fila declarada del R-18 traiga las categorías de su causa y de su acción, para filtrar y agrupar en Excel.
 
 **Why this priority**: Es lo mínimo para que la clasificación aparezca en el R-18, y su entrega es del 15 de diciembre, cuando el coordinador arma el reporte.
@@ -203,6 +205,8 @@ Como coordinación, quiero que cada fila declarada del R-18 traiga las categorí
 ---
 
 ### US-152: «Síntesis por PI» trae el bloque oficial de cada PI con su «Plan de acción» y los cuadros A y B (Priority: P2)
+
+> **Cambio del 2026-12-10, spec 022 (US-152, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-270 a US-272, US-274 y US-275 (bloque de cada PI en «III_y_IV» y conteos en «Resumen por categorías») de la spec 022.
 
 Como coordinación, quiero una hoja por curso con el esquema de la sección III del R-18 oficial de Industrial, para escribir la síntesis sin armar la tabla a mano.
 
@@ -218,6 +222,8 @@ Como coordinación, quiero una hoja por curso con el esquema de la sección III 
 
 ### US-153: «Síntesis por PI» cuenta por categoría con su cobertura y los totales del curso (Priority: P2)
 
+> **Cambio del 2026-12-10, spec 022 (US-153, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-275 (conteos por categoría en «Resumen por categorías») de la spec 022.
+
 Como coordinación, quiero ver por PI cuántas causas y cuántas acciones caen en cada categoría, separadas en oportunidades de mejora y buenas prácticas, con cuántas secciones declararon, para sintetizar sin releer toda la declaración y sin confundir un conteo bajo con un resultado.
 
 **Why this priority**: Es el núcleo de «la capacidad de sintetizar (con ayuda por la clasificación)», y los totales del curso son la única forma de ver el desfase de causas en Alumnos y de acciones en Metodología sin sumar bloques a mano.
@@ -231,6 +237,8 @@ Como coordinación, quiero ver por PI cuántas causas y cuántas acciones caen e
 ---
 
 ### US-154: «Síntesis por PI» lista los textos de cada PI con su sección y sus categorías (Priority: P2)
+
+> **Cambio del 2026-12-10, spec 022 (US-154, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-275 (textos de cada PI en «Resumen por categorías») de la spec 022.
 
 Como coordinación, quiero leer los textos de cada PI con su sección y sus categorías, una fila por texto, para escribir mi síntesis con las palabras de los profesores a la vista.
 

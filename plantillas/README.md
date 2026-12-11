@@ -181,3 +181,101 @@ La regla 1 de `scripts/preflight.sh` admite la plantilla solo en `plantillas/R01
 ## Cómo se actualiza
 
 Si la coordinación de la carrera cambia la plantilla oficial (D-08), el vaciado se repite con los pasos de «Origen» sobre una copia nueva, y la lista cerrada de rótulos, las listas cerradas de partes y de textos, el mapa y la estructura de `tests/test_plantilla_r17.py` cambian en el mismo commit que la plantilla.
+
+# Plantilla del R-18 oficial
+
+Esta carpeta guarda también la plantilla del R-18 oficial, el reporte de medición de los indicadores de desempeño (performance indicators, PI) de una asignatura que la coordinación del curso entrega cuando todos los R-17 de sus secciones están completos, y la forma de identificación del formato (T340 y T344 de `specs/022-r18-oficial/tasks.md`, US-269 y US-273). `R018_oficial.xlsx` son las hojas `I_y_II` y `III_y_IV` del adjunto de la Coordinación, vaciadas de todo dato. `R018_forma.xml` es el fragmento XML de la forma «Código: SIG-01-3-FI-R-18». El logotipo del R-18 es el mismo `R017_logotipo.png`, así que la plantilla no lleva imagen. Los escenarios que fijan este contenido están en `specs/022-r18-oficial/aceptacion/r18_plantilla.feature`, y el mapa de celdas que llena `abet_carga/r18.py` está en `specs/022-r18-oficial/plan.md`, sección «Mapa de celdas del libro».
+
+## Origen del R-18
+
+La fuente es el libro oficial que mandó la Coordinación, que trae nombres de personas, el código y el nombre de un curso, secciones y cifras reales. Vive fuera de este repositorio y nunca se versiona, y este README no copia nada de su contenido variable. El vaciado trabaja sobre una copia hecha con `cp`, y la fuente queda sin cambios.
+
+La huella SHA-256 de la copia del adjunto es `f65ee62036db6276e97a32237041d5a4a4788d521dbe0797e36cfe6b85a090cb`.
+
+Lo hace el 2026-12-10 un guion de un solo uso con openpyxl 3.1.5 y Pillow, que no se versiona porque lee el adjunto real y vive en `notas_spec022/vaciar_r18.py`, fuera del repositorio. Sus pasos son estos, en orden.
+
+1. Comprueba la huella de la copia y no escribe nada si no coincide, con el mensaje «la huella SHA-256 de la copia no coincide con la que anota plantillas/README.md».
+2. Comprueba que el logotipo del adjunto tiene los mismos píxeles, 176 por 173, que `R017_logotipo.png`. Los bytes de los dos archivos difieren, y los píxeles no.
+3. Extrae de `xl/drawings/drawing1.xml` el `xdr:twoCellAnchor` de la forma a `R018_forma.xml`, sin cambiar su texto y sin su extensión `a16:creationId`, y se detiene si trae un correo o un número de 8 dígitos.
+4. Abre la copia con `openpyxl.load_workbook(keep_links=False)` y borra las hojas «Información por asignatura » y la oculta «Indicadores por curso». Quita las imágenes, los comentarios, los formatos condicionales, las validaciones de datos, los nombres definidos y los estilos diferenciales que ya nadie usa. Vacía las celdas de dato y de fórmula de la lista cerrada de la tabla «Mapa de celdas que llena r18.py». Si queda un valor fuera de esa lista y de los 37 rótulos, se detiene sin escribir.
+5. Fija el área de impresión de `I_y_II` en `A1:J119`, el formato de D14 en `dd/mm/yyyy` (D-113) y el de F8 de `III_y_IV` en `0.0%`.
+6. Fija el creador y el último autor en «ABET_SIS_MED» y la creación y la modificación en `2026-12-10T00:00:00Z`, guarda y reescribe el zip con la fecha fija 1980-01-01 en cada parte, así que dos corridas dan los mismos bytes.
+
+Dos corridas sobre dos copias nuevas con la misma huella dan los mismos bytes. Las huellas de los dos archivos que escribe son estas.
+
+La huella SHA-256 de `R018_oficial.xlsx` es `c107305e867e17b26f01009df8ed797ad9f2ec8a7912d8d842087373afc7cef5`.
+
+La huella SHA-256 de `R018_forma.xml` es `9997b2873e21e97738c14e111d196bf7c688d5a08d887e1a74203139eb2e8bb7`.
+
+El libro resultante tiene 10 partes, que son `[Content_Types].xml`, `_rels/.rels`, `docProps/app.xml`, `docProps/core.xml`, `xl/workbook.xml` con su `xl/_rels/workbook.xml.rels`, `xl/styles.xml`, `xl/theme/theme1.xml`, `xl/worksheets/sheet1.xml` y `xl/worksheets/sheet2.xml`. No trae `xl/sharedStrings.xml`, porque openpyxl 3.1.5 escribe las cadenas en línea, ni dibujos, ni imágenes, ni tablas. Los 37 rótulos van como texto dentro de las hojas, 26 en `I_y_II` y 11 en `III_y_IV`. Fuera de los rótulos, las partes traen solo textos de estructura, que son las dos propiedades fijas, el nombre y la versión de openpyxl, los nombres de las dos hojas, el nombre y las dos áreas de impresión, los nombres de dos estilos de celda y los del tema de Office.
+
+## Lo que se retiró del adjunto
+
+La tabla cuenta lo retirado por categoría, sin copiar ningún valor.
+
+| Categoría | Cantidad | Dónde estaba |
+| --- | --- | --- |
+| Hojas | 2 | La base de asignaturas con sus resultados del estudiante (student outcomes, SO), que es el mapa de otra carrera (D-111), y la hoja oculta con la lista de SO y su tabla |
+| Tablas | 1 | `Tabla1`, de la hoja oculta |
+| Fórmulas | 192 | 180 en `I_y_II` (los PI de los bloques, los totales por sección, el porcentaje por sección y el del PI) y 12 en `III_y_IV` (los siete vínculos a `I_y_II` por fila, el plan de acción de cada fila y el porcentaje del PI). Las llena el código como valores (BR-R17-04) |
+| Valores de dato | 33 | Números, textos y la fecha de la cabecera, de la sección I y de las filas de sección, y las metas escritas como número en G7 y G8 de `III_y_IV` |
+| Espacios sueltos | 3 | E3, F4 y G6 de `I_y_II`, cada una con un solo espacio |
+| Formatos condicionales | 8 | Las reglas de F7 y de F7:F8 de `III_y_IV`, cuyos umbrales fijos de 0,75, 0,8 y 0,87 se pisaban y no seguían una meta distinta de 0,80 (AD-346). El libro entregado no colorea el logro, y la columna H dice si llegó a la meta |
+| Estilos diferenciales | 17 | Los de esas reglas y los de la tabla, que quedaron sin uso |
+| Comentarios | 4 | Tres en `I_y_II` y uno en `III_y_IV`, con su VML (Vector Markup Language) |
+| Nombres definidos | 2 | `Asignatura`, que apuntaba a un libro ajeno, y el filtro oculto de la hoja retirada. Quedan las dos áreas de impresión |
+| Vínculos externos | 1 | `xl/externalLinks/externalLink1.xml` y su relación, hacia un libro de otra carpeta |
+| Imágenes | 1 | El logotipo, que pasa a `R017_logotipo.png` |
+| Formas | 1 | La de la identificación del formato, que pasa a `R018_forma.xml` |
+| Propiedades con personas | 3 | El creador y el último autor de `docProps/core.xml` y la empresa de `docProps/app.xml` |
+| Rastros del archivo | 2 | La ruta absoluta (`absPath`), que traía una carpeta de usuario, y el identificador de coautoría (`revisionPtr`) de `xl/workbook.xml` |
+| Partes del zip | 20 de 30 | Las dos hojas retiradas, la tabla, los comentarios con su VML, el dibujo con su imagen, el vínculo externo, la persona (`xl/persons/person.xml`), las dos configuraciones de impresora, la cadena de cálculo (`calcChain.xml`) y las cadenas compartidas |
+
+## Lo que la plantilla cambia respecto del adjunto
+
+Son cuatro diferencias, todas con una razón en las decisiones de la spec.
+
+| Qué | Adjunto | Plantilla | Razón |
+| --- | --- | --- | --- |
+| Área de impresión de `I_y_II` | `A1:J59`, que deja fuera el total del primer bloque y todo el segundo | `A1:J119` | Con dos PI el libro imprime los dos bloques. `r18.py` la recalcula para uno y para seis PI |
+| Formato de D14 | `mm-dd-yy`, que en Lima se lee al revés | `dd/mm/yyyy` | D-113 |
+| Formato de F8 de `III_y_IV` | `0%` | `0.0%`, como F7 | La segunda fila del cuadro se lee igual que la primera (AD-347) |
+| Formatos condicionales de `III_y_IV` | Ocho reglas | Ninguna | AD-346 |
+
+## Mapa de celdas que llena r18.py
+
+`r18.py` escribe valores, nunca fórmulas, en estas celdas, que están vacías en la plantilla y conservan su estilo, su formato y sus combinaciones. `tests/test_plantilla_r18.py` comprueba una por una que no traen valor. Los números de fila son los de la plantilla de dos PI, y `plan.md` fija cómo cambian con uno y con seis PI.
+
+| Hoja | Celdas vacías | Las llena |
+| --- | --- | --- |
+| `I_y_II` | B7, que es la carrera | «Carrera de …» |
+| `I_y_II` | D11, D12 y D13 (D11:I11, D12:I12 y D13:I13), D14 y H14 | Código, asignatura, coordinador, fecha en `dd/mm/yyyy` y periodo |
+| `I_y_II` | B19, C19:D19, E19:F19 y G19:I19, y las mismas de la fila 20 | PI, descripción, instrumento y descripción del instrumento de la sección I |
+| `I_y_II` | F24 y F73 (F24:I24 y F73:I73) | El PI de cada bloque |
+| `I_y_II` | B26:E26 a B69:E69, y F, G, H e I de las mismas filas, y lo mismo en las filas 75 a 118 | Una sección por fila: número de sección, no logrados, logrados, calificados y logro de la sección en `0.0%` |
+| `I_y_II` | F70 y F119 (F70:I70 y F119:I119) | Logro del PI en el curso, en `0.00%` |
+| `III_y_IV` | B7 a H8 (H7:I7 y H8:I8) | PI, descripción, instrumento, descripción del instrumento, logro en `0.0%`, meta en `0%` y plan de acción |
+| `III_y_IV` | B13:J13 y B16:J16 | Los cuadros A y B |
+
+B24 y B73 («PI medido →»), B25 y B74 («SECCIÓN»), las cabeceras de las filas 25 y 74, B70 y B119 siguen siendo rótulos. La instrucción de B10 de `III_y_IV` («Llene ambos cuadros (A y B) cuando el indicador sale menor a 80%; de superarse, llene solo el segundo (B).») se conserva literal (D-112), y «Firma del Coordinador de Asignatura» sigue en F19.
+
+## La forma de identificación
+
+El adjunto trae, en el dibujo de `I_y_II`, una forma redondeada de tres renglones («Código: SIG-01-3-FI-R-18», «Fecha: 10/062025» y «Versión: N° 2») anclada de F2 a J6, junto al logotipo, anclado de B1 a C5. openpyxl guarda el dibujo con el logotipo y sin la forma, así que `abet_carga/forma_r18.py` la reinyecta. `R018_forma.xml` guarda su `xdr:twoCellAnchor` completo, con sus propios `xmlns:xdr` y `xmlns:a`, sin datos de personas. La fecha trae la errata «10/062025» de la fuente, que es del formato del sistema de gestión y no del reporte, y se copia literal hasta que la carrera la corrija (D-114).
+
+`reinyectar_forma(contenido: bytes) -> bytes` recibe el `.xlsx` que openpyxl acaba de guardar y devuelve el mismo libro con la forma agregada antes del cierre del dibujo de la hoja `I_y_II`, que busca por el nombre de la hoja y sus relaciones. Conserva el id de la forma, 3, salvo que el dibujo ya lo use, y copia las demás partes del zip con sus bytes y su información. Falla con `ValueError`, sin escribir nada, si los bytes no son un libro, si no hay hoja `I_y_II`, si la hoja no tiene exactamente un dibujo (el del logotipo, que `r18.py` inserta antes) o si el dibujo ya trae una forma. Se llama una sola vez, al final, después de guardar el libro.
+
+La prueba de LibreOffice, del 2026-12-10, abre el libro y dibuja el recuadro con sus tres líneas junto al logotipo. Falta abrirlo en Microsoft Excel de la Mac (T345), porque Excel ofrece reparar un dibujo mal formado y puede descartarlo entero. Si repara, la forma pasa a texto en las celdas F2:J6 con borde, y se reescribe el escenario de `r18_plantilla.feature`.
+
+## Cómo se prueba el R-18
+
+```bash
+uv run --frozen pytest -q tests/test_plantilla_r18.py tests/aceptacion/pasos/test_r18_plantilla_feature.py
+bash scripts/probar_preflight.sh
+```
+
+`tests/test_plantilla_r18.py` abre la plantilla con openpyxl y revisa las hojas, los 37 rótulos de la lista cerrada, las celdas vacías, la estructura, el área de impresión, los nombres definidos, las propiedades, las 10 partes de la lista cerrada, cada texto de cada parte, el fragmento de la forma y `reinyectar_forma()`, y cada revisión corre también sobre una copia alterada que debe fallar. La regla 1 de `scripts/preflight.sh` admite las plantillas del R-17 y del R-18 solo en sus rutas exactas, con esas mismas mayúsculas, y `.gitignore` las exceptúa en esas rutas. La regla 2 lee el texto de todas las partes de la plantilla del R-18 como el de la del R-17. `scripts/probar_preflight.sh` prueba cada caso en un repositorio temporal.
+
+## Cómo se actualiza el R-18
+
+Si la coordinación de la carrera cambia el formato oficial, el vaciado se repite con los pasos de «Origen del R-18» sobre una copia nueva, con su huella nueva en este README, y la lista cerrada de rótulos, de partes y de textos, el mapa y la estructura de `tests/test_plantilla_r18.py` cambian en el mismo commit que la plantilla. Un cambio de la forma cambia `R018_forma.xml` y su huella.

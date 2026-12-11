@@ -98,8 +98,9 @@ Característica: Descarga del R-18 oficial de un curso
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999001"
     Entonces la respuesta es 409 con el detail «Faltan R-17 del curso en el periodo (completos 0 de 3). El R-18 se arma cuando todos están completos.»
 
+  # 2026-12-11. Renombrado: el título repetía el de analisis_vigencia.feature y cada título debe ser único dentro de la 022.
   @spec022 @corte1 @US-267
-  Escenario: Un R-17 pendiente manda sobre el análisis desactualizado
+  Escenario: Un R-17 pendiente manda en la descarga sobre el análisis desactualizado
     Dado que el análisis de 999001 está declarado y la 902 reemplaza su carga por la 512, que todavía no tiene declaración
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999001"
     Entonces la respuesta es 409 con el detail «Faltan R-17 del curso en el periodo (completos 2 de 3). El R-18 se arma cuando todos están completos.»

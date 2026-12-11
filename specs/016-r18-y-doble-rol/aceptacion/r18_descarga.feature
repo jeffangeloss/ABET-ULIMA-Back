@@ -21,20 +21,24 @@
 # - Enmienda del 2026-12-09 (spec 017, T012). El libro trae seis hojas, con «Síntesis por PI» entre «Acciones de mejora» y
 #   «Constancia», y antes de ella nombraba cinco. Los escenarios de la hoja nueva viven en
 #   specs/017-clasificacion-y-sintesis/aceptacion/r18_sintesis_bloque.feature y r18_sintesis_conteos.feature.
+#
+# Cambio del 2026-12-10 (spec 022, US-267). La ruta 22 entrega el R-18 oficial de la carrera, solo con todos los R-17 del curso
+# completos y el análisis del curso vigente, con el nombre R018_{asignatura}_{periodo}.xlsx y sin la palabra «propuesto». Quedan
+# vivos los escenarios del 403 y de los 422 de la consulta, que no cambian. Los otros seis se retiran, y cada uno deja su
+# comentario con el escenario que lo reemplaza en specs/022-r18-oficial/aceptacion/r18_descarga_oficial.feature,
+# r18_marcas_y_constancia.feature o r18_resumen_por_categorias.feature. El texto anterior de cada escenario está en el historial
+# de git.
 
 Característica: Descarga del R-18 propuesto de un curso
   Como coordinación de la carrera o del curso, quiero descargar en un solo Excel el R-18 propuesto de un curso del
   periodo, para llevar a la reunión de mejora las cifras de todas sus secciones sin armarlas a mano.
 
-  @spec016 @corte1 @US-129
-  Escenario: La coordinación de la carrera descarga el R-18 de un curso con dos secciones publicadas
-    Dado que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB
-    Y que 450002 tiene en 2026-2 las secciones 410 y 411 con carga PUBLICADA y su declaración vigente
-    Cuando pide GET /api/resumen-curso/r18.xlsx con periodo "2026-2" y asignatura "450002"
-    Entonces la respuesta es 200 con el tipo de un libro de Excel
-    Y la cabecera Content-Disposition trae attachment y el nombre R018_450002_2026-2_PROPUESTA.xlsx
-    Y las cabeceras traen Cache-Control no-store y X-Content-Type-Options nosniff
-    Y el libro trae las hojas «Curso», «Indicadores del curso», «Por sección», «Acciones de mejora», «Síntesis por PI» y «Constancia», en ese orden
+  # El escenario «La coordinación de la carrera descarga el R-18 de un curso con dos secciones publicadas» se retira el
+  # 2026-12-10 con la spec 022 (US-129), porque la ruta 22 ya no entrega un libro de seis hojas con el nombre terminado en
+  # _PROPUESTA ni con secciones sin R-17 completo. Lo reemplazan «La coordinación del curso descarga el R-18 de un curso
+  # completo con el análisis vigente» y «La coordinación de la carrera descarga el mismo R-18 con su fila de carrera» de
+  # r18_descarga_oficial.feature, y «La hoja va tercera, después de las dos hojas oficiales, y el libro no trae las hojas del
+  # R-18 propuesto» de r18_resumen_por_categorias.feature.
 
   @spec016 @corte1 @US-129
   Escenario: Un PROFESOR pide el R-18 y recibe 403 sin que la API lea ninguna sección
@@ -43,18 +47,10 @@ Característica: Descarga del R-18 propuesto de un curso
     Entonces la respuesta es 403 con el código SOLO_COORDINACION y el detail «Esta página es de la Coordinación.»
     Y la API no llama a permisos.secciones_visibles
 
-  @spec016 @corte1 @US-129
-  Esquema del escenario: Un curso fuera del alcance o sin cargas publicadas responde 409 con el mismo detail
-    Dado que "<cuenta>" tiene la sesión iniciada con rol "COORDINADOR"
-    Y que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y 450003 tiene la sección 410 sin carga PUBLICADA
-    Cuando pide GET /api/resumen-curso/r18.xlsx con periodo "2026-2" y asignatura "<asignatura>"
-    Entonces la respuesta es 409 con el código SIN_R18_LISTO y el detail «Ninguna sección del curso tiene una carga publicada para el R-18.» (propuesta)
-    Y la respuesta no dice si el curso tiene secciones
-
-    Ejemplos:
-      | cuenta                        | asignatura |
-      | coord.450010@example.invalid  | 450002     |
-      | direccion.amb@example.invalid | 450003     |
+  # El escenario «Un curso fuera del alcance o sin cargas publicadas responde 409 con el mismo detail» se retira el 2026-12-10
+  # con la spec 022 (US-129), porque el texto «Ninguna sección del curso tiene una carga publicada para el R-18.» y su código
+  # SIN_R18_LISTO salen con el R-18 propuesto. Lo reemplaza «Un curso ajeno y uno sin secciones reciben el mismo texto sin
+  # cifras» de r18_descarga_oficial.feature, con el texto «Ninguna sección del curso está a su cargo en el periodo.».
 
   @spec016 @corte1 @US-129
   Esquema del escenario: Un pedido mal formado de la coordinación responde 422 después del 403
@@ -69,35 +65,21 @@ Característica: Descarga del R-18 propuesto de un curso
       | 2026-2  | 45A002     | ASIGNATURA_MAL_FORMADA |
       | 2026-2  |            | ASIGNATURA_MAL_FORMADA |
 
-  @spec016 @corte1 @US-129
-  Escenario: La marca de propuesta se ve en cada hoja y en las propiedades del libro
-    Dado un R-18 de 450002 del 2026-2 descargado por "direccion.amb@example.invalid"
-    Cuando openpyxl abre el libro
-    Entonces la celda A1 de cada hoja dice «PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera.»
-    Y las cabeceras de cada tabla empiezan en la fila 2 o más abajo
-    Y el título y el asunto de las propiedades del libro dicen «R-18 propuesto»
+  # El escenario «La marca de propuesta se ve en cada hoja y en las propiedades del libro» se retira el 2026-12-10 con la spec
+  # 022 (US-129), porque el libro oficial no lleva la marca de propuesta. Lo reemplazan «Un curso con reglas aprobadas da el
+  # R-18 sin franja, con nombre y título definitivos» y «Una sección con reglas sin aprobar marca todo el R-18 como provisional»
+  # de r18_marcas_y_constancia.feature.
 
-  @spec016 @corte1 @US-129
-  Escenario: El sistema no agrega al libro códigos de estudiante, correos ni nombres de personas
-    Dado un R-18 de 450002 del 2026-2 armado con "sintetico_20262_450002_410.xlsx" y "export_inventado_411.xlsx"
-    Cuando se leen todas las celdas de todas las hojas
-    Entonces ninguna celda que escribe el sistema tiene un número de ocho cifras seguidas ni un correo
-    Y ninguna celda tiene un nombre de profesor ni una columna declarada_por
+  # El escenario «El sistema no agrega al libro códigos de estudiante, correos ni nombres de personas» se retira el 2026-12-10
+  # con la spec 022 (US-129), porque D13 de «I_y_II» lleva ahora el nombre del coordinador o de los profesores. Lo reemplazan
+  # «Ninguna parte del libro trae un código de estudiante ni un correo» y «Las propiedades del libro entregado no llevan
+  # personas ni rastros del archivo» de r18_marcas_y_constancia.feature.
 
-  @spec016 @corte1 @US-129
-  Escenario: La descarga es de solo lectura y deja una línea de registro sin correos
-    Dado que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB
-    Y que 450002 tiene en 2026-2 la sección 410 con carga PUBLICADA y la 411 sin carga
-    Cuando pide GET /api/resumen-curso/r18.xlsx con periodo "2026-2" y asignatura "450002"
-    Entonces la ruta lee en una sola transacción REPEATABLE READ y READ ONLY
-    Y el registro abet.api tiene una línea WARNING con evento=descarga_r18, su usuario_id, el periodo, la asignatura y las secciones incluidas y omitidas
-    Y la línea no tiene correos ni nombres
+  # El escenario «La descarga es de solo lectura y deja una línea de registro sin correos» se retira el 2026-12-10 con la spec
+  # 022 (US-129), porque la línea de registro suma el campo analisis. La reemplaza «La descarga es de solo lectura y deja una
+  # línea de registro sin textos ni personas» de r18_descarga_oficial.feature.
 
-  # Cambio del 2026-12-10 (spec 020, G4-015). El sujeto de «no las mezcla» es el sistema. El título del escenario no cambia. Su paso decía, hasta el 2026-12-09, «El
-  # curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.».
-  @spec016 @corte1 @US-129
-  Escenario: Un curso con cargas de dos carreras en el periodo no mezcla sus cifras
-    Dado que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR" y alcance de la carrera AMB
-    Y que 450002 tiene en 2026-2 una carga PUBLICADA de AMB y otra de una segunda carrera inventada
-    Cuando pide GET /api/resumen-curso/r18.xlsx con periodo "2026-2" y asignatura "450002"
-    Entonces la respuesta es 409 con el código CURSO_DE_VARIAS_CARRERAS y el detail «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.» (propuesta)
+  # El escenario «Un curso con cargas de dos carreras en el periodo no mezcla sus cifras» se retira el 2026-12-10 con la spec
+  # 022 (US-129), porque su texto decía «R-18 propuesto» y el 409 ya no lleva código. Lo cubre la fila de la carrera IND de «La
+  # ruta 22 no entrega ningún libro mientras el curso no esté listo» de r18_descarga_oficial.feature, con el texto «El curso
+  # tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».

@@ -1181,7 +1181,7 @@ def _dado_controles_neon(ctx: Escenario) -> None:
 @when("pruebas.sql lo compara con sus controles de 0 filas")
 def _compara_con_pruebas_sql(ctx: Escenario) -> None:
     texto = CONTROLES_NEON.read_text(encoding="utf-8")
-    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n(.*?);\n\\set (q[0-9]{2}) :ROW_COUNT", texto, flags=re.S)
+    bloques = re.findall(r"\\echo '(Q[0-9]{2})\.[^\n]*\n((?:(?!\\echo).)*?);\n\\set (q[0-9]{2}) :ROW_COUNT", texto, flags=re.S)
     ctx.extras["neon"] = {nombre: (_sin_espacios(cuerpo), variable) for nombre, cuerpo, variable in bloques}
     ctx.extras["texto_neon"] = texto
 

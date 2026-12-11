@@ -221,6 +221,16 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
       | "Ana Prueba" y un profesor sin nombre registrado                | dice "Ana Prueba"                        |
       | dos profesores sin nombre registrado                            | está vacía                               |
 
+  # Revisión del 2026-12-10. D13:I13 mide 74 de ancho (columnas D a I de la plantilla) y la fila 13 trae 19,5 puntos, así que tres
+  # nombres largos unidos con «, » se cortaban en pantalla y al imprimir. Como D10 del R-17 (abet_carga/r17.py:579-588), D13 lleva
+  # ajuste de texto y la fila 13 crece a 15 puntos por línea cuando el texto pasa de una línea (AD-348).
+  @spec022 @corte1 @US-277
+  Escenario: D13 de un curso de una sección con varios profesores ajusta el texto y alza la fila
+    Dado que 999002 tiene solo la sección 901, dictada por "Alejandra Beatriz Prueba Quispe", "Bernardo Camilo Prueba Salazar" y "Carolina Daniela Prueba Valdivia"
+    Cuando la coordinación descarga el R-18 de 999002
+    Entonces D13 de "I_y_II" dice los tres nombres en orden alfabético, con ajuste de texto y alineación arriba
+    Y la fila 13 de "I_y_II" mide 30 puntos
+
   # abet_carga/celdas.py:22 y :27-35. Un nombre que parece fórmula queda como texto con el prefijo de comilla. El arroba y la
   # coma no se admiten en un nombre (ck_usuario_autorizado_nombre, specs/features/acceso/acceso.spec.md:197).
   @spec022 @corte1 @US-277

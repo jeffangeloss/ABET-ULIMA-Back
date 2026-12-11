@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/022-r18-oficial`, en la copia `wt/back-022`, desde `origin/develop` en 730bac0, con la spec 021 (PR #119), so-y-competencias (PR #120) y la versión 0.11.0 (PR #122) ya fusionadas
+- **Fecha**: 2026-12-11
+- **Rama de trabajo**: `feat/022-r18-oficial`, en la copia `wt/back-022`, desde `develop` 98d8003 (PR #123, la spec 022)
 - **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: la spec 022, R-18 oficial por curso con el análisis de la coordinación (entrada del 2026-12-10 16:56). Antes: el número de versión 0.11.0 (entrada del 2026-12-10 16:40), que entró a `develop` con el PR #122. Antes: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51). Antes: la spec 021, P4 con la tabla de niveles sola, qué mide cada PI y una pestaña por PI (entrada del 2026-12-10 15:52). Antes: la enmienda del ancho estable de la página en la spec 011 (entrada del 2026-12-10 14:12). Antes: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
-- **En curso**: la spec 022, con T310 a T316 y el Back después de la fusión de su PR de documentos; la spec 021, con T240 a T242 en el Back y T233 y T250 a T259 en el Front después de la fusión de esta spec; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: el Back de la spec 022 en `feat/022-r18-oficial`, desde T310; la 0.11.0 en `main` con el tag `v0.11.0` y en Production, el Back antes que el Front (PR #102 del Front, la leyenda y las cajas de P8); T241 de la 021 (`descripcion_pi` en la ruta 13, PR #121); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después.
+- **Último cambio**: el Back de la spec 022, R-18 oficial por curso con el análisis de la coordinación (entrada del 2026-12-11 00:22). Antes: la spec 022, R-18 oficial por curso con el análisis de la coordinación (entrada del 2026-12-10 16:56). Antes: el número de versión 0.11.0 (entrada del 2026-12-10 16:40), que entró a `develop` con el PR #122. Antes: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51). Antes: la spec 021, P4 con la tabla de niveles sola, qué mide cada PI y una pestaña por PI (entrada del 2026-12-10 15:52). Antes: la enmienda del ancho estable de la página en la spec 011 (entrada del 2026-12-10 14:12). Antes: el cierre de la spec 020 (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 13:59), que entró a `develop` con el PR #115 a las 14:17.
+- **En curso**: la spec 022: PR del Back, revisión externa, T345, T356, T324 y T370; el Front de P12 en `feat/022-r18-oficial` del Front espera el #103 de la 021. la spec 022, con T310 a T316 y el Back después de la fusión de su PR de documentos; la spec 021, con T240 a T242 en el Back y T233 y T250 a T259 en el Front después de la fusión de esta spec; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
+- **Siguiente paso**: el PR #109 del Front (contrato 22) a `develop` y después el PR del Back de la 022; la 0.12.0 sale con P12. el Back de la spec 022 en `feat/022-r18-oficial`, desde T310; la 0.11.0 en `main` con el tag `v0.11.0` y en Production, el Back antes que el Front (PR #102 del Front, la leyenda y las cajas de P8); T241 de la 021 (`descripcion_pi` en la ruta 13, PR #121); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,38 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 00:22 (Lima) · feat/022-r18-oficial · El R-18 oficial por curso, el análisis de la coordinación y el retiro del propuesto (spec 022)
+- Quién: Claude (Opus 5.5) como líder, con el workflow `wf_770a356e-db1` y un agente de documentos. Constructores Implementer (Sonnet, esfuerzo alto), con la prueba primero:
+  - `contrato-y-textos` (T310, T311, T315 y T316): BR-R18-16 a BR-R18-36, BR-ACCESO-27 y 28, las filas R22 de `textos.md` y el registro de la 022 en `test_lectura_gherkin_es.py`.
+  - `plantilla-oficial` (T340 y T344): `plantillas/R018_oficial.xlsx` vaciada del adjunto sin datos, la forma SIG-01-3-FI-R-18 en `R018_forma.xml` con `abet_carga/forma_r18.py`, y el preflight.
+  - `base-v1-19` (T320 a T323): `V1_19__analisis_del_curso.sql` con cinco tablas `r18_*`, los permisos en `crear_rol_app.sql` y Q26. Sus 45 pruebas fallaban sin V1_19.
+  - `rutas-29-31` (T330 a T334): `abet_carga/analisis_curso.py`, `puede_analizar_curso()` y las rutas 29, 30 y 31. Sus 92 pruebas fallaban con 404 antes del código.
+  - `libro-r18` (T341 a T343 y T335): `abet_carga/r18.py` reescrito sobre la plantilla y la ruta 22. El primer intento se cortó porque la Mac se durmió, y el segundo escribió las pruebas desde el .feature y mató cuatro mutantes.
+  - `retiro-propuesto` (T313, T314, T346 y T347): enmiendas fechadas de la 016, la 017 y la 020, y `FRASES_DEL_PROPUESTO`. Retiró 27 escenarios de la 016 y 32 de la 017.
+  - Dos revisores de solo lectura (Opus, esfuerzo alto), uno de la base y las rutas y otro de la plantilla y el libro, dejaron 12 hallazgos. Un corrector (Implementer) arregló siete con prueba, uno en parte (la vista de la hoja) y cuatro como enmienda de documento, sin refutar ninguno.
+  - Un agente de documentos (Sonnet) puso las notas de retiro en la 016 y la 017, los conteos 231 y 347 y las casillas de `tasks.md`.
+  - El líder leyó los informes, decidió los encargos (títulos repetidos, J-162, R22-012, filas de textos del Front) y escribió `herramientas_neon/migrar_019.sh`, fuera de git.
+- Qué cambió: el libro de la ruta 22 es el R-18 oficial, con cuatro hojas sobre la plantilla, solo valores y el nombre `R018_{codigo}_{periodo}[_PROVISIONAL].xlsx`. Las rutas 29, 30 y 31 dan el estado del curso, el borrador con versión y la declaración con su foto, y V1_19 trae las tablas, los permisos y Q26. Se retiran las pruebas y los escenarios del R-18 propuesto. Desde la corrección:
+  - `tipo` va en `borrador.indicadores`.
+  - El plan del libro se filtra por la carrera de las cargas.
+  - Las hojas se imprimen a todo el ancho y abren en A1.
+  - D13 ajusta su alto.
+  - El 422 de siete PI queda como guarda.
+- Por qué: US-262 a US-287 de la spec 022, aprobada con el merge del PR #123. La coordinación del curso escribe el análisis (J-170) y el R-18 oficial reemplaza al propuesto (J-171).
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/aceptacion` dio 2205 aprobadas, y las 9 fallas de la matriz se cerraron al corregir las líneas **Prueba** de BR-R18. `uv run --frozen pytest -q tests --ignore=tests/aceptacion` dio 2405 aprobadas. `test_lectura_gherkin_es.py` y `test_frases_retiradas.py` dieron 571 aprobadas, con 231 escenarios y 347 casos. `bash scripts/probar_preflight.sh` dio 96 bien. `matriz_cumplimiento.py --comprobar` dio 0 huecos.
+- Lo que no debe hacer, cómo se probó: sin sesión o sin permiso las rutas 29 a 31 no leen el borrador, y un espía de `Connection.execute` y `Cursor.execute` lo fija. El libro no lleva fórmulas, y la plantilla no trae datos del adjunto (`test_plantilla_r18.py`). Q26 da 0 filas, y sus mutantes hacen fallar 24, 2 y 40 pruebas. La ruta 29 no devuelve nombres ni correos.
+- Correcciones: los títulos repetidos de la 022 se renombraron en `r18_descarga_oficial.feature` y `r18_curso_listo.feature`. La prueba de siete PI ya no reemplaza `r17.disponibilidad`, y con un plan real de siete PI el curso queda en 409 de R-17 pendientes. AD-357 exige `crear_rol_app.sql` después de V1_19, porque `afterMigrate` no da permisos sobre las tablas nuevas. El preflight rechazó siete líneas por la regla de ocho cifras, así que los anchos de la plantilla van con cuatro decimales y tolerancia de 1e-4, y el código ajeno de las pruebas de la plantilla es 10000004, de `CODIGOS_DE_PRUEBA`.
+- Cómo se reporta: el PR de `feat/022-r18-oficial`, la revisión externa, `audit.md` de la spec 022 y el CHANGELOG de la 0.12.0.
+- Pendiente y siguiente paso:
+  - el merge de `develop`;
+  - el PR #109 del Front, solo con el contrato, antes de este PR;
+  - la revisión externa;
+  - T345 (Excel de la Mac);
+  - T356 (humo);
+  - T324 y T370 con `migrar_019.sh`;
+  - T360 y T361;
+  - la 0.12.0, que espera el PR de P12 del Front, que a su vez espera el #103.
 
 ### 2026-12-10 16:56 (Lima) · docs/022-r18-oficial · Spec 022, R-18 oficial por curso con el análisis de la coordinación
 - Quién: Claude Code (Opus 5.5), líder, en la sesión del R-18. Con la herramienta Workflow trabajaron 7 lectores (R-17, R-18 propuesto, plantilla, acceso, Front, Claudia y reservas), 4 redactores de candidatas desde cuatro ángulos (C-260 a C-296), tres lentes de auditoría con un crítico de arquitectura y el flujo de escritura `wf_b1ed3451-208`, con redactores de los 12 `.feature`, de la spec y del plan, y dos verificadores. El de Gherkin igualó cuentas y nombres de curso y recalculó las cifras de los 12 archivos, y el de coherencia hizo 14 correcciones en los cuatro `.md`. Los informes quedan fuera de git en `ABET_SIS_MED/notas_spec022/`.

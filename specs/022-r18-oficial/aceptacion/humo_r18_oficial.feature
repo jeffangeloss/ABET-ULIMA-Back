@@ -39,8 +39,8 @@
 #   del Director busca el nombre «_PROPUESTA.xlsx» y ese botón (e2e/humo_r18.spec.ts:20-21).
 # - La guarda guardaDeLocalhost (e2e/comun.ts:227-244) se generaliza para que su mensaje no hable solo de la clasificación.
 #
-# Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan. P12 es una columna de max-w-3xl pegada a la izquierda
-# y no se desplaza a lo ancho a 375 px, el logo, el menú y el título no se mueven al pasar de pantalla (MASTER.md, sección
+# Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan. P12 es una columna de max-w-3xl centrada, como P1 a P7 y P11 desde la
+# 021 (enmienda del 2026-12-11, J-162; antes decía «pegada a la izquierda»), y no se desplaza a lo ancho a 375 px, el logo, el menú y el título no se mueven al pasar de pantalla (MASTER.md, sección
 # «Cambio del 2026-12-10, el ancho estable de la página»), el foco se ve con focus-visible y ningún estado depende solo del color.
 #
 # Conflictos y supuestos que ningún maestro del repo resuelve.
@@ -107,7 +107,7 @@ Característica: Humo del R-18 oficial de punta a punta
     Y D13 de «I_y_II» dice «Ana Prueba Uno» y D14 trae el día en que la profesora declaró, con el formato «dd/mm/yyyy»
 
   # El ancho estable se mide como en e2e/ancho_estable.spec.ts. En 1100 y 1920 px el contenido es una columna de max-w-3xl, que son
-  # 768 px, pegada a la izquierda del marco.
+  # 768 px, centrada en el marco (enmienda del 2026-12-11, J-162; antes decía «pegada a la izquierda»).
   @spec022 @corte1 @US-287 @playwright
   Escenario: P12 no desplaza la página a lo ancho ni mueve la cabecera en 375, 1100 y 1920 px
     Dado la API local con 999001 del 2026-2 con las dos secciones con el R-17 listo y el formulario del análisis del curso abierto

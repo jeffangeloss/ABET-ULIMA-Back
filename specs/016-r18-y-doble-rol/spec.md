@@ -68,6 +68,8 @@ Como coordinación de la carrera o del curso, quiero descargar en un solo Excel 
 
 ### US-130: Cifras del curso y por sección en el R-18 (Priority: P1)
 
+> **Cambio del 2026-12-10, spec 022 (US-130, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-270 a US-272 (cifras del curso y de cada sección en las secciones I y II del libro oficial) de la spec 022.
+
 Como coordinación, quiero ver por cada PI del curso y de cada sección cuántos estudiantes hay en cada nivel y el porcentaje que llega a la meta, para saber qué PI pide una acción del curso entero y comparar las secciones.
 
 **Why this priority**: Los niveles, el porcentaje que llega a la meta y el desglose por sección son literales en la respuesta de Jefferson sobre el R-18.
@@ -84,6 +86,8 @@ Como coordinación, quiero ver por cada PI del curso y de cada sección cuántos
 
 ### US-131: Acciones de mejora declaradas en el R-18 (Priority: P1)
 
+> **Cambio del 2026-12-10, spec 022 (US-131, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-275 (hoja «Resumen por categorías») junto con US-272 (cuadros A y B de la sección III) de la spec 022.
+
 Como coordinación, quiero ver en el R-18 la causa y la acción que declara cada profesor por PI y sección, para preparar los acuerdos de la reunión de mejora sin abrir cada R-17.
 
 **Why this priority**: «Las acciones de mejora declaradas» es literal en la respuesta de Jefferson, y el R-18 sin ellas no sirve a la reunión de mejora.
@@ -99,6 +103,8 @@ Como coordinación, quiero ver en el R-18 la causa y la acción que declara cada
 ---
 
 ### US-132: Botón del R-18 en P8 (Priority: P1)
+
+> **Cambio del 2026-12-10, spec 022 (US-132, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-279 (P8 lleva a P12 «R-18 del curso») junto con US-286 (descarga desde P12) de la spec 022.
 
 Como coordinación, quiero un botón en P8 que descargue el R-18 propuesto del curso que tengo a la vista, para no salir de la pantalla del resumen.
 
@@ -257,6 +263,8 @@ Como administrador, quiero que el humo de Production entre con la cuenta del Dir
 ---
 
 ### US-142: Constancia del R-18 (Priority: P3)
+
+> **Cambio del 2026-12-10, spec 022 (US-142, J-171).** La spec 022 retira el R-18 propuesto, así que esta historia queda sin escenario. La reemplaza US-276 (hoja «Constancia» del R-18) de la spec 022.
 
 Como coordinación, quiero que el R-18 diga de qué cargas salen sus cifras y por qué omite una sección, para poder demostrar ante ABET de dónde viene cada número.
 

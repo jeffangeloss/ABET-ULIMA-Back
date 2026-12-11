@@ -19,8 +19,9 @@
 #   409 de versión trae además el borrador vigente, como Rechazo en app/rutas/mejora.py:170-177.
 # - El orden de las respuestas de las rutas 30 y 31 es 401 sin sesión, 403 si la cuenta no es COORDINADOR, 422 de la consulta, 403
 #   si la cuenta no escribe en el curso, 422 del cuerpo, 409 de un curso de una sección, 409 de R-17 pendientes, de reglas
-#   distintas o de varias carreras, 422 del contenido y 409 de la versión. El guardián va antes de leer el cuerpo (AD-23,
-#   app/rutas/mejora.py:11-13 y :461-474). Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297).
+#   distintas o de varias carreras, 422 del contenido y 409 de la versión. En la ruta 31 el 409 de la versión separa los dos 422 de
+#   «Complete la causa y la acción de cada indicador.» (sin borrador y con campos en blanco), como la ruta 16 (app/rutas/mejora.py:565-572;
+#   enmienda del 2026-12-11). El guardián va antes de leer el cuerpo (AD-23, app/rutas/mejora.py:11-13 y :461-474). Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297).
 # - Escribe el análisis del curso una cuenta COORDINADOR activa con una fila de asignatura del curso en el periodo o con una fila
 #   de carrera cuya carrera es la de las cargas del curso, que es una sola (cambio de diseño 7, BR-R18-07). La fila de carrera
 #   de otra carrera que alcanza el curso por plan de estudios (app/permisos.py:66-72) lo lee y no lo firma.

@@ -82,6 +82,20 @@ FRASES_DEL_FRONT = (
     "Logros por SO del curso",
     "Falta la declaración del análisis",
 )
+# Cambio del 2026-12-10 (spec 022, AD-356, T347). Las frases del R-18 propuesto que la spec 022 retira, en una tupla propia para no
+# romper la igualdad de FRASES_DEL_BACK con la tabla de la 020. Salen de la tabla «Frases retiradas del R-18 propuesto» de
+# specs/022-r18-oficial/plan.md, con las cinco del Back y las dos del Front, y la pasada de las cadenas del código las busca en abet_carga/
+# y app/. El estado PROPUESTA de app/rutas/mejora.py (lo deriva la ruta 14 para un indicador declarado) queda como excepción, porque
+# nombra otra cosa y ninguna frase de la tupla lo contiene.
+FRASES_DEL_PROPUESTO = (
+    "PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera.",
+    "R-18 por asignatura (propuesta)",
+    "Constancia del R-18 propuesto",
+    "en un R-18 propuesto",
+    "Ninguna sección del curso tiene una carga publicada para el R-18.",
+    "Descargar el R-18 del curso (propuesta)",
+    "Este formato es una propuesta y no es la plantilla oficial del R-18 de la carrera.",
+)
 CARPETAS_DEL_CODIGO = ("abet_carga", "app")
 EXCEPTUADOS = ("abet_carga/__main__.py",)
 SPECS_VIVAS = ("r17", "r18", "resultados", "mejora", "carga-export", "avance")
@@ -269,3 +283,42 @@ def test_una_frase_retirada_en_un_documento_solo_pasa_en_una_linea_de_cambio_o_e
     assert frases_en_documentos(tmp_path, [documento], FRASES_DEL_BACK) == [
         ("README.md", 4, "Huella SHA-256"), ("README.md", 5, "Huella SHA-256"), ("README.md", 6, "Huella SHA-256"),
         ("README.md", 7, "Huella SHA-256")]
+
+
+# Cambio del 2026-12-10 (spec 022, AD-356, T347). La guarda del R-18 propuesto
+
+def test_ninguna_cadena_del_codigo_del_back_trae_una_frase_del_r18_propuesto() -> None:
+    assert frases_en_codigo(RAIZ, FRASES_DEL_PROPUESTO) == []
+
+
+def test_la_tupla_del_propuesto_es_la_tabla_de_la_spec_022() -> None:
+    plan = (RAIZ / "specs" / "022-r18-oficial" / "plan.md").read_text(encoding="utf-8")
+    tabla = plan.split("## Frases retiradas del R-18 propuesto (AD-356)", 1)[1].split("\n## ", 1)[0]
+    filas = [fila for fila in tabla.splitlines() if fila.startswith("| Back |") or fila.startswith("| Front |")]
+    de_plan = [re.findall(r"«([^»]+)»", fila)[0] for fila in filas]
+    assert len(filas) == 7 and sorted(de_plan) == sorted(FRASES_DEL_PROPUESTO)
+    # La excepción de AD-356: el estado PROPUESTA de la ruta 14 no entra a la lista ni como palabra suelta.
+    assert "PROPUESTA" not in FRASES_DEL_PROPUESTO and 'PROPUESTA"' in (RAIZ / "app" / "rutas" / "mejora.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("frase", FRASES_DEL_PROPUESTO)
+def test_una_frase_del_propuesto_en_una_cadena_de_r18_falla_y_nombra_el_archivo_y_la_frase(tmp_path: Path, frase: str) -> None:
+    raiz = _copia(tmp_path, "abet_carga/r18.py", f"\nFRASE_DE_PRUEBA = {frase!r}\n")
+    assert frases_en_codigo(raiz, FRASES_DEL_PROPUESTO) == [("abet_carga/r18.py", frase)]
+
+
+@pytest.mark.parametrize("frase", FRASES_DEL_PROPUESTO)
+def test_una_frase_del_propuesto_partida_en_cadenas_contiguas_falla_y_en_un_comentario_o_una_docstring_pasa(
+        tmp_path: Path, frase: str) -> None:
+    mitad = len(frase) // 2
+    partida = f"\nUNIDA = ({frase[:mitad]!r}\n         {frase[mitad:]!r})\n"
+    assert frases_en_codigo(_copia(tmp_path / "a", "app/rutas/resumen_curso.py", partida), FRASES_DEL_PROPUESTO) == [
+        ("app/rutas/resumen_curso.py", frase)]
+    for agregado in (f"\n# {frase}\n", f'\n\ndef _de_prueba() -> None:\n    """{frase}"""\n'):
+        assert frases_en_codigo(_copia(tmp_path / "b", "app/rutas/resumen_curso.py", agregado), FRASES_DEL_PROPUESTO) == []
+
+
+def test_el_estado_propuesta_de_la_ruta_14_no_es_una_frase_del_propuesto() -> None:
+    assert frases_en_codigo(RAIZ, FRASES_DEL_PROPUESTO) == []
+    texto = (RAIZ / "app" / "rutas" / "mejora.py").read_text(encoding="utf-8")
+    assert '"estado": "PROPUESTA"' in texto

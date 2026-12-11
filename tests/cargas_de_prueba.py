@@ -738,3 +738,272 @@ def base_de_direccion(conexion: psycopg.Connection) -> None:
     sembrar_450004(conexion)
     cuenta_coordinador(conexion, DIRECCION, carrera="AMB", dicta=("450004", "410"))
     cuenta_coordinador(conexion, COORD_450010, asignatura="450010")
+
+
+# --- Spec 022 (T330 a T334, el estado del curso, la vigencia y las rutas 29 a 31). Los cursos 999001 y 999002 del R-18 oficial ---
+
+CURSO_022 = "999001"
+CURSO_DE_UNA_SECCION_022 = "999002"
+CONJUNTO_022 = "R-PRUEBA-022"
+# Las cuentas de los .feature de la 022, todas inventadas. coordinacion.curso tiene una fila de asignatura, direccion.amb una
+# de carrera AMB, coordinacion.otra una de asignatura de otro curso, y los profesores dictan una sección cada uno.
+COORD_CURSO_022 = "coordinacion.curso@example.invalid"
+COORD_OTRA_022 = "coordinacion.otra@example.invalid"
+DIRECCION_IND_022 = "direccion.ind@example.invalid"
+PROFESORES_022 = {("999001", "901"): "profesor.901@example.invalid", ("999001", "902"): "profesor.902@example.invalid",
+                  ("999001", "903"): "profesor.903@example.invalid", ("999002", "901"): "profesor.999002@example.invalid"}
+# Rótulos de los .feature. La carga de cada sección, la declaración vigente de su R-17 y sus cifras como
+# {PI: (logrados, calificados)}, que son las de r18_curso_listo.feature.
+CARGAS_022 = {("999001", "901"): 501, ("999001", "902"): 502, ("999001", "903"): 503, ("999002", "901"): 601}
+R17_022 = {501: 701, 502: 702, 503: 703, 601: 801}
+CIFRAS_022 = {
+    ("999001", "901"): {"1.1": (15, 20), "2.1": (10, 20)},
+    ("999001", "902"): {"1.1": (6, 10), "2.1": (5, 10)},
+    ("999001", "903"): {"1.1": (9, 10), "2.1": (5, 10)},
+    ("999002", "901"): {"1.1": (10, 12), "2.1": (6, 12)},
+}
+
+
+def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1")) -> dict[str, Any]:
+    """Los cursos 999001 y 999002 de 2026-2 con sus cuentas, sus cargas PUBLICADA y la declaración vigente de cada R-17.
+
+    Corre con la conexión del dueño sobre los datos de 2026-2. Las cifras son las de CIFRAS_022 con el conjunto
+    R-PRUEBA-022, de nivel esperado 3 y meta de 70,0 %. Devuelve el mundo, con los identificadores que los rótulos de los
+    .feature (501, 701...) nombran, que las pruebas completan con sus cambios. pis es el plan de 999001, de dos PI por omisión y
+    de seis o siete en los escenarios de la cabida, y cada PI que no está en CIFRAS_022 copia las cifras del PI 1.1.
+    """
+    d = conexion
+    for codigo, nombre in ((CURSO_022, "Curso de prueba R-18"), (CURSO_DE_UNA_SECCION_022, "Curso de prueba de una sección"),
+                           ("999003", "Otro curso de prueba"), ("999009", "Curso de prueba sin secciones")):
+        d.execute("INSERT INTO abet.asignatura (codigo, nombre) VALUES (%s, %s)", (codigo, nombre))
+    d.execute("INSERT INTO abet.plan_estudios (catalogo_version_id, asignatura_id, ciclo_malla)"
+              " SELECT cv.catalogo_version_id, a.asignatura_id, 5 FROM abet.catalogo_version cv, abet.asignatura a"
+              " WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('999001', '999002')")
+    d.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+              " SELECT cv.catalogo_version_id, a.asignatura_id, s.so_id FROM abet.catalogo_version cv"
+              " JOIN abet.so s ON s.catalogo_version_id = cv.catalogo_version_id AND s.numero IN (1, 2, 3, 4),"
+              " abet.asignatura a WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('999001', '999002')")
+    plan(d, CURSO_022, pis)
+    plan(d, CURSO_DE_UNA_SECCION_022, ("1.1", "2.1"))
+    conjunto_aprobado(d, CONJUNTO_022, meta_logro=0.70, nivel_esperado=3, corte_rojo=0.50)
+    mundo: dict[str, Any] = {
+        "periodo": int(uno(d, "SELECT periodo_id FROM abet.periodo WHERE codigo = %s", (PERIODO,))),
+        "carrera": {c: int(uno(d, "SELECT carrera_id FROM abet.carrera WHERE codigo = %s", (c,))) for c in ("AMB", "IND")},
+        "asignatura": {c: int(uno(d, "SELECT asignatura_id FROM abet.asignatura WHERE codigo = %s", (c,)))
+                       for c in ("999001", "999002", "999003", "999009")},
+        "seccion": {}, "carga": {}, "r17": {}, "usuario": {}, "siguiente_estudiante": 99200000,
+        "pi": {c: int(uno(d, "SELECT p.pi_id FROM abet.pi p JOIN abet.catalogo_version cv USING (catalogo_version_id)"
+                             " WHERE cv.codigo = 'AMB-2026' AND p.codigo = %s", (c,)))
+               for c in ("1.1", "1.2", "1.3", "2.1", "2.2", "3.1")},
+    }
+    cuenta_coordinador(d, COORD_CURSO_022, asignatura=CURSO_022)
+    cuenta_coordinador(d, DIRECCION, carrera="AMB")
+    cuenta_coordinador(d, COORD_OTRA_022, asignatura="999003")
+    for correo in (COORD_CURSO_022, DIRECCION, COORD_OTRA_022):
+        mundo["usuario"][correo] = usuario(d, correo)
+    for (asignatura, numero), correo in PROFESORES_022.items():
+        mundo["usuario"][correo] = int(uno(d, "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'PROFESOR')"
+                                              " RETURNING usuario_id", (correo,)))
+    for (asignatura, numero), cifras in CIFRAS_022.items():
+        if asignatura == CURSO_022:
+            cifras = {pi: cifras.get(pi, cifras["1.1"]) for pi in pis}
+        publicar_seccion_022(d, mundo, asignatura, numero, CARGAS_022[(asignatura, numero)],
+                             R17_022[CARGAS_022[(asignatura, numero)]], cifras)
+    # La declaración 801 se hizo el 2026-12-05 a las 10:15 de Lima, que son las 15:15 de UTC (r18_curso_listo.feature).
+    d.execute("UPDATE abet.mejora_declaracion SET declarada_en = TIMESTAMPTZ '2026-12-05 15:15:00+00' WHERE declaracion_id = %s",
+              (mundo["r17"][801],))
+    return mundo
+
+
+def publicar_seccion_022(
+    conexion: psycopg.Connection, mundo: dict[str, Any], asignatura: str, numero: str, rotulo: int, rotulo_r17: int | None,
+    cifras: dict[str, tuple[int, int]], *, carrera: str = "AMB", conjunto: str = CONJUNTO_022, reemplaza: int | None = None,
+    textos: dict[str, tuple[str, str]] | None = None, correo_docente: str | None = None,
+) -> int:
+    """Carga PUBLICADA de la sección con las cifras {PI: (logrados, calificados)} y, si rotulo_r17 no es None, la declaración
+    vigente de su R-17, que se guarda en mundo con sus rótulos. Crea la sección si no existe y, con una cuenta de docente, su
+    asignación. Los alumnos son inventados, de 99200000 en adelante, y un alumno logra el PI con el nivel 3 y no lo logra con el 2.
+    """
+    pis = tuple(cifras)
+    alumnos = max(calificados for _, calificados in cifras.values())
+    desde = mundo["siguiente_estudiante"]
+    mundo["siguiente_estudiante"] += alumnos
+    filas = [Fila(2 + i, str(desde + i), tuple(
+        (3 if i < logrados else 2) if i < calificados else None for logrados, calificados in cifras.values()))
+        for i in range(alumnos)]
+    correo = correo_docente or PROFESORES_022.get((asignatura, numero))
+    carga_id = publicar(conexion, asignatura=asignatura, numero=numero, pis=pis, filas=filas, conjunto=conjunto, carrera=carrera,
+                        nombre_archivo=f"r18_022_{asignatura}_{numero}_{rotulo}.xlsx", subida_por=correo, reemplaza=reemplaza)
+    seccion_id = seccion(conexion, asignatura, numero)
+    mundo["seccion"][(asignatura, numero)] = seccion_id
+    mundo["carga"][rotulo] = carga_id
+    if correo is not None:
+        mundo["usuario"].setdefault(correo, usuario(conexion, correo))
+        conexion.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                         (mundo["usuario"][correo], seccion_id))
+    if rotulo_r17 is not None:
+        mundo["r17"][rotulo_r17] = declarar(conexion, carga_id, textos, correo=correo)
+    return carga_id
+
+
+def sumar_secciones_022(conexion: psycopg.Connection, mundo: dict[str, Any], numeros: Sequence[str]) -> None:
+    """Secciones nuevas de 999001, cada una con un solo alumno que logra los PI 1.1 y 2.1, su carga PUBLICADA y su R-17 declarado.
+
+    Sus rótulos son 1000 y el número de la sección para la carga y 2000 y el número para el R-17.
+    """
+    for numero in numeros:
+        publicar_seccion_022(conexion, mundo, CURSO_022, numero, 1000 + int(numero), 2000 + int(numero),
+                             {"1.1": (1, 1), "2.1": (1, 1)})
+
+
+def retirar_carga_022(conexion: psycopg.Connection, mundo: dict[str, Any], rotulo: int) -> None:
+    """La carga deja de estar PUBLICADA (RECHAZADA), así que su sección queda sin carga publicada."""
+    conexion.execute("UPDATE abet.carga SET estado = 'RECHAZADA' WHERE carga_id = %s", (mundo["carga"][rotulo],))
+
+
+def quitar_declaracion_r17_022(conexion: psycopg.Connection, mundo: dict[str, Any], rotulo_r17: int) -> None:
+    """Borra la declaración del R-17 y sus filas, como si la carga nunca la hubiera declarado."""
+    declaracion = mundo["r17"][rotulo_r17]
+    conexion.execute("DELETE FROM abet.mejora_declaracion_pi WHERE declaracion_id = %s", (declaracion,))
+    conexion.execute("DELETE FROM abet.mejora_declaracion WHERE declaracion_id = %s", (declaracion,))
+
+
+def conjunto_con_022(conexion: psycopg.Connection, version: str, *, meta: float, nivel: int, carrera: str = "AMB") -> None:
+    """Conjunto APROBADO de la carrera con la meta y el nivel esperado dados, para una carga que usa otras reglas."""
+    conjunto_aprobado(conexion, version, meta_logro=meta, nivel_esperado=nivel, corte_rojo=0.50, carrera=carrera)
+
+
+def alcanzar_con_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any]) -> None:
+    """La carrera IND alcanza 999001 por su plan de estudios del periodo, y direccion.ind es COORDINADOR con una fila de carrera IND.
+
+    Le da a IND la vigencia del catálogo IND-2026 en 2026-2 y el curso en su plan de estudios, sin plan de medición ni cargas:
+    las cargas de 999001 siguen siendo de AMB. Corre una vez por base y deja la cuenta en mundo["usuario"].
+    """
+    d = conexion
+    d.execute("INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id)"
+              " SELECT %s, cv.carrera_id, cv.catalogo_version_id FROM abet.catalogo_version cv WHERE cv.codigo = 'IND-2026'"
+              " ON CONFLICT DO NOTHING", (mundo["periodo"],))
+    d.execute("INSERT INTO abet.plan_estudios (catalogo_version_id, asignatura_id, ciclo_malla)"
+              " SELECT cv.catalogo_version_id, a.asignatura_id, 5 FROM abet.catalogo_version cv, abet.asignatura a"
+              " WHERE cv.codigo = 'IND-2026' AND a.codigo IN ('999001', '999002') ON CONFLICT DO NOTHING")
+    cuenta_coordinador(d, DIRECCION_IND_022, carrera="IND")
+    mundo["usuario"][DIRECCION_IND_022] = usuario(d, DIRECCION_IND_022)
+
+
+def sembrar_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any]) -> None:
+    """Ingeniería Industrial como segunda carrera de 999001 en 2026-2, con cargas posibles.
+
+    Suma a alcanzar_con_industrial_022() el curso en el SO 1 y 2 de IND, el plan de los PI 1.1 y 2.1 con los PI del catálogo de
+    Industrial y el conjunto R-PRUEBA-022 de IND (nivel esperado 3 y meta de 70,0 %). Corre una vez por base.
+    """
+    d = conexion
+    if DIRECCION_IND_022 not in mundo["usuario"]:
+        alcanzar_con_industrial_022(d, mundo)
+    d.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+              " SELECT cv.catalogo_version_id, a.asignatura_id, s.so_id FROM abet.catalogo_version cv"
+              " JOIN abet.so s ON s.catalogo_version_id = cv.catalogo_version_id AND s.numero IN (1, 2),"
+              " abet.asignatura a WHERE cv.codigo = 'IND-2026' AND a.codigo = '999001' ON CONFLICT DO NOTHING")
+    d.execute("INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id)"
+              " SELECT %s, a.asignatura_id, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id"
+              " FROM abet.catalogo_version cv JOIN abet.asignatura a ON a.codigo = '999001'"
+              " JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo IN ('1.1', '2.1')"
+              " WHERE cv.codigo = 'IND-2026'", (mundo["periodo"],))
+    conjunto_aprobado(d, CONJUNTO_022, meta_logro=0.70, nivel_esperado=3, corte_rojo=0.50, carrera="IND")
+
+
+def pasar_seccion_a_industrial_022(conexion: psycopg.Connection, mundo: dict[str, Any], numero: str, rotulo: int,
+                                   rotulo_r17: int) -> int:
+    """La carga PUBLICADA de la sección de 999001 deja de serlo y otra de la carrera IND, con las mismas cifras y su R-17
+    declarado, pasa a ser la vigente. La carga nueva toma el rótulo dado. Necesita sembrar_industrial_022()."""
+    anterior = CARGAS_022[(CURSO_022, numero)]
+    retirar_carga_022(conexion, mundo, anterior)
+    return publicar_seccion_022(conexion, mundo, CURSO_022, numero, rotulo, rotulo_r17, CIFRAS_022[(CURSO_022, numero)],
+                                carrera="IND")
+
+
+# Los textos del borrador completo de r18 de los .feature de la 022 (PI 1.1 y 2.1), y las cifras que la declaración del curso 999001
+# guarda con las de CIFRAS_022: PI 1.1 75,0 % VERDE y PI 2.1 50,0 % ROJO, con la meta de 70,0 %.
+TEXTOS_BORRADOR_022 = {
+    "1.1": ("El curso alcanza la meta porque las tres secciones comparten la guía de laboratorio.",
+            "Mantener la guía de laboratorio común en las tres secciones."),
+    "2.1": ("Las tres secciones llegan al informe final sin una rúbrica compartida.",
+            "Entregar una rúbrica común del informe final en la primera semana del ciclo."),
+}
+FOTO_PI_022 = {"1.1": ("BUENA_PRACTICA", 75.0, 70.0, "VERDE"), "2.1": ("OPORTUNIDAD_MEJORA", 50.0, 70.0, "ROJO")}
+
+
+def guardar_borrador_022(
+    conexion: psycopg.Connection, mundo: dict[str, Any], version: int, textos: dict[str, tuple[str | None, str | None]] | None = None,
+    *, asignatura: str = CURSO_022, correo: str = COORD_CURSO_022,
+) -> None:
+    """Escribe con la conexión del dueño el borrador del curso en esa versión, con una fila por PI de textos (los del borrador completo
+    por omisión), y deja el borrador que hubiera antes sin sus filas."""
+    textos = TEXTOS_BORRADOR_022 if textos is None else textos
+    asignatura_id, periodo_id = mundo["asignatura"][asignatura], mundo["periodo"]
+    conexion.execute("DELETE FROM abet.r18_borrador_pi WHERE asignatura_id = %s", (asignatura_id,))
+    conexion.execute("DELETE FROM abet.r18_borrador WHERE asignatura_id = %s", (asignatura_id,))
+    conexion.execute("INSERT INTO abet.r18_borrador (periodo_id, asignatura_id, version, actualizado_por) VALUES (%s, %s, %s, %s)",
+                     (periodo_id, asignatura_id, version, mundo["usuario"][correo]))
+    for pi, (causa, accion) in textos.items():
+        conexion.execute("INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s, %s)",
+                         (periodo_id, asignatura_id, mundo["pi"][pi], causa, accion))
+
+
+def declarar_curso_022(
+    conexion: psycopg.Connection, mundo: dict[str, Any], fotos: Sequence[tuple[str, int, int]], *,
+    version: int = 1, correo: str = COORD_CURSO_022, pis: dict[str, tuple[str, float, float, str]] | None = None,
+) -> int:
+    """Una declaración del análisis de 999001 con la conexión del dueño. fotos son (sección, carga, declaración del R-17) con los
+    rótulos de los .feature, y pis la foto por PI (FOTO_PI_022 por omisión) con los textos del borrador completo. Devuelve su id."""
+    asignatura_id, periodo_id = mundo["asignatura"][CURSO_022], mundo["periodo"]
+    declaracion = int(uno(conexion, "INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)"
+                                    " VALUES (%s, %s, %s, %s) RETURNING declaracion_id",
+                          (periodo_id, asignatura_id, version, mundo["usuario"][correo])))
+    for numero, carga, r17_id in fotos:
+        conexion.execute(
+            "INSERT INTO abet.r18_declaracion_seccion (declaracion_id, periodo_id, asignatura_id, seccion_id, carga_id, carrera_id,"
+            " mejora_declaracion_id) VALUES (%s, %s, %s, %s, %s, (SELECT carrera_id FROM abet.carga WHERE carga_id = %s), %s)",
+            (declaracion, periodo_id, asignatura_id, mundo["seccion"][(CURSO_022, numero)], mundo["carga"][carga],
+             mundo["carga"][carga], mundo["r17"][r17_id]))
+    for pi, (tipo, logro, meta, semaforo) in (pis or FOTO_PI_022).items():
+        causa, accion = TEXTOS_BORRADOR_022[pi]
+        conexion.execute(
+            "INSERT INTO abet.r18_declaracion_pi (declaracion_id, pi_id, periodo_id, asignatura_id, tipo, causa, accion, logro_pct,"
+            " meta_pct, semaforo) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (declaracion, mundo["pi"][pi], periodo_id, asignatura_id, tipo, causa, accion, logro, meta, semaforo))
+    return declaracion
+
+
+def declarar_r17_de_nuevo_022(conexion: psycopg.Connection, mundo: dict[str, Any], rotulo_carga: int, rotulo_r17: int,
+                              correo: str, pis: Sequence[str] = ("1.1", "2.1")) -> int:
+    """El profesor declara otra vez la carga: una declaración nueva del R-17 con otros textos, que pasa a ser la vigente."""
+    textos = {pi: (f"Causa nueva del indicador {pi} en la declaración {rotulo_r17}.",
+                   f"Acción nueva del indicador {pi} en la declaración {rotulo_r17}.") for pi in pis}
+    mundo["r17"][rotulo_r17] = declarar(conexion, mundo["carga"][rotulo_carga], textos, correo=correo)
+    return mundo["r17"][rotulo_r17]
+
+
+# --- fin del bloque de la spec 022 (T330 a T334) ---
+
+
+# --- Spec 022 (T330 a T334). Ayudas de los pasos, que reciben el escenario (ctx) de tests/aceptacion/pasos/conftest.py ---
+
+def mundo_de(ctx: Any, pis: Sequence[str] = ("1.1", "2.1")) -> dict[str, Any]:
+    """Mundo de la 022 del escenario, que se crea la primera vez que alguien lo pide, con la base de las migraciones completas."""
+    if "mundo_022" not in ctx.extras:
+        ctx.crear_base("periodo")
+        assert ctx.uno("SELECT to_regclass('abet.r18_borrador') IS NOT NULL") is True
+        ctx.extras["mundo_022"] = mundo_022(ctx.api.dueno, pis)
+    return ctx.extras["mundo_022"]
+
+
+def pedir_29(ctx: Any, correo: str | None, periodo: Any = PERIODO, asignatura: Any = CURSO_022) -> Any:
+    """GET /api/r18 con la sesión de correo, o la de quien inició sesión al último si correo es None. Guarda la respuesta."""
+    correo = correo or ctx.extras["con_sesion"]
+    ctx.extras["con_sesion"] = correo
+    ctx.respuesta = sys.modules["api_de_prueba"].pedir_r18(ctx.sesion(correo), "GET", "/api/r18", periodo=periodo,
+                                                          asignatura=asignatura)
+    return ctx.respuesta
+
+
+# --- fin de las ayudas de pasos de la spec 022 ---

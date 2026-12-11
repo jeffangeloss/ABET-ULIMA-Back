@@ -38,8 +38,8 @@
 # - Una región role="status" existe desde el primer dibujo y no depende de que un botón deshabilitado conserve el foco
 #   (src/componentes/BotonDelR18.tsx:44).
 # - Ningún estado depende solo del color. El tipo del registro, el motivo de cada sección y los avisos se leen como texto.
-# - P12 es una columna de max-w-3xl pegada a la izquierda y no se desplaza a lo ancho a 375 px (MASTER.md, sección «Cambio del
-#   2026-12-10, el ancho estable de la página»).
+# - P12 es una columna de max-w-3xl centrada, como P1 a P7 y P11 desde la 021 (enmienda del 2026-12-11, J-162; antes decía «pegada a
+#   la izquierda»), y no se desplaza a lo ancho a 375 px (MASTER.md, sección «Cambio del 2026-12-10, el ancho estable de la página»).
 # - Lo que MASTER.md prohíbe y este archivo no escribe. Un tooltip como única ayuda, un icono, un color nuevo y la palabra
 #   «propuesta» como marca del R-18. La regla vigente que permite esa palabra (MASTER.md:96, :98 y :205) cambia con la tarea
 #   de diseño de P8, y la guarda de frases retiradas vigila las frases completas del R-18 propuesto, no la palabra suelta.

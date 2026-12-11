@@ -46,6 +46,8 @@ from psycopg.rows import class_row
 SIN_ALCANCE = "La sección no está a su cargo."
 # El 403 de la ruta 17 para quien no es la coordinación (BR-ACCESO-12 y BR-AVANCE-01, propuesta).
 SOLO_COORDINACION = "Esta página es de la Coordinación."
+# El 403 de las rutas 30 y 31 de la spec 022 para una cuenta de la coordinación que no escribe el análisis del curso (AD-343, propuesta).
+SIN_ALCANCE_DEL_CURSO = "El curso no está a su cargo."
 
 
 @dataclass(frozen=True)
@@ -113,6 +115,24 @@ LEFT JOIN abet.carrera c    ON c.carrera_id = ca.carrera_id
 LEFT JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
 WHERE u.usuario_id = %s
 GROUP BY u.rol
+"""
+# Una cuenta COORDINADOR activa escribe el análisis de un curso con una fila de asignatura del curso y el periodo, o con una fila de
+# carrera igual a la carrera de las cargas PUBLICADA del curso en el periodo, siempre que esa carrera sea una sola (AD-343).
+_ESCRIBE_EL_CURSO = """
+SELECT 1
+FROM acceso.usuario_autorizado u
+JOIN acceso.coordinacion_alcance ca ON ca.usuario_id = u.usuario_id
+JOIN abet.periodo pe                ON pe.codigo = %(periodo)s
+JOIN abet.asignatura a              ON a.codigo = %(asignatura)s
+WHERE u.usuario_id = %(usuario)s AND u.activo AND u.rol = 'COORDINADOR'
+  AND ((ca.asignatura_id = a.asignatura_id AND ca.periodo_id = pe.periodo_id)
+       OR (ca.carrera_id IS NOT NULL
+           AND EXISTS (SELECT 1 FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+                       WHERE s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id
+                         AND c.estado = 'PUBLICADA' AND c.carrera_id = ca.carrera_id)
+           AND NOT EXISTS (SELECT 1 FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+                           WHERE s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id
+                             AND c.estado = 'PUBLICADA' AND c.carrera_id <> ca.carrera_id)))
 """
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
@@ -219,6 +239,19 @@ def puede_declarar(conexion: Connection[Any], usuario_id: int, seccion_id: int) 
     coordinador de curso o de área queda para el R-18 (D-42).
     """
     return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False, docente_alcanza=True)
+
+
+def puede_analizar_curso(conexion: Connection[Any], usuario_id: int, periodo: str, asignatura: str) -> bool:
+    """Si el usuario escribe el borrador y la declaración del análisis del curso en el periodo (spec 022, AD-343, BR-R18-07).
+
+    Escribe una cuenta COORDINADOR activa con una fila de asignatura del curso y del periodo, o con una fila de carrera que es la
+    carrera de las cargas PUBLICADA del curso, que debe ser una sola. La fila de carrera de otra carrera que alcanza el curso por su
+    plan de estudios lo lee con puede_leer() y no lo firma, y el profesor nunca escribe, aunque dicte una sección del curso. Un curso
+    sin cargas publicadas no lo escribe ninguna fila de carrera. periodo y asignatura son los códigos que la ruta ya validó.
+    """
+    parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura}
+    with conexion.transaction():
+        return conexion.execute(_ESCRIBE_EL_CURSO, parametros).fetchone() is not None
 
 
 def _alcanza(conexion: Connection[Any], usuario_id: int, seccion_id: int, *, coordinador_alcanza: bool,
