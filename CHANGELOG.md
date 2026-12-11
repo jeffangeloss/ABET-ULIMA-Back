@@ -14,6 +14,19 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - La línea de «Antes de subir» que copian `specs/020-textos-sin-ia/textos.md` y los `.feature` `antes_de_subir.feature` de la spec 007 y `nivel_en_p3_y_constancia.feature` de la spec 020 pasa a «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.», con un cambio fechado que conserva el texto anterior (FR-197).
 
+## [0.12.0] - 2026-12-11
+
+### Agregado
+
+- El R-18 oficial por curso con la plantilla de la carrera (spec 022, US-260 a US-278). La ruta 22 entrega el libro con las hojas «I_y_II», «III_y_IV», «Resumen por categorías» y «Constancia», hasta seis PI y 44 secciones, la forma «Código: SIG-01-3-FI-R-18», y la franja y el nombre PROVISIONAL cuando las reglas de la carrera no están aprobadas.
+- El análisis del curso de la coordinación (V1_19). La ruta 29 dice si el curso está listo para el R-18 y trae lo que declaró cada sección, la ruta 30 guarda el borrador con versión y la ruta 31 declara el análisis de solo INSERT con la foto del curso. Un curso de una sección toma la declaración vigente de su R-17.
+- La coordinación clasifica la causa y la acción de cada PI con las cuatro categorías que usa el profesor (V1_19_1, enmienda del 2026-12-11 de J-173). En un curso de varias secciones, «Resumen por categorías» suma dos filas «Curso» por PI después de las secciones, fuera del conteo.
+
+### Cambiado
+
+- La ruta 22 deja el R-18 propuesto de la spec 016 y entrega solo el R-18 oficial, cuando el curso está listo y su análisis declarado y vigente.
+- `crear_rol_app.sql` da a `abet_app` lo justo para escribir el análisis del curso sin DELETE, con INSERT y UPDATE por columna en las listas de categorías del borrador, y la consulta de control Q26 lo vigila.
+
 ## [0.11.1] - 2026-12-11
 
 ### Agregado

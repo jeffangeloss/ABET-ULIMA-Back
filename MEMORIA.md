@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` 0e24f0e (el PR #137 de la 022, con V1_19_1 y el escenario de P8) fusionado el 2026-12-11 a las 12:26; antes, d100271 a las 11:55 y desde `docs/023-notas-completas` (fd19011, PR #127)
-- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`; el Front 0.12.4 en `main` (584e024, PR #123, tag `v0.12.4`)
-- **Último cambio**: los arreglos de la revisión T427 del Back (entrada del 2026-12-11 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
+- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` 86729e2 (la 0.12.0 de la 022, PR #138) fusionado el 2026-12-11 a las 14:01; antes, 0e24f0e a las 12:26, d100271 a las 11:55 y desde `docs/023-notas-completas` (fd19011, PR #127)
+- **Versión publicada**: 0.12.0 en `main` (8abf3ac, PR #139) con el tag `v0.12.0` y su Release de las 13:32, y en Production según el aviso de la sesión de la 022; el Front 0.13.0 en `main` (6f0d41a) con el tag `v0.13.0` y su Release de las 13:33
+- **Último cambio**: `origin/develop` 86729e2 fusionado en la rama de la 023 (entrada del 2026-12-11 14:01). Antes: los arreglos de la revisión T427 del Back (7d95361, entrada de las 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
 - **En curso**: la 022 llegó a `main` y a Production en los dos repos (Back 0.12.0 y Front 0.13.0, aviso de su sesión del 2026-12-11), así que el PR #110 del Front y el #128 del Back quedan libres, con el #110 primero.
-- **Siguiente paso**: fusionar `origin/develop` (86729e2) en la rama de la 023, subir y fusionar el #110 y el #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463) y una versión aparte para la 023 (T465 y T466).
+- **Siguiente paso**: subir y fusionar el #110 del Front y después el #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463) y una versión aparte para la 023 (T465 y T466).
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 14:01 (Lima) · feat/023-notas-completas · develop con la 0.12.0 de la 022 fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (86729e2) trae el cierre de la spec 022 y la versión 0.12.0 (PR #138: `VERSION`, `abet_carga/__init__.py`, `pyproject.toml`, `uv.lock`, `specs/022-r18-oficial/audit.md` y `tasks.md`, `acceso.spec.md` y `r18.spec.md`). Chocaron `CHANGELOG.md`, donde «Sin publicar» queda arriba de la 0.12.0, y `MEMORIA.md`, donde «Punto actual» se reescribe y el registro guarda las entradas de los dos lados, las de la 023 primero.
+- Por qué: el PR #128 entra a `develop` después de la 0.12.0, que la sesión de la 022 llevó a `main` y a Production el 2026-12-11, y la 023 sale en una versión aparte.
+- Lo que debe hacer, cómo se probó: sobre la fusión y con `ABET_FRONT_RAIZ` en la copia del Front de la 023, `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_validacion.py tests/test_constancia.py tests/test_esqueleto.py` da 221 aprobadas; los tres módulos de pasos de la 023 con `test_lectura_gherkin_es.py`, en otra corrida, dan 619 aprobadas; y `bash db/pruebas/correr_pruebas.sh` termina con «RESULTADO: todo pasó», salida 0 y 361 líneas «ok». La 0.12.0 no cambia código, así que la suite completa queda para el check `pruebas` del PR #128.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque da 0 en los dos archivos, y cada cabecera del registro de los dos lados aparece una sola vez.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #128.
+- Pendiente y siguiente paso: subir el #110 del Front y el #128, y migrar la rama develop de Neon.
 
 ### 2026-12-11 14:00 (Lima) · feat/023-notas-completas · Arreglos de la revisión T427 del Back
 - Quién: Claude Code (Opus 5.5). Revisaron el diff OpenCode (`opencode/deepseek-v4.1-flash-free`) y un workflow de Claude con cuatro frentes (código, SQL, pruebas y textos), con un verificador por frente que intentó refutar cada hallazgo. Un subagente Implementer (Sonnet) escribió las pruebas nuevas, y Claude Code comprobó que cada una falla con su mutante y corrió las tres suites de abajo.
@@ -96,6 +106,27 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la suite completa dio 11 fallas, 10 de la matriz porque la línea **Prueba** de BR-CARGA-21 no nombraba escenarios y 1 porque el paso de las migraciones rechazaba el cambio de un `R__`; `suites` las corrigió. `revision-back` halló la línea de G4-250 en `textos.md`, la rama principal del guion sin prueba, la variante `antes_de_v1_20` y los permisos de `abet_app` tras recrear la vista; `fix-back` los corrigió y T462 y T465 dicen que la migración va con un guion como `herramientas_neon/migrar_018.sh`.
 - Cómo se reporta: este registro, `specs/023-notas-completas/audit.md` y el PR del Back a `develop`.
 - Pendiente y siguiente paso: el PR del Back, que espera el PR #127, el PR #110 del Front y la V1_19 de la 022 en `develop`; después, `herramientas_neon/migrar_020.sh` y el despliegue (T461 a T466).
+
+### 2026-12-11 12:30 (Lima) · chore/022-cierre-y-0.12.0 · T370, V1_19 y V1_19_1 en la rama principal de Neon
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes. Todo corrió desde el Windows con `herramientas_neon/migrar_019.sh`.
+- Qué cambió: la rama principal de Neon pasa de Flyway 1.18 a 1.19.1 con V1_19 y V1_19_1, y `crear_rol_app.sql` de 0e24f0e da a `abet_app` los permisos de las cinco tablas `r18_*`. En el repositorio, `tasks.md` marca T370 y anota en T355 el escenario de la spec 011.
+- Por qué: T370 de la spec 022 (US-262, US-268, AD-357), antes de llevar la 0.12.0 a `main`.
+- Lo que debe hacer, cómo se probó: `migrar_019.sh principal 0e24f0e --confirmo-principal` dejó el respaldo cifrado `principal_antes_v1_19_20261211T1228` y aplicó las dos migraciones. Se detuvo con la salida 3 en los controles por Q22, como la T085 de la 018, y `DESDE_PASO=3` siguió con `crear_rol_app.sql` y la comprobación: `lee_app=true`, `escribe_borrador_app=true`, `inserta_declaracion_app=true`, `categorias_app=true`, `restricciones_categorias=3`, `flyway=1.19.1` y Q26 en 0 filas. Los registros quedan en `notas_spec022/t370/`, fuera de git.
+- Lo que no debe hacer, cómo se probó: `corrige_declaracion_app=false`, `borrador_fuera_de_lo_dado_app=false` y ninguna escritura de PUBLIC, `abet_lectura`, `abet_respaldo` ni `powerbi_lectura`. Solo Q22 (la cuenta de example.invalid, hasta T086 de la 016) y Q25 (informativa) traen filas, igual que antes de migrar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `tasks.md` y el PR #138.
+- Pendiente y siguiente paso: el merge de este PR con `fusionar_version.sh` y el PR de la versión a `main`. Production espera el cupo de Vercel; el Back 0.11.1 sigue publicado sobre la base en 1.19.1, que solo suma tablas y columnas nuevas.
+
+### 2026-12-11 12:27 (Lima) · chore/022-cierre-y-0.12.0 · develop con el PR #137 fusionado en la rama del cierre de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` 0e24f0e (el PR #137, con V1_19_1, las rutas 29 a 31 con categorías y el escenario de P8 de la spec 011) entra en `chore/022-cierre-y-0.12.0`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR del cierre y la versión 0.12.0 debe llevar el código del #137, que entró en `develop` a las 12:25 con `pruebas` en verde (15 min 7 s sobre 7d39c9f).
+- Lo que debe hacer, cómo se probó: `migrar_019.sh develop 0e24f0e` dejó la rama develop de Neon en Flyway 1.19.1, con `categorias_app=true`, tres restricciones de categorías y Q01 a Q24 y Q26 en 0 filas. El check `pruebas` de este PR corre la suite completa sobre la fusión.
+- Lo que no debe hacer, cómo se probó: un guion compara los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR del cierre.
+- Pendiente y siguiente paso: el merge de este PR con `fusionar_version.sh`, T370 en la principal y la versión a `main`.
+
 ### 2026-12-11 12:09 (Lima) · feat/022-categorias-del-curso · El escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes.
 - Qué cambió: `specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature` pasa el escenario «P8 conserva el R-18 y la franja provisional sobre el lienzo» a «P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo», con el botón «Ver el R-18 del curso» y un comentario fechado, y `specs/features/resultados/resultados.spec.md` nombra el título nuevo.
@@ -106,6 +137,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR #137.
 - Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde, V1_19_1 en la rama develop de Neon y el PR del cierre con la 0.12.0.
 
+### 2026-12-11 11:51 (Lima) · chore/022-cierre-y-0.12.0 · El cierre de la spec 022 y la versión 0.12.0 del Back
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol, por orchestra) redactó el primer `audit.md`, con su informe copiado a `notas_spec022/revisiones/codex_audit_022.md`; la sesión cotejó cada título con un guion, corrigió las trece filas sin prueba, el intro y las corridas, y verificó el conteo de 270 escenarios.
+- Qué cambió: `specs/022-r18-oficial/audit.md` nuevo, con los 270 escenarios y su prueba (205 en pytest-bdd, 56 en Vitest, 6 en Playwright y 3 manuales); la Verification del 2026-12-11 en `specs/features/r18/r18.spec.md` y `specs/features/acceso/acceso.spec.md` (T361); T345, T350 a T357, T360, T361, T362 y T363 marcadas en `tasks.md`; la versión 0.12.0 en `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`, y su entrada en CHANGELOG.
+- Por qué: T360, T361, T363 y T371 de la spec 022 (US-260 a US-287), con la enmienda de J-173 del 2026-12-11.
+- Lo que debe hacer, cómo se probó: un guion cuenta 270 filas `US-` en `audit.md`, 267 con «pasa» y 3 manuales, y busca cada título `@delegado_a_vitest` en `tests/` del Front de `develop` (`ca6bb9e`), con una sola coincidencia por título. El check `pruebas` de la CI de este PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ninguna fila queda con «sin prueba hallada» (`grep -c` da 0), y `grep` no halla la versión 0.11.1 en los cuatro archivos de la versión.
+- Correcciones: el borrador de Codex dejaba trece escenarios sin prueba. Nueve eran títulos de `it.each` con el sufijo «($…)», y cuatro faltaban de verdad, que el PR #126 del Front agrega (3 mutantes caen).
+- Cómo se reporta: `audit.md`, CHANGELOG [0.12.0] y este PR.
+- Pendiente y siguiente paso: el PR de la versión a `main` con `fusionar_version.sh`, T370 en la principal antes del merge a `main`, y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo (el 2026-12-11 a las 11:50 había 159 despliegues en 24 horas, con un tope de 100).
+
 ### 2026-12-11 11:37 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-184 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
 - Qué cambió: `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
@@ -115,6 +156,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR #137.
 - Pendiente y siguiente paso: el merge del PR #137 y V1_19_1 en la rama develop de Neon.
+
 
 ### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
