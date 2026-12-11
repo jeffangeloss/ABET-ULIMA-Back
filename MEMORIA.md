@@ -14,7 +14,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `docs/014-j184-icono-pestana`, en la copia `wt/back-icono-abet`, sobre `docs/014-j183-nombre-abet-ulima` 5df2e44 (PR #135). Antes, `docs/014-j183-nombre-abet-ulima` en `wt/back-titulo-abet`
-- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`; el Front 0.12.0 (f11f4ca, PR #113) desde las 09:44
+- **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`; el Front 0.12.3 (2d236d2, PR #120, tag `v0.12.3`) en Production desde las 11:10, después de la 0.12.2 (b1cec8e, PR #118) desde las 11:03
 - **Último cambio**: la enmienda J-184 de la spec 014, documentación solo, con el ícono de la pestaña de barras con la meta (FR-015 y T030, entrada del 2026-12-11 11:05), cuyo código sale con el Front 0.12.3. Antes: la enmienda J-183 de la spec 014, documentación solo, con el nombre del sistema «ABET ULIMA» sin «carga del R-17» en la cabecera y la pestaña (T029, entrada del 2026-12-11 10:58), cuyo código sale con el Front 0.12.2. Antes: la enmienda J-182 y AD-327 de la spec 021 (entrada del 2026-12-11 10:24).
 - **En curso**: el Front 0.12.1 por `hotfix/0.12.1` del Front, con J-182 y AD-327, y este PR de documentación a `develop`; la spec 022: el PR #129 ya está en `develop` (d405d15) y la rama develop de Neon en V1_19 (T324); el PR de T356, T345 y T370; el contrato 22 ya está en `develop` del Front (PR #109, a675dec) y el Front de P12 en `feat/022-r18-oficial` del Front espera el #103 de la 021. la spec 023 en el PR #127, que se aprueba con su fusión con la autorización global; el PR #121 ya está en `develop` (c9f6644), así que la vista previa del PR #103 del Front muestra qué mide cada PI; el Front ya no espera la revisión de Jefferson con Claudia en esa vista previa, porque desde el 2026-12-11 la spec 021 sale a Production con el Front 0.12.0 y el Back 0.11.1 (J-181, sin un AD nuevo); la spec 022, con T310 a T316 y su Back en la sesión del R-18 (sus documentos entraron a `develop` con el PR #123); de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
 - **Siguiente paso**: el merge de este PR a `develop`, el Front 0.12.1 en Production y `main` del Front de vuelta a `develop`; la sesión de la spec 022 saca el Back 0.12.0 de `develop`; el PR de T356 a `develop`; T360 y T361 de la 022; la 0.12.0 sale con P12, con T370 (V1_19 en la principal) antes de publicar el Back. de la spec 023, T401 a T404 y la construcción en `feat/023-notas-completas` del Front primero y del Back después, con V1_20 solo tras V1_19 de la 022; el merge del #103 del Front a `develop` (T280, sin esperar la revisión de Jefferson con Claudia que pedían AD-326 y T281, desde J-181), el humo de Playwright en la vista previa de `develop` (T266, que cubre los humos con la API local que dejó T258) y la versión a `main` y Production (T282); T153, T162 y la parte con sesión de T164 de la 019 cuando Jefferson lo decida; T080 y la demostración de T052 y T053 de la 011 cuando Jefferson lo decida.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:11 (Lima) · docs/014-j184-icono-pestana · El Front 0.12.2 y 0.12.3 en Production
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes. La 0.12.2 la publicó la sesión «Quita del título», que pidió dejar aquí su hora.
+- Qué cambió: solo este archivo. «Punto actual» da el Front 0.12.3 en Production y la 0.12.2 antes; la entrada de las 11:05 no se reescribe.
+- Por qué: la MEMORIA del Front en `develop` quedó con la versión publicada anterior, y un PR solo para eso gastaría otro despliegue del cupo de Vercel, que iba en 141 en 24 horas.
+- Lo que debe hacer, cómo se probó: la 0.12.2 (b1cec8e, PR #118, tag `v0.12.2`) quedó READY en el alias de Production a las 11:03, según la sesión que la publicó. La 0.12.3 (2d236d2, PR #120, tag `v0.12.3` de release.yml) quedó READY a las 11:10 con `esperar_production.sh`; `comprobar_produccion_sin_claves.sh "ABET ULIMA"` salió con 0, `/icono-abet.svg` de Production responde 200 con `image/svg+xml` y es idéntico al del repositorio, y la página lo enlaza una vez.
+- Lo que no debe hacer, cómo se probó: el PR #120 a `main` solo trajo los archivos del PR #119 (`gh pr view 120 --json files`), y `develop` seguía en 877f968 al fusionar.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #136.
+- Pendiente y siguiente paso: el merge del PR #135 y después el de este PR; la MEMORIA del Front se pone al día con su próximo cambio. No se vio la pestaña con una sesión iniciada en Production.
 
 ### 2026-12-11 11:05 (Lima) · docs/014-j184-icono-pestana · La enmienda J-184 de la spec 014, el ícono de la pestaña
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
