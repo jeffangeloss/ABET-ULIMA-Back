@@ -118,14 +118,14 @@ def test_git_no_ignora_la_plantilla_del_r18_pero_si_cualquier_otra() -> None:
     """US-269."""
 
 
-@scenario(FEATURE, "El libro entregado trae la forma de identificación con sus tres renglones tal como la del adjunto")
+@scenario(FEATURE, "El libro entregado trae la forma de identificación con sus tres renglones de la versión 3")
 def test_el_libro_entregado_trae_la_forma_de_identificacion() -> None:
     """US-273."""
 
 
-@scenario(FEATURE, "La errata de la fecha del formato se copia literal y no se corrige por cuenta propia")
-def test_la_errata_de_la_fecha_del_formato_se_copia_literal() -> None:
-    """US-273, D-114."""
+@scenario(FEATURE, "La errata de la fecha del formato ya no se copia y la fecha del recuadro es la de la versión 3")
+def test_la_errata_de_la_fecha_del_formato_ya_no_se_copia() -> None:
+    """US-273, J-185."""
 
 
 @scenario(FEATURE, "El dibujo no queda vacío, duplicado ni con partes repetidas")
@@ -484,16 +484,16 @@ def _fragmento(ctx: Escenario) -> None:
     ctx.extras["renglones"] = [t for forma in _unidad().renglones_de_las_formas(FRAGMENTO.read_bytes()) for t in forma]
 
 
-@then(parsers.re(r'su texto de fecha es exactamente "Fecha: 10/062025"'))
-def _fecha_literal(ctx: Escenario) -> None:
-    assert [r for r in ctx.extras["renglones"] if r.startswith("Fecha:")] == ["Fecha: 10/062025"]
-    assert "<a:t>Fecha: 10/062025</a:t>" in ctx.extras["fragmento"]
+@then(parsers.re(r'su texto de fecha es exactamente "Fecha: 11/12/2026"'))
+def _fecha_de_la_version_3(ctx: Escenario) -> None:
+    assert [r for r in ctx.extras["renglones"] if r.startswith("Fecha:")] == ["Fecha: 11/12/2026"]
+    assert "<a:t>Fecha: 11/12/2026</a:t>" in ctx.extras["fragmento"]
 
 
-@then(parsers.re(r'no es "Fecha: 10/06/2025" ni ninguna otra fecha corregida'))
-def _sin_correccion(ctx: Escenario) -> None:
+@then(parsers.re(r'no es "Fecha: 10/062025" ni "Fecha: 10/06/2025"'))
+def _sin_la_errata_ni_su_correccion(ctx: Escenario) -> None:
+    assert "10/062025" not in ctx.extras["fragmento"]
     assert "10/06/2025" not in ctx.extras["fragmento"]
-    assert not re.search(r"Fecha: \d{2}/\d{2}/\d{4}", ctx.extras["fragmento"])
 
 
 # El libro entregado. Cada paso lee los bytes de ctx.respuesta, la descarga del R-18.
@@ -550,6 +550,14 @@ def _ancla_de_la_forma(ctx: Escenario) -> None:
     assert _unidad().ancla_de_la_forma(_dibujo_de(ctx)) == ((5, 1), (9, 5))
     ruta = [n for n in ctx.extras["zip"].namelist() if n.startswith("xl/worksheets/_rels/") and b"drawing1.xml" in ctx.extras["zip"].read(n)]
     assert ruta == ["xl/worksheets/_rels/sheet1.xml.rels"]
+
+
+@then(parsers.re(r'ninguna parte del zip trae "10/062025" ni "Versión: N° 2"'))
+def _ninguna_parte_con_la_version_vieja(ctx: Escenario) -> None:
+    partes = ctx.extras["zip"]
+    viejas = [n for n in partes.namelist()
+              if any(texto in partes.read(n) for texto in ("10/062025".encode(), "Versión: N° 2".encode()))]
+    assert viejas == []
 
 
 @then(parsers.re(r'openpyxl vuelve a abrir el libro sin error y conserva el logotipo'))

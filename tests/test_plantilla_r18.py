@@ -160,8 +160,20 @@ TEXTOS_DE_ESTRUCTURA = frozenset({
 OCHO_DIGITOS = re.compile(r"(?<!\d)\d{8}(?!\d)")
 CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
-# La forma de identificación (r18_plantilla.feature, US-273). Tres renglones y el ancla de F2 a J6, con la errata de D-114.
-RENGLONES_DE_LA_FORMA = ["Código: SIG-01-3-FI-R-18", "Fecha: 10/062025", "Versión: N° 2"]
+# La forma de identificación (r18_plantilla.feature, US-273). Tres renglones y el ancla de F2 a J6, con la fecha y la versión
+# 3 del formato en el sistema nuevo (J-185 del 2026-12-11).
+RENGLONES_DE_LA_FORMA = ["Código: SIG-01-3-FI-R-18", "Fecha: 11/12/2026", "Versión: N° 3"]
+FRAGMENTO_R17 = RAIZ / "plantillas" / "R017_forma.xml"
+RENGLONES_DE_LA_FORMA_R17 = ["Código: SIG-01-3-FI-R-17", "Fecha: 11/12/2026", "Versión: N° 3"]
+# R-17 (r17_recuadro_sig.feature, US-301). La forma va de H1 a I4 de «Cursos de Carrera», de cero: H es la columna 7.
+ANCLA_DE_LA_FORMA_R17 = ((7, 0), (8, 3))
+# Cálculo de los EMU del ancla, en píxeles de 9525 EMU, con el ancho en px igual al ancho en caracteres por 7 y filas de 15 pt,
+# que miden 20 px. Con los anchos de tests/test_plantilla_r17.py, de A a I miden 71, 134, 134, 234, 240, 178, 176, 176 y 188 px.
+# A a G suman 1167 px y el colOff de inicio, 1247775 EMU, son 131 px, así que la forma empieza en x = 1298 px. A a H suman
+# 1343 px y el colOff final, 1809750 EMU, son 190 px, así que termina en 1533 px y mide 235 px de ancho. En vertical empieza en
+# el rowOff de 95250 EMU, 10 px, y termina en 3 filas más 152400 EMU, 60 + 16 = 76 px, así que mide 66 px de alto.
+PX = 9525
+EMU_DEL_R17 = {"off": (1298 * PX, 10 * PX), "ext": (235 * PX, 66 * PX)}
 ANCLA_DE_LA_FORMA = ((5, 1), (9, 5))  # (columna, fila) de inicio y de fin, de cero: F2 hasta J6
 
 
@@ -618,6 +630,8 @@ def test_regla_2_la_plantilla_y_la_forma_no_traen_codigos_reales_ni_correos() ->
     assert codigos_y_correos(PLANTILLA) == []
     forma = FRAGMENTO.read_bytes()
     assert codigos_reales_en_xml(forma) == 0 and not CORREO.search(forma.decode("utf-8"))
+    del_r17 = FRAGMENTO_R17.read_bytes()
+    assert codigos_reales_en_xml(del_r17) == 0 and not CORREO.search(del_r17.decode("utf-8"))
 
 
 def test_regla_2_un_codigo_real_o_un_correo_en_la_plantilla_se_detectan(tmp_path: Path) -> None:
@@ -638,7 +652,8 @@ def test_regla_2_un_codigo_real_o_un_correo_en_la_plantilla_se_detectan(tmp_path
 
 def test_us_269_el_readme_anota_la_huella_de_la_plantilla_y_de_la_forma_y_no_cambia_sin_el_vaciado() -> None:
     texto = (RAIZ / "plantillas" / "README.md").read_text(encoding="utf-8")
-    for archivo, rotulo in ((PLANTILLA, "`R018_oficial.xlsx`"), (FRAGMENTO, "`R018_forma.xml`")):
+    for archivo, rotulo in ((PLANTILLA, "`R018_oficial.xlsx`"), (FRAGMENTO, "`R018_forma.xml`"),
+                            (FRAGMENTO_R17, "`R017_forma.xml`")):
         anotada = re.search(rf"huella SHA-256 de {re.escape(rotulo)} es `([0-9a-f]{{64}})`", texto)
         assert anotada, rotulo
         assert hashlib.sha256(archivo.read_bytes()).hexdigest() == anotada.group(1), f"{archivo.name} cambió sin su huella"
@@ -647,13 +662,14 @@ def test_us_269_el_readme_anota_la_huella_de_la_plantilla_y_de_la_forma_y_no_cam
 
 # Pruebas de la forma de identificación
 
-def test_us_273_el_fragmento_trae_una_sola_forma_con_sus_tres_renglones_y_la_errata_literal() -> None:
+def test_us_273_el_fragmento_trae_una_sola_forma_con_sus_tres_renglones_de_la_version_3() -> None:
     dibujo = FRAGMENTO.read_bytes()
     assert [t for forma in renglones_de_las_formas(dibujo) for t in forma] == RENGLONES_DE_LA_FORMA
     texto = FRAGMENTO.read_text(encoding="utf-8")
     assert texto.count("<xdr:sp ") == 1 and "<xdr:pic" not in texto
-    assert "Fecha: 10/062025" in texto
-    assert "10/06/2025" not in texto
+    assert "<a:t>Fecha: 11/12/2026</a:t>" in texto
+    for prohibido in ("10/062025", "10/06/2025", "Versión: N° 2"):
+        assert prohibido not in texto
     assert ancla_de_la_forma(dibujo) == ANCLA_DE_LA_FORMA
 
 
@@ -663,6 +679,55 @@ def test_us_273_el_fragmento_declara_sus_espacios_de_nombres_y_no_trae_guid_de_c
     texto = FRAGMENTO.read_text(encoding="utf-8")
     assert 'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"' in texto
     assert "creationId" not in texto
+
+
+def test_us_301_el_fragmento_del_r17_trae_una_sola_forma_con_sus_tres_renglones_y_su_ancla() -> None:
+    dibujo = FRAGMENTO_R17.read_bytes()
+    assert [t for forma in renglones_de_las_formas(dibujo) for t in forma] == RENGLONES_DE_LA_FORMA_R17
+    texto = FRAGMENTO_R17.read_text(encoding="utf-8")
+    assert texto.count("<xdr:sp ") == 1 and "<xdr:pic" not in texto
+    assert ancla_de_la_forma(dibujo) == ANCLA_DE_LA_FORMA_R17
+    raiz = fromstring(dibujo)
+    desde, hasta = raiz.find(f"{XDR}from"), raiz.find(f"{XDR}to")
+    assert desde is not None and hasta is not None
+    assert [int(desde.find(f"{XDR}{n}").text or -1) for n in ("col", "colOff", "row", "rowOff")] == [7, 1247775, 0, 95250]
+    assert [int(hasta.find(f"{XDR}{n}").text or -1) for n in ("col", "colOff", "row", "rowOff")] == [8, 1809750, 3, 152400]
+    transformacion = raiz.find(f".//{DRAWING_A}xfrm")
+    assert transformacion is not None
+    desplazamiento, extension = transformacion.find(f"{DRAWING_A}off"), transformacion.find(f"{DRAWING_A}ext")
+    assert desplazamiento is not None and extension is not None
+    assert (int(desplazamiento.attrib["x"]), int(desplazamiento.attrib["y"])) == EMU_DEL_R17["off"]
+    assert (int(extension.attrib["cx"]), int(extension.attrib["cy"])) == EMU_DEL_R17["ext"]
+
+
+def test_us_301_el_fragmento_del_r17_declara_sus_espacios_de_nombres_y_no_trae_guid_de_creacion() -> None:
+    raiz = fromstring(FRAGMENTO_R17.read_bytes())
+    assert raiz.tag == f"{XDR}twoCellAnchor"
+    texto = FRAGMENTO_R17.read_text(encoding="utf-8")
+    assert 'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"' in texto
+    assert 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' in texto
+    assert "creationId" not in texto
+
+
+def test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version() -> None:
+    del_r17 = [t for forma in renglones_de_las_formas(FRAGMENTO_R17.read_bytes()) for t in forma]
+    del_r18 = [t for forma in renglones_de_las_formas(FRAGMENTO.read_bytes()) for t in forma]
+    assert len(del_r17) == len(del_r18) == 3
+    assert del_r17[1:] == del_r18[1:] == ["Fecha: 11/12/2026", "Versión: N° 3"]
+    assert (del_r17[0], del_r18[0]) == ("Código: SIG-01-3-FI-R-17", "Código: SIG-01-3-FI-R-18")
+    assert del_r17[0].replace("R-17", "R-18") == del_r18[0]
+
+
+def test_us_301_reinyectar_con_otra_hoja_y_otro_fragmento_nombra_la_hoja_recibida(tmp_path: Path) -> None:
+    libro = openpyxl.Workbook()
+    libro.active.title = "Cursos de Carrera"
+    salida = io.BytesIO()
+    libro.save(salida)
+    with pytest.raises(ValueError, match="tiene 0 dibujos"):
+        forma_r18.reinyectar_forma(salida.getvalue(), fragmento=FRAGMENTO_R17, hoja="Cursos de Carrera")
+    with pytest.raises(ValueError, match="no tiene la hoja Otra"):
+        forma_r18.reinyectar_forma(salida.getvalue(), fragmento=FRAGMENTO_R17, hoja="Otra")
+    assert forma_r18.FRAGMENTO_R17 == FRAGMENTO_R17 and forma_r18.HOJA_R17 == "Cursos de Carrera"
 
 
 def reinyectado(**opciones: bool) -> tuple[bytes, bytes]:

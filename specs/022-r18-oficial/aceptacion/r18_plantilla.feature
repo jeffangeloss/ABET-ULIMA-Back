@@ -152,22 +152,25 @@ Característica: Plantilla oficial del R-18 y su identificación
   # xl/drawings/drawing1.xml del adjunto). openpyxl guarda el dibujo con el logotipo y sin la forma, así que el generador la
   # reinyecta al final desde un fragmento XML versionado junto a la plantilla (notas_spec022/prueba_forma.md, LibreOffice la
   # dibuja). El fragmento trae solo los tres textos fijos del formato, sin datos de personas.
+  # J-185 (2026-12-11). La forma dice la versión 3 del formato en el sistema nuevo, con la fecha 11/12/2026.
   @spec022 @corte2 @US-273
-  Escenario: El libro entregado trae la forma de identificación con sus tres renglones tal como la del adjunto
+  Escenario: El libro entregado trae la forma de identificación con sus tres renglones de la versión 3
     Dado que 999001 tiene en 2026-2 las secciones 901 y 902 con su R-17 completo y el análisis del curso declarado
     Cuando la coordinación descarga el R-18 de 999001
     Y la prueba relee el zip del libro
     Entonces xl/drawings/drawing1.xml trae exactamente un xdr:sp
-    Y esa forma dice, en tres renglones, "Código: SIG-01-3-FI-R-18", "Fecha: 10/062025" y "Versión: N° 2"
+    Y esa forma dice, en tres renglones, "Código: SIG-01-3-FI-R-18", "Fecha: 11/12/2026" y "Versión: N° 3"
     Y su ancla va de la columna F, fila 2, a la columna J, fila 6, de la hoja "I_y_II"
+    Y ninguna parte del zip trae "10/062025" ni "Versión: N° 2"
     Y openpyxl vuelve a abrir el libro sin error y conserva el logotipo
 
-  # D-114. La errata «10/062025» es del formato SIG y no del reporte, y se copia tal cual hasta que la carrera la corrija.
+  # J-185 cierra D-114. La fecha del recuadro es la de la versión del formato en el sistema nuevo, no la del reporte, y la
+  # fecha propia del reporte sigue en D14.
   @spec022 @corte2 @US-273
-  Escenario: La errata de la fecha del formato se copia literal y no se corrige por cuenta propia
+  Escenario: La errata de la fecha del formato ya no se copia y la fecha del recuadro es la de la versión 3
     Dado el fragmento XML versionado de la forma de identificación
-    Entonces su texto de fecha es exactamente "Fecha: 10/062025"
-    Y no es "Fecha: 10/06/2025" ni ninguna otra fecha corregida
+    Entonces su texto de fecha es exactamente "Fecha: 11/12/2026"
+    Y no es "Fecha: 10/062025" ni "Fecha: 10/06/2025"
 
   @spec022 @corte2 @US-273
   Escenario: El dibujo no queda vacío, duplicado ni con partes repetidas
