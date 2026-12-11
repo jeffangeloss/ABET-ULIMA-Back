@@ -2,6 +2,16 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.13.1] - 2026-12-11
+
+### Agregado
+
+- El R-17 lleva el recuadro «Código / Fecha / Versión» del formato, con «Código: SIG-01-3-FI-R-17», «Fecha: 11/12/2026» y «Versión: N° 3», de H1 a I4 de la hoja «Cursos de Carrera», en el R-17 de la ruta 7 y en cada R-17 del .zip de la ruta 19 (spec 022, US-301, BR-R17-17 y J-185). El libro se arma en memoria y se escribe solo si el recuadro entra bien.
+
+### Cambiado
+
+- El recuadro del R-18 dice «Fecha: 11/12/2026» y «Versión: N° 3», la versión del formato en el sistema nuevo que fija Jefferson, y deja de copiar la errata «Fecha: 10/062025» de la plantilla manual (US-273, BR-R18-28, J-185 cierra D-114). La fecha propia del reporte sigue en D14.
+
 ## [0.13.0] - 2026-12-11
 
 ### Agregado

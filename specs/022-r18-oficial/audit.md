@@ -294,6 +294,20 @@ Los 205 escenarios automáticos del Back quedan enlazados con `@scenario` en los
 
 La memoria del Front registra la corrida local de `e2e/p12_entrada.spec.ts` con la API simulada.
 
+## Enmienda J-185 del 2026-12-11
+
+Los dos escenarios de US-273 que fijaban la errata cambian de título con J-185, así que sus filas de la tabla anterior quedan como historia de la corrida del 2026-12-11 de la mañana y las reemplazan las de esta tabla. US-301 suma tres escenarios, dos de pytest-bdd y uno `@manual_local`. La suite completa del Back en `fix/cabecera-sig`, con `.venv/bin/python -m pytest -q`, da 4834 pasadas, 47 omitidas y 1 falla, la de `tests/test_esqueleto.py::test_la_version_sigue_a_version`, porque el paquete instalado en `.venv` seguía en 0.13.0. Con `uv sync --frozen` esa prueba pasa (6 pasadas en `tests/test_esqueleto.py`).
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-273 | `r18_plantilla.feature` · El libro entregado trae la forma de identificación con sus tres renglones de la versión 3 | `tests/aceptacion/pasos/test_r18_plantilla_feature.py` (pytest-bdd) | pasa |
+| US-273 | `r18_plantilla.feature` · La errata de la fecha del formato ya no se copia y la fecha del recuadro es la de la versión 3 | `tests/aceptacion/pasos/test_r18_plantilla_feature.py` (pytest-bdd) | pasa |
+| US-301 | `r17_recuadro_sig.feature` · El R-17 de la sección 901 de 999002 trae el recuadro de la versión 3 junto a la cabecera | `tests/aceptacion/pasos/test_r17_recuadro_sig_feature.py` (pytest-bdd) | pasa |
+| US-301 | `r17_recuadro_sig.feature` · Cada R-17 del .zip del curso trae el recuadro de la versión 3 | `tests/aceptacion/pasos/test_r17_recuadro_sig_feature.py` (pytest-bdd) | pasa |
+| US-301 | `r17_recuadro_sig.feature` · Microsoft Excel de la Mac abre el R-17 sin pedir reparación y muestra el recuadro sin tapar la cabecera | manual, `@manual_local`, T471 en Excel de la Mac | omitida en la CI y pasa a mano el 2026-12-11 a las 15:54, con tres R-17 de 1, 3 y 6 PI y la franja PROVISIONAL que abren sin pedir reparación |
+
+Fuera de los `.feature`, `tests/test_r17.py` comprueba que un fragmento sin `xdr:cNvPr` hace fallar la generación sin dejar el libro y que el R-17 generado trae el logotipo y una sola forma, y `tests/test_plantilla_r18.py` que los dos fragmentos dicen la misma fecha y la misma versión, sus huellas en `plantillas/README.md` y el ancla de H1 a I4. LibreOffice dibuja el recuadro del R-17 arriba a la derecha, hasta el borde derecho de la tabla y sin tapar el título, la franja ni la tabla (`notas_spec022/enmienda_cabecera/r17_cabecera_version3.png`, fuera de git).
+
 ## Lo que queda abierto
 
 - T370 se hace el 2026-12-11 a las 12:29 y la versión sale a Production el mismo día, el Back 0.12.0 a las 13:32 y el Front 0.13.0 a las 13:33. El cupo de Vercel, agotado a las 11:50, se libera de a poco y `herramientas_neon/publicar_022.sh` publica el Back antes de fusionar el Front.

@@ -34,7 +34,7 @@ import psycopg
 import pytest
 from openpyxl.worksheet.worksheet import Worksheet
 
-from abet_carga import constancia, r17
+from abet_carga import constancia, forma_r18, r17
 
 
 def _modulo(nombre: str) -> ModuleType:
@@ -622,6 +622,40 @@ def test_br_r17_04_sin_pillow_no_sale_un_r17_sin_logotipo(
     with pytest.raises(ImportError):
         _generar(base, ids["correcta"], tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_us_301_el_r17_trae_en_su_dibujo_el_logotipo_y_una_sola_forma_con_el_recuadro_de_la_version_3(
+    r17_correcto: Path,
+) -> None:
+    partes = _partes(r17_correcto)
+    dibujo = partes["xl/drawings/drawing1.xml"].decode("utf-8")
+    assert dibujo.count("<xdr:sp ") == 1 and dibujo.count("<pic>") == 1
+    assert re.findall(r"<a:t>([^<]*)</a:t>", dibujo) == ["Código: SIG-01-3-FI-R-17", "Fecha: 11/12/2026", "Versión: N° 3"]
+    assert "10/062025" not in dibujo and "Versión: N° 2" not in dibujo
+    ancla = re.search(r"<xdr:from><xdr:col>(\d+)</xdr:col>.*?<xdr:row>(\d+)</xdr:row>.*?<xdr:to><xdr:col>(\d+)</xdr:col>"
+                      r".*?<xdr:row>(\d+)</xdr:row>.*?</xdr:to><xdr:sp ", dibujo)
+    assert ancla and ancla.groups() == ("7", "0", "8", "3")
+    libro = _libro(r17_correcto)
+    assert len(libro[HOJA]._images) == 1 and not libro["Constancia"]._images
+    # Solo la hoja del reporte tiene dibujo, y ningún nombre de parte se repite.
+    asociados = [n for n in partes if n.startswith("xl/worksheets/_rels/") and b"drawing" in partes[n]]
+    assert asociados == ["xl/worksheets/_rels/sheet1.xml.rels"]
+    assert len(partes) == len(zipfile.ZipFile(r17_correcto).namelist())
+
+
+def test_us_301_un_fragmento_sin_id_hace_fallar_la_generacion_y_no_deja_libro(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    base, ids = base_410
+    sin_id = tmp_path / "fragmentos" / "sin_id.xml"
+    sin_id.parent.mkdir()
+    sin_id.write_text(forma_r18.FRAGMENTO_R17.read_text(encoding="utf-8").replace('<xdr:cNvPr id="3" ', "<xdr:cNvPr "),
+                      encoding="utf-8")
+    monkeypatch.setattr(forma_r18, "FRAGMENTO_R17", sin_id)
+    carpeta = tmp_path / "salida"
+    with pytest.raises(ValueError, match="no trae xdr:cNvPr con su id"):
+        _generar(base, ids["correcta"], carpeta)
+    assert list(carpeta.iterdir()) == []
 
 
 def test_br_r17_04_un_texto_de_la_peticion_que_empieza_por_igual_queda_como_texto(

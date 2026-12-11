@@ -196,7 +196,7 @@ Lo hace el 2026-12-10 un guion de un solo uso con openpyxl 3.1.5 y Pillow, que n
 
 1. Comprueba la huella de la copia y no escribe nada si no coincide, con el mensaje «la huella SHA-256 de la copia no coincide con la que anota plantillas/README.md».
 2. Comprueba que el logotipo del adjunto tiene los mismos píxeles, 176 por 173, que `R017_logotipo.png`. Los bytes de los dos archivos difieren, y los píxeles no.
-3. Extrae de `xl/drawings/drawing1.xml` el `xdr:twoCellAnchor` de la forma a `R018_forma.xml`, sin cambiar su texto y sin su extensión `a16:creationId`, y se detiene si trae un correo o un número de 8 dígitos.
+3. Extrae de `xl/drawings/drawing1.xml` el `xdr:twoCellAnchor` de la forma a `R018_forma.xml`, sin su extensión `a16:creationId`, cambia «Fecha: 10/062025» y «Versión: N° 2» por «Fecha: 11/12/2026» y «Versión: N° 3» (J-185, desde el 2026-12-11) y se detiene si trae un correo o un número de 8 dígitos.
 4. Abre la copia con `openpyxl.load_workbook(keep_links=False)` y borra las hojas «Información por asignatura » y la oculta «Indicadores por curso». Quita las imágenes, los comentarios, los formatos condicionales, las validaciones de datos, los nombres definidos y los estilos diferenciales que ya nadie usa. Vacía las celdas de dato y de fórmula de la lista cerrada de la tabla «Mapa de celdas que llena r18.py». Si queda un valor fuera de esa lista y de los 37 rótulos, se detiene sin escribir.
 5. Fija el área de impresión de `I_y_II` en `A1:J119`, el formato de D14 en `dd/mm/yyyy` (D-113) y el de F8 de `III_y_IV` en `0.0%`.
 6. Fija el creador y el último autor en «ABET_SIS_MED» y la creación y la modificación en `2026-12-10T00:00:00Z`, guarda y reescribe el zip con la fecha fija 1980-01-01 en cada parte, así que dos corridas dan los mismos bytes.
@@ -205,7 +205,7 @@ Dos corridas sobre dos copias nuevas con la misma huella dan los mismos bytes. L
 
 La huella SHA-256 de `R018_oficial.xlsx` es `c107305e867e17b26f01009df8ed797ad9f2ec8a7912d8d842087373afc7cef5`.
 
-La huella SHA-256 de `R018_forma.xml` es `9997b2873e21e97738c14e111d196bf7c688d5a08d887e1a74203139eb2e8bb7`.
+La huella SHA-256 de `R018_forma.xml` es `2aefa4f0eebb3c4eeead38c0c7256d793e3dac2ed34ccc34f19d80097fb9ecb2`.
 
 El libro resultante tiene 10 partes, que son `[Content_Types].xml`, `_rels/.rels`, `docProps/app.xml`, `docProps/core.xml`, `xl/workbook.xml` con su `xl/_rels/workbook.xml.rels`, `xl/styles.xml`, `xl/theme/theme1.xml`, `xl/worksheets/sheet1.xml` y `xl/worksheets/sheet2.xml`. No trae `xl/sharedStrings.xml`, porque openpyxl 3.1.5 escribe las cadenas en línea, ni dibujos, ni imágenes, ni tablas. Los 37 rótulos van como texto dentro de las hojas, 26 en `I_y_II` y 11 en `III_y_IV`. Fuera de los rótulos, las partes traen solo textos de estructura, que son las dos propiedades fijas, el nombre y la versión de openpyxl, los nombres de las dos hojas, el nombre y las dos áreas de impresión, los nombres de dos estilos de celda y los del tema de Office.
 
@@ -261,9 +261,9 @@ B24 y B73 («PI medido →»), B25 y B74 («SECCIÓN»), las cabeceras de las fi
 
 ## La forma de identificación
 
-El adjunto trae, en el dibujo de `I_y_II`, una forma redondeada de tres renglones («Código: SIG-01-3-FI-R-18», «Fecha: 10/062025» y «Versión: N° 2») anclada de F2 a J6, junto al logotipo, anclado de B1 a C5. openpyxl guarda el dibujo con el logotipo y sin la forma, así que `abet_carga/forma_r18.py` la reinyecta. `R018_forma.xml` guarda su `xdr:twoCellAnchor` completo, con sus propios `xmlns:xdr` y `xmlns:a`, sin datos de personas. La fecha trae la errata «10/062025» de la fuente, que es del formato del sistema de gestión y no del reporte, y se copia literal hasta que la carrera la corrija (D-114).
+El adjunto trae, en el dibujo de `I_y_II`, una forma redondeada de tres renglones anclada de F2 a J6, junto al logotipo, anclado de B1 a C5. openpyxl guarda el dibujo con el logotipo y sin la forma, así que `abet_carga/forma_r18.py` la reinyecta. `R018_forma.xml` guarda su `xdr:twoCellAnchor` completo, con sus propios `xmlns:xdr` y `xmlns:a`, sin datos de personas. El fragmento dice «Código: SIG-01-3-FI-R-18», «Fecha: 11/12/2026» y «Versión: N° 3». La fecha es la de la versión del formato en el sistema nuevo y no la del reporte, y la errata «10/062025» del adjunto ya no se copia (J-185).
 
-`reinyectar_forma(contenido: bytes) -> bytes` recibe el `.xlsx` que openpyxl acaba de guardar y devuelve el mismo libro con la forma agregada antes del cierre del dibujo de la hoja `I_y_II`, que busca por el nombre de la hoja y sus relaciones. Conserva el id de la forma, 3, salvo que el dibujo ya lo use, y copia las demás partes del zip con sus bytes y su información. Falla con `ValueError`, sin escribir nada, si los bytes no son un libro, si no hay hoja `I_y_II`, si la hoja no tiene exactamente un dibujo (el del logotipo, que `r18.py` inserta antes) o si el dibujo ya trae una forma. Se llama una sola vez, al final, después de guardar el libro.
+`reinyectar_forma(contenido: bytes, *, fragmento: Path = FRAGMENTO, hoja: str = HOJA) -> bytes` recibe el `.xlsx` que openpyxl acaba de guardar y devuelve el mismo libro con la forma agregada antes del cierre del dibujo de la hoja pedida, `I_y_II` por omisión, que busca por el nombre de la hoja y sus relaciones. Conserva el id de la forma, 3, salvo que el dibujo ya lo use, y copia las demás partes del zip con sus bytes y su información. Falla con `ValueError`, sin escribir nada, si los bytes no son un libro, si no hay la hoja pedida, si la hoja no tiene exactamente un dibujo (el del logotipo, que `r18.py` inserta antes) o si el dibujo ya trae una forma. Se llama una sola vez, al final, después de guardar el libro.
 
 La prueba de LibreOffice, del 2026-12-10, abre el libro y dibuja el recuadro con sus tres líneas junto al logotipo. Falta abrirlo en Microsoft Excel de la Mac (T345), porque Excel ofrece reparar un dibujo mal formado y puede descartarlo entero. Si repara, la forma pasa a texto en las celdas F2:J6 con borde, y se reescribe el escenario de `r18_plantilla.feature`.
 
@@ -279,3 +279,13 @@ bash scripts/probar_preflight.sh
 ## Cómo se actualiza el R-18
 
 Si la coordinación de la carrera cambia el formato oficial, el vaciado se repite con los pasos de «Origen del R-18» sobre una copia nueva, con su huella nueva en este README, y la lista cerrada de rótulos, de partes y de textos, el mapa y la estructura de `tests/test_plantilla_r18.py` cambian en el mismo commit que la plantilla. Un cambio de la forma cambia `R018_forma.xml` y su huella.
+
+## El recuadro del R-17
+
+El R-17 que genera la app nunca tuvo recuadro, porque la plantilla de Ambiental no lo trae. `R017_forma.xml` guarda el `xdr:twoCellAnchor` de una forma redondeada de tres renglones, copia de la del R-18, con «Código: SIG-01-3-FI-R-17», «Fecha: 11/12/2026» y «Versión: N° 3». Va anclada de H1 a I4 de la hoja «Cursos de Carrera» y termina en el borde derecho de la columna I, junto al logotipo, anclado de B1 a B4, y sobre la fila 5 de «Facultad de Ingeniería». Su `a:xfrm` coincide con esa ancla, con `a:off` en x 12363450 y y 95250 y `a:ext` de 2238375 por 628650 EMU. Trae sus propios `xmlns:xdr` y `xmlns:a`, sin datos de personas ni extensión `a16:creationId`.
+
+`abet_carga/r17.py` guarda el libro en memoria y llama a `reinyectar_forma(..., fragmento=FRAGMENTO_R17, hoja=HOJA_R17)` antes de escribir el archivo, así que un fragmento roto hace fallar la generación sin dejar un R-17 sin recuadro en la carpeta.
+
+La huella SHA-256 de `R017_forma.xml` es `bea6a8ec2cdbcbc25ec3efe48787d35e12a37857f83ec7caf4aae75199a1814c`.
+
+La fecha y la versión del recuadro las decide Jefferson (J-185). Cambian a la vez en `R018_forma.xml` y en `R017_forma.xml`, y la prueba `test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version` exige que digan lo mismo.

@@ -89,6 +89,7 @@ distribución de tres PI, y M24 a M26 repiten los conteos originales. La ampliac
 
 from __future__ import annotations
 
+import io
 import unicodedata
 from copy import copy
 from dataclasses import dataclass
@@ -108,7 +109,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
-from abet_carga import celdas, constancia, resultados
+from abet_carga import celdas, constancia, forma_r18, resultados
 
 RAIZ = Path(__file__).resolve().parent.parent
 PLANTILLA = RAIZ / "plantillas" / "R017_ambiental_general.xlsx"
@@ -328,7 +329,11 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
     profesores = _profesores(conexion, carga_id)
     libro = _libro(filas, plan, mediciones, cuerpo, provisional, carrera["nombre"], recuadros, profesores)
     ruta = carpeta / _nombre(filas[0], provisional)
-    libro.save(ruta)
+    salida = io.BytesIO()
+    libro.save(salida)
+    # BR-R17-17. El recuadro del formato se reinyecta en memoria y el archivo se escribe solo si todo terminó bien.
+    contenido = forma_r18.reinyectar_forma(salida.getvalue(), fragmento=forma_r18.FRAGMENTO_R17, hoja=forma_r18.HOJA_R17)
+    ruta.write_bytes(contenido)
     return ruta
 
 
