@@ -13,6 +13,8 @@
 # cada PI antes de la tabla. El escenario de la guía de Ambiental cambia de título y de pasos, y se suma el de los documentos
 # del Front, cuyas pruebas están en tests/spec021/documentos.test.ts, y la de la guía, también en
 # tests/spec013/guia_del_profesor_ambiental.test.ts.
+# - Cambio del 2026-12-11 (J-182 y AD-327). Las guías nombran el subtítulo «Qué mide el PI <código>», y la de
+#   Ambiental dice que las cifras de cada pestaña empiezan con el mismo texto provisional que la tabla.
 
 Característica: Las guías y los documentos describen P4 como queda
   Como profesor que se capacita con la guía de su carrera, quiero que la guía describa P4 como queda, para no buscar
@@ -29,7 +31,8 @@ Característica: Las guías y los documentos describen P4 como queda
     Y la guía dice que «Cómo va su sección» muestra la barra del logro de cada PI del plan y, debajo, la tabla «Niveles y semáforo por PI»
     Y dice que cada barra cuenta si el PI quedó «En la meta» o «Debajo de la meta» y cuántos alumnos le faltaron para llegar a ella
     Y el apartado de resultado no dice «tarjeta», «cuadrito» ni «rejilla»
-    Y dice que el análisis tiene una pestaña por PI con su estado, qué mide el PI y sus cifras sobre los campos
+    Y dice que el análisis tiene una pestaña por PI con su estado, el subtítulo «Qué mide el PI 4.1» con la descripción del PI y sus cifras sobre los campos
+    Y dice que las cifras de cada pestaña empiezan con el mismo texto provisional que la tabla
 
   @spec021 @corte1 @US-245 @delegado_a_vitest
   Escenario: La guía de Química sigue cierta con un solo PI
@@ -37,6 +40,7 @@ Característica: Las guías y los documentos describen P4 como queda
     Cuando se coteja con src/
     Entonces el cotejo no devuelve ninguna cita sin respaldo
     Y la guía no dice que el análisis de 6.1 tenga pestañas
+    Y dice que el análisis muestra bajo el título de 6.1 el subtítulo «Qué mide el PI 6.1»
 
   @spec021 @corte1 @US-245 @delegado_a_vitest
   Escenario: Los documentos del Front ya no describen las tarjetas de la meta ni la columna a la izquierda
