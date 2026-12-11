@@ -29,6 +29,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T028 [Front] Bandera `i` en las guardias de correos de `e2e/humo_resumen.spec.ts` y comentario de la franja en `e2e/visual.spec.ts` [US-123] · 2026-12-05
 - [x] T032 [Front] Revisión de un agente de otro proveedor sobre el diff, con `impeccable` como guía de la crítica [US-119..US-123] · 2026-12-05, revisión del líder (Opus) y no de otro proveedor, con dos correcciones devueltas al Implementer
 - [x] T029 [Front] Enmienda del 2026-12-11 (J-183): «ABET ULIMA» sin «, carga del R-17» en `MarcaDelSistema` de `src/App.tsx` y en el `<title>` de `index.html`, con las pruebas de `tests/spec014/identidad_visual.test.tsx`, `tests/spec014/tarjeta_de_ingreso.test.tsx` y `tests/spec008/sistema_visual.test.tsx` [US-120] [US-123] [US-288] · 2026-12-11, rama `fix/titulo-abet-ulima` del Front
+- [x] T030 [Front] Enmienda del 2026-12-11 (J-184): `public/icono-abet.svg` y su enlace `rel="icon"` en `index.html`, con la prueba «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen» en `tests/spec014/identidad_visual.test.tsx` [US-120] · 2026-12-11, rama `fix/icono-abet-pestana` del Front
 
 ## Fase 5 · Pruebas y capturas
 
