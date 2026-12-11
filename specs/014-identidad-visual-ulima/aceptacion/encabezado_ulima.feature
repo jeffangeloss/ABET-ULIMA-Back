@@ -27,9 +27,10 @@ Característica: Encabezado con el logo oficial de la universidad
     Y la imagen declara su ancho y su alto
     Pero la imagen no es un enlace ni toma el foco
 
+    # Cambio del 2026-12-10 (US-288). Ingreso ya no lleva el encabezado común, y su logo lo comprueba el primer
+    # escenario de tarjeta_de_ingreso.feature.
     Ejemplos:
       | estado_de_la_sesion                                                   | pantalla |
-      | ninguna sesión abierta                                                | Ingreso  |
       | una sesión de "docente701@example.invalid" con rol "PROFESOR"          | P2       |
       | una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" | P8       |
 

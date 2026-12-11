@@ -71,7 +71,9 @@ HISTORIAS_DE_LA_SPEC_010 = {"nombre_en_la_base": (95,), "programacion_con_nombre
 SPEC_010_DIR = "specs/010-nombre-del-profesor/aceptacion"
 SPEC_010 = tuple(f"{SPEC_010_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_010)
 # Los tres archivos de la spec 014, con las historias que spec.md asigna a cada uno (T010 de su tasks.md).
-HISTORIAS_DE_LA_SPEC_014 = {"identidad_visual": (119, 121, 122), "encabezado_ulima": (120,), "pantallas_ulima": (123,)}
+# Enmienda del 2026-12-10 (US-288). tarjeta_de_ingreso.feature trae P1 como el ingreso de IQBF.
+HISTORIAS_DE_LA_SPEC_014 = {"identidad_visual": (119, 121, 122), "encabezado_ulima": (120,), "pantallas_ulima": (123,),
+                            "tarjeta_de_ingreso": (288,)}
 SPEC_014_DIR = "specs/014-identidad-visual-ulima/aceptacion"
 SPEC_014 = tuple(f"{SPEC_014_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_014)
 # Los cuatro archivos de la spec 015, con las historias que spec.md asigna a cada uno (T010 de su tasks.md).
@@ -395,6 +397,12 @@ class _EscenariosDePantallasUlima:
     """Funciones que scenarios() arma para pantallas_ulima.feature (spec 014) con la ruta relativa a la raíz."""
 
     scenarios(f"{SPEC_014_DIR}/pantallas_ulima.feature")
+
+
+class _EscenariosDeLaTarjetaDeIngreso:
+    """Funciones que scenarios() arma para tarjeta_de_ingreso.feature (spec 014, enmienda del 2026-12-10) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_014_DIR}/tarjeta_de_ingreso.feature")
 
 
 class _EscenariosDeAlumnosParaLaMeta:
@@ -786,7 +794,7 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
             **dict(zip(SPEC_010, (_EscenariosDeNombreEnLaBase, _EscenariosDeProgramacionConNombre,
                                   _EscenariosDeProfesoresEnElR17, _EscenariosDePrivacidadDelNombre), strict=True)),
             **dict(zip(SPEC_014, (_EscenariosDeIdentidadVisual, _EscenariosDelEncabezadoUlima,
-                                  _EscenariosDePantallasUlima), strict=True)),
+                                  _EscenariosDePantallasUlima, _EscenariosDeLaTarjetaDeIngreso), strict=True)),
             **dict(zip(SPEC_015, (_EscenariosDeAlumnosParaLaMeta, _EscenariosDeLaRespuestaDeLaMeta,
                                   _EscenariosDeAlumnosQueNoCuentan, _EscenariosDeLaMetaEnMisLogros), strict=True)),
             **dict(zip(SPEC_016, (_EscenariosDeLaDescargaDelR18,
@@ -1224,11 +1232,13 @@ def test_la_spec_010_trae_30_escenarios_con_42_casos_y_ninguno_va_a_vitest_ni_a_
     assert historias == {f"US-{n}" for n in range(95, 100)}
 
 
-def test_la_spec_014_trae_20_escenarios_con_31_casos_13_van_a_vitest_y_7_a_playwright() -> None:
+def test_la_spec_014_trae_28_escenarios_con_39_casos_20_van_a_vitest_y_8_a_playwright() -> None:
     # T010 de specs/014-identidad-visual-ulima/tasks.md. Cada escenario lleva @spec014, @corte1 y una sola historia de las
     # que spec.md asigna a su archivo, y va a Vitest o a Playwright, nunca a los dos ni al Back, porque la spec solo
     # cambia el Front. Las cinco historias, de US-119 a US-123, tienen al menos un escenario. Desde el 2026-12-09 la spec 011
-    # retira «La línea de la meta se ve sobre cualquier tramo de la barra de P8», porque P8 ya no dibuja esa barra.
+    # retira «La línea de la meta se ve sobre cualquier tramo de la barra de P8», porque P8 ya no dibuja esa barra. Desde la
+    # enmienda del 2026-12-10, encabezado_ulima.feature quita la fila de Ingreso y tarjeta_de_ingreso.feature suma US-288, con 7
+    # escenarios de Vitest y un esquema de Playwright de 2 casos.
     escenarios, casos, delegados, del_navegador, historias = 0, 0, 0, 0, set()
     por_archivo: dict[str, int] = {}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_014, SPEC_014, strict=True):
@@ -1245,10 +1255,10 @@ def test_la_spec_014_trae_20_escenarios_con_31_casos_13_van_a_vitest_y_7_a_playw
             assert a_vitest != a_playwright, f"{escenario.name}: {sorted(escenario.tags)}"
             delegados += a_vitest
             del_navegador += a_playwright
-    assert (escenarios, casos) == (20, 31)
-    assert por_archivo == {"identidad_visual": 10, "encabezado_ulima": 5, "pantallas_ulima": 5}
-    assert (delegados, del_navegador) == (13, 7)
-    assert historias == {f"US-{n}" for n in range(119, 124)}
+    assert (escenarios, casos) == (28, 39)
+    assert por_archivo == {"identidad_visual": 10, "encabezado_ulima": 5, "pantallas_ulima": 5, "tarjeta_de_ingreso": 8}
+    assert (delegados, del_navegador) == (20, 8)
+    assert historias == {f"US-{n}" for n in range(119, 124)} | {"US-288"}
 
 
 def test_la_spec_015_trae_24_escenarios_con_37_casos_13_van_a_pytest_bdd_11_a_vitest_y_ninguno_a_playwright() -> None:
