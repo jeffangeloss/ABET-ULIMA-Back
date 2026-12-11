@@ -129,13 +129,15 @@ HISTORIAS_DE_LA_SPEC_021 = {"descripcion_del_pi": (240, 241), "tabla_sola": (242
                             "barra_del_logro": (300,)}
 SPEC_021_DIR = "specs/021-p4-tabla-y-pestanas/aceptacion"
 SPEC_021 = tuple(f"{SPEC_021_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_021)
-# Los doce archivos de la spec 022, con las historias que spec.md asigna a cada uno (T310 de su tasks.md).
+# Los trece archivos de la spec 022, con las historias que spec.md asigna a cada uno (T310 de su tasks.md y, desde el
+# 2026-12-11, r17_recuadro_sig con US-301 de J-185).
 HISTORIAS_DE_LA_SPEC_022 = {"r18_curso_listo": (260, 261), "analisis_base": (262, 268),
                             "analisis_borrador_y_declaracion": (263, 264, 265), "analisis_vigencia": (266,),
                             "r18_descarga_oficial": (267,), "r18_plantilla": (269, 273),
                             "r18_hojas_oficiales": (270, 271, 272), "r18_marcas_y_constancia": (274, 276, 277, 278),
                             "r18_resumen_por_categorias": (275,), "p12_entrada_y_estados": (279, 280, 281, 286),
-                            "p12_ayuda_y_analisis": (282, 283, 284, 285), "humo_r18_oficial": (287,)}
+                            "p12_ayuda_y_analisis": (282, 283, 284, 285), "humo_r18_oficial": (287,),
+                            "r17_recuadro_sig": (301,)}
 SPEC_022_DIR = "specs/022-r18-oficial/aceptacion"
 SPEC_022 = tuple(f"{SPEC_022_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_022)
 # Los cuatro archivos de la spec 023, con las historias que spec.md asigna a cada uno (T402 de su tasks.md).
@@ -797,6 +799,12 @@ class _EscenariosDeHumoR18Oficial:
     scenarios(f"{SPEC_022_DIR}/humo_r18_oficial.feature")
 
 
+class _EscenariosDeR17RecuadroSig:
+    """Funciones que scenarios() arma para r17_recuadro_sig.feature (spec 022) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_022_DIR}/r17_recuadro_sig.feature")
+
+
 class _EscenariosDeCasillaVacia:
     """Funciones que scenarios() arma para casilla_vacia.feature (spec 023) con la ruta relativa a la raíz."""
 
@@ -865,7 +873,8 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeR18DescargaOficial, _EscenariosDeR18Plantilla,
                                   _EscenariosDeR18HojasOficiales, _EscenariosDeR18MarcasYConstancia,
                                   _EscenariosDeR18ResumenPorCategorias, _EscenariosDeP12EntradaYEstados,
-                                  _EscenariosDeP12AyudaYAnalisis, _EscenariosDeHumoR18Oficial), strict=True)),
+                                  _EscenariosDeP12AyudaYAnalisis, _EscenariosDeHumoR18Oficial,
+                                  _EscenariosDeR17RecuadroSig), strict=True)),
             **dict(zip(SPEC_023, (_EscenariosDeCasillaVacia, _EscenariosSinLaRegla, _EscenariosDeConsejoYAntesDeSubir,
                                   _EscenariosDeReglaYBase), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
@@ -1660,11 +1669,11 @@ def test_la_spec_021_trae_55_escenarios_con_68_casos_4_van_a_pytest_bdd_41_a_vit
     assert len(del_back) == 4
 
 
-def test_la_spec_022_trae_270_escenarios_con_412_casos_208_van_a_pytest_bdd_56_a_vitest_y_6_a_playwright() -> None:
-    # T310 de specs/022-r18-oficial/tasks.md. Cada escenario lleva @spec022, un corte (@corte1 en 255 y @corte2 en 15, los
-    # de US-268 y US-273), una sola historia de las que spec.md asigna a su archivo y un solo ejecutor: pytest-bdd, Vitest
-    # (@delegado_a_vitest) o Playwright (@playwright). Los 208 de pytest-bdd traen 326 casos, y tres de ellos llevan
-    # @manual_local porque leen el adjunto o piden abrir el libro en Microsoft Excel. Las 28 historias, de US-260 a US-287,
+def test_la_spec_022_trae_273_escenarios_con_415_casos_211_van_a_pytest_bdd_56_a_vitest_y_6_a_playwright() -> None:
+    # T310 de specs/022-r18-oficial/tasks.md. Cada escenario lleva @spec022, un corte (@corte1 en 255 y @corte2 en 18, los
+    # de US-268, US-273 y US-301), una sola historia de las que spec.md asigna a su archivo y un solo ejecutor: pytest-bdd, Vitest
+    # (@delegado_a_vitest) o Playwright (@playwright). Los 211 de pytest-bdd traen 329 casos, y cuatro de ellos llevan
+    # @manual_local porque leen el adjunto o piden abrir el libro en Microsoft Excel. Las 29 historias, de US-260 a US-287 y US-301,
     # tienen al menos un escenario. Ningún título de la 022 se repite en el archivo de otra spec.
     escenarios, casos, historias = 0, 0, set()
     por_archivo: dict[str, int] = {}
@@ -1691,38 +1700,39 @@ def test_la_spec_022_trae_270_escenarios_con_412_casos_208_van_a_pytest_bdd_56_a
             destino = _destino_de_la_020(escenario)
             destinos[destino] += 1
             casos_por_destino[destino] += propios
-    assert (escenarios, casos) == (270, 412), (escenarios, casos)
+    assert (escenarios, casos) == (273, 415), (escenarios, casos)
     assert por_archivo == {"r18_curso_listo": 19, "analisis_base": 21, "analisis_borrador_y_declaracion": 51,
                            "analisis_vigencia": 14, "r18_descarga_oficial": 15, "r18_plantilla": 15,
                            "r18_hojas_oficiales": 31, "r18_marcas_y_constancia": 22,
                            "r18_resumen_por_categorias": 20, "p12_entrada_y_estados": 25, "p12_ayuda_y_analisis": 32,
-                           "humo_r18_oficial": 5}, por_archivo
+                           "humo_r18_oficial": 5, "r17_recuadro_sig": 3}, por_archivo
     assert casos_por_archivo == {"r18_curso_listo": 25, "analisis_base": 59, "analisis_borrador_y_declaracion": 88,
                                  "analisis_vigencia": 14, "r18_descarga_oficial": 24, "r18_plantilla": 22,
                                  "r18_hojas_oficiales": 34, "r18_marcas_y_constancia": 34,
                                  "r18_resumen_por_categorias": 26, "p12_entrada_y_estados": 34,
-                                 "p12_ayuda_y_analisis": 47, "humo_r18_oficial": 5}, casos_por_archivo
-    assert cortes == {"corte1": 255, "corte2": 15}, cortes
-    assert destinos == {"pytest-bdd": 208, "vitest": 56, "playwright": 6}, destinos
-    assert casos_por_destino == {"pytest-bdd": 326, "vitest": 80, "playwright": 6}, casos_por_destino
-    assert manuales == 3
-    assert historias == {f"US-{n}" for n in range(260, 288)}
+                                 "p12_ayuda_y_analisis": 47, "humo_r18_oficial": 5, "r17_recuadro_sig": 3}, casos_por_archivo
+    assert cortes == {"corte1": 255, "corte2": 18}, cortes
+    assert destinos == {"pytest-bdd": 211, "vitest": 56, "playwright": 6}, destinos
+    assert casos_por_destino == {"pytest-bdd": 329, "vitest": 80, "playwright": 6}, casos_por_destino
+    assert manuales == 4
+    assert historias == {f"US-{n}" for n in (*range(260, 288), 301)}
     propios_022 = [e.name for ruta in SPEC_022 for e in _feature(ruta).scenarios.values()]
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_022 for e in _feature(ruta).scenarios.values()}
     assert sorted(set(propios_022) & otros) == []
 
 
 def test_cada_escenario_de_pytest_bdd_de_la_spec_022_tiene_su_paso() -> None:
-    # T310 de specs/022-r18-oficial/tasks.md, que se cierra cuando T320 a T380 dejan sus módulos de pasos. Los 208 escenarios
+    # T310 de specs/022-r18-oficial/tasks.md, que se cierra cuando T320 a T380 dejan sus módulos de pasos. Los 211 escenarios
     # sin @delegado_a_vitest ni @playwright los atan los módulos de tests/aceptacion/pasos/ (test_analisis_base_feature.py,
     # test_r18_curso_listo_feature.py, test_analisis_vigencia_feature.py, test_analisis_borrador_y_declaracion_feature.py,
     # test_r18_plantilla_feature.py, test_r18_hojas_oficiales_feature.py, test_r18_marcas_y_constancia_feature.py,
-    # test_r18_resumen_por_categorias_feature.py y test_r18_descarga_oficial_feature.py), y un título que ningún módulo
+    # test_r18_resumen_por_categorias_feature.py, test_r18_descarga_oficial_feature.py y
+    # test_r17_recuadro_sig_feature.py), y un título que ningún módulo
     # enlaza con @scenario no corre en ninguna parte. Ningún título de pytest-bdd se repite en la 022 ni en el archivo de otra spec.
     enlazados = _titulos_enlazados()
     del_back = [(ruta, e) for ruta in SPEC_022 for e in _feature(ruta).scenarios.values()
                 if _destino_de_la_020(e) == "pytest-bdd"]
-    assert len(del_back) == 208
+    assert len(del_back) == 211
     nombres = [e.name for _, e in del_back]
     assert sorted({n for n in nombres if nombres.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_022 for e in _feature(ruta).scenarios.values()}

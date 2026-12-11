@@ -906,3 +906,25 @@ Escenarios sueltos que las lentes sacaron de sus candidatas y que no llegan a ni
 - Si alguna alerta de Vercel lee los campos `incluidas` y `omitidas` de la línea `evento=descarga_r18`, que el cambio de la ruta 22 modifica.
 - Las cifras de los escenarios se recalculan contra los datos de prueba antes de pasar a los `.feature`, y la lente de verificabilidad ya recalculó las de C-261, C-271, C-272, C-292 y C-296. Las de las demás se recalculan al escribirlos.
 
+
+## Enmienda J-185 del 2026-12-11 (recuadro «Código / Fecha / Versión»)
+
+**Entrada**: Jefferson, el 2026-12-11. «una observación he notado que en la generación del R18 hay esta cabecera, tmb debería actualizarse, si ocurre para el R17 aplicarlo porque tiene que tener sentido por favor», «ok. Ya que ahora todo vive en un sistema nuevo, pásalo todo por favor a una fecha nueva 11/12/2026» y «versión 3 ponle» (el primer mensaje cierra con un emoji que no se copia). Cuatro candidatas, C-301 a C-304, escritas desde el R-18, el R-17, la verificación en Excel y la documentación, con la misma auditoría de tres lentes y el crítico. Las notas de origen son `notas_spec022/enmienda_cabecera/candidatas.md` y `auditoria.md`, fuera de git.
+
+**Salida**: US-273 cambia dos escenarios, nace US-301 con tres escenarios y J-185 cierra D-114.
+
+| Candidata | Veredicto | Por qué |
+| --- | --- | --- |
+| C-301. El R-18 lleva el recuadro del sistema nuevo | FUSIONAR en US-273 y CORREGIR | US-273 ya es la forma del R-18, y una historia nueva duplicaría la traza. Sus pasos se reescriben con la redacción de los que existen en `tests/aceptacion/pasos/test_r18_plantilla_feature.py`, y se conserva el paso nuevo que barre todas las partes del zip en busca de la errata y de la versión 2. |
+| C-302. El R-17 lleva el mismo recuadro | CORREGIR, pasa a US-301 | Es una historia propia, con otra hoja y otro reporte. El R-17 de la app nunca tuvo recuadro, así que lo agrega y no lo actualiza. El escenario de un fragmento roto no es de aceptación, porque el fragmento está versionado, y pasa a una prueba de unidad. El ancla se escribe con letras, de H1 a I4. |
+| C-303. Excel y LibreOffice abren los dos libros | FUSIONAR en US-301 | No tiene valor de usuario propio. El escenario manual del R-18 ya existe y T345 está cerrada, y la estructura del dibujo del R-18 no cambia. Solo el R-17 suma un escenario `@manual_local`. |
+| C-304. Specs vivas, plantillas y decisiones | TAREA | No tiene rol ni beneficio de usuario. Es el cierre documental, que incluye regenerar `specs/008-ciclo-quimica-industrial/cumplimiento.md` y las huellas de `plantillas/README.md`. |
+
+| Decisión | Veredicto | Razón | Alternativa |
+| --- | --- | --- | --- |
+| Reusar `forma_r18.reinyectar_forma` con el fragmento y la hoja como parámetros | SE_SOSTIENE | La función no depende del R-18 ni importa `r17` ni `r18`, así que no hay ciclo, y dos copias duplicarían la lógica de ids y de cierre. Con los valores por omisión actuales siguen pasando las pruebas de sus mensajes. | Renombrar el módulo a `forma_sig.py` no vale el ruido. Una prueba fija que los dos fragmentos dicen la misma fecha y la misma versión. |
+| Reinyectar después de `libro.save(ruta)` | CAMBIAR | Si la reinyección falla, el libro sin recuadro ya queda en disco, y `db/herramientas/ensayar_capacitacion.py` y `db/herramientas/sembrar_demostracion.py` escriben en una carpeta propia que no se borra. | Guardar en memoria, reinyectar y recién escribir, como hace `abet_carga/r18.py`. |
+| Ancla de H1 a I4 | SE_SOSTIENE | Las filas 1 a 4 están vacías y el logotipo va en B1 a B4, así que el recuadro no tapa el título, la franja ni la tabla. | El borde final sube hasta el ancho de la columna I para alinearse con la tabla, y una prueba fija el ancla. |
+| Publicar por `develop` mientras el PR #142 lleva la 0.13.0 a `main` | CAMBIAR | Lo que entra a `develop` entra al #142 sobre la marcha y cambia lo que ya se verificó. | La rama espera a que el #142 esté fusionado, y después sale como 0.13.1 por `develop` y `main`. |
+
+Lo que no se verificó en la enmienda es que la carrera de Ambiental use el código SIG-01-3-FI-R-17, que sale de los R-17 de Industrial, y que Microsoft Excel de la Mac abra el R-17 con la forma sin ofrecer reparación, que queda como tarea manual.
