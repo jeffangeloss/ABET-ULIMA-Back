@@ -1,6 +1,6 @@
 # Auditoría de cierre de la spec 023: notas completas
 
-Este archivo cruza cada escenario de la spec 023 con la prueba que lo comprueba y su resultado. La construcción está en `feat/023-notas-completas` del Back y del Front, sin commit al 2026-12-11, sobre `develop` 258fb42. Todos los datos son inventados y las pruebas con base corrieron en el clúster desechable del proyecto.
+Este archivo cruza cada escenario de la spec 023 con la prueba que lo comprueba y su resultado. La construcción se hizo en `feat/023-notas-completas` del Back y del Front sobre `develop` 258fb42, y entró a `develop` el 2026-12-11 con el PR #110 del Front (3fa6eff, 14:11) y el PR #128 del Back (7ac0582, 14:48). Todos los datos son inventados y las pruebas con base corrieron en el clúster desechable del proyecto.
 
 ## Corridas del 2026-12-11
 
@@ -10,9 +10,11 @@ Este archivo cruza cada escenario de la spec 023 con la prueba que lo comprueba 
 | Back, las 11 que fallaron (`test_matriz_cumplimiento_feature.py` y `test_migracion_y_publicacion_feature.py`) más `test_regla_y_base_feature.py` y `test_lectura_gherkin_es.py` | 594 aprobadas |
 | Back, `tests/test_r17.py` | 114 aprobadas, con `test_la_tabla_ampliada_conserva_sus_cifras_celda_por_celda` (T442) |
 | Back, `bash db/pruebas/correr_pruebas.sh` | «RESULTADO: todo pasó», con A12, R66, R67 y R68 |
+| Back, CI `pruebas` del PR #128 en 3a649b3, con `develop` 55ead09 fusionado | «RESULTADO: todo pasó» en la base, y 4847 aprobadas y 21 omitidas en Python en 1081 s |
 | Back, `python scripts/matriz_cumplimiento.py --front <wt/front-casilla-vacia> --comprobar` | 32 historias, 237 escenarios, 141 reglas, 10 pendientes con su razón y 0 huecos, después de corregir BR-CARGA-21 y regenerar `cumplimiento.md` |
 | Front, `npm run build` | Sale 0 |
 | Front, `npm test` | 89 archivos, 1197 aprobadas y 1 `todo` |
+| Front, CI `pruebas` del PR #110 en 9a24e64, con `develop` c2889dd fusionado | 109 archivos, 1458 aprobadas y 1 `todo` |
 | Front, `npx playwright test` | 124 aprobadas, 11 fallas y 28 sin correr, todas de los humos (`humo`, `humo_activacion`, `humo_quimica`, `humo_tablero`, `humo_zip`) que piden la API local y claves; los 11 specs que usan `api_simulada` dan 122 aprobadas |
 
 ## Fallas de la corrida completa y su arreglo
@@ -90,9 +92,19 @@ Sin cambio. El guion no bloquea el conjunto con `FOR UPDATE` entre sus comprobac
 
 Para T466. El R-17 (`abet_carga/r17.py:676` y `:687`) y los resultados de la API (`_indicador` e `indicadores_de_la_carga` de `app/rutas/resultados.py`) usan `pct_logro_sobre_calificados` y no `pct_logro_segun_regla`. Con NO_SE_ADMITE una carga nueva no deja SIN_EVIDENCIA y los dos porcentajes coinciden. Solo difieren en una carga publicada antes de la regla que traiga SIN_EVIDENCIA, que según `plan.md` hoy no existe en ninguna base. T466 lo comprueba con una consulta de solo lectura en las dos ramas de Neon y, si aparece alguna, lo informa a Jefferson como decisión.
 
+## T460 a T465 · Fusiones y ramas de Neon
+
+- `develop`: el PR #110 del Front a las 14:11 y el PR #128 del Back a las 14:48, cada uno con `pruebas` en verde y con el check de Vercel fallido solo por el cupo diario («build-rate-limit»), que no es obligatorio. El #128 salió de borrador antes del merge.
+- Rama develop de Neon: `herramientas_neon/migrar_020.sh develop` sobre 7ac0582 leyó la puerta `flyway=1.19.1`, dejó el respaldo cifrado `develop_antes_v1_20_20261211T1448`, aplicó V1_20 (14:49 según el `installed_on` de Flyway) y volvió a correr `crear_rol_app.sql` sin `APP_DB_CLAVE`. Su consulta de solo lectura dio `motivo_nivel_vacio=true`, `trato_no_se_admite=true`, `vista_rama_no_se_admite=true`, `select_app=true`, `lee_r18_app=true`, `categorias_app=true` y `flyway=1.20`, y las consultas de control Q01 a Q14, Q16 a Q24 y Q26 dieron 0 filas. La regla 3 dio en seco `cambian:2,iguales:0`, se guardó a las 14:50 y una segunda corrida en seco dio `cambian:0,iguales:2`. SC-134 dio AMB e IND en DEFINIDO con NO_SE_ADMITE y sus R-2026-BORRADOR en BORRADOR (`sc134_ok=true`).
+- Rama principal de Neon: `herramientas_neon/migrar_020.sh principal` sobre 7ac0582 leyó la puerta `flyway=1.19.1` (14:52), dejó el respaldo cifrado `principal_antes_v1_20_20261211T1452` y aplicó V1_20 (14:52 según el `installed_on` de Flyway). En ese mismo `flyway migrate`, el callback `afterMigrate__permisos_lectura.sql` le repuso a `abet_app` el SELECT de las dos vistas.
+- En la principal, `migrar_neon.sh` se detuvo después en sus controles por Q22, la cuenta de example.invalid que sigue activa en la principal hasta la T086 de la 016, como en la T085 de la 018. `DESDE_PASO=3` corrió `crear_rol_app.sql` sin `APP_DB_CLAVE` a las 14:54, y la consulta de solo lectura dio lo mismo que en develop, con `select_app=true` y `flyway=1.20`. Sus controles dieron filas solo en Q22 y en Q25, que es informativa. La regla 3 con `-v principal=1` dio en seco `cambian:2,iguales:0,md5:4e79f42c5e13`, se guardó con esa huella a las 14:54 y una segunda corrida en seco dio `cambian:0,iguales:2`. SC-134 dio lo mismo que en develop.
+- Production siguió respondiendo después de V1_20 y antes del paso 3: los registros de Vercel del Back pedidos para las 14:50 a las 14:58 traen 46 peticiones entre las 14:53:46 y las 14:55:16, ninguna antes, todas con 200 o 204, entre ellas `/api/resultados` y `/api/cargas/2/indicadores` a las 14:53:48.
+- El Back 0.12.0, que sigue en Production mientras Vercel no tenga cupo, convive con V1_20. Solo cuenta si TRATO_SIN_EVIDENCIA está DEFINIDO (`_REGLAS` de `abet_carga/constancia.py` y `_CABECERA` de `app/rutas/resultados.py`) y no lee su valor, nunca escribe NIVEL_VACIO, y una celda vacía que se cargue antes de la 0.13.0 queda como SIN_EVIDENCIA, que la vista cuenta sobre el total con NO_SE_ADMITE (AD-365). Desde las 14:54, la constancia y las rutas de resultados de Production ya no listan la regla 3 entre los pendientes, y el R-17 sigue provisional porque los dos conjuntos siguen en BORRADOR (FR-201).
+- Para T466: ninguna carga de las dos ramas, publicada o no, trae una medición SIN_EVIDENCIA (consulta de solo lectura de las 14:18, `notas_spec023/revisiones/t466_sin_evidencia.md`), así que `pct_logro_sobre_calificados`, que usan el R-17 y la API, coincide hoy con `pct_logro_segun_regla`.
+
 ## Pendiente y riesgo
 
-- T460 a T463, T465 y T466 (PR, V1_19 como puerta, migrar Neon y cierre). T392, T427, T433 y T464 se cerraron el 2026-12-11. T462 y T465 usan `herramientas_neon/migrar_020.sh`, escrito el 2026-12-11 como `migrar_018.sh` y fuera de git.
+- T466 (informe de cierre) y la publicación en Production, que espera el cupo diario de Vercel. T392, T427, T433 y T460 a T465 se cerraron el 2026-12-11. T462 y T465 usan `herramientas_neon/migrar_020.sh`, escrito el 2026-12-11 como `migrar_018.sh` y fuera de git.
 - `ruff` no está en el entorno y `scripts/preflight.sh` no lo pide. El preflight con `--staged` pasó antes del commit de T427.
 - `docs/capacitacion/guia_ambiental.md` línea 22 del Front dice que la celda sin nivel va vacía, y su prueba de `spec013` exige ese texto. Contradice la línea nueva de «Antes de subir». Corregido el 2026-12-11 en el PR #110 del Front, que cambia esa línea y su prueba con la línea nueva, y FR-197 suma la guía a las copias del texto viejo (T433). La revisión T427 halló después que la guía decía «deja fuera» donde P3 dice «puede dejar fuera», y el Front la alinea con P3 el mismo día (1fc8e64).
 - Corregido el 2026-12-11. `matriz_cumplimiento.py` solo cubre las specs 007 y 008 (`SPECS_DE_LA_MATRIZ`), así que la cabecera de `consejo_y_antes_de_subir.feature` y la línea «Front antes que Back» de `plan.md` dejan de afirmar que el script lee los títulos de Vitest de la 023. Los cinco títulos de `tests/spec023/consejo_y_antes_de_subir.test.tsx` coinciden con los escenarios, comprobado por el revisor del Front con un guion.
