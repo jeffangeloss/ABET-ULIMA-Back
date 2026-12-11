@@ -174,6 +174,8 @@ VARIANTES = {
     "antes_de_v1_18_sin_rol": {"hasta": (1, 17), "rol_app": False},
     # --- Spec 022 (T320, base). Los datos de 2026-2 con las migraciones hasta V1_18, la base de partida de V1_19 (US-262). ---
     "antes_de_v1_19": {"hasta": (1, 18)},
+    # Enmienda del 2026-12-11 (K1). La base de partida de V1_19_1, que suma las listas de categorías del análisis del curso.
+    "antes_de_v1_19_1": {"hasta": (1, 19)},
     # --- fin del bloque de la spec 022 (base) ---
     # Spec 023. Los datos de 2026-2 con las migraciones hasta V1_18, la base «en V1_18» de los escenarios de V1_20 (US-296 y
     # US-297). El paso «se aplican las migraciones pendientes hasta V1_20» aplica después, en orden, V1_19 de la spec 022 y

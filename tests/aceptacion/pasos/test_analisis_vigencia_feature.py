@@ -291,10 +291,10 @@ def _declaracion_con_los_dos_indicadores(ctx: Escenario) -> None:
     assert ctx.respuesta.json()["declaracion"]["indicadores"] == [
         {"pi": "1.1", "tipo": "BUENA_PRACTICA",
          "causa": "El curso alcanza la meta porque las tres secciones comparten la guía de laboratorio.",
-         "accion": "Mantener la guía de laboratorio común en las tres secciones."},
+         "accion": "Mantener la guía de laboratorio común en las tres secciones.", "categorias_causa": [], "categorias_accion": []},
         {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA",
          "causa": "Las tres secciones llegan al informe final sin una rúbrica compartida.",
-         "accion": "Entregar una rúbrica común del informe final en la primera semana del ciclo."}]
+         "accion": "Entregar una rúbrica común del informe final en la primera semana del ciclo.", "categorias_causa": [], "categorias_accion": []}]
 
 
 @then("borrador conserva los textos de la última versión guardada")
@@ -304,10 +304,10 @@ def _borrador_conserva_los_textos(ctx: Escenario) -> None:
     assert borrador["indicadores"] == [
         {"pi": "1.1", "tipo": "BUENA_PRACTICA",
          "causa": "El curso alcanza la meta porque las tres secciones comparten la guía de laboratorio.",
-         "accion": "Mantener la guía de laboratorio común en las tres secciones."},
+         "accion": "Mantener la guía de laboratorio común en las tres secciones.", "categorias_causa": [], "categorias_accion": []},
         {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA",
          "causa": "Las tres secciones llegan al informe final sin una rúbrica compartida.",
-         "accion": "Entregar una rúbrica común del informe final en la primera semana del ciclo."}]
+         "accion": "Entregar una rúbrica común del informe final en la primera semana del ciclo.", "categorias_causa": [], "categorias_accion": []}]
 
 
 @then("abet.r18_declaracion trae 2 filas de 999001 y la vigente es la de mayor declaracion_id")
@@ -410,6 +410,6 @@ def _si_la_foto_trae_la_703(ctx: Escenario) -> None:
 def _declaracion_802(ctx: Escenario) -> None:
     assert ctx.respuesta.json()["declaracion"]["indicadores"] == [
         {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "Causa nueva del indicador 1.1 en la declaración 802.",
-         "accion": "Acción nueva del indicador 1.1 en la declaración 802."},
+         "accion": "Acción nueva del indicador 1.1 en la declaración 802.", "categorias_causa": [], "categorias_accion": []},
         {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": "Causa nueva del indicador 2.1 en la declaración 802.",
-         "accion": "Acción nueva del indicador 2.1 en la declaración 802."}]
+         "accion": "Acción nueva del indicador 2.1 en la declaración 802.", "categorias_causa": [], "categorias_accion": []}]

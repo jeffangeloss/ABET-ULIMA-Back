@@ -21,7 +21,13 @@ rutas 15 y 16, en app/rutas/mejora.py.
    tiene que ser ese. Un PI ajeno al plan del curso o sin calificados no entra al borrador, y un texto pasa por mejora.normalizar().
 4. La violación de un CHECK sale como 422 y nunca como 500 (AD-353). El registro guarda solo el evento, el SQLSTATE y la restricción,
    sin el texto del cuerpo.
-5. La ruta 29 no devuelve el plan de acción (AD-352). Devuelve por PI lo que declaró cada sección en su R-17, con sus conteos por
+5. Enmienda del 2026-12-11 (J-173, K2 a K4). El análisis del curso lleva las dos listas de categorías de cada PI, con las cuatro categorías
+   y las reglas del R-17 (V1_19_1). La ruta 30 las valida con mejora._revisar_categorias y las guarda en el orden del catálogo. La
+   ruta 31 las copia del borrador a la declaración, y con EXIGIR_CLASIFICACION en 1 exige al menos una categoría en cada lista de cada
+   PI, y con 0 las dos listas llenas o las dos vacías (mejora._revisar_clasificacion, después de los dos «Complete...» y antes de los
+   422 de cabida). La ruta 29 devuelve las listas del borrador y de la declaración, y en un curso de una sección las del R-17 de esa
+   sección. Las categorías no entran a la foto y no desactualizan la declaración (BR-R18-21).
+6. La ruta 29 no devuelve el plan de acción (AD-352). Devuelve por PI lo que declaró cada sección en su R-17, con sus conteos por
    categoría, y nunca el nombre ni el correo de quien declaró (BR-ACCESO-15). El borrador solo se lo da a quien puede escribir el
    curso, como la ruta 14, y un curso de una sección no tiene borrador: su análisis es la declaración vigente del R-17 (J-172).
 """
@@ -46,6 +52,7 @@ from app.configuracion import (
     PERIODO,
     PERIODO_MAL_FORMADO,
     FORMA_INESPERADA,
+    ajustes_de,
     conexion,
     error,
     registrar_falla,
@@ -69,7 +76,7 @@ SIN_DATO = "El indicador {pi} no lleva registro porque su semáforo no tiene dat
 NO_CABE_EN_EL_RENGLON = ("El análisis del PI {pi} no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. "
                          "Acorte su causa o su acción.")
 _CLAVES_DEL_BORRADOR = frozenset({"version", "indicadores"})
-_CLAVES_DEL_INDICADOR = frozenset({"pi", "tipo", "causa", "accion"})
+_CLAVES_DEL_INDICADOR = frozenset({"pi", "tipo", "causa", "accion", *mejora._LISTAS})
 ESCRITURA = mejora.ESCRITURA
 SOLO_LECTURA = mejora.SOLO_LECTURA
 _TIPOS = (analisis_curso.OPORTUNIDAD_MEJORA, analisis_curso.BUENA_PRACTICA)
@@ -78,7 +85,7 @@ _CABECERA_DEL_BORRADOR = """
 SELECT version, actualizado_en FROM abet.r18_borrador WHERE periodo_id = %s AND asignatura_id = %s
 """
 _REGISTROS_DEL_BORRADOR = """
-SELECT p.codigo AS pi, b.causa, b.accion
+SELECT p.codigo AS pi, b.causa, b.accion, b.categorias_causa, b.categorias_accion
 FROM abet.r18_borrador_pi b JOIN abet.pi p ON p.pi_id = b.pi_id
 WHERE b.periodo_id = %s AND b.asignatura_id = %s
 ORDER BY p.so_numero, p.numero
@@ -92,11 +99,13 @@ UPDATE abet.r18_borrador SET version = version + 1, actualizado_en = now(), actu
 WHERE periodo_id = %s AND asignatura_id = %s AND version = %s RETURNING version, actualizado_en
 """
 _GUARDAR_REGISTRO = """
-INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion) VALUES (%s, %s, %s, %s, %s)
-ON CONFLICT (periodo_id, asignatura_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion
+INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion, categorias_causa, categorias_accion)
+VALUES (%s, %s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))
+ON CONFLICT (periodo_id, asignatura_id, pi_id) DO UPDATE SET causa = EXCLUDED.causa, accion = EXCLUDED.accion,
+    categorias_causa = EXCLUDED.categorias_causa, categorias_accion = EXCLUDED.categorias_accion
 """
 _VACIAR_LOS_DEMAS = """
-UPDATE abet.r18_borrador_pi SET causa = NULL, accion = NULL
+UPDATE abet.r18_borrador_pi SET causa = NULL, accion = NULL, categorias_causa = '{}', categorias_accion = '{}'
 WHERE periodo_id = %s AND asignatura_id = %s AND NOT (pi_id = ANY(CAST(%s AS smallint[])))
 """
 _BORRADOR_PARA_DECLARAR = """
@@ -116,7 +125,9 @@ _CUERPO_DEL_BORRADOR = {"requestBody": {"required": True, "content": {"applicati
         "type": "object", "required": ["pi"], "additionalProperties": False,
         "properties": {"pi": {"type": "string"}, "tipo": {"type": ["string", "null"]},
                        "causa": {"type": ["string", "null"], "maxLength": mejora.TOPE_DE_CARACTERES},
-                       "accion": {"type": ["string", "null"], "maxLength": mejora.TOPE_DE_CARACTERES}}}}}}}}}}
+                       "accion": {"type": ["string", "null"], "maxLength": mejora.TOPE_DE_CARACTERES},
+                       "categorias_causa": {"type": "array", "items": {"type": "string", "enum": list(categorias.CODIGOS)}},
+                       "categorias_accion": {"type": "array", "items": {"type": "string", "enum": list(categorias.CODIGOS)}}}}}}}}}}}
 _CUERPO_DE_LA_DECLARACION = mejora._CUERPO_DE_LA_DECLARACION
 
 
@@ -145,11 +156,13 @@ def _pedido_de_borrador(cuerpo: Any) -> tuple[int, list[dict[str, Any]]]:
         raise Rechazo(422, FORMA_INESPERADA)
     for elemento in elementos:
         if (not isinstance(elemento, dict) or not isinstance(elemento.get("pi"), str)
-                or not all(isinstance(elemento.get(clave), (str, type(None))) for clave in ("tipo", "causa", "accion"))):
+                or not all(isinstance(elemento.get(clave), (str, type(None))) for clave in ("tipo", "causa", "accion"))
+                or not all(clave not in elemento or mejora._es_lista_de_textos(elemento[clave]) for clave in mejora._LISTAS)):
             raise Rechazo(422, FORMA_INESPERADA)
     pis = [elemento["pi"] for elemento in elementos]
     if len(set(pis)) != len(pis):
         raise Rechazo(422, mejora.PI_REPETIDO)
+    mejora._revisar_categorias(elementos)
     return version, elementos
 
 
@@ -165,14 +178,16 @@ def _visibles(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, a
 
 
 def _borrador(abierta: psycopg.Connection[Any], estado: EstadoDelCurso) -> dict[str, Any] | None:
-    """El borrador con la forma de la ruta 14 sin las categorías, o None si el curso no tiene. Trae un elemento por PI con calificados, con su tipo."""
+    """El borrador con la forma de la ruta 14, o None si el curso no tiene. Trae un elemento por PI con calificados, con su tipo y sus dos listas."""
     [cabecera] = _filas(abierta, _CABECERA_DEL_BORRADOR, estado.periodo_id, estado.asignatura_id) or [None]
     if cabecera is None:
         return None
     textos = {f["pi"]: f for f in _filas(abierta, _REGISTROS_DEL_BORRADOR, estado.periodo_id, estado.asignatura_id)}
     return {"version": cabecera["version"], "actualizado_en": mejora._hora(cabecera["actualizado_en"]),
             "indicadores": [{"pi": i.pi, "tipo": i.tipo, "causa": textos.get(i.pi, {}).get("causa"),
-                             "accion": textos.get(i.pi, {}).get("accion")} for i in estado.indicadores]}
+                             "accion": textos.get(i.pi, {}).get("accion"),
+                             **{clave: list(textos.get(i.pi, {}).get(clave, [])) for clave in mejora._LISTAS}}
+                            for i in estado.indicadores]}
 
 
 def _conteos(entradas: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
@@ -197,7 +212,9 @@ def _declaracion_de_la_respuesta(analisis: analisis_curso.AnalisisVigente | None
     if analisis is None:
         return None
     return {"declarada_en": mejora._hora(analisis.declarada_en),
-            "indicadores": [{"pi": i.pi, "tipo": i.tipo, "causa": i.causa, "accion": i.accion} for i in analisis.indicadores]}
+            "indicadores": [{"pi": i.pi, "tipo": i.tipo, "causa": i.causa, "accion": i.accion,
+                             "categorias_causa": list(i.categorias_causa), "categorias_accion": list(i.categorias_accion)}
+                            for i in analisis.indicadores]}
 
 
 # Ruta 29
@@ -278,10 +295,15 @@ def _revisar_el_alcance(abierta: psycopg.Connection[Any], usuario_id: int, perio
 
 
 def _violacion(falla: psycopg.errors.CheckViolation) -> JSONResponse:
-    """422 de un CHECK de V1_19, nunca un 500: el patrón de códigos, el texto en blanco y la coherencia del tipo (AD-353)."""
+    """422 de un CHECK de V1_19 o V1_19_1, nunca un 500: el patrón de códigos, el texto en blanco, la coherencia del tipo y las listas de
+    categorías (AD-353)."""
     restriccion = falla.diag.constraint_name or ""
     if restriccion.endswith("_sin_codigos"):
         return error(422, mejora.CON_CODIGOS)
+    if restriccion == "ck_r18_borrador_pi_categorias":
+        return error(422, mejora.CATEGORIA_AJENA)
+    if restriccion in ("ck_r18_declaracion_pi_categorias", "ck_r18_declaracion_pi_clasificacion"):
+        return error(422, mejora.SIN_CLASIFICAR)
     if restriccion == "ck_r18_declaracion_pi_texto":
         return error(422, mejora.INCOMPLETA)
     if restriccion == "ck_r18_declaracion_pi_coherencia":
@@ -330,16 +352,17 @@ def _guardar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, as
                     raise Rechazo(422, SIN_DATO.format(pi=elemento["pi"]))
             if any(elemento.get("tipo") not in (None, con_registro[elemento["pi"]].tipo) for elemento in elementos):
                 raise Rechazo(422, mejora.TIPO_DEL_SEMAFORO)
-            textos = [(con_registro[e["pi"]].pi_id, mejora.normalizar(e.get("causa")), mejora.normalizar(e.get("accion")))
+            textos = [(con_registro[e["pi"]].pi_id, mejora.normalizar(e.get("causa")), mejora.normalizar(e.get("accion")),
+                       mejora._en_orden(e.get(mejora._LISTAS[0], [])), mejora._en_orden(e.get(mejora._LISTAS[1], [])))
                       for e in elementos]
             consulta, parametros = ((_PRIMER_BORRADOR, (estado.periodo_id, estado.asignatura_id, usuario_id)) if version == 0
                                     else (_SIGUIENTE_BORRADOR, (usuario_id, estado.periodo_id, estado.asignatura_id, version)))
             guardado = abierta.execute(consulta, parametros).fetchone()
             if guardado is None:
                 raise Rechazo(409, mejora.OTRA_PESTANA, borrador=_borrador(abierta, estado))
-            for pi_id, causa, accion in textos:
-                abierta.execute(_GUARDAR_REGISTRO, (estado.periodo_id, estado.asignatura_id, pi_id, causa, accion))
-            abierta.execute(_VACIAR_LOS_DEMAS, (estado.periodo_id, estado.asignatura_id, [pi_id for pi_id, *_ in textos]))
+            for pi_id, causa, accion, de_causa, de_accion in textos:
+                abierta.execute(_GUARDAR_REGISTRO, (estado.periodo_id, estado.asignatura_id, pi_id, causa, accion, de_causa, de_accion))
+            abierta.execute(_VACIAR_LOS_DEMAS, (estado.periodo_id, estado.asignatura_id, [registro[0] for registro in textos]))
     except psycopg.errors.CheckViolation as falla:
         # La segunda defensa de la base. El registro guarda solo el SQLSTATE y la restricción.
         registrar_falla("borrador_r18_rechazado", falla)
@@ -364,12 +387,14 @@ async def declarar_r18(
         return error(403, permisos.SIN_ALCANCE_DEL_CURSO)
     try:
         version = mejora._pedido_de_declaracion(await mejora._cuerpo_json(request))
-        return await run_in_threadpool(mejora._una_vez_mas, _declarar, abierta, usuario.usuario_id, periodo, asignatura, version)
+        return await run_in_threadpool(mejora._una_vez_mas, _declarar, abierta, usuario.usuario_id, periodo, asignatura, version,
+                                       ajustes_de(request).exigir_clasificacion)
     except Rechazo as rechazo:
         return rechazo.respuesta()
 
 
-def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, version: int) -> Response:
+def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, version: int,
+              exigir: bool = False) -> Response:
     try:
         with abierta.transaction():
             abierta.execute(ESCRITURA)
@@ -388,6 +413,9 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, a
             registros = [(i, textos.get(i.pi, {}).get("causa"), textos.get(i.pi, {}).get("accion")) for i in estado.indicadores]
             if any(mejora._en_blanco(causa) or mejora._en_blanco(accion) for _, causa, accion in registros):
                 raise Rechazo(422, mejora.INCOMPLETA)
+            # El 422 de la clasificación va después de los dos «Complete...», que el 409 de la versión separa, y antes de los 422 del
+            # texto y de la cabida, como en la ruta 16 (K3).
+            mejora._revisar_clasificacion([(i, textos.get(i.pi, {})) for i, _, _ in registros], exigir)
             for _, causa, accion in registros:
                 mejora.normalizar(causa), mejora.normalizar(accion)
             # Cada PI tiene su renglón en los cuadros A y B y Excel corta sin avisar el que pasa de 409 puntos. Se mide el recuadro que
@@ -397,10 +425,12 @@ def _declarar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, a
                 if not all(r18.cabe_en_el_renglon(recuadro) for recuadro in recuadros):
                     raise Rechazo(422, NO_CABE_EN_EL_RENGLON.format(pi=indicador.pi))
             _, declarada_en = analisis_curso.guardar_declaracion(
-                abierta, estado, usuario_id, version, {i.pi: (causa, accion) for i, causa, accion in registros})
+                abierta, estado, usuario_id, version, {i.pi: (causa, accion) for i, causa, accion in registros},
+                {i.pi: tuple(textos.get(i.pi, {}).get(clave, []) for clave in mejora._LISTAS) for i, _, _ in registros})
     except psycopg.errors.CheckViolation as falla:
         registrar_falla("declaracion_r18_rechazada", falla)
         return _violacion(falla)
     return JSONResponse({"declarada_en": mejora._hora(declarada_en),
-                         "indicadores": [{"pi": i.pi, "tipo": i.tipo, "causa": causa, "accion": accion}
+                         "indicadores": [{"pi": i.pi, "tipo": i.tipo, "causa": causa, "accion": accion,
+                                          **{clave: list(textos.get(i.pi, {}).get(clave, [])) for clave in mejora._LISTAS}}
                                          for i, causa, accion in registros]}, status_code=201)

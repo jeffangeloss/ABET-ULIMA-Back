@@ -395,9 +395,9 @@ def _no_llama_a_secciones_visibles(ctx: Escenario) -> None:
 def _declaracion_con_los_dos_indicadores(ctx: Escenario) -> None:
     assert ctx.respuesta.json()["declaracion"]["indicadores"] == [
         {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "Los ejercicios guiados de cada clase sostienen el logro.",
-         "accion": "Mantener los ejercicios guiados y compartirlos con las demás secciones."},
+         "accion": "Mantener los ejercicios guiados y compartirlos con las demás secciones.", "categorias_causa": [], "categorias_accion": []},
         {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": "Las rúbricas del informe final llegan tarde a los estudiantes.",
-         "accion": "Entregar la rúbrica en la primera semana del ciclo."}]
+         "accion": "Entregar la rúbrica en la primera semana del ciclo.", "categorias_causa": [], "categorias_accion": []}]
 
 
 @then("declaracion trae declarada_en «2026-12-05T10:15:00-05:00»")

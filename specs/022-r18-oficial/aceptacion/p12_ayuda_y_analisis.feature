@@ -6,6 +6,16 @@
 # análisis del curso y enterarse de que quedó desactualizado. Los estados de pendientes, el curso de una sección y la descarga
 # están en p12_entrada_y_estados.feature, y el recorrido de punta a punta, en humo_r18_oficial.feature.
 #
+# Enmienda del 2026-12-11 (J-173, K6). Este archivo decía que el análisis del curso «no se clasifica» y que el formulario «no lleva
+# grupos de casillas». Jefferson pidió el 2026-12-11: «la petición era que se genere en base a la nueva plantilla que nos pasó la
+# profesora claudia, nos faltaba además poder escribir y ver en base a los comentarios de los profesores del curso, y cómo coordinador
+# del curso, este ya podría simplemente comentar de forma más macro, pero con la misma especificación que lo hizo el profesor.» Por
+# eso el formulario de P12 trae, por PI, las casillas «Categorías de la causa» y «Categorías de la acción» de P4
+# (src/componentes/AnalisisPorIndicador.tsx:186-250, extraídas a src/componentes/analisis/ para que P4 y P12 usen el mismo
+# componente), el PUT de la ruta 30 lleva categorias_causa y categorias_accion, y la pestaña de un PI queda «Pendiente» mientras falte
+# una categoría, con la misma regla de P4. La ruta 29 trae las listas del borrador y de la declaración (K4). Los escenarios que
+# decían «sin categorías» se enmiendan y los tres últimos de este bloque son nuevos. La historia no se borra.
+#
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid, el periodo 2026-2, la carrera AMB
 # (Ingeniería Ambiental), el curso 999001 «Curso de prueba de varias secciones» y el PI 5.1 con meta de 80,0 %. La ruta 29 trae
 # los datos de este curso con estas cifras.
@@ -28,8 +38,8 @@
 #
 # Vocabulario de los pasos.
 # - El R-17 y el R-18 son los reportes de medición de los indicadores de desempeño (performance indicators, PI) de una sección y
-#   de una asignatura. «Análisis del curso» es la causa y la acción de cada PI que escribe la coordinación del curso, sin
-#   categorías (J-173). La ayuda muestra las categorías y los conteos de lo que declaró cada sección (pedido del 2026-12-08,
+#   de una asignatura. «Análisis del curso» es la causa y la acción de cada PI que escribe la coordinación del curso, con las mismas
+#   cuatro categorías que el R-17 (enmienda del 2026-12-11, J-173). La ayuda muestra las categorías y los conteos de lo que declaró cada sección (pedido del 2026-12-08,
 #   «la capacidad de sintetizar (con ayuda por la clasificación)»). «R-17 listo» es la forma de pantalla del R-17 completo.
 # - La ruta 29 es GET /api/r18?periodo=&asignatura= y trae el estado del curso, las cifras por PI, lo declarado por cada
 #   sección, el borrador, la declaración vigente, `puede_editar` y `desactualizada`. La ruta 30 es PUT /api/r18/borrador y la 31
@@ -51,8 +61,8 @@
 #   horaDeLima (src/servicios/formato.ts:14-19) y no dice quién declaró (J-174). La fecha de P12 es «dd/mm/aaaa hh:mm».
 #
 # Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan.
-# - El formulario del curso no lleva grupos de casillas ni la ayuda desplegable de categorías de P4, porque el análisis del curso no
-#   se clasifica. Las categorías de la ayuda son insignias de texto con su nombre escrito y nunca un color solo (MASTER.md,
+# - El formulario del curso lleva los grupos de casillas y la ayuda desplegable de categorías de P4 (enmienda del 2026-12-11; antes
+#   decía que no, porque el análisis del curso no se clasificaba). Las categorías de la ayuda son insignias de texto con su nombre escrito y nunca un color solo (MASTER.md,
 #   «Insignia de categoría»; src/componentes/AnalisisPorIndicador.tsx:116-120).
 # - La región de guardado existe desde el primer dibujo con el alto de una línea (min-h-5, src/componentes/AnalisisPorIndicador.tsx:585)
 #   y el texto de lo que se está haciendo va en una región role="status" o aria-live.
@@ -143,18 +153,19 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
     Y no ve insignias de categoría ni el cuadro de conteos
     Y no ve «undefined», «NaN» ni «null»
 
-  # US-283. El formulario del curso copia el patrón de P4 sin categorías. El tipo del PI sale del logro del curso contra su meta
+  # US-283. El formulario del curso copia el patrón de P4, con sus casillas de categoría (enmienda del 2026-12-11). El tipo del PI sale del logro del curso contra su meta
   # y la ruta 29 lo manda decidido (decisión 4). Con todos los R-17 listos y la cuenta con permiso de escritura (J-170), la ruta
   # 29 responde puede_editar verdadero.
   # 78 de 100 = 78,0 %
   @spec022 @corte1 @US-283 @delegado_a_vitest
-  Escenario: Con todos los R-17 listos aparece el formulario del PI 5.1 sin categorías
+  Escenario: Con todos los R-17 listos aparece el formulario del PI 5.1 con sus casillas de categoría
     Dado que la ruta 29 simulada de 999001 del 2026-2 trae las tres secciones con el R-17 listo, puede_editar verdadero y el borrador vacío
     Cuando "coordinacion.curso@example.invalid" abre P12 de 999001 del 2026-2
     Entonces ve el PI 5.1 con «78,0 %» del curso, la meta «80,0 %» y el tipo «Oportunidad de mejora»
     Y ve los campos «Causa probable» y «Acción de mejora» vacíos, cada uno con «0 de 800 caracteres»
     Y ve «No escriba nombres, códigos ni correos de estudiantes.»
-    Y no ve casillas de categoría, ni «Categorías de la causa de 5.1», ni «Ver qué cubre cada categoría» dentro del formulario
+    Y ve las casillas «Categorías de la causa de 5.1» y «Categorías de la acción de 5.1», cada una con Contenido, Metodología, Alumnos y Articulación curricular sin marcar
+    Y ve «Ver qué cubre cada categoría» dentro del formulario
     Y ve el botón «Guardar declaración» deshabilitado
 
   # Con meta de 80,0 %, el logro del curso 17 de 20 = 85,0 % y el de 16 de 20 = 80,0 % llegan a la meta, porque en_meta usa
@@ -188,7 +199,7 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
     Cuando "coordinacion.curso@example.invalid" escribe en «Causa probable» del PI 5.1 «La sección 903 recibió el tema con dos semanas de retraso.»
     Y pasan 2,5 segundos sin teclear
     Entonces la ruta 30 simulada recibe un PUT con periodo "2026-2", asignatura "999001", versión 0 y la causa escrita en el PI 5.1 con el tipo OPORTUNIDAD_MEJORA
-    Y el cuerpo del PUT no trae categorias_causa ni categorias_accion
+    Y el cuerpo del PUT trae categorias_causa [] y categorias_accion [] en el PI 5.1
     Y la pantalla dice «Guardando…» mientras la ruta no responde
     Y cuando la ruta 30 responde 200 con la versión 1 y actualizado_en 2026-12-10 19:32 UTC, dice «Borrador guardado a las 14:32»
 
@@ -277,6 +288,39 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
     Y ve el aviso «Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.» (propuesta)
     Y no ve campos de causa ni de acción ni el botón «Guardar declaración»
     Y la ruta 30 y la ruta 31 no reciben ninguna llamada
+
+  # Enmienda del 2026-12-11 (K6). Las categorías se marcan con casillas y viajan en el PUT en el orden del catálogo (CONTENIDO,
+  # METODOLOGIA, ALUMNOS, ARTICULACION_CURRICULAR), aunque la persona las marque en otro orden.
+  @spec022 @corte1 @US-283 @delegado_a_vitest
+  Escenario: Marcar categorías en la causa y en la acción las manda en el PUT, en el orden del catálogo
+    Dado que P12 de 999001 del 2026-2 muestra el formulario con el borrador en la versión 1
+    Cuando la coordinación marca en «Categorías de la causa de 5.1» Alumnos y luego Contenido, y en «Categorías de la acción de 5.1» Metodología
+    Y sale del campo
+    Entonces la ruta 30 simulada recibe un PUT con la versión 1 y, en el PI 5.1, categorias_causa ["CONTENIDO", "ALUMNOS"] y categorias_accion ["METODOLOGIA"]
+    Y las casillas marcadas siguen marcadas en pantalla
+
+  @spec022 @corte1 @US-283 @delegado_a_vitest
+  Escenario: El formulario muestra marcadas las categorías que trae la ruta 29 en el borrador
+    Dado que la ruta 29 simulada de 999001 del 2026-2 trae el borrador en la versión 2 con el PI 5.1 en categorias_causa ["CONTENIDO", "ALUMNOS"] y categorias_accion ["METODOLOGIA"]
+    Cuando "coordinacion.curso@example.invalid" abre P12 de 999001 del 2026-2
+    Entonces ve marcadas Contenido y Alumnos en «Categorías de la causa de 5.1» y Metodología en «Categorías de la acción de 5.1»
+    Y ve sin marcar las otras cinco casillas de ese PI
+
+  # La regla de P4 (src/componentes/AnalisisPorIndicador.tsx), con EXIGIR_CLASIFICACION en 1 en el Back. La pestaña de un PI queda
+  # «Pendiente» mientras le falte texto o categoría, sin pintarse como error antes de que la persona lo intente.
+  @spec022 @corte1 @US-284 @delegado_a_vitest
+  Esquema del escenario: La pestaña de un PI queda «Pendiente» mientras falte una categoría y el botón de declarar sigue deshabilitado
+    Dado que P12 de 999001 del 2026-2 muestra el PI 5.1 con la causa «Falta práctica guiada en clase.» y la acción «Agregar dos talleres de práctica.», con <marcadas>
+    Entonces la pestaña del PI 5.1 dice «Pendiente»
+    Y el botón «Guardar declaración» está deshabilitado
+    Y la pantalla no muestra ningún mensaje de error
+    Y la ruta 31 no recibe ninguna llamada
+
+    Ejemplos:
+      | marcadas                                                    |
+      | ninguna categoría marcada                                   |
+      | solo Contenido marcado en la causa                          |
+      | solo Metodología marcada en la acción                       |
 
   # US-284. La declaración sigue el patrón de P4 (src/componentes/AnalisisPorIndicador.tsx:536-561). Antes de declarar guarda el
   # borrador pendiente, y el cuerpo de la ruta 31 es solo {version}.

@@ -167,6 +167,14 @@ SELECT orden FROM (VALUES
 ) AS t (orden)
 WHERE to_regclass('abet.r18_borrador') IS NOT NULL \gexec
 
+-- Desde V1_19_1 (spec 022, enmienda del 2026-12-11), la aplicación guarda las dos listas de categorías del borrador del curso por
+-- columnas exactas, como en el borrador del R-17 (V1_17). La declaración sigue con su INSERT de tabla completa. En una base con V1_19 y
+-- sin V1_19_1 las columnas no existen y la orden no corre, así que el archivo sigue sirviendo en esa base.
+SELECT format('GRANT INSERT (categorias_causa, categorias_accion), UPDATE (categorias_causa, categorias_accion) '
+              'ON abet.r18_borrador_pi TO %I', :'rol_app')
+WHERE EXISTS (SELECT 1 FROM pg_attribute
+              WHERE attrelid = to_regclass('abet.r18_borrador_pi') AND attname = 'categorias_causa' AND NOT attisdropped) \gexec
+
 -- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
 -- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
 SELECT format('GRANT EXECUTE ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) TO %I', :'rol_app')
@@ -185,6 +193,9 @@ DECLARE
     v_clasif boolean := to_regprocedure('abet.categorias_canonicas(text[])') IS NOT NULL;
     -- Desde V1_19, las cinco tablas del análisis del curso suman permisos a las listas exactas, solo en una base que ya las tiene.
     v_r18    boolean := to_regclass('abet.r18_borrador') IS NOT NULL;
+    -- Desde V1_19_1, el borrador del curso suma las dos listas de categorías a las listas exactas.
+    v_r18c   boolean := EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('abet.r18_borrador_pi')
+                                AND attname = 'categorias_causa' AND NOT attisdropped);
     -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
     v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
@@ -251,6 +262,8 @@ BEGIN
                                         || 'abet.r18_borrador_pi.periodo_id,abet.r18_borrador_pi.asignatura_id,'
                                         || 'abet.r18_borrador_pi.pi_id,abet.r18_borrador_pi.causa,'
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
+                                || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
+                                        || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
                                 || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
         RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
     END IF;
@@ -271,6 +284,8 @@ BEGIN
                                 || (CASE WHEN v_r18 THEN 'abet.r18_borrador.version,abet.r18_borrador.actualizado_en,'
                                         || 'abet.r18_borrador.actualizado_por,abet.r18_borrador_pi.causa,'
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
+                                || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
+                                        || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
                                 || 'acceso.sesion.expira_en' THEN
         RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
     END IF;

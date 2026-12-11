@@ -71,7 +71,8 @@ SELECT declaracion_id, version_borrador, declarada_en, declarada_por
 FROM abet.r18_declaracion WHERE periodo_id = %s AND asignatura_id = %s ORDER BY declaracion_id DESC LIMIT 1
 """
 _PI_DE_LA_DECLARACION = """
-SELECT p.so_numero AS so, p.codigo AS pi, d.pi_id, d.tipo, d.causa, d.accion, d.logro_pct, d.meta_pct, d.semaforo
+SELECT p.so_numero AS so, p.codigo AS pi, d.pi_id, d.tipo, d.causa, d.accion, d.logro_pct, d.meta_pct, d.semaforo,
+       d.categorias_causa, d.categorias_accion
 FROM abet.r18_declaracion_pi d JOIN abet.pi p ON p.pi_id = d.pi_id
 WHERE d.declaracion_id = %s
 ORDER BY p.so_numero, p.numero
@@ -90,13 +91,13 @@ VALUES (%s, %s, %s, %s, %s, %s, %s)
 """
 _DECLARAR_PI = """
 INSERT INTO abet.r18_declaracion_pi (declaracion_id, pi_id, periodo_id, asignatura_id, tipo, causa, accion, logro_pct, meta_pct,
-                                     semaforo)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                     semaforo, categorias_causa, categorias_accion)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))
 """
 # La declaración vigente del R-17 de una sección, que el curso de una sección toma como su análisis (J-172).
 _R17_DE_LA_SECCION = "SELECT declaracion_id, declarada_en FROM abet.mejora_declaracion WHERE declaracion_id = %s"
 _PI_DEL_R17 = """
-SELECT p.so_numero AS so, p.codigo AS pi, d.tipo, d.causa, d.accion
+SELECT p.so_numero AS so, p.codigo AS pi, d.tipo, d.causa, d.accion, d.categorias_causa, d.categorias_accion
 FROM abet.mejora_declaracion_pi d JOIN abet.pi p ON p.pi_id = d.pi_id
 WHERE d.declaracion_id = %s
 ORDER BY p.so_numero, p.numero
@@ -190,6 +191,9 @@ class IndicadorDeclarado:
     logro: Decimal | None
     meta: Decimal | None
     semaforo: str | None
+    # Enmienda del 2026-12-11 (K4). Las categorías del análisis, en el orden del catálogo, y vacías si no se clasificó.
+    categorias_causa: tuple[str, ...] = ()
+    categorias_accion: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -290,7 +294,8 @@ def declaracion_vigente(conexion: psycopg.Connection[Any], periodo_id: int, asig
         return None
     indicadores = tuple(
         IndicadorDeclarado(f["so"], f["pi"], f["pi_id"], f["tipo"], f["causa"], f["accion"], f["logro_pct"], f["meta_pct"],
-                           f["semaforo"])
+                           f["semaforo"],
+                           tuple(f["categorias_causa"]), tuple(f["categorias_accion"]))
         for f in _filas(conexion, _PI_DE_LA_DECLARACION, vigente["declaracion_id"]))
     fotos = frozenset((f["seccion_id"], f["carga_id"], f["mejora_declaracion_id"])
                       for f in _filas(conexion, _SECCIONES_DE_LA_DECLARACION, vigente["declaracion_id"]))
@@ -317,7 +322,8 @@ def esta_desactualizada(estado: EstadoDelCurso, declaracion: DeclaracionDelCurso
 
 def _declarado_del_r17(conexion: psycopg.Connection[Any], declaracion_r17: int) -> tuple[IndicadorDeclarado, ...]:
     """Los PI de la declaración vigente del R-17 de una sección, sin foto, para el curso de una sección."""
-    return tuple(IndicadorDeclarado(f["so"], f["pi"], None, f["tipo"], f["causa"], f["accion"], None, None, None)
+    return tuple(IndicadorDeclarado(f["so"], f["pi"], None, f["tipo"], f["causa"], f["accion"], None, None, None,
+                                 tuple(f["categorias_causa"]), tuple(f["categorias_accion"]))
                  for f in _filas(conexion, _PI_DEL_R17, declaracion_r17))
 
 
@@ -375,10 +381,12 @@ def declarado_por_seccion(conexion: psycopg.Connection[Any], estado: EstadoDelCu
 
 
 def guardar_declaracion(conexion: psycopg.Connection[Any], estado: EstadoDelCurso, usuario_id: int, version: int,
-                        textos: dict[str, tuple[str, str]]) -> tuple[int, datetime]:
+                        textos: dict[str, tuple[str, str]],
+                        categorias: dict[str, tuple[list[str], list[str]]] | None = None) -> tuple[int, datetime]:
     """Escribe la declaración del curso con la foto de lo que el estado tiene delante, y devuelve su id y su hora.
 
-    textos da (causa, acción) por código de PI y debe traer todos los PI con calificados del curso. Corre dentro de la transacción de
+    textos da (causa, acción) por código de PI y debe traer todos los PI con calificados del curso. categorias da, por código de PI,
+    las listas (categorías de la causa, categorías de la acción) del borrador, y un PI que no trae las deja vacías. Corre dentro de la transacción de
     la ruta 31, en REPEATABLE READ y con el borrador ya bloqueado, y toma el estado de esa misma instantánea (AD-342), así que la
     foto es la de los R-17 vigentes al declarar y no la del último borrador. La declaración es solo INSERT: la anterior queda.
     """
@@ -389,6 +397,8 @@ def guardar_declaracion(conexion: psycopg.Connection[Any], estado: EstadoDelCurs
                                              seccion.carga_id, seccion.carrera_id, seccion.declaracion_r17))
     for indicador in estado.indicadores:
         causa, accion = textos[indicador.pi]
+        de_causa, de_accion = (categorias or {}).get(indicador.pi, ([], []))
         conexion.execute(_DECLARAR_PI, (declaracion_id, indicador.pi_id, estado.periodo_id, estado.asignatura_id, indicador.tipo,
-                                        causa, accion, indicador.logro, indicador.meta, indicador.semaforo))
+                                        causa, accion, indicador.logro, indicador.meta, indicador.semaforo, list(de_causa),
+                                        list(de_accion)))
     return declaracion_id, declarada_en

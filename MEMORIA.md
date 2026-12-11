@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` d100271 fusionado el 2026-12-11 a las 11:55; antes, desde `docs/023-notas-completas` (fd19011, PR #127)
+- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/back-casilla-vacia`, con `origin/develop` 0e24f0e (el PR #137 de la 022, con V1_19_1 y el escenario de P8) fusionado el 2026-12-11 a las 12:26; antes, d100271 a las 11:55 y desde `docs/023-notas-completas` (fd19011, PR #127)
 - **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`; el Front 0.12.4 en `main` (584e024, PR #123, tag `v0.12.4`)
-- **Último cambio**: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (entrada del 2026-12-11 12:18). Antes: `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55), `docs/023-notas-completas` 026e805 fusionado en la rama del código (entrada de las 00:29) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
-- **En curso**: el PR #128 del Back de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 con V1_19 y V1_19_1, y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su V1_20. El PR #110 del Front entra antes que el #128. La sesión de la 022 lleva el PR #137, con V1_19_1, que todavía no está en `develop`.
-- **Siguiente paso**: juntar `develop` otra vez cuando entre el PR #137, con V1_19_1, que el paso de los escenarios de V1_20 aplica entre V1_19 y V1_20, y correr la suite completa; después, la revisión de otro modelo (T427), el merge del #128, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463), el humo T464 y una versión aparte para la 023.
+- **Último cambio**: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
+- **En curso**: el PR #128 del Back de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 con V1_19 y V1_19_1, y Front 0.13.0), como lo pidió la sesión de la 022 el 2026-12-11 a las 11:40. El PR #110 del Front entra antes que el #128. La revisión T427 de OpenCode y de un workflow de Claude corre sobre 3852c7c. Production de la 022 espera cupo de Vercel hasta cerca de las 16:50.
+- **Siguiente paso**: los arreglos de la revisión T427; después, el merge del #110 y del #128 tras el aviso de la 022, V1_20 y la regla 3 en la rama develop de Neon con `herramientas_neon/migrar_020.sh` (T461 a T463) y una versión aparte para la 023. El humo T464 pasó en local (entrada del Front de las 12:22).
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:26 (Lima) · feat/023-notas-completas · develop con el PR #137 de la 022 (V1_19_1) fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes. La fusión se hizo en una copia temporal, en la rama `tmp/023-con-137`, porque la revisión T427 leía la copia de la 023, y `feat/023-notas-completas` avanzó después hasta ese commit.
+- Qué cambió: `git merge origin/develop` (0e24f0e) trae el PR #137 de la 022, con V1_19_1 (las listas de categorías del análisis del curso), el escenario de P8 de la spec 011 con el título nuevo de su prueba de Vitest (7d39c9f) y la base `antes_de_v1_19_1` en `conftest.py`. Solo chocó `MEMORIA.md`: «Punto actual» se reescribe y el registro guarda las entradas de los dos lados, las de la 023 primero.
+- Por qué: el PR #128 necesita `develop` con V1_19_1 antes de V1_20 (FR-207), y sin el #137 el check `pruebas` falla en el escenario de P8.
+- Lo que debe hacer, cómo se probó: con `ABET_FRONT_RAIZ` en la copia del Front de la 023 (af27044, con `develop` 1bf4e5c), `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 4841 aprobadas y 19 saltadas en 18 min 8 s, con salida 0. Ya no salen la falla de V1_20, arreglada en la entrada de las 12:18, ni el error de P8, que arregla el PR #137.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque da 0 y cada cabecera del registro de los dos lados aparece una sola vez (294 de la rama de la 023 y 295 de `develop`, 299 distintas, y 300 en el resultado con esta entrada, sin repetidas ni faltantes).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #128.
+- Pendiente y siguiente paso: los arreglos de la revisión T427 y el merge del #128 después del #110, tras el aviso de la sesión de la 022.
 
 ### 2026-12-11 12:18 (Lima) · feat/023-notas-completas · La base «en V1_18» de los escenarios de V1_20 vuelve a V1_18
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -76,6 +86,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la suite completa dio 11 fallas, 10 de la matriz porque la línea **Prueba** de BR-CARGA-21 no nombraba escenarios y 1 porque el paso de las migraciones rechazaba el cambio de un `R__`; `suites` las corrigió. `revision-back` halló la línea de G4-250 en `textos.md`, la rama principal del guion sin prueba, la variante `antes_de_v1_20` y los permisos de `abet_app` tras recrear la vista; `fix-back` los corrigió y T462 y T465 dicen que la migración va con un guion como `herramientas_neon/migrar_018.sh`.
 - Cómo se reporta: este registro, `specs/023-notas-completas/audit.md` y el PR del Back a `develop`.
 - Pendiente y siguiente paso: el PR del Back, que espera el PR #127, el PR #110 del Front y la V1_19 de la 022 en `develop`; después, `herramientas_neon/migrar_020.sh` y el despliegue (T461 a T466).
+### 2026-12-11 12:09 (Lima) · feat/022-categorias-del-curso · El escenario de P8 de la spec 011 con la entrada al R-18 de la spec 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes.
+- Qué cambió: `specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature` pasa el escenario «P8 conserva el R-18 y la franja provisional sobre el lienzo» a «P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo», con el botón «Ver el R-18 del curso» y un comentario fechado, y `specs/features/resultados/resultados.spec.md` nombra el título nuevo.
+- Por qué: el check `pruebas` del PR #137 sobre 580a2ad falló con «el Front no tiene una prueba de Vitest con el título exacto», porque el PR #122 del Front (T355, US-279) renombró esa prueba de `tests/tablero/resumen_del_curso.test.tsx` y ya está en `develop`. La spec 022 enmendó los escenarios de la 016 y dejó fuera este de la 011.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=../front-022 uv run --frozen --no-build pytest -q -p no:cacheprovider -m "not base"` sobre los 33 módulos que leen el Front o llevan `@delegado_a_vitest`, con el Front en `origin/develop` ca6bb9e, da 1046 aprobadas, 9 omitidas y 0 fallas.
+- Lo que no debe hacer, cómo se probó: `test_frases_retiradas.py` pasa, así que ninguna spec viva trae la frase retirada fuera de una línea fechada, y la CI anterior (4768 aprobadas) no tenía otra falla.
+- Correcciones: el título del escenario de la 011 que la spec 022 no enmendó.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde, V1_19_1 en la rama develop de Neon y el PR del cierre con la 0.12.0.
+
+### 2026-12-11 11:37 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-184 fusionado en la rama de la enmienda de J-173
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` d100271 (la enmienda J-184 de la spec 014, PR #136, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR #136 entró a `develop` mientras corría la CI de ab42b04 y GitHub marcó el PR #137 con choque.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` sobre la fusión y el check `pruebas` del PR.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 y V1_19_1 en la rama develop de Neon.
+
+### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` acfaabc (la enmienda J-183 de la spec 014, PR #135, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos. «Punto actual» anota además T345: los libros de 1 PI, de 6 PI, de 6 PI con 800 caracteres, PROVISIONAL y con las filas «Curso», generados con el código de a831ed5, abren en Excel de la Mac sin pedir reparación.
+- Por qué: GitHub marcó el PR #137 con choque después de que su CI pasara (`pruebas` en 20 min 4 s sobre a831ed5).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` sobre la fusión, y el check `pruebas` de la CI del PR. Para T345, las pruebas de `test_r18_hojas_oficiales_feature.py`, `test_r18_marcas_y_constancia_feature.py` y `test_r18_resumen_por_categorias_feature.py` guardaron 74 libros (95 aprobadas); en el de las filas «Curso», la hoja «Resumen por categorías» trae las dos filas «Curso» después de las secciones y el conteo de causas de oportunidad de mejora da 2 en Alumnos, sin sumarlas.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto; en Excel, ninguno de los cinco libros abrió un diálogo de reparación y se cerraron sin guardar (la fecha de los archivos no cambió).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #137.
+- Pendiente y siguiente paso: el merge del PR #137 con `pruebas` en verde y V1_19_1 en la rama develop de Neon.
+
 ### 2026-12-11 11:11 (Lima) · docs/014-j184-icono-pestana · El Front 0.12.2 y 0.12.3 en Production
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes. La 0.12.2 la publicó la sesión «Quita del título», que pidió dejar aquí su hora.
 - Qué cambió: solo este archivo. «Punto actual» da el Front 0.12.3 en Production y la 0.12.2 antes; la entrada de las 11:05 no se reescribe.
@@ -85,6 +125,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR #136.
 - Pendiente y siguiente paso: el merge del PR #135 y después el de este PR; la MEMORIA del Front se pone al día con su próximo cambio. No se vio la pestaña con una sesión iniciada en Production.
+
+### 2026-12-11 11:06 (Lima) · feat/022-categorias-del-curso · develop con la 0.11.1 y la enmienda J-182 fusionado en la rama de la enmienda de J-173
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. El commit 60c52f1 de la rama lo hizo un agente Implementer (Sonnet 5.5); el líder revisó su diff de las rutas 29 a 31 y del orden de las migraciones antes de fusionar.
+- Qué cambió: `origin/develop` 66419d9 (la 0.11.1 de `main`, PR #133, y la enmienda J-182 y AD-327 de la spec 021, PR #134) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» toma la versión publicada de develop y lo demás de la rama, y el registro conserva las 287 entradas de los dos padres, en orden de hora dentro del bloque de la fusión. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` se fusionó sin choque, con la cuenta de la 021 de develop y la de la 022 de la rama.
+- Por qué: la rama de versión 0.12.0 sale de `develop` después de la 0.11.1, como se acordó con la sesión de la 021, y este PR entra antes.
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` y las pruebas de MEMORIA sobre la fusión (cifras en el PR); la suite completa corre en la CI.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres (287 únicos, 287 en el resultado) y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la enmienda de J-173.
+- Pendiente y siguiente paso: el PR a `develop` con `pruebas` en verde, V1_19_1 en la rama develop de Neon desde el Windows y el PR de P12 del Front.
 
 ### 2026-12-11 11:05 (Lima) · docs/014-j184-icono-pestana · La enmienda J-184 de la spec 014, el ícono de la pestaña
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
@@ -96,6 +146,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR a `develop`, que entra después del PR #135.
 - Pendiente y siguiente paso: el merge del PR #135 y después el de este PR, con `pruebas` en verde; el Front 0.12.3 a `main` y su comprobación en Production.
 
+
 ### 2026-12-11 10:58 (Lima) · docs/014-j183-nombre-abet-ulima · La enmienda J-183 de la spec 014, el nombre del sistema sin «carga del R-17»
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
 - Qué cambió: `specs/014-identidad-visual-ulima/spec.md` suma la «Enmienda del 2026-12-11, el nombre del sistema sin «carga del R-17»», con qué cambia y qué no, la fila J-183 y la nota de que las pantallas con sesión y P11 conservaban el nombre completo hasta esa fecha; `tasks.md` suma T029 [Front]; el paso de «P1 no muestra el encabezado común ni el borde de la página» de `tarjeta_de_ingreso.feature` y el de «Los rótulos fijados no cambian con el rediseño» de `sistema_visual.feature` (spec 008) piden «ABET ULIMA», cada uno con el comentario del paso anterior, y el vocabulario de `tarjeta_de_ingreso.feature` dice de dónde salen la sigla y la frase. Documentación solo; ningún título de escenario cambia.
@@ -105,6 +156,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR a `develop`.
 - Pendiente y siguiente paso: el merge de este PR con `pruebas` en verde; el Front 0.12.2 a `main` y su comprobación en Production.
+
+### 2026-12-11 10:50 (Lima) · feat/022-categorias-del-curso · La coordinación del curso clasifica el análisis con las cuatro categorías (enmienda de J-173, spec 022)
+- Quién: Implementer (Sonnet) sobre el contrato `notas_spec022/categorias_del_curso.md` del líder (K1 a K5; K6 del Front y K7 de las versiones son de otros cambios). Sin otros subagentes. El líder verifica con la suite y los mutantes de abajo antes de aceptar.
+- Qué cambió: `db/migration/V1_19_1__categorias_del_analisis_del_curso.sql` (nuevo) suma `categorias_causa` y `categorias_accion` a `abet.r18_borrador_pi` y `abet.r18_declaracion_pi`, con `ck_r18_borrador_pi_categorias`, `ck_r18_declaracion_pi_categorias` y `ck_r18_declaracion_pi_clasificacion` copiadas de V1_17 y un comentario por columna; V1_19 no se tocó. `db/plataforma/neon/crear_rol_app.sql` da INSERT y UPDATE por columna de las dos listas del borrador solo si la columna existe y suma las dos columnas a las cadenas exactas (`v_r18c`), así que sigue sirviendo en una base con V1_19 sin V1_19_1. `app/rutas/analisis_curso.py`: la ruta 30 valida las listas con `mejora._es_lista_de_textos` y `mejora._revisar_categorias` antes de los 409 y las guarda con `mejora._en_orden`, `_VACIAR_LOS_DEMAS` las vacía, la ruta 31 las copia y llama a `mejora._revisar_clasificacion` con `EXIGIR_CLASIFICACION` (`ajustes_de`) después de los dos «Complete…», `_violacion` mapea los tres CHECK nuevos y la ruta 29 y el 201 devuelven las listas. `abet_carga/analisis_curso.py`: `IndicadorDeclarado` con las dos listas, `guardar_declaracion(..., categorias=)` y las consultas de la declaración y del R-17 de una sección. `abet_carga/r18.py`: «Resumen por categorías» suma dos filas «Curso» (causa y acción) al final de cada PI de un curso de varias secciones, sin entrar en los conteos (`_hoja_resumen` recibe el análisis). Los `sort -t_ -k1,1V -k2,2n` de `scripts/api_local.sh`, `scripts/demo_corte1.sh` y `db/pruebas/correr_pruebas.sh` suman `-k3,3n`, porque sin él `V1_19_1__` se ordenaba antes de `V1_19__`. Specs: enmienda del 2026-12-11 en `spec.md`, `plan.md` (AD-340 bis), `tasks.md` (T338, T339, T348 y T357), `specs/features/r18/r18.spec.md` (BR-R18-18, 20, 30 y 35) y los cuatro `.feature`, con 270 escenarios y 412 casos (208 en pytest-bdd, 56 en Vitest y 6 en Playwright).
+- Por qué: pedido de Jefferson del 2026-12-11, «la petición era que se genere en base a la nueva plantilla que nos pasó la profesora claudia, nos faltaba además poder escribir y ver en base a los comentarios de los profesores del curso, y cómo coordinador del curso, este ya podría simplemente comentar de forma más macro, pero con la misma especificación que lo hizo el profesor.» Enmienda de J-173 (antes «No») sobre US-262 a US-264, US-268, US-275 y US-283, FR-146 bis, FR-141 bis y BR-R18-18, 20, 30 y 35.
+- Lo que debe hacer, cómo se probó: pruebas primero (rojas sin el código). `uv run --frozen --no-build pytest -q -p no:cacheprovider` sobre `test_analisis_base_feature.py`, `test_analisis_borrador_y_declaracion_feature.py`, `test_r18_resumen_por_categorias_feature.py` y `test_lectura_gherkin_es.py` en verde. Corrida completa de `tests/aceptacion` con `ABET_FRONT_RAIZ` en un Front de `origin/develop` 5059183 (que ya trae el contrato con las categorías, PR #114): 2303 aprobadas, 17 omitidas y 6 fallos, todos de este cambio y corregidos: tres de `test_analisis_vigencia_feature.py` y uno de `test_r18_curso_listo_feature.py` comparaban la forma exacta de `declaracion.indicadores` sin las listas, uno del preflight del Front (el Front debe ser un repositorio de git) y `cumplimiento.md`, cuya matriz cambiaba porque las líneas Prueba de BR-R18-15, 30 y 35 citaban los títulos renombrados; la matriz regenerada da 32 historias, 237 escenarios, 164 reglas y 0 huecos con el mismo `cumplimiento.md`. Con esos arreglos, la corrida completa de `tests/aceptacion` da 2309 aprobadas y 17 omitidas, sin fallos. `pytest -q tests --ignore=tests/aceptacion`: 2457 aprobadas y 2 omitidas. `bash scripts/preflight.sh`: sin fallas.
+- Lo que no debe hacer, cómo se probó: mutantes, cada uno cae en su escenario. Sin `_revisar_categorias` falla «Una lista inválida se rechaza con 422…»; sin `_revisar_clasificacion` o con la exigencia fija en apagada falla «Con la exigencia encendida, declarar con un PI sin clasificar responde 422 en el análisis del curso»; sin copiar las listas a la declaración falla «…la declaración guarda las categorías de cada PI»; sin vaciar las listas en `_VACIAR_LOS_DEMAS` falla «El guardado siguiente vacía las categorías…»; con las filas «Curso» antes de las de las secciones, sin contar el «Sin clasificar» o en un curso de una sección fallan los escenarios de «Resumen por categorías»; sin `ck_r18_declaracion_pi_clasificacion` falla «La declaración del curso trae las dos listas llenas o las dos vacías»; sin el GRANT de las listas falla el primer escenario de `analisis_base`. Ocho de los quince títulos nuevos de la ruta 30 y 31 repetían los de la spec 017 y se renombraron con «en el análisis del curso», porque la lectura de Gherkin exige títulos únicos.
+- Correcciones: una clave de orden de `_hoja_resumen` para las filas «Curso» nunca se usaba, porque esas filas se agregan después de ordenar, y se quitó tras ver que el mutante equivalente sobrevivía.
+- Cómo se reporta: este commit en `feat/022-categorias-del-curso`, sin PR ni push; sin CHANGELOG (la versión es de K7).
+- Pendiente y siguiente paso: V1_19_1 no está aplicada en ninguna rama de Neon (desde el Windows, con respaldo y `crear_rol_app.sql` enseguida, antes de publicar el Back); el Front de P12 con las casillas de categoría (T357, K6); el `audit.md` T360 con los 270 escenarios; las versiones 0.12.0 y 0.13.0 (K7). El guardián de privacidad de `test_guia_y_privacidad_feature.py` corrió sin casos con el Front de apoyo, porque no traía `origin/develop` como rama; la CI lo corre con el Front real.
+
 
 ### 2026-12-11 10:24 (Lima) · docs/021-j182-subtitulo-del-pi · La enmienda J-182 y AD-327 de la spec 021, con el subtítulo de lo que mide el PI y el motivo de lo provisional
 - Quién: Claude Code (Opus 5.5), líder, sin subagentes en este repositorio. El código y sus pruebas viven en `hotfix/0.12.1` del Front, donde un agente Implementer (Sonnet) cambió el componente y las pruebas, como dice la MEMORIA del Front en la entrada del 2026-12-11 10:22. Una revisión externa de solo lectura con OpenCode (deepseek-v4.1-flash-free) leyó los diffs del Front y de este repositorio, cotejó cada escenario con su prueba y corrió `test_lectura_gherkin_es.py`, sin hallazgos en el código y con dos en estos documentos.
@@ -171,6 +233,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro, `CHANGELOG.md` y el PR de `hotfix/0.11.1` a `main`.
 - Pendiente y siguiente paso: fusionar este PR cuando `main` del Front tenga la 0.12.0; después, el tag `v0.11.1`, la comprobación de Production y el PR de `main` a `develop`.
+
 
 ### 2026-12-11 03:04 (Lima) · test/022-humo-r18 · La API local del humo del R-18 oficial (T356, spec 022)
 - Quién: Claude (Opus 5.5) como líder, con dos workflows:

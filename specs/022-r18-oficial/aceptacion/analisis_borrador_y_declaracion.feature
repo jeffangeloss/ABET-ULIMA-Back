@@ -3,8 +3,17 @@
 # Escenarios de aceptación de US-263, US-264 y US-265 de la spec 022-r18-oficial (épica EP-22, propuesta). La coordinación
 # del curso guarda un borrador del análisis del curso con la ruta 30, lo declara con la ruta 31 y es la única que escribe
 # (J-170). El análisis del curso es la causa y la acción de cada indicador de desempeño (performance indicator, PI), el cuadro
-# A y el cuadro B del R-18 oficial, sin categorías (cambio de diseño 1 y J-173). Las dos rutas copian a las rutas 15 y 16 del
+# A y el cuadro B del R-18 oficial. Las dos rutas copian a las rutas 15 y 16 del
 # análisis por indicador de una carga, con la clave del curso en la consulta y no en el cuerpo (cambio de diseño 3).
+#
+# Enmienda del 2026-12-11 (J-173, K2 a K4). Este archivo decía «sin categorías (cambio de diseño 1 y J-173)». Jefferson pidió el
+# 2026-12-11: «la petición era que se genere en base a la nueva plantilla que nos pasó la profesora claudia, nos faltaba además
+# poder escribir y ver en base a los comentarios de los profesores del curso, y cómo coordinador del curso, este ya podría
+# simplemente comentar de forma más macro, pero con la misma especificación que lo hizo el profesor.» Por eso la coordinación del
+# curso clasifica la causa y la acción de cada PI con las mismas cuatro categorías y las mismas reglas que el profesor en el R-17
+# (spec 017, BR-MEJORA-17 a BR-MEJORA-25). Los escenarios que dicen «sin categorías» se enmiendan, y los escenarios del final del
+# archivo cubren las listas en las rutas 29, 30 y 31 (las claves categorias_causa y categorias_accion de cada indicador, la
+# validación de app/rutas/mejora.py, EXIGIR_CLASIFICACION en la ruta 31 y los CHECK de V1_19_1). La historia no se borra.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes del rango
 # 99000000 a 99999999.
@@ -13,7 +22,8 @@
 # - La ruta 30 es PUT /api/r18/borrador y la ruta 31 es POST /api/r18/declaracion, las dos con periodo y asignatura en la
 #   consulta, obligatorios (un periodo ausente da el mismo 422 que uno mal formado) y sin periodo por omisión. La ruta 29 es
 #   GET /api/r18, que lee el borrador y la declaración vigente. Las claves de sus respuestas son propuesta de plan.md.
-# - El cuerpo de la ruta 30 es {"version": n, "indicadores": [{"pi", "tipo", "causa", "accion"}]}, con versión 0 para el primer
+# - El cuerpo de la ruta 30 es {"version": n, "indicadores": [{"pi", "tipo", "causa", "accion", "categorias_causa", "categorias_accion"}]}
+#   (las dos listas son opcionales desde la enmienda del 2026-12-11, y una clave ausente es la lista vacía), con versión 0 para el primer
 #   guardado, y su respuesta es 200 con la versión nueva y actualizado_en en hora de Lima (app/rutas/mejora.py:522). El cuerpo
 #   de la ruta 31 es {"version": n} y su respuesta es 201 con declarada_en e indicadores (app/rutas/mejora.py:597-601). Un
 #   409 de versión trae además el borrador vigente, como Rechazo en app/rutas/mejora.py:170-177.
@@ -93,7 +103,7 @@ Característica: Borrador y declaración del análisis del curso
   Escenario: Otra cuenta de la coordinación del curso lee el mismo borrador
     Dado que "direccion.amb@example.invalid" guardó el borrador de 999001 en la versión 1
     Cuando "coordinacion.curso@example.invalid" pide la ruta 29 de 999001 en 2026-2
-    Entonces borrador trae la versión 1 y los textos guardados en los PI 1.1 y 2.1
+    Entonces borrador trae la versión 1 y los textos guardados en los PI 1.1 y 2.1, con sus listas de categorías vacías
     Y puede_editar es verdadero
 
   @spec022 @corte1 @US-263
@@ -181,11 +191,11 @@ Característica: Borrador y declaración del análisis del curso
 
     Ejemplos:
       | cuerpo                                                                         | detail                                                |
-      | el PI 2.1 con una clave categorias_causa ["ALUMNOS"]                           | «El cuerpo trae claves que esta ruta no admite.»      |
+      | el PI 2.1 con una clave estado "ABIERTO"                                       | «El cuerpo trae claves que esta ruta no admite.»      |
       | una clave carga_id en la raíz del cuerpo                                       | «El cuerpo trae claves que esta ruta no admite.»      |
       | el PI 2.1 dos veces                                                            | «Cada indicador va una sola vez en el cuerpo.»        |
       | el texto «no es json»                                                          | «La petición no tiene la forma esperada.»             |
-    # sin categorías en el análisis del curso (cambio de diseño 1)
+    # enmienda del 2026-12-11: categorias_causa y categorias_accion ya son claves del indicador, así que la clave ajena del caso es otra
 
   @spec022 @corte1 @US-263
   Esquema del escenario: Con un R-17 pendiente, reglas distintas o cargas de varias carreras la coordinación no guarda borrador
@@ -225,7 +235,7 @@ Característica: Borrador y declaración del análisis del curso
   Escenario: La coordinación declara el análisis completo del curso
     Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el borrador está en la versión 3 con los textos del borrador completo
     Cuando "coordinacion.curso@example.invalid" envía la ruta 31 con periodo "2026-2", asignatura "999001" y versión 3
-    Entonces la respuesta es 201 con declarada_en en hora de Lima y los indicadores 1.1 y 2.1 con su tipo, su causa y su acción
+    Entonces la respuesta es 201 con declarada_en en hora de Lima y los indicadores 1.1 y 2.1 con su tipo, su causa, su acción y las dos listas de categorías vacías
     Y abet.r18_declaracion trae una fila de 999001 con version_borrador 3 y declarada_por igual al usuario_id de la cuenta
     Y abet.r18_declaracion_pi trae el PI 1.1 con tipo BUENA_PRACTICA, logro_pct 75.0, meta_pct 70.0 y semáforo VERDE
     # 30 de 40 = 75,0 %
@@ -459,3 +469,184 @@ Característica: Borrador y declaración del análisis del curso
       | ruta                  |
       | la ruta 30            |
       | la ruta 31            |
+
+
+  # ------------------------------------------------------------------------------------------------------------------------
+  # Enmienda del 2026-12-11 (J-173, K2 a K4). La coordinación del curso clasifica con las cuatro categorías del R-17. «Sin
+  # clasificar» es una lista vacía. El catálogo, en su orden, es CONTENIDO, METODOLOGIA, ALUMNOS y ARTICULACION_CURRICULAR
+  # (abet_carga/categorias.py). La ruta 30 reusa la validación de app/rutas/mejora.py (_revisar_categorias y _en_orden) y la
+  # ruta 31 reusa _revisar_clasificacion, así que los mensajes son los de las rutas 15 y 16.
+  # ------------------------------------------------------------------------------------------------------------------------
+
+  @spec022 @corte1 @US-263
+  Escenario: La coordinación guarda las categorías de la causa y de la acción y la ruta 29 las devuelve
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el curso no tiene borrador
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 1.1 con categorias_causa ["CONTENIDO"] y categorias_accion ["METODOLOGIA", "ALUMNOS"]
+    Entonces la respuesta es 200 con versión 1
+    Y abet.r18_borrador_pi guarda en el PI 1.1 categorias_causa ["CONTENIDO"] y categorias_accion ["METODOLOGIA", "ALUMNOS"]
+    Y la ruta 29 de 999001 trae en el borrador, para el PI 1.1, categorias_causa ["CONTENIDO"] y categorias_accion ["METODOLOGIA", "ALUMNOS"]
+
+  @spec022 @corte1 @US-263
+  Escenario: Las categorías se guardan en el orden del catálogo aunque lleguen desordenadas
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el curso no tiene borrador
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 2.1 con categorias_causa ["ALUMNOS", "CONTENIDO"] y categorias_accion ["ARTICULACION_CURRICULAR", "METODOLOGIA"]
+    Entonces la respuesta es 200 con versión 1
+    Y abet.r18_borrador_pi guarda en el PI 2.1 categorias_causa ["CONTENIDO", "ALUMNOS"] y categorias_accion ["METODOLOGIA", "ARTICULACION_CURRICULAR"]
+    Y la ruta 29 de 999001 trae en el borrador, para el PI 2.1, categorias_causa ["CONTENIDO", "ALUMNOS"] y categorias_accion ["METODOLOGIA", "ARTICULACION_CURRICULAR"]
+
+  @spec022 @corte1 @US-263
+  Escenario: El borrador del curso admite una sola lista llena y un PI sin categorías
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el curso no tiene borrador
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 1.1 con categorias_causa ["ALUMNOS"] y categorias_accion []
+    Entonces la respuesta es 200 con versión 1
+    Y abet.r18_borrador_pi guarda en el PI 1.1 categorias_causa ["ALUMNOS"] y categorias_accion []
+    Y la ruta 29 de 999001 trae en el borrador, para el PI 1.1, categorias_causa ["ALUMNOS"] y categorias_accion []
+    # J-117. El borrador es parcial, y la exigencia de clasificar es de la declaración
+
+  @spec022 @corte1 @US-263
+  Escenario: El guardado siguiente vacía las categorías del PI que ya no viaja y las de un PI sin la clave
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 trae los PI 1.1 y 2.1 clasificados
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 1 y solo el PI 1.1 con su causa y su acción
+    Entonces la respuesta es 200 con versión 2
+    Y abet.r18_borrador_pi guarda en el PI 2.1 categorias_causa [] y categorias_accion []
+    Y abet.r18_borrador_pi guarda en el PI 1.1 categorias_causa [] y categorias_accion []
+    # como _VACIAR_LOS_DEMAS de la ruta 15, que también limpia las listas (app/rutas/mejora.py:141-144)
+
+  @spec022 @corte1 @US-263
+  Esquema del escenario: Una lista inválida se rechaza con 422, sin repetir el valor y sin cambiar nada en el análisis del curso
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 2.1 con <lista>
+    Entonces la respuesta es 422 con el detail <detail>
+    Y abet.r18_borrador no trae filas de 999001
+    Y la respuesta no repite ninguna categoría enviada
+
+    Ejemplos:
+      | lista                                                                   | detail                                          |
+      | categorias_causa ["alumnos"] y categorias_accion []                     | «La categoría no pertenece al catálogo.»        |
+      | categorias_causa [] y categorias_accion ["OTRA"]                        | «La categoría no pertenece al catálogo.»        |
+      | categorias_causa ["ALUMNOS", "ALUMNOS"] y categorias_accion []          | «Cada categoría va una sola vez en cada lista.» |
+      | categorias_causa [] y categorias_accion ["CONTENIDO", "CONTENIDO", "ALUMNOS"] | «Cada categoría va una sola vez en cada lista.» |
+      | categorias_causa "ALUMNOS" y categorias_accion []                       | «La petición no tiene la forma esperada.»       |
+      | categorias_causa [] y categorias_accion [1]                             | «La petición no tiene la forma esperada.»       |
+
+  @spec022 @corte1 @US-263
+  Escenario: La validación de las categorías va antes del 409 de un R-17 pendiente
+    Dado que la 903 de 999001 tiene su carga 503 sin declaración vigente del R-17, y las otras tienen R-17 completo
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 2.1 con categorias_causa ["OTRA"] y categorias_accion []
+    Entonces la respuesta es 422 con el detail «La categoría no pertenece al catálogo.»
+    Y abet.r18_borrador no trae filas de 999001
+    # el 422 del cuerpo manda sobre los 409 del curso, como en la ruta 15 sobre el 409 de la carga no publicada (app/rutas/mejora.py:11-13)
+
+  @spec022 @corte1 @US-263
+  Escenario: Una categoría que la API deja pasar y el CHECK rechaza sale como 422 y no como 500 en el análisis del curso
+    Dado que la revisión de categorías de la API está desactivada en la prueba y las tres secciones de 999001 tienen el R-17 completo
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 0 y el PI 2.1 con categorias_causa ["OTRA"] y categorias_accion []
+    Entonces la respuesta es 422 con el detail «La categoría no pertenece al catálogo.»
+    Y el registro de abet.api trae una línea ERROR con evento=borrador_r18_rechazado, sqlstate=23514 y restriccion=ck_r18_borrador_pi_categorias
+    Y ninguna línea del registro trae «OTRA»
+    Y abet.r18_borrador no trae filas de 999001
+
+  @spec022 @corte1 @US-264
+  Esquema del escenario: Con la exigencia encendida, declarar con un PI sin clasificar responde 422 en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 1
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Y que el borrador de 999001 trae <clasificacion>
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 422 con el detail «Clasifique la causa y la acción de cada indicador con al menos una categoría.»
+    Y abet.r18_declaracion no trae filas de 999001
+    Y la respuesta no repite ninguna categoría enviada
+
+    Ejemplos:
+      | clasificacion                                                                |
+      | el PI 1.1 clasificado y el PI 2.1 sin categorías                             |
+      | el PI 1.1 clasificado y el PI 2.1 solo con categorias_causa ["ALUMNOS"]      |
+
+  @spec022 @corte1 @US-264
+  Escenario: Con la exigencia encendida, la declaración guarda las categorías de cada PI, también en una buena práctica en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 1
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Y que el borrador de 999001 trae los PI 1.1 y 2.1 clasificados
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 201 con las categorías de los PI 1.1 y 2.1
+    Y abet.r18_declaracion_pi guarda en el PI 1.1 categorias_causa ["METODOLOGIA"] y categorias_accion ["CONTENIDO", "METODOLOGIA"]
+    Y abet.r18_declaracion_pi guarda en el PI 2.1 categorias_causa ["ALUMNOS"] y categorias_accion ["METODOLOGIA"]
+    # el PI 1.1 es BUENA_PRACTICA y el 2.1 OPORTUNIDAD_MEJORA, y los dos llevan las dos listas llenas
+
+  @spec022 @corte1 @US-264
+  Escenario: Con la exigencia apagada, declarar sin categorías se admite y deja las listas vacías en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 0
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 201 con las listas de categorías vacías en los PI 1.1 y 2.1
+    Y abet.r18_declaracion_pi guarda en el PI 1.1 categorias_causa [] y categorias_accion []
+    Y abet.r18_declaracion_pi guarda en el PI 2.1 categorias_causa [] y categorias_accion []
+
+  @spec022 @corte1 @US-264
+  Escenario: Con la exigencia apagada, un PI con una sola lista llena responde el mismo 422 en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 0
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Y que el borrador de 999001 trae el PI 1.1 clasificado y el PI 2.1 solo con categorias_causa ["ALUMNOS"]
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 422 con el detail «Clasifique la causa y la acción de cada indicador con al menos una categoría.»
+    Y abet.r18_declaracion no trae filas de 999001
+
+  # El orden de la ruta 16 (app/rutas/mejora.py:565-575). El 422 de la clasificación va después de «Complete la causa y la acción de
+  # cada indicador.» y antes del 422 de «no cabe en su renglón».
+  @spec022 @corte1 @US-264
+  Esquema del escenario: El 422 de la clasificación va después de «Complete la causa y la acción» y antes del 422 de cabida en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 1
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con <borrador>
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 422 con el detail <detail>
+    Y abet.r18_declaracion no trae filas de 999001
+
+    Ejemplos:
+      | borrador                                                                         | detail                                                                                                |
+      | la causa del PI 2.1 vacía y ninguna categoría                                    | «Complete la causa y la acción de cada indicador.»                                                    |
+      | 36 viñetas de una línea en la acción del PI 2.1 y ninguna categoría              | «Clasifique la causa y la acción de cada indicador con al menos una categoría.»                       |
+      | 36 viñetas de una línea en la acción del PI 2.1 y los dos PI clasificados        | «El análisis del PI 2.1 no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. Acorte su causa o su acción.» |
+
+  @spec022 @corte1 @US-264
+  Escenario: Una declaración a medias que la API deja pasar y el CHECK rechaza sale como 422 y no como 500 en el análisis del curso
+    Dado que EXIGIR_CLASIFICACION vale 0 y la revisión de la clasificación de la API está desactivada en la prueba
+    Y que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Y que el borrador de 999001 trae el PI 1.1 clasificado y el PI 2.1 solo con categorias_causa ["ALUMNOS"]
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y versión 3
+    Entonces la respuesta es 422 con el detail «Clasifique la causa y la acción de cada indicador con al menos una categoría.»
+    Y el registro de abet.api trae una línea ERROR con evento=declaracion_r18_rechazada, sqlstate=23514 y restriccion=ck_r18_declaracion_pi_clasificacion
+    Y ninguna línea del registro trae «ALUMNOS»
+    Y abet.r18_declaracion no trae filas de 999001
+
+  @spec022 @corte1 @US-264
+  Escenario: La ruta 29 trae las categorías del borrador y de la declaración, y reclasificar el borrador no desactualiza la declaración
+    Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2
+    Y que el borrador de 999001 está en la versión 3 con los textos del borrador completo
+    Y que el borrador de 999001 trae los PI 1.1 y 2.1 clasificados
+    Y que 999001 tiene su análisis declarado con la versión 3 del borrador
+    Y que después el borrador de 999001 pasa a la versión 4 con el PI 2.1 en categorias_causa ["ARTICULACION_CURRICULAR"] y categorias_accion ["CONTENIDO"]
+    Cuando "coordinacion.curso@example.invalid" pide la ruta 29 de 999001 en 2026-2
+    Entonces declaracion trae en el PI 2.1 categorias_causa ["ALUMNOS"] y categorias_accion ["METODOLOGIA"]
+    Y borrador trae en el PI 2.1 categorias_causa ["ARTICULACION_CURRICULAR"] y categorias_accion ["CONTENIDO"]
+    Y desactualizada es falso
+    # BR-R18-21 no cambia. La vigencia compara las secciones, las cargas, los R-17 y las cifras, y las categorías no entran en la foto
+
+  @spec022 @corte1 @US-264
+  Esquema del escenario: En un curso de una sección la ruta 29 trae las categorías que el profesor declaró en su R-17
+    Dado que 999002 tiene solo la sección 901 con su R-17 completo
+    Y que el profesor de 999002 <declaracion>
+    Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
+    Entonces la respuesta trae una_seccion verdadero
+    Y declaracion trae en el PI 2.1 categorias_causa <causa> y categorias_accion <accion>
+    Y borrador es nulo
+
+    Ejemplos:
+      | declaracion                                                                       | causa       | accion                       |
+      | clasificó el PI 2.1 con ALUMNOS en la causa y CONTENIDO y METODOLOGIA en la acción | ["ALUMNOS"] | ["CONTENIDO", "METODOLOGIA"] |
+      | declaró el PI 2.1 sin clasificar                                                  | []          | []                           |
