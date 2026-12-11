@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/023-cierre-y-0.13.0`, en la copia `wt/back-casilla-vacia`, desde `origin/develop` 7ac0582 (PR #128 de la 023, fusionado el 2026-12-11 a las 14:48)
-- **Versión publicada**: 0.12.0 en `main` (8abf3ac, PR #139) y en Production desde el 2026-12-11 13:32, con el tag `v0.12.0`, y Neon principal en Flyway 1.20 desde las 14:52 (T465 de la 023, según el `installed_on` de Flyway), con la regla 3 guardada a las 14:54. El Front tiene la 0.13.0 en `main` (6f0d41a, PR #125) y en Production desde las 13:33, con el tag `v0.13.0`.
-- **Último cambio**: la versión 0.13.0 con T460 a T465 de la 023, V1_20 y la regla 3 en las dos ramas de Neon (entrada del 2026-12-11 14:58). Antes: `origin/develop` 55ead09 fusionado en la rama de la 023 (entrada del 2026-12-11 14:13). Antes: `origin/develop` 86729e2 fusionado en la rama de la 023 (4ca46e1, entrada de las 14:01). Antes: los arreglos de la revisión T427 del Back (7d95361, entrada de las 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
-- **En curso**: el PR de la versión 0.13.0 hacia `develop` y después el de `develop` a `main`. Vercel volvió a tener cupo: la vista previa del Front de `develop` (5724889) se publicó a las 15:01 con un despliegue pedido por la API.
-- **Siguiente paso**: fusionar la 0.13.0 en `develop` y en `main` con el tag `v0.13.0`, después el Front 0.14.0 en `main`, publicar los dos en Production con `herramientas_neon/publicar_produccion_reintento.sh` (primero el Back) y cerrar T466 con el informe de lo que cambia para Química (J-180).
+- **Rama de trabajo**: `docs/023-produccion`, en la copia `wt/back-casilla-vacia`, desde `origin/develop` 8c38e6c (PR #141, fusionado el 2026-12-11 a las 15:18)
+- **Versión publicada**: 0.13.0 en `main` (46530be, PR #142) y en Production desde el 2026-12-11 15:41, con el tag `v0.13.0`, y Neon principal en Flyway 1.20 desde las 14:52 (T465 de la 023, según el `installed_on` de Flyway), con la regla 3 guardada a las 14:54. El Front tiene la 0.14.0 en `main` (73d4ec5, PR #129) y en Production desde las 15:55, con el tag `v0.14.0`.
+- **Último cambio**: la spec 023 en Production y el informe de cierre T466 (entrada del 2026-12-11 16:09). Antes: la versión 0.13.0 con T460 a T465 de la 023, V1_20 y la regla 3 en las dos ramas de Neon (entrada del 2026-12-11 14:58). Antes: `origin/develop` 55ead09 fusionado en la rama de la 023 (entrada del 2026-12-11 14:13). Antes: `origin/develop` 86729e2 fusionado en la rama de la 023 (4ca46e1, entrada de las 14:01). Antes: los arreglos de la revisión T427 del Back (7d95361, entrada de las 14:00). Antes: `origin/develop` 0e24f0e fusionado en la rama de la 023 (entrada del 2026-12-11 12:26). Antes: la base «en V1_18» de los escenarios de V1_20 vuelve a V1_18 (3852c7c, entrada de las 12:18), `origin/develop` d100271 fusionado en la rama de la 023 (c4b599f, entrada de las 11:55) y el código de la spec 023 en el Back (V1_20, la vista con NO_SE_ADMITE, el guion de la regla 3 y el rechazo NIVEL_VACIO).
+- **En curso**: este PR de documentación, que cierra la spec 023.
+- **Siguiente paso**: el merge de este PR. De la 023 no queda nada abierto, y la siguiente spec la elige Jefferson.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.14.0 en `develop`, 5724889, PR #128 del Front, y 0.13.0 en `main`, con el tag `v0.13.0` sobre 6f0d41a, PR #125) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.14.0 en `main`, con el tag `v0.14.0` sobre 73d4ec5, PR #129, y en `develop`, 5724889) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 16:09 (Lima) · docs/023-produccion · La spec 023 en Production, con el Back 0.13.0 y el Front 0.14.0
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 023.
+- Qué cambió: `specs/023-notas-completas/tasks.md` marca T466, y `audit.md` suma «T466 · Informe de cierre», las corridas de CI de los PR #142 y #129 a `main` y la llegada a Production en su introducción. «Pendiente y riesgo» queda sin tareas abiertas. En Production están el Back 0.13.0 (`main` 46530be, PR #142, tag `v0.13.0`) desde las 15:41 y el Front 0.14.0 (`main` 73d4ec5, PR #129, tag `v0.14.0`) desde las 15:55.
+- Por qué: T466 de la spec 023 (US-293) y J-180, que pide decir qué cambia para Química.
+- Lo que debe hacer, cómo se probó: `herramientas_neon/comprobar_produccion_sin_claves.sh` con «Algunas filas traen una celda de PI sin nivel» terminó a las 15:57 sin faltas, con los dos alias de Production en `main`. Las dos corridas de `pruebas` del PR #142 dieron «RESULTADO: todo pasó» y 4847 aprobadas y 21 omitidas.
+- Lo que no debe hacer, cómo se probó: la consulta de solo lectura de las 15:59 da en las dos ramas de Neon 0 mediciones SIN_EVIDENCIA, 0 rechazos NIVEL_VACIO y 0 cargas desde las 14:48, así que nadie subió nada entre las 15:41 y las 15:55, cuando el Front de Production todavía no tenía el consejo de NIVEL_VACIO.
+- Correcciones: las Clarifications de `spec.md` preveían el rechazo de Química después del 2026-12-12. Llegó el 2026-12-11, porque V1_19 entró antes con la 022, y el informe de cierre lo dice.
+- Cómo se reporta: este registro, `tasks.md`, `audit.md` y el PR.
+- Pendiente y siguiente paso: nada de la 023.
 
 ### 2026-12-11 14:58 (Lima) · chore/023-cierre-y-0.13.0 · V1_20 y la regla 3 en las dos ramas de Neon, y la versión 0.13.0
 - Quién: Claude Code (Opus 5.5), con un workflow de verificación de dos agentes que intentaron refutar cada afirmación del diff, uno con Sonnet para los hechos de Neon, CI y fusiones y otro con Opus para el código y las reglas.
