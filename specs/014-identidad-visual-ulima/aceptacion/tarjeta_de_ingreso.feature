@@ -8,7 +8,8 @@
 # escenarios es un texto de prueba que no pertenece a ninguna cuenta.
 #
 # Vocabulario de los pasos.
-# - La sigla es «ABET» y la frase «Carga del R-17», que salen del nombre del sistema «ABET ULIMA, carga del R-17».
+# - La sigla es «ABET» y la frase «Carga del R-17», que salen del nombre que tuvo el sistema hasta el 2026-12-11,
+#   «ABET ULIMA, carga del R-17». Desde J-183 la cabecera de la sesión dice solo «ABET ULIMA».
 # - «marca» es el naranja #FF5117 de la universidad, que solo decora (J-89).
 # - El párrafo de D-85 es «Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o
 #   la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.» (US-166 de la spec 018).
@@ -30,11 +31,13 @@ Característica: P1 en una tarjeta centrada, como el ingreso de IQBF
     Y el título de nivel 1 "Ingreso" recibe el foco y está oculto a la vista
     Pero la imagen no es un enlace ni toma el foco
 
+  # Cambio del 2026-12-11 (J-183). El nombre del sistema es «ABET ULIMA». El paso decía, hasta el 2026-12-10, el texto
+  # «ABET ULIMA, carga del R-17». El título del escenario no cambia.
   @spec014 @corte1 @US-288 @delegado_a_vitest
   Escenario: P1 no muestra el encabezado común ni el borde de la página
     Dado ninguna sesión abierta
     Cuando se abre P1
-    Entonces la página no tiene encabezado ni el texto "ABET ULIMA, carga del R-17"
+    Entonces la página no tiene encabezado ni el texto "ABET ULIMA"
     Y la raíz de la página no lleva el borde marca
     Pero después de ingresar como "docente701@example.invalid", P2 muestra el encabezado común con el logo, el borde marca y "Salir"
 

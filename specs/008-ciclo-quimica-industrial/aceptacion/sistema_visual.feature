@@ -67,11 +67,13 @@ Característica: Sistema visual claro, accesible y usable en cualquier pantalla
 
   # Cambio del 2026-12-10 (spec 020, N-01, J-158). El título de P6 dice «Student Outcome (SO)». El título del escenario no cambia.
   # Su paso decía, hasta el 2026-12-09, «Mis logros por SO».
+  # Cambio del 2026-12-11 (spec 014, J-183). El nombre del sistema es «ABET ULIMA». El paso decía, hasta el 2026-12-10,
+  # «ABET ULIMA, carga del R-17». El título del escenario no cambia.
   @spec008 @corte1 @US-81 @delegado_a_vitest
   Escenario: Los rótulos fijados no cambian con el rediseño
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR"
     Cuando se recorren Ingreso, P2, P3, P4, P5 y P6
-    Entonces siguen los textos «ABET ULIMA, carga del R-17», «Mis secciones», «Subir export», «Antes de subir», «Resultado de la carga», «Volver a mis secciones», «Sin carga», «Descargar R-17» y «Mis logros por Student Outcome (SO)»
+    Entonces siguen los textos «ABET ULIMA», «Mis secciones», «Subir export», «Antes de subir», «Resultado de la carga», «Volver a mis secciones», «Sin carga», «Descargar R-17» y «Mis logros por Student Outcome (SO)»
     Y las pruebas de Vitest de la spec 007 pasan sin cambios, salvo las que nombra FR-019
 
   # Cambio del 2026-12-10 (spec 020, G2-051, J-158). El primer paso de la tarjeta dice «Subir el export de Blackboard». El título del
