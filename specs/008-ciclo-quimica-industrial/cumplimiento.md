@@ -170,6 +170,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-14 | r17 | 15 | Ninguna | Con escenario |
 | BR-R17-15 | r17 | 15 | Ninguna | Con escenario |
 | BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
+| BR-R17-17 | r17 | 3 | test_us_301_un_fragmento_sin_id_hace_fallar_la_generacion_y_no_deja_libro, test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version, tests/test_r17.py, tests/test_plantilla_r18.py | Con escenario |
 | BR-R18-01 | r18 | 2 | tests/rutas_registradas.py, tests/test_rutas_protegidas.py | Con escenario |
 | BR-R18-02 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-03 | r18 | 3 | Ninguna | Con escenario |
