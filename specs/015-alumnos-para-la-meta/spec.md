@@ -75,6 +75,8 @@ Como profesor que acaba de subir su export, quiero leer arriba del resultado, en
 
 > **Cambio del 2026-12-10, spec 021 (US-242, J-161).** Las tarjetas de la meta salen de P4, y «Cómo va su sección» queda con el aviso de rechazos, la tabla de niveles, el texto provisional y la leyenda del semáforo. De esta historia sigue vigente solo el orden de la sección antes de «Rechazos» y de la constancia, con el escenario ««Cómo va su sección» va antes de los rechazos y abre con la tabla de niveles». La frase de alumnos pasa al panel de cada PI del análisis (US-247 de la spec 021).
 
+> **Cambio del 2026-12-11, spec 021 (J-181, US-300).** P4 vuelve a dibujar una tarjeta por PI en «Cómo va su sección», pero es la tarjeta del logro de P6, con su barra y sin «Sección N de CÓDIGO». Las tarjetas de la meta y su rejilla de cuadritos siguen retiradas. El escenario del orden de la sección pasa a llamarse ««Cómo va su sección» va antes de los rechazos y abre con la barra del logro de cada PI», y la nota anterior lo nombra con su título de entonces, «… abre con la tabla de niveles».
+
 ---
 
 ### US-126: El aviso de los alumnos que no entran en el resultado (Priority: P1)

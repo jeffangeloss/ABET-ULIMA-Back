@@ -151,6 +151,8 @@ Como profesor nuevo en la medición ABET, quiero leer una vez en cada pantalla q
 
 > **Cambio del 2026-12-10, spec 021 (US-242).** La lista de tarjetas sale de P4, así que su nombre accesible desaparece y queda la glosa del encabezado de la tabla de niveles. El escenario «P4 explica el PI en el encabezado de la tabla y en el nombre de la lista de tarjetas» pasa a llamarse «P4 explica el PI en el encabezado de la tabla de niveles».
 
+> **Cambio del 2026-12-11, spec 021 (J-181, US-300).** La sección de P4 vuelve a tener una lista, la de la tarjeta del logro de cada PI, con el nombre accesible «El logro de cada Indicador de Desempeño (PI) frente a la meta». La glosa del encabezado de la tabla sigue siendo la única que explica el PI en esa sección, y el escenario «P4 explica el PI en el encabezado de la tabla de niveles» suma el paso de la única lista.
+
 ---
 
 ### US-226: El export lleva «de Blackboard» en su primera aparición y un solo nombre después (Priority: P2)

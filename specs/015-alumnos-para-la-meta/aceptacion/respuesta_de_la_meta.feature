@@ -30,6 +30,10 @@
 # colores forzados y sus marcas llegan a 3 a 1». Los reemplazan US-242 y US-247 de
 # specs/021-p4-tabla-y-pestanas/aceptacion/tabla_sola.feature y cifras_junto_a_la_escritura.feature. Este archivo
 # conserva el escenario del orden de la sección, que sigue vigente con otro título y otros pasos.
+#
+# Cambio del 2026-12-11 (spec 021, J-181, US-300). P4 vuelve a dibujar una tarjeta por PI en «Cómo va su sección», pero es la
+# tarjeta del logro de P6, con su barra y sin «Sección N de CÓDIGO», y no las tarjetas de la meta ni su rejilla de cuadritos,
+# que siguen retiradas. El escenario de este archivo cambia otra vez de título y de pasos, con su comentario fechado.
 
 Característica: La respuesta de la meta arriba del resultado de la carga
   Como profesor que acaba de subir su export, quiero leer cómo va mi sección arriba del resultado, antes de los
@@ -39,10 +43,14 @@ Característica: La respuesta de la meta arriba del resultado de la carga
   # rechazos y abre con una tarjeta por PI», y sus pasos, «abre con la franja provisional y con tres tarjetas, 5.1, 5.2 y 5.3, en
   # ese orden, antes de la tabla de niveles» y «las tres dicen «No llegó a la meta de 80 %», con 6 de 10, 6 de 10 y 7 de 10 alumnos
   # en nivel 3 o más».
+  # Cambio del 2026-12-11 (spec 021, J-181). La sección abre con la lista de tarjetas del logro, entre el aviso y la tabla. El título
+  # decía ««Cómo va su sección» va antes de los rechazos y abre con la tabla de niveles», y su último paso, «Y la sección no trae
+  # tarjetas de la meta».
   @spec015 @corte1 @US-125 @delegado_a_vitest
-  Escenario: «Cómo va su sección» va antes de los rechazos y abre con la tabla de niveles
+  Escenario: «Cómo va su sección» va antes de los rechazos y abre con la barra del logro de cada PI
     Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_con_error.xlsx", con la fila 3 rechazada
     Cuando abre «Resultado de la carga» de esa carga
     Entonces la sección «Cómo va su sección» va antes de «Rechazos» y de la constancia
-    Y dentro de ella el aviso de rechazos va antes de la tabla de niveles, que trae 5.1, 5.2 y 5.3 en ese orden
-    Y la sección no trae tarjetas de la meta
+    Y dentro de ella el aviso de rechazos va antes de la lista «El logro de cada Indicador de Desempeño (PI) frente a la meta», que va antes de la tabla de niveles
+    Y la lista trae una tarjeta del logro por cada PI, 5.1, 5.2 y 5.3, en ese orden, y la tabla trae los mismos tres PI
+    Y la sección no trae tarjetas de la meta, ni rejilla de cuadritos

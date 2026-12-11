@@ -122,9 +122,11 @@ HISTORIAS_DE_LA_SPEC_020 = {"cifras_con_su_unidad": (223,), "constancia_y_enlace
                             "siglas_y_export": (225, 226)}
 SPEC_020_DIR = "specs/020-textos-sin-ia/aceptacion"
 SPEC_020 = tuple(f"{SPEC_020_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_020)
-# Los seis archivos de la spec 021, con las historias que spec.md asigna a cada uno (T230 de su tasks.md).
+# Los siete archivos de la spec 021, con las historias que spec.md asigna a cada uno (T230 de su tasks.md y, desde el
+# 2026-12-11, T283 con barra_del_logro y US-300 de J-181).
 HISTORIAS_DE_LA_SPEC_021 = {"descripcion_del_pi": (240, 241), "tabla_sola": (242,), "pestanas_por_pi": (243, 244),
-                            "documentos": (245,), "columna_centrada": (246,), "cifras_junto_a_la_escritura": (247,)}
+                            "documentos": (245, 300), "columna_centrada": (246,), "cifras_junto_a_la_escritura": (247,),
+                            "barra_del_logro": (300,)}
 SPEC_021_DIR = "specs/021-p4-tabla-y-pestanas/aceptacion"
 SPEC_021 = tuple(f"{SPEC_021_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_021)
 # Los doce archivos de la spec 022, con las historias que spec.md asigna a cada uno (T310 de su tasks.md).
@@ -709,6 +711,12 @@ class _EscenariosDeCifrasJuntoALaEscritura:
     scenarios(f"{SPEC_021_DIR}/cifras_junto_a_la_escritura.feature")
 
 
+class _EscenariosDeBarraDelLogro:
+    """Funciones que scenarios() arma para barra_del_logro.feature (spec 021, J-181) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_021_DIR}/barra_del_logro.feature")
+
+
 class _EscenariosDeR18CursoListo:
     """Funciones que scenarios() arma para r18_curso_listo.feature (spec 022) con la ruta relativa a la raíz."""
 
@@ -819,7 +827,7 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeNivelEnP3YConstancia, _EscenariosDeRespuestaDeLaMetaSinExcedente, _EscenariosDeSiglasYExport), strict=True)),
             **dict(zip(SPEC_021, (_EscenariosDeDescripcionDelPi, _EscenariosDeTablaSola, _EscenariosDePestanasPorPi,
                                   _EscenariosDeDocumentos021, _EscenariosDeColumnaCentrada,
-                                  _EscenariosDeCifrasJuntoALaEscritura), strict=True)),
+                                  _EscenariosDeCifrasJuntoALaEscritura, _EscenariosDeBarraDelLogro), strict=True)),
             **dict(zip(SPEC_022, (_EscenariosDeR18CursoListo, _EscenariosDeAnalisisBase,
                                   _EscenariosDeAnalisisBorradorYDeclaracion, _EscenariosDeAnalisisVigencia,
                                   _EscenariosDeR18DescargaOficial, _EscenariosDeR18Plantilla,
@@ -1573,11 +1581,13 @@ def test_cada_escenario_de_pytest_bdd_de_la_spec_020_tiene_su_paso() -> None:
     assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []
 
 
-def test_la_spec_021_trae_47_escenarios_con_56_casos_4_van_a_pytest_bdd_34_a_vitest_y_9_a_playwright() -> None:
+def test_la_spec_021_trae_54_escenarios_con_65_casos_4_van_a_pytest_bdd_40_a_vitest_y_10_a_playwright() -> None:
     # T230 de specs/021-p4-tabla-y-pestanas/tasks.md. Cada escenario lleva @spec021, @corte1 y una sola historia de las que
     # spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a Playwright, nunca a dos. Los cuatro de pytest-bdd son los
     # de la ruta 13 de US-241, y las ocho historias, de US-240 a US-247, tienen al menos un escenario. Ningún título de la
-    # 021 se repite en el archivo de otra spec.
+    # 021 se repite en el archivo de otra spec. Cambio del 2026-12-11 (J-181, T283). Suma barra_del_logro.feature, con 6
+    # escenarios y 8 casos, y un escenario en documentos.feature, así que pasa de 47 escenarios con 56 casos a 54 con 65, de 34
+    # a 40 en Vitest (de 41 a 48 casos) y de 9 a 10 en Playwright (de 11 a 13 casos), y US-300 es la novena historia.
     escenarios, casos, historias = 0, 0, set()
     por_archivo: dict[str, int] = {}
     destinos = {"pytest-bdd": 0, "vitest": 0, "playwright": 0}
@@ -1599,12 +1609,12 @@ def test_la_spec_021_trae_47_escenarios_con_56_casos_4_van_a_pytest_bdd_34_a_vit
             casos_por_destino[destino] += propios
             if destino == "pytest-bdd":
                 del_back.append(escenario.name)
-    assert (escenarios, casos) == (47, 56), (escenarios, casos)
-    assert por_archivo == {"descripcion_del_pi": 9, "tabla_sola": 6, "pestanas_por_pi": 15, "documentos": 3,
-                           "columna_centrada": 6, "cifras_junto_a_la_escritura": 8}
-    assert destinos == {"pytest-bdd": 4, "vitest": 34, "playwright": 9}, destinos
-    assert casos_por_destino == {"pytest-bdd": 4, "vitest": 41, "playwright": 11}, casos_por_destino
-    assert historias == {f"US-{n}" for n in range(240, 248)}
+    assert (escenarios, casos) == (54, 65), (escenarios, casos)
+    assert por_archivo == {"descripcion_del_pi": 9, "tabla_sola": 6, "pestanas_por_pi": 15, "documentos": 4,
+                           "columna_centrada": 6, "cifras_junto_a_la_escritura": 8, "barra_del_logro": 6}
+    assert destinos == {"pytest-bdd": 4, "vitest": 40, "playwright": 10}, destinos
+    assert casos_por_destino == {"pytest-bdd": 4, "vitest": 48, "playwright": 13}, casos_por_destino
+    assert historias == {f"US-{n}" for n in (*range(240, 248), 300)}
     propios_021 = {e.name for ruta in SPEC_021 for e in _feature(ruta).scenarios.values()}
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_021 for e in _feature(ruta).scenarios.values()}
     assert sorted(propios_021 & otros) == []

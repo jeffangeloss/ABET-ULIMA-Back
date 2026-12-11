@@ -145,6 +145,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-25 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-26 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-27 | mejora | 17 | Ninguna | Con escenario |
+| BR-MEJORA-28 | mejora | 3 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
