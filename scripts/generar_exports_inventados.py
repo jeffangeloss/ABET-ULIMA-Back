@@ -23,6 +23,11 @@ con los ids de Blackboard de su propio curso, y llevan al final las columnas de 
 asignatura, todas con un puntaje posible de 4, con niveles que dan porcentajes distintos en cada
 sección.
 
+Los tres exports del humo de la spec 022 (SECCIONES_HUMO_022) son los de las secciones 901 y 902 de 999001 y la 901 de 999002 de
+db/datos/humo_022_inventado.sql. Siguen la forma de los de varias secciones, con la hoja gc_SINTETICO_20262_<asignatura>_<sección>_f,
+solo la columna del PI 5.1 y, a diferencia de ellos, 10, 10 y 12 filas, porque con_filas() ajusta las filas de la plantilla a los
+calificados de cada sección. Sus códigos van de 99000067 a 99000099.
+
 El export de la guardia, con un código que no es inventado en la fila 4, nunca se versiona.
 escribir_export_guardia() lo arma en la ruta que pida la prueba, por ejemplo dentro de tmp_path.
 Las demás funciones (con_celda, sin_columnas, con_columna, con_hoja, sin_filas y escribir) arman
@@ -70,6 +75,10 @@ NOMBRE_450010_410 = "sintetico_20262_450010_410.xlsx"
 NOMBRE_450010_412 = "sintetico_20262_450010_412.xlsx"
 # Spec 016 (T020). La 410 de 450004, que dicta la cuenta COORDINADOR del Director de la carrera.
 NOMBRE_450004_410 = "sintetico_20262_450004_410.xlsx"
+# Spec 022 (T356). Los tres exports del humo de humo_r18_oficial.feature, uno por sección de los cursos 999001 y 999002.
+NOMBRE_HUMO_999001_901 = "humo_022_999001_901.xlsx"
+NOMBRE_HUMO_999001_902 = "humo_022_999001_902.xlsx"
+NOMBRE_HUMO_999002_901 = "humo_022_999002_901.xlsx"
 
 HOJA_410 = "gc_SINTETICO_20262_450002_410_f"
 HOJA_411 = "gc_SINTETICO_20262_450002_411_f"
@@ -173,6 +182,21 @@ NIVELES_450004_410: tuple[tuple[int, int, tuple[int, ...]], ...] = (
     (12, 99000066, (3,)),
 )
 
+# Spec 022 (T356). Niveles del PI 5.1 de las tres secciones del humo de humo_r18_oficial.feature, con la fila del archivo, el
+# código y el nivel. Los códigos van de 99000071 a 99000099 y, para completar los 32 que piden las tres secciones, de
+# 99000067 a 99000069, que solo comparten con el export en español de 450004 y no con otra sección del humo.
+# 999001 sección 901, 10 calificados y 8 en los niveles 3 y 4 (80,0 %).
+NIVELES_HUMO_999001_901: tuple[tuple[int, int, tuple[int, ...]], ...] = tuple(
+    (fila, 99000071 + fila - 2, (nivel,)) for fila, nivel in enumerate((4, 3, 4, 3, 3, 4, 2, 3, 1, 4), start=2))
+# 999001 sección 902, 10 calificados y 6 en los niveles 3 y 4 (60,0 %).
+NIVELES_HUMO_999001_902: tuple[tuple[int, int, tuple[int, ...]], ...] = tuple(
+    (fila, 99000081 + fila - 2, (nivel,)) for fila, nivel in enumerate((3, 2, 4, 1, 3, 2, 4, 2, 3, 4), start=2))
+# 999002 sección 901, 12 calificados y 10 en los niveles 3 y 4 (83,3 %).
+NIVELES_HUMO_999002_901: tuple[tuple[int, int, tuple[int, ...]], ...] = tuple(
+    (fila, codigo, (nivel,)) for fila, codigo, nivel in zip(
+        range(2, 14), (*range(99000091, 99000100), 99000067, 99000068, 99000069),
+        (4, 3, 3, 2, 4, 3, 4, 3, 1, 4, 3, 4), strict=True))
+
 # Cada curso de Blackboard numera sus columnas por su cuenta, así que los ids de cada sección de
 # docente.varias se mueven a su bloque, 1000 por bloque sobre los del export de ejemplo (9000101 de la
 # «Actividad 01» pasa a 9001101 en el bloque 1).
@@ -242,6 +266,14 @@ SECCIONES_DE_VARIAS = (
 # no es un profesor, y la base desechable la arma cada prueba de la spec 016.
 SECCION_450004_410 = SeccionDeVarias(NOMBRE_450004_410, "450004", "410", PLAN_450004, 4, NIVELES_450004_410)
 
+# Spec 022 (T356). Las tres secciones del humo de humo_r18_oficial.feature, con solo el PI 5.1 y los bloques 5, 6 y 7 de ids de
+# Blackboard. db/datos/humo_022_inventado.sql las siembra con el curso SINTETICO_20262_<asignatura>_<sección>.
+SECCIONES_HUMO_022 = (
+    SeccionDeVarias(NOMBRE_HUMO_999001_901, "999001", "901", ("5.1",), 5, NIVELES_HUMO_999001_901),
+    SeccionDeVarias(NOMBRE_HUMO_999001_902, "999001", "902", ("5.1",), 6, NIVELES_HUMO_999001_902),
+    SeccionDeVarias(NOMBRE_HUMO_999002_901, "999002", "901", ("5.1",), 7, NIVELES_HUMO_999002_901),
+)
+
 
 def con_celda(export: Export, fila: int, columna: str, valor: object) -> Export:
     """Copia del export con valor en la fila del libro y la columna dadas. None deja la celda vacía."""
@@ -280,6 +312,13 @@ def con_columna(export: Export, encabezado: str, valores: Iterable[object]) -> E
 def con_hoja(export: Export, hoja: str) -> Export:
     """Copia del export con otro nombre de hoja."""
     return Export(hoja, export.encabezado, export.filas)
+
+
+def con_filas(export: Export, cantidad: int) -> Export:
+    """Copia del export con cantidad filas de datos, que repiten en orden las de la plantilla si hacen falta más."""
+    if cantidad < 1 or not export.filas:
+        raise ValueError("El export necesita al menos una fila de datos de partida y una pedida.")
+    return Export(export.hoja, export.encabezado, tuple(export.filas[i % len(export.filas)] for i in range(cantidad)))
 
 
 def sin_filas(export: Export) -> Export:
@@ -429,8 +468,9 @@ def export_de_varias(plantilla: Export, seccion: SeccionDeVarias) -> Export:
     sección y reemplaza las columnas 5.1, 5.2 y 5.3 por las del plan, al final y con un puntaje
     posible de 4. Cada fila recibe el código de la sección y el nombre genérico que le corresponde.
     """
-    export = con_bloque_de_blackboard(sin_columnas(con_hoja(export_410(plantilla), seccion.hoja), *PI_DEL_PLAN),
-                                      seccion.bloque)
+    export = con_bloque_de_blackboard(
+        sin_columnas(con_hoja(con_filas(export_410(plantilla), len(seccion.niveles)), seccion.hoja), *PI_DEL_PLAN),
+        seccion.bloque)
     if [fila for fila, _, _ in seccion.niveles] != list(range(2, len(export.filas) + 2)):
         raise ValueError(f"Los niveles de {seccion.nombre} no cubren en orden las filas de datos de la plantilla.")
     if any(len(niveles) != len(seccion.plan) for _, _, niveles in seccion.niveles):
@@ -884,7 +924,7 @@ def generar(salida: Path = CARPETA_DATOS, ruta_plantilla: Path = RUTA_PLANTILLA)
         NOMBRE_SIN_CODIGO: a_bytes(sin_columnas(correcto, "Username", "Student ID")),
         NOMBRE_HOJA1: a_bytes(con_hoja(correcto, "Hoja1")),
     }
-    for seccion in (*SECCIONES_DE_VARIAS, SECCION_450004_410):
+    for seccion in (*SECCIONES_DE_VARIAS, SECCION_450004_410, *SECCIONES_HUMO_022):
         archivos[seccion.nombre] = a_bytes(export_de_varias(plantilla, seccion))
     archivos.update(exports_reales())
     salida.mkdir(parents=True, exist_ok=True)
