@@ -8,6 +8,14 @@
 
 
 
+> **Cambio del 2026-12-11, spec 021 (J-181, US-300).** Mirando P4 en Production 0.11.0, Jefferson envía cuatro pedidos. El primero dice «sigo viendo todo el sistema al lado izquierdo, por favor, hay que centrarlo para que se vea bien», y lo cubre J-162. El tercero dice «cuando el profesor va a hacer su análisis por indicador tienes que mencionar de qué trata el indicador por favor, para que el docente recuerde», y lo cubre US-240. El cuarto dice «Se hace muy complicado scrollear hasta abajo, creo que con viñetas o algo podemos hacer más dinámico ese espacio por favor», y lo cubre J-160, una pestaña por PI.
+>
+> El segundo pedido dice «te dije además que esto lo cambiaras» y «cambiar por esto», con dos capturas. La primera muestra la tarjeta de cuadritos de un PI en «Cómo va su sección» de P4. La segunda muestra las tarjetas con barra de P6, «Ver los logros por SO del curso». Cada una trae el encabezado SO, la línea «4.1 · Sección 410 de 450002 · 90,9 % (10 de 11) · En la meta», la frase de los alumnos, «Instrumento: …», la barra con la marca de la meta, «Meta 80 %» y el reparto por nivel con su barra apilada.
+>
+> J-181, decisión de Jefferson y enmienda de J-161, responde a ese segundo pedido. «Cómo va su sección» suma, antes de la tabla «Niveles y semáforo por PI», la tarjeta del logro de P6 de cada PI (`TarjetaDelLogro` de `src/componentes/LogroDelPi.tsx` del Front), sin «Sección N de CÓDIGO» en su primera línea, porque toda la página es de una sección. La rejilla de cuadritos no vuelve. La tabla, el aviso de rechazos (antes de la lista de tarjetas), el texto provisional y la leyenda siguen. El esqueleto de carga (`EsqueletoDeComoVa`) reserva tres tarjetas del logro y la caja de la tabla. La celda «% sobre el total» de la tabla escribe «Sin dato» solo sin calificaciones o sin nivel esperado, para dar el mismo porcentaje que la tarjeta de un PI sin meta, y la primera línea de cada tarjeta escribe el estado con el texto de la celda «Estado» de su fila, así que un PI en ámbar dice «Cerca de la meta». Las dos barras llevan `forced-colors:forced-color-adjust-none`.
+>
+> Los cuatro pedidos del 2026-12-11 son los cambios de esta spec más J-181, así que la spec sale a Production con el Front 0.12.0 y el Back 0.11.1 sin esperar la revisión en la vista previa que pedía AD-326. El PR #103 del Front reúne todo el cambio. La historia nueva es US-300, con FR-208, SC-136, BR-MEJORA-28 y la tarea T283. Donde esta spec dice «la tabla sola» o «solo la tabla» para «Cómo va su sección», vale desde el 2026-12-11 la tarjeta del logro de cada PI antes de la tabla.
+
 ## Épica
 
 > **EP-21. El análisis por indicador se escribe con el PI a la vista (propuesta).** P4 «Resultado de la carga» muestra el resultado de la sección y pide al profesor la causa y la acción de cada PI. Hoy «Cómo va su sección» repite el resultado en tarjetas con cuadritos antes de la tabla de niveles, el análisis no dice qué mide cada PI y pone sus bloques uno debajo de otro, que con seis PI miden 4472 px a 1100 px y 5708 px a 375 px (`MASTER.md` del Front), y desde la 0.10.1 la columna de lectura queda pegada al borde izquierdo de una ventana ancha. Esta épica deja «Cómo va su sección» con la tabla, dice qué mide cada PI, pone cada PI en una pestaña con sus cifras junto a los campos y centra la columna, sin cambiar las cifras, el guardado del borrador, la declaración, el R-17 ni el R-18.
@@ -17,6 +25,8 @@ Convenciones de esta spec. Los datos de los escenarios son inventados, con corre
 Prefijos e identificadores. La épica es EP-21. Las historias empiezan en US-240, las decisiones de Jefferson en J-160, las del crítico en AD-310, los requisitos en FR-110, los criterios en SC-090, las tareas en T220 y las reglas nuevas de `mejora` en BR-MEJORA-26. La spec no abre rutas, pantallas, tablas ni migraciones. Suma una clave a la ruta 13, crea dos reglas en la spec viva `mejora` y da un cambio fechado a las reglas, historias y escenarios que cambian.
 
 Siglas y términos. Las de las specs 001 a 020 valen aquí. Una pestaña es un control de la lista «Indicadores de Desempeño (PI) del análisis» que muestra el panel de un PI y oculta los demás, según el patrón de pestañas de WAI-ARIA Authoring Practices Guide (APG), la guía de patrones accesibles del W3C. Una pantalla de lista es P1 a P7 o P11, y un tablero es P8, P9 o P10.
+
+> **Cambio del 2026-12-11 (J-181).** Donde esta épica dice que «Cómo va su sección» queda con la tabla, queda con la tarjeta del logro de cada PI y la tabla (US-300).
 
 ## Qué cambia y qué no
 
@@ -30,6 +40,8 @@ Siglas y términos. Las de las specs 001 a 020 valen aquí. Una pestaña es un c
 | Documentos | Cambio fechado de BR-MEJORA-01, BR-MEJORA-14 y BR-MEJORA-16, de la Clarification del ancho estable y FR-027 de la spec 011, de los escenarios de la spec 015 que hablan de tarjetas y del contrato 13.2, `frontend.md`, las dos guías y el `MASTER.md` del Front (US-245) | Las decisiones vigentes que esta spec no enmienda |
 | Base, vistas, migraciones, R-17 y R-18 | Nada | Todo |
 
+> **Cambio del 2026-12-11 (J-181).** En la fila de «Cómo va su sección», salen la rejilla de cuadritos, su leyenda, el recuadro de la franja y las tarjetas de la meta de la spec 015, y el texto de la franja sigue en la leyenda de la tabla (J-161). Entra antes de la tabla la tarjeta del logro de P6 de cada PI, y el esqueleto reserva tres tarjetas del logro y la caja de la tabla en lugar de una caja (US-300). La tabla conserva sus columnas, salvo la celda «% sobre el total». La fila de P6 «Mis logros» sigue en «Nada», porque P6 conserva «Sección N de CÓDIGO».
+
 ## Clarifications
 
 ### Session 2026-12-10
@@ -41,6 +53,15 @@ Siglas y términos. Las de las specs 001 a 020 valen aquí. Una pestaña es un c
 - Q: ¿«Centrado» vale para todas las pantallas o solo para P4? → A: Para todas las pantallas de lista (J-162). «Colocarlo todo a la izquierda» nombra el cambio de la 0.10.1, que alineó a la izquierda P1 a P7 y P11 a la vez, y centrar solo P4 haría saltar el título entre Subir, Cargas y el resultado. La cabecera y el menú siguen fijos en todas las pantallas, como pidió el ancho estable de la mañana, y el título solo se mueve al entrar a un tablero, que usa todo el ancho.
 - Q: ¿Por qué no hay split screen en P4? → A: Porque necesita un `main` más ancho, y con 1152 px centrados el título de P4 queda 192 px a la izquierda del de Subir y Cargas desde unos 1200 px de ventana, cada vez que el profesor sube un export o abre un resultado. El pedido acepta el centrado («centrado, o de la forma…»), y las cifras de cada PI van en su pestaña, encima de los campos. El split screen queda para después, si Jefferson lo pide al ver P4 centrada.
 - Q: ¿La coordinación lee por pestañas? → A: No en esta spec. El pedido 4 habla de escribir y del profesor, y la lectura no tiene campos. La coordinación sí recibe la descripción y las cifras de cada PI en su bloque de lectura (US-240 y US-247).
+
+### Session 2026-12-11
+
+- Q: ¿Vuelven las tarjetas con cuadritos que US-242 quitó? → A: No. J-181 trae a P4 la tarjeta del logro de P6, con su barra, la marca de la meta y el reparto por nivel, y la rejilla de cuadritos no vuelve. Jefferson la pide con dos capturas y las palabras «te dije además que esto lo cambiaras» y «cambiar por esto».
+- Q: ¿La tarjeta de P4 lleva «Sección N de CÓDIGO»? → A: No. Toda la página de P4 es de una sección, así que la primera línea queda «5.2 · 54,5 % (6 de 11) · Debajo de la meta». P6 conserva la sección en su primera línea.
+- Q: ¿La frase de los alumnos que faltaron queda repetida con el panel de cada PI? → A: La tarjeta y el panel de US-247 usan la misma función `fraseDeAlumnos` del Front, y J-181 no cambia el panel.
+- Q: ¿Por qué cambia la celda «% sobre el total» de la tabla? → A: Un PI sin meta pero con calificados sale con el semáforo SIN_DATO, la celda escribía «Sin dato» y la tarjeta ya escribía el porcentaje real. La celda escribe «Sin dato» solo sin calificaciones o sin nivel esperado, los dos casos en que la tarjeta tampoco escribe una cifra, y los dos lugares dan el mismo porcentaje.
+- Q: ¿Qué alto reserva el esqueleto? → A: Tres cajas con la forma de la tarjeta del logro y una caja de la tabla. El alto de cada caja de tarjeta no se aleja en 24 px o más del de la tarjeta real de 4.2, la que lleva la frase de los alumnos, a 375 y a 1100 px.
+- Q: ¿Qué estado escribe en P4 la tarjeta de un PI en ámbar? → A: «Cerca de la meta», el texto de la celda «Estado» de su fila y de la leyenda del semáforo. La tarjeta de P6 decide el estado con `en_meta`, y en P4 escribía «Debajo de la meta», las palabras que la tabla reserva para el rojo. Lo encontró la revisión externa del mismo día. P6 no tiene semáforo y no cambia.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,6 +113,8 @@ Como profesor, quiero que «Cómo va su sección» muestre la tabla de niveles p
 
 **Acceptance Scenarios** (`tabla_sola.feature`): «Cómo va su sección» muestra solo la tabla y sus leyendas; lo provisional se dice en la leyenda de la tabla; el aviso de rechazos va antes de la tabla; el esqueleto es una sola caja; Mis logros conserva su frase; a 375 y 1100 px la sección no tiene tarjetas y la página no se desplaza a lo ancho.
 
+> **Cambio del 2026-12-11 (J-181, US-300).** «Cómo va su sección» ya no muestra solo la tabla. Suma antes de ella la tarjeta del logro de cada PI, y la rejilla de cuadritos no vuelve. Los escenarios de `tabla_sola.feature` se enmiendan con fecha, y el archivo conserva su nombre. «Cómo va su sección» muestra la barra del logro de cada PI y la tabla con sus leyendas. El esqueleto reserva tres tarjetas del logro y la tabla. La barra del logro de P4 no cambia Mis logros. A 375 y 1100 px dibuja la barra del logro y la página no se desplaza a lo ancho. Los otros dos escenarios siguen como estaban.
+
 ---
 
 ### US-243: El análisis muestra una pestaña por PI (Priority: P1)
@@ -140,6 +163,8 @@ Como profesor que se capacita con la guía de su carrera, quiero que la guía de
 
 **Acceptance Scenarios** (`documentos.feature`): la guía de Ambiental describe P4 como queda; la de Química sigue cierta con un solo PI; los documentos del Front ya no describen las tarjetas de la meta ni la columna a la izquierda.
 
+> **Cambio del 2026-12-11 (J-181, US-300).** La guía de Ambiental describe P4 con la barra del logro de cada PI, la tabla, la descripción, las cifras y las pestañas, y sigue sin las palabras «tarjeta» ni «cuadrito» en su apartado de resultado. Se suma el escenario «Los documentos del Front describen la tarjeta del logro de cada PI en P4», con la pieza «Tarjeta del logro» del `MASTER.md`, la fila «Barra» con colores forzados, la fila «Esqueleto» de tres tarjetas y una caja, y la sección 20.2 de `frontend.md`.
+
 ---
 
 ### US-246: La columna de lectura va centrada (Priority: P1)
@@ -174,6 +199,22 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 
 ---
 
+### US-300: «Cómo va su sección» suma la tarjeta del logro de cada PI (Priority: P1)
+
+Como profesor, quiero ver en «Cómo va su sección» la tarjeta del logro de cada PI, la misma de «Mis logros», para leer en una barra con su meta si mi sección llegó y cuántos alumnos le faltaron, sin buscarlo en la tabla.
+
+**Why this priority**: Es el segundo pedido de Jefferson del 2026-12-11, «te dije además que esto lo cambiaras» y «cambiar por esto», con la tarjeta de P6 como modelo. La rejilla de cuadritos salió con US-242 y la tabla sola no dice cuántos alumnos le faltaron a la sección.
+
+**Independent Test**: Vitest abre P4 con la respuesta de la 412 de 450002 con su meta y lee en la tarjeta de 5.2 «5.2 · 54,5 % (6 de 11) · Debajo de la meta», «Le faltaron 3 alumnos para llegar a la meta.» y «Meta 80 %», sin la palabra «Sección». La barra lleva el nombre «Logro 54,5 %, meta 80 %, debajo de la meta».
+
+**Base**: ruta 13, sin cambios. `TarjetaDelLogro` de `src/componentes/LogroDelPi.tsx` (nuevo, la tarjeta que comparten P6 y P4), `ComoVaSuSeccion.tsx`, `MisLogros.tsx` y `EsqueletoDeComoVa` de `src/pantallas/ResultadoCarga.tsx` del Front. Enmienda J-161, US-242, FR-113 y BR-MEJORA-27. Regla BR-MEJORA-28.
+
+**Pantalla**: P4, «Cómo va su sección» y su esqueleto de carga. P6 conserva su línea con «Sección N de CÓDIGO».
+
+**Acceptance Scenarios** (`barra_del_logro.feature`): un PI debajo de la meta dibuja la frase de los alumnos que faltaron, la barra con su meta y una línea sin «Sección». Un PI sin calificaciones o sin meta escribe su texto y no dibuja ninguna barra de 0 %. Un PI sin meta y con alumnos sin evidencia escribe el mismo porcentaje sobre el total en su tarjeta y en la tabla. Las dos barras llevan `forced-colors:forced-color-adjust-none`. P6 conserva «Sección N de CÓDIGO» en la primera línea de cada PI. Un PI en ámbar dice «Cerca de la meta» en su tarjeta, en su barra y en su fila, y P6 sigue diciendo «Debajo de la meta». A 375 y 1100 px el esqueleto reserva el alto de una tarjeta del logro.
+
+---
+
 ### Edge Cases
 
 - Una carga con un solo PI (las secciones de 5643 miden solo 6.1) no tiene pestañas, y su bloque lleva la descripción y las cifras como cualquier panel.
@@ -190,7 +231,7 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 - **FR-110** Cada indicador de la ruta 13 trae `descripcion_pi`, el texto de `abet.pi.descripcion` del PI de su `abet.plan_medicion`, leído en la misma consulta `_PLAN` y la misma instantánea que las demás cifras. La ruta 12 y la 14 no cambian, y la lista cerrada de cada indicador de la ruta 13 pasa de 19 a 20 claves.
 - **FR-111** En el Front, `descripcion_pi` es opcional. Sin la clave, o con un valor nulo o vacío, P4 no dibuja la descripción ni un renglón vacío, y nunca escribe «undefined» ni «null».
 - **FR-112** La descripción va en un párrafo entre el título del PI y su hallazgo, en la edición y en la lectura, y el bloque conserva un solo encabezado.
-- **FR-113** «Cómo va su sección» contiene, en este orden, el aviso de rechazos cuando lo hay, la tabla «Niveles y semáforo por PI», el texto de la franja provisional cuando `provisional` es verdadero y la leyenda del semáforo. Mientras la ruta 13 responde, un esqueleto de una caja con el alto de la cabecera de la tabla y tres filas anuncia «Cargando cómo va su sección».
+- **FR-113** «Cómo va su sección» contiene, en este orden, el aviso de rechazos cuando lo hay, la tabla «Niveles y semáforo por PI», el texto de la franja provisional cuando `provisional` es verdadero y la leyenda del semáforo. Mientras la ruta 13 responde, un esqueleto de una caja con el alto de la cabecera de la tabla y tres filas anuncia «Cargando cómo va su sección». Cambio del 2026-12-11 (J-181, FR-208). Entre el aviso de rechazos y la tabla va la lista de tarjetas del logro, y el esqueleto reserva tres tarjetas del logro y la caja de la tabla en lugar de una sola caja.
 - **FR-114** Con dos PI o más, «Análisis por indicador» en edición es una lista de pestañas con el patrón de WAI-ARIA APG y activación automática. La lista se llama «Indicadores de Desempeño (PI) del análisis», cada pestaña lleva el código del PI y su estado escrito, cada panel se nombra con el código y su pestaña controla su panel. Las flechas, Inicio y Fin mueven la selección y el foco, solo la pestaña elegida entra en el orden del tabulador, la pestaña inicial es la primera y la elegida vive solo en el estado de la pantalla. Con un PI no hay lista y el bloque se dibuja como un panel.
 - **FR-115** Los paneles ocultos quedan montados con el atributo `hidden`, con su texto, sus casillas y sus ayudas abiertas. Al elegir otra pestaña, P4 envía el guardado pendiente sin esperar la pausa de 2,5 s, y sin cambios pendientes no envía nada. Un panel cuyo primer elemento no se enfoca recibe `tabIndex=0`.
 - **FR-116** Los avisos de error, de rechazo, de conflicto y de reemplazo, la región «Guardando…», el texto de lo que falta clasificar y «Guardar declaración» quedan fuera de los paneles. El rechazo de un campo sobre el tope no agrega un aviso encima de las pestañas; se lee en el estado de la pestaña y en el contador del campo.
@@ -199,6 +240,7 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 - **FR-119** En P1 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y las tarjetas `max-w-sm` de P1 y P11 llevan `mx-auto`. P8 a P10 usan todo el ancho del marco. La cabecera y el contenedor siguen en `mx-auto max-w-[1920px] px-pagina` en todas las pantallas.
 - **FR-120** Antes del código reciben un cambio fechado BR-MEJORA-01, BR-MEJORA-14 y BR-MEJORA-16 de la spec viva `mejora`; la Clarification del ancho estable y FR-027 de la spec 011; los escenarios que nombran las tarjetas, la rejilla o la franja como recuadro, en `respuesta_de_la_meta.feature`, `alumnos_que_no_cuentan.feature` y `meta_en_mis_logros.feature` de la spec 015, `respuesta_de_la_meta_sin_excedente.feature`, `leyendas.feature`, `siglas_y_export.feature`, `documentos_y_guardas.feature` y `franja_y_hallazgos.feature` de la spec 020, `semaforo.feature` de la spec 005 e `identidad_visual.feature` de la spec 014, con una nota fechada en US-125 a US-128 de la spec 015 y en US-221, US-222 y US-225 de la spec 020; BR-RESULTADOS-21; y, en el Front, la sección 13.2 de `docs/03-api/contrato.md`, `docs/01-arquitectura/frontend.md`, las dos guías de `docs/capacitacion/` y el `MASTER.md`, con la pieza «Pestañas» y sin la regla que prohíbe centrar la columna.
 - **FR-121** Ningún texto nuevo trae un nombre, un correo ni un código de estudiante, y los textos nuevos siguen las señales T01 a T16 de la spec 020.
+- **FR-208** «Cómo va su sección» contiene, en este orden, el aviso de rechazos cuando lo hay, la lista «El logro de cada Indicador de Desempeño (PI) frente a la meta», la tabla «Niveles y semáforo por PI», el texto de la franja provisional cuando `provisional` es verdadero y la leyenda del semáforo (J-181). La lista trae una tarjeta del logro por PI en el orden de la ruta 13, y la rejilla de cuadritos y su leyenda no vuelven. Cada tarjeta es `TarjetaDelLogro` sin `seccion`, así que su primera línea no lleva «Sección N de CÓDIGO», y con el `estado` de la celda «Estado» de su fila (`textoDelEstado`), así que su primera línea y el nombre de su barra dicen «Cerca de la meta» en un PI en ámbar. P6 no tiene semáforo y decide el estado con `en_meta`. Trae la frase de `fraseDeAlumnos` cuando corresponde, «Instrumento: …» cuando el PI lo tiene, la barra del logro con su línea de meta y el rótulo «Meta M %», y el reparto por nivel con su barra apilada. Un PI sin calificaciones o con la meta o el nivel esperado sin definir escribe su texto y no dibuja la barra del logro, la línea de la meta ni «0,0 %». La celda «% sobre el total» de la tabla escribe «Sin dato» solo sin calificaciones o sin nivel esperado y, en otro caso, el mismo porcentaje que la tarjeta. La barra del logro y la barra de niveles llevan `forced-colors:forced-color-adjust-none`, y la mini barra de la columna Logro de la tabla no cambia. El esqueleto de carga (`EsqueletoDeComoVa`) reserva tres tarjetas del logro y la caja de la tabla, ocultas al lector de pantalla salvo el aviso «Cargando cómo va su sección». P6 conserva «Sección N de CÓDIGO» con los mismos datos.
 
 ## Success Criteria *(mandatory)*
 
@@ -207,6 +249,7 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 - **SC-092** El R-17 y el R-18 de las cargas de prueba salen iguales, celda por celda.
 - **SC-093** Con la respuesta simulada de seis PI, la región «Análisis por indicador» mide a 1100 px menos de la mitad que hoy (4472 px) y a 375 px menos de la mitad que hoy (5708 px).
 - **SC-094** Hay capturas de P4 a 375, 1100 y 1920 px con la API simulada y datos inventados, fuera de git.
+- **SC-136** Cada escenario de `barra_del_logro.feature` y cada escenario que J-181 enmienda tiene su prueba en el Front y pasa, y a 375 y 1100 px cada caja de tarjeta del esqueleto difiere en menos de 24 px del alto de la tarjeta real de 4.2 (PR #103 del Front).
 
 ## Decisiones abiertas
 
@@ -215,6 +258,7 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 | J-160 | «viñetas» | Una pestaña por PI; el acordeón se descarta porque con varios bloques abiertos la página vuelve a crecer | Jefferson |
 | J-161 | Franja provisional | El recuadro sale y su texto pasa a la leyenda de la tabla, sobre la del semáforo | Jefferson |
 | J-162 | Centrado frente al ancho estable | La columna va centrada en las pantallas de lista, P4 incluida; la cabecera y el menú quedan fijos, y el título se mueve solo al entrar a un tablero | Jefferson |
+| J-181 | Tarjeta del logro en «Cómo va su sección» | Enmienda de J-161 del 2026-12-11. Antes de la tabla va la tarjeta del logro de P6 de cada PI, sin «Sección N de CÓDIGO» en su primera línea, y la rejilla de cuadritos no vuelve. La tabla, el aviso de rechazos, el texto provisional y la leyenda siguen. El esqueleto reserva tres tarjetas y la caja de la tabla. La celda «% sobre el total» escribe «Sin dato» solo sin calificaciones o sin nivel esperado, y la tarjeta escribe el estado de su fila, así que un PI en ámbar dice «Cerca de la meta». Las dos barras llevan `forced-colors:forced-color-adjust-none` | Jefferson |
 | AD-310 | `descripcion_pi` | Solo en la ruta 13, desde `_PLAN` y en `armar`, nunca en `_indicador` | Equipo |
 | AD-311 | Pestañas | HTML y Tailwind propios (J-24), patrón de WAI-ARIA APG con activación automática; sin lista con un solo PI; el clic llama a `focus()` en la pestaña para Safari | Equipo |
 | AD-312 | Paneles ocultos | Montados con `hidden`; toda prueba que escribe en un PI elige antes su pestaña y comprueba que su panel es visible | Equipo |
@@ -227,4 +271,4 @@ Como profesor que escribe la causa y la acción de un PI, o como coordinadora qu
 | AD-320 | Columna centrada | `mx-auto` en el `main` de las pantallas de lista y en las tarjetas de P1 y P11 | Equipo |
 | AD-322 | Cifras del panel | Funciones de celda compartidas con la tabla; sin el logro ni la meta, que dice el hallazgo | Equipo |
 
-AD-317 se reemplaza por J-161 y AD-321 queda para después con el split screen.
+AD-317 se reemplaza por J-161 y AD-321 queda para después con el split screen. Desde el 2026-12-11, J-181 enmienda J-161 en lo de la tabla sola, y J-161 sigue vigente en el texto provisional bajo la tabla.

@@ -228,6 +228,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/resultados` de la interfaz d
 - La arma una función pura del Front que comparten P4 y P6. Recibe las cifras del Back sin compararlas ni redondearlas y no devuelve frase si falta una de las tres claves, así que con un Back anterior P6 queda como antes y ninguna parte dice «undefined», «NaN» ni «null».
 - La sección sin carga y el PI sin calificaciones conservan su texto vigente y no llevan frase. P6 no trae el aviso de filas rechazadas, que vive en P4 (C-08 de la spec 015), y las secciones siguen sin un orden por resultado (BR-RESULTADOS-10).
 - Cambio del 2026-12-10 (spec 021, US-247). En P4 la frase va en el panel de cada PI de «Análisis por indicador» y no en una tarjeta, con la misma función.
+- Cambio del 2026-12-11 (spec 021, J-181 y BR-MEJORA-28). La frase va también en la tarjeta del logro de cada PI de «Cómo va su sección», la misma tarjeta de P6 sin «Sección N de CÓDIGO», con la misma función y sin cambiar el panel de «Análisis por indicador».
 - **Fuente**: US-127, FR-009 y FR-013 de la spec 015 y J-98.
 - **Prueba**: «Cada PI de la 412 lleva su frase de alumnos debajo de su línea vigente», «P4 y P6 escriben la misma frase con las mismas cifras», «Un Back anterior sin las cifras de la meta deja P6 como antes», «Lo que no se mide no lleva frase de alumnos» y «La coordinación ve la frase en P6 sin un orden por resultado» (`specs/015-alumnos-para-la-meta/aceptacion/meta_en_mis_logros.feature`).
 
