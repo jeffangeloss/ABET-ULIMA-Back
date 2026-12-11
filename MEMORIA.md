@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/022-categorias-del-curso`, en la copia `wt/back-022`, desde `develop` b125e8b, con `origin/develop` acfaabc (la enmienda J-183 de la spec 014, PR #135) fusionado el 2026-12-11 a las 11:30; antes, 66419d9 a las 11:06
+- **Rama de trabajo**: `chore/022-cierre-y-0.12.0`, en la copia `wt/back-022-cierre`, con el cierre de la spec 022 y la versión 0.12.0
 - **Versión publicada**: 0.11.1 en `main` (133c558, PR #131, el primer `hotfix/*`) y en Production desde el 2026-12-11 09:45, con el tag `v0.11.1`. El Front tiene el tag `v0.12.3` en `main` (2d236d2, PR #120), después de la 0.12.1 (b9f240f, PR #115) y la 0.12.2 (b1cec8e, PR #118).
-- **Último cambio**: `origin/develop` con la enmienda J-183 fusionado en la rama de la enmienda de J-173 (entrada del 2026-12-11 11:30). Antes: `origin/develop` con la 0.11.1 y la enmienda J-182 (entrada de las 11:06). Antes: la clasificación del análisis del curso con las cuatro categorías, V1_19_1 y las rutas 29 a 31 (entrada de las 10:50).
-- **En curso**: este PR de la enmienda de J-173 (#137, V1_19_1 sin aplicar en Neon, T338, T339 y T348) y el PR #122 del Front con P12 y sus casillas de categoría (T350 a T357, K6). T345 hecho el 2026-12-11 a las 11:29: cinco libros abren en Excel de la Mac sin pedir reparación (`notas_spec022/t345/final/`, fuera de git). Las versiones son la 0.12.0 del Back y la 0.13.0 del Front (K7).
-- **Siguiente paso**: el merge de este PR a `develop`, V1_19_1 en la rama develop de Neon desde el Windows con `crear_rol_app.sql` enseguida, el merge del PR #122 del Front, T360 y T361 de la 022, y las versiones, con T370 (V1_19 y V1_19_1 en la principal) antes de publicar el Back.
+- **Último cambio**: el cierre de la spec 022 y la versión 0.12.0 (entrada del 2026-12-11 11:51). Antes: `origin/develop` con la enmienda J-183 fusionado en la rama de la enmienda de J-173 (entrada de las 11:30).
+- **En curso**: este PR del cierre y la versión, el PR #137 de la enmienda de J-173 y el PR #125 del Front (0.13.0, de `develop` a `main`). El PR #126 del Front (títulos de escenario) está en `develop` desde ca6bb9e.
+- **Siguiente paso**: V1_19_1 en la rama develop de Neon tras el merge del #137, el merge de este PR, T370 (V1_19 y V1_19_1 en la principal), el merge de la versión a `main` y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo, primero el Back y después el Front.
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.12.0, con el tag `v0.12.0` sobre f11f4ca de `main`, PR #113) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:51 (Lima) · chore/022-cierre-y-0.12.0 · El cierre de la spec 022 y la versión 0.12.0 del Back
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol, por orchestra) redactó el primer `audit.md`, con su informe copiado a `notas_spec022/revisiones/codex_audit_022.md`; la sesión cotejó cada título con un guion, corrigió las trece filas sin prueba, el intro y las corridas, y verificó el conteo de 270 escenarios.
+- Qué cambió: `specs/022-r18-oficial/audit.md` nuevo, con los 270 escenarios y su prueba (205 en pytest-bdd, 56 en Vitest, 6 en Playwright y 3 manuales); la Verification del 2026-12-11 en `specs/features/r18/r18.spec.md` y `specs/features/acceso/acceso.spec.md` (T361); T345, T350 a T357, T360, T361, T362 y T363 marcadas en `tasks.md`; la versión 0.12.0 en `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`, y su entrada en CHANGELOG.
+- Por qué: T360, T361, T363 y T371 de la spec 022 (US-260 a US-287), con la enmienda de J-173 del 2026-12-11.
+- Lo que debe hacer, cómo se probó: un guion cuenta 270 filas `US-` en `audit.md`, 267 con «pasa» y 3 manuales, y busca cada título `@delegado_a_vitest` en `tests/` del Front de `develop` (`ca6bb9e`), con una sola coincidencia por título. El check `pruebas` de la CI de este PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ninguna fila queda con «sin prueba hallada» (`grep -c` da 0), y `grep` no halla la versión 0.11.1 en los cuatro archivos de la versión.
+- Correcciones: el borrador de Codex dejaba trece escenarios sin prueba. Nueve eran títulos de `it.each` con el sufijo «($…)», y cuatro faltaban de verdad, que el PR #126 del Front agrega (3 mutantes caen).
+- Cómo se reporta: `audit.md`, CHANGELOG [0.12.0] y este PR.
+- Pendiente y siguiente paso: el PR de la versión a `main` con `fusionar_version.sh`, T370 en la principal antes del merge a `main`, y Production con `publicar_produccion_reintento.sh` cuando Vercel tenga cupo (el 2026-12-11 a las 11:50 había 159 despliegues en 24 horas, con un tope de 100).
 
 ### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
