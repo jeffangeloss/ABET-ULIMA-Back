@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.11.0`, en la copia `wt/back-version`, desde `develop` con la ruta 28 de la leyenda de P8 (PR #120, 28fb62d)
-- **Versión publicada**: 0.10.0 en `main` (24c355f) y en Production desde el 2026-12-10 14:35, con el tag `v0.10.0` (PR #116); el Front 0.10.0 (8f1547a) desde las 14:36
-- **Último cambio**: el número de versión 0.11.0 (entrada del 2026-12-10 16:40). Antes: el nombre y el SO de cada competencia y la descripción del SO en la ruta 28 (entrada del 2026-12-10 15:51), que entró a `develop` con el PR #120.
-- **En curso**: la spec 021, con T240 a T242 en el Back y T233 y T250 a T259 en el Front después de la fusión de esta spec; de la spec 018, los 5 enlaces reales esperan que Jefferson envíe sus mensajes y vencen el 2026-12-16 a las 17:32
-- **Siguiente paso**: la 0.11.0 en `main` con el tag `v0.11.0` y en Production, el Back antes que el Front (PR #102 del Front, la leyenda y las cajas de P8); T241 de la 021 (`descripcion_pi` en la ruta 13, PR #121); la vista previa de la 021 para que Jefferson la revise con Claudia, y Production solo después.
+- **Fecha**: 2026-12-11
+- **Rama de trabajo**: `hotfix/0.11.1`, en la copia `wt/back-hotfix-0111`, desde `main` 9d2720e (la 0.11.0), con el cambio del PR #121 traído de `develop` (c9f6644) con `git cherry-pick -n -m 1`
+- **Versión publicada**: 0.11.0 en `main` (9d2720e, PR #124) y en Production desde el 2026-12-10 17:15, con el tag `v0.11.0`; el Front 0.11.0 (702c810, PR #105) desde las 17:16
+- **Último cambio**: la versión 0.11.1, en la que la ruta 13 envía `descripcion_pi`, el texto de cada PI en el catálogo de su carrera (entrada del 2026-12-11 08:23). Antes: el número de versión 0.11.0 (entrada del 2026-12-10 16:40).
+- **En curso**: la versión 0.12.0 del Front con la spec 021 (PR #103 del Front), que sale antes que este arreglo; la spec 022 sigue en `develop` sin publicar (V1_19 y los PR #127, #129 y #130), y por eso este arreglo sale de `main` y no de `develop`
+- **Siguiente paso**: el PR de `hotfix/0.11.1` a `main` con la CI en verde, fusionado solo cuando `main` del Front tenga la 0.12.0, porque la CI del push a `main` clona el Front de `main` y las pruebas de la 021 leen allí `descripcion_pi`; después, el tag `v0.11.1`, la comprobación de Production y el PR de `main` a `develop`
 - **Bloqueos**: la docente de 450046 no tiene correo institucional en el directorio; US-20 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson; Q22 de `controles_neon.sql` da 1 fila en la rama principal hasta la T086 de la 016, por la que T085 de la 018 terminó con la salida 3 y siguió con `DESDE_PASO=3`; `develop` sigue congelada hasta el 2026-12-12
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.10.0, con el tag `v0.10.0` sobre 8f1547a de `main`, PR #95) y `jeffangeloss/ABET_ULIMA` (base con Flyway, ya en `db/`, por archivar)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 08:23 (Lima) · hotfix/0.11.1 · La ruta 13 envía qué mide cada PI en la versión 0.11.1
+- Quién: Claude Code (Opus 5.5), líder de la sesión de los pedidos de P4 del 2026-12-11, sin subagentes en este cambio.
+- Qué cambió: `git cherry-pick -n -m 1 c9f6644` trae de `develop` el PR #121 sin la spec 022 ni la migración V1_19. Entran `app/rutas/resultados.py` (el plan de cada carga lee `p.descripcion` y solo `armar()` de la ruta 13 la suma como `descripcion_pi`), sus pruebas (`tests/test_api_indicadores.py`, `tests/aceptacion/pasos/test_descripcion_del_pi_feature.py` y `test_alumnos_para_la_meta_feature.py`) y sus documentos (`audit.md` y `tasks.md` de la spec 021, el `.feature` de la 015 y `mejora.spec.md`). `VERSION`, `pyproject.toml`, la línea de `abet-ulima-back` en `uv.lock` y `abet_carga/__init__.py` pasan a 0.11.1, y `CHANGELOG.md` abre «[0.11.1] - 2026-12-11». Este archivo conserva el de `main` más esta entrada, porque las entradas del PR #121 siguen en `develop` y vuelven con el PR de `main` a `develop`.
+- Por qué: el 2026-12-11, mirando Production, Jefferson pidió «cuando el profesor va a hacer su análisis por indicador tienes que mencionar de qué trata el indicador por favor, para que el docente recuerde». El Front 0.12.0 lo muestra con `descripcion_pi` (US-240), y `develop` del Back trae además la spec 022 con V1_19, que no está lista para Production. Por eso el cambio sale por `hotfix/*`, como fija `docs/devops.md`.
+- Lo que debe hacer, cómo se probó: con `ABET_FRONT_RAIZ` en el Front de `develop`, `uv run --frozen --offline pytest tests/test_api_indicadores.py tests/aceptacion/pasos/test_descripcion_del_pi_feature.py tests/aceptacion/pasos/test_alumnos_para_la_meta_feature.py` da 51 aprobadas en el clúster desechable. Una lectura de la rama principal de Neon con el rol de solo lectura `abet_respaldo` da que `abet_app` puede leer `abet.pi.descripcion` y que los 38 PI tienen descripción, así que no hace falta migrar.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/main` no toca `db/` ni otra ruta que la 13; `_indicador()` no copia la clave, así que la ruta 12 sigue con su lista cerrada de BR-RESULTADOS-09, y la lista cerrada de la ruta 13 en `test_api_indicadores.py` exige `descripcion_pi` con el texto copiado a mano de V1_03.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR de `hotfix/0.11.1` a `main`.
+- Pendiente y siguiente paso: fusionar este PR cuando `main` del Front tenga la 0.12.0; después, el tag `v0.11.1`, la comprobación de Production y el PR de `main` a `develop`.
 
 ### 2026-12-10 16:40 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.

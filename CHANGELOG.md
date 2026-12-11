@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.11.1] - 2026-12-11
+
+### Agregado
+
+- La ruta 13, `GET /api/cargas/{carga_id}/indicadores`, suma `descripcion_pi` a cada indicador, el texto del PI en el catálogo de su carrera (`abet.pi.descripcion`), para que «Análisis por indicador» de P4 recuerde qué mide cada PI (spec 021, US-240, BR-MEJORA-26). La ruta 12 no cambia y la base no se migra.
+
 ## [0.11.0] - 2026-12-10
 
 ### Agregado
