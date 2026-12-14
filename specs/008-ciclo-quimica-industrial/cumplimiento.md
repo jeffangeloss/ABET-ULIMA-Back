@@ -187,7 +187,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-14 | r18 | 1 | Ninguna | Con escenario |
 | BR-R18-15 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-16 | r18 | 14 | Ninguna | Con escenario |
-| BR-R18-17 | r18 | 5 | Ninguna | Con escenario |
+| BR-R18-17 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-18 | r18 | 7 | Ninguna | Con escenario |
 | BR-R18-19 | r18 | 16 | Ninguna | Con escenario |
 | BR-R18-20 | r18 | 14 | Ninguna | Con escenario |
@@ -202,7 +202,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-29 | r18 | 4 | Ninguna | Con escenario |
 | BR-R18-30 | r18 | 15 | Ninguna | Con escenario |
 | BR-R18-31 | r18 | 7 | Ninguna | Con escenario |
-| BR-R18-32 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-32 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-33 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-34 | r18 | 17 | Ninguna | Con escenario |
 | BR-R18-35 | r18 | 28 | Ninguna | Con escenario |

@@ -220,7 +220,7 @@ def r18_del_curso(
         if analisis.desactualizada:
             return error(409, DESACTUALIZADO)
         libro = r18.armar(abierta, estado, analisis)
-    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas, libro.analisis)
+    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas)
     cabeceras = {
         "Content-Disposition": f'attachment; filename="{libro.nombre}"',
         "Cache-Control": "no-store",
@@ -245,15 +245,11 @@ def _rechazo_del_r18(estado: analisis_curso.EstadoDelCurso) -> Response | None:
     return None
 
 
-def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str],
-                   analisis: str) -> None:
-    """Línea de la descarga del R-18, con solo el identificador de la cuenta y los números de sección, como descarga_r17.
-
-    analisis es «curso» si el libro toma el análisis declarado del curso y «seccion» si toma el del R-17 de su única sección.
-    """
+def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:
+    """Línea de la descarga con el identificador de la cuenta y los números de sección."""
     REGISTRO.warning(f"evento=descarga_r18 hora={datetime.now(HORA_DE_LIMA).isoformat()} usuario_id={usuario_id}"
                      f" periodo={periodo} asignatura={asignatura} incluidas={','.join(incluidas) or '-'}"
-                     f" omitidas={','.join(omitidas) or '-'} analisis={analisis}")
+                     f" omitidas={','.join(omitidas) or '-'} analisis=curso")
 
 
 def _registrar(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:

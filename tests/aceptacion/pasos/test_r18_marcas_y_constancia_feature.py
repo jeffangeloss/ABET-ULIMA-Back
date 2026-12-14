@@ -74,7 +74,7 @@ def test_un_curso_de_tres_secciones_nombra_cada_r_17_que_cubre_y_el_analisis_del
     """US-276."""
 
 
-@scenario(FEATURE, "Un curso de una sección dice que el análisis es la declaración de su R-17 y no nombra ninguna del R-18")
+@scenario(FEATURE, "La Constancia de un curso de una sección identifica sus dos declaraciones")
 def test_un_curso_de_una_seccion_dice_que_el_analisis_es_la_declaracion_de_su_r_17_y_no_n() -> None:
     """US-276."""
 
@@ -104,7 +104,7 @@ def test_la_constancia_nombra_a_quien_declaro_solo_como_la_coordinacion_del_curs
     """US-276."""
 
 
-@scenario(FEATURE, "En un curso de una sección van los profesores y el día de la declaración vigente del R-17")
+@scenario(FEATURE, "En un curso de una sección la cabecera identifica a la coordinación que declara")
 def test_en_un_curso_de_una_seccion_van_los_profesores_y_el_dia_de_la_declaracion_vigente() -> None:
     """US-277."""
 
@@ -119,16 +119,6 @@ def test_una_cuenta_sin_nombre_deja_d13_vacia_y_nunca_escribe_su_correo() -> Non
     """US-277."""
 
 
-@scenario(FEATURE, "D13 de un curso de una sección une los nombres de sus profesores en orden alfabético")
-def test_d13_de_un_curso_de_una_seccion_une_los_nombres_de_sus_profesores_en_orden_alfabe() -> None:
-    """US-277."""
-
-
-@scenario(FEATURE, "D13 de un curso de una sección con varios profesores ajusta el texto y alza la fila")
-def test_d13_de_un_curso_de_una_seccion_con_varios_profesores_ajusta_el_texto_y_alza_la_fila() -> None:
-    """US-277, revisión del 2026-12-10."""
-
-
 @scenario(FEATURE, "Un nombre que empieza por un signo de fórmula sale como texto en D13")
 def test_un_nombre_que_empieza_por_un_signo_de_formula_sale_como_texto_en_d13() -> None:
     """US-277."""
@@ -136,11 +126,6 @@ def test_un_nombre_que_empieza_por_un_signo_de_formula_sale_como_texto_en_d13() 
 
 @scenario(FEATURE, "Los profesores de las secciones no salen en D13 de un curso de varias secciones")
 def test_los_profesores_de_las_secciones_no_salen_en_d13_de_un_curso_de_varias_secciones() -> None:
-    """US-277."""
-
-
-@scenario(FEATURE, "Una cuenta de coordinación que dicta la única sección del curso aparece en D13 con su nombre")
-def test_una_cuenta_de_coordinacion_que_dicta_la_unica_seccion_del_curso_aparece_en_d13_c() -> None:
     """US-277."""
 
 
@@ -320,22 +305,11 @@ def dado_dictada_por_una_cuenta(ctx: Escenario, correo: str, nombre: str) -> Non
     una_seccion(ctx, profesores=[(correo, nombre)])
 
 
-@given(parsers.re(r"que 999002 tiene solo la sección 901, dictada por (?P<lista>(?!\").*|\"[^\"@]+\".*|un profesor.*|dos profesores.*)"))
-def dado_dictada_por(ctx: Escenario, lista: str) -> None:
-    una_seccion(ctx, profesores=profesores_de(ctx, lista))
-
-
-@given(parsers.re(r'que 999002 tiene solo la sección 901, dictada por un profesor con nombre "(?P<nombre>[^"]+)"'))
+@given(parsers.re(r'que 999002 tiene solo la sección 901, con análisis declarado por una cuenta con nombre "(?P<nombre>[^"]+)"'))
 def dado_dictada_por_un_nombre(ctx: Escenario, nombre: str) -> None:
-    una_seccion(ctx, profesores=[(f"profesor.9000@example.invalid", nombre)])
+    una_seccion(ctx)
+    R.estado(ctx)["cuentas"][R.COORD]["nombre"] = nombre
     ctx.extras["texto_con_signo"] = nombre
-
-
-@given(parsers.re(r"que la sección declaró su R-17 el (?P<uno>[0-9-]+) a las (?P<h1>[0-9:]+) UTC y otra vez el (?P<otro>[0-9-]+) a las (?P<h2>[0-9:]+) UTC"))
-def dado_dos_declaraciones(ctx: Escenario, uno: str, h1: str, otro: str, h2: str) -> None:
-    s = R.curso(ctx, R.UNA).secciones[0]
-    s.extra_r17 = [{}]
-    s.fechas_r17 = [utc_de(f"{uno} {h1}"), utc_de(f"{otro} {h2}")]
 
 
 @given(parsers.re(r"que las secciones 901, 902 y 903 de 999001 las dictan (?P<lista>.+)"))
@@ -345,13 +319,6 @@ def dado_tres_profesores(ctx: Escenario, lista: str) -> None:
         s.profesores = [profesor]
 
 
-@given(parsers.re(r'que 999002 tiene solo la sección 901, y la dicta "(?P<correo>[^"]+)", con nombre "(?P<nombre>[^"]+)" y fila en '
-                  r"acceso\.docente_seccion"))
-def dado_la_dicta_la_coordinacion(ctx: Escenario, correo: str, nombre: str) -> None:
-    assert R.estado(ctx)["cuentas"][correo]["nombre"] == nombre
-    una_seccion(ctx, profesores=[(correo, nombre)])
-
-
 @given(parsers.re(r"que las secciones 901, 902 y 903 de 999001 tienen 80 estudiantes, del 99000001 al 99000080"))
 def dado_ochenta_estudiantes(ctx: Escenario) -> None:
     c = tres_secciones(ctx)
@@ -359,12 +326,13 @@ def dado_ochenta_estudiantes(ctx: Escenario) -> None:
     R.estado(ctx)["primer_estudiante"] = 99000001
 
 
-@given(parsers.re(r"que el curso (?P<curso>[0-9]+) (?P<situacion>tiene solo la sección 901, dictada por \"[^\"]+\"|tiene tres secciones "
+@given(parsers.re(r"que el curso (?P<curso>[0-9]+) (?P<situacion>tiene solo la sección 901 y su análisis lo declara \"[^\"]+\"|tiene tres secciones "
                   r"y su análisis lo declara \"[^\"]+\")"))
 def dado_el_curso_del_ejemplo(ctx: Escenario, curso: str, situacion: str) -> None:
     nombre = re.search(r'"([^"]+)"', situacion)[1]
     if curso == R.UNA:
-        una_seccion(ctx, profesores=[(f"profesor.9000@example.invalid", nombre)])
+        una_seccion(ctx)
+        R.estado(ctx)["cuentas"][R.COORD]["nombre"] = nombre
     else:
         c = tres_secciones(ctx)
         assert R.estado(ctx)["cuentas"][R.COORD]["nombre"] == nombre
@@ -743,3 +711,16 @@ def test_el_dia_de_d14_es_el_de_lima_aunque_la_conexion_entregue_utc() -> None:
     assert r18._dia_de_lima(datetime(2026, 12, 11, 4, 30, tzinfo=timezone.utc)) == date(2026, 12, 10)
     assert r18._dia_de_lima(datetime(2026, 12, 10, 20, 0, tzinfo=timezone.utc)) == date(2026, 12, 10)
     assert r18._dia_de_lima(datetime(2026, 12, 11, 5, 10, tzinfo=timezone.utc)) == date(2026, 12, 11)
+
+
+@given("que la coordinación declara el análisis de 999002 el 2026-12-10 a las 03:30 UTC")
+def dado_la_coordinacion_declara_999002(ctx: Escenario) -> None:
+    R.curso(ctx, R.UNA).declarado_en = utc_de("2026-12-10 03:30")
+    R.estado(ctx)["cuentas"][R.COORD]["nombre"] = "Luis Prueba Dos"
+
+
+@then('"Constancia" identifica la declaración del R-18 que figura en "Análisis del curso"')
+def entonces_constancia_trae_la_declaracion_del_curso(ctx: Escenario) -> None:
+    declaracion = R.estado(ctx)["mundo"]["declaracion"][R.UNA]
+    filas = list(R.libro(ctx)["Constancia"].values)
+    assert any(fila[:2] == ("Análisis del curso", f"Declaración {declaracion} del R-18") for fila in filas)

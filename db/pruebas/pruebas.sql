@@ -1455,14 +1455,10 @@ $q$),
  FROM acceso.enlace_activacion e
  WHERE e.usado_en IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acceso.credencial c WHERE c.usuario_id = e.usuario_id)
 $q$),
-('Q26', 'fila del análisis del curso que la aplicación nunca deja: declaración sin foto o con la de una sola sección, o texto con un código o un correo (spec 022)', $q$
+('Q26', 'fila del análisis del curso que la aplicación nunca deja: declaración sin foto, o texto con un código o un correo (spec 022)', $q$
  SELECT 'r18_declaracion' AS tabla, d.periodo_id, d.asignatura_id, 'R18_DECLARACION_SIN_FOTO' AS motivo
  FROM abet.r18_declaracion d
  WHERE NOT EXISTS (SELECT 1 FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id)
- UNION ALL
- SELECT 'r18_declaracion', d.periodo_id, d.asignatura_id, 'R18_DECLARACION_DE_UNA_SECCION'
- FROM abet.r18_declaracion d
- WHERE (SELECT count(*) FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id) = 1
  UNION ALL
  SELECT 'r18_borrador_pi', b.periodo_id, b.asignatura_id, 'R18_TEXTO_CON_CODIGO'
  FROM abet.r18_borrador_pi b
@@ -1883,8 +1879,8 @@ ROLLBACK;
 -- Q26 (spec 022, US-268). Con la base sembrada Q26 da 0 filas, porque ninguna tabla de V1_19 trae datos (el ciclo de «control_cero» de más
 -- abajo lo comprueba con todas las consultas). Después, en una transacción que se deshace, la 410 de 450002 y una sección 413 con una
 -- carga EN_CURSO propia declaran el análisis del curso con la foto de sus dos secciones y un PI, y Q26 da 0 filas. Cada dato que la aplicación
--- nunca deja suma una fila con la tabla, el periodo_id, el asignatura_id y su motivo, y ningún texto de la causa ni de la acción: una declaración
--- con la foto de una sola sección (R18_DECLARACION_DE_UNA_SECCION), una sin foto (R18_DECLARACION_SIN_FOTO) y, sin los dos CHECK de códigos,
+-- nunca deja suma una fila con la tabla, el periodo_id, el asignatura_id y su motivo. Q26 señala una declaración sin foto
+-- (R18_DECLARACION_SIN_FOTO) y, sin los dos CHECK de códigos,
 -- una causa con un código de estudiante en el borrador y una acción con un correo en la declaración (R18_TEXTO_CON_CODIGO).
 BEGIN;
 INSERT INTO abet.seccion (periodo_id, asignatura_id, numero)
@@ -1941,9 +1937,9 @@ BEGIN
     -- La foto de una sola sección.
     DELETE FROM abet.r18_declaracion_seccion WHERE seccion_id = (SELECT s.seccion_id FROM abet.seccion s WHERE s.numero = '413'
                                                                  AND s.asignatura_id = (SELECT asignatura_id FROM abet.asignatura WHERE codigo = '450002'));
-    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q26 || ') AS t' INTO v_filas;
-    IF v_filas IS DISTINCT FROM 'r18_declaracion:R18_DECLARACION_DE_UNA_SECCION' THEN
-        RAISE EXCEPTION 'FALLA Q26: una declaración con la foto de una sola sección debía dar su motivo y dio %', v_filas;
+    EXECUTE 'SELECT count(*) FROM (' || q26 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q26: la foto de una sola sección debía dar cero filas y dio %', v_n;
     END IF;
     -- Sin foto.
     DELETE FROM abet.r18_declaracion_seccion;
@@ -1971,7 +1967,7 @@ BEGIN
     IF v_texto <> 0 THEN
         RAISE EXCEPTION 'FALLA Q26: devolvió texto de la causa o de la acción';
     END IF;
-    RAISE NOTICE 'ok Q26 en 0 filas con la 410 y la 413 declaradas, una fila por la foto de una sola sección, por la declaración sin foto y por cada texto con un código o un correo, sin ningún texto';
+    RAISE NOTICE 'ok Q26 en 0 filas con una o dos secciones en la foto, una fila por declaración sin foto o texto con un código o un correo';
 END $$;
 ROLLBACK;
 

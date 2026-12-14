@@ -15,8 +15,7 @@
 #   ruta 29 es GET /api/r18 con la misma consulta y dice si el curso está listo y si su análisis está desactualizado
 #   (r18_curso_listo.feature y analisis_vigencia.feature). El análisis del curso es la causa y la acción de cada PI, que declara
 #   la coordinación del curso con la ruta 31 (analisis_borrador_y_declaracion.feature).
-# - Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297). El curso de una sección se descarga con
-#   su R-17 completo y sin declaración del curso, porque su análisis es la declaración vigente de esa sección (J-172).
+# - Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297). Todo curso requiere una declaración vigente de R-18 (J-172).
 # - Todas las respuestas 409 y 422 son {"detail": mensaje} sin código (app/configuracion.py:187-189), así que los escenarios
 #   comprueban el texto. Los textos que ya existen son «Esta página es de la Coordinación.» (app/permisos.py:48), los dos de la
 #   consulta (app/configuracion.py:27 y :30) y «La sesión venció. Ingrese otra vez.» (app/sesion.py:56 y :180). Los demás son
@@ -32,8 +31,7 @@
 # - Los 409 no traen Content-Disposition, y la ruta no escribe nada en la base. Lee en una transacción REPEATABLE READ y READ
 #   ONLY (app/rutas/resumen_curso.py:75 y :204-205).
 # - La línea de la descarga es evento=descarga_r18 con la hora de Lima, usuario_id, periodo, asignatura, incluidas y omitidas
-#   (_registrar_r18, app/rutas/resumen_curso.py:222-226). Suma el campo analisis, con curso para un curso de varias secciones y
-#   seccion para el de una sola (propuesta). Sale con el nivel WARNING, como las demás líneas con evento de abet.api, y sin
+#   (_registrar_r18, app/rutas/resumen_curso.py:222-226). Incluye analisis=curso. Sale con el nivel WARNING, como las demás líneas con evento de abet.api, y sin
 #   correos, nombres ni textos.
 # - Datos como en los demás archivos de la spec. Periodo 2026-2, carrera AMB, nivel esperado 3 y meta de 70,0 %. El curso 999001
 #   tiene las secciones 901, 902 y 903, los PI 1.1 y 2.1, las cargas PUBLICADA 501, 502 y 503 y las declaraciones del R-17 701,
@@ -67,11 +65,11 @@ Característica: Descarga del R-18 oficial de un curso
     # la descarga queda en el alcance de lectura (puede_ver_avance y secciones_visibles), no en el de escritura de la ruta 31
 
   @spec022 @corte1 @US-267
-  Escenario: Un curso de una sección se descarga con su R-17 completo y sin declaración del curso
+  Escenario: Un curso de una sección requiere la declaración del curso para descargar
     Dado que 999002 tiene solo la sección 901 con su R-17 completo y ninguna fila en abet.r18_declaracion
     Cuando "direccion.amb@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999002"
-    Entonces la respuesta es 200 con el nombre R018_999002_2026-2.xlsx
-    Y los cuadros A y B traen la causa y la acción de la declaración vigente 801 de la carga 601
+    Entonces la respuesta es 409 con el detail «Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.»
+    Y la respuesta no trae Content-Disposition
     Y abet.r18_declaracion sigue sin filas de 999002
 
   @spec022 @corte1 @US-267
@@ -172,10 +170,10 @@ Característica: Descarga del R-18 oficial de un curso
     Y la línea no trae correos, nombres ni el texto de ninguna causa o acción
 
   @spec022 @corte1 @US-267
-  Escenario: Un curso de una sección deja en la línea de registro que su análisis es el de la sección
-    Dado que 999002 tiene solo la sección 901 con su R-17 completo
+  Escenario: Un curso de una sección deja en la línea de registro que su análisis es el del curso
+    Dado que 999002 tiene solo la sección 901 con su R-17 completo y el análisis del curso vigente
     Cuando "direccion.amb@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999002"
-    Entonces el registro de abet.api trae una línea WARNING con evento=descarga_r18, incluidas=901, omitidas=- y analisis=seccion
+    Entonces el registro de abet.api trae una línea WARNING con evento=descarga_r18, incluidas=901, omitidas=- y analisis=curso
 
   @spec022 @corte1 @US-267
   Escenario: Un 409 no deja la línea de descarga
