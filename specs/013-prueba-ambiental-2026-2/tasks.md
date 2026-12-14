@@ -43,4 +43,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T071 [Jefferson] Siembra en develop de Neon en el orden de FR-007, cada paso en seco y después con aplicar, con respaldo cifrado previo [US-113] [US-114] [US-115] · 1 h
 - [ ] T072 [Jefferson] Contraseñas de los profesores reales con `asignar_claves.py` y la consulta de US-117 con LISTO en cada curso confirmado (SC-002) [US-116] [US-117] · 0,5 h
 - [ ] T073 [Jefferson] Registrar en `audit.md`, sin datos personales, el R-17 PROVISIONAL de cada curso cuyo profesor suba su export (SC-004) [US-114] · 0,5 h
-- [ ] T075 [Jefferson] Correr `instrumento_plan_ambiental_2026_2.sql` en la rama principal desde el Windows, con respaldo cifrado previo, en seco y después con `aplicar` y la huella [US-114] · 0,5 h
+- [x] T075 [Jefferson] Correr `instrumento_plan_ambiental_2026_2.sql` en la rama principal desde el Windows, con respaldo cifrado previo, en seco y después con `aplicar` y la huella [US-114] · 2026-12-14
