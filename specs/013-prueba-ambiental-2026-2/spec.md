@@ -31,6 +31,10 @@ La lectura del 2026-12-03, en solo lectura desde el Windows con el rol dueño, m
 - Q: ¿Qué pasa con el coordinador que es también el único profesor de su curso? → A: Entra como PROFESOR, porque un correo tiene un solo rol (`uq_usuario_autorizado_correo` y `ck_usuario_autorizado_rol`) y la cuenta COORDINADOR no sube ni declara (`puede_subir()` y `puede_declarar()` de `app/permisos.py`). Con una sola sección, su P2 y su R-17 ya muestran lo que P7 y P8 resumirían (AD-134).
 - Q: ¿Qué PI mide cada curso? → A: Ningún sílabo lo dice, así que rige el valor provisional de D-66, que cada profesor confirma antes de armar su columna en Blackboard.
 
+### Session 2026-12-14
+
+- Q: ¿Con qué evaluación mide cada curso sus PI y cómo se llama en el R-17? → A: Claudia León la nombra el 2026-12-14 y la tabla de evaluación del sílabo 2026-2 de cada curso la trae con ese nombre: Proyecto 3 en 450001, Proyecto en 450002, Trabajo de investigación en 450003, Trabajo de experimentación en 450004 y Proyecto en 450046. Ningún sílabo nombra «Trabajo Integrador» como evaluación, y el Portafolio de 450004 es otra evaluación, de la semana 11. El plan de 2026-2 lleva el nombre del sílabo (FR-013) y el catálogo AMB-2026 de la tabla maestra no cambia. 450002 sigue con el del catálogo mientras su plan tenga cargas (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### US-113: Retiro de la demo de 2026-2 en develop de Neon (Priority: P1)
@@ -67,6 +71,10 @@ Como Jefferson, quiero registrar el plan de medición de 2026-2 de los cursos de
 4. **Dado** una fila de plan con cargas, **Cuando** el guion intentaría cambiarla, **Entonces** se niega y lo informa (AD-140).
 5. **Dado** el archivo de descripciones dentro de un repositorio de git, **Cuando** el guion corre, **Entonces** se niega a leerlo.
 6. **Dado** el plan registrado, **Cuando** una carga inventada de cada curso se publica y se declara, **Entonces** cada curso da un R-17 PROVISIONAL de Ambiental con sus PI.
+7. **Dado** el plan registrado, **Cuando** el guion del instrumento corre sin `aplicar` y después con `aplicar`, **Entonces** la primera corrida no cambia la base y la segunda deja en 450001, 450003, 450004 y 450046 la evaluación de su sílabo, con 450002 y el catálogo como estaban (FR-013).
+8. **Dado** una carga de un curso declarado, **Cuando** su instrumento cambiaría, **Entonces** el guion del instrumento se niega, nombra el curso y no escribe nada.
+9. **Dado** la marca de la rama principal, **Cuando** el guion del instrumento corre con `aplicar`, **Entonces** escribe solo con `-v principal=1` y la huella de la corrida en seco.
+10. **Dado** el instrumento del sílabo registrado, **Cuando** cada curso publica y declara una carga inventada, **Entonces** su R-17 nombra en la columna del instrumento la evaluación de su sílabo, y el de 450002 la del catálogo.
 
 ---
 
@@ -159,6 +167,7 @@ Como profesor de un curso de Ambiental, quiero una guía corta que diga cómo cr
 - **FR-010** La consulta de la prueba (propuesta, `db/plataforma/neon/cursos_listos_prueba.sql`) recibe `-v periodo` y la lista de asignaturas, da una fila por curso y sección con LISTO o con el primer faltante en el orden de US-117, lee `acceso.credencial` solo con EXISTS y no muestra correos, nombres ni códigos.
 - **FR-011** La guía del profesor (propuesta, `docs/capacitacion/guia_ambiental.md` del Front) cita solo columnas y mensajes que el lector y las pantallas dan hoy, sin datos reales.
 - **FR-012** Toda herramienta de esta spec que lee un archivo real se niega a leerlo dentro de un repositorio de git (FR-009 de la spec 006), y ningún correo, nombre ni descripción real entra a git (preflight).
+- **FR-013** El guion del instrumento (`db/datos/instrumento_plan_ambiental_2026_2.sql`) declara en VALUES la evaluación de la tabla de evaluación del sílabo 2026-2 de 450001, 450003, 450004 y 450046 (D-67), agrega a `abet.instrumento` de AMB-2026 los nombres que falten y cambia solo `abet.plan_medicion.instrumento_id` de las filas de 2026-2 de esos cursos, que leen el R-17, el R-18 y P6. No toca `abet.asignatura_so`. Se niega sin escribir si un curso declarado no tiene plan en 2026-2 o si una fila con cargas cambiaría de instrumento (FR-005), corre en seco salvo con `-v aplicar=1` y sigue la marca de entorno y la huella de `plan_ambiental_2026_2.sql` en la rama principal.
 
 ## Success Criteria *(mandatory)*
 
@@ -175,7 +184,7 @@ De la carrera, de Claudia León y de los profesores (D). Mientras no se decidan,
 | ID | Decisión | Valor provisional | Quién decide |
 | --- | --- | --- | --- |
 | D-66 | El PI de cada curso de la prueba | 450001 2.1 y 7.1, 450002 5.1 a 5.3 (el plan que ya está), 450003 1.3, 450004 6.2 y 450046 1.2. Cada profesor lo confirma antes de armar su columna, y el plan se escribe solo después de esa confirmación (AD-140) | Claudia León con cada profesor |
-| D-67 | El instrumento de Biología Ambiental, cuyo sílabo no tiene «Trabajo Integrador» | El del catálogo (Trabajo Integrador), con la descripción que nombra el Trabajo de investigación de la semana 15 | Claudia León |
+| D-67 | El instrumento de Biología Ambiental, cuyo sílabo no tiene «Trabajo Integrador» | Resuelta el 2026-12-14: Claudia León nombra el Trabajo de investigación, que el sílabo trae con ese nombre, y lo mismo vale para la evaluación de los demás cursos (FR-013) | Claudia León |
 | D-68 | La descripción del instrumento de cada curso | La evaluación candidata del sílabo con su semana, peso y logros, escrita por Jefferson en el CSV fuera de git | Cada profesor |
 | D-69 | La escala de la columna del PI en Blackboard (aplica D-30) | Columna de 4 puntos, calificada de 1 a 4 | Claudia León con Stefanny Montaño |
 | D-70 | El docente y el sílabo de 450046 Cálculo III | El curso queda fuera de la siembra hasta que lleguen | Claudia León |

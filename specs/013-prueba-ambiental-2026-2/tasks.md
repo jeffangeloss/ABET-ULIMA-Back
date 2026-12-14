@@ -23,6 +23,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T021 [Base] Escribir primero los pasos de `plan_ambiental.feature` y después `db/datos/plan_ambiental_2026_2.sql`, con VALUES, `\copy` desde el CSV, el par SO comprobado y la negativa con cargas [US-114] · 2026-12-03
 - [x] T022 [Base] Escribir primero los pasos de `cursos_listos.feature` y después `db/plataforma/neon/cursos_listos_prueba.sql`, en solo lectura y sin datos de personas [US-117] · 2026-12-03
 - [x] T023 [Base] Escribir primero y después comprobar los pasos de `siembra_ordenada.feature`, con la huella por partes, `alcance_capacitacion.sql` y Q01 a Q21 [US-115] · 2026-12-03
+- [x] T074 [Base] Escribir primero los cuatro escenarios de FR-013 en `plan_ambiental.feature` y después `db/datos/instrumento_plan_ambiental_2026_2.sql`, con la marca de entorno, la huella y la negativa por cargas [US-114] · 2026-12-14
 
 ## Fase 3 · Back
 
@@ -42,3 +43,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T071 [Jefferson] Siembra en develop de Neon en el orden de FR-007, cada paso en seco y después con aplicar, con respaldo cifrado previo [US-113] [US-114] [US-115] · 1 h
 - [ ] T072 [Jefferson] Contraseñas de los profesores reales con `asignar_claves.py` y la consulta de US-117 con LISTO en cada curso confirmado (SC-002) [US-116] [US-117] · 0,5 h
 - [ ] T073 [Jefferson] Registrar en `audit.md`, sin datos personales, el R-17 PROVISIONAL de cada curso cuyo profesor suba su export (SC-004) [US-114] · 0,5 h
+- [x] T075 [Jefferson] Correr `instrumento_plan_ambiental_2026_2.sql` en la rama principal desde el Windows, con respaldo cifrado previo, en seco y después con `aplicar` y la huella [US-114] · 2026-12-14

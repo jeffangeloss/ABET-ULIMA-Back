@@ -2,7 +2,9 @@
 #
 # Escenarios de aceptación de US-114 de la spec 013-prueba-ambiental-2026-2 (épica EP-13, propuesta). El guion de plan
 # (propuesta, db/datos/plan_ambiental_2026_2.sql) registra el plan de 2026-2 de los cursos de la prueba con los PI de D-66
-# en VALUES y las descripciones de un CSV fuera de todo repositorio.
+# en VALUES y las descripciones de un CSV fuera de todo repositorio. Los escenarios de FR-013 corren
+# db/datos/instrumento_plan_ambiental_2026_2.sql, que pone en el plan de 2026-2 de cuatro cursos la evaluación que nombra
+# la tabla de evaluación de su sílabo (D-67).
 #
 # Este archivo usa solo datos inventados. El CSV de descripciones de las pruebas vive en una carpeta temporal fuera del
 # repositorio y trae textos inventados.
@@ -56,3 +58,37 @@ Característica: Plan de medición de los cursos de Ambiental en 2026-2
     Y una sección inventada de cada curso con su profesor de example.invalid
     Cuando cada profesor sube un export inventado con las columnas de sus PI y declara su análisis
     Entonces cada curso da un R-17 PROVISIONAL con «Carrera de Ingeniería Ambiental» y sus PI
+
+  @spec013 @corte1 @US-114
+  Escenario: El instrumento del sílabo reemplaza al del catálogo en el plan de cuatro cursos
+    Dado el plan registrado con aplicar
+    Cuando corre el instrumento del sílabo sin aplicar
+    Entonces informa los instrumentos y las filas que cambiaría y la base no cambia
+    Y con aplicar cada curso declarado lleva el instrumento de su sílabo
+    Y 450002 y el catálogo de la carrera conservan su instrumento
+    Y una segunda corrida con aplicar informa 0 filas cambiadas
+
+  @spec013 @corte1 @US-114
+  Escenario: Un curso declarado con cargas detiene el instrumento del sílabo
+    Dado el plan registrado con aplicar
+    Y una sección inventada de cada curso con su profesor de example.invalid
+    Y una carga PUBLICADA de 450004 sobre el PI 6.1
+    Cuando corre el instrumento del sílabo con aplicar
+    Entonces termina con error, nombra 450004 y la base no cambia
+
+  @spec013 @corte1 @US-114
+  Escenario: En la rama principal el instrumento se escribe solo con la huella de la corrida en seco
+    Dado el plan registrado con aplicar
+    Y la marca de entorno production
+    Cuando corre el instrumento del sílabo con aplicar
+    Entonces termina con error porque falta -v principal y la base no cambia
+    Y con -v principal y aplicar, sin la huella o con otra, termina con error y la base no cambia
+    Y con -v principal, aplicar y la huella de la corrida en seco cada curso declarado lleva el instrumento de su sílabo
+
+  @spec013 @corte1 @US-114
+  Escenario: El R-17 nombra la evaluación del sílabo
+    Dado el plan registrado con aplicar
+    Y el instrumento del sílabo registrado con aplicar
+    Y una sección inventada de cada curso con su profesor de example.invalid
+    Cuando cada profesor sube un export inventado con las columnas de sus PI y declara su análisis
+    Entonces el R-17 de cada curso declarado nombra la evaluación de su sílabo y el de 450002 la del catálogo
