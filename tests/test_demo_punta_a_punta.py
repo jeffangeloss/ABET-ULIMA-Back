@@ -1,6 +1,6 @@
 """Demo del corte 1 de punta a punta con la biblioteca, el camino que recorre scripts/demo_corte1.sh.
 
-El profesor de la 410 de 450002 carga export_inventado_410_con_error.xlsx en 2026-2 con el rol de la
+El profesor de la 410 de 450002 carga export_inventado_410_sin_nivel.xlsx en 2026-2 con el rol de la
 aplicación, lo vuelve a cargar y obtiene el R-17 y la constancia. Las pruebas nombran las reglas de
 negocio (business rules, BR) de carga-export.spec.md y r17.spec.md que comprueban, con lo que debe
 pasar y lo que no debe pasar (AGENTS.md, regla 8), y corren en bases desechables del clúster de
@@ -28,11 +28,11 @@ from abet_carga.carga import Configuracion, Resultado, cargar
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "tests" / "datos_inventados"
-CON_ERROR = DATOS / "export_inventado_410_con_error.xlsx"
+CON_ERROR = DATOS / "export_inventado_410_sin_nivel.xlsx"
 EXPORT_411 = DATOS / "export_inventado_411.xlsx"
 GUION = RAIZ / "scripts" / "demo_corte1.sh"
 CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
-HUELLA_CON_ERROR = "2b94db8d8abfd5ff24425584172de7942383c480f25ee0a8cacf927e17df2d15"
+HUELLA_CON_ERROR = "b53a34fd71a18589499f796972a9032ff9707b23c25147059fd84a2e13db3290"
 CONFIGURACION = Configuracion(conjunto_reglas="R-2026-BORRADOR")
 FRANJA = "R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas."
 
@@ -90,7 +90,7 @@ def test_br_carga_09_16_la_410_con_error_se_publica_una_sola_vez_con_11_10_y_1(
     cuerpo = constancia.armar(conexion, primera.carga_id)
     assert (cuerpo["sha256"], cuerpo["filas_leidas"], cuerpo["filas_aceptadas"], cuerpo["filas_rechazadas"]) == (
         HUELLA_CON_ERROR, 11, 10, 1)
-    assert [(r["fila"], r["pi"], r["motivo"]) for r in cuerpo["rechazos"]] == [(3, "5.2", "NIVEL_FUERA_DE_ESCALA")]
+    assert [(r["fila"], r["pi"], r["motivo"]) for r in cuerpo["rechazos"]] == [(3, "5.2", "NIVEL_NO_NUMERICO")]
     segunda = _subir(conexion, CON_ERROR)
     assert (segunda.resultado, segunda.codigo_http, segunda.carga_id) == (Resultado.YA_PUBLICADA, 200,
                                                                          primera.carga_id)

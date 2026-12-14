@@ -915,6 +915,7 @@ def generar(salida: Path = CARPETA_DATOS, ruta_plantilla: Path = RUTA_PLANTILLA)
     archivos = {
         NOMBRE_CORRECTO_410: datos_correcto,
         NOMBRE_PLANTILLA: datos_plantilla,
+        "export_inventado_410_sin_nivel.xlsx": a_bytes(con_celda(correcto, 3, "5.2", "Needs Grading")),
         NOMBRE_411: a_bytes(export_411(plantilla)),
         NOMBRE_DANADO: cortar_a_la_mitad(datos_correcto),
         NOMBRE_PROTEGIDO: contenedor_ole_cifrado(),

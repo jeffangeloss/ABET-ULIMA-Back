@@ -8,7 +8,7 @@
 #
 # Vocabulario de los pasos.
 # - alumnos_rechazados_por_nota cuenta las filas distintas (fila_origen) de abet.rechazo_fila de la carga con efecto
-#   RECHAZA_FILA y motivo NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO. Una fila así tiene un código válido y no repetido,
+#   RECHAZA_FILA y motivo NIVEL_NO_NUMERICO o NIVEL_NO_NUMERICO. Una fila así tiene un código válido y no repetido,
 #   así que es un alumno que falta (J-95).
 # - filas_rechazadas_por_codigo cuenta las filas distintas con RECHAZA_FILA y motivo CODIGO_VACIO, CODIGO_INVALIDO o
 #   CODIGO_DUPLICADO. El sistema no sabe si una de ellas es un alumno, porque una fila vacía entre datos también da
@@ -31,20 +31,20 @@ Característica: Los alumnos que no entran en el resultado
     Ejemplos:
       | archivo                                                                          | por_nota | por_codigo |
       | "sintetico_20262_450002_410.xlsx"                                                | 0        | 0          |
-      | "export_inventado_410_con_error.xlsx"                                            | 1        | 0          |
+      | "export_inventado_410_sin_nivel.xlsx"                                            | 1        | 0          |
       | una copia de "sintetico_20262_450002_410.xlsx" con el Username vacío en la fila 3 | 0        | 1          |
       | una copia de "sintetico_20262_450002_410.xlsx" con el Username 99000001 en la fila 12 | 0    | 1          |
 
   @spec015 @corte1 @US-126
   Escenario: El duplicado de un alumno rechazado por la nota cuenta un alumno y una fila
-    Dado una carga PUBLICADA de la sección 410 con la fila 3 rechazada por NIVEL_FUERA_DE_ESCALA y la fila 12 rechazada por CODIGO_DUPLICADO del mismo código de la fila 3
+    Dado una carga PUBLICADA de la sección 410 con la fila 3 rechazada por NIVEL_NO_NUMERICO y la fila 12 rechazada por CODIGO_DUPLICADO del mismo código de la fila 3
     Cuando se lee la cabecera de su ruta 13
     Entonces trae alumnos_rechazados_por_nota 1 y filas_rechazadas_por_codigo 1
 
   @spec015 @corte1 @US-126
   Escenario: La cabecera de la ruta 13 trae solo su lista cerrada de claves con las dos nuevas
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
-    Y que "export_inventado_410_con_error.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
+    Y que "export_inventado_410_sin_nivel.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando se envía GET /api/cargas/{carga_id}/indicadores
     Entonces la respuesta trae solo carga_id, estado, provisional, conjunto_reglas, conjunto_reglas_estado, parametros_pendientes, meta_pct, corte_rojo_pct, alumnos_rechazados_por_nota, filas_rechazadas_por_codigo e indicadores
     Y ningún valor de la respuesta trae un número de fila, un código, un nombre o un correo de estudiante
@@ -52,7 +52,7 @@ Característica: Los alumnos que no entran en el resultado
   @spec015 @corte1 @US-126
   Escenario: La carga que reemplaza a la del error ya no trae alumnos rechazados
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
-    Y la carga A PUBLICADA de "export_inventado_410_con_error.xlsx" en la sección 410
+    Y la carga A PUBLICADA de "export_inventado_410_sin_nivel.xlsx" en la sección 410
     Cuando la reemplaza la carga B de "sintetico_20262_450002_410.xlsx"
     Entonces la ruta 13 de la carga B trae alumnos_rechazados_por_nota 0 y filas_rechazadas_por_codigo 0
     Y sus indicadores 5.1, 5.2 y 5.3 traen 7, 7 y 8 de 11, con faltan_para_la_meta 2, 2 y 1
@@ -73,7 +73,7 @@ Característica: Los alumnos que no entran en el resultado
   # «Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».».
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: Con un solo alumno rechazado el aviso va en singular
-    Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_con_error.xlsx", con la fila 3 rechazada por NIVEL_FUERA_DE_ESCALA
+    Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_sin_nivel.xlsx", con la fila 3 rechazada por NIVEL_NO_NUMERICO
     Cuando abre «Resultado de la carga» de esa carga
     Entonces el aviso dice «Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».»
 
@@ -96,7 +96,7 @@ Característica: Los alumnos que no entran en el resultado
 
   @spec015 @corte1 @US-126 @delegado_a_vitest
   Escenario: La coordinación lee el aviso sin una orden dirigida al profesor
-    Dado una cuenta COORDINADOR de Ambiental con la 410 de 450002 publicada desde "export_inventado_410_con_error.xlsx" en su alcance
+    Dado una cuenta COORDINADOR de Ambiental con la 410 de 450002 publicada desde "export_inventado_410_sin_nivel.xlsx" en su alcance
     Cuando abre «Resultado de la carga» de esa carga
     Entonces ve el mismo aviso que el profesor
     Y el aviso no dice «corrija» ni «Para sumarlo»

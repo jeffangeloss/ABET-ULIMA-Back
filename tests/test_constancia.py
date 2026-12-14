@@ -298,13 +298,25 @@ def test_br_r17_10_spec003_una_carga_sin_calificaciones_trae_su_mensaje_y_la_hoj
     assert [cuerpo[clave] for clave in ("filas_leidas", "filas_aceptadas", "filas_rechazadas")] == [0, 0, 0]
 
 
+def test_br_r17_10_fuera_de_escala_nombra_fila_y_pi_en_la_constancia() -> None:
+    fila = {"fila_origen": 3, "pi": "5.2", "motivo": "NIVEL_FUERA_DE_ESCALA", "efecto": "RECHAZA_FILA"}
+    rechazo = constancia._elemento(fila, {"estado": "RECHAZADA"}, ["5.1", "5.2"])
+    assert rechazo == {
+        "fila": 3, "pi": "5.2", "motivo": "NIVEL_FUERA_DE_ESCALA", "efecto": "RECHAZA_FILA",
+        "mensaje": "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La carga no se publicó.",
+    }
+    assert constancia._mensaje_de_la_carga("RECHAZADA", [rechazo]) == (
+        "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
+    )
+
+
 def test_br_r17_10_una_carga_sin_filas_aceptadas_resume_su_motivo_y_lista_cada_fila(
     base_410: tuple[Any, dict[str, int]],
 ) -> None:
     base, ids = base_410
     cuerpo = _armar(base, ids["todas_rechazadas"])
     assert cuerpo["estado"] == "RECHAZADA"
-    assert cuerpo["mensaje"] == "Ninguna fila se pudo aceptar. La carga no se publicó."
+    assert cuerpo["mensaje"] == "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     assert [(r["fila"], r["pi"], r["motivo"]) for r in cuerpo["rechazos"]] == [
         (fila, "5.2", "NIVEL_FUERA_DE_ESCALA") for fila in range(2, 13)]
     assert [cuerpo[clave] for clave in ("filas_leidas", "filas_aceptadas", "filas_rechazadas")] == [11, 0, 11]

@@ -30,11 +30,11 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
 
   @US-18 @corte2
   Esquema del escenario: El export corregido reemplaza a la carga con el error
-    Dado la carga A PUBLICADA de "export_inventado_410_con_error.xlsx" en la sección 410 con 11 filas leídas, 10 aceptadas, 1 rechazada y 30 mediciones
+    Dado la carga A PUBLICADA de "export_inventado_410_sin_nivel.xlsx" en la sección 410 con 11 filas leídas, 10 aceptadas, 1 rechazada y 30 mediciones
     Y que "<usuario>" tiene la sesión iniciada
     Cuando se envía POST /api/secciones/{sección 410}/cargas?reemplaza={A} con el archivo "sintetico_20262_450002_410.xlsx"
     Entonces la API responde 201 con la constancia de una carga B en estado "PUBLICADA"
-    Y la carga A queda en estado "REEMPLAZADA" y conserva sus 30 mediciones y sus 2 filas de abet.rechazo_fila, NIVEL_FUERA_DE_ESCALA en la fila 3 del PI 5.2 y PUNTAJE_MAXIMO_DISTINTO en el PI 5.3
+    Y la carga A queda en estado "REEMPLAZADA" y conserva sus 30 mediciones y sus 2 filas de abet.rechazo_fila, NIVEL_NO_NUMERICO en la fila 3 del PI 5.2 y PUNTAJE_MAXIMO_DISTINTO en el PI 5.3
     Y la carga B tiene filas_leidas 11, filas_aceptadas 11, filas_rechazadas 0, 33 mediciones y reemplaza_carga_id igual a A
     Y la carga B tiene subida_por igual al usuario_id de "<usuario>"
     Y la sección 410 tiene 1 sola carga en estado "PUBLICADA"
@@ -48,7 +48,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
 
   @US-18 @corte2
   Escenario: Subir sin pedir el reemplazo no pisa la carga publicada
-    Dado la carga A PUBLICADA de "export_inventado_410_con_error.xlsx" en la sección 410
+    Dado la carga A PUBLICADA de "export_inventado_410_sin_nivel.xlsx" en la sección 410
     Y que "docente410@example.invalid" tiene la sesión iniciada
     Cuando se envía POST /api/secciones/{sección 410}/cargas sin el parámetro reemplaza, con el archivo "sintetico_20262_450002_410.xlsx"
     Entonces la API responde 409
@@ -58,7 +58,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
 
   @US-18 @corte2
   Escenario: Un reemplazo con un archivo ilegible no cambia nada
-    Dado la carga A PUBLICADA de "export_inventado_410_con_error.xlsx" en la sección 410
+    Dado la carga A PUBLICADA de "export_inventado_410_sin_nivel.xlsx" en la sección 410
     Y que "docente410@example.invalid" tiene la sesión iniciada
     Cuando se envía POST /api/secciones/{sección 410}/cargas?reemplaza={A} con un archivo .xlsx dañado que no abre como zip
     Entonces la API responde 422
@@ -78,7 +78,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
 
   @US-18 @corte2
   Escenario: Un reemplazo fallido no bloquea el siguiente
-    Dado la carga A PUBLICADA de "export_inventado_410_con_error.xlsx" en la sección 410
+    Dado la carga A PUBLICADA de "export_inventado_410_sin_nivel.xlsx" en la sección 410
     Y una carga RECHAZADA de un reemplazo fallido de A, con reemplaza_carga_id nulo
     Y que "docente410@example.invalid" tiene la sesión iniciada
     Cuando se envía POST /api/secciones/{sección 410}/cargas?reemplaza={A} con el archivo "sintetico_20262_450002_410.xlsx"
@@ -99,7 +99,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
 
   @US-18 @corte2
   Escenario: Volver al export anterior reutiliza su archivo
-    Dado la carga A REEMPLAZADA de "sintetico_20262_450002_410.xlsx" y la carga B PUBLICADA de "export_inventado_410_con_error.xlsx" que la reemplaza en la sección 410
+    Dado la carga A REEMPLAZADA de "sintetico_20262_450002_410.xlsx" y la carga B PUBLICADA de "export_inventado_410_sin_nivel.xlsx" que la reemplaza en la sección 410
     Y que "coordinacion@example.invalid" tiene la sesión iniciada
     Cuando se envía POST /api/secciones/{sección 410}/cargas?reemplaza={B} con el archivo "sintetico_20262_450002_410.xlsx"
     Entonces la API responde 201 con una carga C en estado "PUBLICADA", el mismo archivo_id de la carga A y reemplaza_carga_id igual a B
@@ -149,7 +149,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
     Dado que la sección 410 tiene estas cargas, subidas por "docente410@example.invalid" en este orden
       | carga | archivo                             | estado      | leídas | aceptadas | rechazadas |
       | A     | export_inventado_411.xlsx           | RECHAZADA   | 0      | 0         | 0          |
-      | B     | export_inventado_410_con_error.xlsx | REEMPLAZADA | 11     | 10        | 1          |
+      | B     | export_inventado_410_sin_nivel.xlsx | REEMPLAZADA | 11     | 10        | 1          |
       | C     | sintetico_20262_450002_410.xlsx     | PUBLICADA   | 11     | 11        | 0          |
     Y que la sección 411 tiene la carga D PUBLICADA del export inventado de la 411, subida por "docente411@example.invalid" después de C
     Y que "coordinacion@example.invalid" tiene la sesión iniciada
@@ -182,7 +182,7 @@ Característica: Reemplazo de cargas publicadas y lista de cargas al alcance del
     Y que "docente410@example.invalid" tiene la sesión iniciada
     Cuando se envía GET /api/cargas/{B}
     Entonces la API responde 200 con el estado "REEMPLAZADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
-    Y la constancia lista el rechazo de la fila 3 en el PI 5.2 con el motivo "NIVEL_FUERA_DE_ESCALA" y el efecto "RECHAZA_FILA"
+    Y la constancia lista el rechazo de la fila 3 en el PI 5.2 con el motivo "NIVEL_NO_NUMERICO" y el efecto "RECHAZA_FILA"
     Y la constancia indica que la carga C reemplaza a la carga B
     Pero GET /api/cargas/{B}/r17.xlsx responde 409 y no entrega ningún archivo
 

@@ -48,6 +48,7 @@ CONTROLES = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
 
 CORRECTO = "sintetico_20262_450002_410.xlsx"
 CON_ERROR = "export_inventado_410_con_error.xlsx"
+SIN_NIVEL = "export_inventado_410_sin_nivel.xlsx"
 EXPORT_411 = "export_inventado_411.xlsx"
 HOJA_410 = "gc_SINTETICO_20262_450002_410_f"
 DOCENTE_410 = "docente410@example.invalid"
@@ -373,22 +374,20 @@ def test_br_carga_01_02_06_14_16_el_export_correcto_queda_publicado_entero(
 
 # US-10, filas rechazadas y avisos de columna (BR-CARGA-14, BR-CARGA-15 y BR-CARGA-16)
 
-def test_br_carga_15_16_el_5_de_la_fila_3_rechaza_esa_fila_completa(
+def test_br_carga_15_16_el_5_de_la_fila_3_impide_publicar_la_carga(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
     resultado = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
 
-    assert (resultado.resultado, resultado.codigo_http, resultado.mensaje) == ("PUBLICADA", 201, None)
-    assert _cuentas(revision, resultado.carga_id) == ("PUBLICADA", 11, 10, 1, 10, 30)
+    assert (resultado.resultado, resultado.codigo_http) == ("RECHAZADA", 201)
+    assert resultado.mensaje == "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
+    assert _cuentas(revision, resultado.carga_id) == ("RECHAZADA", 11, 10, 1, 0, 0)
     assert _uno(revision, "SELECT filas_de_datos FROM abet.archivo_origen") == 11
-    # Una fila por rechazo y por aviso, sin el valor leído, que rechazo_fila no tiene dónde guardar.
     assert _rechazos(revision, resultado.carga_id) == [
         ("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", 3, "5.2", None),
-        ("PUNTAJE_MAXIMO_DISTINTO", "AVISO", None, "5.3", None),
     ]
-    assert _uno(revision, "SELECT count(*) FROM abet.carga_fila WHERE fila_origen = 3") == 0
-    assert _uno(revision, "SELECT count(*) FROM abet.estudiante WHERE codigo = '99000002'") == 0
-    assert _porcentajes(revision, resultado.carga_id) == _esperados("60.0", "60.0", "70.0")
+    assert _uno(revision, "SELECT count(*) FROM abet.estudiante") == 0
+    assert _porcentajes(revision, resultado.carga_id) == []
     assert _controles_con_filas(revision) == {}
 
 
@@ -401,7 +400,7 @@ def test_br_carga_16_si_todas_las_filas_se_rechazan_la_carga_no_se_publica(
     resultado = _subir(conexion, revision, _bytes(generador, export, tmp_path), CORRECTO)
 
     assert (resultado.resultado, resultado.codigo_http) == ("RECHAZADA", 201)
-    assert resultado.mensaje == "Ninguna fila se pudo aceptar. La carga no se publicó."
+    assert resultado.mensaje == "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     assert _cuentas(revision, resultado.carga_id) == ("RECHAZADA", 11, 0, 11, 0, 0)
     rechazos = [r for r in _rechazos(revision, resultado.carga_id) if r[1] == "RECHAZA_FILA"]
     assert rechazos == [("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", fila, "5.2", None) for fila in range(2, 13)]
@@ -874,8 +873,7 @@ def test_br_carga_16_niveles_sobre_100_y_un_estudiante_sin_nota_guardan_sus_rech
     resultado = _subir(conexion, revision, contenido, CSV_410)
 
     assert (resultado.resultado, resultado.codigo_http) == ("RECHAZADA", 201)
-    # El texto existente más cercano; el de SIN_CALIFICACIONES diría que el archivo no trae niveles, y sí los trae.
-    assert resultado.mensaje == "Ninguna fila se pudo aceptar. La carga no se publicó."
+    assert resultado.mensaje == "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     assert _cuentas(revision, resultado.carga_id) == ("RECHAZADA", 11, 1, 10, 0, 0)
     rechazos = _rechazos(revision, resultado.carga_id)
     assert sorted(r for r in rechazos if r[1] == "RECHAZA_FILA") == [
@@ -1171,7 +1169,7 @@ def test_br_carga_16_unas_cuentas_que_no_cuadran_chocan_con_ck_carga_filas_y_no_
 ) -> None:
     _validar_con_defecto(monkeypatch, lambda validacion: replace(validacion, rechazos_de_fila=()))
     antes = _conteos(revision)
-    resultado = _subir(conexion, revision, _archivo(CON_ERROR), CORRECTO)
+    resultado = _subir(conexion, revision, _archivo(SIN_NIVEL), CORRECTO)
 
     _falla(resultado)
     assert (resultado.sqlstate, resultado.restriccion) == ("23514", "ck_carga_filas")
@@ -1294,7 +1292,7 @@ def _esperar_bloqueadas(control: psycopg.Connection, cuantas: int) -> None:
     ("segundo", "punto", "esperados"),
     [
         (
-            "export_inventado_410_con_error.xlsx",
+            SIN_NIVEL,
             "BEFORE UPDATE ON abet.carga FOR EACH ROW WHEN (NEW.estado = 'PUBLICADA')",
             ["PUBLICADA", "SECCION_CON_CARGA"],
         ),
@@ -1345,7 +1343,7 @@ def test_br_carga_09_10_dos_subidas_a_la_vez_dejan_una_sola_carga_publicada(
 def test_br_carga_17_el_nombre_del_archivo_se_guarda_sin_ruta_y_dentro_de_su_ancho(
     conexion: psycopg.Connection, revision: psycopg.Connection, enviado: str, guardado: str
 ) -> None:
-    resultado = _subir(conexion, revision, _archivo(CON_ERROR), enviado)
+    resultado = _subir(conexion, revision, _archivo(CORRECTO), enviado)
 
     assert (resultado.resultado, resultado.codigo_http) == ("PUBLICADA", 201)
     assert _valores(revision, "SELECT nombre_archivo FROM abet.archivo_origen") == [(guardado,)]
@@ -1384,11 +1382,11 @@ def _coincidencias(revision: psycopg.Connection, textos: set[str]) -> dict[str, 
 def test_br_carga_17_los_nombres_y_las_columnas_que_no_son_pi_no_llegan_a_ninguna_tabla(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
-    contenido = _archivo(CON_ERROR)
+    contenido = _archivo(SIN_NIVEL)
     textos = _textos_del_export(contenido, ("Last Name", "First Name", "Last Access", "Availability"))
     textos |= {"Last Access", "Availability", *(f"Actividad {numero:02d}" for numero in range(1, 19))}
     antes = _coincidencias(revision, textos)
-    resultado = _subir(conexion, revision, contenido, CON_ERROR)
+    resultado = _subir(conexion, revision, contenido, SIN_NIVEL)
 
     assert resultado.resultado == "PUBLICADA"
     # La carga no suma ninguna coincidencia, ni en sus siete tablas ni en las demás de abet y acceso.
@@ -1467,7 +1465,7 @@ def _reemplaza_de(revision: psycopg.Connection, carga_id: int | None) -> int | N
 def test_br_carga_19_el_reemplazo_publica_la_carga_nueva_y_deja_la_anterior_reemplazada(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
-    anterior = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+    anterior = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     nueva = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO, reemplaza=anterior.carga_id)
 
     assert (nueva.resultado, nueva.codigo_http, nueva.mensaje) == ("PUBLICADA", 201, None)
@@ -1484,7 +1482,7 @@ def test_br_carga_19_el_reemplazo_publica_la_carga_nueva_y_deja_la_anterior_reem
 def test_br_carga_19_el_coordinador_reemplaza_y_queda_como_quien_sube(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
-    anterior = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+    anterior = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     nueva = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO, correo="coordinacion@example.invalid",
                    reemplaza=anterior.carga_id)
 
@@ -1493,13 +1491,15 @@ def test_br_carga_19_el_coordinador_reemplaza_y_queda_como_quien_sube(
         revision, "coordinacion@example.invalid")
 
 
-@pytest.mark.parametrize("cual", ["todas_las_filas", "otra_seccion"])
+@pytest.mark.parametrize("cual", ["todas_las_filas", "un_nivel_fuera_de_escala", "otra_seccion"])
 def test_br_carga_19_un_reemplazo_rechazado_deja_la_anterior_publicada_y_su_reemplazo_nulo(
     conexion: psycopg.Connection, revision: psycopg.Connection, generador: ModuleType, tmp_path: Path, cual: str
 ) -> None:
     anterior = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO)
     if cual == "todas_las_filas":
         contenido, nombre, cuentas = _todas_con_un_5(generador, tmp_path), "todas_con_un_5.xlsx", (11, 0, 11)
+    elif cual == "un_nivel_fuera_de_escala":
+        contenido, nombre, cuentas = _archivo(CON_ERROR), CON_ERROR, (11, 10, 1)
     else:
         contenido, nombre, cuentas = _archivo(EXPORT_411), EXPORT_411, (0, 0, 0)
     rechazada = _subir(conexion, revision, contenido, nombre, reemplaza=anterior.carga_id)
@@ -1509,7 +1509,7 @@ def test_br_carga_19_un_reemplazo_rechazado_deja_la_anterior_publicada_y_su_reem
     assert _reemplaza_de(revision, rechazada.carga_id) is None
     assert _estado_de(revision, anterior.carga_id) == "PUBLICADA"
     # Un reemplazo fallido no bloquea el siguiente, porque no ocupa uq_carga_reemplaza.
-    siguiente = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR, reemplaza=anterior.carga_id)
+    siguiente = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL, reemplaza=anterior.carga_id)
     assert siguiente.resultado == "PUBLICADA" and _reemplaza_de(revision, siguiente.carga_id) == anterior.carga_id
     assert _controles_con_filas(revision) == {}
 
@@ -1533,7 +1533,7 @@ def test_br_carga_19_reemplazar_una_carga_que_no_es_la_publicada_responde_409_si
 ) -> None:
     if caso == "ya_reemplazada":
         primera = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO)
-        _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR, reemplaza=primera.carga_id)
+        _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL, reemplaza=primera.carga_id)
         pedida = primera.carga_id
     elif caso == "sin_publicada":
         pedida = _subir(conexion, revision, _archivo(EXPORT_411), EXPORT_411).carga_id
@@ -1542,12 +1542,12 @@ def test_br_carga_19_reemplazar_una_carga_que_no_es_la_publicada_responde_409_si
         pedida = _subir(conexion, revision, _todas_con_un_5(generador, tmp_path), "todas_con_un_5.xlsx",
                         reemplaza=publicada.carga_id).carga_id
     elif caso == "de_otra_seccion":
-        _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+        _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
         pedida = _subir(conexion, revision, _archivo(EXPORT_411), EXPORT_411, seccion="411", correo=DOCENTE_411).carga_id
     else:
-        _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+        _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
         pedida = 2_000_000_000
-    contenido, nombre = (_archivo(CON_ERROR), CON_ERROR) if caso in ("sin_publicada",) else (
+    contenido, nombre = (_archivo(SIN_NIVEL), SIN_NIVEL) if caso in ("sin_publicada",) else (
         _todas_con_un_5(generador, tmp_path) if caso == "rechazada" else _archivo(CORRECTO), "otro.xlsx")
     antes = _conteos(revision)
     resultado = _subir(conexion, revision, contenido, nombre, reemplaza=pedida)
@@ -1570,7 +1570,7 @@ def test_br_carga_19_reemplazar_una_carga_que_no_es_la_publicada_responde_409_si
 def test_br_carga_19_un_archivo_ilegible_en_un_reemplazo_no_cambia_la_publicada(
     conexion: psycopg.Connection, revision: psycopg.Connection, nombre: str, mensaje: str
 ) -> None:
-    publicada = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+    publicada = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     antes = _conteos(revision)
     resultado = _subir(conexion, revision, _archivo(nombre), nombre, reemplaza=publicada.carga_id)
 
@@ -1585,7 +1585,7 @@ def test_br_carga_19_09_volver_al_export_anterior_reutiliza_su_archivo(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
     a = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO)
-    b = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR, reemplaza=a.carga_id)
+    b = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL, reemplaza=a.carga_id)
     c = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO, correo="coordinacion@example.invalid",
                reemplaza=b.carga_id)
 
@@ -1601,7 +1601,7 @@ def test_br_carga_19_09_volver_al_export_anterior_reutiliza_su_archivo(
 def test_br_carga_10_sin_reemplaza_el_409_lleva_la_carga_publicada_de_la_seccion(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
-    publicada = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+    publicada = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     resultado = _subir(conexion, revision, _archivo(CORRECTO), CORRECTO)
 
     assert (resultado.resultado, resultado.codigo_http, resultado.mensaje) == ("SECCION_CON_CARGA", 409,
@@ -1613,7 +1613,7 @@ def test_br_carga_19_dos_reemplazos_a_la_vez_dejan_una_sola_carga_nueva_publicad
     base: Any, modo: str, revision: psycopg.Connection, generador: ModuleType, tmp_path: Path
 ) -> None:
     with _conectar(base, "dueno") as conexion:
-        anterior = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+        anterior = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     revision.execute(BARRERA)
     revision.execute("CREATE TRIGGER barrera_de_prueba BEFORE INSERT ON abet.carga FOR EACH ROW"
                      " EXECUTE FUNCTION public.esperar_barrera()")
@@ -1655,7 +1655,7 @@ def test_br_carga_18_la_seccion_confirmada_publica_la_carga_con_el_aviso_sin_fil
 def test_br_carga_18_19_un_reemplazo_sin_seccion_declarada_pide_la_confirmacion_y_despues_reemplaza(
     conexion: psycopg.Connection, revision: psycopg.Connection
 ) -> None:
-    anterior = _subir(conexion, revision, _archivo(CON_ERROR), CON_ERROR)
+    anterior = _subir(conexion, revision, _archivo(SIN_NIVEL), SIN_NIVEL)
     antes = _conteos(revision)
     pregunta = _subir(conexion, revision, _archivo("hoja1_sin_seccion.xlsx"), "notas.xlsx", reemplaza=anterior.carga_id)
     assert (pregunta.resultado, pregunta.mensaje, pregunta.requiere_confirmacion) == ("SECCION_SIN_DECLARAR",

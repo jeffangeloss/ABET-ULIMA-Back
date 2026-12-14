@@ -51,8 +51,8 @@ Característica: R-17 y constancia de la carga generados desde la base
     Y los recuadros de causas y acciones traen un párrafo por PI de la declaración vigente, y ninguna celda nombra un comentario
 
   @US-15 @corte1
-  Escenario: R-17 del export con el 5 en la fila 3
-    Dado que "export_inventado_410_con_error.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
+  Escenario: R-17 del export con un nivel no numérico en la fila 3
+    Dado que "export_inventado_410_sin_nivel.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando el profesor descarga el R-17 de esa carga
     Entonces la respuesta es 200
     Y el bloque II muestra 60,0 % (6 de 10) en 5.1, 60,0 % (6 de 10) en 5.2 y 70,0 % (7 de 10) en 5.3, con meta 80 %
@@ -91,7 +91,7 @@ Característica: R-17 y constancia de la carga generados desde la base
 
   @US-15 @corte1
   Escenario: El R-17 no lleva nombres de personas
-    Dado que "export_inventado_410_con_error.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
+    Dado que "export_inventado_410_sin_nivel.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando el profesor descarga el R-17 de esa carga
     Entonces las propiedades creator y lastModifiedBy del libro están vacías o dicen "ABET_SIS_MED"
     Y ninguna hoja del libro contiene un apellido ni un nombre de las columnas Last Name y First Name del export
@@ -150,13 +150,13 @@ Característica: R-17 y constancia de la carga generados desde la base
     Y el cuerpo trae conjunto_reglas "R-2026-BORRADOR", provisional verdadero y 1 aviso con motivo "PUNTAJE_MAXIMO_DISTINTO" y PI "5.3"
 
   @US-16 @corte1
-  Escenario: Constancia del export con el 5 en la fila 3
-    Dado que "export_inventado_410_con_error.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
+  Escenario: Constancia del export con un nivel no numérico en la fila 3
+    Dado que "export_inventado_410_sin_nivel.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Cuando el profesor descarga el R-17 de esa carga
     Entonces la hoja "Constancia" muestra ese carga_id, que es el carga_id de las filas de abet.v_r17_por_pi con que se llenó el bloque II
-    Y muestra el archivo "export_inventado_410_con_error.xlsx", la hoja "gc_SINTETICO_20262_450002_410_f" y la huella igual a archivo_origen.sha256
+    Y muestra el archivo "export_inventado_410_sin_nivel.xlsx", la hoja "gc_SINTETICO_20262_450002_410_f" y la huella igual a archivo_origen.sha256
     Y muestra "11 / 11 / 10 / 1"
-    Y muestra el rechazo "Fila 3, PI 5.2, NIVEL_FUERA_DE_ESCALA, RECHAZA_FILA" y el aviso "PUNTAJE_MAXIMO_DISTINTO en el PI 5.3"
+    Y muestra el rechazo "Fila 3, PI 5.2, NIVEL_NO_NUMERICO, RECHAZA_FILA" y el aviso "PUNTAJE_MAXIMO_DISTINTO en el PI 5.3"
     Pero la fila del rechazo no muestra el valor leído de la celda
     Y la hoja "Constancia" no contiene ningún apellido ni nombre de las columnas Last Name y First Name del export
 

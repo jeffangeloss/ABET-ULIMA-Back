@@ -38,11 +38,11 @@ validar(libro, contexto) sigue los pasos 8 y 9 de BR-CARGA-03.
    el aviso igual. Una columna de un PI fuera del plan se ignora con el aviso
    COLUMNA_PI_FUERA_DEL_PLAN.
 4. Una celda inválida rechaza la fila completa con RECHAZA_FILA, y el estudiante sale de todos los PI
-   de la carga (valor provisional de D-01). Manda la primera celda inválida en el orden código y
-   columnas del plan de izquierda a derecha. Un código vacío da CODIGO_VACIO, uno que no tiene 8
+   de la carga (valor provisional de D-01). Un nivel fuera de escala tiene prioridad. Para los demás rechazos
+   manda la primera celda inválida en el orden código y columnas del plan de izquierda a derecha. Un código vacío da CODIGO_VACIO, uno que no tiene 8
    cifras da CODIGO_INVALIDO y uno repetido da CODIGO_DUPLICADO en su segunda aparición, aunque la
    primera quede rechazada por un nivel (propuesta). Un nivel entero fuera de 1 a 4, como -1, 0 o 5,
-   da NIVEL_FUERA_DE_ESCALA (valor provisional de D-06), y un valor que no es un entero escrito con
+   da NIVEL_FUERA_DE_ESCALA (D-06), y un valor que no es un entero escrito con
    cifras del 0 al 9, como «3,5», «Needs Grading», «-» o «NP», da NIVEL_NO_NUMERICO (valor provisional
    de D-03). Un texto vale el entero con uno o dos ceros decimales tras «.» o «,», como «3.00», «3,00»
    o «4.0», mientras «3.50», «1,000» y «3.000» siguen sin ser niveles (spec 003, US-29). Un texto con
@@ -53,10 +53,9 @@ validar(libro, contexto) sigue los pasos 8 y 9 de BR-CARGA-03.
    cualquier otra celda inválida pero no es un motivo de _MOTIVOS_DE_NIVEL.
 5. Si hay filas aceptadas, ninguna trae un nivel en las columnas de los PI del plan y ninguna fila se
    rechaza por NIVEL_FUERA_DE_ESCALA ni NIVEL_NO_NUMERICO, la carga entera queda rechazada con
-   SIN_CALIFICACIONES y RECHAZA_CARGA, con la forma del paso 2 (spec 003, US-36 y D-31). Si alguna fila
-   se rechaza por su nivel, la carga no es publicable y guarda sus rechazos de fila y sus avisos
-   (cambio del 2026-12-07). Si ninguna fila se acepta, la carga sigue sin ser publicable, con sus
-   rechazos de fila.
+   SIN_CALIFICACIONES y RECHAZA_CARGA, con la forma del paso 2 (spec 003, US-36 y D-31). Si hay un nivel fuera de
+   escala (D-06, decisión del 2026-12-14) o ninguna fila aceptada trae un nivel, la carga queda
+   sin publicar y conserva sus rechazos de fila.
 
 Ningún Rechazo lleva el valor leído, y las filas aceptadas ocultan su código y sus niveles en la
 representación (BR-CARGA-17).
@@ -67,6 +66,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 
 from abet_carga.modelos import (
     CodigoNoInventado,
@@ -151,7 +151,7 @@ def validar(libro: LibroLeido, contexto: ContextoSeccion, *, confirmar_seccion: 
         avisos = (*avisos, Rechazo(Motivo.SECCION_SIN_DECLARAR, Efecto.AVISO, None, None))
     aceptadas, rechazos = _filas(libro, columnas, contexto)
     # Cambio del 2026-12-07. Una fila rechazada por su nivel trae un nivel del archivo fuera de la escala o que no es un
-    # número, así que no es SIN_CALIFICACIONES: la carga queda sin publicar con sus rechazos de fila y sus avisos.
+    # número, así que en ausencia de niveles válidos se conservan los rechazos de fila.
     sin_niveles = not any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones)
     niveles_rechazados = any(rechazo.motivo in _MOTIVOS_DE_NIVEL for rechazo in rechazos)
     if aceptadas and sin_niveles and not niveles_rechazados:
@@ -159,18 +159,18 @@ def validar(libro: LibroLeido, contexto: ContextoSeccion, *, confirmar_seccion: 
     # Cambio del 2026-12-07. «La columna declara N puntos y sus notas están entre 1 y 4. Se cargó igual» solo es verdad
     # de un PI sin rechazos de nivel y en una carga que se publica.
     con_nivel_invalido = {rechazo.pi_codigo for rechazo in rechazos if rechazo.motivo in _MOTIVOS_DE_NIVEL}
-    publicable = any(medicion.nivel is not None for fila in aceptadas for medicion in fila.mediciones)
-    avisos = tuple(
-        aviso for aviso in avisos
-        if aviso.motivo != Motivo.PUNTAJE_MAXIMO_DISTINTO or (publicable and aviso.pi_codigo not in con_nivel_invalido)
-    )
-    return Validacion(
+    validacion = Validacion(
         filas_de_datos=libro.filas_de_datos,
         columnas=columnas,
         filas_aceptadas=aceptadas,
         rechazos_de_fila=rechazos,
-        avisos=avisos,
     )
+    publicable = validacion.publicable
+    avisos = tuple(
+        aviso for aviso in avisos
+        if aviso.motivo != Motivo.PUNTAJE_MAXIMO_DISTINTO or (publicable and aviso.pi_codigo not in con_nivel_invalido)
+    )
+    return replace(validacion, avisos=avisos)
 
 
 def _curso_de_la_hoja(hoja: str | None) -> str | None:
@@ -278,19 +278,29 @@ def _revisar_fila(
     fila: FilaLeida, celdas: Sequence[tuple[int, str]], vistos: set[str], contexto: ContextoSeccion
 ) -> FilaAceptada | Rechazo:
     codigo = normalizar_codigo(fila.codigo)
+    rechazo = None
     if codigo is None:
-        return _de_fila(Motivo.CODIGO_VACIO, fila)
-    if not _CODIGO.fullmatch(codigo):
-        return _de_fila(Motivo.CODIGO_INVALIDO, fila)
-    if codigo in vistos:
-        return _de_fila(Motivo.CODIGO_DUPLICADO, fila)
-    vistos.add(codigo)
+        rechazo = _de_fila(Motivo.CODIGO_VACIO, fila)
+    elif not _CODIGO.fullmatch(codigo):
+        rechazo = _de_fila(Motivo.CODIGO_INVALIDO, fila)
+    elif codigo in vistos:
+        rechazo = _de_fila(Motivo.CODIGO_DUPLICADO, fila)
+    else:
+        vistos.add(codigo)
+
     mediciones = []
     for indice, pi_codigo in celdas:
         motivo, nivel = _nivel(fila.valores_pi[indice], contexto)
-        if motivo is not None:
+        if motivo is Motivo.NIVEL_FUERA_DE_ESCALA:
             return _de_fila(motivo, fila, pi_codigo)
-        mediciones.append(MedicionAceptada(pi_codigo, nivel))
+        if rechazo is None:
+            if motivo is not None:
+                rechazo = _de_fila(motivo, fila, pi_codigo)
+            else:
+                mediciones.append(MedicionAceptada(pi_codigo, nivel))
+    if rechazo is not None:
+        return rechazo
+    assert codigo is not None
     return FilaAceptada(fila.fila_origen, codigo, tuple(mediciones))
 
 

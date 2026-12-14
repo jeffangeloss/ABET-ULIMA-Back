@@ -137,13 +137,13 @@ Característica: Piloto desplegado en Vercel con Neon y probado de punta a punta
   # vista previa de develop antes de pasar a main, sobre su rama de Neon, que se restablece desde la rama
   # principal para que la sección 410 no tenga cargas. La prueba de humo no corre en Production.
   @US-17 @corte1 @humo
-  Escenario: Prueba de humo de punta a punta con el export que trae el 5 en la fila 3
+  Escenario: Prueba de humo de punta a punta con el export con una fila sin nivel numérico
     Dado un despliegue de Preview de "abet-ulima-back" y de "abet-ulima-front" construido desde develop
     Y que la sección 410 de 450002 en 2026-2 no tiene ninguna carga en la rama de Neon de ese despliegue
     Y que "docente410@example.invalid" tiene asignada una contraseña de prueba en esa base
     Cuando Playwright para Node ingresa con ese correo en la pantalla P1 de la URL de Preview del Front
     Y abre la sección 410 en la pantalla P2 «Mis secciones»
-    Y sube "tests/datos_inventados/export_inventado_410_con_error.xlsx" en la pantalla P3
+    Y sube "tests/datos_inventados/export_inventado_410_sin_nivel.xlsx" en la pantalla P3
     Y descarga el R-17 desde la pantalla P4
     Entonces la pantalla P4 muestra 11 filas leídas, 10 aceptadas y 1 rechazada, con el rechazo de la fila 3 en el PI 5.2
     Y el archivo descargado se llama "R017_450002_410_2026-2_PROVISIONAL.xlsx"
