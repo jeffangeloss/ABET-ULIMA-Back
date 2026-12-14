@@ -153,7 +153,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-PERIODO-05 | periodo | 8 | Ninguna | Con escenario |
 | BR-PERIODO-06 | periodo | 7 | Ninguna | Con escenario |
 | BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
-| BR-PERIODO-08 | periodo | 16 | Ninguna | Con escenario |
+| BR-PERIODO-08 | periodo | 18 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
@@ -187,7 +187,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-14 | r18 | 1 | Ninguna | Con escenario |
 | BR-R18-15 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-16 | r18 | 14 | Ninguna | Con escenario |
-| BR-R18-17 | r18 | 5 | Ninguna | Con escenario |
+| BR-R18-17 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-18 | r18 | 7 | Ninguna | Con escenario |
 | BR-R18-19 | r18 | 16 | Ninguna | Con escenario |
 | BR-R18-20 | r18 | 14 | Ninguna | Con escenario |
@@ -202,7 +202,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-29 | r18 | 4 | Ninguna | Con escenario |
 | BR-R18-30 | r18 | 15 | Ninguna | Con escenario |
 | BR-R18-31 | r18 | 7 | Ninguna | Con escenario |
-| BR-R18-32 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-32 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-33 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-34 | r18 | 17 | Ninguna | Con escenario |
 | BR-R18-35 | r18 | 28 | Ninguna | Con escenario |
@@ -356,7 +356,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-75 | carga_quimica.feature | Q21 detecta una sección cuyo curso de Blackboard declara otra sección | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_q21_detecta_una_seccion_cuyo_curso_declara_otra | Con prueba |
 | US-76 | carga_quimica.feature | El export de otra sección del curso se rechaza con el número de las dos | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_el_export_de_otra_seccion_se_rechaza | Con prueba |
 | US-76 | carga_quimica.feature | Un nombre de columna que el lector no reconoce deja la carga sin el PI 6.1 | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_una_columna_que_el_lector_no_reconoce | Con prueba |
-| US-76 | carga_quimica.feature | La nota sobre 20 entre otras filas válidas publica solo los niveles | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_la_nota_sobre_20_entre_filas_validas | Con prueba |
+| US-76 | carga_quimica.feature | La nota sobre 20 entre otras filas válidas impide publicar | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_la_nota_sobre_20_entre_filas_validas | Con prueba |
 | US-76 | carga_quimica.feature | Un Excel con todas las notas sobre 20 queda RECHAZADA sin repetir las notas | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_todas_las_notas_sobre_20 | Con prueba |
 | US-76 | carga_quimica.feature | Un nivel con medio punto se rechaza como no numérico | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_un_nivel_con_medio_punto | Con prueba |
 | US-76 | carga_quimica.feature | Un libro sin Username ni Student ID se rechaza entero | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py::test_un_libro_sin_username_ni_student_id | Con prueba |

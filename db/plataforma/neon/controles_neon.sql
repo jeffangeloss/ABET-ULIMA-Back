@@ -16,7 +16,7 @@
 -- o anterior se omite sin error. Q24 devuelve el usuario_id y el motivo, nunca un correo ni un hash. Q25 es informativa, como Q15 de pruebas.sql: cuenta
 -- las contraseñas de personas reales que ningún enlace reemplazó, no entra en la suma de ceros y corre con Q24. Q26 lee las cinco tablas del análisis del curso de V1_19 y corre solo si la base
 -- ya las tiene, así que en una base de V1_18 o anterior se omite sin error («Q26 espera a V1_19»). Q26 devuelve la tabla, el periodo_id, el asignatura_id y un motivo (R18_DECLARACION_SIN_FOTO,
--- R18_DECLARACION_DE_UNA_SECCION o R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Al final informa si las veinticuatro consultas
+-- R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Al final informa si las veinticuatro consultas
 -- de ceros devuelven 0 filas, con Q22, Q23, Q24 y Q26 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
 -- Q01 a Q14 y Q16 a Q23 con V1_17 pero sin V1_18, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
 -- si alguna devuelve filas, termina con
@@ -223,10 +223,6 @@ SELECT to_regclass('abet.r18_declaracion') IS NOT NULL AS con_v1_19 \gset
  SELECT 'r18_declaracion' AS tabla, d.periodo_id, d.asignatura_id, 'R18_DECLARACION_SIN_FOTO' AS motivo
  FROM abet.r18_declaracion d
  WHERE NOT EXISTS (SELECT 1 FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id)
- UNION ALL
- SELECT 'r18_declaracion', d.periodo_id, d.asignatura_id, 'R18_DECLARACION_DE_UNA_SECCION'
- FROM abet.r18_declaracion d
- WHERE (SELECT count(*) FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id) = 1
  UNION ALL
  SELECT 'r18_borrador_pi', b.periodo_id, b.asignatura_id, 'R18_TEXTO_CON_CODIGO'
  FROM abet.r18_borrador_pi b

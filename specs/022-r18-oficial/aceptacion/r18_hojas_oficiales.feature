@@ -12,7 +12,7 @@
 #
 # Vocabulario de los pasos.
 # - La base y los pasos de «La coordinación descarga el R-18 de 999001» son los de r18_plantilla.feature. Cada escenario que
-#   descarga parte de un curso con todos sus R-17 completos (abet_carga/r17.py:277) y, si tiene varias secciones, con el
+#   descarga parte de un curso con todos sus R-17 completos (abet_carga/r17.py:277) y con el
 #   análisis del curso declarado. Cuando un escenario no dice otra cosa, el conjunto de reglas de las secciones tiene
 #   NIVEL_ESPERADO 3 y META_LOGRO 80, así que los niveles 3 y 4 son los que logran.
 # - «La coordinación pide el R-18 de 999001» es la misma petición leída como respuesta HTTP, sin abrir el libro. Se usa en
@@ -404,17 +404,15 @@ Característica: Hojas oficiales del R-18
     Y F8 y H8 de "III_y_IV" están vacías
     Y H8 no dice "¡Felicidades!" ni "El indicador aún no alcanza"
 
-  # Con una sola sección, el R-18 se completa con la declaración vigente de su R-17 (J-172), y el renglón dice lo mismo que
-  # el recuadro de causas del R-17 de esa carga, que arma r17.componer_recuadros().
   # 9 de 12 = 75,0 %, debajo de la meta de 80 %.
   @spec022 @corte1 @US-272
-  Escenario: Un curso de una sección copia en los cuadros lo que declaró el profesor en su R-17
+  Escenario: Los cuadros de un curso de una sección llevan el análisis del curso
     Dado que 999002 tiene en 2026-2 solo la sección 901, con 3 calificados en los niveles 1 y 2 y 9 en los niveles 3 y 4, y META_LOGRO 80
     Y que su R-17 declara para el PI 5.1 la causa "Dos entregas coincidieron con el cierre del ciclo." y la acción "Mover la segunda entrega una semana antes."
+    Y que el análisis de 999002 declara la causa "El cronograma concentra las entregas al cierre." y la acción "Repartir las entregas durante el ciclo."
     Cuando la coordinación descarga el R-18 de 999002
-    Entonces B13 de "III_y_IV" dice "PI 5.1 · Oportunidad de mejora" y debajo "Dos entregas coincidieron con el cierre del ciclo."
-    Y B16 dice "PI 5.1 · Oportunidad de mejora" y debajo "Mover la segunda entrega una semana antes."
-    Y esos dos textos son los del PI 5.1 en los recuadros B29 y B34 del R-17 de esa carga
+    Entonces B13 de "III_y_IV" dice "PI 5.1 · Oportunidad de mejora" y debajo "El cronograma concentra las entregas al cierre."
+    Y B16 dice "PI 5.1 · Oportunidad de mejora" y debajo "Repartir las entregas durante el ciclo."
     Y la hoja "III_y_IV" no trae ningún rótulo de borrador ni de propuesta
 
   # Los textos de las secciones aparecen en la hoja «Resumen por categorías» (US-275) y no en los cuadros.

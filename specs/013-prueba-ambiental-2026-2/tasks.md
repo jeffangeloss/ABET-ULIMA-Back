@@ -24,6 +24,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T022 [Base] Escribir primero los pasos de `cursos_listos.feature` y después `db/plataforma/neon/cursos_listos_prueba.sql`, en solo lectura y sin datos de personas [US-117] · 2026-12-03
 - [x] T023 [Base] Escribir primero y después comprobar los pasos de `siembra_ordenada.feature`, con la huella por partes, `alcance_capacitacion.sql` y Q01 a Q21 [US-115] · 2026-12-03
 - [x] T074 [Base] Escribir primero los cuatro escenarios de FR-013 en `plan_ambiental.feature` y después `db/datos/instrumento_plan_ambiental_2026_2.sql`, con la marca de entorno, la huella y la negativa por cargas [US-114] · 2026-12-14
+- [x] T076 [Base] Escribir primero los escenarios 11 y 12 de FR-014 y sus pruebas sin escenario, y después el permiso `-v con_cargas` en los dos guiones del plan, con Proyecto en 450002 y el bloqueo `FOR UPDATE` en `plan_ambiental_2026_2.sql` [US-114] · 2026-12-14
 
 ## Fase 3 · Back
 
@@ -44,3 +45,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T072 [Jefferson] Contraseñas de los profesores reales con `asignar_claves.py` y la consulta de US-117 con LISTO en cada curso confirmado (SC-002) [US-116] [US-117] · 0,5 h
 - [ ] T073 [Jefferson] Registrar en `audit.md`, sin datos personales, el R-17 PROVISIONAL de cada curso cuyo profesor suba su export (SC-004) [US-114] · 0,5 h
 - [x] T075 [Jefferson] Correr `instrumento_plan_ambiental_2026_2.sql` en la rama principal desde el Windows, con respaldo cifrado previo, en seco y después con `aplicar` y la huella [US-114] · 2026-12-14
+- [ ] T077 [Jefferson] Correr en la rama principal, desde el Windows y con respaldo cifrado previo, `plan_ambiental_2026_2.sql` con el texto de 450002 y `instrumento_plan_ambiental_2026_2.sql`, los dos con `-v con_cargas=450002`, en seco y después con `aplicar` y la huella [US-114] · 0,5 h
