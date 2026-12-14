@@ -2,6 +2,18 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.14.0] - 2026-12-14
+
+### Cambiado
+
+- El R-18 lleva el análisis propio de la coordinación del curso también cuando el curso tiene una sola sección, por decisión de la carrera del 2026-12-14. Las rutas 22 y 29 a 31 usan la declaración del curso para todo R-18, y el libro escribe la causa y la acción del curso con el nombre de quien declara y la referencia a las dos declaraciones. Se quitan el 409 UNA_SECCION de la descarga y la copia del R-17 en el libro de una sola sección (spec 022, J-170, J-172, J-174, FR-145, FR-149 y US-261).
+- Q26 de `db/plataforma/neon/controles_neon.sql` admite la foto de una sola sección y sigue señalando la declaración sin foto y el texto con un código o un correo.
+
+### Agregado
+
+- `db/datos/instrumento_plan_ambiental_2026_2.sql` pone la evaluación del sílabo como instrumento del plan de 2026-2 de Ambiental, y Proyecto en 450002 (spec 013, FR-013).
+- `db/datos/plan_ambiental_2026_2.sql` y `db/datos/instrumento_plan_ambiental_2026_2.sql` aceptan `-v con_cargas`, la lista de cursos cuyas filas del plan con cargas pueden cambiar. Sin ese permiso siguen negándose a cambiar un plan con cargas, y bloquean las filas del plan antes de mirar sus cargas (spec 013, FR-014).
+
 ## [0.13.1] - 2026-12-11
 
 ### Agregado
