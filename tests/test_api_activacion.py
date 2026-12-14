@@ -22,6 +22,8 @@ from typing import Any
 import pytest
 from argon2 import PasswordHasher
 
+from app.main import crear_app
+
 
 def _modulo(nombre: str) -> ModuleType:
     """Módulo de tests/ cargado por su ruta, porque tests/ no es un paquete."""
@@ -35,6 +37,7 @@ def _modulo(nombre: str) -> ModuleType:
 
 
 A = _modulo("api_de_prueba")
+C = _modulo("cargas_de_prueba")
 R = _modulo("rutas_registradas")
 plantilla, base, api = A.plantilla, A.base, A.api
 
@@ -132,7 +135,7 @@ def test_br_acceso_23_la_activacion_guarda_la_credencial_gasta_el_enlace_y_abre_
     cliente = api.cliente()
     respuesta = cliente.post(ACTIVACION, json={"token": token, "contrasena": CLAVE})
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR"}
+    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True}
     assert respuesta.headers["cache-control"] == "no-store"
     cookies = respuesta.headers.get_list("set-cookie")
     sesion = next(c for c in cookies if c.startswith("abet_sesion="))
@@ -148,10 +151,26 @@ def test_br_acceso_23_la_activacion_guarda_la_credencial_gasta_el_enlace_y_abre_
     assert api.cliente().post("/api/sesion", json={"correo": A.DOCENTE_410, "contrasena": CLAVE}).status_code == 200
 
 
-def test_br_acceso_23_la_cuenta_coordinador_recibe_su_rol(api: Any) -> None:
-    token = _enlace(api, A.COORDINACION)
-    respuesta = api.cliente().post(ACTIVACION, json={"token": token, "contrasena": CLAVE})
-    assert respuesta.json() == {"correo": A.COORDINACION, "rol": "COORDINADOR"}
+@pytest.mark.parametrize(("dicta", "esperado"), [(("450010", "410"), True), (None, False)])
+def test_j46_la_activacion_indica_si_la_coordinacion_dicta_en_el_periodo(
+    api: Any, dicta: tuple[str, str] | None, esperado: bool,
+) -> None:
+    correo = "activacion.coordinacion@example.invalid"
+    C.cuenta_coordinador(api.dueno, correo, carrera=None, asignatura="450010", dicta=dicta)
+    cliente = api.cliente()
+    respuesta = cliente.post(ACTIVACION, json={"token": _enlace(api, correo), "contrasena": CLAVE})
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"correo": correo, "rol": "COORDINADOR", "dicta_en_periodo_vigente": esperado}
+    assert cliente.get("/api/sesion").json()["dicta_en_periodo_vigente"] is esperado
+
+
+def test_j46_el_esquema_de_activacion_declara_la_asignacion_docente() -> None:
+    esquema = crear_app().openapi()
+    respuesta = esquema["paths"][ACTIVACION]["post"]["responses"]["200"]["content"]["application/json"]
+    nombre = respuesta["schema"]["$ref"].rsplit("/", 1)[1]
+    usuario = esquema["components"]["schemas"][nombre]
+    assert set(usuario["required"]) == {"correo", "rol", "dicta_en_periodo_vigente"}
+    assert usuario["properties"]["dicta_en_periodo_vigente"]["type"] == "boolean"
 
 
 @pytest.mark.parametrize("largo", [14, 129, 1024])

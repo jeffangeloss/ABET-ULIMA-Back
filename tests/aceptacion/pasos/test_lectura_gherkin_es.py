@@ -1169,7 +1169,7 @@ def _casos_por_etapa(escenario: Any) -> list[tuple[str, list[str]]]:
     return casos
 
 
-def test_la_spec_007_trae_35_escenarios_con_70_casos_y_29_van_a_vitest() -> None:
+def test_la_spec_007_trae_35_escenarios_con_72_casos_y_29_van_a_vitest() -> None:
     # T003 y T013 de specs/007-experiencia-por-cuenta/tasks.md. Cada escenario lleva @spec007 y @corte1, y una sola
     # etapa, en el escenario o, si no la lleva, en cada bloque de Ejemplos, como el esquema del menú de US-63, cuya
     # fila de P7 es de la etapa B. Un escenario que nombra una pantalla, de P1 a P7, lleva @delegado_a_vitest y
@@ -1189,8 +1189,8 @@ def test_la_spec_007_trae_35_escenarios_con_70_casos_y_29_van_a_vitest() -> None
             delegados += pantalla
             if not pantalla and any(etapa == "etapa_a" for etapa, _ in de_cada_caso):
                 del_back_en_la_etapa_a.append((ruta, escenario.name))
-    assert (escenarios, sum(casos.values())) == (35, 70)
-    assert casos == {"etapa_a": 50, "etapa_b": 20}
+    assert (escenarios, sum(casos.values())) == (35, 72)
+    assert casos == {"etapa_a": 50, "etapa_b": 22}
     assert delegados == 29
     assert del_back_en_la_etapa_a == [
         (ANTES_DE_SUBIR, "El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones")]

@@ -20,7 +20,7 @@ estudiantes ni credenciales, así que nada de lo que devuelve trae cifras del R-
 
 El campo r17 de cada sección (BR-AVANCE-06, spec 012) sale de r17.disponibilidad() sobre ese carga_id, la misma función que
 usa la generación del R-17, así que la ruta 17, la ruta 7 y la ruta 19 dicen lo mismo. La función cuenta mediciones y
-lee la declaración de la carga para decidir, pero devuelve solo listo y motivo, sin cifras ni datos de personas.
+lee la declaración de la carga para decidir. La marca provisional de las cargas listas sale de abet.v_r17_por_pi.
 """
 
 from __future__ import annotations
@@ -90,6 +90,17 @@ def disponibilidades(conexion: Connection[Any], etapas_de_las_secciones: dict[in
     """
     return {seccion_id: r17.disponibilidad(conexion, etapa.carga_id)  # type: ignore[arg-type]
             for seccion_id, etapa in etapas_de_las_secciones.items()}
+
+
+def cargas_provisionales(conexion: Connection[Any], cargas_listas: list[int]) -> set[int]:
+    """Identifica los R-17 listos cuyo nombre lleva el sufijo _PROVISIONAL (FR-012 de la spec 012)."""
+    if not cargas_listas:
+        return set()
+    filas = conexion.execute(
+        "SELECT DISTINCT carga_id FROM abet.v_r17_por_pi WHERE carga_id = ANY(%s) AND provisional",
+        (cargas_listas,),
+    ).fetchall()
+    return {carga_id for (carga_id,) in filas}
 
 
 def conteo(etapas_de_las_secciones: list[str]) -> dict[str, int]:

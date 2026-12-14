@@ -109,15 +109,18 @@ Característica: Avance del registro de la carrera para la coordinación
 
   @US-65 @spec007 @corte1 @etapa_b @delegado_a_vitest
   Esquema del escenario: Cada cuenta entra a su página
-    Dado una sesión de "<correo>" con rol "<rol>"
+    Dado una cuenta con rol "<rol>" y alcance "<alcance>"
+    Y la sesión indica que dicta en el periodo vigente "<dicta>"
     Cuando ingresa desde P1
-    Entonces ve la página «<pagina>»
-    Y la cabecera <avance>
+    Entonces llega a "<fragmento>"
+    Y en P2 puede pulsar «Subir export» en su sección cuando la ruta 4 devuelve puede_subir verdadero
 
     Ejemplos:
-      | correo                       | rol         | pagina              | avance                                                |
-      | docente410@example.invalid   | PROFESOR    | Mis secciones       | no ofrece «Avance del registro»                       |
-      | coordinacion@example.invalid | COORDINADOR | Avance del registro | ofrece «Avance del registro» antes de «Secciones de la carrera» |
+      | rol         | alcance           | dicta     | fragmento  |
+      | PROFESOR    | secciones propias | verdadero | #/secciones |
+      | COORDINADOR | curso             | verdadero | #/secciones |
+      | COORDINADOR | carrera y curso   | verdadero | #/secciones |
+      | COORDINADOR | curso             | falso     | #/avance    |
 
   # Cambio del 2026-12-10 (spec 020, G2-160). El botón de P7 dice «Ver resultado», y el título del escenario, que citaba el botón,
   # pasa a «Atrás desde P4 abierta con «Ver resultado» vuelve a P7». Decía, hasta el 2026-12-09, «Atrás desde P4 abierta con «Ver la

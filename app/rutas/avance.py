@@ -14,7 +14,7 @@ y la forma de la respuesta en las secciones 14 y 15.5 de docs/03-api/contrato.md
    consultas van en una sola transacción READ ONLY con REPEATABLE READ, y la de r17.disponibilidad() de cada sección con
    carga PUBLICADA corre en la misma, así la etapa, el R-17 listo y la lista de secciones salen de la misma instantánea.
 4. Cada sección se arma con la lista cerrada de claves de BR-AVANCE-04 más el campo aditivo r17 de BR-AVANCE-06, que trae
-   solo listo y motivo de r17.disponibilidad() (BR-R17-16, spec 012), en el orden de código de asignatura y número, sin
+   listo y motivo de r17.disponibilidad() y la marca provisional de los R-17 listos (spec 012), en orden de asignatura y número, sin
    porcentajes, niveles, datos de estudiantes ni de profesores. El campo profesores de US-66 espera a D-47 y a
    D-51 (BR-AVANCE-05) y no existe.
 """
@@ -54,19 +54,28 @@ def leer(
         visibles = permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
         etapas = avance.etapas(abierta, [visible.seccion_id for visible in visibles])
         disponibles = avance.disponibilidades(abierta, etapas)
-    secciones = [_seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id])
-                 for visible in visibles]
+        cargas_listas = [
+            etapa.carga_id for seccion_id, etapa in etapas.items()
+            if etapa.carga_id is not None and disponibles[seccion_id].listo
+        ]
+        provisionales = avance.cargas_provisionales(abierta, cargas_listas)
+    secciones = [
+        _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales)
+        for visible in visibles
+    ]
     return JSONResponse({"periodo": periodo,
                          "conteo": avance.conteo([seccion["etapa"] for seccion in secciones]),
                          "secciones": secciones})
 
 
-def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad) -> dict[str, Any]:
+def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad,
+             provisionales: set[int]) -> dict[str, Any]:
     return {
         "seccion_id": visible.seccion_id,
         "asignatura": {"codigo": visible.asignatura, "nombre": visible.asignatura_nombre},
         "numero": visible.numero,
         "etapa": etapa.etapa,
         "carga_id": etapa.carga_id,
-        "r17": {"listo": disponible.listo, "motivo": disponible.motivo},
+        "r17": {"listo": disponible.listo, "motivo": disponible.motivo,
+                "provisional": etapa.carga_id in provisionales if disponible.listo else None},
     }

@@ -304,6 +304,12 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 - **Fuente**: US-260, US-267, FR-140, FR-154 y J-106 de la spec 022.
 - **Prueba** (`r18_curso_listo.feature`, módulo `test_r18_curso_listo_feature.py`): «El profesor recibe 403 en la ruta 29», «Un curso fuera del alcance y uno sin secciones responden 409 con el mismo detail» y «Sin sesión la ruta 29 responde 401 y no lee nada» y, en `r18_descarga_oficial.feature` (módulo `test_r18_descarga_oficial_feature.py`), «El profesor recibe 403 y la ruta no arma ningún libro», «Un curso ajeno y uno sin secciones reciben el mismo texto sin cifras» y «Sin sesión la ruta 22 responde 401 y no entrega ningún libro».
 
+### Enmienda de J-46: Asignación docente del periodo vigente en la sesión
+
+- POST y GET de `/api/sesion` devuelven `dicta_en_periodo_vigente` con el resultado de comprobar si la cuenta puede subir un export en alguna sección de `PERIODO_VIGENTE` según BR-ACCESO-17.
+- **Cambio del 2026-12-14 (llegada de quien dicta).** La ruta 27 `POST /api/activacion` devuelve la misma clave booleana junto con `correo` y `rol` cuando abre la sesión.
+- **Fuente**: J-46 y FR-011 de la spec 007, y FR-068 de la spec 018.
+
 ## Verification
 
 Corrida del 2026-10-30 en el Back, rama `feat/001-mvp-carga-r17`, sobre un PostgreSQL 16 desechable que arma la propia suite. La más reciente va primero y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre.

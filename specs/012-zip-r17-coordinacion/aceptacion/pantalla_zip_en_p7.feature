@@ -56,9 +56,17 @@ Característica: P7 ofrece el .zip de los R-17 del curso
 
   @spec012 @US-112 @delegado_a_vitest
   Escenario: Con R-17 provisionales P7 avisa que el provisional se borra a mano
-    Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo y el periodo con reglas provisionales
+    Dado la respuesta de la ruta 17 con la 701 de 5643 con r17.listo verdadero y r17.provisional verdadero
     Cuando la coordinación abre P7 en 2026-1
     Entonces P7 trae la franja «Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.» (propuesta)
+
+  @US-112 @spec012 @delegado_a_vitest
+  Escenario: Con los R-17 listos definitivos P7 omite el aviso de provisionales
+    Dado la respuesta de la ruta 17 con la 701 de 5643 con r17.listo verdadero y r17.provisional falso
+    Y la 702 con r17.listo falso y r17.provisional null
+    Cuando la coordinación abre P7
+    Entonces P7 ofrece la descarga del .zip de 5643
+    Y el bloque de 5643 no muestra el aviso de provisionales
 
   @spec012 @US-112 @delegado_a_vitest
   Escenario: Un curso sin R-17 listo no ofrece el botón
