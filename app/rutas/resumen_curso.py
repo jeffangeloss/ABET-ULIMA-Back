@@ -44,7 +44,7 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    declarar y de análisis desactualizado, y los 422 de más de 44 secciones y de más de seis PI. Nunca entrega un libro incompleto.
    abet_carga.r18.armar() arma el libro en una sola transacción READ ONLY con REPEATABLE READ, sin escribir. Cada descarga entregada
    deja una línea WARNING con evento=descarga_r18, el usuario_id, el periodo, la asignatura, las secciones incluidas y omitidas y
-   analisis=curso o seccion, sin correos, nombres ni textos.
+   analisis=curso, sin correos, nombres ni textos.
 """
 
 from __future__ import annotations
