@@ -40,6 +40,21 @@ FILAS_NUEVAS = 15
 SECCIONES = {"450001": "304", "450002": "410", "450003": "410", "450004": "410", "450046": "410"}
 FILA_NUEVA = re.compile(r"(?P<n>[0-9]+) filas? nuevas?")
 FILA_CAMBIADA = re.compile(r"(?P<n>[0-9]+) descripci(?:ón|ones) cambiadas?")
+# FR-013 y D-67. El guion del instrumento y la evaluación de la tabla de evaluación del sílabo 2026-2 de cada curso,
+# copiada a mano del sílabo y no del guion. 450002 no está, porque su plan tiene cargas en la rama principal.
+INSTRUMENTO = RAIZ / "db" / "datos" / "instrumento_plan_ambiental_2026_2.sql"
+DEL_SILABO = {"450001": "Proyecto 3", "450003": "Trabajo de investigación", "450004": "Trabajo de experimentación",
+              "450046": "Proyecto"}
+# El instrumento de abet.asignatura_so de AMB-2026 (V1_03, la tabla maestra), que el plan toma al registrarse.
+DEL_CATALOGO = {"450001": "Trabajo Integrador", "450002": "Trabajo Integrador", "450003": "Trabajo Integrador",
+                "450004": "Portafolio", "450046": "Trabajo Integrador"}
+# Proyecto 3, Trabajo de investigación y Trabajo de experimentación faltan en AMB-2026, que ya trae Proyecto.
+INSTRUMENTOS_NUEVOS = 3
+# Las filas de D-66 de 450001, 450003, 450004 y 450046: 4 + 3 + 2 + 3.
+FILAS_DEL_SILABO = 12
+INSTRUMENTO_NUEVO = re.compile(r"(?P<n>[0-9]+) instrumentos? nuevos?")
+FILA_DE_INSTRUMENTO = re.compile(r"(?P<n>[0-9]+) filas? cambiadas?")
+HUELLA = re.compile(r"^esperado=(?P<h>\S+)$", re.MULTILINE)
 
 
 @scenario(FEATURE, "En seco informa y con aplicar registra sin duplicar")
@@ -70,6 +85,26 @@ def test_el_csv_dentro_de_un_repositorio_no_se_lee() -> None:
 @scenario(FEATURE, "Cada curso da su R-17 de Ambiental con sus PI")
 def test_cada_curso_da_su_r17_de_ambiental_con_sus_pi() -> None:
     """US-114, escenario 6, T021."""
+
+
+@scenario(FEATURE, "El instrumento del sílabo reemplaza al del catálogo en el plan de cuatro cursos")
+def test_el_instrumento_del_silabo_reemplaza_al_del_catalogo() -> None:
+    """US-114, FR-013, escenario 7, T074."""
+
+
+@scenario(FEATURE, "Un curso declarado con cargas detiene el instrumento del sílabo")
+def test_un_curso_declarado_con_cargas_detiene_el_instrumento() -> None:
+    """US-114, FR-013, escenario 8, T074."""
+
+
+@scenario(FEATURE, "En la rama principal el instrumento se escribe solo con la huella de la corrida en seco")
+def test_en_la_principal_el_instrumento_exige_la_huella() -> None:
+    """US-114, FR-013, escenario 9, T074."""
+
+
+@scenario(FEATURE, "El R-17 nombra la evaluación del sílabo")
+def test_el_r17_nombra_la_evaluacion_del_silabo() -> None:
+    """US-114, FR-013, escenario 10, T074."""
 
 
 # Ayudas
@@ -115,7 +150,7 @@ def instantanea(ctx: Escenario) -> dict[str, Any]:
     """Filas del plan, con su descripción, y número de filas de las tablas que el guion podría tocar."""
     plan = ctx.filas("SELECT a.codigo, p.codigo, pm.instrumento_id, pm.descripcion_instrumento FROM abet.plan_medicion pm"
                      " JOIN abet.asignatura a USING (asignatura_id) JOIN abet.pi p USING (pi_id) ORDER BY 1, 2")
-    otras = {tabla: ctx.cuenta(tabla) for tabla in ("seccion", "carga", "carga_columna", "catalogo_vigencia")}
+    otras = {tabla: ctx.cuenta(tabla) for tabla in ("seccion", "carga", "carga_columna", "catalogo_vigencia", "instrumento")}
     return {"plan": plan, **otras}
 
 
@@ -135,6 +170,46 @@ def informe(ctx: Escenario, patron: re.Pattern[str]) -> int:
     coincidencia = patron.search(corrida.stdout)
     assert coincidencia, corrida.stdout
     return int(coincidencia["n"])
+
+
+def correr_instrumento(ctx: Escenario, *variables: str) -> None:
+    ctx.extras["antes"] = instantanea(ctx)
+    ctx.extras["corrida"] = psql(ctx, *variables, guion=INSTRUMENTO)
+
+
+def instrumento_del_plan(ctx: Escenario) -> dict[str, set[str]]:
+    """Nombre del instrumento de las filas del plan de 2026-2, por curso."""
+    filas = ctx.filas("SELECT a.codigo, i.nombre FROM abet.plan_medicion pm JOIN abet.asignatura a USING (asignatura_id)"
+                      " JOIN abet.periodo pe USING (periodo_id) LEFT JOIN abet.instrumento i USING (instrumento_id)"
+                      " WHERE pe.codigo = '2026-2'")
+    plan: dict[str, set[str]] = {}
+    for curso, nombre in filas:
+        plan.setdefault(curso, set()).add(nombre)
+    return plan
+
+
+def instrumento_del_catalogo(ctx: Escenario) -> dict[str, set[str]]:
+    filas = ctx.filas("SELECT a.codigo, i.nombre FROM abet.asignatura_so aso JOIN abet.asignatura a USING (asignatura_id)"
+                      " JOIN abet.catalogo_version cv ON cv.catalogo_version_id = aso.catalogo_version_id"
+                      " LEFT JOIN abet.instrumento i ON i.instrumento_id = aso.instrumento_id"
+                      " WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('450001', '450002', '450003', '450004', '450046')")
+    catalogo: dict[str, set[str]] = {}
+    for curso, nombre in filas:
+        catalogo.setdefault(curso, set()).add(nombre)
+    return catalogo
+
+
+def lleva_el_del_silabo(ctx: Escenario) -> None:
+    plan = instrumento_del_plan(ctx)
+    assert {curso: plan[curso] for curso in DEL_SILABO} == {curso: {nombre} for curso, nombre in DEL_SILABO.items()}
+    assert plan["450002"] == {DEL_CATALOGO["450002"]}
+
+
+def error_sin_cambios(ctx: Escenario, mensaje: str) -> None:
+    corrida = ctx.extras["corrida"]
+    assert corrida.returncode != 0
+    assert mensaje in corrida.stderr, corrida.stderr
+    assert instantanea(ctx) == ctx.extras["antes"]
 
 
 # Antecedentes
@@ -231,6 +306,27 @@ def _secciones_inventadas(ctx: Escenario) -> None:
     ctx.extras["profesores"] = profesores
 
 
+@given("el instrumento del sílabo registrado con aplicar")
+def _instrumento_registrado(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "aplicar=1")
+    assert ctx.extras["corrida"].returncode == 0, ctx.extras["corrida"].stderr
+    lleva_el_del_silabo(ctx)
+
+
+@given("una carga PUBLICADA de 450004 sobre el PI 6.1")
+def _carga_sobre_6_1(ctx: Escenario) -> None:
+    CP.publicar(ctx.api.dueno, asignatura="450004", numero="410", pis=("6.1",), nombre_archivo="plan_450004.xlsx",
+                filas=CP.filas_inventadas(3, desde=99000001, niveles=(3,)),
+                subida_por=ctx.extras["profesores"]["450004"])
+    assert ctx.cuenta("carga_columna", "pi_codigo = '6.1'") == 1
+
+
+@given("la marca de entorno production")
+def _marca_production(ctx: Escenario) -> None:
+    ctx.api.dueno.execute(sql.SQL("COMMENT ON DATABASE {} IS 'abet.entorno=production'")
+                          .format(sql.Identifier(ctx.api.base.nombre)))
+
+
 # Cuando
 
 @when("corre el plan sin aplicar")
@@ -267,6 +363,16 @@ def _suben_y_declaran(ctx: Escenario) -> None:
         libro = ctx.sesion(correo).get(f"/api/cargas/{ctx.carga_id}/r17.xlsx")
         assert libro.status_code == 200, (curso, libro.status_code)
         ctx.extras.setdefault("r17", {})[curso] = libro
+
+
+@when("corre el instrumento del sílabo sin aplicar")
+def _instrumento_sin_aplicar(ctx: Escenario) -> None:
+    correr_instrumento(ctx)
+
+
+@when("corre el instrumento del sílabo con aplicar")
+def _instrumento_con_aplicar(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "aplicar=1")
 
 
 # Entonces
@@ -365,6 +471,81 @@ def _r17_de_cada_curso(ctx: Escenario) -> None:
             descripciones[(curso, pi)] for pi in pis)
 
 
+@then("informa los instrumentos y las filas que cambiaría y la base no cambia")
+def _informa_el_instrumento(ctx: Escenario) -> None:
+    assert informe(ctx, INSTRUMENTO_NUEVO) == INSTRUMENTOS_NUEVOS
+    assert informe(ctx, FILA_DE_INSTRUMENTO) == FILAS_DEL_SILABO
+    assert "en seco" in ctx.extras["corrida"].stdout
+    assert instantanea(ctx) == ctx.extras["antes"]
+    assert instrumento_del_plan(ctx) == {curso: {nombre} for curso, nombre in DEL_CATALOGO.items()}
+
+
+@then("con aplicar cada curso declarado lleva el instrumento de su sílabo")
+def _registra_el_instrumento(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "aplicar=1")
+    assert informe(ctx, INSTRUMENTO_NUEVO) == INSTRUMENTOS_NUEVOS
+    assert informe(ctx, FILA_DE_INSTRUMENTO) == FILAS_DEL_SILABO
+    lleva_el_del_silabo(ctx)
+    # Solo cambia el instrumento: las descripciones y las filas del plan siguen como las dejó el plan.
+    antes, despues = ctx.extras["antes"], instantanea(ctx)
+    assert [(c, p, d) for c, p, _, d in despues["plan"]] == [(c, p, d) for c, p, _, d in antes["plan"]]
+    assert despues["instrumento"] == antes["instrumento"] + INSTRUMENTOS_NUEVOS
+
+
+@then("450002 y el catálogo de la carrera conservan su instrumento")
+def _conservan_su_instrumento(ctx: Escenario) -> None:
+    assert instrumento_del_plan(ctx)["450002"] == {"Trabajo Integrador"}
+    assert instrumento_del_catalogo(ctx) == {curso: {nombre} for curso, nombre in DEL_CATALOGO.items()}
+
+
+@then("una segunda corrida con aplicar informa 0 filas cambiadas")
+def _segunda_corrida_del_instrumento(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "aplicar=1")
+    assert informe(ctx, INSTRUMENTO_NUEVO) == 0
+    assert informe(ctx, FILA_DE_INSTRUMENTO) == 0
+    assert instantanea(ctx) == ctx.extras["antes"]
+
+
+@then("termina con error, nombra 450004 y la base no cambia")
+def _error_con_cargas_de_450004(ctx: Escenario) -> None:
+    error_sin_cambios(ctx, "El plan de 450004 ya tiene cargas")
+    assert instrumento_del_plan(ctx)["450004"] == {"Portafolio"}
+
+
+@then("termina con error porque falta -v principal y la base no cambia")
+def _error_sin_principal(ctx: Escenario) -> None:
+    error_sin_cambios(ctx, "correr con -v principal=1")
+
+
+@then("con -v principal y aplicar, sin la huella o con otra, termina con error y la base no cambia")
+def _error_sin_la_huella(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "principal=1", "aplicar=1")
+    error_sin_cambios(ctx, "Falta -v esperado")
+    correr_instrumento(ctx, "principal=1", "aplicar=1", "esperado=instrumentos_nuevos:0,cambiadas:0,iguales:0,md5:0")
+    error_sin_cambios(ctx, "no coincide con -v esperado")
+
+
+@then("con -v principal, aplicar y la huella de la corrida en seco cada curso declarado lleva el instrumento de su sílabo")
+def _con_la_huella(ctx: Escenario) -> None:
+    correr_instrumento(ctx, "principal=1")
+    assert informe(ctx, FILA_DE_INSTRUMENTO) == FILAS_DEL_SILABO
+    assert instantanea(ctx) == ctx.extras["antes"]
+    huella = HUELLA.search(ctx.extras["corrida"].stdout)
+    assert huella, ctx.extras["corrida"].stdout
+    correr_instrumento(ctx, "principal=1", "aplicar=1", f"esperado={huella['h']}")
+    assert informe(ctx, FILA_DE_INSTRUMENTO) == FILAS_DEL_SILABO
+    lleva_el_del_silabo(ctx)
+
+
+@then("el R-17 de cada curso declarado nombra la evaluación de su sílabo y el de 450002 la del catálogo")
+def _r17_con_el_instrumento_del_silabo(ctx: Escenario) -> None:
+    for curso, pis in PLAN_DE_D_66.items():
+        hoja = load_workbook(io.BytesIO(ctx.extras["r17"][curso].content))["Cursos de Carrera"]
+        # El instrumento de cada PI va en la columna E del bloque I, desde la fila 17 (BR-R17-08).
+        esperado = DEL_SILABO.get(curso, DEL_CATALOGO[curso])
+        assert tuple(hoja[f"E{fila}"].value for fila in range(17, 17 + len(pis))) == (esperado,) * len(pis), curso
+
+
 # Lo que no debe pasar y el .feature no nombra. Cada prueba arma su base y su CSV con los mismos ayudantes.
 
 def _base_y_csv(ctx: Escenario, tmp_path: Path, descripciones: dict[tuple[str, str], str | None]) -> None:
@@ -421,3 +602,21 @@ def test_fuera_de_develop_el_plan_no_escribe(ctx: Escenario, tmp_path: Path, mar
     assert ctx.extras["corrida"].returncode != 0
     assert "abet.entorno=preview" in ctx.extras["corrida"].stderr
     assert instantanea(ctx) == ctx.extras["antes"]
+
+
+def test_el_instrumento_se_niega_si_un_curso_declarado_no_tiene_plan(ctx: Escenario) -> None:
+    """FR-013. Con solo el plan de 450002, el guion del instrumento nombra los cuatro cursos sin plan y no escribe."""
+    _base_con_el_plan_de_450002(ctx)
+    _marca_preview(ctx)
+    correr_instrumento(ctx, "aplicar=1")
+    error_sin_cambios(ctx, "Sin plan de 2026-2 con AMB-2026 (curso): 450001, 450003, 450004, 450046.")
+
+
+def test_sin_marca_el_instrumento_no_escribe(ctx: Escenario, tmp_path: Path) -> None:
+    """FR-013 y BR-PERIODO-08. Sin marca de entorno, el guion del instrumento termina con error sin escribir."""
+    _base_y_csv(ctx, tmp_path, descripciones_base())
+    correr(ctx, aplicar=True)
+    assert ctx.extras["corrida"].returncode == 0, ctx.extras["corrida"].stderr
+    ctx.api.dueno.execute(sql.SQL("COMMENT ON DATABASE {} IS NULL").format(sql.Identifier(ctx.api.base.nombre)))
+    correr_instrumento(ctx, "aplicar=1")
+    error_sin_cambios(ctx, "abet.entorno=preview")
