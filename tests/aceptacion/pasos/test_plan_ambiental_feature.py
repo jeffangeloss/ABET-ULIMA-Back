@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from openpyxl import load_workbook
 from psycopg import sql
@@ -620,3 +621,28 @@ def test_sin_marca_el_instrumento_no_escribe(ctx: Escenario, tmp_path: Path) -> 
     ctx.api.dueno.execute(sql.SQL("COMMENT ON DATABASE {} IS NULL").format(sql.Identifier(ctx.api.base.nombre)))
     correr_instrumento(ctx, "aplicar=1")
     error_sin_cambios(ctx, "abet.entorno=preview")
+
+
+def test_el_instrumento_espera_a_una_carga_en_curso(ctx: Escenario, tmp_path: Path) -> None:
+    """FR-005 y FR-013. Una carga de 450004 que se está registrando, cuya clave foránea tiene FOR KEY SHARE sobre la fila del
+    plan, hace esperar al guion, que con lock_timeout termina con error sin escribir. Sin su FOR UPDATE, el UPDATE no
+    esperaría y cambiaría el instrumento de una fila que queda con cargas. Al soltarse la carga, el guion escribe."""
+    _base_y_csv(ctx, tmp_path, descripciones_base())
+    correr(ctx, aplicar=True)
+    assert ctx.extras["corrida"].returncode == 0, ctx.extras["corrida"].stderr
+    entorno = CP.entorno_de_programacion(ctx.api.base.nombre)
+    claves = (("host", "PGHOST"), ("port", "PGPORT"), ("user", "PGUSER"), ("dbname", "PGDATABASE"), ("password", "PGPASSWORD"))
+    with psycopg.connect(**{clave: entorno[variable] for clave, variable in claves if variable in entorno}) as carga_en_curso:
+        carga_en_curso.execute("SELECT 1 FROM abet.plan_medicion pm JOIN abet.asignatura a USING (asignatura_id)"
+                               " WHERE a.codigo = '450004' FOR KEY SHARE OF pm")
+        ctx.extras["antes"] = instantanea(ctx)
+        corrida = subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-v", "aplicar=1",
+                                  "-f", str(INSTRUMENTO)], env={**entorno, "PGOPTIONS": "-c lock_timeout=1500"},
+                                 capture_output=True, text=True, encoding="utf-8", check=False, timeout=120)
+        assert corrida.returncode != 0
+        assert "55P03" in corrida.stderr, corrida.stderr
+        assert instantanea(ctx) == ctx.extras["antes"]
+        carga_en_curso.rollback()
+    correr_instrumento(ctx, "aplicar=1")
+    assert ctx.extras["corrida"].returncode == 0, ctx.extras["corrida"].stderr
+    lleva_el_del_silabo(ctx)

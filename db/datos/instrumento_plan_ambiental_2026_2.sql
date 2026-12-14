@@ -62,6 +62,20 @@ VALUES
     ('450004', 'Trabajo de experimentación'),
     ('450046', 'Proyecto');
 
+-- Bloquea las filas del plan de 2026-2 de los cursos declarados antes de mirar sus cargas. FOR UPDATE choca con el FOR KEY
+-- SHARE que toma la clave foránea de abet.carga_columna al registrar una carga, así que una carga que se publica durante la
+-- corrida espera a que el guion termine, y una que ya estaba en curso hace esperar al guion, que después la ve y se niega
+-- (FR-005). El UPDATE solo tomaría FOR NO KEY UPDATE, que no choca con esa clave foránea.
+DO $$
+BEGIN
+    PERFORM 1 FROM abet.plan_medicion pm
+    JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id AND pe.codigo = '2026-2'
+    JOIN abet.asignatura a ON a.asignatura_id = pm.asignatura_id
+    WHERE a.codigo IN (SELECT asignatura FROM _instrumento_declarado)
+    FOR UPDATE OF pm;
+END
+$$;
+
 -- Cada fila del plan de 2026-2 de los cursos declarados, con su instrumento de hoy. Un curso sin plan queda con una fila
 -- sin plan_medicion_id.
 CREATE TEMP TABLE _fila ON COMMIT DROP AS
@@ -94,15 +108,19 @@ BEGIN
 END
 $$;
 
--- Huella de la corrida en seco: instrumentos que faltan en AMB-2026, filas que cambian, filas iguales y un md5 de curso, PI,
--- estado, instrumento de hoy e instrumento nuevo.
+-- Huella de la corrida en seco: instrumentos que faltan en AMB-2026, filas que cambian, filas iguales y un md5 de los nombres
+-- que faltan y de curso, PI, estado, instrumento de hoy e instrumento nuevo de cada fila. En seco, el INSERT deshecho gasta
+-- igual valores de la identidad de abet.instrumento, que no cambian ningún nombre ni ninguna fila.
+SELECT coalesce(string_agg(DISTINCT x.instrumento, '|' ORDER BY x.instrumento), '') AS faltan
+FROM _fila x
+WHERE NOT EXISTS (SELECT 1 FROM abet.instrumento i
+                  WHERE i.catalogo_version_id = x.catalogo_version_id AND i.nombre = x.instrumento) \gset
 SELECT format('instrumentos_nuevos:%s,cambiadas:%s,iguales:%s,md5:%s',
-              (SELECT count(DISTINCT x.instrumento) FROM _fila x
-               WHERE NOT EXISTS (SELECT 1 FROM abet.instrumento i
-                                 WHERE i.catalogo_version_id = x.catalogo_version_id AND i.nombre = x.instrumento)),
+              CASE WHEN :'faltan' = '' THEN 0 ELSE cardinality(string_to_array(:'faltan', '|')) END,
               count(*) FILTER (WHERE estado = 'cambia'), count(*) FILTER (WHERE estado = 'igual'),
-              left(md5(string_agg(curso || '|' || pi_codigo || '|' || estado || '|' || coalesce(instrumento_actual, '')
-                                  || '|' || instrumento, E'\n' ORDER BY curso, pi_codigo)), 12)) AS huella
+              left(md5(:'faltan' || E'\n' || string_agg(curso || '|' || pi_codigo || '|' || estado || '|'
+                                                        || coalesce(instrumento_actual, '') || '|' || instrumento,
+                                                        E'\n' ORDER BY curso, pi_codigo)), 12)) AS huella
 FROM (SELECT x.curso, x.pi_codigo, x.instrumento, x.instrumento_actual,
              CASE WHEN x.instrumento_actual IS DISTINCT FROM x.instrumento THEN 'cambia' ELSE 'igual' END AS estado
       FROM _fila x) estados \gset
