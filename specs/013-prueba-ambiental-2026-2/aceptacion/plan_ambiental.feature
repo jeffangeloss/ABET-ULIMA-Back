@@ -3,8 +3,9 @@
 # Escenarios de aceptación de US-114 de la spec 013-prueba-ambiental-2026-2 (épica EP-13, propuesta). El guion de plan
 # (propuesta, db/datos/plan_ambiental_2026_2.sql) registra el plan de 2026-2 de los cursos de la prueba con los PI de D-66
 # en VALUES y las descripciones de un CSV fuera de todo repositorio. Los escenarios de FR-013 corren
-# db/datos/instrumento_plan_ambiental_2026_2.sql, que pone en el plan de 2026-2 de cuatro cursos la evaluación que nombra
-# la tabla de evaluación de su sílabo (D-67).
+# db/datos/instrumento_plan_ambiental_2026_2.sql, que pone en el plan de 2026-2 de los cinco cursos la evaluación que nombra
+# la tabla de evaluación de su sílabo (D-67). Los de FR-014 dan a los dos guiones el permiso explícito -v con_cargas, con
+# los cursos cuyas filas con cargas pueden cambiar.
 #
 # Este archivo usa solo datos inventados. El CSV de descripciones de las pruebas vive en una carpeta temporal fuera del
 # repositorio y trae textos inventados.
@@ -60,12 +61,12 @@ Característica: Plan de medición de los cursos de Ambiental en 2026-2
     Entonces cada curso da un R-17 PROVISIONAL con «Carrera de Ingeniería Ambiental» y sus PI
 
   @spec013 @corte1 @US-114
-  Escenario: El instrumento del sílabo reemplaza al del catálogo en el plan de cuatro cursos
+  Escenario: El instrumento del sílabo reemplaza al del catálogo en el plan de los cinco cursos
     Dado el plan registrado con aplicar
     Cuando corre el instrumento del sílabo sin aplicar
     Entonces informa los instrumentos y las filas que cambiaría y la base no cambia
     Y con aplicar cada curso declarado lleva el instrumento de su sílabo
-    Y 450002 y el catálogo de la carrera conservan su instrumento
+    Y el catálogo de la carrera conserva su instrumento
     Y una segunda corrida con aplicar informa 0 filas cambiadas
 
   @spec013 @corte1 @US-114
@@ -91,4 +92,22 @@ Característica: Plan de medición de los cursos de Ambiental en 2026-2
     Y el instrumento del sílabo registrado con aplicar
     Y una sección inventada de cada curso con su profesor de example.invalid
     Cuando cada profesor sube un export inventado con las columnas de sus PI y declara su análisis
-    Entonces el R-17 de cada curso declarado nombra la evaluación de su sílabo y el de 450002 la del catálogo
+    Entonces el R-17 de cada curso nombra la evaluación de su sílabo
+
+  @spec013 @corte1 @US-114
+  Escenario: Una descripción con cargas cambia solo con el permiso explícito de su curso
+    Dado una carga PUBLICADA de 450002 sobre el PI 5.1
+    Y el CSV con otra descripción para 450002
+    Cuando corre el plan con aplicar y el permiso de 450004
+    Entonces termina con error, nombra 450002 y la base no cambia
+    Y con aplicar y el permiso de 450002 el plan de 450002 lleva la descripción del CSV
+    Y el informe nombra 450002 entre los cursos con cargas que cambiaron
+
+  @spec013 @corte1 @US-114
+  Escenario: El instrumento de un curso con cargas cambia solo con el permiso explícito de su curso
+    Dado el plan registrado con aplicar
+    Y una carga PUBLICADA de 450002 sobre el PI 5.1
+    Cuando corre el instrumento del sílabo con aplicar
+    Entonces termina con error, nombra 450002 y la base no cambia
+    Y con aplicar y el permiso de 450002 cada curso declarado lleva el instrumento de su sílabo
+    Y el informe nombra 450002 entre los cursos con cargas que cambiaron
