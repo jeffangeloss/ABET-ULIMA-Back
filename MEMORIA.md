@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `chore/version-0.15.0`, desde `develop` 8e0e252 (PR #155)
-- **Versión publicada**: 0.14.0 en Production desde el 2026-12-14 13:39 (c4446c8, PR #153, tag `v0.14.0`), con el Front 0.15.0 (35d08b3, PR #139, tag `v0.15.0`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.13.1 (4cd89cf, PR #145), desde el 2026-12-11 17:10.
-- **Último cambio**: la versión 0.15.0 con el 0 que rechaza la carga, el R-17 en matriz y la llegada (entrada del 2026-12-14 14:59). Antes: el PR #155 en `develop` a las 14:58:55 (8e0e252). Antes: `origin/develop` d1ac9c3, con el PR #158 (la llegada de quien dicta), fusionado en la rama del R-17 en matriz (entrada del 2026-12-14 14:36). Antes: `origin/develop` f4d9379 con el PR #157 (entrada del 2026-12-14 14:16) y la tabla de estudiantes del R-17 como matriz (entrada del 2026-12-14 13:12).
-- **En curso**: el PR de la 0.15.0 a `develop` y después a `main`, y su publicación en Production antes que el Front 0.16.0 (con los PR #140, #142 y #144 del Front), porque la línea nueva de «Antes de subir» del Front solo es cierta con la regla del 0 en el Back.
+- **Rama de trabajo**: `docs/022-restos-y-version-015`, desde `develop` 1edd2a2
+- **Versión publicada**: 0.15.0 en Production desde el 2026-12-14 15:41 (770de84, PR #160 develop→main, tag `v0.15.0`), con el Front 0.16.0 (15d269d, PR #145, tag `v0.16.0`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.14.0 (c4446c8, PR #153), desde el 2026-12-14 13:39.
+- **Último cambio**: cierre de los restos documentales de `specs/022-r18-oficial` y registro de la versión 0.15.0 en Production (entrada del 2026-12-14 16:05). Antes: la versión 0.15.0 con el 0 que rechaza la carga, el R-17 en matriz y la llegada (entrada del 2026-12-14 14:59).
+- **En curso**: el PR de `docs/022-restos-y-version-015` a `develop`.
 - **Siguiente paso**: el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Con la 022 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12, aunque el curso tenga una sección. 450002 ya tiene en la rama principal el texto final de Claudia y el instrumento Proyecto (T077, a las 11:04). Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185). La siguiente spec la elige Jefferson.
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (la 0.15.0 en `main` con el PR #139 y el tag `v0.15.0` sobre 35d08b3, en Production desde el 2026-12-14 13:39; en `develop`, la 0.16.0 con el PR #140 del 0 a las 13:44, el PR #142 de la llegada a las 13:47, el PR #143 de la versión a las 13:54 y el PR #144 de P4 a las 14:19, hasta 31447e9).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.16.0 en `main` con el PR #145 y el tag `v0.16.0` sobre 15d269d, en Production desde el 2026-12-14 15:41; `develop` en 31447e9).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 16:05 (Lima) · docs/022-restos-y-version-015 · Restos de la 022 y versión 0.15.0 en Production
+- Quién: Gemini (AGY) (`agy-docs-022`) edita; Codex (`review-agy-docs-022`) revisa y Claude Code (Opus 5.5) corrige `spec.md:335` y `:507` y abre el PR.
+- Qué cambió: `specs/022-r18-oficial/plan.md` (`:13` y `:22`), `tasks.md` (T310 y T360) y `audit.md` (`:3`) suman la nota fechada del 2026-12-14 con el recuento vigente de `aceptacion/*.feature` (12 archivos: 263 escenarios, 399 casos, 54 esquemas con 190 filas y 209 simples, 55 `@delegado_a_vitest`, 6 `@playwright` y 202 en pytest-bdd con 3 `@manual_local`; 13 archivos con `r17_recuadro_sig.feature`: 266 escenarios, 402 casos y 205 en pytest-bdd con 4 `@manual_local`). `spec.md:209` actualiza los títulos citados de `r18_descarga_oficial.feature:101` y `:173`, `spec.md:335` suma los dos escenarios que faltaban en la lista de `r18_resumen_por_categorias.feature` (`:106` y `:125`) y corrige el de `:203`, `spec.md:507` cita el escenario de `p12_entrada_y_estados.feature:272` como «no respondería 200», `audit.md` marca 19 filas con títulos retirados o enmendados sin cambiar sus resultados, `app/rutas/resumen_curso.py:47` corrige el docstring a `analisis=curso` y `MEMORIA.md` registra la 0.15.0 en Production (770de84, PR #160, tag `v0.15.0`).
+- Por qué: cierre de los restos de la revisión del 2026-12-14 de la spec 022 (enmienda J-170, J-172 y J-174) y publicación de la 0.15.0.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh`, `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --comprobar --front ../f-docs`, `uv run --frozen --offline pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py -m 'not base'` y `git diff --check` pasan sin fallas.
+- Lo que no debe hacer, cómo se probó: un script sobre `aceptacion/*.feature` verifica que no queden filas sin marcar en `audit.md` con títulos ausentes y `preflight.sh` verifica que no haya datos reales ni fechas de ocho cifras.
+- Correcciones: en `audit.md` se marcaron 19 filas con títulos ausentes en `aceptacion/` (17 retiradas por J-170/J-172 y 2 enmendadas por J-185).
+- Cómo se reporta: este registro, `specs/022-r18-oficial/audit.md` y el PR a `develop`.
+- Pendiente y siguiente paso: abrir y fusionar el PR de `docs/022-restos-y-version-015` a `develop`. Queda sin corregir: nueve conteos por historia de `spec.md` no calzan con las etiquetas de `aceptacion/` (dicho frente a real: `:177` US-265 6/13 y 7/15, `:193` US-266 13/13 y 14/14, `:255` US-270 12/15 y 13/16, `:271` US-271 5/5 y 7/7, `:287` US-272 10/10 y 11/11, `:351` US-276 6/7 y 7/8, `:413` US-280 9/12 y 9/11, `:475` US-284 7/9 y 8/12, `:507` US-286 7/11 y 7/13).
 
 ### 2026-12-14 14:59 (Lima) · chore/version-0.15.0 · La versión 0.15.0
 - Quién: Claude Code (Opus 5.5), sin subagentes.
