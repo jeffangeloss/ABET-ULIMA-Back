@@ -28,7 +28,7 @@
 #   de la ruta 31 es {"version": n} y su respuesta es 201 con declarada_en e indicadores (app/rutas/mejora.py:597-601). Un
 #   409 de versión trae además el borrador vigente, como Rechazo en app/rutas/mejora.py:170-177.
 # - El orden de las respuestas de las rutas 30 y 31 es 401 sin sesión, 403 si la cuenta no es COORDINADOR, 422 de la consulta, 403
-#   si la cuenta no escribe en el curso, 422 del cuerpo, 409 de un curso de una sección, 409 de R-17 pendientes, de reglas
+#   si la cuenta no escribe en el curso, 422 del cuerpo, 409 de R-17 pendientes, de reglas
 #   distintas o de varias carreras, 422 del contenido y 409 de la versión. En la ruta 31 el 409 de la versión separa los dos 422 de
 #   «Complete la causa y la acción de cada indicador.» (sin borrador y con campos en blanco), como la ruta 16 (app/rutas/mejora.py:565-572;
 #   enmienda del 2026-12-11). El guardián va antes de leer el cuerpo (AD-23, app/rutas/mejora.py:11-13 y :461-474), y la escritura lo
@@ -55,7 +55,7 @@
 #   cuerpo.» (:62), «La petición no tiene la forma esperada.» (app/configuracion.py:32) y los dos de la consulta en
 #   app/configuracion.py:27 y :30.
 # - Textos nuevos, propuesta que entra a specs/020-textos-sin-ia/textos.md antes de construirse. «El curso no está a su cargo.»
-#   (como SIN_ALCANCE, app/permisos.py:46), «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.»,
+#   (como SIN_ALCANCE, app/permisos.py:46),
 #   «Faltan R-17 del curso en el periodo (completos 2 de 3). El R-18 se arma cuando todos están completos.», «Las secciones del
 #   curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.», «El curso tiene
 #   cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.», «El indicador 3.1 no pertenece a este
@@ -642,8 +642,8 @@ Característica: Borrador y declaración del análisis del curso
     Dado que 999002 tiene solo la sección 901 con su R-17 completo
     Y que el profesor de 999002 <declaracion>
     Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces la respuesta trae una_seccion verdadero
-    Y declaracion trae en el PI 2.1 categorias_causa <causa> y categorias_accion <accion>
+    Entonces indicadores trae en el PI 2.1 las categorías <causa> y <accion> del R-17 de la sección 901
+    Y declaracion es nulo
     Y borrador es nulo
 
     Ejemplos:

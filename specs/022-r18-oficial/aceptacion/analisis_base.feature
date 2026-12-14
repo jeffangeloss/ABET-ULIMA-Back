@@ -207,7 +207,6 @@ Característica: Migración V1_19 del análisis del curso
     Ejemplos:
       | preparacion                                                                          | motivo                           |
       | borra las tres filas de abet.r18_declaracion_seccion de la declaración 1             | R18_DECLARACION_SIN_FOTO         |
-      | deja una sola fila en abet.r18_declaracion_seccion de la declaración 1               | R18_DECLARACION_DE_UNA_SECCION   |
       | suelta ck_r18_declaracion_pi_sin_codigos y escribe «Falta del alumno 99000003»       | R18_TEXTO_CON_CODIGO             |
     # el tercer caso repite el truco de pruebas.sql para Q16 y Q23, que suelta el CHECK dentro de la transacción (db/pruebas/pruebas.sql:1448-1470)
 

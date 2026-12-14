@@ -1,5 +1,5 @@
--- Plan de medición de los cursos de Ambiental en 2026-2 (script de datos, no migración; spec 013, US-114, FR-004 y
--- FR-005, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, los PI de cada curso de la prueba y la
+-- Plan de medición de los cursos de Ambiental en 2026-2 (script de datos, no migración; spec 013, US-114, FR-004,
+-- FR-005 y FR-014, D-66 y J-83). Registra en abet.plan_medicion, con la vigencia AMB-2026, los PI de cada curso de la prueba y la
 -- descripción de su instrumento. Los pares curso y PI van en el VALUES de _plan_declarado: todos los PI de cada SO del
 -- curso (D-66, resuelta por Stefanny el 2026-12-07; spec 016), y las descripciones salen de un CSV de
 -- UTF-8 con encabezado (asignatura,pi,descripcion) que vive fuera de todo repositorio. Las descripciones reales nunca
@@ -12,16 +12,22 @@
 -- Antes de escribir comprueba que Ambiental tiene AMB-2026 vigente en 2026-2, que cada par curso y PI pertenece a un SO
 -- del curso en abet.asignatura_so de AMB-2026 (si no, se detiene nombrando el curso y el PI) y que el CSV no trae un
 -- par que el plan no declara. Una fila que ya existe con otra descripción se actualiza y se informa. Una fila con
--- cargas (abet.carga_columna la referencia) cuya descripción cambiaría detiene todo nombrando el curso, sin escribir. Una
--- fila del CSV vacía deja la descripción nula, y una fila existente que el CSV no trae conserva la suya. Las filas de la
--- base de esos cursos que el guion no declara se informan y no se borran.
+-- cargas (abet.carga_columna la referencia) cuya descripción cambiaría detiene todo nombrando el curso, sin escribir,
+-- salvo que el curso venga en el permiso explícito -v con_cargas, una lista de códigos separados por comas (FR-014). El
+-- R-17 y el R-18 leen el plan al descargarse y la carga no guarda copia de la descripción, así que la evidencia ya
+-- publicada de ese curso sale después con la descripción nueva. Un curso del permiso que el plan no declara detiene todo.
+-- Las filas del plan de los cursos declarados se bloquean con FOR UPDATE antes de mirar sus cargas, como en
+-- instrumento_plan_ambiental_2026_2.sql, para que una carga que se publica durante la corrida espere. Una fila del CSV
+-- vacía deja la descripción nula, y una fila existente que el CSV no trae conserva la suya. Las filas de la base de esos
+-- cursos que el guion no declara se informan y no se borran.
 --
 -- Marca de entorno (spec 016, US-138, FR-020, BR-PERIODO-08). Con la marca abet.entorno=preview de develop corre como
 -- siempre. Con la marca abet.entorno=production de la rama principal corre solo con -v principal=1, y sin ese permiso
 -- termina con error antes de leer el CSV. Con esa marca y -v aplicar=1 exige además -v esperado con la huella que informa
 -- la corrida en seco (la línea «esperado=»), la recalcula dentro de la transacción y la deshace entera si difiere. La
--- huella resume cuántas filas del plan son nuevas, cuántas cambian de descripción y cuántas quedan iguales, con un resumen
--- md5 de cada curso, PI, estado y descripción, y nunca muestra una descripción. Cualquier otra marca, o ninguna, termina
+-- huella resume cuántas filas del plan son nuevas, cuántas cambian de descripción, cuántas de ellas tienen cargas y cambian
+-- con el permiso de su curso y cuántas quedan iguales, con un resumen md5 de cada curso, PI, estado y descripción, y nunca
+-- muestra una descripción. Cualquier otra marca, o ninguna, termina
 -- con error sin escribir.
 --
 -- Corre en seco salvo con -v aplicar=1. En seco hace lo mismo en una transacción que se deshace al final. Repetirlo no
@@ -32,6 +38,7 @@
 --   psql "host=$NEON_HOST dbname=$NEON_DB user=$NEON_DB_USER sslmode=verify-full sslrootcert=system" \
 --        -X -v ON_ERROR_STOP=1 -v carpeta=RUTA_DE_LA_CARPETA -v aplicar=1 -f db/datos/plan_ambiental_2026_2.sql
 --   En la rama principal: -v principal=1 y, para escribir, -v aplicar=1 -v esperado=HUELLA_DE_LA_CORRIDA_EN_SECO.
+--   Un curso con cargas: -v con_cargas=450002, en la corrida en seco y en la que escribe.
 
 \set ON_ERROR_STOP 1
 \set QUIET on
@@ -44,6 +51,10 @@
 \if :{?principal}
 \else
     \set principal 0
+\endif
+\if :{?con_cargas}
+\else
+    \set con_cargas ''
 \endif
 \if :{?carpeta}
 \else
@@ -103,6 +114,11 @@ VALUES
     ('450046', '1.2'),
     ('450046', '1.3');
 
+-- FR-014. Los cursos del permiso -v con_cargas, sin blancos a los lados. Las variables de psql no se ven dentro de un DO,
+-- así que el permiso pasa a una tabla temporal.
+CREATE TEMP TABLE _con_cargas_permitido ON COMMIT DROP AS
+SELECT DISTINCT btrim(c) AS asignatura FROM unnest(string_to_array(:'con_cargas', ',')) c WHERE btrim(c) <> '';
+
 -- Comprobaciones previas. Ninguna escribe, y la primera que falla detiene todo.
 DO $$
 DECLARE
@@ -141,6 +157,26 @@ BEGIN
     IF v_texto IS NOT NULL THEN
         RAISE EXCEPTION 'La descripción pasa de 400 caracteres (curso y PI): %. No se escribió nada.', v_texto;
     END IF;
+
+    SELECT string_agg(c.asignatura, ', ' ORDER BY c.asignatura) INTO v_texto FROM _con_cargas_permitido c
+    WHERE NOT EXISTS (SELECT 1 FROM _plan_declarado d WHERE d.asignatura = c.asignatura);
+    IF v_texto IS NOT NULL THEN
+        RAISE EXCEPTION 'El permiso con_cargas nombra un curso que el guion no declara: %. No se escribió nada.', v_texto;
+    END IF;
+END
+$$;
+
+-- Bloquea las filas del plan de 2026-2 de los cursos declarados antes de mirar sus cargas. FOR UPDATE choca con el FOR KEY
+-- SHARE que toma la clave foránea de abet.carga_columna al registrar una carga, así que una carga que se publica durante la
+-- corrida espera a que el guion termine, y una que ya estaba en curso hace esperar al guion, que después la ve (FR-005). El
+-- UPDATE solo tomaría FOR NO KEY UPDATE, que no choca con esa clave foránea.
+DO $$
+BEGIN
+    PERFORM 1 FROM abet.plan_medicion pm
+    JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id AND pe.codigo = '2026-2'
+    JOIN abet.asignatura a ON a.asignatura_id = pm.asignatura_id
+    WHERE a.codigo IN (SELECT asignatura FROM _plan_declarado)
+    FOR UPDATE OF pm;
 END
 $$;
 
@@ -150,7 +186,8 @@ CREATE TEMP TABLE _plan ON COMMIT DROP AS
 SELECT pe.periodo_id, a.asignatura_id, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id, aso.instrumento_id,
        d.asignatura AS curso, d.pi AS pi_codigo,
        nullif(btrim(c.descripcion, E' \t\r\n'), '') AS descripcion_csv,
-       pm.plan_medicion_id, pm.descripcion_instrumento AS descripcion_actual
+       pm.plan_medicion_id, pm.descripcion_instrumento AS descripcion_actual,
+       EXISTS (SELECT 1 FROM abet.carga_columna cc WHERE cc.plan_medicion_id = pm.plan_medicion_id) AS con_cargas
 FROM _plan_declarado d
 JOIN abet.periodo pe ON pe.codigo = '2026-2'
 JOIN abet.catalogo_version cv ON cv.codigo = 'AMB-2026'
@@ -161,7 +198,8 @@ JOIN abet.asignatura_so aso ON aso.catalogo_version_id = cv.catalogo_version_id
 LEFT JOIN _descripcion_csv c ON c.asignatura = d.asignatura AND c.pi = d.pi
 LEFT JOIN abet.plan_medicion pm ON pm.periodo_id = pe.periodo_id AND pm.asignatura_id = a.asignatura_id AND pm.pi_id = p.pi_id;
 
--- Una fila con cargas no cambia, porque cambiaría el instrumento que la evidencia ya declaró.
+-- Una fila con cargas no cambia, porque cambiaría el instrumento que la evidencia ya declaró, salvo con el permiso
+-- explícito de su curso (FR-014).
 DO $$
 DECLARE
     v_texto text;
@@ -169,26 +207,31 @@ BEGIN
     SELECT string_agg(DISTINCT x.curso, ', ' ORDER BY x.curso) INTO v_texto
     FROM _plan x
     WHERE x.plan_medicion_id IS NOT NULL AND x.descripcion_csv IS NOT NULL
-      AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv
-      AND EXISTS (SELECT 1 FROM abet.carga_columna cc WHERE cc.plan_medicion_id = x.plan_medicion_id);
+      AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv AND x.con_cargas
+      AND x.curso NOT IN (SELECT asignatura FROM _con_cargas_permitido);
     IF v_texto IS NOT NULL THEN
         RAISE EXCEPTION 'El plan de % ya tiene cargas y su descripción cambiaría. No se escribió nada.', v_texto;
     END IF;
 END
 $$;
 
--- Huella de la corrida en seco. Cuenta las filas nuevas, las de descripción cambiada y las iguales, y resume con md5 el
--- curso, el PI, el estado y la descripción de cada una, sin mostrar ninguna descripción.
-SELECT format('nuevas:%s,cambiadas:%s,iguales:%s,md5:%s',
-              count(*) FILTER (WHERE estado = 'nueva'), count(*) FILTER (WHERE estado = 'cambia'),
-              count(*) FILTER (WHERE estado = 'igual'),
+-- Huella de la corrida en seco. Cuenta las filas nuevas, las de descripción cambiada, cuántas de ellas tienen cargas y
+-- cambian con el permiso de su curso, y las iguales, y resume con md5 el curso, el PI, el estado y la descripción de cada
+-- una, sin mostrar ninguna descripción.
+SELECT format('nuevas:%s,cambiadas:%s,con_cargas:%s,iguales:%s,md5:%s',
+              count(*) FILTER (WHERE estado = 'nueva'), count(*) FILTER (WHERE estado LIKE 'cambia%'),
+              count(*) FILTER (WHERE estado = 'cambia_con_cargas'), count(*) FILTER (WHERE estado = 'igual'),
               left(md5(coalesce(string_agg(curso || '|' || pi_codigo || '|' || estado || '|' || coalesce(descripcion_csv, ''), E'\n'
                                            ORDER BY curso, pi_codigo), '')), 12)) AS huella
 FROM (SELECT x.curso, x.pi_codigo, x.descripcion_csv,
              CASE WHEN x.plan_medicion_id IS NULL THEN 'nueva'
-                  WHEN x.descripcion_csv IS NOT NULL AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv THEN 'cambia'
-                  ELSE 'igual' END AS estado
+                  WHEN x.descripcion_csv IS NULL OR x.descripcion_actual IS NOT DISTINCT FROM x.descripcion_csv THEN 'igual'
+                  WHEN x.con_cargas THEN 'cambia_con_cargas' ELSE 'cambia' END AS estado
       FROM _plan x) estados \gset
+-- Las filas con cargas que cambian, que solo llegan aquí con el permiso de su curso.
+SELECT coalesce(string_agg(x.curso || ' PI ' || x.pi_codigo, ', ' ORDER BY x.curso, x.pi_codigo), '') AS con_permiso
+FROM _plan x
+WHERE x.con_cargas AND x.descripcion_csv IS NOT NULL AND x.descripcion_actual IS DISTINCT FROM x.descripcion_csv \gset
 \echo 'esperado=':huella
 
 -- En la rama principal, escribir exige la huella de la corrida en seco. Una diferencia deshace la transacción entera.
@@ -243,7 +286,8 @@ WHERE a.codigo IN (SELECT asignatura FROM _plan_declarado)
 SELECT format('%s %s y %s %s.', :plan_nuevas, CASE WHEN :plan_nuevas = 1 THEN 'fila nueva' ELSE 'filas nuevas' END,
               :plan_cambiadas, CASE WHEN :plan_cambiadas = 1 THEN 'descripción cambiada' ELSE 'descripciones cambiadas' END)
        AS plan_resumen \gset
-SELECT (:'sin_descripcion' <> '') AS hay_sin_descripcion, (:'no_declaradas' <> '') AS hay_no_declaradas \gset
+SELECT (:'sin_descripcion' <> '') AS hay_sin_descripcion, (:'no_declaradas' <> '') AS hay_no_declaradas,
+       (:'con_permiso' <> '') AS hay_con_permiso \gset
 
 \if :aplicar
     COMMIT;
@@ -257,4 +301,7 @@ SELECT (:'sin_descripcion' <> '') AS hay_sin_descripcion, (:'no_declaradas' <> '
 \endif
 \if :hay_no_declaradas
     \echo 'En la base y no declaradas por el guion, no se borran (curso y PI):' :no_declaradas
+\endif
+\if :hay_con_permiso
+    \echo 'Filas con cargas que cambian con el permiso de su curso (curso y PI):' :con_permiso
 \endif

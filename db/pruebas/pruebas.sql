@@ -1364,11 +1364,11 @@ $q$),
  WHERE c.estado = 'PUBLICADA'
  GROUP BY s.periodo_id, s.asignatura_id, c.carrera_id HAVING count(DISTINCT c.conjunto_reglas_id) > 1
 $q$),
-('Q11', 'conjunto de reglas APROBADO con algún parámetro sin DEFINIR', $q$
+('Q11', 'conjunto de reglas APROBADO con algún parámetro sin DEFINIR, salvo CONVERSION_NIVEL_0_1, que el programa no lee', $q$
  SELECT cr.conjunto_reglas_id, p.clave
  FROM abet.conjunto_reglas cr CROSS JOIN abet.parametro p
  LEFT JOIN abet.parametro_valor pv ON pv.conjunto_reglas_id = cr.conjunto_reglas_id AND pv.clave = p.clave
- WHERE cr.estado = 'APROBADO' AND pv.estado IS DISTINCT FROM 'DEFINIDO'
+ WHERE cr.estado = 'APROBADO' AND pv.estado IS DISTINCT FROM 'DEFINIDO' AND p.clave <> 'CONVERSION_NIVEL_0_1'
 $q$),
 ('Q12', 'fila aceptada fuera del rango de filas de datos del archivo', $q$
  SELECT f.carga_id, f.fila_origen FROM abet.carga_fila f JOIN abet.carga c ON c.carga_id = f.carga_id
@@ -1455,14 +1455,10 @@ $q$),
  FROM acceso.enlace_activacion e
  WHERE e.usado_en IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acceso.credencial c WHERE c.usuario_id = e.usuario_id)
 $q$),
-('Q26', 'fila del análisis del curso que la aplicación nunca deja: declaración sin foto o con la de una sola sección, o texto con un código o un correo (spec 022)', $q$
+('Q26', 'fila del análisis del curso que la aplicación nunca deja: declaración sin foto, o texto con un código o un correo (spec 022)', $q$
  SELECT 'r18_declaracion' AS tabla, d.periodo_id, d.asignatura_id, 'R18_DECLARACION_SIN_FOTO' AS motivo
  FROM abet.r18_declaracion d
  WHERE NOT EXISTS (SELECT 1 FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id)
- UNION ALL
- SELECT 'r18_declaracion', d.periodo_id, d.asignatura_id, 'R18_DECLARACION_DE_UNA_SECCION'
- FROM abet.r18_declaracion d
- WHERE (SELECT count(*) FROM abet.r18_declaracion_seccion s WHERE s.declaracion_id = d.declaracion_id) = 1
  UNION ALL
  SELECT 'r18_borrador_pi', b.periodo_id, b.asignatura_id, 'R18_TEXTO_CON_CODIGO'
  FROM abet.r18_borrador_pi b
@@ -1661,6 +1657,33 @@ BEGIN
         RAISE EXCEPTION 'FALLA Q20: no debía listar la coordinación con la fila de docente dentro de su alcance y devolvió % filas', v_dentro;
     END IF;
     RAISE NOTICE 'ok Q20 lista la fila de docente fuera del alcance y no la que está dentro';
+END $$;
+ROLLBACK;
+
+-- Q11 (spec 023, US-310, AD-383) no cuenta CONVERSION_NIVEL_0_1, que el programa no lee: el conjunto aprobado con solo la
+-- conversión PENDIENTE da 0 filas, y con CORTE_ROJO PENDIENTE sigue dando su fila.
+BEGIN;
+DELETE FROM abet.conversion_nivel_0_1 cn USING abet.conjunto_reglas cr
+WHERE cr.conjunto_reglas_id = cn.conjunto_reglas_id AND cr.version = 'R-PRUEBA-APROBADO';
+UPDATE abet.parametro_valor pv SET estado = 'PENDIENTE', valor_numero = NULL, valor_texto = NULL
+FROM abet.conjunto_reglas cr
+WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-PRUEBA-APROBADO' AND pv.clave = 'CONVERSION_NIVEL_0_1';
+DO $$
+DECLARE
+    v_n bigint;
+BEGIN
+    EXECUTE 'SELECT count(*) FROM (' || (SELECT consulta FROM control_cero WHERE id = 'Q11') || ') t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q11: no debía listar el conjunto aprobado con solo CONVERSION_NIVEL_0_1 PENDIENTE y devolvió % filas', v_n;
+    END IF;
+    UPDATE abet.parametro_valor pv SET estado = 'PENDIENTE', valor_numero = NULL
+    FROM abet.conjunto_reglas cr
+    WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND cr.version = 'R-PRUEBA-APROBADO' AND pv.clave = 'CORTE_ROJO';
+    EXECUTE 'SELECT count(*) FROM (' || (SELECT consulta FROM control_cero WHERE id = 'Q11') || ') t' INTO v_n;
+    IF v_n <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q11: debía listar el CORTE_ROJO PENDIENTE del conjunto aprobado y devolvió % filas', v_n;
+    END IF;
+    RAISE NOTICE 'ok Q11 no cuenta CONVERSION_NIVEL_0_1 y sigue contando CORTE_ROJO';
 END $$;
 ROLLBACK;
 
@@ -1883,8 +1906,8 @@ ROLLBACK;
 -- Q26 (spec 022, US-268). Con la base sembrada Q26 da 0 filas, porque ninguna tabla de V1_19 trae datos (el ciclo de «control_cero» de más
 -- abajo lo comprueba con todas las consultas). Después, en una transacción que se deshace, la 410 de 450002 y una sección 413 con una
 -- carga EN_CURSO propia declaran el análisis del curso con la foto de sus dos secciones y un PI, y Q26 da 0 filas. Cada dato que la aplicación
--- nunca deja suma una fila con la tabla, el periodo_id, el asignatura_id y su motivo, y ningún texto de la causa ni de la acción: una declaración
--- con la foto de una sola sección (R18_DECLARACION_DE_UNA_SECCION), una sin foto (R18_DECLARACION_SIN_FOTO) y, sin los dos CHECK de códigos,
+-- nunca deja suma una fila con la tabla, el periodo_id, el asignatura_id y su motivo. Q26 señala una declaración sin foto
+-- (R18_DECLARACION_SIN_FOTO) y, sin los dos CHECK de códigos,
 -- una causa con un código de estudiante en el borrador y una acción con un correo en la declaración (R18_TEXTO_CON_CODIGO).
 BEGIN;
 INSERT INTO abet.seccion (periodo_id, asignatura_id, numero)
@@ -1941,9 +1964,9 @@ BEGIN
     -- La foto de una sola sección.
     DELETE FROM abet.r18_declaracion_seccion WHERE seccion_id = (SELECT s.seccion_id FROM abet.seccion s WHERE s.numero = '413'
                                                                  AND s.asignatura_id = (SELECT asignatura_id FROM abet.asignatura WHERE codigo = '450002'));
-    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q26 || ') AS t' INTO v_filas;
-    IF v_filas IS DISTINCT FROM 'r18_declaracion:R18_DECLARACION_DE_UNA_SECCION' THEN
-        RAISE EXCEPTION 'FALLA Q26: una declaración con la foto de una sola sección debía dar su motivo y dio %', v_filas;
+    EXECUTE 'SELECT count(*) FROM (' || q26 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q26: la foto de una sola sección debía dar cero filas y dio %', v_n;
     END IF;
     -- Sin foto.
     DELETE FROM abet.r18_declaracion_seccion;
@@ -1971,7 +1994,7 @@ BEGIN
     IF v_texto <> 0 THEN
         RAISE EXCEPTION 'FALLA Q26: devolvió texto de la causa o de la acción';
     END IF;
-    RAISE NOTICE 'ok Q26 en 0 filas con la 410 y la 413 declaradas, una fila por la foto de una sola sección, por la declaración sin foto y por cada texto con un código o un correo, sin ningún texto';
+    RAISE NOTICE 'ok Q26 en 0 filas con una o dos secciones en la foto, una fila por declaración sin foto o texto con un código o un correo';
 END $$;
 ROLLBACK;
 

@@ -23,8 +23,8 @@
 #   lee con openpyxl y su zip. Hoy esa ruta vive en app/rutas/resumen_curso.py:187 y arma el R-18 propuesto, que esta spec
 #   reemplaza (J-171).
 # - «El R-17 completo» de una sección es el de r17.disponibilidad() en verdadero (abet_carga/r17.py:277), y el análisis del
-#   curso de varias secciones es el que la coordinación declara por la ruta 31 de la spec. Cada escenario que descarga el
-#   libro parte de un curso con todos sus R-17 completos y, si tiene varias secciones, con el análisis declarado.
+#   curso es el que la coordinación declara por la ruta 31 de la spec. Cada escenario que descarga el
+#   libro parte de un curso con todos sus R-17 completos y con el análisis declarado.
 # - Las celdas se nombran como en la plantilla del adjunto, con las coordenadas de sus dos PI de origen (filas 19 y 20 de
 #   I_y_II, bloques de las filas 24 a 70 y 73 a 119, filas 7 y 8 de III_y_IV). La ampliación a seis PI la prueba
 #   r18_hojas_oficiales.feature.

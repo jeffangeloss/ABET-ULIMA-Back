@@ -2,7 +2,7 @@
 #
 # Escenarios de aceptación de US-287 de la spec 022-r18-oficial (épica EP-22, propuesta). Un humo de punta a punta con
 # Playwright recorre el R-18 oficial con datos inventados. Un curso de dos secciones va desde los R-17 pendientes hasta la
-# descarga del libro con el análisis del curso, y un curso de una sección descarga el R-18 con lo que declaró su profesora.
+# descarga del libro con el análisis del curso, y un curso de una sección descarga el R-18 con lo que declara la coordinación.
 # Reemplaza a US-141 y a las partes de US-156 que descargan el R-18 propuesto.
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid, el periodo 2026-2, la carrera AMB
@@ -33,8 +33,8 @@
 # - Las cifras del libro salen de las del sistema. En «I_y_II» la columna F son los calificados que no llegan al nivel esperado,
 #   la G los que llegan, la H los calificados de la sección y la I el logro de la sección. La fila del porcentaje del PI es el
 #   logro del curso (decisión 5). «Hoy» es el día de la ejecución en hora de Lima.
-# - D13 y D14 siguen la decisión 8. Con una sección, D13 lleva el nombre de la profesora y D14 el día de su declaración. Con
-#   varias, D13 lleva el nombre de la cuenta que declaró y D14 el día de la declaración del curso. D14 tiene el formato
+# - D13 lleva el nombre de la cuenta que declara el análisis del curso, si tiene nombre. D14 lleva el día de esa declaración
+#   en formato
 #   «dd/mm/yyyy».
 # - El humo existente se reapunta como tarea. HUMO_017 buscaba el botón «(propuesta)» y el humo de la cuenta del Director buscaba
 #   el nombre «_PROPUESTA.xlsx» y ese botón. Las líneas e2e/humo.spec.ts:277 y e2e/humo_r18.spec.ts:20-21 hoy son comentarios y
@@ -97,19 +97,18 @@ Característica: Humo del R-18 oficial de punta a punta
   # E24 del R-17 de la sección y que la corrección D5 del PR 129. Antes decía 0.8333, 10 entre 12 sin redondear, y la primera
   # corrida del humo contra la API local leyó 0.833.
   @spec022 @corte1 @US-287 @playwright
-  Escenario: El curso de una sección descarga el R-18 con lo que declaró la profesora y sin análisis de la coordinación
+  Escenario: El curso de una sección descarga el R-18 con el análisis que declara la coordinación
     Dado que 999002 del 2026-2 tiene solo la sección 901 de "profesor.999002@example.invalid", con 12 calificados y 10 en los niveles 3 y 4
     Y que la profesora declaró el R-17 de la 901 con su causa y su acción
     Cuando "direccion.amb@example.invalid" abre P12 de 999002
-    Entonces P12 dice «Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.» y muestra en lectura lo declarado
+    Entonces P12 muestra el editor del curso y omite la descarga hasta que la coordinación declara su análisis
     Y P12 dice «Declarado el» con la fecha de hoy y no muestra «Ana Prueba Uno», «Coordinador:» ni un correo
-    Y P12 no ofrece campos de texto ni «Guardar declaración»
     Cuando la coordinación descarga el R-18 desde P12
     Entonces el archivo se llama "R018_999002_2026-2.xlsx"
     Y la fila de la sección 901 de «I_y_II» trae 2, 10, 12 y 0.833 (83,3 %, con tolerancia de 0.0001), y el porcentaje del PI 5.1 es el mismo valor
     Y la celda del plan de acción de «III_y_IV» empieza con «¡Felicidades!»
-    Y los cuadros A y B traen la causa y la acción que declaró la profesora
-    Y D13 de «I_y_II» dice «Ana Prueba Uno» y D14 trae el día en que la profesora declaró, con el formato «dd/mm/yyyy»
+    Y los cuadros A y B traen la causa y la acción que declaró la coordinación del curso
+    Y D13 de «I_y_II» identifica a quien declara el análisis del curso y D14 trae el día de esa declaración, con el formato «dd/mm/yyyy»
 
   # El ancho estable se mide como en e2e/ancho_estable.spec.ts. En 1100 y 1920 px el contenido es una columna de max-w-3xl, que son
   # 768 px, centrada en el marco (enmienda del 2026-12-11, J-162; antes decía «pegada a la izquierda»).
