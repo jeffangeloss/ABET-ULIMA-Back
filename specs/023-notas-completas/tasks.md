@@ -70,4 +70,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T491 [Base] `db/datos/aprobar_reglas_ambiental.sql` y Q11 sin CONVERSION_NIVEL_0_1 en `pruebas.sql` y `controles_neon.sql`, con pruebas que deben pasar, pruebas que no deben pasar y mutantes [US-310] · 2026-12-14
 - [x] T492 [Back] Revisión de otro proveedor (Codex, solo lectura) sobre el guion y Q11 [US-310] · 2026-12-14
 - [x] T493 [Base] El guion en la rama principal de Neon desde el Windows, con respaldo cifrado, corrida en seco, `-v principal=1` y la huella, y después la consulta de SC-145 y `controles_neon.sql` [US-310] · 2026-12-14
-- [ ] T494 [Back] El R-17 de la carga de 450002 y el R-18 de 450002 descargados de Production, sin `_PROVISIONAL`, con el texto del plan y «Proyecto» [US-310] · 0,25 h
+- [x] T494 [Back] El R-17 de la carga de 450002 y el R-18 de 450002 descargados de Production, sin `_PROVISIONAL`, con el texto del plan y «Proyecto» [US-310] · 2026-12-14
