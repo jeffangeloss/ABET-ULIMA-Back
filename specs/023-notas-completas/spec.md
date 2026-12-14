@@ -15,7 +15,7 @@ Prefijos e identificadores. La épica continúa la numeración (EP-23). Las hist
 
 Siglas y términos. Las de las specs 001 a 022 valen aquí. Una celda vacía es la celda de una columna de PI del plan sin ningún valor. Un nivel es el entero de 1 a 4 de la rúbrica (DL-1 de la spec 020). La regla 3 es el parámetro TRATO_SIN_EVIDENCIA del conjunto de reglas, y sus valores DEFINIDOS son CUENTA_COMO_NO_LOGRADO, SE_EXCLUYE_DEL_DENOMINADOR y, desde esta spec, NO_SE_ADMITE.
 
-Los escenarios viven en `specs/023-notas-completas/aceptacion/`, en español (`# language: es`), en cuatro archivos. `casilla_vacia.feature` contiene US-289, US-290, US-298 y una parte de US-299, `sin_la_regla.feature` US-293, US-295 y la otra parte de US-299, `consejo_y_antes_de_subir.feature` US-291 y US-292, y `regla_y_base.feature` US-294, US-296 y US-297. Suman 27 escenarios y 40 casos, 22 escenarios en pytest-bdd y 5 delegados a Vitest. El humo con Playwright es la tarea T464. La revisión por refutación está en `revision-historias.md`.
+Los escenarios viven en `specs/023-notas-completas/aceptacion/`, en español (`# language: es`), en cuatro archivos. `casilla_vacia.feature` contiene US-289, US-290, US-298 y una parte de US-299, `sin_la_regla.feature` US-293, US-295 y la otra parte de US-299, `consejo_y_antes_de_subir.feature` US-291 y US-292, y `regla_y_base.feature` US-294, US-296 y US-297. Suman 27 escenarios y 40 casos, 22 escenarios en pytest-bdd y 5 delegados a Vitest. **Cambio del 2026-12-14 (enmienda, US-310).** Un quinto archivo, `aprobar_reglas.feature`, contiene US-310, con 5 escenarios y 15 casos en pytest-bdd, así que la spec suma 32 escenarios y 55 casos, 27 en pytest-bdd y 5 en Vitest. La enmienda toma US-310, FR-220 a FR-223, SC-145, J-190, AD-380 a AD-383 y T490 a T494, con un hueco para no chocar con las enmiendas que corren en paralelo. El humo con Playwright es la tarea T464. La revisión por refutación está en `revision-historias.md`.
 
 ## Qué cambia y qué no
 
@@ -40,6 +40,13 @@ Los escenarios viven en `specs/023-notas-completas/aceptacion/`, en español (`#
 - Q: ¿El rechazo es por fila o de la carga entera? → A: Por fila, como «Needs Grading» (D-01). Una carga sin ninguna fila aceptada ya queda sin publicar por BR-CARGA-16, así que no hace falta un motivo de carga (AD-361).
 - Q: ¿Qué ve el profesor antes de subir? → A: Un solo texto, verdadero con la regla y sin ella, que ya no aconseja dejar la celda vacía (AD-364 y J-179).
 - Q: ¿Cambia algo para Química? → A: Sí. Química es de Industrial, y el guion de US-297 fija el valor en el R-2026-BORRADOR de Industrial. Desde que el guion corre en la rama develop de Neon, una celda vacía de un export de 5643 en la vista previa rechaza su fila (J-180). V1_20 espera a V1_19, así que eso ocurre después del 2026-12-12.
+
+### Session 2026-12-14 (enmienda, las reglas de Ambiental aprobadas)
+
+- Q: ¿Quién aprueba las reglas de Ambiental y desde cuándo? → A: Jefferson, el 2026-12-14, «Reglas aprobadas por la dirección de la carrera» y «desde hoy 14/12/2026». El R-2026-BORRADOR de AMB pasa a APROBADO con `aprobado_por` «Dirección de la carrera», que es un cargo y no un nombre (comentario de la columna en V1_05), y `aprobado_en` 2026-12-14 (J-190). La decisión enmienda la línea de la spec 001 que dice «En Neon ningún conjunto se aprueba dentro del MVP» (escenario 8 de US-15) y la nota de BR-R17-05 en `specs/features/r17/r17.spec.md`.
+- Q: ¿Desde qué logro es rojo el semáforo? → A: Jefferson, el 2026-12-14, «60% para abajo en rojo». El 60,0 % es rojo, desde 60,1 % hasta debajo de la meta es ámbar y desde la meta de 80 % es verde. CORTE_ROJO se guarda en 0,601, porque la ruta de resultados lo muestra como 60,1 % y `semaforo()` da ámbar con un logro mayor o igual que el corte, sobre el logro redondeado a un decimal, así que el código no cambia (AD-380).
+- Q: ¿El conjunto cambia de nombre a «R-2026»? → A: No. La API busca la versión de `CONJUNTO_REGLAS` en cada carrera con plan (`app/configuracion.py:162-173`), e Industrial sigue en R-2026-BORRADOR, así que con otro nombre la API de Production no arranca (AD-381).
+- Q: ¿Qué pasa con CONVERSION_NIVEL_0_1? → A: Sigue PENDIENTE, porque la carrera no la decidió y ningún código la lee. Q11 deja de contarla, para que el conjunto aprobado no detenga `controles_neon.sql`, que corren las migraciones y los humos de Neon (AD-383).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -217,6 +224,22 @@ Como profesor que reemplaza su carga, quiero que el export de reemplazo se valid
 
 ---
 
+### US-310: Guion que aprueba las reglas de Ambiental (Priority: P1)
+
+Como coordinación de Ambiental, quiero que el R-2026-BORRADOR de mi carrera quede aprobado por la Dirección de la carrera con el corte del rojo que ella fijó, para que el R-17 y el R-18 de las cargas ya publicadas dejen de ser provisionales sin volver a subirlas.
+
+**Why this priority**: Es lo único que quita la franja PROVISIONAL, el sufijo `_PROVISIONAL` y los avisos de resultados provisionales que salen de la vista, y la carrera ya aprobó las reglas (J-190).
+
+**Independent Test**: en la base desechable en V1_20 con la marca «preview» y la regla 3 en NO_SE_ADMITE, la corrida en seco avisa «Conjuntos que cambian: 1.» y no escribe, y la corrida con `-v aplicar=1` deja el R-2026-BORRADOR de AMB en APROBADO con CORTE_ROJO en 0,601 y la carga publicada de la 410 sin `_PROVISIONAL`.
+
+**Base**: `abet.conjunto_reglas` (`estado`, `aprobado_por`, `aprobado_en` y `ck_conjunto_reglas_aprobado`), `abet.parametro_valor` (CORTE_ROJO y `ck_parametro_valor_corte_rojo`), `abet.v_r17_por_pi` (`provisional`), `flyway_schema_history`, la marca `abet.entorno` y la consulta de control Q11.
+
+**Pantalla**: ninguna nueva. El R-17, el R-18 y las pantallas que leen `provisional` de la vista dejan de mostrarlo, y la leyenda del semáforo de «Cómo va su sección» pasa a «Ámbar desde 60,1 %». El aviso de P7 sobre los R-17 provisionales no cambia con esta historia, porque hoy sale siempre (`Avance.tsx:82-88` del Front).
+
+**Acceptance Scenarios** (`aprobar_reglas.feature`): en seco informa y no escribe; aplicado aprueba la misma fila de AMB y no toca la de IND, con Q11 en 0; la carga publicada deja de ser provisional y su R-17 sale sin `_PROVISIONAL`; el 60,0 % sale en rojo y el 60,1 % en ámbar; se detiene sin escribir sin V1_20, en la rama principal sin `-v principal=1`, con el conjunto ya APROBADO o con un parámetro distinto del confirmado.
+
+---
+
 ### Edge Cases
 
 - Una fila con varias celdas vacías. Deja un solo rechazo, el de la primera celda en el orden de las columnas del archivo (BR-CARGA-15).
@@ -252,6 +275,10 @@ Como profesor que reemplaza su carga, quiero que el export de reemplazo se valid
 - **FR-205** Un reemplazo se valida con el conjunto vigente de la sección, y el mismo archivo de la carga publicada responde 200 con su constancia y el aviso de BR-CARGA-19, antes de validar (AD-371).
 - **FR-206** `abet.rechazo_fila` sigue sin una columna para el código o el valor leído, y ni la respuesta ni la constancia de un rechazo NIVEL_VACIO traen el código del estudiante (BR-CARGA-17 y Principio II).
 - **FR-207** El PR del Front con el contrato entra antes que el del Back, en ramas de igual nombre (`feat/023-notas-completas`), y el PR del Back con V1_20 entra a `develop` solo después de que V1_19 esté en `develop`. V1_20 se aplica en una rama de Neon solo si esa rama ya tiene V1_19, y en la principal va con la 0.12.0 de la spec 022 o después (AD-368 y AD-370).
+- **FR-220** `db/datos/aprobar_reglas_ambiental.sql` bloquea con `FOR UPDATE` el R-2026-BORRADOR de AMB y sus parámetros, y comprueba que `flyway_schema_history` trae la versión 1.20 con éxito, que el conjunto existe y está en BORRADOR, que NIVEL_ESPERADO es 3, META_LOGRO 0,80 y TRATO_SIN_EVIDENCIA NO_SE_ADMITE, los tres DEFINIDOS, y que CORTE_ROJO está PENDIENTE o ya en 0,601. Después define CORTE_ROJO en 0,601 y pasa la misma fila a APROBADO con `aprobado_por` «Dirección de la carrera» y `aprobado_en` 2026-12-14, sin tocar la versión, los otros parámetros ni el conjunto de IND (J-190 y AD-380 a AD-382).
+- **FR-221** El guion corre en seco salvo con `-v aplicar=1` y sigue la marca de entorno de BR-PERIODO-08. En la rama principal pide `-v principal=1` y, para escribir, `-v esperado` con la huella de la corrida en seco, que dice si el conjunto cambia y cuántas cargas PUBLICADAS apuntan a él. Avisa «Conjuntos que cambian: N. Cargas publicadas que dejan de ser provisionales: M.», y ningún aviso muestra el valor de una regla. Una segunda corrida se detiene, porque el conjunto ya no está en BORRADOR.
+- **FR-222** Q11 de `db/pruebas/pruebas.sql` y de `db/plataforma/neon/controles_neon.sql` deja de contar CONVERSION_NIVEL_0_1 y sigue contando cualquier otro parámetro sin DEFINIR de un conjunto APROBADO (AD-383).
+- **FR-223** El código del Back y del Front no cambia. El corte 0,601 llega como 60,1 a `corte_rojo_pct` de la ruta de resultados (`app/rutas/resultados.py:231`), y `semaforo()` da ROJO al 60,0 % y ÁMBAR al 60,1 % (BR-MEJORA-02).
 
 ### Key Entities
 
@@ -264,6 +291,7 @@ Ninguna nueva. La spec amplía dos listas cerradas de `abet.rechazo_fila` y `abe
 - **SC-132** `bash db/pruebas/correr_pruebas.sh` pasa con los casos nuevos de las dos restricciones, y la suite del Back, `npm run build`, `npm test` y `npx playwright test` del Front pasan con las cifras de partida de sus corridas de `develop` más las pruebas nuevas.
 - **SC-133** El R-17 de la 410 con R-2026-BORRADOR sale igual que antes, celda por celda.
 - **SC-134** Después del guion aplicado, una consulta de solo lectura en cada rama de Neon da TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE en los dos R-2026-BORRADOR y los dos en BORRADOR.
+- **SC-145** Después del guion aplicado en la rama principal, una consulta de solo lectura da el R-2026-BORRADOR de AMB en APROBADO con «Dirección de la carrera» y 2026-12-14, su CORTE_ROJO DEFINIDO y el de IND en BORRADOR, `provisional` falso en `abet.v_r17_por_pi` para las cargas PUBLICADAS de AMB, y `controles_neon.sql` termina con todas sus consultas en 0 filas.
 - **SC-135** El humo de Playwright en la vista previa sube un export inventado con una celda vacía y ve el rechazo y su consejo en P4.
 
 ## Decisiones abiertas
@@ -272,6 +300,7 @@ Ninguna nueva. La spec amplía dos listas cerradas de `abet.rechazo_fila` y `abe
 | --- | --- | --- | --- |
 | J-178 | La regla de notas completas | Pedido del 2026-12-10, «Por lo que entiendo, siempre deben estar calificados, así que esa regla debe estar por favor.». TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE en los dos R-2026-BORRADOR, que siguen en BORRADOR hasta que la carrera los apruebe | Jefferson |
 | J-179 | Textos para el profesor | El mensaje de FR-194, el consejo de FR-195 y la línea de FR-196, con el registro de la spec 020 | Jefferson |
+| J-190 | Aprobación de las reglas de Ambiental | Pedido del 2026-12-14, «Reglas aprobadas por la dirección de la carrera», «desde hoy 14/12/2026» y «60% para abajo en rojo». El R-2026-BORRADOR de AMB pasa a APROBADO con CORTE_ROJO en 0,601, y el de IND sigue en BORRADOR | Jefferson |
 | J-180 | Ramas de Neon del guion | El guion corre en la rama develop y en la principal, así que Química también rechaza la celda vacía en la vista previa desde entonces | Jefferson |
 
 Con la autorización global de Jefferson, la fusión del PR de esta spec fija estos valores provisionales, y el informe del PR los nombra.
@@ -293,6 +322,10 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 | AD-368 | Una sola migración V1_20 con las dos restricciones, sin datos, que espera a V1_19 en `develop` y en cada rama de Neon | `outOfOrder = false` en `db/flyway.toml`, y una base en V1_20 no admite después V1_19 |
 | AD-369 | El valor se fija en Neon con un guion de `db/datos/` en seco por defecto que comprueba V1_20 y el estado BORRADOR | El comentario de V1_05 solo prohíbe editar un conjunto APROBADO (`db/migration/V1_05__crear_reglas_versionadas.sql:4-5`), así que el guion edita por dato únicamente los conjuntos en BORRADOR y se detiene ante otro estado, y las migraciones de las pruebas siguen en PENDIENTE |
 | AD-370 | La implementación va en `feat/023-notas-completas` en los dos repos, con el PR del Front primero | La CI del Back clona la rama del Front con el mismo nombre o `develop` (`.github/workflows/ci.yml:93-99`), y la lección de los PR #121 y #108 |
+| AD-380 | CORTE_ROJO en 0,601, sin cambiar `semaforo()` | Con 0,60 el 60,0 % saldría ámbar, porque `semaforo()` da ámbar con un logro mayor o igual que el corte (`abet_carga/resultados.py:90-98`). Con 0,601 la ruta muestra 60,1 % (`app/rutas/resultados.py:231`), la leyenda del Front dice «Ámbar desde 60,1 %» y «Rojo debajo de 60,1 %», y ningún logro redondeado a un decimal cae entre 60,0 y 60,1 |
+| AD-381 | La versión conserva el nombre R-2026-BORRADOR | `CONJUNTO_REGLAS` nombra una sola versión para todas las carreras con plan (`app/configuracion.py:162-173`), e Industrial sigue en R-2026-BORRADOR. Otro nombre pide antes un conjunto de Industrial con ese nombre o una variable por carrera, y el cambio de la variable en Vercel en el mismo momento |
+| AD-382 | Se aprueba la misma fila y no un conjunto nuevo | Las cargas guardan su `conjunto_reglas_id`, y el R-17 y el R-18 se arman al descargar, así que la carga publicada de 450002 deja de ser provisional sin reemplazo |
+| AD-383 | Q11 no cuenta CONVERSION_NIVEL_0_1 | Ningún código lee la conversión y la carrera no la decidió. Definirla con valores propios cambiaría una regla, y dejarla en Q11 detendría `controles_neon.sql` al final de cada migración y de cada humo de Neon |
 | AD-371 | Un reemplazo se valida con el conjunto vigente y el mismo archivo no se revalida | Es la conducta de BR-CARGA-19 y de `carga.py:467-473`, que la spec fija con escenarios |
 
 ## Fuera de alcance
