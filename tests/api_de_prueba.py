@@ -49,6 +49,7 @@ PERIODO = "2026-2"
 REGLAS = "R-2026-BORRADOR"
 CORRECTO = "sintetico_20262_450002_410.xlsx"
 CON_ERROR = "export_inventado_410_con_error.xlsx"
+SIN_NIVEL = "export_inventado_410_sin_nivel.xlsx"
 EXPORT_411 = "export_inventado_411.xlsx"
 TABLAS = ("archivo_origen", "carga", "carga_columna", "carga_fila", "estudiante", "medicion", "rechazo_fila")
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

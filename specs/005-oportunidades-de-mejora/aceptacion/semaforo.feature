@@ -235,7 +235,7 @@ Característica: El semáforo de una carga publicada, calculado en el Back y mos
     Ejemplos:
       | carga                                                                                                                                                                                  |
       | una copia de "sintetico_20262_450002_410.xlsx" sin la columna del PI 5.2 está subida a la sección 410 y su carga está "RECHAZADA" con PI_DEL_PLAN_AUSENTE                                 |
-      | la carga A REEMPLAZADA de "sintetico_20262_450002_410.xlsx" y la carga B PUBLICADA de "export_inventado_410_con_error.xlsx" que la reemplaza en la sección 410, y se pide la de A          |
+      | la carga A REEMPLAZADA de "sintetico_20262_450002_410.xlsx" y la carga B PUBLICADA de "export_inventado_410_sin_nivel.xlsx" que la reemplaza en la sección 410, y se pide la de A          |
 
   # US-46: Ver el semáforo en P4 al terminar la carga
   # (propuesta) P4, sección «Cómo va su sección», después de los rechazos y los avisos y antes de la sección

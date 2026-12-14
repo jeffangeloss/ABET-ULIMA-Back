@@ -48,7 +48,7 @@ Característica: La respuesta de la meta arriba del resultado de la carga
   # tarjetas de la meta».
   @spec015 @corte1 @US-125 @delegado_a_vitest
   Escenario: «Cómo va su sección» va antes de los rechazos y abre con la barra del logro de cada PI
-    Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_con_error.xlsx", con la fila 3 rechazada
+    Dado el docente410@example.invalid con la 410 de 450002 publicada desde "export_inventado_410_sin_nivel.xlsx", con la fila 3 rechazada por NIVEL_NO_NUMERICO
     Cuando abre «Resultado de la carga» de esa carga
     Entonces la sección «Cómo va su sección» va antes de «Rechazos» y de la constancia
     Y dentro de ella el aviso de rechazos va antes de la lista «El logro de cada Indicador de Desempeño (PI) frente a la meta», que va antes de la tabla de niveles

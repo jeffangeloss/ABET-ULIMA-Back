@@ -12,7 +12,7 @@
 # periodo_2026_2_inventado.sql y, si existe, varias_secciones_2026_2_inventado.sql.
 #
 # Después, con SET ROLE al rol de la aplicación, docente410@example.invalid carga
-# export_inventado_410_con_error.xlsx en la 410 de 450002 en 2026-2, lo carga otra vez para mostrar
+# export_inventado_410_sin_nivel.xlsx en la 410 de 450002 en 2026-2, lo carga otra vez para mostrar
 # que no se duplica y genera el R-17 y la constancia en la carpeta de salida. Con los datos de
 # varias secciones, docente.varias@example.invalid ve dos exports rechazados por la sección y por la
 # asignatura, publica cada export en su sección y queda detenido en la 410 de 450002, que no dicta.
@@ -107,16 +107,16 @@ cargar_en() {
 carga_de() { sed -n 's/^Carga: //p' <<<"$1"; }
 
 paso "Primera carga del export de la 410 de 450002 como docente410@example.invalid"
-cargar_en export_inventado_410_con_error.xlsx 450002 410 docente410@example.invalid
+cargar_en export_inventado_410_sin_nivel.xlsx 450002 410 docente410@example.invalid
 CARGA="$(carga_de "$SALIDA_CMD")"
 espera "carga publicada" "Estado: PUBLICADA" "$SALIDA_CMD"
 espera "11 leídas" "Filas leídas: 11" "$SALIDA_CMD"
 espera "10 aceptadas" "Filas aceptadas: 10" "$SALIDA_CMD"
 espera "1 rechazada" "Filas rechazadas: 1" "$SALIDA_CMD"
-espera "rechazo de la fila 3" "Rechazo: fila 3, PI 5.2, NIVEL_FUERA_DE_ESCALA" "$SALIDA_CMD"
+espera "rechazo de la fila 3" "Rechazo: fila 3, PI 5.2, NIVEL_NO_NUMERICO" "$SALIDA_CMD"
 
 paso "Segunda carga del mismo export, que no se duplica"
-cargar_en export_inventado_410_con_error.xlsx 450002 410 docente410@example.invalid
+cargar_en export_inventado_410_sin_nivel.xlsx 450002 410 docente410@example.invalid
 espera "la segunda carga devuelve la misma" "Resultado: YA_PUBLICADA (200)" "$SALIDA_CMD"
 espera "mismo carga_id" "Carga: $CARGA" "$SALIDA_CMD"
 CARGAS="$(psql_bd -At -c "SELECT count(*) FROM abet.carga")"

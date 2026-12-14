@@ -228,7 +228,7 @@ Característica: Resultados del profesor por SO, calculados desde la base
   @US-40 @corte2 @spec004
   Escenario: Una carga reemplazada sale del reporte
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
-    Y que "export_inventado_410_con_error.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
+    Y que "export_inventado_410_sin_nivel.xlsx" está subido a la sección 410 con respuesta 201 y su carga_id
     Y que esa carga A se reemplaza con "sintetico_20262_450002_410.xlsx" en la carga B, como en US-18
     Cuando se envía GET /api/resultados?periodo=2026-2
     Entonces la sección 410 de "450002" trae el carga_id de B con 63,6 % (7 de 11), 63,6 % (7 de 11) y 72,7 % (8 de 11)
