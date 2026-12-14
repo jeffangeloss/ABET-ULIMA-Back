@@ -67,7 +67,7 @@ def test_una_columna_que_el_lector_no_reconoce() -> None:
     """T035, con sus dos Ejemplos."""
 
 
-@scenario(FEATURE, "La nota sobre 20 entre otras filas válidas publica solo los niveles")
+@scenario(FEATURE, "La nota sobre 20 entre otras filas válidas impide publicar")
 def test_la_nota_sobre_20_entre_filas_validas() -> None:
     """T035."""
 

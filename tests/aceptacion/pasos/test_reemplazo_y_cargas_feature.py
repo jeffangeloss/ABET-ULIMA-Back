@@ -119,7 +119,7 @@ def _cargas_de_us19(ctx: Escenario, con_d: bool) -> None:
     de la 411 subido en la 411 por docente411, que se publica con el archivo_id de A (BR-CARGA-09).
     """
     _subir_o_reemplazar(ctx, "A", A.DOCENTE_410, "410", A.EXPORT_411)
-    _subir_o_reemplazar(ctx, "B", A.DOCENTE_410, "410", A.CON_ERROR)
+    _subir_o_reemplazar(ctx, "B", A.DOCENTE_410, "410", A.SIN_NIVEL)
     _subir_o_reemplazar(ctx, "C", A.DOCENTE_410, "410", A.CORRECTO)
     if con_d:
         _subir_o_reemplazar(ctx, "D", A.DOCENTE_411, "411", A.EXPORT_411)
@@ -219,7 +219,7 @@ def _api(ctx: Escenario, periodo: str, reglas: str, guardia: str) -> None:
 
 @given(parsers.re(r'los exports de prueba en tests/datos_inventados/'))
 def _exports(ctx: Escenario) -> None:
-    for nombre in (A.CORRECTO, A.CON_ERROR, A.EXPORT_411, "danado_410.xlsx"):
+    for nombre in (A.CORRECTO, A.SIN_NIVEL, A.EXPORT_411, "danado_410.xlsx"):
         assert (RAIZ / "tests" / "datos_inventados" / nombre).is_file(), nombre
 
 
@@ -271,7 +271,7 @@ def _a_reemplazada_por_b(ctx: Escenario, a: str, b: str) -> None:
 @given(parsers.re(r'la carga A REEMPLAZADA y la carga B PUBLICADA que la reemplaza en la sección 410'))
 def _a_reemplazada_sin_archivos(ctx: Escenario) -> None:
     """A es el export correcto y B el export con el error, para que el archivo pedido después no sea el de B."""
-    _a_reemplazada_por_b(ctx, A.CORRECTO, A.CON_ERROR)
+    _a_reemplazada_por_b(ctx, A.CORRECTO, A.SIN_NIVEL)
 
 
 @given(parsers.re(r'la carga D PUBLICADA del export inventado de la 411 en la sección 411, subida por "(?P<correo>[^"]+)"'))
@@ -466,7 +466,7 @@ def _carga_en_estado(ctx: Escenario, letra: str, estado: str) -> None:
 
 
 @then(parsers.re(r'la carga A queda en estado "REEMPLAZADA" y conserva sus (?P<mediciones>[0-9]+) mediciones y sus '
-                 r'(?P<rechazos>[0-9]+) filas de abet\.rechazo_fila, NIVEL_FUERA_DE_ESCALA en la fila 3 del PI 5\.2 y '
+                 r'(?P<rechazos>[0-9]+) filas de abet\.rechazo_fila, NIVEL_NO_NUMERICO en la fila 3 del PI 5\.2 y '
                  r'PUNTAJE_MAXIMO_DISTINTO en el PI 5\.3'))
 def _a_reemplazada_conserva(ctx: Escenario, mediciones: str, rechazos: str) -> None:
     carga = _id(ctx, "A")
@@ -477,7 +477,7 @@ def _a_reemplazada_conserva(ctx: Escenario, mediciones: str, rechazos: str) -> N
         " LEFT JOIN abet.carga_columna cc ON cc.carga_columna_id = r.carga_columna_id"
         " WHERE r.carga_id = %s ORDER BY r.motivo", carga)
     assert len(filas) == int(rechazos)
-    assert filas == [("NIVEL_FUERA_DE_ESCALA", "RECHAZA_FILA", 3, "5.2"), ("PUNTAJE_MAXIMO_DISTINTO", "AVISO", None, "5.3")]
+    assert filas == [("NIVEL_NO_NUMERICO", "RECHAZA_FILA", 3, "5.2"), ("PUNTAJE_MAXIMO_DISTINTO", "AVISO", None, "5.3")]
 
 
 @then(parsers.re(r'la carga B tiene filas_leidas (?P<leidas>[0-9]+), filas_aceptadas (?P<aceptadas>[0-9]+), '

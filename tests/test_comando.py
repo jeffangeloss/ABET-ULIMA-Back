@@ -28,6 +28,7 @@ from abet_carga.__main__ import main
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "tests" / "datos_inventados"
 CON_ERROR = DATOS / "export_inventado_410_con_error.xlsx"
+SIN_NIVEL = DATOS / "export_inventado_410_sin_nivel.xlsx"
 EXPORT_411 = DATOS / "export_inventado_411.xlsx"
 DOCENTE_410 = "docente410@example.invalid"
 DOCENTE_411 = "docente411@example.invalid"
@@ -102,14 +103,14 @@ def test_br_carga_16_el_comando_imprime_conteos_huella_estado_y_rechazos_sin_nom
     base: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
     codigo, salida = _correr(_cargar(base, CON_ERROR), capsys)
-    assert codigo == 0
+    assert codigo != 0
     lineas = salida.splitlines()
     assert f"Huella SHA-256: {hashlib.sha256(CON_ERROR.read_bytes()).hexdigest()}" in lineas
-    assert "Resultado: PUBLICADA (201)" in lineas
-    assert "Estado: PUBLICADA" in lineas
+    assert "Resultado: RECHAZADA (201)" in lineas
+    assert "Estado: RECHAZADA" in lineas
     assert {"Filas leídas: 11", "Filas aceptadas: 10", "Filas rechazadas: 1"} <= set(lineas)
     assert "Rechazo: fila 3, PI 5.2, NIVEL_FUERA_DE_ESCALA" in lineas
-    assert "Aviso: PI 5.3, PUNTAJE_MAXIMO_DISTINTO" in lineas
+    assert "Aviso: PI 5.3, PUNTAJE_MAXIMO_DISTINTO" not in lineas
     assert not [nombre for nombre in _nombres(CON_ERROR) if nombre in salida]
     assert "valor" not in salida.lower()
     assert base.conexion not in salida
@@ -118,9 +119,9 @@ def test_br_carga_16_el_comando_imprime_conteos_huella_estado_y_rechazos_sin_nom
 def test_br_carga_09_cargar_otra_vez_el_mismo_export_no_duplica_la_carga(
     base: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _, primera = _correr(_cargar(base, CON_ERROR), capsys)
+    _, primera = _correr(_cargar(base, SIN_NIVEL), capsys)
     antes = _conteos(base)
-    codigo, segunda = _correr(_cargar(base, CON_ERROR), capsys)
+    codigo, segunda = _correr(_cargar(base, SIN_NIVEL), capsys)
     assert codigo == 0
     assert "Resultado: YA_PUBLICADA (200)" in segunda.splitlines()
     assert _carga_id(segunda) == _carga_id(primera)
@@ -178,7 +179,7 @@ def test_br_carga_01_la_base_sale_de_database_url_cuando_no_llega_base(
     base: Any, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("DATABASE_URL", base.conexion)
-    argumentos = _cargar(base, CON_ERROR)
+    argumentos = _cargar(base, SIN_NIVEL)
     sin_base = argumentos[: argumentos.index("--base")] + argumentos[argumentos.index("--rol"):]
     codigo, salida = _correr(sin_base, capsys)
     assert codigo == 0 and "Estado: PUBLICADA" in salida
@@ -189,7 +190,7 @@ def test_br_carga_01_la_base_sale_de_database_url_cuando_no_llega_base(
 def test_br_r17_10_el_comando_genera_el_r17_y_la_constancia_en_la_carpeta(
     base: Any, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    _, salida = _correr(_cargar(base, CON_ERROR), capsys)
+    _, salida = _correr(_cargar(base, SIN_NIVEL), capsys)
     carga_id = _carga_id(salida)
     _declarar(base, carga_id)
     codigo, salida = _correr(_r17(base, carga_id, tmp_path), capsys)
@@ -209,7 +210,7 @@ def test_br_r17_10_el_comando_genera_el_r17_y_la_constancia_en_la_carpeta(
 def test_br_r17_10_el_coordinador_lee_y_genera_el_r17_de_cualquier_seccion(
     base: Any, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    _, salida = _correr(_cargar(base, CON_ERROR), capsys)
+    _, salida = _correr(_cargar(base, SIN_NIVEL), capsys)
     _declarar(base, _carga_id(salida))
     codigo, _ = _correr(_r17(base, _carga_id(salida), tmp_path, COORDINACION), capsys)
     assert codigo == 0 and len(list(tmp_path.iterdir())) == 2
@@ -219,7 +220,7 @@ def test_br_r17_10_el_coordinador_lee_y_genera_el_r17_de_cualquier_seccion(
 def test_br_r17_12_sin_declaracion_el_comando_termina_con_el_mensaje_y_sin_escribir_ningun_archivo(
     base: Any, capsys: pytest.CaptureFixture[str], tmp_path: Path, correo: str
 ) -> None:
-    _, salida = _correr(_cargar(base, CON_ERROR), capsys)
+    _, salida = _correr(_cargar(base, SIN_NIVEL), capsys)
     carpeta = tmp_path / "salida"
     codigo, salida = _correr(_r17(base, _carga_id(salida), carpeta, correo), capsys)
     assert codigo == 1
@@ -231,7 +232,7 @@ def test_br_r17_12_sin_declaracion_el_comando_termina_con_el_mensaje_y_sin_escri
 def test_br_acceso_08_quien_no_lee_la_seccion_no_recibe_r17_ni_constancia(
     base: Any, capsys: pytest.CaptureFixture[str], tmp_path: Path, correo: str
 ) -> None:
-    _, salida = _correr(_cargar(base, CON_ERROR), capsys)
+    _, salida = _correr(_cargar(base, SIN_NIVEL), capsys)
     codigo, salida = _correr(_r17(base, _carga_id(salida), tmp_path, correo), capsys)
     assert codigo != 0 and salida.strip() == SIN_ALCANCE
     assert list(tmp_path.iterdir()) == []

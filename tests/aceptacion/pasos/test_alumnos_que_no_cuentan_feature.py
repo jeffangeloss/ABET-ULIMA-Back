@@ -99,20 +99,20 @@ def _rechazos_de_fila(ctx: Escenario, carga_id: int) -> dict[int, set[str]]:
 
 # Dado
 
-@given(parsers.re(r'una carga PUBLICADA de la sección 410 con la fila 3 rechazada por NIVEL_FUERA_DE_ESCALA y la fila 12 '
+@given(parsers.re(r'una carga PUBLICADA de la sección 410 con la fila 3 rechazada por NIVEL_NO_NUMERICO y la fila 12 '
                   r'rechazada por CODIGO_DUPLICADO del mismo código de la fila 3'))
 def _carga_con_el_duplicado_de_un_rechazado(ctx: Escenario) -> None:
-    # La copia de la 410 con el 5 en el PI 5.2 de la fila 3 y, en la fila 12, el código de la fila 3, que la subida
-    # rechaza por NIVEL_FUERA_DE_ESCALA y por CODIGO_DUPLICADO.
+    # La copia de la 410 con «Needs Grading» en el PI 5.2 de la fila 3 y, en la fila 12, el código de la fila 3, que la subida
+    # rechaza por NIVEL_NO_NUMERICO y por CODIGO_DUPLICADO.
     nombre = "sintetico_20262_450002_410.xlsx"
     export = ctx.generador.leer_export(ctx.de_inventados(nombre))
     codigo_de_la_fila_3 = export.filas[1][export.encabezado.index("Username")]
-    export = ctx.generador.con_celda(export, 3, "5.2", 5)
+    export = ctx.generador.con_celda(export, 3, "5.2", "Needs Grading")
     export = ctx.generador.con_celda(export, 12, "Username", codigo_de_la_fila_3)
     respuesta = ctx.subir(DOCENTE_410, bytes(ctx.generador.a_bytes(export)), nombre, "410")
     assert respuesta.status_code == 201 and respuesta.json()["estado"] == "PUBLICADA", respuesta.text
     ctx.extras["con_sesion"] = DOCENTE_410
-    assert _rechazos_de_fila(ctx, ctx.carga_id) == {3: {"NIVEL_FUERA_DE_ESCALA"}, 12: {"CODIGO_DUPLICADO"}}
+    assert _rechazos_de_fila(ctx, ctx.carga_id) == {3: {"NIVEL_NO_NUMERICO"}, 12: {"CODIGO_DUPLICADO"}}
 
 
 @given(parsers.re(r'la carga A PUBLICADA de "(?P<nombre>[^"]+)" en la sección 410'))

@@ -96,6 +96,7 @@ from psycopg import Connection, errors, pq
 from psycopg.rows import namedtuple_row
 
 import abet_carga
+from abet_carga.constancia import NIVELES_FUERA_DE_ESCALA
 from abet_carga.lector import huella, leer
 from abet_carga.modelos import (
     ArchivoIlegible,
@@ -525,7 +526,8 @@ def _escribir(
     _insertar_rechazos(conexion, carga_id, (*validacion.rechazos_de_fila, *validacion.avisos), columnas, seccion)
     if not validacion.publicable:
         _cerrar(conexion, carga_id, Resultado.RECHAZADA, validacion)
-        return ResultadoCarga(Resultado.RECHAZADA, mensaje_de_carga_rechazada(None, seccion.contexto, None), carga_id)
+        mensaje = NIVELES_FUERA_DE_ESCALA if validacion.tiene_niveles_fuera_de_escala else _NINGUNA_FILA_ACEPTADA
+        return ResultadoCarga(Resultado.RECHAZADA, mensaje, carga_id)
     _insertar_filas(conexion, carga_id, validacion.filas_aceptadas, columnas)
     if reemplaza is not None:
         conexion.execute(_REEMPLAZADA, (reemplaza,))
