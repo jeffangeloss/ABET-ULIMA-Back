@@ -2,6 +2,14 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.15.0] - 2026-12-14
+
+### Cambiado
+
+- Un 0, o cualquier nivel numérico fuera de 1 a 4, impide publicar la carga (D-06, decisión de Jefferson del 2026-12-14). La carga queda RECHAZADA con un diagnóstico por cada fila afectada, que nombra la fila y su primer PI fuera de escala sin el valor leído, y con el mensaje «La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4.»; no guarda filas ni mediciones y deja vigente la carga anterior. Un «Needs Grading» y una celda vacía con NO_SE_ADMITE siguen rechazando solo su fila. Antes, la fila con ese nivel quedaba fuera y el resto se publicaba (PR #157).
+- La tabla de estudiantes del R-17 (`Tabla26`) es una matriz: una fila por estudiante con su código, y una columna «PI x.y» por cada PI de la carga, sin las columnas SO ni PROFESOR. `db/herramientas/conciliar_tabla_maestra.py --r17` lee la matriz (PR #155).
+- La sesión (POST y GET) y la ruta 27 devuelven `dicta_en_periodo_vigente`, para que el Front lleve a sus secciones a quien dicta en el periodo vigente, también a la coordinación que dicta. La ruta 17 devuelve `secciones[].r17.provisional`, para que P7 avise de los R-17 provisionales solo cuando los hay (spec 007, J-46, y spec 012, FR-012; PR #158).
+
 ## [0.14.0] - 2026-12-14
 
 ### Cambiado
@@ -13,6 +21,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - `db/datos/instrumento_plan_ambiental_2026_2.sql` pone la evaluación del sílabo como instrumento del plan de 2026-2 de Ambiental, y Proyecto en 450002 (spec 013, FR-013).
 - `db/datos/plan_ambiental_2026_2.sql` y `db/datos/instrumento_plan_ambiental_2026_2.sql` aceptan `-v con_cargas`, la lista de cursos cuyas filas del plan con cargas pueden cambiar. Sin ese permiso siguen negándose a cambiar un plan con cargas, y bloquean las filas del plan antes de mirar sus cargas (spec 013, FR-014).
+- `db/datos/aprobar_reglas_ambiental.sql` aprueba el conjunto de reglas de Ambiental por la Dirección de la carrera con fecha 2026-12-14 y antes define CORTE_ROJO en 0,601, así que 60,0 % queda en rojo y desde 60,1 % en ámbar. Las cargas que apuntan a ese conjunto dejan de ser provisionales sin volver a subirse, y CONVERSION_NIVEL_0_1 sigue pendiente (spec 023, US-310, PR #151). Esta línea se agregó con la 0.15.0: el guion entró en la 0.14.0 sin su línea.
 
 ## [0.13.1] - 2026-12-11
 
