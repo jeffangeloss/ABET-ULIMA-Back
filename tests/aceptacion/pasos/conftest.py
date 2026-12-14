@@ -2325,8 +2325,8 @@ def _varias_responden_018(ctx: Escenario, cuantas: str, codigo: str, resto: str)
     assert [r.status_code for r in respuestas] == [int(codigo)] * n, [r.text for r in respuestas]
     if "cuerpos idénticos byte a byte" in resto:
         assert len({r.content for r in respuestas}) == 1, [r.text for r in respuestas]
-    if conjunto := re.search(r'el mismo conjunto de claves (\{.+\})', resto):
-        esperado = set(json.loads(conjunto[1].replace('{"correo", "rol"}', '["correo", "rol"]')))
+    if conjunto := re.search(r'el mismo conjunto de claves (.+)', resto):
+        esperado = set(json.loads(conjunto[1]))
         assert all(set(r.json()) == esperado for r in respuestas)
 
 

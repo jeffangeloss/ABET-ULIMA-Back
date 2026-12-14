@@ -40,6 +40,7 @@ def _modulo(nombre: str) -> ModuleType:
 
 
 A = _modulo("api_de_prueba")
+C = _modulo("cargas_de_prueba")
 TestClient = A.TestClient
 plantilla, base, api = A.plantilla, A.base, A.api
 RAIZ = Path(__file__).resolve().parent.parent
@@ -75,7 +76,7 @@ def test_br_acceso_03_un_usuario_autorizado_entra_con_su_contrasena(api: object,
     cliente = api.cliente()
     respuesta = _ingresar(cliente, A.DOCENTE_410, clave)
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR"}
+    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True}
     cookie = _cookie(respuesta)
     token = re.match(r"abet_sesion=([^;]+)", cookie).group(1)
     atributos = _atributos(cookie)
@@ -90,9 +91,30 @@ def test_br_acceso_03_un_usuario_autorizado_entra_con_su_contrasena(api: object,
     actual = cliente.get("/api/sesion")
     # Desde la spec 008 la sesión suma el campo aditivo alcance (BR-ACCESO-13), SECCIONES para el profesor.
     assert actual.status_code == 200 and actual.json() == {
-        "correo": A.DOCENTE_410, "rol": "PROFESOR", "alcance": {"tipo": "SECCIONES", "carreras": [], "asignaturas": []}}
+        "correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True,
+        "alcance": {"tipo": "SECCIONES", "carreras": [], "asignaturas": []}}
     assert token not in respuesta.text and clave not in respuesta.text
     assert clave not in caplog.text and token not in caplog.text
+
+
+@pytest.mark.parametrize(("carrera", "dicta", "esperado"), [
+    (None, ("450010", "410"), True),
+    ("AMB", ("450004", "410"), True),
+    ("AMB", None, False),
+    (None, ("450004", "410"), False),
+])
+def test_j46_la_sesion_indica_si_la_coordinacion_dicta_en_su_alcance(
+    api: object, carrera: str | None, dicta: tuple[str, str] | None, esperado: bool,
+) -> None:
+    C.sembrar_450004(api.dueno)
+    correo = "llegada.coordinacion@example.invalid"
+    C.cuenta_coordinador(api.dueno, correo, carrera=carrera, asignatura="450010", dicta=dicta)
+    cliente = api.cliente()
+    ingreso = _ingresar(cliente, correo, api.asignar(correo))
+    assert ingreso.status_code == 200 and ingreso.json()["dicta_en_periodo_vigente"] is esperado
+    actual = cliente.get("/api/sesion")
+    assert actual.status_code == 200 and actual.json()["dicta_en_periodo_vigente"] is esperado
+    assert any(s["puede_subir"] for s in cliente.get("/api/secciones").json()) is esperado
 
 
 def test_br_acceso_03_el_correo_se_compara_sin_espacios_ni_mayusculas(api: object) -> None:

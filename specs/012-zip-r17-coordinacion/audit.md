@@ -29,7 +29,7 @@ La matriz de las specs 007 y 008 da, con `--comprobar` y el Front de esta rama, 
 
 ## Escenarios
 
-Cada título se compara con el `@scenario` de su archivo de pasos o con el título exacto de su prueba en el Front, y los 29 tienen enlace.
+Cada título se compara con el `@scenario` de su archivo de pasos o con el título exacto de su prueba en el Front, y los 30 tienen enlace tras la enmienda de FR-012 del 2026-12-14.
 
 | Archivo `.feature` | Historia | Escenarios | Prueba |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Cada título se compara con el `@scenario` de su archivo de pasos o con el títu
 | `carpetas_del_zip.feature` | US-110 | «La entrada lleva el periodo, el curso y la sección, y el nombre del R-17 de la ruta 7»; «El nombre de la asignatura se limpia para que sea una carpeta válida»; «Un nombre largo se corta sin perder el código» | `test_carpetas_del_zip_feature.py` |
 | `carpetas_del_zip.feature` | US-110 | «Dos descargas traen los mismos nombres en el mismo orden»; «Un R-17 definitivo lleva el nombre sin sufijo»; «Ninguna carpeta ni archivo trae datos de personas» | `test_descarga_del_zip_feature.py`, porque piden la ruta 19 entera |
 | `r17_listo_en_el_avance.feature` | US-111 | «Cada sección trae listo y motivo»; «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA»; «La ruta 17, la ruta 7 y la ruta 19 coinciden»; «La comprobación no arma libros ni suma datos de personas» | `test_r17_listo_en_el_avance_feature.py` |
-| `pantalla_zip_en_p7.feature` | US-112 | «El bloque del curso cuenta los R-17 listos y ofrece el botón»; «Cada sección sin R-17 listo dice por qué»; «El botón descarga el .zip con su nombre y se deshabilita mientras espera»; «Un 409 o un 413 de la ruta 19 se muestra con su detalle»; «P7 dice dónde y cómo subir el .zip»; «Con R-17 provisionales P7 avisa que el provisional se borra a mano»; «Un curso sin R-17 listo no ofrece el botón»; «El profesor no ve el botón» | Vitest `tests/spec012/zip_en_p7.test.tsx` del Front (`@delegado_a_vitest`) |
+| `pantalla_zip_en_p7.feature` | US-112 | «El bloque del curso cuenta los R-17 listos y ofrece el botón»; «Cada sección sin R-17 listo dice por qué»; «El botón descarga el .zip con su nombre y se deshabilita mientras espera»; «Un 409 o un 413 de la ruta 19 se muestra con su detalle»; «P7 dice dónde y cómo subir el .zip»; «Con R-17 provisionales P7 avisa que el provisional se borra a mano»; «Con los R-17 listos definitivos P7 omite el aviso de provisionales»; «Un curso sin R-17 listo no ofrece el botón»; «El profesor no ve el botón» | Vitest `tests/spec012/zip_en_p7.test.tsx` del Front (`@delegado_a_vitest`) |
 | `pantalla_zip_en_p7.feature` | US-112 | «El humo descarga el .zip desde P7» | Playwright `e2e/humo_zip.spec.ts` del Front (`@playwright`) |
 
 ## Suites completas

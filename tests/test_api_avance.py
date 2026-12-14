@@ -16,7 +16,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from abet_carga import avance
+import pytest
+
+from abet_carga import avance, r17
+from app import permisos
+from app.rutas import avance as ruta_avance
 
 
 def _modulo(nombre: str) -> ModuleType:
@@ -36,7 +40,7 @@ R = _modulo("rutas_registradas")
 plantilla, base, api = A.plantilla, A.base, A.api
 SIN_ALCANCE = "coordinacion.sin.alcance@example.invalid"
 SOLO_COORDINACION = {"detail": "Esta página es de la Coordinación."}
-SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA"}
+SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None}
 VACIO = {"secciones": 0, "PUBLICADA": 0, "CON_RECHAZO": 0, "SIN_CARGA": 0, "SIN_PROFESOR": 0, "SIN_PLAN": 0}
 
 
@@ -52,6 +56,22 @@ def test_br_avance_04_el_conteo_trae_cada_etapa_aunque_valga_0() -> None:
     assert list(avance.conteo(["SIN_PLAN"])) == ["secciones", *avance.ETAPAS]
     assert avance.conteo(["PUBLICADA", "SIN_PLAN", "PUBLICADA"]) == {**VACIO, "secciones": 3, "PUBLICADA": 2,
                                                                       "SIN_PLAN": 1}
+
+
+@pytest.mark.parametrize(("listo", "marcadas", "esperado"), [
+    (True, {31}, True),
+    (True, {32}, False),
+    (False, set(), None),
+])
+def test_fr012_la_respuesta_solo_marca_r17_listos(
+    listo: bool, marcadas: set[int], esperado: bool | None,
+) -> None:
+    visible = permisos.SeccionVisible(21, "2026-2", "450002", "Curso de prueba", "410")
+    seccion = ruta_avance._seccion(
+        visible, avance.Etapa("PUBLICADA", 31),
+        r17.Disponibilidad(listo, None if listo else "DECLARACION_PENDIENTE"), marcadas,
+    )
+    assert seccion["r17"]["provisional"] is esperado
 
 
 def test_br_acceso_13_una_coordinacion_sin_alcance_no_ve_ninguna_seccion(api: Any) -> None:
@@ -125,29 +145,35 @@ def _r17_de(cuerpo: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {f"{seccion['asignatura']['codigo']}-{seccion['numero']}": seccion["r17"] for seccion in cuerpo["secciones"]}
 
 
-def test_br_avance_06_cada_seccion_trae_r17_con_listo_y_motivo_y_ninguna_clave_mas(api: Any) -> None:
+def test_br_avance_06_cada_seccion_trae_r17_con_listo_motivo_y_provisional(api: Any) -> None:
     cuerpo = _avance(api.sesion(A.COORDINACION))
     assert len(cuerpo["secciones"]) == 5
     for seccion in cuerpo["secciones"]:
         assert list(seccion) == ["seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17"]
-        assert list(seccion["r17"]) == ["listo", "motivo"]
+        assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
     # Ninguna sección tiene carga PUBLICADA, y ninguna trae un R-17 listo.
     assert all(seccion["r17"] == SIN_CARGA for seccion in cuerpo["secciones"])
 
 
-def test_br_avance_06_la_seccion_publicada_pasa_de_declaracion_pendiente_a_lista_al_declarar(api: Any) -> None:
+@pytest.mark.parametrize("provisional", [True, False])
+def test_br_avance_06_la_seccion_publicada_pasa_de_declaracion_pendiente_a_lista_al_declarar(
+    api: Any, provisional: bool,
+) -> None:
     cliente = api.sesion(A.COORDINACION)
+    if not provisional:
+        C.conjunto_aprobado(api.dueno)
     carga = C.publicar(api.dueno, asignatura="450002", numero="410", pis=("5.1", "5.2", "5.3"),
+                       conjunto=C.BORRADOR if provisional else C.APROBADO,
                        filas=C.filas_inventadas(3, desde=99000301, niveles=(3, 3, 3)),
                        nombre_archivo="avance_r17_410.xlsx")
     antes = _avance(cliente)
     # La etapa sigue en PUBLICADA (BR-AVANCE-03), aunque su R-17 todavía no salga.
     assert {f"{s['asignatura']['codigo']}-{s['numero']}": s["etapa"] for s in antes["secciones"]}["450002-410"] == "PUBLICADA"
-    assert _r17_de(antes)["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE"}
+    assert _r17_de(antes)["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
     assert [r for numero, r in _r17_de(antes).items() if numero != "450002-410"] == [SIN_CARGA] * 4
     C.declarar(api.dueno, carga)
     despues = _avance(cliente)
-    assert _r17_de(despues)["450002-410"] == {"listo": True, "motivo": None}
+    assert _r17_de(despues)["450002-410"] == {"listo": True, "motivo": None, "provisional": provisional}
     assert [r for numero, r in _r17_de(despues).items() if numero != "450002-410"] == [SIN_CARGA] * 4
     # El conteo y las demás claves no cambian por el campo nuevo.
     assert despues["conteo"] == antes["conteo"]
@@ -159,11 +185,11 @@ def test_br_avance_06_una_carga_rechazada_o_reemplazada_no_deja_el_r17_listo(api
                           filas=C.filas_inventadas(3, desde=99000301, niveles=(3, 3, 3)),
                           nombre_archivo="avance_r17_410.xlsx")
     C.declarar(api.dueno, anterior)
-    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": True, "motivo": None}
+    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": True, "motivo": None, "provisional": True}
     # La sucesora PUBLICADA, todavía sin declaración, deja la sección en DECLARACION_PENDIENTE: lo declarado de la
     # carga REEMPLAZADA no cuenta para ella.
     C.reemplazar(api.dueno, anterior)
-    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE"}
+    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
     # Una sección con solo una carga RECHAZADA no trae R-17 listo.
     C.rechazar(api.dueno, motivo="SECCION_NO_COINCIDE", asignatura="450002", numero="411",
                nombre_archivo="avance_r17_rechazada_411.xlsx")
@@ -187,7 +213,7 @@ def test_br_avance_06_la_ruta_17_dice_lo_mismo_que_la_ruta_7(api: Any) -> None:
     respuesta = cliente.get(f"/api/cargas/{pendiente}/r17.xlsx")
     razon = r17.RAZONES[r17_de["450002-411"]["motivo"]]
     assert (respuesta.status_code, respuesta.json()) == (razon.codigo_http, {"detail": razon.mensaje})
-    assert r17_de["450002-411"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE"}
+    assert r17_de["450002-411"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
 
 
 def test_br_avance_06_la_lectura_con_r17_no_escribe_y_el_profesor_sigue_sin_leerla(api: Any) -> None:

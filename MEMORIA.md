@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `feat/r17-matriz-por-pi`, con `develop` f4d9379 fusionado (PR #157)
+- **Rama de trabajo**: `feat/r17-matriz-por-pi`, con `develop` d1ac9c3 fusionado (PR #158)
 - **Versión publicada**: 0.14.0 en Production desde el 2026-12-14 13:39 (c4446c8, PR #153, tag `v0.14.0`), con el Front 0.15.0 (35d08b3, PR #139, tag `v0.15.0`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.13.1 (4cd89cf, PR #145), desde el 2026-12-11 17:10.
-- **Último cambio**: `origin/develop` f4d9379, con el PR #157 (un 0 o un nivel fuera de 1 a 4 rechaza la carga entera), fusionado en la rama del R-17 en matriz (entrada del 2026-12-14 14:16). Antes: `origin/develop` d22f531 con el PR #156 (entrada del 2026-12-14 14:10) y la tabla de estudiantes del R-17 como matriz (entrada del 2026-12-14 13:12).
-- **En curso**: el PR #155 (la tabla del R-17 como matriz), por turno con el PR #158 de la sesión que coordina el día: fusiona primero el que quede en verde y CLEAN. La versión 0.15.0 del Back la corta esa sesión con el #157, el #155 y el #158.
+- **Último cambio**: `origin/develop` d1ac9c3, con el PR #158 (la llegada de quien dicta), fusionado en la rama del R-17 en matriz (entrada del 2026-12-14 14:36). Antes: `origin/develop` f4d9379 con el PR #157 (entrada del 2026-12-14 14:16) y la tabla de estudiantes del R-17 como matriz (entrada del 2026-12-14 13:12).
+- **En curso**: el PR #155 (la tabla del R-17 como matriz), el último de los tres; después la sesión que coordina el día corta la versión 0.15.0 del Back con el #157, el #155 y el #158, y lleva la 0.16.0 del Front a `main`.
 - **Siguiente paso**: el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Con la 022 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12, aunque el curso tenga una sección. 450002 ya tiene en la rama principal el texto final de Claudia y el instrumento Proyecto (T077, a las 11:04). Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185). La siguiente spec la elige Jefferson.
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (la 0.15.0 en `main` con el PR #139 y el tag `v0.15.0` sobre 35d08b3, en Production desde el 2026-12-14 13:39; en `develop`, el PR #140 del 0 a las 13:44 y el PR #142 de la llegada a las 13:47).
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-14 14:36 (Lima) · feat/r17-matriz-por-pi · `origin/develop` d1ac9c3 fusionado, con la llegada de quien dicta
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entra el PR #158 (la llegada de quien dicta y los R-17 provisionales en el avance, fusionado a las 14:34:33). Solo chocó `MEMORIA.md`: «Punto actual» sigue con esta rama y el «Registro» suma la entrada del #158 de las 14:16 junto a la de esta rama de la misma hora. El código del #158 (avance, sesión, activación y permisos) no toca `r17.py` ni sus pruebas.
+- Por qué: el #158 quedó primero en verde y CLEAN, y el #155 entra último, como acordó la sesión que coordina el día.
+- Lo que debe hacer, cómo se probó: con `ABET_FRONT_RAIZ` en el `develop` del Front (31447e9), `uv run --offline pytest -q tests/test_r17.py tests/test_api_avance.py tests/test_api_sesion.py tests/test_api_cargas.py` da 276 aprobadas, y en otra llamada los pasos de `r17_listo_en_el_avance`, `avance`, `r17_constancia`, `r17_tabla_ampliada`, la lectura de Gherkin y la matriz de cumplimiento dan 664 aprobadas. `scripts/matriz_cumplimiento.py` da 0 huecos y no cambia `cumplimiento.md`. La suite completa la corre la CI.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #155.
+- Pendiente y siguiente paso: fusionar el #155 cuando `pruebas` pase y el PR quede CLEAN, y avisar la hora a la sesión que coordina el día.
+
 ### 2026-12-14 14:16 (Lima) · feat/r17-matriz-por-pi · `origin/develop` f4d9379 fusionado, con el nivel fuera de escala
 - Quién: Claude Code (Opus 5.5), sin subagentes.
 - Qué cambió: entra el PR #157 (fusionado a las 14:13), con el que un 0 o un nivel fuera de 1 a 4 rechaza la carga entera, y los escenarios «R-17 del export con un nivel no numérico en la fila 3» y «Constancia del export con un nivel no numérico en la fila 3», que suben `export_inventado_410_sin_nivel.xlsx`. Chocaron `MEMORIA.md` y `specs/features/r17/r17.spec.md`. En la spec, la línea **Prueba** de BR-R17-08 queda la de la matriz y cita el escenario con su nombre nuevo. En `MEMORIA.md`, «Punto actual» sigue con esta rama y la versión publicada de `develop`, y el «Registro» suma las dos entradas del #157 en su hora. `r17_constancia.feature` se fusionó solo: el escenario renombrado conserva el paso de la matriz «la tabla de estudiantes tiene 10 filas y ninguna con el código 99000002». Las pruebas de `tests/test_r17.py` siguen con `cargas_de_prueba.con_error()`, que escribe la carga en la base sin pasar por la validación y que el #157 no cambió.
@@ -46,6 +56,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR #155.
 - Pendiente y siguiente paso: fusionar el #155 cuando `pruebas` pase y el PR quede CLEAN, y avisar la hora a la sesión que coordina el día.
+
+### 2026-12-14 14:16 (Lima) · feat/007-llegada-de-quien-dicta · `origin/develop` f4d9379 fusionado, con el 0 que rechaza la carga
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entran el PR #156 (T494, fusionado a las 13:55) y el PR #157 (un 0 o un nivel fuera de 1 a 4 rechaza la carga entera, fusionado a las 14:13:54), hasta `develop` f4d9379. Solo chocó `MEMORIA.md`: «Punto actual» sigue con la llegada y el «Registro» conserva las entradas de las dos ramas ordenadas por hora.
+- Por qué: el orden acordado con las otras sesiones pone el #157 antes que este PR y que el #155, y la versión 0.15.0 del Back lleva los tres.
+- Lo que debe hacer, cómo se probó: con `ABET_FRONT_RAIZ=../f-version` (el `develop` del Front con la 0.16.0), sesión, avance, activación, matriz, validación y carga dan 522 aprobadas, y los escenarios de acceso, alcance, avance, R-17 listo, activación, reemplazo, `carga.feature` y la lectura de Gherkin dan 752 aprobadas y 9 omitidas. `scripts/matriz_cumplimiento.py` da 0 huecos. La suite completa la corre la CI.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #158.
+- Pendiente y siguiente paso: fusionar el #158 cuando pase `pruebas`, o traer `develop` otra vez si el #155 entra antes; después, la versión 0.15.0 del Back.
 
 ### 2026-12-14 14:10 (Lima) · feat/r17-matriz-por-pi · `origin/develop` d22f531 fusionado en la rama del R-17 en matriz
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -66,6 +86,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR #157.
 - Pendiente y siguiente paso: fusionar el #157 cuando pase `pruebas`, y después el #158.
+
+### 2026-12-14 13:50 (Lima) · feat/007-llegada-de-quien-dicta · `origin/develop` 3418c8d fusionado en la rama de la llegada
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entran a la rama los PR #149 a #152 y #154 (la 022, la versión 0.14.0, el guion que aprueba las reglas de Ambiental y T493), hasta `develop` 3418c8d. Solo chocó `MEMORIA.md`: «Punto actual» sigue con la llegada, con la versión publicada en 0.14.0, y el «Registro» conserva las entradas de las dos ramas ordenadas por hora. La matriz `specs/008-ciclo-quimica-industrial/cumplimiento.md` regenerada contra el `develop` del Front con el PR #142 (e63ac8a) sale igual.
+- Por qué: el PR #142 del Front, con `dicta_en_periodo_vigente` y `secciones[].r17.provisional` en el contrato, está en `develop` desde las 13:47 (211a19a), y la CI del Back lee ese contrato.
+- Lo que debe hacer, cómo se probó: con `ABET_FRONT_RAIZ=../f-llegada`, `tests/test_api_sesion.py`, `tests/test_api_avance.py`, `tests/test_api_activacion.py` y `tests/test_matriz_cumplimiento_pendientes.py` dan 145 aprobadas; los escenarios de acceso, alcance de la coordinación, avance, R-17 listo en el avance y la lectura de Gherkin dan 660 aprobadas y 9 omitidas; `test_activar_y_entrar_feature.py` y `test_reemplazo_feature.py` dan 29 aprobadas. `scripts/matriz_cumplimiento.py` da 0 huecos. La suite completa queda para la CI del PR.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: el primer orden del «Registro» comparaba la hora sin su último dígito y dejó la entrada de las 10:43 antes de la de las 10:47; se reordenó antes del commit.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: fusionar el PR cuando pase `pruebas`, en el orden del develop del Back con el PR #157 y los PR #156 y #155 de las otras sesiones.
 
 ### 2026-12-14 13:48 (Lima) · fix/nivel-fuera-de-escala-rechaza-la-carga · `origin/develop` 3418c8d fusionado y revisión de Copilot
 - Quién: Claude Code (Opus 5.5) como líder. Copilot (copilot-2, modelo automático, solo lectura) revisó el código de la regla.
@@ -222,6 +252,19 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: la respuesta y la constancia indican por qué el export queda rechazado. El informe del agente registra el cambio y el bloqueo de las pruebas con base.
 - Delegación: lo escribió Codex (codex-4, gpt-6.2-sol, esfuerzo medio) en esta copia, sin PostgreSQL. La revisión de OpenCode (opencode-1) no terminó porque se acabó su cupo gratuito. La sesión orquestadora corrió las pruebas con base (entrada de las 11:43).
 - Pendiente y siguiente paso: se recolectan 291 escenarios de aceptación. Las pruebas de persistencia, API, constancia, comando, demo y aceptación con PostgreSQL quedan por ejecutar porque `initdb` no puede crear memoria compartida en el sandbox. En el Front corresponde actualizar «Antes de subir» y usar el export con «Needs Grading» y su mensaje en el humo de publicación.
+
+### 2026-12-14 10:43 (Lima) · feat/007-llegada-de-quien-dicta · Asignación docente y provisionalidad en la API
+- Quién: Codex, agente Llegada.
+- Qué cambió: `app/permisos.py` aplica el permiso docente a las secciones del periodo vigente. POST y GET de sesión devuelven `dicta_en_periodo_vigente`. La ruta 17 consulta `abet.v_r17_por_pi` para devolver `secciones[].r17.provisional` en la instantánea del avance.
+- Por qué: pedido de Jefferson del 2026-12-14. J-46 de la spec 007 usa el dato de sesión para iniciar la precarga de P2 o P7. FR-012 de la spec 012 condiciona el aviso a los R-17 listos que llevan el sufijo provisional.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --offline pytest -q -p no:cacheprovider -m 'not base' tests/test_api_sesion.py tests/test_api_avance.py tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 604 pruebas aprobadas y 66 excluidas. Incluye el valor provisional para un R-17 listo y la lectura de los escenarios en español.
+- Lo que no debe hacer, cómo se probó: el mismo comando comprueba que un R-17 definitivo devuelve falso y que uno pendiente devuelve nulo. Los casos de PostgreSQL para la coordinación sin asignación o fuera de su alcance quedaron pendientes.
+- Correcciones: las pruebas de las claves cerradas incorporan los campos aditivos y el conteo de la spec 007 incorpora los dos casos nuevos.
+- Cómo se reporta: informe del agente Llegada en el tablero.
+- Pendiente y siguiente paso: el entorno impide a `initdb` abrir memoria compartida. Quedan por correr las pruebas de sesión, alcance y avance con PostgreSQL. El CI del Back lee el contrato del `develop` del Front.
+- Delegación: Codex (codex-3, gpt-6.2-sol, esfuerzo medio) escribió el cambio. OpenCode (opencode-2, deepseek-v4.1-flash, solo lectura) encontró que el aviso se calculaba con el grupo filtrado, que la ruta 27 no traía la asignación docente, que un `provisional` ausente ocultaba el aviso y que había documentos desfasados, y Codex (codex-5) lo arregló. OpenCode (opencode-4) pidió además poner al día 13 escenarios de la spec 018 y FR-068 con la clave nueva de la ruta 27 y devolver al ADR-012 del Front la razón de borrar el R-17 provisional, y Codex (codex-7) lo hizo antes de quedarse sin cupo. La sesión orquestadora (Claude Code, Opus 5.5) corrió las pruebas con PostgreSQL que el sandbox de Codex no deja correr: `ABET_FRONT_RAIZ=../f-llegada uv run --frozen --offline pytest -q -p no:cacheprovider` (suite completa) da 4879 aprobadas y 20 omitidas en 13 min, a las 12:03. Correr en una sola orden módulos de `tests/` antes que los de `tests/aceptacion/pasos/` da «fixture 'ctx' not found» en 22 escenarios de acceso, también en `develop` 35f5189, así que no es de esta rama.
+- Revisión de Llegada: la ruta 27 devuelve `dicta_en_periodo_vigente` en la misma transacción de activación. OpenAPI pasa la comprobación del campo. La prueba con PostgreSQL queda pendiente porque `initdb` falla en `shmget`.
+
 
 ### 2026-12-14 10:27 (Lima) · feat/013-plan-con-cargas · Revisión de Codex de FR-014
 - Quién: Claude Code (Opus 5.5) como líder. Codex (gpt-6.2-sol, esfuerzo medio, solo lectura, sin PostgreSQL) revisó 27691f3, y Claude Code decidió cada hallazgo. Su informe está en `notas_spec013/revisiones/codex_fr014_2026_12_14.md`, fuera de git.
