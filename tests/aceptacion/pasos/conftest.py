@@ -2460,13 +2460,13 @@ def campos_022(cuerpo: dict[str, Any], texto: str) -> None:
         assert cuerpo[campo["clave"]] == esperado, f"{campo['clave']} vale {cuerpo[campo['clave']]!r} y se esperaba {esperado!r}"
 
 
-@then(parsers.re(r"la respuesta es 200 con (?P<texto>(?:listo|puede_editar|desactualizada|una_seccion|faltan|total|bloqueo) .+)"))
+@then(parsers.re(r"la respuesta es 200 con (?P<texto>(?:listo|puede_editar|desactualizada|faltan|total|bloqueo) .+)"))
 def _respuesta_200_con_campos_022(ctx: Escenario, texto: str) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
     campos_022(ctx.respuesta.json(), texto)
 
 
-@then(parsers.re(r"la respuesta trae (?P<texto>(?:listo|desactualizada|una_seccion|faltan|total|bloqueo) .+)"))
+@then(parsers.re(r"la respuesta trae (?P<texto>(?:listo|desactualizada|faltan|total|bloqueo) .+)"))
 def _respuesta_trae_campos_022(ctx: Escenario, texto: str) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
     campos_022(ctx.respuesta.json(), texto)

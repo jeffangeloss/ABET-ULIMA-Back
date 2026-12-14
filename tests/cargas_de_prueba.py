@@ -972,10 +972,11 @@ def guardar_borrador_022(
 def declarar_curso_022(
     conexion: psycopg.Connection, mundo: dict[str, Any], fotos: Sequence[tuple[str, int, int]], *,
     version: int = 1, correo: str = COORD_CURSO_022, pis: dict[str, tuple[str, float, float, str]] | None = None,
+    asignatura: str = CURSO_022,
 ) -> int:
-    """Una declaración del análisis de 999001 con la conexión del dueño. fotos son (sección, carga, declaración del R-17) con los
+    """Una declaración del análisis del curso con la conexión del dueño. fotos son (sección, carga, declaración del R-17) con los
     rótulos de los .feature, y pis la foto por PI (FOTO_PI_022 por omisión) con los textos del borrador completo. Devuelve su id."""
-    asignatura_id, periodo_id = mundo["asignatura"][CURSO_022], mundo["periodo"]
+    asignatura_id, periodo_id = mundo["asignatura"][asignatura], mundo["periodo"]
     declaracion = int(uno(conexion, "INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)"
                                     " VALUES (%s, %s, %s, %s) RETURNING declaracion_id",
                           (periodo_id, asignatura_id, version, mundo["usuario"][correo])))
@@ -983,7 +984,7 @@ def declarar_curso_022(
         conexion.execute(
             "INSERT INTO abet.r18_declaracion_seccion (declaracion_id, periodo_id, asignatura_id, seccion_id, carga_id, carrera_id,"
             " mejora_declaracion_id) VALUES (%s, %s, %s, %s, %s, (SELECT carrera_id FROM abet.carga WHERE carga_id = %s), %s)",
-            (declaracion, periodo_id, asignatura_id, mundo["seccion"][(CURSO_022, numero)], mundo["carga"][carga],
+            (declaracion, periodo_id, asignatura_id, mundo["seccion"][(asignatura, numero)], mundo["carga"][carga],
              mundo["carga"][carga], mundo["r17"][r17_id]))
     for pi, (tipo, logro, meta, semaforo) in (pis or FOTO_PI_022).items():
         causa, accion = TEXTOS_BORRADOR_022[pi]

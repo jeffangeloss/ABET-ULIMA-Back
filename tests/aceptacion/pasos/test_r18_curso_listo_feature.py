@@ -13,10 +13,11 @@ primer paso del escenario.
 
 from __future__ import annotations
 
-import json
+import io
 import sys
 from typing import Any
 
+import openpyxl
 from pytest_bdd import given, parsers, scenario, then, when
 
 Escenario = Any
@@ -26,7 +27,6 @@ A = sys.modules["api_de_prueba"]
 COORD = "coordinacion.curso@example.invalid"
 DIRECCION = "direccion.amb@example.invalid"
 SIETE_PI = ("1.1", "1.2", "1.3", "2.1", "2.2", "3.1", "3.2")
-TABLAS_DEL_ANALISIS = ("r18_borrador", "r18_borrador_pi", "r18_declaracion", "r18_declaracion_pi", "r18_declaracion_seccion")
 DETAIL_SIN_SECCIONES = "Ninguna sección del curso está a su cargo en el periodo."
 
 
@@ -104,29 +104,14 @@ def test_sin_sesion_la_ruta_29_responde_401() -> None:
     """US-260, escenario 14."""
 
 
-@scenario(FEATURE, "El curso de una sección queda completo con su R-17")
+@scenario(FEATURE, "El R-17 completo habilita el análisis de un curso de una sección")
 def test_el_curso_de_una_seccion_queda_completo_con_su_r17() -> None:
     """US-261, escenario 15."""
-
-
-@scenario(FEATURE, "La ruta 29 trae la declaración vigente del R-17 como análisis del curso de una sección")
-def test_la_ruta_29_trae_la_declaracion_vigente_del_r17() -> None:
-    """US-261, escenario 16."""
 
 
 @scenario(FEATURE, "Sin la declaración del profesor la sección única del curso no está completa")
 def test_sin_la_declaracion_del_profesor_el_curso_no_esta_completo() -> None:
     """US-261, escenario 17."""
-
-
-@scenario(FEATURE, "Una declaración nueva del profesor reemplaza al análisis anterior del curso de una sección")
-def test_una_declaracion_nueva_del_profesor_reemplaza_al_analisis_anterior() -> None:
-    """US-261, escenario 18."""
-
-
-@scenario(FEATURE, "La coordinación no escribe un análisis del curso en un curso de una sección")
-def test_la_coordinacion_no_escribe_en_un_curso_de_una_seccion() -> None:
-    """US-261, escenario 19, con dos casos."""
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -249,41 +234,11 @@ def _profesor_con_espia(ctx: Escenario) -> None:
     ctx.extras["con_sesion"] = "profesor.901@example.invalid"
 
 
-@given(parsers.re(r"que la declaración vigente 801 de la carga 601 trae el PI (?P<pi>[0-9.]+) como (?P<tipo>[A-Z_]+) con la causa "
-                  r"«(?P<causa>[^»]+)» y la acción «(?P<accion>[^»]+)»"))
-def _declaracion_801_con_textos(ctx: Escenario, pi: str, tipo: str, causa: str, accion: str) -> None:
-    mundo = _mundo(ctx)
-    ctx.api.dueno.execute("UPDATE abet.mejora_declaracion_pi SET causa = %s, accion = %s WHERE declaracion_id = %s AND pi_id = %s",
-                          (causa, accion, mundo["r17"][801], mundo["pi"][pi]))
-    assert ctx.uno("SELECT tipo FROM abet.mejora_declaracion_pi WHERE declaracion_id = %s AND pi_id = %s",
-                   mundo["r17"][801], mundo["pi"][pi]) == tipo
-
-
-@given(parsers.re(r"que trae el PI (?P<pi>[0-9.]+) como (?P<tipo>[A-Z_]+) con la causa «(?P<causa>[^»]+)» y la acción «(?P<accion>[^»]+)»"))
-def _y_trae_el_pi(ctx: Escenario, pi: str, tipo: str, causa: str, accion: str) -> None:
-    _declaracion_801_con_textos(ctx, pi, tipo, causa, accion)
-
-
 @given("que la sección 901 de 999002 tiene la carga 601 PUBLICADA y ninguna declaración")
 def _una_seccion_sin_declaracion(ctx: Escenario) -> None:
     mundo = _mundo(ctx)
     C.quitar_declaracion_r17_022(ctx.api.dueno, mundo, 801)
     assert ctx.uno("SELECT count(*) FROM abet.mejora_declaracion WHERE carga_id = %s", mundo["carga"][601]) == 0
-
-
-@given('que la carga 601 tiene la declaración 801 y "profesor.999002@example.invalid" declara de nuevo con otra acción en el PI 2.1')
-def _declara_de_nuevo(ctx: Escenario) -> None:
-    mundo = _mundo(ctx)
-    d = ctx.api.dueno
-    # La declaración 801 antes de la nueva, con sus filas, para comprobar que sigue igual.
-    ctx.extras["801_antes"] = (d.execute("SELECT d::text FROM abet.mejora_declaracion d WHERE declaracion_id = %s",
-                                         (mundo["r17"][801],)).fetchall(),
-                               d.execute("SELECT p::text FROM abet.mejora_declaracion_pi p WHERE declaracion_id = %s ORDER BY pi_id",
-                                         (mundo["r17"][801],)).fetchall())
-    mundo["r17"][802] = C.declarar(d, mundo["carga"][601], {"2.1": ("Las rúbricas del informe final llegan tarde a los estudiantes.",
-                                                                   "Publicar la rúbrica antes de la primera entrega.")},
-                                   correo="profesor.999002@example.invalid")
-    assert mundo["r17"][802] > mundo["r17"][801]
 
 
 @given(parsers.re(r'que "direccion\.amb@example\.invalid" tiene la sesión iniciada con rol "COORDINADOR"'))
@@ -324,19 +279,6 @@ def _pide_mal_formado(ctx: Escenario, consulta: str) -> None:
 def _pide_sin_cookie(ctx: Escenario) -> None:
     _mundo(ctx)
     ctx.respuesta = A.pedir_r18(ctx.api.cliente(), "GET", "/api/r18", periodo="2026-2", asignatura="999001")
-
-
-@when(parsers.re(r"envía (?P<ruta>la ruta 30 con version 0 y el PI 1\.1 con tipo BUENA_PRACTICA y causa y acción"
-                 r"|la ruta 31 con version 1) para 999002 en 2026-2"))
-def _envia_a_la_de_una_seccion(ctx: Escenario, ruta: str) -> None:
-    ctx.extras["antes"] = {t: ctx.uno(f"SELECT count(*) FROM abet.{t}") for t in TABLAS_DEL_ANALISIS}
-    cliente = ctx.sesion(ctx.extras["con_sesion"])
-    if ruta.startswith("la ruta 30"):
-        cuerpo = {"version": 0, "indicadores": [{"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "Causa del curso de una sección",
-                                                 "accion": "Acción del curso de una sección"}]}
-        ctx.respuesta = A.pedir_r18(cliente, "PUT", A.RUTA_30, asignatura="999002", cuerpo=cuerpo)
-    else:
-        ctx.respuesta = A.pedir_r18(cliente, "POST", A.RUTA_31, asignatura="999002", cuerpo={"version": 1})
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -390,47 +332,80 @@ def _sin_conteo_en_el_409(ctx: Escenario) -> None:
 def _no_llama_a_secciones_visibles(ctx: Escenario) -> None:
     assert ctx.extras["llamadas_a_secciones_visibles"] == []
 
-
-@then(parsers.re(r"declaracion trae esos dos indicadores con el mismo tipo, la misma causa y la misma acción"))
-def _declaracion_con_los_dos_indicadores(ctx: Escenario) -> None:
-    assert ctx.respuesta.json()["declaracion"]["indicadores"] == [
-        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "Los ejercicios guiados de cada clase sostienen el logro.",
-         "accion": "Mantener los ejercicios guiados y compartirlos con las demás secciones.", "categorias_causa": [], "categorias_accion": []},
-        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": "Las rúbricas del informe final llegan tarde a los estudiantes.",
-         "accion": "Entregar la rúbrica en la primera semana del ciclo.", "categorias_causa": [], "categorias_accion": []}]
+@scenario(FEATURE, "Una cuenta que dicta y coordina declara el R-17 y el R-18 por separado")
+def test_la_misma_cuenta_declara_el_r17_y_el_r18() -> None:
+    """US-261, enmienda del 2026-12-14."""
 
 
-@then("declaracion trae declarada_en «2026-12-05T10:15:00-05:00»")
-def _declarada_en(ctx: Escenario) -> None:
-    assert ctx.respuesta.json()["declaracion"]["declarada_en"] == "2026-12-05T10:15:00-05:00"
+@given("que una cuenta coordinadora dicta la única sección de 999002")
+def _cuenta_con_doble_rol(ctx: Escenario) -> None:
+    _mundo(ctx)
+    C.cuenta_coordinador(ctx.api.dueno, DIRECCION, dicta=("999002", "901"), nombre="Coordinación Prueba")
 
 
-@then("la respuesta no trae el nombre ni el correo de quien declaró")
-def _sin_nombre_ni_correo(ctx: Escenario) -> None:
-    # El catálogo de categorías lleva «nombre» como rótulo de cada categoría, que no es el de ninguna cuenta.
-    texto = json.dumps({k: v for k, v in ctx.respuesta.json().items() if k != "categorias"}, ensure_ascii=False)
-    assert "@" not in texto and "example.invalid" not in texto
-    assert not [clave for clave in ("nombre", "correo", "declarada_por", "usuario_id", "declarado_por") if f'"{clave}"' in texto]
+def _textos_doble_rol(origen: str) -> list[dict[str, Any]]:
+    return [
+        {"pi": pi, "tipo": tipo, "causa": f"Causa del PI {pi} en {origen}.",
+         "accion": f"Acción del PI {pi} en {origen}.", "categorias_causa": ["ALUMNOS"],
+         "categorias_accion": ["METODOLOGIA"]}
+        for pi, tipo in [("1.1", "BUENA_PRACTICA"), ("2.1", "OPORTUNIDAD_MEJORA")]
+    ]
 
 
-@then("declaracion trae la acción nueva del PI 2.1")
-def _declaracion_con_la_accion_nueva(ctx: Escenario) -> None:
-    indicadores = {i["pi"]: i for i in ctx.respuesta.json()["declaracion"]["indicadores"]}
-    assert indicadores["2.1"]["accion"] == "Publicar la rúbrica antes de la primera entrega."
-    assert indicadores["1.1"]["accion"] != indicadores["2.1"]["accion"]
+@when("la cuenta declara por separado el R-17 de la sección y el R-18 del curso")
+def _declara_los_dos(ctx: Escenario) -> None:
+    cliente = ctx.sesion(DIRECCION)
+    carga = _mundo(ctx)["carga"][601]
+    r17 = f"/api/cargas/{carga}/mejora"
+    textos_r17 = _textos_doble_rol("la sección")
+    version = ctx.uno("SELECT version FROM abet.mejora_borrador WHERE carga_id = %s", carga)
+    guardado_r17 = cliente.put(f"{r17}/borrador", json={"version": version, "indicadores": textos_r17})
+    assert guardado_r17.status_code == 200, guardado_r17.text
+    r17_declarado = cliente.post(f"{r17}/declaracion", json={"version": guardado_r17.json()["version"]})
+    assert r17_declarado.status_code == 201, r17_declarado.text
+
+    textos_curso = _textos_doble_rol("el curso")
+    guardado_r18 = A.pedir_r18(cliente, "PUT", A.RUTA_30, asignatura="999002",
+                              cuerpo={"version": 0, "indicadores": textos_curso})
+    assert guardado_r18.status_code == 200, guardado_r18.text
+    r18_declarado = A.pedir_r18(cliente, "POST", A.RUTA_31, asignatura="999002",
+                               cuerpo={"version": guardado_r18.json()["version"]})
+    assert r18_declarado.status_code == 201, r18_declarado.text
+    C.pedir_29(ctx, DIRECCION, "2026-2", "999002")
 
 
-@then("abet.mejora_declaracion conserva la declaración 801 con sus filas sin cambios")
-def _801_sigue_igual(ctx: Escenario) -> None:
-    mundo = ctx.extras["mundo_022"]
-    d = ctx.api.dueno
-    despues = (d.execute("SELECT d::text FROM abet.mejora_declaracion d WHERE declaracion_id = %s", (mundo["r17"][801],)).fetchall(),
-               d.execute("SELECT p::text FROM abet.mejora_declaracion_pi p WHERE declaracion_id = %s ORDER BY pi_id",
-                         (mundo["r17"][801],)).fetchall())
-    assert despues == ctx.extras["801_antes"] and len(despues[1]) == 2
+@then("la ruta 29 trae el análisis del curso y la ayuda conserva el texto del R-17")
+def _analisis_independientes(ctx: Escenario) -> None:
+    assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    cuerpo = ctx.respuesta.json()
+    assert cuerpo["declaracion"]["indicadores"] == _textos_doble_rol("el curso")
+    assert cuerpo["desactualizada"] is False
+    for pi, texto in zip(cuerpo["indicadores"], _textos_doble_rol("la sección"), strict=True):
+        [seccion] = pi["secciones"]
+        assert (seccion["numero"], seccion["causa"], seccion["accion"]) == ("901", texto["causa"], texto["accion"])
 
 
-@then("abet.r18_borrador, abet.r18_borrador_pi, abet.r18_declaracion, abet.r18_declaracion_pi y abet.r18_declaracion_seccion no traen filas de 999002")
-def _sin_filas_de_999002(ctx: Escenario) -> None:
-    asignatura = ctx.extras["mundo_022"]["asignatura"]["999002"]
-    assert [ctx.uno(f"SELECT count(*) FROM abet.{t} WHERE asignatura_id = %s", asignatura) for t in TABLAS_DEL_ANALISIS] == [0] * 5
+@then("la foto del R-18 referencia la declaración de la sección")
+def _foto_del_r18(ctx: Escenario) -> None:
+    mundo = _mundo(ctx)
+    declaracion_r17 = ctx.uno("SELECT max(declaracion_id) FROM abet.mejora_declaracion WHERE carga_id = %s",
+                              mundo["carga"][601])
+    assert declaracion_r17 > mundo["r17"][801]
+    assert ctx.filas(
+        "SELECT s.mejora_declaracion_id, d.declarada_por FROM abet.r18_declaracion_seccion s "
+        "JOIN abet.r18_declaracion d USING (declaracion_id) WHERE d.asignatura_id = %s", mundo["asignatura"]["999002"]
+    ) == [(declaracion_r17, mundo["usuario"][DIRECCION])]
+
+
+@then("los cuadros A y B del R-18 llevan los textos que declara la coordinación")
+def _cuadros_con_el_analisis_del_curso(ctx: Escenario) -> None:
+    descarga = ctx.sesion(DIRECCION).get("/api/resumen-curso/r18.xlsx", params={"periodo": "2026-2", "asignatura": "999002"})
+    assert descarga.status_code == 200, descarga.text
+    libro = openpyxl.load_workbook(io.BytesIO(descarga.content))
+    assert libro["I_y_II"]["D13"].value == "Coordinación Prueba"
+    hoja = libro["III_y_IV"]
+    textos = "\n".join(str(celda.value) for fila in hoja.iter_rows() for celda in fila if celda.value is not None)
+    for indicador in _textos_doble_rol("el curso"):
+        assert indicador["causa"] in textos and indicador["accion"] in textos
+    for indicador in _textos_doble_rol("la sección"):
+        assert indicador["causa"] not in textos and indicador["accion"] not in textos

@@ -1139,3 +1139,11 @@ def _el_libro_con_los_renglones_de_27_lineas(ctx: Escenario) -> None:
         assert hoja.row_dimensions[fila].height == 405.0, (fila, hoja.row_dimensions[fila].height)
     assert all((hoja.row_dimensions[fila].height or 0) <= 409.0 for fila in range(1, hoja.max_row + 1))
 
+
+
+@then(parsers.re(r"indicadores trae en el PI 2\.1 las categorías (?P<causa>\[[^\]]*\]) y (?P<accion>\[[^\]]*\]) del R-17 de la sección 901"))
+def _categorias_del_r17_en_la_ayuda(ctx: Escenario, causa: str, accion: str) -> None:
+    pi = next(i for i in ctx.respuesta.json()["indicadores"] if i["pi"] == "2.1")
+    [seccion] = pi["secciones"]
+    assert seccion["numero"] == "901"
+    assert (seccion["categorias_causa"], seccion["categorias_accion"]) == (_lista(causa), _lista(accion))

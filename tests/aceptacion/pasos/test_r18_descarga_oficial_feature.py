@@ -52,7 +52,7 @@ def test_la_coordinacion_de_la_carrera_descarga_el_mismo_r_18_con_su_fila_de_car
     """US-267."""
 
 
-@scenario(FEATURE, "Un curso de una sección se descarga con su R-17 completo y sin declaración del curso")
+@scenario(FEATURE, "Un curso de una sección requiere la declaración del curso para descargar")
 def test_un_curso_de_una_seccion_se_descarga_con_su_r_17_completo_y_sin_declaracion_del_c() -> None:
     """US-267."""
 
@@ -107,7 +107,7 @@ def test_la_descarga_es_de_solo_lectura_y_deja_una_linea_de_registro_sin_textos_
     """US-267."""
 
 
-@scenario(FEATURE, "Un curso de una sección deja en la línea de registro que su análisis es el de la sección")
+@scenario(FEATURE, "Un curso de una sección deja en la línea de registro que su análisis es el del curso")
 def test_un_curso_de_una_seccion_deja_en_la_linea_de_registro_que_su_analisis_es_el_de_la() -> None:
     """US-267."""
 
@@ -236,9 +236,11 @@ def _una_seccion_sin_filas(ctx: Escenario) -> None:
     assert ctx.uno("SELECT count(*) FROM abet.r18_declaracion WHERE asignatura_id = %s", m["asignatura"]["999002"]) == 0
 
 
-@given("que 999002 tiene solo la sección 901 con su R-17 completo")
+@given("que 999002 tiene solo la sección 901 con su R-17 completo y el análisis del curso vigente")
 def _una_seccion_con_r17(ctx: Escenario) -> None:
     _una_seccion_sin_filas(ctx)
+    C.declarar_curso_022(ctx.api.dueno, mundo(ctx), [("901", 601, 801)], asignatura="999002", correo=DIRECCION,
+                         pis={**C.FOTO_PI_022, "1.1": ("BUENA_PRACTICA", 83.3, 70.0, "VERDE")})
 
 
 ESTADOS = {
@@ -557,12 +559,12 @@ def _linea_sin_personas(ctx: Escenario) -> None:
     assert not [n for n in nombres if n in linea]
 
 
-@then("el registro de abet.api trae una línea WARNING con evento=descarga_r18, incluidas=901, omitidas=- y analisis=seccion")
+@then("el registro de abet.api trae una línea WARNING con evento=descarga_r18, incluidas=901, omitidas=- y analisis=curso")
 def _linea_de_una_seccion(ctx: Escenario) -> None:
     registros = lineas_de_descarga(ctx)
     assert len(registros) == 1 and registros[0].levelno == logging.WARNING, [r.getMessage() for r in registros]
     linea = registros[0].getMessage()
-    for fragmento in ("asignatura=999002", "incluidas=901", "omitidas=-", "analisis=seccion"):
+    for fragmento in ("asignatura=999002", "incluidas=901", "omitidas=-", "analisis=curso"):
         assert re.search(rf"(?:^| ){re.escape(fragmento)}(?: |$)", linea), (fragmento, linea)
 
 

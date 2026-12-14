@@ -3,8 +3,7 @@
 # Escenarios de aceptación de US-260 y US-261 de la spec 022-r18-oficial (épica EP-22, propuesta). La ruta 29 dice si un
 # curso está listo para el R-18 oficial, que es el reporte de medición de los indicadores de desempeño (performance
 # indicators, PI) de un curso en un periodo. El curso está listo cuando todas sus secciones tienen el R-17 completo, que es
-# el reporte de medición de una sección, y cuando el sistema puede armar las cifras del curso con una sola meta. Un curso de
-# una sección queda completo con su R-17 (J-172), y entonces el análisis del curso es la declaración vigente de esa sección.
+# el reporte de medición de una sección, y cuando el sistema puede armar las cifras del curso con una sola meta. El análisis del curso requiere una declaración propia de la coordinación (J-172, 2026-12-14).
 #
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes del rango
 # 99000000 a 99999999.
@@ -14,7 +13,7 @@
 #   dos obligatorios (propuesta, cambio de diseño 3 de decisiones_lider.md). Las rutas 30 y 31 son PUT /api/r18/borrador y
 #   POST /api/r18/declaracion con la misma consulta, y la ruta 22 es GET /api/resumen-curso/r18.xlsx.
 # - Los nombres de las claves de la respuesta de la ruta 29 son propuesta y los fija plan.md. Son periodo, asignatura,
-#   listo, faltan, total, una_seccion, bloqueo, secciones (numero, listo y motivo de cada una), indicadores (pi, tipo,
+#   listo, faltan, total, bloqueo, secciones (numero, listo y motivo de cada una), indicadores (pi, tipo,
 #   calificados, logrados, logro_pct, meta_pct y semaforo), borrador, declaracion, desactualizada, puede_editar y
 #   tope_por_campo. bloqueo es nulo o uno de CURSO_DE_VARIAS_CARRERAS, REGLAS_DISTINTAS y MAS_DE_44_SECCIONES.
 # - Un R-17 completo es el «listo» de r17.disponibilidad() (abet_carga/r17.py:277-297), que pide una carga PUBLICADA con PI,
@@ -49,13 +48,13 @@
 
 Característica: Curso listo para el R-18 oficial
   La coordinación del curso consulta cuántos R-17 de las secciones están completos y por qué falta cada uno, para pedir la
-  declaración pendiente antes de escribir o descargar el R-18 oficial. Un curso de una sección queda completo con su R-17.
+  declaración pendiente antes de escribir o descargar el R-18 oficial.
 
   @spec022 @corte1 @US-260
   Escenario: Un curso con sus tres R-17 completos queda listo
     Dado que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
     Cuando "coordinacion.curso@example.invalid" pide la ruta 29 con periodo "2026-2" y asignatura "999001"
-    Entonces la respuesta es 200 con listo verdadero, faltan 0, total 3, una_seccion falso y bloqueo nulo
+    Entonces la respuesta es 200 con listo verdadero, faltan 0, total 3 y bloqueo nulo
     Y secciones trae la 901, la 902 y la 903, cada una con listo verdadero y motivo nulo
     Y puede_editar es verdadero
 
@@ -173,47 +172,28 @@ Característica: Curso listo para el R-18 oficial
     # app/sesion.py:56 y :180
 
   @spec022 @corte1 @US-261
-  Escenario: El curso de una sección queda completo con su R-17
+  Escenario: El R-17 completo habilita el análisis de un curso de una sección
     Dado que 999002 tiene solo la sección 901, con su carga PUBLICADA y su declaración vigente completa
     Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces la respuesta es 200 con listo verdadero, una_seccion verdadero, faltan 0 y total 1
-    Y puede_editar es falso y borrador es nulo
+    Entonces la respuesta es 200 con listo verdadero, faltan 0 y total 1
+    Y puede_editar es verdadero y borrador es nulo
+    Y declaracion es nulo
     Y desactualizada es falso
 
-  @spec022 @corte1 @US-261
-  Escenario: La ruta 29 trae la declaración vigente del R-17 como análisis del curso de una sección
-    Dado que la declaración vigente 801 de la carga 601 trae el PI 1.1 como BUENA_PRACTICA con la causa «Los ejercicios guiados de cada clase sostienen el logro.» y la acción «Mantener los ejercicios guiados y compartirlos con las demás secciones.»
-    Y que trae el PI 2.1 como OPORTUNIDAD_MEJORA con la causa «Las rúbricas del informe final llegan tarde a los estudiantes.» y la acción «Entregar la rúbrica en la primera semana del ciclo.»
-    Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces declaracion trae esos dos indicadores con el mismo tipo, la misma causa y la misma acción
-    Y declaracion trae declarada_en «2026-12-05T10:15:00-05:00»
-    Y la respuesta no trae el nombre ni el correo de quien declaró
 
   # 2026-12-11. Renombrado: el título repetía el de p12_entrada_y_estados.feature, que el Front liga a una prueba de Vitest.
   @spec022 @corte1 @US-261
   Escenario: Sin la declaración del profesor la sección única del curso no está completa
     Dado que la sección 901 de 999002 tiene la carga 601 PUBLICADA y ninguna declaración
     Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces la respuesta trae listo falso, una_seccion verdadero, faltan 1 y total 1
+    Entonces la respuesta trae listo falso, faltan 1 y total 1
     Y la 901 trae motivo DECLARACION_PENDIENTE
     Y declaracion es nulo
 
   @spec022 @corte1 @US-261
-  Escenario: Una declaración nueva del profesor reemplaza al análisis anterior del curso de una sección
-    Dado que la carga 601 tiene la declaración 801 y "profesor.999002@example.invalid" declara de nuevo con otra acción en el PI 2.1
-    Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces declaracion trae la acción nueva del PI 2.1
-    Y abet.mejora_declaracion conserva la declaración 801 con sus filas sin cambios
-
-  @spec022 @corte1 @US-261
-  Esquema del escenario: La coordinación no escribe un análisis del curso en un curso de una sección
-    Dado que 999002 tiene solo la sección 901 con su R-17 completo
-    Y que "direccion.amb@example.invalid" tiene la sesión iniciada con rol "COORDINADOR"
-    Cuando envía <ruta> para 999002 en 2026-2
-    Entonces la respuesta es 409 con el detail «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.»
-    Y abet.r18_borrador, abet.r18_borrador_pi, abet.r18_declaracion, abet.r18_declaracion_pi y abet.r18_declaracion_seccion no traen filas de 999002
-
-    Ejemplos:
-      | ruta                                                                                              |
-      | la ruta 30 con version 0 y el PI 1.1 con tipo BUENA_PRACTICA y causa y acción                      |
-      | la ruta 31 con version 1                                                                          |
+  Escenario: Una cuenta que dicta y coordina declara el R-17 y el R-18 por separado
+    Dado que una cuenta coordinadora dicta la única sección de 999002
+    Cuando la cuenta declara por separado el R-17 de la sección y el R-18 del curso
+    Entonces la ruta 29 trae el análisis del curso y la ayuda conserva el texto del R-17
+    Y la foto del R-18 referencia la declaración de la sección
+    Y los cuadros A y B del R-18 llevan los textos que declara la coordinación
