@@ -536,16 +536,16 @@ def test_br_carga_15_el_export_correcto_acepta_las_11_filas() -> None:
     assert _porcentajes(validacion) == (Decimal("63.6"), Decimal("63.6"), Decimal("72.7"))
 
 
-def test_br_carga_15_el_5_de_la_fila_3_rechaza_esa_fila_completa() -> None:
+def test_br_carga_15_el_5_de_la_fila_3_impide_publicar_la_carga() -> None:
     validacion = _validar(_leido(CON_ERROR))
     assert _cuentas(validacion) == (11, 10, 1)
     assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.2"),)
-    assert validacion.avisos == (AVISO_5_3,)
+    assert validacion.avisos == ()
     assert 3 not in [f.fila_origen for f in validacion.filas_aceptadas]
     assert "99000002" not in [f.codigo for f in validacion.filas_aceptadas]
     assert _mediciones(validacion) == 30
     assert _porcentajes(validacion) == (Decimal("60.0"), Decimal("60.0"), Decimal("70.0"))
-    assert validacion.publicable
+    assert not validacion.publicable
 
 
 @pytest.mark.parametrize(
@@ -570,20 +570,21 @@ def test_br_carga_15_el_5_de_la_fila_3_rechaza_esa_fila_completa() -> None:
 def test_br_carga_15_una_celda_de_pi_invalida_en_la_fila_3_rechaza_esa_fila(
     generador: ModuleType, tmp_path: Path, valor: object, motivo: Motivo
 ) -> None:
-    # Valores provisionales de D-06 (-1, 0 y 5 fuera de la escala) y de D-03 («-» y «NP» no son niveles).
     validacion = _validar(_libro(generador, generador.con_celda(_export(generador), 3, "5.2", valor), tmp_path))
     assert _cuentas(validacion) == (11, 10, 1)
     assert validacion.rechazos_de_fila == (Rechazo(motivo, Efecto.RECHAZA_FILA, 3, "5.2"),)
+    assert validacion.publicable is (motivo is Motivo.NIVEL_NO_NUMERICO)
     assert _mediciones(validacion) == 30
     assert _porcentajes(validacion) == (Decimal("60.0"), Decimal("60.0"), Decimal("70.0"))
 
 
-@pytest.mark.parametrize(("valor", "nivel"), [(3.0, 3), ("3", 3), (" 4 ", 4), ("+4", 4)])
+@pytest.mark.parametrize(("valor", "nivel"), [(1, 1), (2, 2), (3, 3), (4, 4), (3.0, 3), ("3", 3), (" 4 ", 4), ("+4", 4)])
 def test_br_carga_15_un_nivel_entero_escrito_de_otra_forma_se_acepta(
     generador: ModuleType, tmp_path: Path, valor: object, nivel: int
 ) -> None:
     validacion = _validar(_libro(generador, generador.con_celda(_export(generador), 3, "5.2", valor), tmp_path))
     assert _cuentas(validacion) == (11, 11, 0)
+    assert validacion.publicable
     fila_3 = validacion.filas_aceptadas[1]
     assert [(m.pi_codigo, m.nivel) for m in fila_3.mediciones] == [("5.1", 4), ("5.2", nivel), ("5.3", 4)]
 
@@ -655,18 +656,18 @@ def test_br_carga_15_el_codigo_repetido_se_rechaza_aunque_su_primera_aparicion_q
 @pytest.mark.parametrize(
     ("cambios", "esperado"),
     [
-        ({"Username": None, "5.2": 5}, Rechazo(Motivo.CODIGO_VACIO, Efecto.RECHAZA_FILA, 3, None)),
+        ({"Username": None, "5.2": 5}, Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.2")),
         ({"5.1": 5, "5.2": "NP"}, Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.1")),
-        ({"5.1": "NP", "5.2": 5}, Rechazo(Motivo.NIVEL_NO_NUMERICO, Efecto.RECHAZA_FILA, 3, "5.1")),
-        ({"5.3": 0, "5.2": "Needs Grading"}, Rechazo(Motivo.NIVEL_NO_NUMERICO, Efecto.RECHAZA_FILA, 3, "5.2")),
+        ({"5.1": "NP", "5.2": 5}, Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.2")),
+        ({"5.1": 5, "5.2": 0}, Rechazo(Motivo.NIVEL_FUERA_DE_ESCALA, Efecto.RECHAZA_FILA, 3, "5.1")),
     ],
-    ids=["codigo_antes_que_nivel", "fuera_de_escala_en_5_1", "no_numerico_en_5_1", "5_2_antes_que_5_3"],
 )
-def test_br_carga_15_con_varias_celdas_invalidas_manda_la_primera(
+def test_br_carga_15_prioriza_el_primer_nivel_fuera_de_escala(
     generador: ModuleType, tmp_path: Path, cambios: dict[str, object], esperado: Rechazo
 ) -> None:
     validacion = _validar(_libro(generador, _con_celdas(generador, _export(generador), 3, cambios), tmp_path))
     assert validacion.rechazos_de_fila == (esperado,)
+    assert not validacion.publicable
 
 
 @pytest.mark.parametrize(
@@ -799,6 +800,7 @@ def test_br_carga_15_spec003_el_texto_de_un_nivel_con_decimales_nulos(
     de_texto = _validar(_csv((FILAS_CSV[0], _fila("99000002", "4", valor, "2"), FILAS_CSV[2])))
     de_libro = _validar(_libro(generador, generador.con_celda(_export(generador), 3, "5.2", valor), tmp_path))
     for validacion in (de_texto, de_libro):
+        assert validacion.publicable is (motivo is not Motivo.NIVEL_FUERA_DE_ESCALA)
         if motivo is None:
             assert validacion.rechazos_de_fila == ()
             assert validacion.filas_aceptadas[1].mediciones[1].nivel == nivel
@@ -939,10 +941,10 @@ def test_br_carga_14_columna_de_100_con_notas_de_75_a_90_no_avisa_que_se_cargo()
     assert _avisos_de_puntaje(validacion) == []
 
 
-def test_br_carga_14_con_la_carga_publicada_el_pi_con_notas_fuera_de_escala_no_avisa() -> None:
-    # Mezcla: 5.2 trae un 75 en la fila 3 y sus demás notas valen 1 a 4. La carga se publica, y el aviso queda
+def test_br_carga_14_el_pi_con_notas_no_numericas_no_avisa_al_publicar() -> None:
+    # Mezcla: 5.2 trae un NP en la fila 3 y sus demás notas valen 1 a 4. La carga se publica, y el aviso queda
     # solo en los PI cuyas notas están entre 1 y 4.
-    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "3", "75", "2"), _fila("99000003", "2", "1", "4"))
+    filas = (_fila("99000001", "4", "3", "2"), _fila("99000002", "3", "NP", "2"), _fila("99000003", "2", "1", "4"))
     validacion = _validar(_csv(filas, encabezado=ENCABEZADO_CSV_SOBRE_100))
     assert validacion.publicable
     assert [r.pi_codigo for r in validacion.rechazos_de_fila] == ["5.2"]
@@ -1053,6 +1055,7 @@ def test_fr_190_con_la_regla_3_una_celda_vacia_rechaza_la_fila_con_nivel_vacio(
 ) -> None:
     libro = _libro(generador, generador.con_celda(_export(generador), 3, "5.2", vacia), tmp_path)
     validacion = validar(libro, CON_LA_REGLA_3)
+    assert validacion.publicable
     assert _cuentas(validacion) == (11, 10, 1)
     assert validacion.rechazos_de_fila == (Rechazo(Motivo.NIVEL_VACIO, Efecto.RECHAZA_FILA, 3, "5.2"),)
     assert all(fila.fila_origen != 3 for fila in validacion.filas_aceptadas)
@@ -1070,13 +1073,15 @@ def test_fr_191_sin_la_regla_3_la_misma_celda_vacia_sigue_como_sin_evidencia(gen
 @pytest.mark.parametrize(
     ("primera", "segunda", "motivo", "pi"),
     [(None, "Needs Grading", Motivo.NIVEL_VACIO, "5.1"), ("Needs Grading", None, Motivo.NIVEL_NO_NUMERICO, "5.1"),
-     (3, None, Motivo.NIVEL_VACIO, "5.2"), (None, None, Motivo.NIVEL_VACIO, "5.1"), (5, None, Motivo.NIVEL_FUERA_DE_ESCALA, "5.1")],
+     (3, None, Motivo.NIVEL_VACIO, "5.2"), (None, None, Motivo.NIVEL_VACIO, "5.1"),
+     (5, None, Motivo.NIVEL_FUERA_DE_ESCALA, "5.1"), (None, 0, Motivo.NIVEL_FUERA_DE_ESCALA, "5.2")],
 )
 def test_fr_189_manda_la_primera_celda_invalida_en_el_orden_del_plan(
     generador: ModuleType, tmp_path: Path, primera: object, segunda: object, motivo: Motivo, pi: str
 ) -> None:
     export = _con_celdas(generador, _export(generador), 3, {"5.1": primera, "5.2": segunda})
     validacion = validar(_libro(generador, export, tmp_path), CON_LA_REGLA_3)
+    assert validacion.publicable is (motivo is not Motivo.NIVEL_FUERA_DE_ESCALA)
     assert validacion.rechazos_de_fila == (Rechazo(motivo, Efecto.RECHAZA_FILA, 3, pi),)
 
 

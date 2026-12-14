@@ -66,10 +66,12 @@ from typing import Any
 import psycopg
 from psycopg.rows import dict_row
 
+from abet_carga.modelos import Motivo
 from abet_carga.validacion import seccion_declarada
 
 HORA_DE_LIMA = timezone(timedelta(hours=-5), "America/Lima")
 PARAMETROS_EN_ORDEN = ("NIVEL_ESPERADO", "META_LOGRO", "TRATO_SIN_EVIDENCIA", "CORTE_ROJO", "CONVERSION_NIVEL_0_1")
+NIVELES_FUERA_DE_ESCALA = "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
 SIN_FILAS_ACEPTADAS = "Ninguna fila se pudo aceptar. La carga no se publicó."
 
 _CARGA = """
@@ -266,6 +268,8 @@ def _elemento(fila: dict[str, Any], carga: dict[str, Any], pis: Sequence[str]) -
 
 def _mensaje(fila: dict[str, Any], carga: dict[str, Any], pis: Sequence[str]) -> str:
     motivo, pi = fila["motivo"], fila["pi"]
+    if motivo == Motivo.NIVEL_FUERA_DE_ESCALA and carga["estado"] == "RECHAZADA":
+        return f"Fila {fila['fila_origen']}, PI {pi}, nivel fuera de la escala 1 a 4. La carga no se publicó."
     if motivo in _DE_FILA:
         otros = [codigo for codigo in pis if codigo != pi]
         tambien = f", también de {lista(otros)}" if otros else ""
@@ -309,7 +313,11 @@ def _mensaje_de_la_carga(estado: str, rechazos: Sequence[dict[str, Any]]) -> str
     if estado != "RECHAZADA":
         return None
     de_carga = next((rechazo for rechazo in rechazos if rechazo["efecto"] == "RECHAZA_CARGA"), None)
-    return de_carga["mensaje"] if de_carga is not None else SIN_FILAS_ACEPTADAS
+    if de_carga is not None:
+        return de_carga["mensaje"]
+    if any(rechazo["motivo"] == Motivo.NIVEL_FUERA_DE_ESCALA for rechazo in rechazos):
+        return NIVELES_FUERA_DE_ESCALA
+    return SIN_FILAS_ACEPTADAS
 
 
 def en_orden(claves: Sequence[str]) -> list[str]:

@@ -85,7 +85,7 @@ Como profesor cuya carga tuvo filas rechazadas o alumnos sin nota, quiero un avi
 
 **Why this priority**: Es el pedido literal de Jefferson para las filas rechazadas. En la 701 de la demostración, 12 de 34 filas quedan fuera, y sin el aviso la tarjeta diría «Le faltó 1 alumno» sobre 22 de 34.
 
-**Independent Test**: con `export_inventado_410_con_error.xlsx` publicado, la ruta 13 trae `alumnos_rechazados_por_nota` 1 y `filas_rechazadas_por_codigo` 0, y Vitest encuentra en P4 «Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».» una sola vez.
+**Independent Test**: con `export_inventado_410_sin_nivel.xlsx` publicado (hasta el 2026-12-13, `export_inventado_410_con_error.xlsx`, que desde el 2026-12-14 deja la carga RECHAZADA), la ruta 13 trae `alumnos_rechazados_por_nota` 1 y `filas_rechazadas_por_codigo` 0, y Vitest encuentra en P4 «Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».» una sola vez.
 
 **Base**: `abet.rechazo_fila` (`carga_id`, `fila_origen`, `motivo`, `efecto`) y `sin_evidencia` de `abet.v_r17_por_pi`. La cabecera de la ruta 13 y P4.
 

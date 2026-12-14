@@ -101,7 +101,7 @@ Característica: Carga del export de Blackboard en la base
   # uq_carga_publicada_por_seccion y se deshace entera.
   @US-07 @corte1
   Escenario: Dos subidas a la vez dejan una sola publicada
-    Cuando el profesor envía a la vez a la sección 410 "sintetico_20262_450002_410.xlsx" y "export_inventado_410_con_error.xlsx"
+    Cuando el profesor envía a la vez a la sección 410 "sintetico_20262_450002_410.xlsx" y "export_inventado_410_sin_nivel.xlsx"
     Entonces una de las respuestas es 201 con estado "PUBLICADA"
     Y la otra es 409 con detail "La sección 410 ya tiene una carga publicada. No se cargó el archivo."
     Y la sección 410 tiene 1 carga "PUBLICADA"
@@ -225,21 +225,14 @@ Característica: Carga del export de Blackboard en la base
   # Valor provisional de D-01. Una celda inválida rechaza la fila completa, así que el estudiante sale de
   # los tres PI. Valor provisional de D-04. Un Total Pts distinto de 4 deja un AVISO y la carga sigue.
   @US-10 @corte1
-  Escenario: El 5 de la fila 3 rechaza esa fila completa
+  Escenario: El 5 de la fila 3 impide publicar el export
     Cuando el profesor sube "export_inventado_410_con_error.xlsx" a la sección 410
-    Entonces la respuesta es 201 y su cuerpo trae estado "PUBLICADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
+    Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
     Y archivo_origen.filas_de_datos es 11
-    Y abet.rechazo_fila tiene exactamente 2 filas de esa carga
-    Y una de ellas tiene motivo "NIVEL_FUERA_DE_ESCALA", efecto "RECHAZA_FILA", fila_origen 3 y la carga_columna_id del PI 5.2
-    Y la otra tiene motivo "PUNTAJE_MAXIMO_DISTINTO", efecto "AVISO", fila_origen nulo y la carga_columna_id del PI 5.3
-    Y abet.carga_fila tiene 10 filas de esa carga y ninguna con fila_origen 3
-    Y abet.medicion tiene 30 filas de esa carga
-    Y abet.estudiante no tiene el código "99000002"
-    Y abet.v_r17_por_pi de esa carga da pct_logro_sobre_calificados 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3
-    Y las consultas de control Q01, Q02, Q03, Q12 y Q13 devuelven 0 filas
+    Y abet.rechazo_fila tiene 1 fila de esa carga con motivo "NIVEL_FUERA_DE_ESCALA", efecto "RECHAZA_FILA", fila_origen 3 y la carga_columna_id del PI 5.2
+    Y abet.carga_fila y abet.medicion no tienen filas de esa carga
+    Y abet.v_r17_por_pi no devuelve filas de esa carga
 
-  # Valor provisional de D-06. Los niveles -1, 0 y 5 dan NIVEL_FUERA_DE_ESCALA. Valor provisional de D-03.
-  # Las marcas «-» y «NP» dan NIVEL_NO_NUMERICO, como cualquier texto que no es un nivel.
   @US-10 @corte1
   Esquema del escenario: Una celda de PI inválida en la fila 3 rechaza esa fila
     Dado una copia de "sintetico_20262_450002_410.xlsx" cuya columna 5.2 trae "<valor>" en la fila 3
@@ -251,9 +244,6 @@ Característica: Carga del export de Blackboard en la base
 
     Ejemplos:
       | valor         | motivo                |
-      | 5             | NIVEL_FUERA_DE_ESCALA |
-      | 0             | NIVEL_FUERA_DE_ESCALA |
-      | -1            | NIVEL_FUERA_DE_ESCALA |
       | 3,5           | NIVEL_NO_NUMERICO     |
       | Needs Grading | NIVEL_NO_NUMERICO     |
       | -             | NIVEL_NO_NUMERICO     |
@@ -299,7 +289,7 @@ Característica: Carga del export de Blackboard en la base
     Dado una copia de "sintetico_20262_450002_410.xlsx" con un 5 en la columna 5.2 de las 11 filas de datos
     Cuando el profesor sube esa copia a la sección 410
     Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA", filas_leidas 11, filas_aceptadas 0 y filas_rechazadas 11
-    Y el cuerpo trae el mensaje "Ninguna fila se pudo aceptar. La carga no se publicó."
+    Y el cuerpo trae el mensaje "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     Y abet.rechazo_fila tiene 11 filas de esa carga con motivo "NIVEL_FUERA_DE_ESCALA" y efecto "RECHAZA_FILA", de la fila_origen 2 a la 12
     Y abet.carga_fila y abet.medicion no tienen filas de esa carga
     Y abet.v_r17_por_pi no devuelve filas de esa carga
@@ -448,8 +438,11 @@ Característica: Carga del export de Blackboard en la base
   # US-14: Descartar nombres y valores leídos
 
   @US-14 @corte1
+  # Cambio del 2026-12-14 (nivel fuera de escala). Un nivel fuera de 1 a 4 ya no deja publicar la carga, así que
+  # el escenario sube el export con «Needs Grading», que se publica y llena abet.estudiante. Hasta el 2026-12-13
+  # subía "export_inventado_410_con_error.xlsx".
   Escenario: Los nombres del export no llegan a ninguna tabla
-    Cuando el profesor sube "export_inventado_410_con_error.xlsx" a la sección 410
+    Cuando el profesor sube "export_inventado_410_sin_nivel.xlsx" a la sección 410
     Entonces la consulta de control Q04 devuelve 0 filas
     Y una búsqueda de cada apellido y nombre inventado de las columnas Last Name y First Name del archivo en todas las columnas de texto de los esquemas abet y acceso devuelve 0 coincidencias
     Y todos los códigos de abet.estudiante cumplen "^99[0-9]{6}$"
@@ -457,7 +450,7 @@ Característica: Carga del export de Blackboard en la base
   @US-14 @corte1
   Escenario: El rechazo dice fila, PI y motivo, nunca el valor leído
     Cuando el profesor sube "export_inventado_410_con_error.xlsx" a la sección 410
-    Entonces el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA" y el mensaje "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3."
+    Entonces el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA" y el mensaje "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La carga no se publicó."
     Pero ningún rechazo del cuerpo de la respuesta tiene un campo "valor" ni "valor_leido"
     Y information_schema.columns da para abet.rechazo_fila solo las columnas rechazo_id, carga_id, fila_origen, carga_columna_id, motivo, efecto y pi_id
 
