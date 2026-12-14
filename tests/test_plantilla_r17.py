@@ -592,10 +592,10 @@ def test_br_r17_08_la_tabla_de_estudiantes_tiene_142_filas_vacias_de_la_43_a_la_
 
 
 def test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango() -> None:
-    """La ampliación hacia abajo (2026-12-06) solo mueve Tabla26 porque ningún otro objeto de la hoja llega a su zona.
+    """r17._matriz() (2026-12-14) solo reemplaza Tabla26 porque ningún otro objeto de la hoja llega a su zona.
 
     Si un cambio de la plantilla agrega un formato condicional, una validación, un área de impresión, un nombre definido
-    o una fórmula que toque las filas 42 en adelante, esta prueba falla y r17.ampliar_tabla() debe extenderlo también.
+    o una fórmula que toque las filas 42 en adelante, esta prueba falla y r17._matriz() debe tratarlo también.
     """
     libro = openpyxl.load_workbook(PLANTILLA)
     hoja = libro[HOJA]

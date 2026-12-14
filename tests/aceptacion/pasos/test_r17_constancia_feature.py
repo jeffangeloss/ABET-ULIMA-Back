@@ -39,7 +39,7 @@ scenarios("specs/001-mvp-carga-r17/aceptacion/r17_constancia.feature")
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 HOJA = "Cursos de Carrera"
 CONSTANCIA = "Constancia"
-PRIMERA_FILA_DE_LA_TABLA = 43
+ENCABEZADO_DEL_CODIGO = "CÓDIGO DEL ESTUDIANTE"
 FILAS_DEL_BLOQUE_II = {"5.1": 24, "5.2": 25, "5.3": 26}
 FILAS_DE_FRECUENCIAS = {"5.1": 29, "5.2": 30, "5.3": 31}
 SIN_CARGA = "el escenario todavía no descargó ningún libro"
@@ -100,14 +100,19 @@ def _textos(ctx: Escenario, hoja: str | None = None) -> list[str]:
     return [str(valor) for nombre in hojas for valor in libro[nombre].values()]
 
 
-def _tabla_de_estudiantes(ctx: Escenario) -> list[tuple[Any, Any, Any, Any]]:
+def _tabla_de_estudiantes(ctx: Escenario) -> tuple[list[Any], list[tuple[Any, ...]]]:
+    """Encabezados de PI y filas (código, nivel de cada PI) de la matriz de estudiantes, hasta el primer código vacío de B."""
     celdas = _celdas(ctx)
+    encabezado = next(numero for numero in range(1, 400) if celdas.get(f"B{numero}") == ENCABEZADO_DEL_CODIGO)
+    letras = []
+    while f"{chr(ord('C') + len(letras))}{encabezado}" in celdas:
+        letras.append(chr(ord("C") + len(letras)))
     filas = []
-    numero = PRIMERA_FILA_DE_LA_TABLA
-    while any(f"{columna}{numero}" in celdas for columna in "BCEF"):
-        filas.append(tuple(celdas.get(f"{columna}{numero}") for columna in "BCEF"))
+    numero = encabezado + 1
+    while f"B{numero}" in celdas:
+        filas.append(tuple(celdas.get(f"{columna}{numero}") for columna in ("B", *letras)))
         numero += 1
-    return filas
+    return [celdas[f"{letra}{encabezado}"] for letra in letras], filas
 
 
 def _cabecera(ctx: Escenario) -> str:
@@ -318,26 +323,31 @@ def _conteos_iguales_a_la_vista(ctx: Escenario) -> None:
         assert [celdas[f"{columna}{FILAS_DE_FRECUENCIAS[pi]}"] for columna in "LMNO"] == niveles, pi
 
 
-@then(parsers.re(r'la tabla de estudiantes tiene (?P<n>[0-9]+) filas con SO, PI, código y calificación, ordenadas por PI y '
-                 r'fila de origen, con los códigos (?P<desde>[0-9]+) a (?P<hasta>[0-9]+)'))
+@then(parsers.re(r'la tabla de estudiantes tiene (?P<n>[0-9]+) filas, una por estudiante con los códigos (?P<desde>[0-9]+) a '
+                 r'(?P<hasta>[0-9]+) en el orden de la carga, y una columna con la calificación de cada PI'))
 def _tabla_completa(ctx: Escenario, n: str, desde: str, hasta: str) -> None:
-    tabla = _tabla_de_estudiantes(ctx)
+    pis, tabla = _tabla_de_estudiantes(ctx)
     assert len(tabla) == int(n)
     base = ctx.filas(
-        "SELECT p.so_numero, p.codigo, e.codigo, m.nivel_original FROM abet.medicion m"
+        "SELECT p.codigo, e.codigo, m.nivel_original FROM abet.medicion m"
         " JOIN abet.pi p ON p.pi_id = m.pi_id JOIN abet.estudiante e USING (estudiante_id)"
         " WHERE m.carga_id = %s ORDER BY p.so_numero, p.numero, m.fila_origen", ctx.carga_id)
-    assert [(int(so), pi, str(codigo), int(nivel)) for so, pi, codigo, nivel in tabla] == [
-        (so, pi, str(codigo), nivel) for so, pi, codigo, nivel in base]
-    assert {str(codigo) for _, _, codigo, _ in tabla} == {str(c) for c in range(int(desde), int(hasta) + 1)}
-    assert [pi for _, pi, _, _ in tabla] == sorted(pi for _, pi, _, _ in tabla)
+    en_orden = list(dict.fromkeys(pi for pi, _, _ in base))
+    estudiantes = list(dict.fromkeys(str(codigo) for _, codigo, _ in base))
+    niveles = {(pi, str(codigo)): nivel for pi, codigo, nivel in base}
+    # Una columna por PI, con su encabezado «PI x.y», y una fila por estudiante sin repetir su código.
+    assert pis == [f"PI {pi}" for pi in en_orden]
+    assert [fila[0] for fila in tabla] == estudiantes == [str(c) for c in range(int(desde), int(hasta) + 1)]
+    assert tabla == [(codigo, *(niveles[(pi, codigo)] for pi in en_orden)) for codigo in estudiantes]
+    assert len({fila[0] for fila in tabla}) == len(tabla)
 
 
 @then(parsers.re(r'la tabla de estudiantes tiene (?P<n>[0-9]+) filas y ninguna con el código (?P<codigo>[0-9]+)'))
 def _tabla_sin_codigo(ctx: Escenario, n: str, codigo: str) -> None:
-    tabla = _tabla_de_estudiantes(ctx)
+    _, tabla = _tabla_de_estudiantes(ctx)
     assert len(tabla) == int(n)
-    assert codigo not in {str(c) for _, _, c, _ in tabla}
+    assert codigo not in {str(fila[0]) for fila in tabla}
+    assert len({fila[0] for fila in tabla}) == len(tabla)
 
 
 @then(parsers.re(r'ninguna celda del libro empieza por "=" ni contiene "#REF!"'))

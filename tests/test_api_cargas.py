@@ -410,12 +410,20 @@ def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
     assert all(f"PI {pi}" in hoja[f"B{23 + 2 * n}"].value and f"PI {pi}" in hoja[f"B{28 + 2 * n}"].value for pi in pis)
     # Cada PI tiene un estudiante en cada nivel, así que hay 2 por PI en los niveles 1 y 2 y otros 2 en los 3 y 4.
     assert tuple(hoja[f"M{21 + n + desplazo}"].value for desplazo in range(3)) == (2 * n, 2 * n, 0.5)
-    primera, ultima = 37 + 2 * n, 37 + 2 * n + 4 * n
+    # La tabla de estudiantes es una matriz (2026-12-14): 4 estudiantes en 4 filas, una columna por PI, sin SO ni PROFESOR.
+    encabezado, ultima_columna = 36 + 2 * n, chr(ord("B") + n)
     assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == (
-        (f"B{36 + 2 * n}:F{178 + 2 * n}",) * 2)
-    assert all(hoja[f"D{fila}"].value is None for fila in range(primera, ultima))
-    assert [hoja[f"C{fila}"].value for fila in range(primera, ultima)] == [pi for pi in pis for _ in range(4)]
-    assert hoja[f"E{ultima}"].value is None and libro.sheetnames[-1] == "Constancia"
+        (f"B{encabezado}:{ultima_columna}{encabezado + 4}",) * 2)
+    assert [hoja.cell(encabezado, columna).value for columna in range(2, 3 + n)] == [
+        "CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in pis)]
+    assert [tuple(hoja.cell(fila, columna).value for columna in range(2, 3 + n))
+            for fila in range(encabezado + 1, encabezado + 5)] == [
+        (str(99000101 + i), *(1 + (i + j) % 4 for j in range(n))) for i in range(4)]
+    assert all(hoja.cell(encabezado + 5, columna).value is None and not hoja.cell(encabezado + 5, columna).has_style
+               for columna in range(1, 15))
+    assert not [celda.coordinate for fila in hoja.iter_rows() for celda in fila
+                if str(celda.value).strip().upper() in ("SO", "PROFESOR")]
+    assert libro.sheetnames[-1] == "Constancia"
     assert all(celda.data_type != "f" for pagina in libro for fila in pagina.iter_rows() for celda in fila)
 
 
