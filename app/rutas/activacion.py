@@ -18,8 +18,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import activacion, sesion
-from app.configuracion import conexion, error
+from app import activacion, permisos, sesion
+from app.configuracion import ajustes_de, conexion, error
 
 router = APIRouter()
 
@@ -45,9 +45,10 @@ class CorreoSalida(BaseModel):
 
 
 class UsuarioSalida(CorreoSalida):
-    """Correo y rol de la cuenta activada."""
+    """Correo, rol y asignación en el periodo vigente de la cuenta activada."""
 
     rol: str
+    dicta_en_periodo_vigente: bool
 
 
 @router.post("/activacion/consulta", response_model=CorreoSalida)
@@ -61,11 +62,15 @@ def consultar(entrada: ConsultaEntrada, abierta: psycopg.Connection[Any] = Depen
 @router.post("/activacion", response_model=UsuarioSalida)
 def activar(entrada: ActivacionEntrada, request: Request, abierta: psycopg.Connection[Any] = Depends(conexion)) -> Response:
     try:
-        usuario, token = activacion.activar(abierta, entrada.token, entrada.contrasena, request.cookies.get(sesion.COOKIE))
+        with abierta.transaction():
+            usuario, token = activacion.activar(
+                abierta, entrada.token, entrada.contrasena, request.cookies.get(sesion.COOKIE),
+            )
+            dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, ajustes_de(request).periodo_vigente)
     except activacion.EnlaceNoSirve:
         return error(410, activacion.ENLACE_NO_SIRVE)
     except activacion.ContrasenaInvalida as invalida:
         return error(422, invalida.detalle)
-    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol})
+    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol, "dicta_en_periodo_vigente": dicta})
     sesion.fijar_cookie(request, respuesta, token)
     return respuesta

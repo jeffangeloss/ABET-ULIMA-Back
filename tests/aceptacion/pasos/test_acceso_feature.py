@@ -337,7 +337,9 @@ def _responde_200_con_usuario(ctx: Escenario, correo: str, rol: str | None) -> N
     cuerpo = ctx.respuesta.json()
     assert cuerpo["correo"] == correo
     if rol is not None:
-        assert cuerpo == {"correo": correo, "rol": rol}
+        assert cuerpo["rol"] == rol
+        assert isinstance(cuerpo["dicta_en_periodo_vigente"], bool)
+        assert set(cuerpo) == {"correo", "rol", "dicta_en_periodo_vigente"}
 
 
 @then(parsers.re(r'(?:la API responde|la sexta respuesta es) (?P<codigo>[0-9]+)(?: con el cuerpo ' + CUERPO + ")?"))
@@ -383,9 +385,10 @@ def _get_con_cookie(ctx: Escenario, ruta: str, codigo: str, correo: str | None, 
     respuesta = ctx.api.cliente().get(f"/api/{ruta}", headers={"Cookie": f"{COOKIE}={ctx.extras['token']}"})
     assert respuesta.status_code == int(codigo), respuesta.text
     if correo is not None:
-        # GET /api/sesion suma desde la spec 008 el campo aditivo alcance (BR-ACCESO-13), que este escenario no nombra.
-        assert {clave: valor for clave, valor in respuesta.json().items() if clave != "alcance"} == {"correo": correo,
-                                                                                                    "rol": rol}
+        cuerpo = respuesta.json()
+        assert cuerpo["correo"] == correo and cuerpo["rol"] == rol
+        assert isinstance(cuerpo["dicta_en_periodo_vigente"], bool)
+        assert set(cuerpo) == {"correo", "rol", "alcance", "dicta_en_periodo_vigente"}
 
 
 @then("los registros de la API de esas peticiones no contienen la contraseña ni el valor de la cookie")

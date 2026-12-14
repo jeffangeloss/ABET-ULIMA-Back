@@ -500,7 +500,7 @@ def _sin_450002(ctx: Escenario) -> None:
                  r'(?P<asignaturas>\[[^\]]*\]) \(propuesta\)'))
 def _sesion_con_alcance(ctx: Escenario, rol: str, tipo: str, asignaturas: str) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
-    assert _cuerpo(ctx) == {"correo": ctx.extras["con_sesion"], "rol": rol,
+    assert _cuerpo(ctx) == {"correo": ctx.extras["con_sesion"], "rol": rol, "dicta_en_periodo_vigente": False,
                             "alcance": {"tipo": tipo, "carreras": [], "asignaturas": _lista(asignaturas)}}
 
 
