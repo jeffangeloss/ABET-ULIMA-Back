@@ -1,11 +1,12 @@
-"""Pasos de r17_tabla_ampliada.feature (BR-R17-08, cambio del 2026-12-06, US-15 de la spec 001), con pytest-bdd.
+"""Pasos de r17_tabla_ampliada.feature (BR-R17-08, cambio del 2026-12-06 y matriz del 2026-12-14, US-15 de la spec 001), con pytest-bdd.
 
 El .feature manda. Cada «Entonces» se comprueba con el libro que descarga la ruta 7, sin dobles del sistema bajo prueba,
 en el clúster desechable de tests/cluster_desechable.py y nunca en localhost:5432. Los Antecedentes arman la base de la
 spec 008 con el plan de 5643 en 2026-1. Las cargas de la 701 (un PI, el 6.1) se suben por la ruta 5 con el export de
 Química, y las de la 410 de 450002 (cinco o seis PI de los SO 4 y 5, o siete con el SO 1 agregado al catálogo de la base desechable) se suben como texto con el plan que el paso registra,
 como en tests/test_api_cargas.py. Los estudiantes y sus niveles salen de una fórmula del paso, así que cada «Entonces»
-compara el libro con lo que subió el escenario y no con lo que lee la base.
+compara el libro con lo que subió el escenario y no con lo que lee la base. La tabla es una matriz: el código en B una
+sola vez y una columna «PI x.y» por PI, de la C en adelante.
 """
 
 from __future__ import annotations
@@ -28,23 +29,18 @@ CSV_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-12-03.csv"
 DETALLE_422 = "La sección supera las filas de la plantilla del R-17."
 
 
-@scenario(FEATURE, "Más de 142 mediciones amplían la tabla hacia abajo")
-def test_mas_de_142_mediciones_amplian_la_tabla() -> None:
-    """BR-R17-08, con sus dos Ejemplos."""
+@scenario(FEATURE, "Un PI con muchos estudiantes da una fila por estudiante")
+def test_un_pi_con_muchos_estudiantes_da_una_fila_por_estudiante() -> None:
+    """BR-R17-08, con sus tres Ejemplos."""
 
 
-@scenario(FEATURE, "142 mediciones dejan la tabla en su rango original")
-def test_142_mediciones_dejan_la_tabla_en_su_rango() -> None:
+@scenario(FEATURE, "Cinco PI con 40 estudiantes dan 40 filas y cinco columnas de PI")
+def test_cinco_pi_con_40_estudiantes_dan_40_filas() -> None:
     """BR-R17-08."""
 
 
-@scenario(FEATURE, "Cinco PI con 40 estudiantes llenan 200 filas con la tabla corrida por los bloques ampliados")
-def test_cinco_pi_con_40_estudiantes_llenan_200_filas() -> None:
-    """BR-R17-08."""
-
-
-@scenario(FEATURE, "Seis PI con 40 estudiantes llenan 240 filas con la tabla corrida por los bloques ampliados")
-def test_seis_pi_con_40_estudiantes_llenan_240_filas() -> None:
+@scenario(FEATURE, "Seis PI con 40 estudiantes dan 40 filas y seis columnas de PI")
+def test_seis_pi_con_40_estudiantes_dan_40_filas() -> None:
     """BR-R17-08, cambio del 2026-12-07."""
 
 
@@ -60,12 +56,6 @@ def _hoja(ctx: Escenario) -> Any:
         assert ctx.respuesta.status_code == 200, ctx.respuesta.text[:300]
         ctx.extras["hoja"] = load_workbook(io.BytesIO(ctx.respuesta.content))[HOJA]
     return ctx.extras["hoja"]
-
-
-def _estilo(celda: Any) -> tuple[str, ...]:
-    """Formato de una celda como texto, porque los estilos de openpyxl no se comparan entre sí con ==."""
-    return tuple(repr(parte) for parte in (celda.number_format, celda.font, celda.fill, celda.border, celda.alignment,
-                                           celda.protection))
 
 
 def _publicar(ctx: Escenario, quien: str, seccion: int, contenido: bytes, nombre: str) -> int:
@@ -85,7 +75,8 @@ def _carga_de_la_701(ctx: Escenario, n: str) -> None:
     contenido, nombre = ctx.export_de_quimica("701", niveles)
     _publicar(ctx, "docente701@example.invalid", ctx.seccion_de("701"), contenido, nombre)
     # export_de_quimica() numera los códigos desde 99100000 + 701 * 100 + 1.
-    ctx.extras["esperada"] = [(6, "6.1", str(99170100 + i), nivel) for i, nivel in enumerate(niveles, start=1)]
+    ctx.extras["pis"] = ("6.1",)
+    ctx.extras["esperada"] = [(str(99170100 + i), nivel) for i, nivel in enumerate(niveles, start=1)]
 
 
 @given(parsers.re(r'la carga PUBLICADA inventada de la 410 de 450002 con (?P<k>[567]) PI y (?P<n>[0-9]+) estudiantes '
@@ -107,8 +98,7 @@ def _carga_de_la_410(ctx: Escenario, k: str, n: str) -> None:
     filas = [",".join((str(99000101 + i), *map(str, niveles[i]))) for i in range(estudiantes)]
     _publicar(ctx, "docente410@example.invalid", ctx.seccion_de("410"), "\n".join((encabezado, *filas)).encode(), CSV_410)
     ctx.extras["pis"] = pis
-    ctx.extras["esperada"] = [(int(pi[0]), pi, str(99000101 + i), niveles[i][j])
-                              for j, pi in enumerate(pis) for i in range(estudiantes)]
+    ctx.extras["esperada"] = [(str(99000101 + i), *niveles[i]) for i in range(estudiantes)]
 
 
 # Cuando
@@ -128,46 +118,55 @@ def _responde_200(ctx: Escenario) -> None:
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
-@then(parsers.re(r'Tabla26 y su filtro cubren (?P<rango>B[0-9]+:F[0-9]+)'))
+@then(parsers.re(r'Tabla26 y su filtro cubren (?P<rango>B[0-9]+:[C-H][0-9]+)'))
 def _rango_de_la_tabla(ctx: Escenario, rango: str) -> None:
     tabla = _hoja(ctx).tables["Tabla26"]
     assert (tabla.ref, tabla.autoFilter.ref) == (rango, rango)
+    assert list(_hoja(ctx).tables) == ["Tabla26"]
 
 
-@then(parsers.re(r'las filas (?P<desde>[0-9]+) a (?P<hasta>[0-9]+) traen en B, C, E y F el SO (?P<so>[0-9]+), el PI '
-                 r'(?P<pi>[0-9.]+), el código y el nivel de cada estudiante, en el orden de la carga'))
-def _tabla_de_la_701(ctx: Escenario, desde: str, hasta: str, so: str, pi: str) -> None:
+@then(parsers.re(r'los encabezados de Tabla26 son «CÓDIGO DEL ESTUDIANTE» y «PI (?P<pi>[0-9.]+)»'))
+def _encabezados_de_la_701(ctx: Escenario, pi: str) -> None:
+    hoja = _hoja(ctx)
+    tabla = hoja.tables["Tabla26"]
+    encabezado = int(tabla.ref.split(":")[0][1:])
+    esperados = ["CÓDIGO DEL ESTUDIANTE", f"PI {pi}"]
+    assert [hoja.cell(encabezado, columna).value for columna in (2, 3)] == esperados
+    assert [columna.name for columna in tabla.tableColumns] == esperados
+    _sin_so_ni_profesor(hoja)
+
+
+@then(parsers.re(r'las filas (?P<desde>[0-9]+) a (?P<hasta>[0-9]+) traen en B el código y en C el nivel de cada '
+                 r'estudiante, en el orden de la carga'))
+def _tabla_de_la_701(ctx: Escenario, desde: str, hasta: str) -> None:
     hoja = _hoja(ctx)
     filas = range(int(desde), int(hasta) + 1)
     esperada = ctx.extras["esperada"]
     assert len(esperada) == len(filas)
-    assert all(fila[:2] == (int(so), pi) for fila in esperada)
-    leidas = [(hoja[f"B{n}"].value, hoja[f"C{n}"].value, hoja[f"E{n}"].value, hoja[f"F{n}"].value) for n in filas]
-    assert leidas == esperada
-    assert all(hoja[f"D{n}"].value is None for n in filas)
+    assert [(hoja[f"B{n}"].value, hoja[f"C{n}"].value) for n in filas] == esperada
+    assert len({hoja[f"B{n}"].value for n in filas}) == len(filas)
 
 
-@then(parsers.re(r'la tabla trae (?P<n>[0-9]+) filas, (?P<por_pi>[0-9]+) por cada PI, en el orden de los PI y de la carga'))
-def _tabla_de_la_410(ctx: Escenario, n: str, por_pi: str) -> None:
+@then(parsers.re(r'la tabla trae (?P<n>[0-9]+) filas, una por estudiante sin repetir el código, con el nivel de cada PI '
+                 r'en su columna, en el orden de los PI y de la carga'))
+def _tabla_de_la_410(ctx: Escenario, n: str) -> None:
     hoja = _hoja(ctx)
-    esperada = ctx.extras["esperada"]
-    primera = hoja.tables["Tabla26"].ref.split(":")[0][1:]
-    filas = range(int(primera) + 1, int(primera) + 1 + int(n))
-    assert len(esperada) == len(filas) and len(esperada) == int(por_pi) * len(ctx.extras["pis"])
-    leidas = [(hoja[f"B{f}"].value, hoja[f"C{f}"].value, hoja[f"E{f}"].value, hoja[f"F{f}"].value) for f in filas]
+    esperada, pis = ctx.extras["esperada"], ctx.extras["pis"]
+    primera = int(hoja.tables["Tabla26"].ref.split(":")[0][1:])
+    assert [hoja.cell(primera, columna).value for columna in range(2, 3 + len(pis))] == [
+        "CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in pis)]
+    filas = range(primera + 1, primera + 1 + int(n))
+    assert len(esperada) == len(filas) == int(n)
+    leidas = [tuple(hoja.cell(f, columna).value for columna in range(2, 3 + len(pis))) for f in filas]
     assert leidas == esperada
-    assert all(hoja[f"D{f}"].value is None for f in filas)
+    assert len({fila[0] for fila in leidas}) == len(leidas)
+    _sin_so_ni_profesor(hoja)
 
 
-@then(parsers.re(r'las filas (?P<desde>[0-9]+) a (?P<hasta>[0-9]+) tienen el formato de la fila (?P<modelo>[0-9]+)'))
-def _formato_de_las_filas_nuevas(ctx: Escenario, desde: str, hasta: str, modelo: str) -> None:
-    hoja = _hoja(ctx)
-    de_la_plantilla = [_estilo(hoja.cell(int(modelo), columna)) for columna in range(2, 7)]
-    # La última fila de la plantilla no tiene borde inferior, y la anterior sí, así que copiar la equivocada se nota.
-    anterior = [_estilo(hoja.cell(int(modelo) - 1, columna)) for columna in range(2, 7)]
-    assert de_la_plantilla != anterior
-    for fila in range(int(desde), int(hasta) + 1):
-        assert [_estilo(hoja.cell(fila, columna)) for columna in range(2, 7)] == de_la_plantilla, fila
+def _sin_so_ni_profesor(hoja: Any) -> None:
+    """La matriz no trae las columnas SO ni PROFESOR: ninguna celda de la hoja las nombra."""
+    assert [celda.coordinate for fila in hoja.iter_rows() for celda in fila
+            if str(celda.value).strip().upper() in ("SO", "PROFESOR")] == []
 
 
 @then(parsers.re(r'la fila (?P<fila>[0-9]+) no tiene valores ni formato'))

@@ -43,7 +43,7 @@ Característica: R-17 y constancia de la carga generados desde la base
     Y el bloque II muestra por nivel 1, 3, 4 y 3 estudiantes en 5.1, 1, 3, 4 y 3 en 5.2 y 1, 2, 5 y 3 en 5.3
     Y cada porcentaje es igual a pct_logro_sobre_calificados de abet.v_r17_por_pi para ese carga_id y ese PI
     Y cada conteo por nivel es igual a n_nivel_1, n_nivel_2, n_nivel_3 y n_nivel_4 de abet.v_r17_por_pi para ese carga_id y ese PI
-    Y la tabla de estudiantes tiene 33 filas con SO, PI, código y calificación, ordenadas por PI y fila de origen, con los códigos 99000001 a 99000011
+    Y la tabla de estudiantes tiene 11 filas, una por estudiante con los códigos 99000001 a 99000011 en el orden de la carga, y una columna con la calificación de cada PI
     Y ninguna celda del libro empieza por "=" ni contiene "#REF!"
     # Cambio del 2026-11-24 (spec 005, US-49 y US-50, BR-R17-04 y BR-R17-12). El R-17 sale solo con la declaración
     # vigente completa, que el paso de la descarga registra antes con declarar() de tests/cargas_de_prueba.py, y los
@@ -57,7 +57,7 @@ Característica: R-17 y constancia de la carga generados desde la base
     Entonces la respuesta es 200
     Y el bloque II muestra 60,0 % (6 de 10) en 5.1, 60,0 % (6 de 10) en 5.2 y 70,0 % (7 de 10) en 5.3, con meta 80 %
     Y cada porcentaje es igual a pct_logro_sobre_calificados de abet.v_r17_por_pi para ese carga_id y ese PI
-    Y la tabla de estudiantes tiene 30 filas y ninguna con el código 99000002
+    Y la tabla de estudiantes tiene 10 filas y ninguna con el código 99000002
 
   # Cambio del 2026-12-10 (spec 020, G4-134, J-152 y J-153). La franja del R-17 deja de llevar el código del conjunto y la orden de
   # no usar el documento, y el código queda en la fila «Conjunto de reglas» de la hoja «Constancia». El título del escenario no

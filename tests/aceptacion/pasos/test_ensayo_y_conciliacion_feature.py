@@ -302,7 +302,7 @@ def _fila_43_cambiada(ctx: Escenario) -> None:
     [ruta] = descargar_r17(ctx).glob("R017_5643_701_2026-1*.xlsx")
     libro = load_workbook(ruta)
     hoja = libro["Cursos de Carrera"]
-    hoja["F43"] = {1: 2, 2: 1, 3: 4, 4: 3}[hoja["F43"].value]
+    hoja["C43"] = {1: 2, 2: 1, 3: 4, 4: 3}[hoja["C43"].value]
     libro.save(ruta)
 
 

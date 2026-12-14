@@ -14,13 +14,13 @@ resultado del estudiante (student outcome, SO) ocupan las filas fijas del mapa d
 from __future__ import annotations
 
 import importlib.util
+import io
 import re
 import shutil
 import subprocess
 import sys
 import zipfile
 from collections import Counter
-from copy import copy
 from collections.abc import Iterator
 from datetime import datetime
 from decimal import Decimal
@@ -32,6 +32,7 @@ import openpyxl
 import openpyxl.drawing.image
 import psycopg
 import pytest
+from openpyxl.worksheet.cell_range import CellRange
 from openpyxl.worksheet.worksheet import Worksheet
 
 from abet_carga import constancia, forma_r18, r17
@@ -74,7 +75,6 @@ HUELLA = "Huella del archivo (SHA-256)"
 NO_LOGRADO = "El indicador aún no alcanza lo esperado, pero es una buena oportunidad para mejorar"
 LOGRADO = "¡Felicidades! Logró alcanzar el indicador. Lo animamos a seguir mejorando con nuevas iniciativas."
 AVISO_5_3 = "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual."
-FILAS_DE_LA_TABLA = range(43, 185)
 
 
 # Ayudas
@@ -104,24 +104,40 @@ def _libro(ruta: Path) -> openpyxl.Workbook:
     return openpyxl.load_workbook(ruta)
 
 
-def _tabla(hoja: Worksheet) -> list[tuple[Any, ...]]:
-    """Filas ocupadas de la tabla de estudiantes, de B a F."""
-    filas = [tuple(hoja.cell(fila, columna).value for columna in range(2, 7)) for fila in FILAS_DE_LA_TABLA]
-    return [fila for fila in filas if any(valor is not None for valor in fila)]
+def _matriz(hoja: Worksheet) -> tuple[list[str], list[tuple[Any, ...]]]:
+    """Encabezados de la tabla de estudiantes, de B en adelante, y sus filas hasta el primer código vacío de B."""
+    encabezado = next(fila for fila in range(1, hoja.max_row + 1) if hoja.cell(fila, 2).value == "CÓDIGO DEL ESTUDIANTE")
+    columnas = 0
+    while hoja.cell(encabezado, 2 + columnas).value is not None:
+        columnas += 1
+    encabezados = [hoja.cell(encabezado, 2 + columna).value for columna in range(columnas)]
+    filas = []
+    fila = encabezado + 1
+    while hoja.cell(fila, 2).value is not None:
+        filas.append(tuple(hoja.cell(fila, 2 + columna).value for columna in range(columnas)))
+        fila += 1
+    return encabezados, filas
 
 
-def _filas(hoja: Worksheet, desde: int, hasta: int) -> list[tuple[Any, ...]]:
-    """Filas de la tabla de estudiantes de la `desde` a la `hasta`, de B a F y sin la columna D, la del profesor."""
-    filas = [tuple(hoja.cell(fila, columna).value for columna in range(2, 7)) for fila in range(desde, hasta + 1)]
-    assert all(fila[2] is None for fila in filas), "la columna del profesor sigue vacía (D-12)"
-    return filas
+def _sin_so_ni_profesor(hoja: Worksheet) -> None:
+    """La matriz no trae las columnas SO ni PROFESOR de la tabla larga: ninguna celda de la hoja las nombra."""
+    assert [celda.coordinate for fila in hoja.iter_rows() for celda in fila
+            if str(celda.value).strip().upper() in ("SO", "PROFESOR")] == []
+
+
+def _vacio_fuera_de_la_matriz(hoja: Worksheet, referencia: str, *, hasta: int) -> None:
+    """Desde el encabezado hasta la fila `hasta`, ninguna celda de A a N fuera de la tabla tiene valor ni formato."""
+    tabla = CellRange(referencia)
+    con_algo = [hoja.cell(fila, columna).coordinate for fila in range(tabla.min_row, hasta + 1) for columna in range(1, 15)
+                if not (tabla.min_row <= fila <= tabla.max_row and tabla.min_col <= columna <= tabla.max_col)
+                and (hoja.cell(fila, columna).value is not None or hoja.cell(fila, columna).has_style)]
+    assert con_algo == []
 
 
 def _tabla_esperada(sin: str | None = None) -> list[tuple[Any, ...]]:
-    """La tabla de la 410 hecha a mano con los niveles de los datos sintéticos, por PI y por fila de origen."""
+    """La matriz de la 410 hecha a mano con los niveles de los datos sintéticos, un estudiante por fila de origen."""
     por_fila = sorted(NIVELES_410.items(), key=lambda par: par[1][0])
-    return [(5, pi, None, codigo, niveles[1 + i]) for i, pi in enumerate(PIS_410)
-            for codigo, niveles in por_fila if codigo != sin]
+    return [(codigo, *niveles[1:]) for codigo, niveles in por_fila if codigo != sin]
 
 
 def _textos(libro: openpyxl.Workbook) -> list[str]:
@@ -439,7 +455,7 @@ def test_br_r17_02_un_pi_sin_mediciones_calificadas_queda_sin_porcentaje_y_nunca
     assert [hoja[ref].value for ref in ("E24", "H24", "M24", "M25", "M26")] == [None, None, 0, 0, None]
     assert hoja["G24"].value == pytest.approx(0.8)
     assert _niveles(hoja)[0] == ("1.1", 0, 0, 0, 0, None, None)
-    assert [fila[4] for fila in _tabla(hoja)] == [None, None]
+    assert _matriz(hoja)[1] == [("99000431", None), ("99000432", None)]
 
 
 def test_br_r17_02_sin_nivel_esperado_ni_meta_el_r17_no_inventa_cifras(
@@ -486,8 +502,8 @@ def test_br_r17_02_sirve_para_otra_asignatura_con_un_solo_pi(
     assert [hoja[f"B{fila}"].value for fila in (17, 18, 19, 24, 25, 26)] == ["1.1", None, None, "1.1", None, None]
     assert hoja["E24"].value == pytest.approx(0.667) and hoja["E25"].value is None
     assert _niveles(hoja) == [("1.1", 0, 1, 1, 1, "2 de 3", pytest.approx(0.5)), (None,) * 7, (None,) * 7]
-    assert _tabla(hoja) == [(1, "1.1", None, "99000401", 3), (1, "1.1", None, "99000402", 4),
-                            (1, "1.1", None, "99000403", 2), (1, "1.1", None, "99000404", None)]
+    assert _matriz(hoja) == (["CÓDIGO DEL ESTUDIANTE", "PI 1.1"],
+                             [("99000401", 3), ("99000402", 4), ("99000403", 2), ("99000404", None)])
 
 
 def test_br_r17_02_un_plan_con_pi_de_dos_so_nombra_los_dos(
@@ -497,8 +513,8 @@ def test_br_r17_02_un_plan_con_pi_de_dos_so_nombra_los_dos(
     hoja = _libro(_generar(base, ids["dos_so"], tmp_path))[HOJA]
     assert hoja["B15"].value == "Student Outcome (SO) 2 y 7"
     assert [hoja[f"B{fila}"].value for fila in (17, 18, 19)] == ["2.1", "2.2", "7.1"]
-    assert [(so, pi) for so, pi, *_ in _tabla(hoja)] == [
-        (2, "2.1"), (2, "2.1"), (2, "2.2"), (2, "2.2"), (7, "7.1"), (7, "7.1")]
+    assert _matriz(hoja) == (["CÓDIGO DEL ESTUDIANTE", "PI 2.1", "PI 2.2", "PI 7.1"],
+                             [("99000411", 4, 3, 2), ("99000412", 1, 2, 3)])
 
 
 # BR-R17-03: denominador de calificados.
@@ -515,8 +531,8 @@ def test_br_r17_03_una_medicion_sin_evidencia_sale_del_denominador_y_no_del_tota
     # 5.2 sin la evidencia de 99000002: 6 de 10 calificados (60,0 %) y 6 de 11 sobre el total (54,5 %).
     assert hoja["E25"].value == pytest.approx(0.6)
     assert _niveles(hoja)[1] == ("5.2", 1, 3, 3, 3, "6 de 10", pytest.approx(0.545))
-    sin_evidencia = [fila for fila in _tabla(hoja) if fila[1] == "5.2" and fila[3] == "99000002"]
-    assert sin_evidencia == [(5, "5.2", None, "99000002", None)]
+    # Su fila sigue en la matriz, con la celda del 5.2 vacía y las de 5.1 y 5.3 con su nivel.
+    assert [fila for fila in _matriz(hoja)[1] if fila[0] == "99000002"] == [("99000002", 4, None, 4)]
 
 
 # BR-R17-04: valores sin fórmulas en las filas fijas de la plantilla, con el logotipo.
@@ -766,10 +782,12 @@ def test_br_r17_07_el_correo_de_quien_sube_va_solo_en_la_hoja_constancia(r17_cor
     assert en_constancia == [f"Subido por {correo}"]
     assert not [c for fila in libro[HOJA].iter_rows() for c in fila if "@" in str(c.value or "")]
     hoja = libro[HOJA]
-    # Cambio del 2026-11-25 (spec 010). D10 lleva el nombre del profesor, y la columna D de la tabla de estudiantes sigue
-    # vacía, sin nombres de estudiantes ni de profesores (BR-R17-07 y BR-R17-14).
+    # Cambio del 2026-11-25 (spec 010). D10 lleva el nombre del profesor, y desde la matriz del 2026-12-14 la tabla de
+    # estudiantes no tiene columna PROFESOR, así que el nombre queda solo en D10 (BR-R17-07 y BR-R17-14).
     assert hoja["D10"].value == "Profesor Inventado Cuatrocientos Diez"
-    assert all(hoja[f"D{fila}"].value is None for fila in FILAS_DE_LA_TABLA)
+    _sin_so_ni_profesor(hoja)
+    assert [celda.coordinate for fila in hoja.iter_rows(min_row=42) for celda in fila
+            if isinstance(celda.value, str) and "Profesor" in celda.value] == []
     # Ni la hoja del reporte ni las propiedades ni otra parte del zip, salvo la hoja «Constancia» (sheet2.xml).
     fuera_de_la_constancia = b"".join(datos for nombre, datos in _partes(r17_correcto).items()
                                       if nombre != "xl/worksheets/sheet2.xml")
@@ -787,98 +805,142 @@ def test_br_r17_07_ninguna_hoja_trae_nombres_del_export(r17_con_error: Path) -> 
     assert not [nombre for nombre in nombres for texto in textos if nombre in texto]
 
 
-# BR-R17-08: tabla de estudiantes, ampliada sobre las 142 filas de la plantilla.
-
-def test_br_r17_08_la_tabla_trae_una_fila_por_medicion_por_pi_y_fila_de_origen(r17_correcto: Path) -> None:
-    hoja = _libro(r17_correcto)[HOJA]
-    assert _tabla(hoja) == _tabla_esperada()
-    assert all(hoja.cell(fila, 2).value is not None for fila in range(43, 76))
-    assert all(hoja.cell(fila, columna).value is None for fila in range(76, 185) for columna in range(2, 7))
-    assert hoja.tables["Tabla26"].ref == "B42:F184"
-
-
-def test_br_r17_08_con_el_export_con_error_la_tabla_trae_30_filas_sin_99000002(r17_con_error: Path) -> None:
-    tabla = _tabla(_libro(r17_con_error)[HOJA])
-    assert len(tabla) == 30 and tabla == _tabla_esperada(sin="99000002")
-
-
-def test_br_r17_08_la_tabla_trae_las_mismas_filas_de_v_tabla_maestra_pi(
-    r17_con_error: Path, base_con_error: tuple[Any, dict[str, int]],
-) -> None:
-    base, _ids = base_con_error
-    maestra = _consulta(
-        base,
-        'SELECT "SO", "PI", "PROFESOR", "CÓDIGO DEL ESTUDIANTE", "CALIFICACIÓN" FROM abet.v_tabla_maestra_pi '
-        'WHERE "CÓDIGO DEL CURSO" = %s AND "SECCIÓN" = %s',
-        ("450002", "410"),
-    )
-    assert Counter(_tabla(_libro(r17_con_error)[HOJA])) == Counter(maestra)
-
-
-def test_br_r17_08_142_mediciones_llenan_la_tabla_hasta_la_fila_184(
-    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
-) -> None:
-    base, ids = base_410
-    hoja = _libro(_generar(base, ids["142"], tmp_path))[HOJA]
-    assert len(_tabla(hoja)) == 142
-    assert (hoja["E43"].value, hoja["E184"].value) == ("99000501", "99000642")
-    assert hoja.tables["Tabla26"].ref == "B42:F184" and hoja["E185"].value is None
-
-
-def test_br_r17_08_143_mediciones_amplian_la_tabla_una_fila_hacia_abajo(
-    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
-) -> None:
-    base, ids = base_410
-    hoja = _libro(_generar(base, ids["143"], tmp_path))[HOJA]
-    assert len(_filas(hoja, 43, 185)) == 143
-    assert (hoja["E43"].value, hoja["E185"].value, hoja["E186"].value) == ("99000701", "99000843", None)
-    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F185", "B42:F185")
-
-
 def _estilo(celda: Any) -> tuple[Any, ...]:
     """Formato de una celda como texto, porque los estilos de openpyxl no se comparan entre sí con ==."""
     return tuple(repr(parte) for parte in (celda.number_format, celda.font, celda.fill, celda.border, celda.alignment,
                                            celda.protection))
 
 
-def test_br_r17_08_cinco_pi_con_40_estudiantes_generan_200_filas_con_el_formato_de_la_ultima(
+# BR-R17-08: tabla de estudiantes como matriz (2026-12-14), del tamaño exacto de la carga.
+
+def test_br_r17_08_la_tabla_es_una_matriz_con_una_fila_por_estudiante_y_una_columna_por_pi(r17_correcto: Path) -> None:
+    hoja = _libro(r17_correcto)[HOJA]
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", "PI 5.1", "PI 5.2", "PI 5.3"]
+    assert filas == _tabla_esperada()
+    # Lo que no debe pasar: un código repetido, las columnas SO y PROFESOR, filas de más con borde ni columnas sobrantes.
+    codigos = [fila[0] for fila in filas]
+    assert len(codigos) == len(set(codigos)) == 11
+    _sin_so_ni_profesor(hoja)
+    tabla = hoja.tables["Tabla26"]
+    assert (tabla.ref, tabla.autoFilter.ref) == ("B42:E53", "B42:E53")
+    assert [columna.name for columna in tabla.tableColumns] == encabezados
+    assert list(hoja.tables) == ["Tabla26"] and tabla.tableStyleInfo.name == "TableStyleLight10"
+    _vacio_fuera_de_la_matriz(hoja, "B42:E53", hasta=185)
+
+
+def test_br_r17_08_la_matriz_conserva_el_formato_de_la_plantilla_con_encabezados_ajustados(
+    r17_correcto: Path,
+) -> None:
+    hoja = _libro(r17_correcto)[HOJA]
+    plantilla = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    assert hoja.row_dimensions[42].height == 30
+    for columna in "BCDE":
+        alineacion = hoja[f"{columna}42"].alignment
+        assert alineacion.wrap_text and alineacion.vertical == "center" and alineacion.horizontal == "center"
+    # Los bordes y la letra salen de B42 (código) y de F42 (cada PI) de la plantilla. Se comparan como texto porque los
+    # estilos de openpyxl no se comparan entre sí con ==.
+    assert repr(hoja["B42"].border) == repr(plantilla["B42"].border) and repr(hoja["C42"].border) == repr(plantilla["F42"].border)
+    assert repr(hoja["B42"].font) == repr(plantilla["B42"].font) and repr(hoja["E42"].font) == repr(plantilla["F42"].font)
+    for fila in range(43, 54):
+        assert repr(hoja[f"B{fila}"].border) == repr(plantilla["B43"].border)
+        for columna in "CDE":
+            assert repr(hoja[f"{columna}{fila}"].border) == repr(plantilla["F43"].border)
+            assert hoja[f"{columna}{fila}"].alignment.horizontal == "center"
+    # No se tocan los anchos de las columnas.
+    assert {c: hoja.column_dimensions[c].width for c in "BDEF"} == {c: plantilla.column_dimensions[c].width for c in "BDEF"}
+
+
+def test_br_r17_08_con_el_export_con_error_la_tabla_trae_10_filas_sin_99000002(r17_con_error: Path) -> None:
+    hoja = _libro(r17_con_error)[HOJA]
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", "PI 5.1", "PI 5.2", "PI 5.3"]
+    assert len(filas) == 10 and filas == _tabla_esperada(sin="99000002")
+    assert "99000002" not in [fila[0] for fila in filas]
+    _sin_so_ni_profesor(hoja)
+    _vacio_fuera_de_la_matriz(hoja, "B42:E52", hasta=185)
+
+
+def test_br_r17_08_la_matriz_trae_los_mismos_pares_de_v_tabla_maestra_pi(
+    r17_con_error: Path, base_con_error: tuple[Any, dict[str, int]],
+) -> None:
+    base, _ids = base_con_error
+    maestra = _consulta(
+        base,
+        'SELECT "PI", "CÓDIGO DEL ESTUDIANTE", "CALIFICACIÓN" FROM abet.v_tabla_maestra_pi '
+        'WHERE "CÓDIGO DEL CURSO" = %s AND "SECCIÓN" = %s',
+        ("450002", "410"),
+    )
+    encabezados, filas = _matriz(_libro(r17_con_error)[HOJA])
+    pares = [(encabezado.removeprefix("PI "), fila[0], nivel) for fila in filas
+             for encabezado, nivel in zip(encabezados[1:], fila[1:], strict=True)]
+    assert len(maestra) == 30
+    assert Counter(pares) == Counter(maestra)
+
+
+def test_br_r17_08_142_estudiantes_llenan_la_tabla_hasta_la_fila_184(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    hoja = _libro(_generar(base, ids["142"], tmp_path))[HOJA]
+    _, filas = _matriz(hoja)
+    assert len(filas) == 142 and all(fila[1] == 3 for fila in filas)
+    assert (hoja["B43"].value, hoja["B184"].value) == ("99000501", "99000642")
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:C184", "B42:C184")
+    _vacio_fuera_de_la_matriz(hoja, "B42:C184", hasta=190)
+
+
+def test_br_r17_08_143_estudiantes_amplian_la_tabla_una_fila_hacia_abajo(
+    base_410: tuple[Any, dict[str, int]], tmp_path: Path,
+) -> None:
+    base, ids = base_410
+    hoja = _libro(_generar(base, ids["143"], tmp_path))[HOJA]
+    _, filas = _matriz(hoja)
+    assert len(filas) == 143
+    assert (hoja["B43"].value, hoja["B185"].value, hoja["B186"].value) == ("99000701", "99000843", None)
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:C185", "B42:C185")
+    _vacio_fuera_de_la_matriz(hoja, "B42:C185", hasta=190)
+
+
+def test_br_r17_08_cinco_pi_con_40_estudiantes_dan_40_filas_y_cinco_columnas_de_pi(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
     ruta = _generar(base, ids["cinco_pi_40"], tmp_path)
     libro = _libro(ruta)
     hoja = libro[HOJA]
-    # Con cinco PI, la tabla de la plantilla baja cuatro filas, así que va de la 46 a la 188 y se amplía hasta la 246.
+    # Con cinco PI, la tabla de la plantilla baja cuatro filas: el encabezado queda en la 46 y los estudiantes van hasta la 86.
     tabla = hoja.tables["Tabla26"]
-    assert (tabla.ref, tabla.autoFilter.ref) == ("B46:F246", "B46:F246")
-    esperada = [(int(pi[0]), pi, None, str(99001401 + i), 1 + (i + j) % 4)
-                for j, pi in enumerate(PIS_5) for i in range(40)]
-    assert _filas(hoja, 47, 246) == esperada
-    assert hoja["E247"].value is None and not hoja["E247"].has_style
-    # Las filas nuevas, de la 189 a la 246, copian el formato de la última fila de la plantilla, la 188.
-    for fila in (189, 190, 217, 246):
-        for columna in range(2, 7):
-            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(188, columna)), (fila, columna)
-    assert hoja["B189"].border.bottom.style is None and hoja["B189"].border.top.style == "thin"
-    # Las filas de la plantilla conservan el suyo y el libro vuelve a abrirse y a guardarse sin error.
-    assert hoja["B47"].border.bottom.style == "thin" and hoja["B188"].border.bottom.style is None
+    assert (tabla.ref, tabla.autoFilter.ref) == ("B46:G86", "B46:G86")
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in PIS_5)]
+    assert filas == [(str(99001401 + i), *(1 + (i + j) % 4 for j in range(5))) for i in range(40)]
+    assert [columna.name for columna in tabla.tableColumns] == encabezados
+    _sin_so_ni_profesor(hoja)
+    # La zona vieja de la tabla, hasta la fila 188, queda sin valor ni formato fuera de la matriz.
+    _vacio_fuera_de_la_matriz(hoja, "B46:G86", hasta=190)
+    assert hoja.row_dimensions[46].height == 30 and hoja["B86"].border.bottom.style == "thin"
+    assert _estilo(hoja["B47"]) == _estilo(hoja["B86"]) and _estilo(hoja["C47"]) == _estilo(hoja["G86"])
+    # El libro vuelve a guardarse y a abrirse sin error.
     libro.save(tmp_path / "otra_vez.xlsx")
-    assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B46:F246"
-    assert libro.sheetnames[-1] == "Constancia"
+    otra_vez = openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")
+    assert otra_vez[HOJA].tables["Tabla26"].ref == "B46:G86" and libro.sheetnames[-1] == "Constancia"
+    assert _matriz(otra_vez[HOJA]) == (encabezados, filas)
 
 
-def test_br_r17_08_un_pi_con_300_estudiantes_generan_300_filas_en_orden(
+def test_br_r17_08_un_pi_con_300_estudiantes_dan_300_filas_en_orden(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
     hoja = _libro(_generar(base, ids["un_pi_300"], tmp_path))[HOJA]
-    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F342", "B42:F342")
-    esperada = [(1, "1.1", None, str(99001001 + i), 1 + i % 4) for i in range(300)]
-    assert _filas(hoja, 43, 342) == esperada
-    assert hoja["E343"].value is None and not hoja["E343"].has_style
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:C342", "B42:C342")
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", "PI 1.1"]
+    assert filas == [(str(99001001 + i), 1 + i % 4) for i in range(300)]
+    _vacio_fuera_de_la_matriz(hoja, "B42:C342", hasta=350)
     for fila in (185, 342):
-        for columna in range(2, 7):
-            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(184, columna)), (fila, columna)
+        for columna in range(2, 4):
+            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(43, columna)), (fila, columna)
 
 
 def test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca(
@@ -893,10 +955,10 @@ def test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabla_a_240_filas(
+def test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_dan_40_filas_hasta_la_columna_h(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
-    """BR-R17-08 (2026-12-07). El 450002 de Ambiental mide seis PI (4.1 a 5.3) y el libro los trae completos."""
+    """BR-R17-08 (2026-12-07 y matriz del 2026-12-14). El 450002 de Ambiental mide seis PI (4.1 a 5.3) y el libro los trae completos."""
     base, ids = base_410
     ruta = _generar(base, ids["seis_pi"], tmp_path)
     libro = _libro(ruta)
@@ -906,25 +968,25 @@ def test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_tabl
     assert tuple(hoja[f"K{fila}"].value for fila in range(32, 38)) == PIS_6
     assert not any(hoja.row_dimensions[fila].hidden for fila in range(17, 23))
     assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E27:F32", "M29"}
-    # La tabla de la plantilla baja seis filas, así que va de la 48 a la 190 y se amplía hasta la 288.
+    # La tabla de la plantilla baja seis filas: el encabezado queda en la 48, los estudiantes van hasta la 88 y la
+    # última columna es la H, que cabe bajo B38:I38.
     tabla = hoja.tables["Tabla26"]
-    assert (tabla.ref, tabla.autoFilter.ref) == ("B48:F288", "B48:F288")
-    esperada = [(int(pi[0]), pi, None, str(99001451 + i), 1 + (i + j) % 4)
-                for j, pi in enumerate(PIS_6) for i in range(40)]
-    assert _filas(hoja, 49, 288) == esperada
-    assert hoja["E289"].value is None and not hoja["E289"].has_style
-    for fila in (191, 192, 288):
-        for columna in range(2, 7):
-            assert _estilo(hoja.cell(fila, columna)) == _estilo(hoja.cell(190, columna)), (fila, columna)
+    assert (tabla.ref, tabla.autoFilter.ref) == ("B48:H88", "B48:H88")
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in PIS_6)]
+    assert filas == [(str(99001451 + i), *(1 + (i + j) % 4 for j in range(6))) for i in range(40)]
+    _sin_so_ni_profesor(hoja)
+    _vacio_fuera_de_la_matriz(hoja, "B48:H88", hasta=195)
+    assert hoja.row_dimensions[48].height == 30
     # Los recuadros de causas y de acciones bajan seis filas y siguen alineados con las frecuencias, que acaban en la 37.
     assert str(hoja["B35"].value).startswith("PI 2.1 ·") and str(hoja["B40"].value).startswith("PI 2.1 ·")
     libro.save(tmp_path / "otra_vez.xlsx")
-    assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B48:F288"
+    assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B48:H88"
     assert libro.sheetnames[-1] == "Constancia"
 
 
 @pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice no está instalado")
-def test_br_r17_08_libreoffice_abre_y_convierte_un_libro_con_la_tabla_ampliada(
+def test_br_r17_08_libreoffice_abre_y_convierte_un_libro_con_la_matriz(
     base_410: tuple[Any, dict[str, int]], tmp_path: Path,
 ) -> None:
     base, ids = base_410
@@ -935,7 +997,9 @@ def test_br_r17_08_libreoffice_abre_y_convierte_un_libro_con_la_tabla_ampliada(
     resultado = subprocess.run(comando, capture_output=True, text=True, timeout=180, check=False)
     assert resultado.returncode == 0, resultado.stderr
     convertido = openpyxl.load_workbook(salida / ruta.name)[HOJA]
-    assert [convertido.cell(fila, 5).value for fila in (47, 246)] == ["99001401", "99001440"]
+    assert [convertido.cell(fila, 2).value for fila in (47, 86)] == ["99001401", "99001440"]
+    assert [convertido.cell(46, columna).value for columna in range(2, 8)] == [
+        "CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in PIS_5)]
 
 
 def test_br_r17_08_un_plan_de_cuatro_pi_amplia_los_bloques_y_la_tabla(
@@ -948,25 +1012,48 @@ def test_br_r17_08_un_plan_de_cuatro_pi_amplia_los_bloques_y_la_tabla(
     assert tuple(hoja[f"B{fila}"].value for fila in range(25, 29)) == pis
     assert tuple(hoja[f"K{fila}"].value for fila in range(30, 34)) == pis
     assert {str(rango.sqref) for rango in hoja.conditional_formatting} == {"E25:F28", "M27"}
-    assert hoja.tables["Tabla26"].ref == "B44:F186"
+    # Un estudiante con cuatro PI: el encabezado en la fila 44, una fila de datos y las columnas B a F.
+    assert hoja.tables["Tabla26"].ref == "B44:F45"
+    assert _matriz(hoja) == (["CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in pis)], [("99000421", 3, 3, 3, 3)])
+    _vacio_fuera_de_la_matriz(hoja, "B44:F45", hasta=190)
 
 
-def test_br_r17_08_ampliar_tabla_copia_alto_y_columnas_de_la_ultima_fila_y_no_toca_una_tabla_que_cabe() -> None:
+def _mediciones(*filas: tuple[str, str, int | None]) -> list[dict[str, Any]]:
+    return [{"so_numero": int(pi[0]), "pi": pi, "estudiante": estudiante, "nivel_original": nivel}
+            for pi, estudiante, nivel in filas]
+
+
+def test_br_r17_08_matriz_ordena_por_primera_aparicion_deja_vacia_la_celda_sin_nivel_y_borra_la_tabla_vieja() -> None:
     hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
-    hoja.row_dimensions[184].height = 21.0
-    hoja["H184"]._style = copy(hoja["H43"]._style)
-    r17.ampliar_tabla(hoja, 142)
-    assert hoja.tables["Tabla26"].ref == "B42:F184" and 185 not in hoja.row_dimensions and not hoja["B185"].has_style
-    r17.ampliar_tabla(hoja, 145)
-    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:F187", "B42:F187")
-    for fila in (185, 186, 187):
-        assert hoja.row_dimensions[fila].height == 21.0
-        assert _estilo(hoja[f"H{fila}"]) == _estilo(hoja["H43"]) and _estilo(hoja[f"B{fila}"]) == _estilo(hoja["B184"])
-        assert not hoja[f"A{fila}"].has_style and not hoja[f"G{fila}"].has_style
-    assert 188 not in hoja.row_dimensions and not hoja["B188"].has_style
-    # Pedir menos mediciones después no recorta una tabla que ya se amplió.
-    r17.ampliar_tabla(hoja, 10)
-    assert hoja.tables["Tabla26"].ref == "B42:F187"
+    # Los estudiantes van en el orden de su primera aparición: 99000012 abre la lista aunque 99000011 sea el menor.
+    r17._matriz(hoja, _mediciones(
+        ("2.1", "99000012", 4), ("2.1", "99000011", None), ("2.1", "99000013", 2),
+        ("2.2", "99000011", 3), ("2.2", "99000012", 1), ("2.2", "99000013", None)))
+    encabezados, filas = _matriz(hoja)
+    assert encabezados == ["CÓDIGO DEL ESTUDIANTE", "PI 2.1", "PI 2.2"]
+    assert filas == [("99000012", 4, 1), ("99000011", None, 3), ("99000013", 2, None)]
+    assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == ("B42:D45", "B42:D45")
+    assert [columna.name for columna in hoja.tables["Tabla26"].tableColumns] == encabezados
+    assert [columna.id for columna in hoja.tables["Tabla26"].tableColumns] == [1, 2, 3]
+    assert hoja["C44"].value is None and hoja["C44"].has_style and hoja["C44"].data_type != "f"
+    _sin_so_ni_profesor(hoja)
+    _vacio_fuera_de_la_matriz(hoja, "B42:D45", hasta=184)
+    # Una sola tabla en la hoja, y el libro sale y vuelve a abrirse con ella.
+    libro = hoja.parent
+    libro.save(io.BytesIO())
+    assert list(hoja.tables) == ["Tabla26"]
+
+
+def test_br_r17_08_matriz_con_un_codigo_hostil_lo_guarda_como_texto_y_sin_cargas_deja_solo_el_encabezado() -> None:
+    hoja = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    r17._matriz(hoja, _mediciones(("1.1", "=1+1", 3)))
+    assert hoja["B43"].data_type == "s" and hoja["B43"].value == "=1+1" and hoja["B43"].quotePrefix
+    vacia = openpyxl.load_workbook(r17.PLANTILLA)[HOJA]
+    r17._matriz(vacia, [])
+    assert _matriz(vacia) == (["CÓDIGO DEL ESTUDIANTE"], [])
+    assert vacia.tables["Tabla26"].ref == "B42:B43"
+    _sin_so_ni_profesor(vacia)
+    _vacio_fuera_de_la_matriz(vacia, "B42:B43", hasta=184)
 
 
 # BR-R17-09: hoja «Constancia».

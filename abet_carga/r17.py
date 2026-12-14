@@ -33,15 +33,17 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
 5. El autor y el último autor dicen «ABET_SIS_MED», y la fecha de creación es la de la generación
    (BR-R17-07). El correo de quien sube la carga va solo en la hoja «Constancia» (valor provisional
    de D-12).
-6. El libro amplía los bloques y las frecuencias cuando la carga tiene de cuatro a seis PI, y la tabla de estudiantes
-   (Tabla26, 142 filas en la plantilla) hacia abajo cuando la carga tiene más de 142 mediciones, con el formato de su
-   última fila, el rango de la tabla y el de su filtro (BR-R17-08, propuesta del 2026-12-06, y seis PI desde el
-   2026-12-07, porque el 450002 de Ambiental mide los seis de los SO 4 y 5). Solo una carga con más de seis PI lanza
-   SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de mediciones corta la
-   consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20) y la carga a seis PI, que suman
-   30 000 filas como máximo, un tamaño que Excel y LibreOffice abren sin problema. La hoja de la plantilla no
-   tiene otro objeto que apunte a las filas de la tabla, que es el último bloque de la hoja, y plantillas/README.md lo
-   documenta.
+6. El libro amplía los bloques y las frecuencias cuando la carga tiene de cuatro a seis PI. La tabla de estudiantes
+   (Tabla26) es una matriz desde el 2026-12-14 (BR-R17-08): una fila por estudiante, en el orden de su primera
+   aparición en la carga, con el código en la columna B una sola vez y, de la C en adelante, una columna por PI de la
+   carga con el encabezado «PI 4.1» y el nivel de cada estudiante, vacía si el PI no tiene evidencia. Ya no lleva las
+   columnas SO ni PROFESOR. _matriz() borra la Tabla26 de la plantilla (B42:F184, 142 filas vacías), crea otra del
+   tamaño exacto con el mismo nombre y estilo, y deja sin valor ni formato lo que la tabla vieja ocupaba y la matriz no.
+   Con seis PI llega a la columna H, que cabe bajo B38:I38. Solo una carga con más de seis PI lanza
+   SeccionSuperaPlantilla, el 422 de la API, para evitar un reporte truncado. Ningún tope de estudiantes corta la
+   consulta, porque el lector ya limita cada archivo a 5 000 filas de datos (J-20), un tamaño que Excel y LibreOffice
+   abren sin problema. La hoja de la plantilla no tiene otro objeto que apunte a las filas de la tabla, que es el
+   último bloque de la hoja, y plantillas/README.md lo documenta.
 7. B6 dice «Carrera de» más abet.carrera.nombre de la carrera de la carga, leída por abet.carga.carrera_id, y es
    la única celda de la plantilla que nombra una carrera (BR-R17-13, spec 008).
 8. La hoja «Constancia» va al final y repite la constancia de constancia.armar(), con la frase fija
@@ -103,8 +105,11 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.drawing.image import Image
 from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles.cell_style import StyleArray
 from openpyxl.utils import get_column_letter, range_boundaries
 from openpyxl.worksheet.cell_range import CellRange
+from openpyxl.worksheet.filters import AutoFilter
+from openpyxl.worksheet.table import Table, TableColumn
 from openpyxl.worksheet.worksheet import Worksheet
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
@@ -119,11 +124,9 @@ AUTOR = "ABET_SIS_MED"
 FILAS_DEL_BLOQUE_I = (17, 18, 19)
 FILAS_DEL_BLOQUE_II = (24, 25, 26)
 FILAS_DE_FRECUENCIAS = (29, 30, 31)
-PRIMERA_FILA_DE_LA_TABLA = 43
-# Las filas de la tabla que trae la plantilla, de la 43 a la 184. Una carga con más mediciones la amplía hacia abajo.
-MEDICIONES_DE_LA_PLANTILLA = 142
 TABLA = "Tabla26"
 TOPE_DE_PI = 6
+ALTO_DEL_ENCABEZADO_DE_LA_TABLA = 30
 # Lo que la fila «Hoja» de la hoja «Constancia» muestra para un export de texto, que no tiene hoja (spec 003, US-34).
 SIN_HOJA = "Sin hoja (export de texto)"
 FRASE_FINAL = ("Los números de este R-17 los calcula el sistema desde la carga registrada, "
@@ -217,7 +220,7 @@ SELECT c.estado, (SELECT count(*) FROM abet.v_r17_por_pi v WHERE v.carga_id = c.
 FROM abet.carga c
 WHERE c.carga_id = %s
 """
-# BR-R17-08. Todas las mediciones de la carga, sin tope, porque la tabla se amplía hacia abajo.
+# BR-R17-08. Todas las mediciones de la carga, sin tope, que _matriz() pasa a una fila por estudiante y una columna por PI.
 _MEDICIONES = """
 SELECT p.so_numero, p.codigo AS pi, e.codigo AS estudiante, m.nivel_original
 FROM abet.medicion m
@@ -448,8 +451,7 @@ def _libro(
     _frecuencias(hoja, filas, filas_extra)
     if recuadros is not None:
         aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
-    ampliar_tabla(hoja, len(mediciones))
-    _tabla(hoja, mediciones, desplazamiento=2 * filas_extra)
+    _matriz(hoja, mediciones)
     _hoja_constancia(libro.create_sheet("Constancia"), cuerpo, provisional)
     _propiedades(libro, filas[0], provisional)
     return libro
@@ -510,30 +512,60 @@ def _insertar_filas(hoja: Worksheet, inicio: int, cantidad: int) -> None:
         tabla.autoFilter.ref = tabla.ref
 
 
-def ampliar_tabla(hoja: Worksheet, mediciones: int) -> None:
-    """Amplía Tabla26 hacia abajo hasta que quepan las mediciones, sin tocar una tabla que ya cabe (BR-R17-08).
+def _matriz(hoja: Worksheet, mediciones: list[dict[str, Any]]) -> None:
+    """Reemplaza Tabla26 por la matriz de estudiantes por PI, del tamaño exacto de la carga (BR-R17-08).
 
-    La tabla es el último bloque de la hoja, así que sus filas nuevas no desplazan nada. Cada fila nueva copia el estilo
-    de las celdas con estilo de la última fila de la tabla en la plantilla, de la columna A a la última de la hoja, y su
-    alto, y Tabla26.ref y su filtro pasan a cubrirlas. Ningún formato condicional, validación, área de impresión, nombre
-    definido o fórmula de la plantilla llega a esas filas (tests/test_plantilla_r17.py lo comprueba), así que ninguno se
-    extiende.
+    Encabezado en la fila de la tabla de la plantilla (42, más 2 por cada fila extra de los bloques): B dice «CÓDIGO DEL
+    ESTUDIANTE» y de la C en adelante hay un encabezado «PI x.y» por PI, en el orden en que llegan las mediciones, que es
+    el de (so_numero, numero). Cada estudiante tiene una fila, en el orden de su primera aparición, con su código en B y
+    su nivel original en la columna de cada PI, o la celda vacía si no tiene evidencia. La tabla vieja se borra y se crea
+    otra con el mismo nombre y estilo, con su filtro y sus columnas con los nombres exactos de los encabezados, porque si
+    no Excel repara el libro. Los estilos se copian de la plantilla antes de vaciar su zona, que va de B a J desde el
+    encabezado hasta la última fila de la plantilla (184 más lo que desplazan los bloques): lo que la matriz no ocupa
+    queda sin valor ni formato, sin filas vacías con borde debajo ni columnas sobrantes.
     """
-    tabla = hoja.tables[TABLA]
-    primera_columna, encabezado, ultima_columna, ultima = range_boundaries(tabla.ref)
-    nueva_ultima = encabezado + mediciones
-    if nueva_ultima <= ultima:
-        return
-    modelo = [celda for celda in hoja[ultima] if celda.has_style]
-    alto = hoja.row_dimensions[ultima].height if ultima in hoja.row_dimensions else None
-    for fila in range(ultima + 1, nueva_ultima + 1):
-        if alto is not None:
-            hoja.row_dimensions[fila].height = alto
-        for celda in modelo:
-            hoja.cell(fila, celda.column)._style = copy(celda._style)
-    tabla.ref = f"{get_column_letter(primera_columna)}{encabezado}:{get_column_letter(ultima_columna)}{nueva_ultima}"
-    if tabla.autoFilter is not None:
-        tabla.autoFilter.ref = tabla.ref
+    vieja = hoja.tables[TABLA]
+    _, encabezado, _, ultima_de_la_plantilla = range_boundaries(vieja.ref)
+    estilo_de_la_tabla = copy(vieja.tableStyleInfo)
+    estilo_del_encabezado_b, estilo_del_encabezado_pi = (copy(hoja.cell(encabezado, columna)._style) for columna in (2, 6))
+    estilo_del_dato_b, estilo_del_dato_pi = (copy(hoja.cell(encabezado + 1, columna)._style) for columna in (2, 6))
+    pis = list(dict.fromkeys(medicion["pi"] for medicion in mediciones))
+    estudiantes = list(dict.fromkeys(medicion["estudiante"] for medicion in mediciones))
+    fila_de = {estudiante: encabezado + 1 + indice for indice, estudiante in enumerate(estudiantes)}
+    columna_de = {pi: 3 + indice for indice, pi in enumerate(pis)}
+    ultima_fila = encabezado + max(1, len(estudiantes))
+    ultima_columna = 2 + len(pis)
+
+    del hoja.tables[TABLA]
+    for fila in range(encabezado, max(ultima_de_la_plantilla, ultima_fila) + 1):
+        for columna in range(2, max(10, ultima_columna) + 1):
+            celda = hoja.cell(fila, columna)
+            celda.value = None
+            celda._style = StyleArray()
+
+    encabezados = ["CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in pis)]
+    for columna, texto in enumerate(encabezados, start=2):
+        celda = hoja.cell(encabezado, columna)
+        celda._style = copy(estilo_del_encabezado_b if columna == 2 else estilo_del_encabezado_pi)
+        celda.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        _escribir(hoja, celda.coordinate, texto)
+    hoja.row_dimensions[encabezado].height = ALTO_DEL_ENCABEZADO_DE_LA_TABLA
+    for fila in range(encabezado + 1, ultima_fila + 1):
+        for columna in range(2, ultima_columna + 1):
+            celda = hoja.cell(fila, columna)
+            celda._style = copy(estilo_del_dato_b if columna == 2 else estilo_del_dato_pi)
+            celda.alignment = Alignment(horizontal="center")
+    for estudiante, fila in fila_de.items():
+        _escribir(hoja, f"B{fila}", estudiante)
+    for medicion in mediciones:
+        _escribir(hoja, f"{get_column_letter(columna_de[medicion['pi']])}{fila_de[medicion['estudiante']]}",
+                  medicion["nivel_original"])
+
+    referencia = f"B{encabezado}:{get_column_letter(ultima_columna)}{ultima_fila}"
+    nueva = Table(displayName=TABLA, name=TABLA, ref=referencia, autoFilter=AutoFilter(ref=referencia),
+                  tableStyleInfo=estilo_de_la_tabla)
+    nueva.tableColumns = [TableColumn(id=numero, name=texto) for numero, texto in enumerate(encabezados, start=1)]
+    hoja.add_table(nueva)
 
 
 def _rango_desplazado(referencia: str, inicio: int, cantidad: int) -> str:
@@ -733,13 +765,6 @@ def _logran(fila: dict[str, Any]) -> str | None:
     if fila["n_esperado_o_superior"] is None or fila["n_total"] == fila["n_sin_evidencia"]:
         return None
     return f"{fila['n_esperado_o_superior']} de {fila['n_total'] - fila['n_sin_evidencia']}"
-
-
-def _tabla(hoja: Worksheet, mediciones: list[dict[str, Any]], *, desplazamiento: int = 0) -> None:
-    for numero, medicion in enumerate(mediciones, start=PRIMERA_FILA_DE_LA_TABLA + desplazamiento):
-        valores = (medicion["so_numero"], medicion["pi"], medicion["estudiante"], medicion["nivel_original"])
-        for columna, valor in zip("BCEF", valores, strict=True):
-            _escribir(hoja, f"{columna}{numero}", valor)
 
 
 def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool) -> None:

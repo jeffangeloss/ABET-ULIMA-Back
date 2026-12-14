@@ -343,7 +343,9 @@ def test_el_conciliador_lee_un_r17_con_el_bloque_ampliado(tmp_path: Path) -> Non
     tabla = {pi: {"99500001": 3} for pi in pis}
     for numero, pi in enumerate(pis):
         hoja[f"B{25 + numero}"], hoja[f"E{25 + numero}"] = pi, 1
-        hoja[f"C{45 + numero}"], hoja[f"E{45 + numero}"], hoja[f"F{45 + numero}"] = pi, "99500001", 3
+        hoja.cell(44, 3 + numero).value, hoja.cell(45, 3 + numero).value = f"PI {pi}", 3
+    # La tabla es una matriz desde el 2026-12-14: el encabezado de la fila 44 y un estudiante en la 45.
+    hoja["B44"], hoja["B45"] = "CÓDIGO DEL ESTUDIANTE", "99500001"
     hoja["M25"], hoja["M26"], hoja["M27"] = 0, 4, 1
     libro.save(tmp_path / "R017_inventado.xlsx")
     libro.close()
