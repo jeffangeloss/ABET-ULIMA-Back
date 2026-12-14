@@ -40,7 +40,7 @@ SPECS_DE_LA_MATRIZ = ("007-experiencia-por-cuenta", CARPETA_008)
 TRAMOS = ("Catálogo", "Alcance", "Periodo", "Generador", "Carga", "R-17", "Avance", "Sistema visual", "Conciliación",
           "Ensayo", "Siembra", "Humo", "Guía", "Privacidad", "Cierre")
 ESTADOS = ("Con prueba", "Pendiente por decisión", "Pendiente de tarea", "Sin prueba", "Sin escenario", "Con huecos")
-PRUEBA_DEL_TOPE = "test_br_r17_08_142_mediciones_llenan_la_tabla_hasta_la_fila_184"
+PRUEBA_DEL_TOPE = "test_br_r17_08_142_estudiantes_llenan_la_tabla_hasta_la_fila_184"
 OCHO_CIFRAS = re.compile(r"(?<![0-9A-Za-z])[0-9]{8}(?![0-9A-Za-z])")
 CORREO = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 # Fechas inventadas de dos corridas, en milisegundos desde 1970 como las escribe Vitest.

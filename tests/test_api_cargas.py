@@ -45,9 +45,13 @@ AJENA = {"detail": "La sección no está a su cargo."}
 GUARDIA = ("El piloto solo admite códigos inventados, de 99000000 a 99999999. Revise la fila 4. "
            "No se guardó nada.")
 FALLA = "La carga no se completó y no se guardó ningún dato. Intente de nuevo."
-RECHAZO_FILA_3 = {
+RECHAZO_FUERA_DE_ESCALA = {
     "fila": 3, "pi": "5.2", "motivo": "NIVEL_FUERA_DE_ESCALA", "efecto": "RECHAZA_FILA",
-    "mensaje": "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.",
+    "mensaje": "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La carga no se publicó.",
+}
+RECHAZO_FILA_3 = {
+    "fila": 3, "pi": "5.2", "motivo": "NIVEL_NO_NUMERICO", "efecto": "RECHAZA_FILA",
+    "mensaje": "Fila 3, PI 5.2, valor que no es un nivel de 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.",
 }
 AVISO_5_3 = {
     "pi": "5.3", "motivo": "PUNTAJE_MAXIMO_DISTINTO", "efecto": "AVISO",
@@ -61,15 +65,16 @@ def _guardia(generador: ModuleType, tmp_path: Path) -> bytes:
 
 # BR-CARGA-15, BR-R17-10 y la confirmación de Jefferson del 2026-10-29 sobre los avisos de P4
 
-def test_br_carga_15_el_export_con_error_responde_201_con_su_rechazo_y_su_aviso(api: object) -> None:
+def test_br_carga_15_el_export_fuera_de_escala_responde_201_rechazada_con_fila_y_pi(api: object) -> None:
     respuesta = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.CON_ERROR), A.CON_ERROR)
     assert respuesta.status_code == 201
     cuerpo = respuesta.json()
     assert (cuerpo["estado"], cuerpo["filas_leidas"], cuerpo["filas_aceptadas"], cuerpo["filas_rechazadas"]) == (
-        "PUBLICADA", 11, 10, 1)
-    assert cuerpo["rechazos"] == [RECHAZO_FILA_3]
-    assert cuerpo["avisos"] == [AVISO_5_3]
-    assert cuerpo["subida_por"] == A.DOCENTE_410 and cuerpo["mensaje"] is None
+        "RECHAZADA", 11, 10, 1)
+    assert cuerpo["rechazos"] == [RECHAZO_FUERA_DE_ESCALA]
+    assert cuerpo["avisos"] == []
+    assert cuerpo["subida_por"] == A.DOCENTE_410
+    assert cuerpo["mensaje"] == "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     assert cuerpo["sha256"] == hashlib.sha256(A.archivo(A.CON_ERROR)).hexdigest()
     assert all("valor" not in r and "valor_leido" not in r for r in cuerpo["rechazos"] + cuerpo["avisos"])
     assert "9900000" not in respuesta.text and "Inventado" not in respuesta.text
@@ -302,7 +307,7 @@ def test_br_acceso_08_una_seccion_o_una_carga_que_no_existe_da_el_mismo_403(api:
 
 
 def test_br_acceso_08_el_coordinador_no_sube_en_el_corte_1_pero_lee_constancia_y_r17(api: object) -> None:
-    publicada = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.CON_ERROR), A.CON_ERROR).json()
+    publicada = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.SIN_NIVEL), A.SIN_NIVEL).json()
     coordinacion = api.sesion(A.COORDINACION)
     antes = api.conteos()
     subida = A.subir(coordinacion, api.seccion("410"), A.archivo(A.CORRECTO), A.CORRECTO)
@@ -340,7 +345,7 @@ def test_br_periodo_04_una_seccion_sin_plan_no_admite_la_subida(api: object) -> 
 
 def test_br_r17_06_09_el_r17_se_descarga_con_sus_cabeceras_y_su_hoja_constancia(api: object) -> None:
     cliente = api.sesion(A.DOCENTE_410)
-    carga_id = A.subir(cliente, api.seccion("410"), A.archivo(A.CON_ERROR), A.CON_ERROR).json()["carga_id"]
+    carga_id = A.subir(cliente, api.seccion("410"), A.archivo(A.SIN_NIVEL), A.SIN_NIVEL).json()["carga_id"]
     C.declarar(api.dueno, carga_id)
     respuesta = cliente.get(f"/api/cargas/{carga_id}/r17.xlsx")
     assert respuesta.status_code == 200
@@ -356,7 +361,7 @@ def test_br_r17_06_09_el_r17_se_descarga_con_sus_cabeceras_y_su_hoja_constancia(
 
 def test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo(api: object) -> None:
     cliente = api.sesion(A.DOCENTE_410)
-    carga_id = A.subir(cliente, api.seccion("410"), A.archivo(A.CON_ERROR), A.CON_ERROR).json()["carga_id"]
+    carga_id = A.subir(cliente, api.seccion("410"), A.archivo(A.SIN_NIVEL), A.SIN_NIVEL).json()["carga_id"]
     C.declarar(api.dueno, carga_id)
     respuesta = cliente.get(f"/api/cargas/{carga_id}/r17.xlsx")
     assert respuesta.status_code == 200
@@ -410,12 +415,20 @@ def test_br_r17_08_descarga_de_ambos_so_en_la_seccion_410(
     assert all(f"PI {pi}" in hoja[f"B{23 + 2 * n}"].value and f"PI {pi}" in hoja[f"B{28 + 2 * n}"].value for pi in pis)
     # Cada PI tiene un estudiante en cada nivel, así que hay 2 por PI en los niveles 1 y 2 y otros 2 en los 3 y 4.
     assert tuple(hoja[f"M{21 + n + desplazo}"].value for desplazo in range(3)) == (2 * n, 2 * n, 0.5)
-    primera, ultima = 37 + 2 * n, 37 + 2 * n + 4 * n
+    # La tabla de estudiantes es una matriz (2026-12-14): 4 estudiantes en 4 filas, una columna por PI, sin SO ni PROFESOR.
+    encabezado, ultima_columna = 36 + 2 * n, chr(ord("B") + n)
     assert (hoja.tables["Tabla26"].ref, hoja.tables["Tabla26"].autoFilter.ref) == (
-        (f"B{36 + 2 * n}:F{178 + 2 * n}",) * 2)
-    assert all(hoja[f"D{fila}"].value is None for fila in range(primera, ultima))
-    assert [hoja[f"C{fila}"].value for fila in range(primera, ultima)] == [pi for pi in pis for _ in range(4)]
-    assert hoja[f"E{ultima}"].value is None and libro.sheetnames[-1] == "Constancia"
+        (f"B{encabezado}:{ultima_columna}{encabezado + 4}",) * 2)
+    assert [hoja.cell(encabezado, columna).value for columna in range(2, 3 + n)] == [
+        "CÓDIGO DEL ESTUDIANTE", *(f"PI {pi}" for pi in pis)]
+    assert [tuple(hoja.cell(fila, columna).value for columna in range(2, 3 + n))
+            for fila in range(encabezado + 1, encabezado + 5)] == [
+        (str(99000101 + i), *(1 + (i + j) % 4 for j in range(n))) for i in range(4)]
+    assert all(hoja.cell(encabezado + 5, columna).value is None and not hoja.cell(encabezado + 5, columna).has_style
+               for columna in range(1, 15))
+    assert not [celda.coordinate for fila in hoja.iter_rows() for celda in fila
+                if str(celda.value).strip().upper() in ("SO", "PROFESOR")]
+    assert libro.sheetnames[-1] == "Constancia"
     assert all(celda.data_type != "f" for pagina in libro for fila in pagina.iter_rows() for celda in fila)
 
 
@@ -431,8 +444,8 @@ def test_br_r17_01_una_carga_rechazada_no_tiene_r17(api: object) -> None:
 
 @pytest.mark.parametrize("correo", [A.DOCENTE_410, A.COORDINACION])
 def test_br_r17_12_sin_declaracion_la_ruta_7_responde_409_sin_archivo_y_con_ella_200(api: object, correo: str) -> None:
-    carga_id = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.CON_ERROR),
-                       A.CON_ERROR).json()["carga_id"]
+    carga_id = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.SIN_NIVEL),
+                       A.SIN_NIVEL).json()["carga_id"]
     cliente = api.sesion(correo)
     respuesta = cliente.get(f"/api/cargas/{carga_id}/r17.xlsx")
     assert respuesta.status_code == 409 and respuesta.json() == PENDIENTE
@@ -457,7 +470,7 @@ def test_br_r17_12_el_409_de_no_publicada_manda_sobre_el_de_la_declaracion(api: 
 
 def test_toda_respuesta_de_la_api_lleva_cache_control_no_store(api: object) -> None:
     cliente = api.sesion(A.DOCENTE_410)
-    subida = A.subir(cliente, api.seccion("410"), A.archivo(A.CON_ERROR), A.CON_ERROR)
+    subida = A.subir(cliente, api.seccion("410"), A.archivo(A.SIN_NIVEL), A.SIN_NIVEL)
     carga_id = subida.json()["carga_id"]
     C.declarar(api.dueno, carga_id)
     respuestas = {
@@ -490,7 +503,7 @@ CAMPOS_DE_LA_LISTA = {
 }
 
 
-def _publicar(api: object, nombre: str = A.CON_ERROR, numero: str = "410", correo: str = A.DOCENTE_410) -> dict:
+def _publicar(api: object, nombre: str = A.SIN_NIVEL, numero: str = "410", correo: str = A.DOCENTE_410) -> dict:
     respuesta = A.subir(api.sesion(correo), api.seccion(numero), A.archivo(nombre), nombre)
     assert respuesta.status_code == 201, respuesta.text
     return respuesta.json()
@@ -627,7 +640,7 @@ def test_br_carga_20_una_seccion_que_no_existe_responde_el_mismo_403(api: object
 
 def test_br_carga_20_la_lista_va_de_la_mas_reciente_a_la_mas_antigua_con_los_campos_del_contrato(api: object) -> None:
     rechazada = _publicar(api, A.EXPORT_411)
-    anterior = _publicar(api, A.CON_ERROR)
+    anterior = _publicar(api, A.SIN_NIVEL)
     nueva = A.subir(api.sesion(A.DOCENTE_410), api.seccion("410"), A.archivo(A.CORRECTO), A.CORRECTO,
                     params={"reemplaza": str(anterior["carga_id"])}).json()
     lista = api.sesion(A.DOCENTE_410).get("/api/cargas")
@@ -647,7 +660,7 @@ def test_br_carga_20_la_lista_va_de_la_mas_reciente_a_la_mas_antigua_con_los_cam
 
 
 def test_br_carga_20_acceso_07_cada_rol_recibe_solo_las_cargas_de_su_alcance(api: object) -> None:
-    de_410 = _publicar(api, A.CON_ERROR)
+    de_410 = _publicar(api, A.SIN_NIVEL)
     de_411 = _publicar(api, A.EXPORT_411, "411", A.DOCENTE_411)
 
     def ids(correo: str, **opciones: object) -> list[int]:

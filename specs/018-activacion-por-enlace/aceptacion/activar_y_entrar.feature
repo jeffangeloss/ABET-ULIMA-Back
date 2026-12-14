@@ -28,7 +28,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
   @spec018 @corte1 @US-163 @SC-041
   Escenario: La activación correcta guarda la credencial, gasta el enlace y abre la sesión
     Cuando se envía POST /api/activacion con {"token": "T1", "contrasena": "Frase-larga-de-ejemplo-2026"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
     Y fija la cookie "abet_sesion" con HttpOnly, Secure, SameSite=Lax, Path=/ y Max-Age 43200
     Y fija la cookie "abet_hay_sesion=1"
     Y la respuesta lleva "Cache-Control" igual a "no-store"
@@ -68,7 +70,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
   @spec018 @corte1 @US-163 @SC-041
   Esquema del escenario: Una contraseña de 15 o de 128 caracteres se acepta
     Cuando se envía POST /api/activacion con T1 y una contraseña de "<largo>" caracteres
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
     Y el contador de PasswordHasher.hash marca 1 llamada
 
     Ejemplos:
@@ -93,7 +97,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
   Escenario: Tras un rechazo por las reglas el mismo enlace activa con una contraseña válida
     Dado que POST /api/activacion con T1 y una contraseña de 14 caracteres respondió 422
     Cuando se envía POST /api/activacion con T1 y la contraseña de prueba
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
     Y el enlace queda con usado_en distinto de nulo
 
   @spec018 @corte1 @US-163 @SC-041
@@ -121,7 +127,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
   @spec018 @corte1 @US-163 @SC-041
   Escenario: Una cookie de sesión inválida no impide activar
     Cuando se envía POST /api/activacion con T1, la contraseña de prueba y la cookie "abet_sesion" con el valor "no-es-una-sesion"
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
 
   @spec018 @corte1 @US-163 @SC-041
   Escenario: La credencial, el uso del enlace y la sesión van en una sola transacción
@@ -136,7 +144,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Dado la cuenta activa "coordinacion@example.invalid" con rol COORDINADOR y sin fila en acceso.credencial
     Y un enlace pendiente de esa cuenta con el token T2
     Cuando se envía POST /api/activacion con T2 y la contraseña de prueba
-    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR"}
+    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false}
     Y fija las cookies "abet_sesion" y "abet_hay_sesion=1"
 
   @spec018 @corte1 @US-163 @SC-041
@@ -144,7 +154,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Dado que "docente410@example.invalid" activó su cuenta con T1 y la contraseña de prueba
     Y cerró su sesión con DELETE /api/sesion
     Cuando envía POST /api/sesion con su correo y la contraseña de prueba
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
     Y fija "abet_sesion" y "abet_hay_sesion=1"
 
   @spec018 @corte1 @US-163 @SC-041
@@ -168,7 +180,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando "docente410@example.invalid" activa su cuenta con T1 y la contraseña de prueba
     Y cierra su sesión con DELETE /api/sesion
     Y envía POST /api/sesion con su correo y la contraseña de prueba
-    Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
+    Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
     Y la sesión que abrió la activación tiene creada_en posterior a los 5 fallos
 
   @spec018 @corte1 @US-163 @SC-041 @delegado_a_vitest
@@ -210,7 +224,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
 
   @spec018 @corte1 @US-163 @SC-041 @delegado_a_vitest
   Esquema del escenario: Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol
-    Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "<correo>", "rol": "<rol>"} y la ruta 2 simulada que responde el mismo usuario con su alcance
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "<correo>", "rol": "<rol>"} y la ruta 2 simulada que responde el mismo usuario con su alcance
+    Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "<correo>", "rol": "<rol>", "dicta_en_periodo_vigente": false} y la ruta 2 simulada que responde el mismo usuario con su alcance
     Cuando se escribe la contraseña de prueba en los dos campos y se pulsa "Activar cuenta"
     Entonces el Front pide la ruta 2 una sola vez y después de la ruta 27
     Y fija el usuario de la ruta 2 y navega con reemplazo a la pantalla "<pantalla>"
@@ -223,7 +239,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
 
   @spec018 @corte1 @US-163 @SC-041 @delegado_a_vitest
   Escenario: Si la ruta 2 falla después de activar, el Front usa el usuario de la ruta 27
-    Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"} y la ruta 2 simulada con un error de red
+    # Cambio del 2026-12-14 (llegada de quien dicta).
+    # Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"} y la ruta 2 simulada con un error de red
+    Dado la pantalla P11 con el enlace vigente, la ruta 27 simulada que responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true} y la ruta 2 simulada con un error de red
     Cuando se escribe la contraseña de prueba en los dos campos y se pulsa "Activar cuenta"
     Entonces el Front fija el usuario de la ruta 27 y navega con reemplazo a la pantalla "Mis secciones"
     Y la pantalla no muestra ningún mensaje de error

@@ -55,7 +55,7 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
     Ejemplos:
       | archivo                              | aceptadas | rechazadas | porcentajes                         |
       | sintetico_20262_450002_410.xlsx      | 11        | 0          | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 |
-      | export_inventado_410_con_error.xlsx  | 10        | 1          | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 |
+      | export_inventado_410_sin_nivel.xlsx  | 10        | 1          | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 |
 
   @US-26 @corte1 @spec003
   Esquema del escenario: Qué encabezados son de un PI
@@ -268,15 +268,16 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
 
     Ejemplos:
       | valor         | aceptadas | rechazadas | mediciones | porcentajes                            | resultado                                                                                  |
+      | 1             | 11        | 0          | 33         | 63,6 en 5.1, 54,5 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 1 |
+      | 2             | 11        | 0          | 33         | 63,6 en 5.1, 54,5 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 2 |
+      | 3             | 11        | 0          | 33         | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 3 |
+      | 4             | 11        | 0          | 33         | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 4 |
       | 3.00          | 11        | 0          | 33         | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 3 |
       | 3,00          | 11        | 0          | 33         | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 3 |
       | 4.0           | 11        | 0          | 33         | 63,6 en 5.1, 63,6 en 5.2 y 72,7 en 5.3 | la medición de 99000002 en el PI 5.2 tiene estado_evidencia "CALIFICADO" y nivel_original 4 |
       | 3.50          | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_NO_NUMERICO"     |
       | 1,000         | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_NO_NUMERICO"     |
       | Needs Grading | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_NO_NUMERICO"     |
-      | 0.00          | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA" |
-      | 19.00         | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA" |
-      | 75            | 10        | 1          | 30         | 60,0 en 5.1, 60,0 en 5.2 y 70,0 en 5.3 | el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA" |
 
   @US-29 @corte1 @spec003
   Esquema del escenario: El texto de un nivel dentro de un .xlsx
@@ -291,10 +292,28 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
       | 3.50  | 10        | 1          |
 
   @US-29 @corte1 @spec003
+  Esquema del escenario: Un nivel fuera de escala impide publicar el export
+    Dado una copia de "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv" cuya columna 5.2 trae "<valor>" entre comillas en la fila 3
+    Cuando el profesor sube esa copia a la sección 410
+    Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
+    Y el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA"
+    Y abet.carga_fila y abet.medicion no tienen filas de esa carga
+    Y la sección 410 no tiene ninguna carga "PUBLICADA"
+
+    Ejemplos:
+      | valor |
+      | 0     |
+      | 5     |
+      | -1    |
+      | 0.00  |
+      | 19.00 |
+      | 75    |
+
+  @US-29 @corte1 @spec003
   Escenario: Un nivel con miles de cifras no deja la carga en 500
     Dado una copia de "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv" cuya columna 5.2 trae un texto de 5000 cifras en la fila 3
     Cuando el profesor sube esa copia a la sección 410
-    Entonces la respuesta es 201 y su cuerpo trae estado "PUBLICADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
+    Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA", filas_leidas 11, filas_aceptadas 10 y filas_rechazadas 1
     Y el cuerpo de la respuesta trae el rechazo con fila 3, PI "5.2", motivo "NIVEL_FUERA_DE_ESCALA"
 
   # US-30: Cotejar la sección con el nombre del export de texto
@@ -465,7 +484,7 @@ Característica: El export real de Blackboard en .xlsx, .csv y .xls
   Escenario: Niveles sobre 100 con un estudiante sin nota se rechazan por fila y no como un archivo sin niveles
     Dado una copia de "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-35-59.csv" con "75" en las columnas 5.1, 5.2 y 5.3 de sus 11 filas salvo la fila 12, que las trae vacías
     Cuando el profesor sube esa copia a la sección 410
-    Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA" y el mensaje "Ninguna fila se pudo aceptar. La carga no se publicó."
+    Entonces la respuesta es 201 y su cuerpo trae estado "RECHAZADA" y el mensaje "La carga no se publicó porque contiene niveles fuera de la escala de 1 a 4."
     Y la carga queda en estado "RECHAZADA" con filas_leidas 11, filas_aceptadas 1, filas_rechazadas 10 y terminada_en no nulo
     Y abet.rechazo_fila tiene las filas 2 a 11 de esa carga con motivo "NIVEL_FUERA_DE_ESCALA", efecto "RECHAZA_FILA" y la columna del PI 5.1
     Y abet.rechazo_fila no tiene avisos PUNTAJE_MAXIMO_DISTINTO ni ninguna fila SIN_CALIFICACIONES de esa carga

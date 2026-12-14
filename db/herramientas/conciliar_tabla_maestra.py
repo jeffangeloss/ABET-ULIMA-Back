@@ -25,7 +25,10 @@ oráculo. El conciliador compara con ella, por sección, lo que el sistema mide 
    redondeado como ROUND de PostgreSQL. En los demás PI de la sección cuenta las filas de la tabla y del sistema y
    nombra la diferencia con D-48, la decisión abierta sobre el PI medido.
 5. Con --r17, lee cada R-17 de la carpeta, reconoce su sección por D8, D11 e I11 y compara M24 y M25 con el conteo de
-   la tabla, M26 con el cociente, el bloque II con el porcentaje de cada PI y la tabla con los códigos y niveles.
+   la tabla, M26 con el cociente, el bloque II con el porcentaje de cada PI y la tabla con los códigos y niveles. La tabla
+   del R-17 es una matriz desde el 2026-12-14: se busca la fila con «CÓDIGO DEL ESTUDIANTE» en B, los PI salen de los
+   encabezados «PI x.y» de la C en adelante, y los estudiantes van hasta el primer código vacío de B. Un código repetido
+   en B cuenta como repetido.
    Las posiciones se desplazan cuando el R-17 amplía sus bloques para más de tres PI.
 6. El informe dice por sección «Sección N. Igual en X de X estudiantes, en el conteo por nivel y en el porcentaje.» o
    cada diferencia por su tipo, y termina con «N de M secciones iguales.». Nunca trae un código, un nombre, el valor
@@ -83,6 +86,7 @@ RESULTADOS = _cargar("abet_carga_resultados", RAIZ / "abet_carga" / "resultados.
 LOGRO_DEL_R17_A_MANO = 3
 HOJA_DEL_R17 = "Cursos de Carrera"
 PRIMERA_FILA_DE_LA_TABLA = 43
+ENCABEZADO_DEL_CODIGO = "CÓDIGO DEL ESTUDIANTE"
 FILAS_DEL_BLOQUE_II = (24, 25, 26)
 UN_DECIMAL = Decimal("0.1")
 DOS_DECIMALES = Decimal("0.01")
@@ -386,19 +390,30 @@ def leer_r17(carpeta: Path, periodo: str, asignatura: str) -> tuple[dict[str, li
         cabecera = tuple(M._texto(_celda(filas, referencia)) for referencia in ("D8", "D11", "I11"))
         if cabecera[0] != asignatura or cabecera[2] != periodo or not cabecera[1].isdigit():
             continue
-        encabezado = next((numero for numero, fila in enumerate(filas, start=1) if fila[1:3] == ("SO", "PI")),
+        encabezado = next((numero for numero, fila in enumerate(filas, start=1)
+                           if M._texto(fila[1] if len(fila) > 1 else None) == ENCABEZADO_DEL_CODIGO),
                           PRIMERA_FILA_DE_LA_TABLA - 1)
         primera = encabezado + 1
         # El R-17 inserta una fila en cada bloque por cada PI después del tercero.
         extra = (primera - PRIMERA_FILA_DE_LA_TABLA) // 2
-        tabla: dict[str, dict[str, object]] = {}
+        # La tabla es una matriz desde el 2026-12-14: el código en B y una columna «PI x.y» por PI, de la C en adelante.
+        pis: list[tuple[str, str]] = []
+        for letra in "CDEFGHIJKLMNOPQ":
+            texto = M._texto(_celda(filas, f"{letra}{encabezado}"))
+            if not texto.startswith("PI "):
+                break
+            pis.append((letra, texto[len("PI "):]))
+        tabla: dict[str, dict[str, object]] = {pi: {} for _, pi in pis}
+        vistos: set[str] = set()
         repetidos = 0
         for numero in range(primera, len(filas) + 1):
-            pi, codigo = M._texto(_celda(filas, f"C{numero}")), M._texto(_celda(filas, f"E{numero}"))
-            if not pi and not codigo:
+            codigo = M._texto(_celda(filas, f"B{numero}"))
+            if not codigo:
                 break
-            repetidos += codigo in tabla.get(pi, {})
-            tabla.setdefault(pi, {})[codigo] = _celda(filas, f"F{numero}")
+            repetidos += codigo in vistos
+            vistos.add(codigo)
+            for letra, pi in pis:
+                tabla[pi][codigo] = _celda(filas, f"{letra}{numero}")
         bloque_ii = range(FILAS_DEL_BLOQUE_II[0] + extra, FILAS_DEL_BLOQUE_II[-1] + 2 * extra + 1)
         porcentajes = {M._texto(_celda(filas, f"B{fila}")): _celda(filas, f"E{fila}") for fila in bloque_ii
                        if M._texto(_celda(filas, f"B{fila}"))}

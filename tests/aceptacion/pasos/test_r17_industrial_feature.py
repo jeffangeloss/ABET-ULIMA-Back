@@ -59,7 +59,7 @@ def test_la_franja_provisional_nombra_el_conjunto() -> None:
     """T036."""
 
 
-@scenario(FEATURE, "La tabla de estudiantes trae SO, PI, código y nivel, sin nombres ni el profesor")
+@scenario(FEATURE, "La tabla de estudiantes trae una fila por estudiante con su nivel en cada PI, sin nombres ni el profesor")
 def test_la_tabla_de_estudiantes_sin_nombres() -> None:
     """T036."""
 
@@ -253,26 +253,33 @@ def _franja(ctx: Escenario, texto: str) -> None:
     assert _hoja(ctx)["B7"].value == texto
 
 
-@then(parsers.re(r'las filas (?P<desde>[0-9]+) a (?P<hasta>[0-9]+) traen en B, C, E y F el SO (?P<so>[0-9]+), el PI '
-                 r'(?P<pi>[0-9.]+), el código y el nivel de cada estudiante'))
-def _tabla(ctx: Escenario, desde: str, hasta: str, so: str, pi: str) -> None:
+@then(parsers.re(r'la tabla trae el encabezado «CÓDIGO DEL ESTUDIANTE» y «PI (?P<pi>[0-9.]+)» y las filas (?P<desde>[0-9]+) a '
+                 r'(?P<hasta>[0-9]+) traen en B el código y en C el nivel de cada estudiante, sin repetir el código'))
+def _tabla(ctx: Escenario, pi: str, desde: str, hasta: str) -> None:
     hoja = _hoja(ctx)
     esperadas = ctx.filas(
         "SELECT e.codigo, m.nivel_original FROM abet.medicion m JOIN abet.estudiante e USING (estudiante_id)"
         " WHERE m.carga_id = %s ORDER BY m.fila_origen", ctx.extras["701"][1])
     filas = range(int(desde), int(hasta) + 1)
     assert len(esperadas) == len(filas)
-    leidas = [(hoja[f"B{n}"].value, hoja[f"C{n}"].value, hoja[f"E{n}"].value, hoja[f"F{n}"].value) for n in filas]
-    assert leidas == [(int(so), pi, codigo, nivel) for codigo, nivel in esperadas]
-    assert hoja[f"B{int(hasta) + 1}"].value is None
+    # Desde la matriz del 2026-12-14 (BR-R17-08) la fila trae en B el código y en C el nivel de su único PI.
+    assert [hoja["B42"].value, hoja["C42"].value] == ["CÓDIGO DEL ESTUDIANTE", f"PI {pi}"]
+    assert [columna.name for columna in hoja.tables["Tabla26"].tableColumns] == ["CÓDIGO DEL ESTUDIANTE", f"PI {pi}"]
+    leidas = [(hoja[f"B{n}"].value, hoja[f"C{n}"].value) for n in filas]
+    assert leidas == [(codigo, nivel) for codigo, nivel in esperadas]
+    assert len({codigo for codigo, _ in leidas}) == len(leidas)
+    assert all(hoja.cell(n, columna).value is None and not hoja.cell(n, columna).has_style
+               for n in (int(hasta) + 1,) for columna in range(1, 15))
 
 
-@then(parsers.re(r'la columna D queda vacía y la celda D10 trae el nombre inventado del profesor, como fija BR-R17-14'))
+@then(parsers.re(r'la tabla no tiene columna de profesor ni de SO y la celda D10 trae el nombre inventado del profesor, como fija BR-R17-14'))
 def _sin_nombres(ctx: Escenario) -> None:
     # Cambio del 2026-11-25 (spec 010). D10 lleva el nombre del profesor de la 701, y ningún nombre de estudiante.
     hoja = _hoja(ctx)
     assert hoja["D10"].value == "Profesor Inventado Setecientos Uno"
-    assert [hoja[f"D{n}"].value for n in range(43, 43 + 142)] == [None] * 142
+    # La matriz no tiene columna D de profesor: la columna D queda vacía y ninguna celda dice PROFESOR ni SO.
+    assert [hoja[f"D{n}"].value for n in range(42, 43 + 142)] == [None] * 143
+    assert [c.coordinate for fila in hoja.iter_rows() for c in fila if str(c.value).strip().upper() in ("SO", "PROFESOR")] == []
 
 
 @then("ninguna celda contiene una fórmula")

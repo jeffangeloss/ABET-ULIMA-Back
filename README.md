@@ -40,7 +40,7 @@ bash scripts/demo_corte1.sh --conservar          # deja el clúster arriba y dic
 
 El guion arma con `db/pruebas/cluster_desechable.sh` un clúster desechable con su socket propio, así que nunca toca el clúster de la Mac. En él crea una base con las migraciones, las vistas del R-17, la guardia de datos inventados, el rol de la aplicación y los datos inventados de 2026-2. Con `SET ROLE` a ese rol, el comando `python -m abet_carga` muestra lo siguiente.
 
-- `docente410@example.invalid` carga `export_inventado_410_con_error.xlsx` en la 410 de 450002 y ve 11 filas leídas, 10 aceptadas y 1 rechazada (fila 3, PI 5.2, `NIVEL_FUERA_DE_ESCALA`), con la huella SHA-256 (Secure Hash Algorithm de 256 bits) del archivo y sin ningún nombre ni valor leído.
+- `docente410@example.invalid` carga `export_inventado_410_sin_nivel.xlsx` en la 410 de 450002 y ve 11 filas leídas, 10 aceptadas y 1 rechazada (fila 3, PI 5.2, `NIVEL_NO_NUMERICO`), con la huella SHA-256 (Secure Hash Algorithm de 256 bits) del archivo y sin ningún nombre ni valor leído.
 - La segunda carga del mismo archivo responde `YA_PUBLICADA` con la misma carga y no agrega filas.
 - El R-17 `R017_450002_410_2026-2_PROVISIONAL.xlsx` y `constancia_<carga>.json` quedan en la carpeta de salida, con 60,0 %, 60,0 % y 70,0 % en 5.1, 5.2 y 5.3, y las consultas de control Q01 a Q14 dan 0 filas.
 - Con `db/datos/varias_secciones_2026_2_inventado.sql`, `docente.varias@example.invalid` ve rechazados el export de la 410 de 450010 en su 412 y el de la 412 de 450010 en la 412 de 450002, publica cada export en su sección y recibe «La sección no está a su cargo.» en la 410 de 450002.

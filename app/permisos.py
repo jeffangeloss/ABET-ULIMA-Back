@@ -100,6 +100,7 @@ _VISIBLES_EN_PERIODOS = (
     + _ALCANCE
     + " AND pe.codigo = ANY(CAST(%(periodos)s AS text[])) ORDER BY pe.anio, pe.ciclo, a.codigo, s.numero"
 )
+_DICTA_EN_PERIODO = "SELECT 1" + _ALCANCE + " AND pe.codigo = %(periodo)s LIMIT 1"
 _UNA = "SELECT 1" + _ALCANCE + " AND s.seccion_id = %(seccion)s"
 _ALGUNAS = "SELECT s.seccion_id" + _ALCANCE + " AND s.seccion_id = ANY(CAST(%(secciones)s AS int[]))"
 _PERIODOS = ("SELECT pe.codigo" + _ALCANCE
@@ -214,6 +215,13 @@ def secciones_donde_sube(conexion: Connection[Any], usuario_id: int, secciones: 
     parametros = {"usuario": usuario_id, "secciones": secciones, "coordinador_alcanza": False, "docente_alcanza": True}
     with conexion.transaction():
         return {fila[0] for fila in conexion.execute(_ALGUNAS, parametros).fetchall()}
+
+
+def dicta_en_periodo(conexion: Connection[Any], usuario_id: int, periodo: str) -> bool:
+    """Aplica el alcance docente de puede_subir a las secciones del periodo (J-46, spec 007)."""
+    parametros = {"usuario": usuario_id, "periodo": periodo, "coordinador_alcanza": False, "docente_alcanza": True}
+    with conexion.transaction():
+        return conexion.execute(_DICTA_EN_PERIODO, parametros).fetchone() is not None
 
 
 def puede_reemplazar(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:

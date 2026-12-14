@@ -143,12 +143,12 @@ def test_br_r17_16_cada_carga_trae_su_listo_y_su_motivo(base_disponible: tuple[A
     assert resultado.listo == (resultado.motivo is None)
 
 
-def test_br_r17_16_mas_de_142_mediciones_ya_no_dan_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
-    """BR-R17-08 (2026-12-06). La tabla se amplía hacia abajo, así que 143 mediciones salen igual que 142."""
+def test_br_r17_16_mas_de_142_estudiantes_ya_no_dan_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:
+    """BR-R17-08 (2026-12-06 y matriz del 2026-12-14). La tabla mide lo que trae la carga, así que 143 salen igual que 142."""
     base, ids = base_disponible
     assert _disponibilidad(base, ids["142"]) == LISTO
     assert _disponibilidad(base, ids["143"]) == LISTO
-    assert r17.MEDICIONES_DE_LA_PLANTILLA == 142
+    assert not hasattr(r17, "MEDICIONES_DE_LA_PLANTILLA") and not hasattr(r17, "ampliar_tabla")
 
 
 def test_br_r17_16_seis_pi_caben_y_siete_siguen_en_supera_plantilla(base_disponible: tuple[Any, dict[str, int]]) -> None:

@@ -44,11 +44,13 @@ Característica: El consejo de la celda vacía y el texto de «Antes de subir»
 
   # US-292. Un solo texto vale con la regla y sin ella, así que el Front no necesita una clave nueva (AD-364).
 
+  # Cambio del 2026-12-14 (nivel fuera de escala, decisión de Jefferson). La línea pasa a «Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.», porque un 0 o un nivel fuera de 1 a 4 rechaza la carga entera y ya no solo la fila.
+  # Hasta ese cambio decía «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.».
   @spec023 @corte1 @US-292 @delegado_a_vitest
   Escenario: «Antes de subir» pide un nivel en cada PI y no aconseja dejar una celda vacía
     Dado la respuesta simulada de la sección 410 de 450002 con los PI 5.1, 5.2 y 5.3
     Cuando el profesor abre P3 de esa sección
-    Entonces «Antes de subir» trae la línea «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.»
+    Entonces «Antes de subir» trae la línea «Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.»
     Y ninguna línea de «Antes de subir» contiene «deje su celda vacía»
 
   @spec023 @corte1 @US-292 @delegado_a_vitest
