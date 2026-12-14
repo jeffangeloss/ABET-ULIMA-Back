@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `feat/r17-matriz-por-pi`, con `develop` d1ac9c3 fusionado (PR #158)
+- **Rama de trabajo**: `chore/version-0.15.0`, desde `develop` 8e0e252 (PR #155)
 - **Versión publicada**: 0.14.0 en Production desde el 2026-12-14 13:39 (c4446c8, PR #153, tag `v0.14.0`), con el Front 0.15.0 (35d08b3, PR #139, tag `v0.15.0`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.13.1 (4cd89cf, PR #145), desde el 2026-12-11 17:10.
-- **Último cambio**: `origin/develop` d1ac9c3, con el PR #158 (la llegada de quien dicta), fusionado en la rama del R-17 en matriz (entrada del 2026-12-14 14:36). Antes: `origin/develop` f4d9379 con el PR #157 (entrada del 2026-12-14 14:16) y la tabla de estudiantes del R-17 como matriz (entrada del 2026-12-14 13:12).
-- **En curso**: el PR #155 (la tabla del R-17 como matriz), el último de los tres; después la sesión que coordina el día corta la versión 0.15.0 del Back con el #157, el #155 y el #158, y lleva la 0.16.0 del Front a `main`.
+- **Último cambio**: la versión 0.15.0 con el 0 que rechaza la carga, el R-17 en matriz y la llegada (entrada del 2026-12-14 14:59). Antes: el PR #155 en `develop` a las 14:58:55 (8e0e252). Antes: `origin/develop` d1ac9c3, con el PR #158 (la llegada de quien dicta), fusionado en la rama del R-17 en matriz (entrada del 2026-12-14 14:36). Antes: `origin/develop` f4d9379 con el PR #157 (entrada del 2026-12-14 14:16) y la tabla de estudiantes del R-17 como matriz (entrada del 2026-12-14 13:12).
+- **En curso**: el PR de la 0.15.0 a `develop` y después a `main`, y su publicación en Production antes que el Front 0.16.0 (con los PR #140, #142 y #144 del Front), porque la línea nueva de «Antes de subir» del Front solo es cierta con la regla del 0 en el Back.
 - **Siguiente paso**: el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Con la 022 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12, aunque el curso tenga una sección. 450002 ya tiene en la rama principal el texto final de Claudia y el instrumento Proyecto (T077, a las 11:04). Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185). La siguiente spec la elige Jefferson.
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (la 0.15.0 en `main` con el PR #139 y el tag `v0.15.0` sobre 35d08b3, en Production desde el 2026-12-14 13:39; en `develop`, el PR #140 del 0 a las 13:44 y el PR #142 de la llegada a las 13:47).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (la 0.15.0 en `main` con el PR #139 y el tag `v0.15.0` sobre 35d08b3, en Production desde el 2026-12-14 13:39; en `develop`, la 0.16.0 con el PR #140 del 0 a las 13:44, el PR #142 de la llegada a las 13:47, el PR #143 de la versión a las 13:54 y el PR #144 de P4 a las 14:19, hasta 31447e9).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 14:59 (Lima) · chore/version-0.15.0 · La versión 0.15.0
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock` pasan a 0.15.0. `CHANGELOG.md` suma la 0.15.0 con el 0 que rechaza la carga (PR #157), la tabla del R-17 como matriz (PR #155) y la llegada con `dicta_en_periodo_vigente` y `secciones[].r17.provisional` (PR #158), y agrega a la 0.14.0 la línea que le faltaba del guion `db/datos/aprobar_reglas_ambiental.sql` (PR #151).
+- Por qué: decisiones y pedidos de Jefferson del 2026-12-14 (el 0 no ingresa, el R-17 sin el código repetido por PI, la llegada de quien dicta y el aviso de P7 solo con R-17 provisionales).
+- Lo que debe hacer, cómo se probó: `uv lock --check --offline` resuelve 43 paquetes. Los tres PR pasaron `pruebas` en la CI sobre su última cabeza antes de fusionarse (#157 sobre 260cead, #158 sobre 24166ef, #155 sobre b35bd2d).
+- Lo que no debe hacer, cómo se probó: `git diff --name-only c4446c8 8e0e252 -- db` no lista ningún archivo, así que la 0.15.0 no trae migración; este commit no toca código.
+- Correcciones: la 0.14.0 salió sin la línea del PR #151 en el CHANGELOG; se agrega con la nota de que entró con la 0.15.0.
+- Cómo se reporta: este registro y el PR de la versión.
+- Pendiente y siguiente paso: llevar la 0.15.0 a `main` y a Production con `herramientas_neon/publicar_015.sh`, que después fusiona y publica el Front 0.16.0.
 
 ### 2026-12-14 14:36 (Lima) · feat/r17-matriz-por-pi · `origin/develop` d1ac9c3 fusionado, con la llegada de quien dicta
 - Quién: Claude Code (Opus 5.5), sin subagentes.
