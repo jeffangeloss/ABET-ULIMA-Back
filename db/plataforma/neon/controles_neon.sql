@@ -89,11 +89,11 @@ SHOW default_transaction_read_only;
  GROUP BY s.periodo_id, s.asignatura_id, c.carrera_id HAVING count(DISTINCT c.conjunto_reglas_id) > 1;
 \set q10 :ROW_COUNT
 
-\echo 'Q11. Conjunto de reglas APROBADO con algún parámetro sin DEFINIR.'
+\echo 'Q11. Conjunto de reglas APROBADO con algún parámetro sin DEFINIR, salvo CONVERSION_NIVEL_0_1, que el programa no lee.'
  SELECT cr.conjunto_reglas_id, p.clave
  FROM abet.conjunto_reglas cr CROSS JOIN abet.parametro p
  LEFT JOIN abet.parametro_valor pv ON pv.conjunto_reglas_id = cr.conjunto_reglas_id AND pv.clave = p.clave
- WHERE cr.estado = 'APROBADO' AND pv.estado IS DISTINCT FROM 'DEFINIDO';
+ WHERE cr.estado = 'APROBADO' AND pv.estado IS DISTINCT FROM 'DEFINIDO' AND p.clave <> 'CONVERSION_NIVEL_0_1';
 \set q11 :ROW_COUNT
 
 \echo 'Q12. Fila aceptada fuera del rango de filas de datos del archivo.'
