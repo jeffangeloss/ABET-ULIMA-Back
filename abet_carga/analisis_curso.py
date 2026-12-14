@@ -20,9 +20,8 @@ guardar_declaracion(), corre dentro de la transacción de la ruta 31, que ya blo
    la declaración, el conjunto de secciones, la carga o la declaración vigente del R-17 de alguna, el conjunto de PI con calificados
    o el logro, la meta o el semáforo de algún PI. Un borrador del R-17 sin declarar no cambia nada, porque la vigente es la
    declaración.
-5. analisis_vigente() da el análisis que el libro y la pantalla muestran. En un curso de varias secciones es la declaración vigente
-   del curso, con su vigencia. En un curso de una sección es la declaración vigente del R-17 de esa sección, que nunca queda
-   desactualizada (J-172). declarado_por_seccion() da lo que declaró cada sección en su R-17, para la ayuda de P12 (AD-352), y
+5. analisis_vigente() da el análisis que el libro y la pantalla muestran, a partir de la declaración vigente del curso.
+   declarado_por_seccion() da lo que declaró cada sección en su R-17, para la ayuda de P12 (AD-352), y
    quien_declaro() el nombre de la cuenta que firmó, que solo el libro muestra (AD-350).
 """
 
@@ -45,8 +44,6 @@ OPORTUNIDAD_MEJORA = "OPORTUNIDAD_MEJORA"
 CURSO_DE_VARIAS_CARRERAS = "CURSO_DE_VARIAS_CARRERAS"
 REGLAS_DISTINTAS = "REGLAS_DISTINTAS"
 MAS_DE_44_SECCIONES = "MAS_DE_44_SECCIONES"
-ORIGEN_CURSO = "CURSO"
-ORIGEN_SECCION = "SECCION"
 _UN_DECIMAL = Decimal("0.1")
 
 _PERIODO_Y_ASIGNATURA = """
@@ -93,14 +90,6 @@ _DECLARAR_PI = """
 INSERT INTO abet.r18_declaracion_pi (declaracion_id, pi_id, periodo_id, asignatura_id, tipo, causa, accion, logro_pct, meta_pct,
                                      semaforo, categorias_causa, categorias_accion)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CAST(%s AS text[]), CAST(%s AS text[]))
-"""
-# La declaración vigente del R-17 de una sección, que el curso de una sección toma como su análisis (J-172).
-_R17_DE_LA_SECCION = "SELECT declaracion_id, declarada_en FROM abet.mejora_declaracion WHERE declaracion_id = %s"
-_PI_DEL_R17 = """
-SELECT p.so_numero AS so, p.codigo AS pi, d.tipo, d.causa, d.accion, d.categorias_causa, d.categorias_accion
-FROM abet.mejora_declaracion_pi d JOIN abet.pi p ON p.pi_id = d.pi_id
-WHERE d.declaracion_id = %s
-ORDER BY p.so_numero, p.numero
 """
 # Lo que cada sección declaró en su R-17 vigente, con las categorías de la spec 017, para la ayuda de P12.
 _DECLARADO_POR_SECCION = """
@@ -170,10 +159,6 @@ class EstadoDelCurso:
         return sum(1 for s in self.secciones if s.motivo is not None)
 
     @property
-    def una_seccion(self) -> bool:
-        return self.total == 1
-
-    @property
     def listo(self) -> bool:
         return self.faltan == 0 and self.bloqueo is None
 
@@ -210,16 +195,11 @@ class DeclaracionDelCurso:
 
 @dataclass(frozen=True)
 class AnalisisVigente:
-    """El análisis que se muestra o se escribe en el libro, de la declaración del curso o del R-17 de su única sección.
+    """La declaración vigente del curso y su estado frente a las cifras y los R-17 actuales."""
 
-    desactualizada es siempre falso en un curso de una sección. declaracion_id es el de abet.r18_declaracion o, para una
-    sección, el de abet.mejora_declaracion, y declarada_por es None en el segundo caso, que el libro resuelve con los profesores.
-    """
-
-    origen: str
     declaracion_id: int
     declarada_en: datetime
-    declarada_por: int | None
+    declarada_por: int
     indicadores: tuple[IndicadorDeclarado, ...]
     desactualizada: bool
 
@@ -320,30 +300,12 @@ def esta_desactualizada(estado: EstadoDelCurso, declaracion: DeclaracionDelCurso
     return actuales != foto
 
 
-def _declarado_del_r17(conexion: psycopg.Connection[Any], declaracion_r17: int) -> tuple[IndicadorDeclarado, ...]:
-    """Los PI de la declaración vigente del R-17 de una sección, sin foto, para el curso de una sección."""
-    return tuple(IndicadorDeclarado(f["so"], f["pi"], None, f["tipo"], f["causa"], f["accion"], None, None, None,
-                                 tuple(f["categorias_causa"]), tuple(f["categorias_accion"]))
-                 for f in _filas(conexion, _PI_DEL_R17, declaracion_r17))
-
-
 def analisis_vigente(conexion: psycopg.Connection[Any], estado: EstadoDelCurso) -> AnalisisVigente | None:
-    """El análisis del curso que se muestra, o None si el curso no tiene (todavía) un análisis declarado.
-
-    Con varias secciones es la declaración vigente del curso y su vigencia es la de esta_desactualizada(). Con una sola sección
-    es la declaración vigente del R-17 de esa sección, que no puede quedar desactualizada (J-172, BR-R18-02).
-    """
-    if estado.una_seccion:
-        declaracion_r17 = estado.secciones[0].declaracion_r17
-        if declaracion_r17 is None:
-            return None
-        [r17_declarado] = _filas(conexion, _R17_DE_LA_SECCION, declaracion_r17)
-        return AnalisisVigente(ORIGEN_SECCION, declaracion_r17, r17_declarado["declarada_en"], None,
-                               _declarado_del_r17(conexion, declaracion_r17), False)
+    """El análisis declarado del curso, si existe, con su vigencia."""
     declaracion = declaracion_vigente(conexion, estado.periodo_id, estado.asignatura_id)
     if declaracion is None:
         return None
-    return AnalisisVigente(ORIGEN_CURSO, declaracion.declaracion_id, declaracion.declarada_en, declaracion.declarada_por,
+    return AnalisisVigente(declaracion.declaracion_id, declaracion.declarada_en, declaracion.declarada_por,
                            declaracion.indicadores, esta_desactualizada(estado, declaracion))
 
 

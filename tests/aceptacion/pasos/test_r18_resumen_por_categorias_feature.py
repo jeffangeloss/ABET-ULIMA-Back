@@ -110,11 +110,6 @@ def test_un_analisis_del_curso_sin_categorias_sale_sin_clasificar() -> None:
     """US-275, enmienda del 2026-12-11 (K5)."""
 
 
-@scenario(FEATURE, "Un curso de una sección no trae filas «Curso»")
-def test_un_curso_de_una_seccion_no_trae_filas_curso() -> None:
-    """US-275, enmienda del 2026-12-11 (K5)."""
-
-
 @scenario(FEATURE, "Un curso de una sección cuenta lo que declaró esa sección")
 def test_un_curso_de_una_seccion_cuenta_lo_que_declaro_esa_seccion() -> None:
     """US-275."""
@@ -470,21 +465,17 @@ def entonces_el_curso_sin_clasificar(ctx: Escenario, pi: str) -> None:
     assert [(f[2], f[3]) for f in filas] == [("Causa", "Sin clasificar"), ("Acción", "Sin clasificar")], filas
 
 
-@then(parsers.re(r"ninguna fila del bloque del PI (?P<pi>[0-9.]+) trae «Curso» en la columna Sección"))
-def entonces_sin_filas_curso(ctx: Escenario, pi: str) -> None:
-    assert filas_del_curso(ctx, pi) == [] and len(bloque_con_el_curso(ctx, pi)) == 2
-
-
 @then("los conteos del PI 5.1 siguen contando 6 textos, los de las tres secciones")
 def entonces_seis_textos(ctx: Escenario) -> None:
     assert sum(conteo(ctx, "5.1", fila)[5] for fila in FILAS) == 6
     assert len(bloque_de_textos(ctx, "5.1")) == 6
 
 
-@then("el bloque trae dos filas de texto, las dos con Sección 901")
+@then("el bloque trae dos filas de texto de la sección 901 y dos filas «Curso»")
 def entonces_dos_filas(ctx: Escenario) -> None:
     filas = bloque_de_textos(ctx, "5.1")
-    assert len(filas) == 2 and {str(f[0]) for f in filas} == {"901"} and {f[2] for f in filas} == {"Causa", "Acción"}, filas
+    assert [str(f[0]) for f in filas] == ["901", "901"], filas
+    assert [f[2] for f in filas_del_curso(ctx, "5.1")] == ["Causa", "Acción"]
 
 
 @then("la celda de esa acción en \"Resumen por categorías\" tiene el tipo de dato texto y el mismo texto")

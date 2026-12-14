@@ -2,6 +2,8 @@
 
 Este archivo cruza cada escenario de la spec 022 (US-260 a US-287), incluida la enmienda del 2026-12-11 de J-173 sobre las categorías del análisis del curso, con su prueba y su resultado. Los doce archivos `.feature` contienen 270 escenarios, la misma cifra que T360 en `tasks.md`. Los 56 esquemas suman 198 filas de ejemplos y los 214 escenarios simples completan 412 casos. El código del Back está en `feat/022-categorias-del-curso` (PR #137), sobre el PR #129 ya integrado en `develop`, y el del Front está en `develop` desde el merge del PR #122 (`bac711d`), con la versión 0.13.0 del PR #124 (`1bf4e5c`) y los títulos de escenario del PR #126 (`ca6bb9e`).
 
+> **Nota del 2026-12-14 (enmienda J-170, J-172 y J-174).** Esta matriz conserva los títulos y resultados de las corridas del 2026-12-11 como registro histórico. Los escenarios vigentes están en `aceptacion/`.
+
 ## Corridas del 2026-12-11
 
 | Comando | Resultado |
@@ -201,7 +203,7 @@ Los 205 escenarios automáticos del Back quedan enlazados con `@scenario` en los
 | US-267 | `r18_descarga_oficial.feature` · El profesor recibe 403 y la ruta no arma ningún libro | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
 | US-267 | `r18_descarga_oficial.feature` · Sin sesión la ruta 22 responde 401 y no entrega ningún libro | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
 | US-267 | `r18_descarga_oficial.feature` · La descarga es de solo lectura y deja una línea de registro sin textos ni personas | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
-| US-267 | `r18_descarga_oficial.feature` · Un curso de una sección deja en la línea de registro que su análisis es el de la sección | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
+| US-267 | `r18_descarga_oficial.feature` · Un curso de una sección deja en la línea de registro que su análisis es el de la sección (título enmendado el 2026-12-14, J-172) | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
 | US-267 | `r18_descarga_oficial.feature` · Un 409 no deja la línea de descarga | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
 | US-270 | `r18_hojas_oficiales.feature` · La cabecera lleva la carrera del curso, el código como texto, la asignatura y el periodo | `tests/aceptacion/pasos/test_r18_hojas_oficiales_feature.py` (pytest-bdd) | pasa |
 | US-270 | `r18_hojas_oficiales.feature` · Cada sección ocupa una fila del bloque de su PI y el total suma los alumnos del curso | `tests/aceptacion/pasos/test_r18_hojas_oficiales_feature.py` (pytest-bdd) | pasa |

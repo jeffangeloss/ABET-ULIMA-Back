@@ -182,7 +182,7 @@ def test_un_pi_sin_calificados_no_recibe_renglon_en_los_cuadros_ni_cifra_en_el_p
     """US-272."""
 
 
-@scenario(FEATURE, "Un curso de una sección copia en los cuadros lo que declaró el profesor en su R-17")
+@scenario(FEATURE, "Los cuadros de un curso de una sección llevan el análisis del curso")
 def test_un_curso_de_una_seccion_copia_en_los_cuadros_lo_que_declaro_el_profesor_en_su_r() -> None:
     """US-272."""
 
@@ -670,3 +670,10 @@ def entonces_sin_rotulo_de_borrador(ctx: Escenario) -> None:
 def entonces_renglon_empieza_con(ctx: Escenario, rotulo: str) -> None:
     hoja_ = hoja(ctx, HOJA_III)
     assert texto_de(hoja_["B13"]).startswith(rotulo + "\n") and texto_de(hoja_["B16"]).startswith(rotulo + "\n")
+
+
+@given('que el análisis de 999002 declara la causa "El cronograma concentra las entregas al cierre." y la acción "Repartir las entregas durante el ciclo."')
+def dado_el_analisis_de_999002(ctx: Escenario) -> None:
+    R.curso(ctx, R.UNA).analisis["5.1"] = (
+        "El cronograma concentra las entregas al cierre.", "Repartir las entregas durante el ciclo.",
+    )

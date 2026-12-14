@@ -395,9 +395,6 @@ def _preparar(ctx: Escenario, preparacion: str) -> None:
     d, ids = ctx.api.dueno, _ids(ctx)
     if preparacion == "borra las tres filas de abet.r18_declaracion_seccion de la declaración 1":
         d.execute("DELETE FROM abet.r18_declaracion_seccion WHERE declaracion_id = %s", (ids["decl"][1],))
-    elif preparacion == "deja una sola fila en abet.r18_declaracion_seccion de la declaración 1":
-        d.execute("DELETE FROM abet.r18_declaracion_seccion WHERE declaracion_id = %s AND seccion_id <> %s",
-                  (ids["decl"][1], ids["seccion"][("999001", "901")]))
     elif preparacion == "suelta ck_r18_declaracion_pi_sin_codigos y escribe «Falta del alumno 99000003»":
         d.execute("ALTER TABLE abet.r18_declaracion_pi DROP CONSTRAINT ck_r18_declaracion_pi_sin_codigos")
         d.execute("UPDATE abet.r18_declaracion_pi SET causa = 'Falta del alumno 99000003' WHERE declaracion_id = %s AND pi_id = %s",
@@ -996,7 +993,7 @@ def _los_bloques_son_iguales(ctx: Escenario) -> None:
     assert ctx.extras["controles"].count("\\set q26 :ROW_COUNT") == 1
     assert re.search(r"RAISE NOTICE 'ok Q26 ", ctx.extras["pruebas"]), "pruebas.sql no trae su aviso «ok Q26»"
     # Los textos que Q26 nombra están en la consulta, y ninguna columna es la causa ni la acción.
-    for motivo in ("R18_DECLARACION_SIN_FOTO", "R18_DECLARACION_DE_UNA_SECCION", "R18_TEXTO_CON_CODIGO"):
+    for motivo in ("R18_DECLARACION_SIN_FOTO", "R18_TEXTO_CON_CODIGO"):
         assert motivo in ctx.extras["bloque_de_controles"], motivo
 
 

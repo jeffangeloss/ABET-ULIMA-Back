@@ -151,9 +151,9 @@ Característica: Análisis del curso desactualizado
     # la compuerta es el SELECT … FOR UPDATE sobre abet.r18_borrador, en la misma transacción que la foto (cambio de diseño 2)
 
   @spec022 @corte1 @US-266
-  Escenario: Un curso de una sección no tiene análisis del curso que pueda quedar desactualizado
-    Dado que 999002 tiene solo la sección 901 con su R-17 completo
+  Escenario: Una declaración nueva del único R-17 desactualiza el análisis del curso
+    Dado que 999002 tiene solo la sección 901 con su R-17 completo y su análisis del curso vigente
     Y que "profesor.999002@example.invalid" declara de nuevo la carga 601 y su declaración vigente pasa a ser la 802
     Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
-    Entonces la respuesta trae una_seccion verdadero y desactualizada falso
-    Y declaracion trae el análisis de la declaración 802
+    Entonces la respuesta trae desactualizada verdadero
+    Y declaracion conserva el análisis del curso anterior

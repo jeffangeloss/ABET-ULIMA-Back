@@ -280,7 +280,7 @@ def _secciones(ctx: Any, d: Any, c: Curso, mundo: dict[str, Any]) -> None:
 def _analisis(d: Any, c: Curso, mundo: dict[str, Any]) -> None:
     from abet_carga import analisis_curso
 
-    if not c.declara_analisis or len(c.secciones) < 2 or any(not s.declara for s in c.secciones):
+    if not c.declara_analisis or not c.secciones or any(not s.declara for s in c.secciones):
         return
     visibles = [(mundo["seccion"][(c.codigo, s.numero)], s.numero) for s in c.secciones]
     estado_del_curso = analisis_curso.estado_del_curso(d, c.periodo, c.codigo, visibles)
