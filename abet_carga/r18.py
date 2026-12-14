@@ -18,20 +18,14 @@ vigente, así que armar() nunca produce un libro con una parte sin llenar.
 3. El alto de cada renglón de los cuadros A y B es de 15 puntos por línea, contando la línea del rótulo del PI, entre 15 y 409. El de
    cada fila de la sección I toma el mayor número de líneas de las tres celdas de texto. No se usa alto_de_fila_final(), que descuenta
    los 30 puntos de los recuadros de tres filas del R-17.
-4. D13 y D14 siguen AD-350. En un curso de una sección, D13 lleva los profesores de esa sección con nombre, como D10 del R-17, y D14 el
-   día, en hora de Lima, de su declaración vigente del R-17. En un curso de varias secciones, D13 lleva el nombre de la cuenta que
-   declaró el análisis del curso, o queda vacía si no tiene nombre, y D14 el día de esa declaración. El correo nunca sale, y el nombre
-   de una persona sale solo en D13 (BR-R18-05, enmendada).
+4. D13 lleva el nombre de la cuenta que declara el análisis del curso y D14 el día de esa declaración en hora de Lima.
 5. El libro es PROVISIONAL, con la franja en B8:I8, el título «R-18 … PROVISIONAL» y el sufijo del nombre del archivo, si alguna cifra
    del curso viene de un conjunto de reglas que no está aprobado o no define NIVEL_ESPERADO, META_LOGRO y TRATO_SIN_EVIDENCIA
    (resultados.py, bool_or de la vista del R-17). La forma «Código: SIG-01-3-FI-R-18» se reinyecta al final, una sola vez, con
    abet_carga/forma_r18.py, porque openpyxl no conserva las formas al guardar (AD-349).
 6. «Resumen por categorías» cuenta, por PI, las causas y las acciones que declaró cada sección en su R-17 vigente según las cuatro
    categorías de Claudia, y lista cada texto con su sección (BR-R18-12 y BR-R18-14). Desde la enmienda del 2026-12-11 (J-173, K5) el
-   análisis del curso, que ya se clasifica, va en dos filas «Curso» al final de cada bloque de un curso de varias secciones, después de
-   las filas de las secciones y sin entrar en los conteos, que sintetiza ese mismo análisis y los contaría dos veces. Un curso de una
-   sección no las lleva, porque su análisis es el R-17 de esa sección. La hoja no lleva nombres ni totales del curso, que mezclarían
-   indicadores distintos. «Constancia» dice de dónde sale cada cifra, qué R-17 y qué análisis cubre
+   análisis del curso figura en dos filas «Curso» al final de cada bloque, sin entrar en los conteos de las secciones. «Constancia» dice de dónde sale cada cifra, qué R-17 y qué análisis cubre
    el libro y el nivel esperado de los PI que no usan el 3.
 """
 
@@ -156,8 +150,7 @@ WHERE pm.periodo_id = %s AND pm.asignatura_id = %s AND pm.carrera_id = %s
 class R18:
     """El libro ya guardado en bytes, el nombre del archivo y los números de las secciones que cubre.
 
-    analisis dice de dónde sale el análisis de los cuadros, CURSO si es la declaración del curso y SECCION si es la del R-17 de su
-    única sección, y la ruta lo escribe en la línea de registro (AD-345). omitidas queda vacía, porque el libro solo sale con todas
+    omitidas queda vacía, porque el libro solo sale con todas
     las secciones, y existe para que la línea conserve las claves de BR-R18-01.
     """
 
@@ -165,7 +158,6 @@ class R18:
     nombre: str
     incluidas: list[str]
     omitidas: list[str]
-    analisis: str
     provisional: bool
 
 
@@ -202,8 +194,7 @@ def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: Analis
     salida = io.BytesIO()
     libro.save(salida)
     contenido = forma_r18.reinyectar_forma(salida.getvalue())
-    return R18(contenido, nombre_del_archivo(estado.asignatura, estado.periodo, provisional), [s.numero for s in secciones], [],
-               "curso" if analisis.origen == analisis_curso.ORIGEN_CURSO else "seccion", provisional)
+    return R18(contenido, nombre_del_archivo(estado.asignatura, estado.periodo, provisional), [s.numero for s in secciones], [], provisional)
 
 
 # Lectura
@@ -348,7 +339,7 @@ def _hoja_i_y_ii(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDe
     celdas.escribir(hoja, "B7", f"Carrera de {carrera}")
     celdas.escribir(hoja, "D11", estado.asignatura)
     celdas.escribir(hoja, "D12", asignatura)
-    _d13(hoja, _coordinador(conexion, estado, analisis))
+    _d13(hoja, analisis_curso.quien_declaro(conexion, analisis.declarada_por))
     celdas.escribir(hoja, "D14", _dia_de_lima(analisis.declarada_en), "dd/mm/yyyy")
     celdas.escribir(hoja, "H14", estado.periodo)
     if provisional:
@@ -386,10 +377,7 @@ def _ajustar_la_impresion(*hojas: Worksheet) -> None:
 
 
 def _d13(hoja: Worksheet, texto: str | None) -> None:
-    """D13:I13 con ajuste de texto y la fila 13 tan alta como pide el texto, como D10 del R-17 (r17._profesores_en_d10).
-
-    Con tres profesores de nombre largo el texto pasa de una línea y se cortaba, porque la fila de la plantilla es de 19,5 puntos.
-    """
+    """D13:I13 con ajuste de texto y la altura que pide el nombre, como en D10 del R-17."""
     celdas.escribir(hoja, "D13", texto)
     if not texto:
         return
@@ -405,15 +393,6 @@ def _ocultar(hoja: Worksheet, fila: int) -> None:
         if not isinstance(celda, MergedCell):
             celda.value = None
     hoja.row_dimensions[fila].hidden = True
-
-
-def _coordinador(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente) -> str | None:
-    """D13 de AD-350. Los profesores de la única sección o el nombre de la cuenta que declaró el análisis del curso."""
-    if estado.una_seccion:
-        carga_id = estado.secciones[0].carga_id
-        assert carga_id is not None
-        return r17._profesores(conexion, carga_id)
-    return analisis_curso.quien_declaro(conexion, analisis.declarada_por)
 
 
 def _franja(hoja: Worksheet, texto: str) -> None:
@@ -545,10 +524,9 @@ def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[
 
 
 def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente) -> None:
-    """Un bloque por PI del plan, con su conteo por categoría y los textos que declararon las secciones en su R-17 vigente y, en un
-    curso de varias secciones, dos filas «Curso» con el análisis del curso, que no entran en el conteo (K5)."""
+    """Un bloque por PI con el conteo de los R-17 y las filas del análisis del curso fuera del conteo (K5)."""
     declarado = analisis_curso.declarado_por_seccion(conexion, estado)
-    del_curso = ({(i.so, i.pi): i for i in analisis.indicadores} if analisis.origen == analisis_curso.ORIGEN_CURSO else {})
+    del_curso = {(i.so, i.pi): i for i in analisis.indicadores}
     fila = 1
     for elemento in estado.cifras.plan:
         entradas = declarado.get((elemento["so"], elemento["pi"]), [])
@@ -610,14 +588,11 @@ def _hoja_constancia(hoja: Worksheet, estado: EstadoDelCurso, analisis: Analisis
                      secciones: Sequence[analisis_curso.SeccionDelCurso], cargas: dict[int, dict[str, Any]], asignatura: str,
                      provisional: bool, ahora: datetime) -> None:
     del ahora
-    de_curso = analisis.origen == analisis_curso.ORIGEN_CURSO
-    declaracion = (f"Declaración {analisis.declaracion_id} del R-18" if de_curso
-                   else f"Declaración {analisis.declaracion_id} del R-17 de la sección {estado.secciones[0].numero}")
+    declaracion = f"Declaración {analisis.declaracion_id} del R-18"
     datos: list[tuple[str, object]] = [
         ("Documento", DOCUMENTO), ("Periodo", estado.periodo), ("Asignatura", f"{estado.asignatura} {asignatura}"),
         ("Origen", ORIGEN), ("Versión de la API", abet_carga.__version__), ("Análisis del curso", declaracion)]
-    if de_curso:
-        datos.append(("Declarado por", DECLARADO_POR))
+    datos.append(("Declarado por", DECLARADO_POR))
     datos.append(("Declarado el (hora de Lima)", analisis.declarada_en.astimezone(HORA_DE_LIMA).strftime("%Y-%m-%d %H:%M")))
     datos.append(("Carácter del R-18", "PROVISIONAL" if provisional else "OFICIAL"))
     niveles = [(e["pi"], estado.cifras.del_curso[(e["so"], e["pi"])]["nivel_esperado"]) for e in estado.cifras.plan

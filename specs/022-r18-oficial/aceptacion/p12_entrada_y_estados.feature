@@ -23,14 +23,12 @@
 #   ruta 29. P12 reutiliza de P7 el conteo «N de M secciones con R-17 listo.» (src/pantallas/Avance.tsx:77-79) y los tres
 #   motivos de la sección (src/pantallas/Avance.tsx:53-57).
 # - La ruta 22 es GET /api/resumen-curso/r18.xlsx. La ruta 29 es GET /api/r18?periodo=&asignatura= y trae las secciones con su
-#   estado, `una_seccion`, `listo`, `puede_editar` y `desactualizada`. Ninguna de las rutas 29 a 31 ni P12 existen todavía en el
-#   código del Back ni del Front, y su forma sale de notas_spec022/decisiones_lider.md.
+#   estado, `listo`, `puede_editar` y `desactualizada`. La enmienda del 2026-12-14 usa el mismo flujo con cualquier número de secciones.
 # - Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la API simulada (tests/spec022/). Los de
 #   @playwright corren en un navegador real.
 # - P12 no muestra el nombre de ninguna persona, solo «Declarado el …» con la fecha y la hora de Lima (J-174). Ningún escenario
 #   de este archivo exige ni acepta un nombre en pantalla.
-# - Textos nuevos de P12, sin maestro en el repo, que pasan por specs/020-textos-sin-ia/textos.md antes de construirse. «Curso
-#   de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.», «Cargando el R-18 del curso», el motivo
+# - Textos nuevos de P12, sin maestro en el repo, que pasan por specs/020-textos-sin-ia/textos.md antes de construirse. «Cargando el R-18 del curso», el motivo
 #   REGLAS_DISTINTAS, el del bloqueo MAS_DE_44_SECCIONES y los detail del Back marcados como fixture. Los demás salen del código vigente con su archivo y su línea.
 #
 # Reglas de design-system/abet-ulima/MASTER.md que estos escenarios respetan.
@@ -197,52 +195,28 @@ Característica: Entrada a P12, estados del curso y descarga del R-18 oficial
     Entonces P12 pide la ruta 29 con el periodo "2026-1" y la asignatura "999001"
     Y no muestra «2 de 3 secciones con R-17 listo.» mientras la respuesta no llega
 
-  # US-281. El curso de una sección queda completo con su R-17. P12 lee la declaración vigente del profesor, como el bloque de
-  # lectura de P4 (src/componentes/AnalisisPorIndicador.tsx:240-266 y :315-333), sin campos y sin nombres.
-  # 10 de 12 = 83,3 %
   @spec022 @corte1 @US-281 @delegado_a_vitest
-  Escenario: El R-17 listo deja completo el R-18 y P12 lee lo que declaró el profesor sin nombres
-    Dado que la ruta 29 simulada de 999002 del 2026-2 trae una_seccion verdadero, puede_editar falso y la sección 901 con el R-17 listo
-    Y que la declaración vigente es del 2026-12-05 a las 10:15 hora de Lima
-    Y que declara el PI 5.1 como Buena práctica con 10 de 12 calificados en los niveles 3 y 4, 83,3 %
-    Y que la causa es «Las prácticas guiadas se hicieron cada semana.» con la categoría Metodología
-    Y que la acción es «Mantener las prácticas guiadas y compartir la guía.» con las categorías Contenido y Metodología
-    Cuando "direccion.amb@example.invalid" abre P12 de 999002 del 2026-2
-    Entonces ve «Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.»
-    Y ve «1 de 1 sección con R-17 listo.»
-    Y ve el PI 5.1 con «Buena práctica», «Causa del logro» y «Buena práctica que conviene mantener o compartir» en lectura
-    Y ve los textos de la causa y de la acción y las insignias «Metodología», «Contenido» y «Metodología» escritas con su nombre
-    Y ve «Declarado el 05/12/2026 10:15»
-    Y ve el botón «Descargar el R-18»
-    Y no ve campos de texto, casillas de categoría ni el botón «Guardar declaración»
-    Y no ve «Coordinador:», «Ana Prueba Uno» ni «profesor.999002@example.invalid»
+  Escenario: P12 permite declarar el análisis de un curso de una sección
+    Dado que la ruta 29 simulada de 999002 trae la sección 901 con su R-17 listo, puede_editar verdadero y declaracion nula
+    Cuando la coordinación escribe y declara el análisis en P12
+    Entonces la pantalla envía el borrador y declara el análisis del curso
+    Y ofrece descargar el R-18
 
-  # La declaración anterior a V1_17 o hecha con la exigencia apagada trae las dos listas vacías y la insignia «Sin clasificar»
-  # (src/componentes/AnalisisPorIndicador.tsx:124-125 y :154-168, src/servicios/mejora.ts:24).
   @spec022 @corte1 @US-281 @delegado_a_vitest
-  Escenario: Una declaración del profesor sin categorías se lee con la insignia «Sin clasificar»
-    Dado que la ruta 29 simulada de 999002 trae el R-17 listo con el PI 5.1 declarado con las dos listas de categorías vacías
-    Cuando "direccion.amb@example.invalid" abre P12 de 999002 del 2026-2
-    Entonces ve una sola insignia «Sin clasificar» en el PI 5.1
-    Y ve el botón «Descargar el R-18»
-    Y no ve el aviso «Su declaración no tiene clasificación. Clasifique y declare de nuevo.»
+  Escenario: P12 de un curso de una sección espera el análisis del curso antes de ofrecer la descarga
+    Dado que la ruta 29 simulada de 999002 trae el R-17 listo y declaracion nula
+    Cuando la coordinación abre P12 de 999002
+    Entonces ve «1 de 1 sección con R-17 listo.»
+    Y puede editar el análisis del curso con la causa y la acción del R-17 a la vista
+    Y no ve el botón «Descargar el R-18»
 
   @spec022 @corte1 @US-281 @delegado_a_vitest
   Escenario: Sin la declaración del profesor el curso de una sección no está completo
-    Dado que la ruta 29 simulada de 999002 del 2026-2 trae una_seccion verdadero y la sección 901 con la carga publicada y el motivo DECLARACION_PENDIENTE
+    Dado que la ruta 29 simulada de 999002 trae la sección 901 con la carga publicada y el motivo DECLARACION_PENDIENTE
     Cuando "direccion.amb@example.invalid" abre P12 de 999002 del 2026-2
     Entonces ve «Ninguna sección del curso tiene R-17 listo.»
     Y ve la sección 901 con «Declaración pendiente.»
     Y no ve el botón «Descargar el R-18»
-    Y no ve «Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.»
-
-  # J-172. Las rutas 30 y 31 responden 409 para un curso de una sección, así que P12 no las llama ni ofrece cómo hacerlo.
-  @spec022 @corte1 @US-281 @delegado_a_vitest
-  Escenario: P12 de un curso de una sección no pide ni envía borrador ni declaración
-    Dado que la ruta 29 simulada de 999002 del 2026-2 trae una_seccion verdadero y el R-17 listo
-    Cuando "coordinacion.curso@example.invalid", con fila de asignatura 999002, abre P12 de 999002 y espera 5 segundos
-    Entonces la lista de llamadas de la API simulada no trae ninguna llamada a la ruta 30 ni a la ruta 31
-    Y la pantalla no tiene ningún campo de texto
 
   # US-286. La descarga conserva la dirección de la ruta 22 y el patrón del botón actual (src/componentes/BotonDelR18.tsx:22-52 y
   # src/servicios/api.ts:564-580). El nombre por defecto deja de terminar en _PROPUESTA.

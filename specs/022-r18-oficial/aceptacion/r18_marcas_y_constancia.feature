@@ -14,7 +14,7 @@
 # Vocabulario de los pasos.
 # - La base, la cuenta coordinacion.curso@example.invalid y los pasos «La coordinación descarga el R-18 de 999001» y «La coordinación
 #   pide el R-18» son los de r18_hojas_oficiales.feature, y el libro se lee con openpyxl y su zip. Cada escenario que
-#   descarga parte de un curso con todos sus R-17 completos (abet_carga/r17.py:277) y, si tiene varias secciones, con el
+#   descarga parte de un curso con todos sus R-17 completos (abet_carga/r17.py:277) y con el
 #   análisis del curso declarado. NIVEL_ESPERADO es 3 y META_LOGRO es 80 cuando un escenario no dice otra cosa.
 # - Una cuenta COORDINADOR con nombre es «Coordinación Prueba», la de coordinacion.curso@example.invalid. Una cuenta sin nombre es
 #   coord.sinnombre@example.invalid, con fila de carrera AMB. Las cuentas COORDINADOR casi nunca tienen nombre, porque el
@@ -120,12 +120,12 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
     Y termina con la frase "Los números de este R-18 los calcula el sistema desde las cargas registradas, no desde fórmulas." (propuesta)
 
   @spec022 @corte1 @US-276
-  Escenario: Un curso de una sección dice que el análisis es la declaración de su R-17 y no nombra ninguna del R-18
+  Escenario: La Constancia de un curso de una sección identifica sus dos declaraciones
     Dado que 999002 tiene solo la sección 901, con la carga 9101 y la declaración del R-17 número 601, declarada el 2026-12-09 a las 10:15 hora de Lima
     Cuando la coordinación descarga el R-18 de 999002
     Entonces "Constancia" trae 1 fila de sección, con 901, 9101, AMB, su conjunto de reglas y 601
-    Y dice "Análisis del curso" con "Declaración 601 del R-17 de la sección 901" y "Declarado el (hora de Lima)" con "2026-12-09 10:15" (propuesta)
-    Y "Constancia" no nombra ninguna declaración del R-18 ni trae el campo "Declarado por"
+    Y "Constancia" identifica la declaración del R-18 que figura en "Análisis del curso"
+    Y dice "Declarado por" con "Coordinación del curso"
 
   # Cambio de diseño 5. Con nivel esperado distinto de 3, los rótulos «1 y 2» y «3 y 4» de la sección II ya no describen las
   # columnas F y G, y la Constancia lo dice (plantillas/README.md, sección «Bloque II», M24 a M26, trae el mismo caso).
@@ -181,18 +181,13 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
   # US-277 · «Coordinador:» y «Fecha:» en la cabecera
   # ---------------------------------------------------------------------------------------------------------------
 
-  # Con una sola sección, D13 sigue la regla de D10 del R-17, los profesores de la sección con nombre (abet_carga/r17.py:354,
-  # profesores_de_d10()), y D14 es el día, en hora de Lima, de la declaración vigente del R-17, la de mayor número. La
-  # plantilla da a D14 el formato «mm-dd-yy», que en Lima se lee al revés, y D-113 fija «dd/mm/yyyy».
-  # 2026-12-10 03:30 UTC son las 22:30 del 2026-12-09 en Lima.
   @spec022 @corte1 @US-277
-  Escenario: En un curso de una sección van los profesores y el día de la declaración vigente del R-17
+  Escenario: En un curso de una sección la cabecera identifica a la coordinación que declara
     Dado que 999002 tiene solo la sección 901, dictada por "profesor.901@example.invalid" con nombre "Ana Prueba"
-    Y que la sección declaró su R-17 el 2026-12-05 a las 15:10 UTC y otra vez el 2026-12-10 a las 03:30 UTC
+    Y que la coordinación declara el análisis de 999002 el 2026-12-10 a las 03:30 UTC
     Cuando la coordinación descarga el R-18 de 999002
-    Entonces D13 de "I_y_II" dice "Ana Prueba"
+    Entonces D13 de "I_y_II" dice "Luis Prueba Dos"
     Y D14 guarda la fecha 2026-12-09 con el formato "dd/mm/yyyy"
-    Y D14 no es el 2026-12-10, el día en UTC, ni el 2026-12-05 de la primera declaración
 
   # La fecha de un curso de varias secciones es la de la declaración del curso (D-113), por el día en hora de Lima.
   @spec022 @corte1 @US-277
@@ -222,35 +217,16 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
 
   # profesores_de_d10() ordena por la forma sin tildes ni mayúsculas, con el número de usuario como desempate
   # (abet_carga/r17.py:348-363), y la consulta _PROFESORES omite a quien no tiene nombre (abet_carga/r17.py:186-191).
-  @spec022 @corte1 @US-277
-  Esquema del escenario: D13 de un curso de una sección une los nombres de sus profesores en orden alfabético
-    Dado que 999002 tiene solo la sección 901, dictada por <profesores>
-    Cuando la coordinación descarga el R-18 de 999002
-    Entonces D13 de "I_y_II" <resultado>
-
-    Ejemplos:
-      | profesores                                                      | resultado                                |
-      | "Ana Prueba"                                                    | dice "Ana Prueba"                        |
-      | "Luis Prueba" y "Ana Prueba"                                    | dice "Ana Prueba, Luis Prueba"           |
-      | "Beatriz Prueba" y "Ángel Prueba"                               | dice "Ángel Prueba, Beatriz Prueba"      |
-      | "Ana Prueba" y un profesor sin nombre registrado                | dice "Ana Prueba"                        |
-      | dos profesores sin nombre registrado                            | está vacía                               |
 
   # Revisión del 2026-12-10. D13:I13 mide 74 de ancho (columnas D a I de la plantilla) y la fila 13 trae 19,5 puntos, así que tres
   # nombres largos unidos con «, » se cortaban en pantalla y al imprimir. Como D10 del R-17 (abet_carga/r17.py:579-588), D13 lleva
   # ajuste de texto y la fila 13 crece a 15 puntos por línea cuando el texto pasa de una línea (AD-348).
-  @spec022 @corte1 @US-277
-  Escenario: D13 de un curso de una sección con varios profesores ajusta el texto y alza la fila
-    Dado que 999002 tiene solo la sección 901, dictada por "Alejandra Beatriz Prueba Quispe", "Bernardo Camilo Prueba Salazar" y "Carolina Daniela Prueba Valdivia"
-    Cuando la coordinación descarga el R-18 de 999002
-    Entonces D13 de "I_y_II" dice los tres nombres en orden alfabético, con ajuste de texto y alineación arriba
-    Y la fila 13 de "I_y_II" mide 30 puntos
 
   # abet_carga/celdas.py:22 y :27-35. Un nombre que parece fórmula queda como texto con el prefijo de comilla. El arroba y la
   # coma no se admiten en un nombre (ck_usuario_autorizado_nombre, specs/features/acceso/acceso.spec.md:197).
   @spec022 @corte1 @US-277
   Esquema del escenario: Un nombre que empieza por un signo de fórmula sale como texto en D13
-    Dado que 999002 tiene solo la sección 901, dictada por un profesor con nombre "<signo>Ana Prueba"
+    Dado que 999002 tiene solo la sección 901, con análisis declarado por una cuenta con nombre "<signo>Ana Prueba"
     Cuando la coordinación descarga el R-18 de 999002
     Entonces D13 de "I_y_II" tiene el tipo de dato texto y dice "<signo>Ana Prueba"
     Y openpyxl no la lee como fórmula
@@ -271,11 +247,6 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
 
   # BR-R17-14, cambio del 2026-12-07 (spec 016, US-134). La consulta de D10 toma a toda cuenta con fila en
   # acceso.docente_seccion, sin filtrar por rol, y el R-18 de una sección hereda esa regla.
-  @spec022 @corte1 @US-277
-  Escenario: Una cuenta de coordinación que dicta la única sección del curso aparece en D13 con su nombre
-    Dado que 999002 tiene solo la sección 901, y la dicta "coordinacion.curso@example.invalid", con nombre "Coordinación Prueba" y fila en acceso.docente_seccion
-    Cuando la coordinación descarga el R-18 de 999002
-    Entonces D13 de "I_y_II" dice "Coordinación Prueba"
 
   # ---------------------------------------------------------------------------------------------------------------
   # US-278 · Privacidad del R-18 oficial
@@ -319,5 +290,5 @@ Característica: Marcas, constancia, responsable y privacidad del R-18 oficial
 
     Ejemplos:
       | curso  | situacion                                                         | nombre              |
-      | 999002 | tiene solo la sección 901, dictada por "Ana Prueba"               | Ana Prueba          |
+      | 999002 | tiene solo la sección 901 y su análisis lo declara "Ana Prueba"     | Ana Prueba          |
       | 999001 | tiene tres secciones y su análisis lo declara "Coordinación Prueba" | Coordinación Prueba |

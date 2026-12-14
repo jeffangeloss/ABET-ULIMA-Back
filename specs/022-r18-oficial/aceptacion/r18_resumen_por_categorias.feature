@@ -12,11 +12,10 @@
 # solo lo que declararon las secciones». Jefferson pidió el 2026-12-11: «la petición era que se genere en base a la nueva plantilla que
 # nos pasó la profesora claudia, nos faltaba además poder escribir y ver en base a los comentarios de los profesores del curso, y cómo
 # coordinador del curso, este ya podría simplemente comentar de forma más macro, pero con la misma especificación que lo hizo el
-# profesor.» Por eso el análisis del curso lleva categorías, y en un curso de varias secciones cada bloque de PI lista, después de las
+# profesor.» Por eso el análisis del curso lleva categorías, y cada bloque de PI lista, después de las
 # filas de las secciones, dos filas del análisis del curso (causa y acción) con «Curso» en la columna Sección, su tipo, su campo, sus
 # categorías y su texto. La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso
-# sintetiza esas mismas secciones y sumarlo las contaría dos veces. En un curso de una sección no hay filas «Curso», porque su
-# análisis es el R-17 de esa sección, que ya está listado. Las hojas I_y_II y III_y_IV no cambian, porque la plantilla de Claudia no
+# sintetiza esas mismas secciones y sumarlo las contaría dos veces. Las hojas I_y_II y III_y_IV no cambian, porque la plantilla de Claudia no
 # trae celdas de categoría. Los pasos que cuentan «filas de texto» cuentan las filas de las secciones, y las filas «Curso» tienen sus
 # propios escenarios. La historia no se borra.
 #
@@ -207,7 +206,6 @@ Característica: Hoja «Resumen por categorías» del R-18
     Entonces la causa y la acción del curso del PI 5.1 dicen «Sin clasificar» en la columna Categorías
     Y la fila «Oportunidad de mejora · Causas» del PI 5.1 dice 1, 0, 2, 0, 0 y 2
 
-  # Con una sección, el análisis del curso es la declaración vigente de su R-17 (J-172), y la hoja la muestra igual.
   @spec022 @corte1 @US-275
   Escenario: Un curso de una sección cuenta lo que declaró esa sección
     Dado que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo y META_LOGRO 80
@@ -215,16 +213,8 @@ Característica: Hoja «Resumen por categorías» del R-18
     Cuando la coordinación descarga el R-18 de 999002
     Entonces la fila «Oportunidad de mejora · Causas» del PI 5.1 dice 0, 0, 1, 0, 0 y 1
     Y la fila «Oportunidad de mejora · Acciones» del PI 5.1 dice 0, 1, 0, 0, 0 y 1
-    Y el bloque trae dos filas de texto, las dos con Sección 901
+    Y el bloque trae dos filas de texto de la sección 901 y dos filas «Curso»
 
-  # Enmienda del 2026-12-11 (K5). En un curso de una sección el análisis del curso es el R-17 de esa sección, que ya está listado.
-  @spec022 @corte1 @US-275
-  Escenario: Un curso de una sección no trae filas «Curso»
-    Dado que 999002 tiene en 2026-2 solo la sección 901, con su R-17 completo y META_LOGRO 80
-    Y que su declaración vigente del PI 5.1 es "Oportunidad de mejora" con la causa "Dos entregas coincidieron con el cierre del ciclo." [ALUMNOS] y la acción "Mover la segunda entrega una semana antes." [METODOLOGIA]
-    Cuando la coordinación descarga el R-18 de 999002
-    Entonces ninguna fila del bloque del PI 5.1 trae «Curso» en la columna Sección
-    Y el bloque trae dos filas de texto, las dos con Sección 901
 
   # abet_carga/celdas.py:22 lista los cuatro signos y :27-35 escribe el texto como texto con el prefijo de comilla.
   @spec022 @corte1 @US-275
@@ -242,7 +232,7 @@ Característica: Hoja «Resumen por categorías» del R-18
       | @     |
 
   # BR-R18-05, specs/features/r18/r18.spec.md:68-71, y BR-ACCESO-15, specs/features/acceso/acceso.spec.md:196. El nombre de un
-  # profesor sale solo en D13 de I_y_II y solo en un curso de una sección (US-277, US-278).
+  # coordinador del curso sale solo en D13 de I_y_II (US-277, US-278).
   @spec022 @corte1 @US-275
   Escenario: La hoja nombra a cada sección por su número, sin su profesor, sin quien declaró y sin datos de estudiantes
     Dado que la 901 la dicta "profesor.901@example.invalid" con nombre "Ana Prueba" y declaró la cuenta "profesor.901@example.invalid"

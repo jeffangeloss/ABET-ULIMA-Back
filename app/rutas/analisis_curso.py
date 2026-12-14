@@ -9,7 +9,7 @@ rutas 15 y 16, en app/rutas/mejora.py.
 1. El orden es el de las rutas 15 y 16. 401 del router, 403 con SOLO_COORDINACION si la cuenta no es COORDINADOR, y 422 del periodo y
    de la asignatura, sin leer ni una sección. En la ruta 29 sigue el 409 de un curso sin secciones a su cargo, que es el mismo de
    un curso ajeno (J-106). En las rutas 30 y 31 sigue el 403 «El curso no está a su cargo.» de puede_analizar_curso() antes de leer el
-   cuerpo (AD-23 y AD-343), y después los 422 del cuerpo, los 409 del curso en el orden de 22.3 del plan (una sola sección, R-17
+   cuerpo (AD-23 y AD-343), y después los 422 del cuerpo, los 409 del curso en el orden de 22.3 del plan (R-17
    pendientes, reglas distintas, varias carreras y más de 44 secciones), los 422 del contenido y el 409 de la versión. La escritura
    repite ese 403 dentro de su transacción (_revisar_el_alcance), porque la cuenta puede perder el curso mientras la petición lee el
    cuerpo. La ruta 31 suma un 422 si el análisis de un PI no cabe en su renglón del R-18 (r18.cabe_en_el_renglon), como la ruta 16.
@@ -25,11 +25,11 @@ rutas 15 y 16, en app/rutas/mejora.py.
    y las reglas del R-17 (V1_19_1). La ruta 30 las valida con mejora._revisar_categorias y las guarda en el orden del catálogo. La
    ruta 31 las copia del borrador a la declaración, y con EXIGIR_CLASIFICACION en 1 exige al menos una categoría en cada lista de cada
    PI, y con 0 las dos listas llenas o las dos vacías (mejora._revisar_clasificacion, después de los dos «Complete...» y antes de los
-   422 de cabida). La ruta 29 devuelve las listas del borrador y de la declaración, y en un curso de una sección las del R-17 de esa
-   sección. Las categorías no entran a la foto y no desactualizan la declaración (BR-R18-21).
+   422 de cabida). La ruta 29 devuelve las listas del borrador y de la declaración. Las categorías no entran en la foto ni
+   desactualizan la declaración (BR-R18-21).
 6. La ruta 29 no devuelve el plan de acción (AD-352). Devuelve por PI lo que declaró cada sección en su R-17, con sus conteos por
    categoría, y nunca el nombre ni el correo de quien declaró (BR-ACCESO-15). El borrador solo se lo da a quien puede escribir el
-   curso, como la ruta 14, y un curso de una sección no tiene borrador: su análisis es la declaración vigente del R-17 (J-172).
+   curso, como la ruta 14.
 """
 
 from __future__ import annotations
@@ -65,7 +65,6 @@ router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
 # Textos nuevos de la spec 022, propuesta que entra a specs/020-textos-sin-ia/textos.md antes de construirse (AD-355).
 SIN_SECCIONES = "Ninguna sección del curso está a su cargo en el periodo."
-UNA_SECCION = "El curso tiene una sola sección y toma el análisis del R-17 de esa sección."
 R17_PENDIENTES = "Faltan R-17 del curso en el periodo (completos {listos} de {total}). El R-18 se arma cuando todos están completos."
 REGLAS_DISTINTAS = ("Las secciones del curso usan reglas distintas de meta o de nivel esperado. "
                     "El R-18 espera a que todas usen las mismas.")
@@ -241,24 +240,22 @@ def leer_r18(
         puede_escribir = permisos.puede_analizar_curso(abierta, usuario.usuario_id, periodo, asignatura)
         declarado = analisis_curso.declarado_por_seccion(abierta, estado)
         analisis = analisis_curso.analisis_vigente(abierta, estado)
-        borrador = _borrador(abierta, estado) if puede_escribir and not estado.una_seccion else None
+        borrador = _borrador(abierta, estado) if puede_escribir else None
     return JSONResponse({
         "periodo": periodo, "asignatura": asignatura, "listo": estado.listo, "faltan": estado.faltan, "total": estado.total,
-        "una_seccion": estado.una_seccion, "bloqueo": estado.bloqueo,
+        "una_seccion": estado.total == 1, "bloqueo": estado.bloqueo,
         "secciones": [{"numero": s.numero, "listo": s.motivo is None, "motivo": s.motivo} for s in estado.secciones],
         "indicadores": [_indicador_de_la_respuesta(i, declarado.get((i.so, i.pi), [])) for i in estado.indicadores],
         "categorias": categorias.como_json(), "borrador": borrador, "declaracion": _declaracion_de_la_respuesta(analisis),
         "desactualizada": analisis.desactualizada if analisis is not None else False,
-        "puede_editar": puede_escribir and not estado.una_seccion and estado.listo,
+        "puede_editar": puede_escribir and estado.listo,
         "tope_por_campo": mejora.TOPE_DE_CARACTERES})
 
 
 # Rutas 30 y 31, con el alcance antes del cuerpo
 
 def _revisar_el_curso(estado: EstadoDelCurso) -> None:
-    """Rechazo 409 si el curso no se puede escribir, en el orden de 22.3: una sola sección, R-17 pendientes, reglas, carreras y tope."""
-    if estado.una_seccion:
-        raise Rechazo(409, UNA_SECCION)
+    """Rechazo 409 si el curso no se puede escribir, en el orden de 22.3: R-17 pendientes, reglas, carreras y tope."""
     if estado.faltan:
         raise Rechazo(409, R17_PENDIENTES.format(listos=estado.total - estado.faltan, total=estado.total))
     if estado.bloqueo == analisis_curso.REGLAS_DISTINTAS:

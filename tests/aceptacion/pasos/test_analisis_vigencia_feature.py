@@ -100,7 +100,7 @@ def test_una_declaracion_del_r17_durante_la_declaracion_del_curso() -> None:
     """US-266, escenario 12."""
 
 
-@scenario(FEATURE, "Un curso de una sección no tiene análisis del curso que pueda quedar desactualizado")
+@scenario(FEATURE, "Una declaración nueva del único R-17 desactualiza el análisis del curso")
 def test_un_curso_de_una_seccion_no_queda_desactualizado() -> None:
     """US-266, escenario 13."""
 
@@ -406,10 +406,15 @@ def _si_la_foto_trae_la_703(ctx: Escenario) -> None:
         assert ctx.respuesta.json()["desactualizada"] is True
 
 
-@then("declaracion trae el análisis de la declaración 802")
-def _declaracion_802(ctx: Escenario) -> None:
-    assert ctx.respuesta.json()["declaracion"]["indicadores"] == [
-        {"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "Causa nueva del indicador 1.1 en la declaración 802.",
-         "accion": "Acción nueva del indicador 1.1 en la declaración 802.", "categorias_causa": [], "categorias_accion": []},
-        {"pi": "2.1", "tipo": "OPORTUNIDAD_MEJORA", "causa": "Causa nueva del indicador 2.1 en la declaración 802.",
-         "accion": "Acción nueva del indicador 2.1 en la declaración 802.", "categorias_causa": [], "categorias_accion": []}]
+@given("que 999002 tiene solo la sección 901 con su R-17 completo y su análisis del curso vigente")
+def _analisis_vigente_de_una_seccion(ctx: Escenario) -> None:
+    C.declarar_curso_022(ctx.api.dueno, _mundo(ctx), [("901", 601, 801)], asignatura="999002", correo=C.DIRECCION,
+                         pis={**C.FOTO_PI_022, "1.1": ("BUENA_PRACTICA", 83.3, 70.0, "VERDE")})
+    C.pedir_29(ctx, C.DIRECCION, "2026-2", "999002")
+    assert ctx.respuesta.json()["desactualizada"] is False
+    ctx.extras["declaracion_antes"] = ctx.respuesta.json()["declaracion"]
+
+
+@then("declaracion conserva el análisis del curso anterior")
+def _conserva_la_declaracion_del_curso(ctx: Escenario) -> None:
+    assert ctx.respuesta.json()["declaracion"] == ctx.extras["declaracion_antes"]
