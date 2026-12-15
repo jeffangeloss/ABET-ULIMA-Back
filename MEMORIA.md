@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/zip-formato-portafolio`, desde `develop` 474c194
-- **Versión publicada**: 0.16.0 en Production desde el 2026-12-15 10:27 (8d55615, PR #166 develop→main, tag `v0.16.0`), con el Front 0.16.1 (76a7926, PR #148, tag `v0.16.1`) desde el 2026-12-15 07:32, y Neon principal en Flyway 1.21 desde el 2026-12-15 10:02 (J-192), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.15.1 (56848ce, PR #163), desde el 2026-12-15 07:32.
-- **Último cambio**: el .zip de la ruta 19 con el nombre de la carpeta del curso en mayúsculas y las secciones en su raíz, y la versión 0.17.0 (enmienda de la spec 012, entrada del 2026-12-15 11:48). Antes: registro de la versión 0.16.0 en Production (entrada del 2026-12-15 10:29). Antes: un solo coordinador por curso y la versión 0.16.0 (J-192, entrada del 2026-12-15 09:39). Antes: registro de la versión 0.15.1 en Production (entrada del 2026-12-15 07:34). Antes: la versión 0.15.1, en la que solo la coordinación del curso escribe el análisis del R-18 (J-191, entrada del 2026-12-15 06:55). Antes: cierre de los restos documentales de `specs/022-r18-oficial` y registro de la versión 0.15.0 en Production (entrada del 2026-12-14 16:05).
-- **En curso**: los PR de `feat/zip-formato-portafolio` del Front y del Back hacia `develop`, y después la 0.17.0 de los dos hacia `main`.
-- **Siguiente paso**: publicar la 0.17.0 en Production. Después, T080 (Jefferson prueba en Staging el .zip sin carpeta raíz) y T085 (D-116 y D-117 con Claudia León). Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Con la 022 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12, aunque el curso tenga una sección. 450002 ya tiene en la rama principal el texto final de Claudia y el instrumento Proyecto (T077, a las 11:04). Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185). La siguiente spec la elige Jefferson.
+- **Rama de trabajo**: `fix/ayuda-cargar-y-descomprimir`, desde `develop` 5df46db
+- **Versión publicada**: 0.17.0 en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`), con el Front 0.17.0 (412a2f7, PR #152, tag `v0.17.0`) a la misma hora. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21 desde el 2026-12-15 10:02 (J-192).
+- **Último cambio**: T080 en Staging y la ayuda de P7 con «Cargar y descomprimir» (spec 012 y Front 0.17.1, entrada del 2026-12-15 12:47). Antes: el .zip de la ruta 19 con el nombre de la carpeta del curso en mayúsculas y las secciones en su raíz, y la versión 0.17.0 (enmienda de la spec 012, entrada del 2026-12-15 11:48). Antes: registro de la versión 0.16.0 en Production (entrada del 2026-12-15 10:29).
+- **En curso**: los PR de `fix/ayuda-cargar-y-descomprimir` del Front y del Back hacia `develop`, y la publicación del Front 0.17.1.
+- **Siguiente paso**: la spec 024, con el R-17, el R-18 y el .zip por SO (pedido de Jefferson del 2026-12-15 tras lo que dijo Claudia León), que cierra D-116 y D-117 de la spec 012. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185).
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.16.1 en `main` con el PR #148 y el tag `v0.16.1` sobre 76a7926, en Production desde el 2026-12-15 07:32), con su rama `feat/zip-formato-portafolio` hacia la 0.17.0.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.0 en `main` con el PR #152 y el tag `v0.17.0` sobre 412a2f7, en Production desde el 2026-12-15 12:33), con su rama `fix/ayuda-cargar-y-descomprimir` hacia la 0.17.1.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 12:47 (Lima) · fix/ayuda-cargar-y-descomprimir · T080 en Staging y la ayuda de P7 (Front 0.17.1)
+- Quién: Claude (sesión de la spec 024, que retoma el trabajo de la sesión anterior), sin subagentes. La sesión anterior hizo T080 con la sesión de Jefferson en Staging.
+- Qué cambió: la spec 012 registra T080. `spec.md` suma lo comprobado en Staging el 2026-12-15, enmienda el criterio 3 de US-112 y FR-011 con «Cargar» y luego «Cargar y descomprimir» y marca SC-004 cumplido; `tasks.md` marca T080 y la tarea nueva T086; `pantalla_zip_en_p7.feature` cambia el texto esperado de «P7 dice dónde y cómo subir el .zip» con su comentario fechado; `audit.md` suma la sección «T080 y la ayuda de P7». Ningún archivo de código del Back cambia y su versión sigue en 0.17.0.
+- Por qué: T080 encontró que Learn 4001.9 llama «Cargar y descomprimir» a la opción que el Blackboard oficial (4001.7) llama «Cargar paquete ZIP». La ayuda de P7 del Front 0.17.1 nombra las dos (FR-011, US-112).
+- Lo que debe hacer, cómo se probó: `scripts/matriz_cumplimiento.py --front ../front-ayuda --comprobar` da 0 huecos; `tests/test_frases_retiradas.py` da 29 passed y `tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py` da 41 passed en 84,19 s, los dos con `ABET_FRONT_RAIZ=../front-ayuda`. El humo del .zip del Front da 5 passed contra `scripts/api_local.sh --sin-https --quimica`.
+- Lo que no debe hacer, cómo se probó: las filas de la matriz de `audit.md` no se reescriben (la sección nueva va aparte), y la ayuda sigue sin enlace mientras D-63 siga abierta.
+- Correcciones: ninguna.
+- Cómo se reporta: PR a `develop` después del PR del Front, y la sección «T080 y la ayuda de P7» del `audit.md` de la spec 012.
+- Pendiente y siguiente paso: publicar el Front 0.17.1. Sigue la spec 024, que cierra D-116 y D-117 con lo que dijo Claudia León y trata el R-17, el R-18 y el .zip por SO. La prueba de la misma tarde en Staging muestra que «Cargar y descomprimir» no crea carpetas vacías (`Entregables/prueba_zip_staging/carpetas_por_so/`).
 
 ### 2026-12-15 11:48 (Lima) · feat/zip-formato-portafolio · El .zip con el nombre de la carpeta del curso (0.17.0)
 - Quién: Claude (sesión principal) con un Implementer de Sonnet, que escribió primero las pruebas y después `nombre_del_zip()`, la entrada sin carpeta raíz y la cabecera. La sesión escribió la enmienda de la spec 012 (spec.md, revision-historias.md con AD-385 a AD-392, los tres `.feature`, J-193 y BR-R17-15), revisó el diff, fijó a mano el nombre esperado de 450002 y corrigió el paso de US-111 que leía el formato anterior. Revisaron Codex (gpt-6.2-sol, solo lectura), un revisor de Claude sobre su informe y tres revisores de Claude con un verificador cada uno (coherencia, pruebas y redacción). Cada hallazgo se cotejó con el archivo y la línea antes de corregirlo.

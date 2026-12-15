@@ -67,10 +67,12 @@ Característica: P7 ofrece el .zip de los R-17 del curso
   Escenario: P7 dice dónde y cómo subir el .zip
     Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo
     Cuando la coordinación abre P7 en 2026-1
-    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.» (propuesta)
+    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.» (propuesta)
   # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El texto decía «Suba el .zip en el Portafolio de Medición del curso de
   # coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para
   # sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.».
+  # Cambio del 2026-12-15 tras T080 en Staging, con Learn 4001.9. El paso suma «Cargar» y luego «Cargar y descomprimir», el
+  # nombre de la opción en esa versión. Decía «Entre primero a esa carpeta y elija «Cargar paquete ZIP».».
     Y no trae ningún enlace mientras D-63 siga abierta
 
   @spec012 @US-112 @delegado_a_vitest
