@@ -57,5 +57,5 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 ## Fase 7 · Publicación
 
 - [x] T595 [Front] PR del contrato a `develop`, fusionado antes que el del Back · 0,2 h · hecho el 2026-12-15
-- [ ] T596 [Back] PR a `develop`, release a `main` con su tag y Production comprobada con `so` y sin `so` · 0,5 h
-- [ ] T597 [Front] PR del código a `develop`, release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` [SC-153] · 0,5 h
+- [x] T596 [Back] PR a `develop`, release a `main` con su tag y Production comprobada con `so` y sin `so` · 0,5 h · hecho el 2026-12-15
+- [x] T597 [Front] PR del código a `develop`, release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` [SC-153] · 0,5 h · hecho el 2026-12-15
