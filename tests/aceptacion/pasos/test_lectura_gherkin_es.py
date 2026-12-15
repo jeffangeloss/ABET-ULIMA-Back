@@ -1204,7 +1204,7 @@ def test_la_spec_007_trae_35_escenarios_con_72_casos_y_29_van_a_vitest() -> None
         (ANTES_DE_SUBIR, "El lector de exports reconoce el nombre que propone P3 y no el que lleva guiones")]
 
 
-def test_la_spec_008_trae_202_escenarios_con_258_casos_41_van_a_vitest_y_14_a_playwright() -> None:
+def test_la_spec_008_trae_207_escenarios_con_266_casos_41_van_a_vitest_y_14_a_playwright() -> None:
     # T003 y T013 de specs/008-ciclo-quimica-industrial/tasks.md. Cada escenario lleva @spec008, @corte1 y una sola
     # historia de las que spec.md asigna a su archivo, y ninguno va a la vez a Vitest y a Playwright. Las 24 historias,
     # de US-67 a US-90, tienen al menos un escenario.
@@ -1222,8 +1222,10 @@ def test_la_spec_008_trae_202_escenarios_con_258_casos_41_van_a_vitest_y_14_a_pl
             assert not (a_vitest and a_playwright), f"{escenario.name}: {sorted(escenario.tags)}"
             delegados += a_vitest
             del_navegador += a_playwright
-    # 258 casos desde el cambio del 2026-11-23 del cierre, que suma al esquema de US-83 la fila 43 del R-17 cambiada.
-    assert (escenarios, casos) == (202, 258)
+    # 258 casos desde el cambio del 2026-11-23 del cierre, que suma al esquema de US-83 la fila 43 del R-17 cambiada. Desde
+    # la enmienda J-192 de la spec 022 (2026-12-15) son 207 escenarios con 266 casos, porque alcance_coordinacion.feature suma
+    # tres escenarios de US-70 con cinco casos y dos de US-72 con tres casos.
+    assert (escenarios, casos) == (207, 266)
     assert (delegados, del_navegador) == (41, 14)
     assert historias == {f"US-{n}" for n in range(67, 91)}
 

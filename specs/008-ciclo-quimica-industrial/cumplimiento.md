@@ -7,7 +7,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | Tramo | Historias | Escenarios | Estado |
 |---|---|---|---|
 | Catálogo | US-67, US-68, US-69 | 20 | Con prueba |
-| Alcance | US-70, US-71, US-72 | 30 | Con prueba |
+| Alcance | US-70, US-71, US-72 | 35 | Con prueba |
 | Periodo | US-73 | 17 | Con prueba |
 | Generador | US-74 | 14 | Con prueba |
 | Carga | US-75, US-76, US-77 | 19 | Con prueba |
@@ -37,9 +37,9 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-67 | 008 | Catálogo IND-2026 de Ingeniería Industrial desde su referencia curricular | 6 | catalogo_industrial.feature | pytest-bdd tests/aceptacion/pasos/test_catalogo_industrial_feature.py | Ninguna | Con prueba |
 | US-68 | 008 | Reglas de Industrial y comprobación de arranque por carrera | 6 | catalogo_industrial.feature | pytest-bdd tests/aceptacion/pasos/test_catalogo_industrial_feature.py | Ninguna | Con prueba |
 | US-69 | 008 | Vigencia de IND-2026 en 2026-1 y plan de medición de 5643 | 8 | catalogo_industrial.feature | pytest-bdd tests/aceptacion/pasos/test_catalogo_industrial_feature.py | Ninguna | Con prueba |
-| US-70 | 008 | La coordinación de una carrera ve solo su carrera | 8 | alcance_coordinacion.feature | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py | Ninguna | Con prueba |
+| US-70 | 008 | La coordinación de una carrera ve solo su carrera | 11 | alcance_coordinacion.feature | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py | Ninguna | Con prueba |
 | US-71 | 008 | La coordinación de Química General ve todas las secciones de su curso | 14 | alcance_coordinacion.feature | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py, Vitest tests/spec008/alcance_coordinacion.test.tsx | Ninguna | Con prueba |
-| US-72 | 008 | Registro de la coordinación del curso con corrida en seco | 8 | alcance_coordinacion.feature | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py | Ninguna | Con prueba |
+| US-72 | 008 | Registro de la coordinación del curso con corrida en seco | 10 | alcance_coordinacion.feature | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py | Ninguna | Con prueba |
 | US-73 | 008 | Cada cuenta elige el periodo que trabaja | 17 | periodo_elegido.feature | pytest-bdd tests/aceptacion/pasos/test_periodo_elegido_feature.py, Vitest tests/spec008/periodo_elegido.test.tsx | Ninguna | Con prueba |
 | US-74 | 008 | Exports de capacitación generados desde la tabla maestra | 14 | exports_capacitacion.feature | pytest-bdd tests/aceptacion/pasos/test_exports_capacitacion_feature.py | Ninguna | Con prueba |
 | US-75 | 008 | El export de 5643 se publica entero en Ingeniería Industrial | 4 | carga_quimica.feature | pytest-bdd tests/aceptacion/pasos/test_carga_quimica_feature.py | Ninguna | Con prueba |
@@ -75,8 +75,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-10 | acceso | 3 | tests/test_rutas_protegidas.py, tests/rutas_registradas.py | Con escenario |
 | BR-ACCESO-11 | acceso | 30 | tests/test_cargar_programacion.py | Con escenario |
 | BR-ACCESO-12 | acceso | 2 | Ninguna | Con escenario |
-| BR-ACCESO-13 | acceso | 14 | Ninguna | Con escenario |
-| BR-ACCESO-14 | acceso | 8 | Ninguna | Con escenario |
+| BR-ACCESO-13 | acceso | 17 | Ninguna | Con escenario |
+| BR-ACCESO-14 | acceso | 10 | test_el_registro_que_pierde_la_carrera_por_el_curso_sale_con_1, test_un_argumento_mal_formado_no_se_repite_en_el_rechazo | Con escenario |
 | BR-ACCESO-15 | acceso | 9 | Ninguna | Con escenario |
 | BR-ACCESO-16 | acceso | 6 | Ninguna | Con escenario |
 | BR-ACCESO-17 | acceso | 10 | Ninguna | Con escenario |
@@ -297,6 +297,9 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-70 | alcance_coordinacion.feature | El guion de alcance de Ambiental corre antes del código nuevo y no deja a la coordinación sin alcance | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_el_guion_de_alcance_de_ambiental_corre_antes | Con prueba |
 | US-70 | alcance_coordinacion.feature | La base exige un solo alcance por fila | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_la_base_exige_un_solo_alcance_por_fila | Con prueba |
 | US-70 | alcance_coordinacion.feature | El rol de la aplicación solo lee el alcance | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_el_rol_de_la_aplicacion_solo_lee_el_alcance | Con prueba |
+| US-70 | alcance_coordinacion.feature | Un curso tiene una sola coordinación en cada periodo | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_un_curso_tiene_una_sola_coordinacion | Con prueba |
+| US-70 | alcance_coordinacion.feature | Para cambiar la coordinación de un curso se quita antes la fila de la cuenta anterior | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_el_relevo_quita_antes_la_fila_anterior | Con prueba |
+| US-70 | alcance_coordinacion.feature | V1_21 no se aplica sobre una base con dos coordinaciones del mismo curso | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_v1_21_no_se_aplica_con_dos_coordinaciones | Con prueba |
 | US-71 | alcance_coordinacion.feature | La coordinación del curso ve las secciones de 5643 en orden y ninguna otra | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_la_coordinacion_del_curso_ve_sus_secciones | Con prueba |
 | US-71 | alcance_coordinacion.feature | La sesión dice el alcance del curso sin un rol nuevo | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_la_sesion_dice_el_alcance | Con prueba |
 | US-71 | alcance_coordinacion.feature | Una cuenta con alcance de carrera y de curso recibe el tipo más amplio | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_carrera_y_curso_recibe_el_tipo_mas_amplio | Con prueba |
@@ -315,6 +318,8 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-72 | alcance_coordinacion.feature | Con --aplicar escribe una vez y se puede repetir | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_aplicado_dos_veces | Con prueba |
 | US-72 | alcance_coordinacion.feature | Un correo que ya es profesor detiene el guion sin cambiar su rol | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_de_un_profesor | Con prueba |
 | US-72 | alcance_coordinacion.feature | Una cuenta dada de baja no se reactiva | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_de_una_baja | Con prueba |
+| US-72 | alcance_coordinacion.feature | Un curso que ya tiene su coordinación no recibe una segunda cuenta | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_de_un_curso_con_coordinacion | Con prueba |
+| US-72 | alcance_coordinacion.feature | La cuenta que ya coordina el curso puede repetir su registro | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_repetido_de_la_coordinacion_del_curso | Con prueba |
 | US-72 | alcance_coordinacion.feature | Un argumento inválido se rechaza antes de escribir | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_con_un_argumento_invalido | Con prueba |
 | US-72 | alcance_coordinacion.feature | Sin la variable del correo el guion no adivina | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_sin_la_variable | Con prueba |
 | US-72 | alcance_coordinacion.feature | Una asignatura sin plan de medición entra con aviso | pytest-bdd tests/aceptacion/pasos/test_alcance_coordinacion_feature.py::test_registro_de_una_asignatura_sin_plan | Con prueba |

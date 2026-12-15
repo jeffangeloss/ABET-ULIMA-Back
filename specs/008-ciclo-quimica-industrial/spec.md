@@ -15,7 +15,7 @@ Prefijos e identificadores. La épica continúa la numeración (EP-08). Las hist
 
 Siglas y términos. Las de las specs 001 a 007 valen aquí. El indicador de desempeño (performance indicator, PI), el resultado del estudiante (student outcome, SO), la interfaz de programación de aplicaciones (application programming interface, API) y la experiencia de uso (user experience, UX) conservan su sentido. La interfaz de usuario (user interface, UI) es lo que el pedido llama UI. El desarrollo guiado por el comportamiento (behavior-driven development, BDD), el desarrollo guiado por pruebas (test-driven development, TDD) y el desarrollo guiado por pruebas de aceptación (acceptance test-driven development, ATDD) son los tres métodos que pide Jefferson, y en esta spec se cumplen con un escenario en Gherkin por comportamiento, una prueba que falla antes del código y la corrida de los `.feature` como prueba de aceptación. AA es el nivel de conformidad de las pautas de accesibilidad para el contenido web (Web Content Accessibility Guidelines, WCAG) 2.2. La tabla maestra es la tabla conglomerada de Stefanny con las columnas AÑO, CICLO, CÓDIGO DEL CURSO, CURSO, CICLO DEL CURSO, SO, PI, PROFESOR, CÓDIGO DEL ESTUDIANTE, SECCIÓN, CALIFICACIÓN y ARCHIVO. El porcentaje de cumplimiento es el número de alumnos con nivel 3 o 4 entre los alumnos con nota, con meta de 80 %, la misma regla de BR-R17-03 con NIVEL_ESPERADO 3 y META_LOGRO 0,8. La coordinación de carrera es una cuenta COORDINADOR con alcance de una carrera, y la coordinación del curso, una cuenta COORDINADOR con alcance de una asignatura en un periodo.
 
-Los escenarios viven en `specs/008-ciclo-quimica-industrial/aceptacion/`, en español (`# language: es`), en doce archivos que el analizador de pytest-bdd 9 lee con 202 escenarios y 258 casos (257 hasta el cambio del 2026-11-23 del cierre). `catalogo_industrial.feature` contiene US-67 a US-69, `alcance_coordinacion.feature` US-70 a US-72, `periodo_elegido.feature` US-73, `exports_capacitacion.feature` US-74, `carga_quimica.feature` US-75 a US-77, `r17_industrial.feature` US-78, `avance_del_curso.feature` US-79 y US-80, `sistema_visual.feature` US-81 y US-82, `ensayo_y_conciliacion.feature` US-83 y US-84, `capacitacion_en_develop.feature` US-85, US-86 y US-89, `guia_y_privacidad.feature` US-87 y US-88 y `matriz_cumplimiento.feature` US-90. Cada escenario lleva `@spec008`, `@corte1` y `@US-NN` (cambio del 2026-11-23). Los de pantalla llevan además `@delegado_a_vitest`, porque los prueba Vitest en el Front, y los del navegador llevan `@playwright`, porque los prueba Playwright en `e2e/` del Front.
+Los escenarios viven en `specs/008-ciclo-quimica-industrial/aceptacion/`, en español (`# language: es`), en doce archivos que el analizador de pytest-bdd 9 lee con 202 escenarios y 258 casos (257 hasta el cambio del 2026-11-23 del cierre). `catalogo_industrial.feature` contiene US-67 a US-69, `alcance_coordinacion.feature` US-70 a US-72, `periodo_elegido.feature` US-73, `exports_capacitacion.feature` US-74, `carga_quimica.feature` US-75 a US-77, `r17_industrial.feature` US-78, `avance_del_curso.feature` US-79 y US-80, `sistema_visual.feature` US-81 y US-82, `ensayo_y_conciliacion.feature` US-83 y US-84, `capacitacion_en_develop.feature` US-85, US-86 y US-89, `guia_y_privacidad.feature` US-87 y US-88 y `matriz_cumplimiento.feature` US-90. Cada escenario lleva `@spec008`, `@corte1` y `@US-NN` (cambio del 2026-11-23). Los de pantalla llevan además `@delegado_a_vitest`, porque los prueba Vitest en el Front, y los del navegador llevan `@playwright`, porque los prueba Playwright en `e2e/` del Front. Nota del 2026-12-15 (enmienda J-192 de la spec 022). `alcance_coordinacion.feature` suma tres escenarios de US-70 con cinco casos y dos de US-72 con tres casos, contados con un guion de FeatureParser, así que el analizador lee 207 escenarios con 266 casos, 41 delegados a Vitest y 14 a Playwright, y `test_lectura_gherkin_es.py` exige esas cifras.
 
 ## Clarifications
 
@@ -168,6 +168,11 @@ Como coordinación de Ingeniería Ambiental, quiero ver solo las secciones de mi
 6. **El guion de alcance de Ambiental corre antes del código nuevo** y se puede repetir.
 7. **La base exige un solo alcance por fila (esquema)**, con las tres restricciones.
 8. **`abet_app` solo lee la tabla de alcance**, con el SQLSTATE 42501.
+9. **Un curso tiene una sola coordinación en cada periodo (esquema)**, con el mismo curso y periodo rechazado y otro periodo y una carrera compartida aceptados (J-192).
+10. **Para cambiar la coordinación de un curso se quita antes la fila de la cuenta anterior**, aunque esa cuenta esté dada de baja (J-192).
+11. **V1_21 no se aplica sobre una base con dos coordinaciones del mismo curso**, sin nombrar correos, y se aplica al quitar la fila que sobra (J-192).
+
+Enmienda del 2026-12-15 (J-192 de la spec 022). Jefferson: «Creo que la base debe impedir que sean dos coordinadores en un curso, es algo que en industrial no se veía y por la naturaleza del curso tampoco lo vi». V1_21 suma el índice único parcial `uq_coordinacion_alcance_curso` a la base de esta historia, y los escenarios 9 a 11 lo prueban. «Una cuenta con alcance de carrera y de curso recibe el tipo más amplio» de US-71 pasa la fila de 5643 en 2026-1 de `coordinador.quimica@example.invalid` a la otra cuenta en lugar de sumarla, sin cambiar su título.
 
 ---
 
@@ -222,6 +227,10 @@ Como administrador técnico, quiero registrar la cuenta de la coordinación de u
 6. **Sin la variable el guion no adivina**, con código 2.
 7. **Una asignatura sin plan entra con aviso.**
 8. **El guion no escribe contraseñas ni las muestra.**
+9. **Un curso que ya tiene su coordinación no recibe una segunda cuenta (esquema)**, en seco y con `--aplicar`, con código 1 y sin filas nuevas (J-192).
+10. **La cuenta que ya coordina el curso puede repetir su registro**, con código 0 y 0 filas nuevas (J-192).
+
+Enmienda del 2026-12-15 (J-192 de la spec 022). El guion rechaza el curso que ya tiene la coordinación de otra cuenta antes de escribir y otra vez dentro de la transacción (BR-ACCESO-14). Los escenarios 1, 2 y 8 registran desde ese día 5643 en 2026-2, porque los Antecedentes ya dan 5643 en 2026-1 a `coordinador.quimica@example.invalid`.
 
 ---
 
@@ -569,7 +578,7 @@ Como Oficina de Calidad, quiero una matriz generada que ligue cada historia y ca
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001** Los 202 escenarios y 258 casos de los doce `.feature` tienen su prueba, en pytest-bdd, en Vitest o en Playwright, y pasan, salvo los de US-80, que la spec 009 sustituye el 2026-11-25 (J-61) y quedan como «Pendiente por decisión» en la matriz.
+- **SC-001** Los 202 escenarios y 258 casos de los doce `.feature` tienen su prueba, en pytest-bdd, en Vitest o en Playwright, y pasan, salvo los de US-80, que la spec 009 sustituye el 2026-11-25 (J-61) y quedan como «Pendiente por decisión» en la matriz. Desde la enmienda J-192 del 2026-12-15 son 207 escenarios y 266 casos.
 - **SC-002** En el ensayo con los datos reales, 18 de 18 R-17 del sistema son iguales a los del profesor, porque el conciliador dice «18 de 18 secciones iguales.» frente a la tabla maestra, que Stefanny verificó igual alumno por alumno a los 18 R-17 a mano, en códigos, niveles, conteo por nivel y porcentaje, y la revisión visual de una sección en la sala no encuentra diferencias en esas cifras.
 - **SC-003** Después de la capacitación, el conciliador sobre develop da otra vez 18 de 18 secciones iguales, el total de alumnos y el conteo por nivel de 5643 en 2026-1 son los que la Oficina de Calidad entrega (guardados fuera del repositorio) y ningún alumno queda sin nota.
 - **SC-004** En la capacitación, cada uno de los 18 profesores publica su carga con el export generado en un intento, con 0 filas rechazadas.

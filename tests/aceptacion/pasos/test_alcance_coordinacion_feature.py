@@ -13,13 +13,16 @@ pantalla los prueba Vitest en el Front.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
 import psycopg
+import pytest
 from psycopg.conninfo import make_conninfo
 from pytest_bdd import given, parsers, scenario, then, when
 
@@ -32,6 +35,8 @@ A = sys.modules["api_de_prueba"]
 C = sys.modules["cargas_de_prueba"]
 ALCANCE_AMB = RAIZ / "db" / "datos" / "alcance_coordinacion_ambiental.sql"
 REGISTRAR = RAIZ / "db" / "herramientas" / "registrar_coordinacion.py"
+V1_21 = RAIZ / "db" / "migration" / "V1_21__un_coordinador_por_curso.sql"
+INDICE_DEL_CURSO = "uq_coordinacion_alcance_curso"
 SIN_ALCANCE = "La sección no está a su cargo."
 VENCIDA = "La sesión venció. Ingrese otra vez."
 EXPORT_410 = "gc_SINTETICO_20262_450002_410_fullgc_2026-11-04-14-36-02.xlsx"
@@ -50,6 +55,21 @@ def test_el_rol_de_la_aplicacion_solo_lee_el_alcance() -> None:
 @scenario(FEATURE, "Q20 lista una coordinación de curso con una sección propia en acceso.docente_seccion")
 def test_q20_lista_una_coordinacion_de_curso_con_una_seccion_propia() -> None:
     """T023."""
+
+
+@scenario(FEATURE, "Un curso tiene una sola coordinación en cada periodo")
+def test_un_curso_tiene_una_sola_coordinacion() -> None:
+    """Enmienda J-192 de la spec 022."""
+
+
+@scenario(FEATURE, "Para cambiar la coordinación de un curso se quita antes la fila de la cuenta anterior")
+def test_el_relevo_quita_antes_la_fila_anterior() -> None:
+    """Enmienda J-192 de la spec 022."""
+
+
+@scenario(FEATURE, "V1_21 no se aplica sobre una base con dos coordinaciones del mismo curso")
+def test_v1_21_no_se_aplica_con_dos_coordinaciones() -> None:
+    """Enmienda J-192 de la spec 022."""
 
 
 # Ayudas
@@ -277,6 +297,16 @@ def test_registro_sin_contrasenas() -> None:
     """T032."""
 
 
+@scenario(FEATURE, "Un curso que ya tiene su coordinación no recibe una segunda cuenta")
+def test_registro_de_un_curso_con_coordinacion() -> None:
+    """Enmienda J-192 de la spec 022."""
+
+
+@scenario(FEATURE, "La cuenta que ya coordina el curso puede repetir su registro")
+def test_registro_repetido_de_la_coordinacion_del_curso() -> None:
+    """Enmienda J-192 de la spec 022."""
+
+
 # Ayudas de la API
 
 def _cuerpo(ctx: Escenario, respuesta: Any = None) -> Any:
@@ -364,8 +394,15 @@ def _base_sin_el_alcance(ctx: Escenario, correo: str) -> None:
 
 
 @given(parsers.re(r'"(?P<correo>[^"]+)" también con alcance de la asignatura "(?P<asignatura>[0-9]+)" en '
-                  r'"(?P<periodo>[^"]+)"'))
-def _tambien_con_curso(ctx: Escenario, correo: str, asignatura: str, periodo: str) -> None:
+                  r'"(?P<periodo>[^"]+)"(?:, en lugar de "(?P<anterior>[^"]+)")?'))
+def _tambien_con_curso(ctx: Escenario, correo: str, asignatura: str, periodo: str, anterior: str | None) -> None:
+    if anterior is not None:
+        # Desde V1_21 un curso tiene una sola coordinación en el periodo (J-192), así que la fila pasa de una cuenta a otra.
+        quitadas = ctx.api.dueno.execute(
+            "DELETE FROM acceso.coordinacion_alcance ca USING abet.asignatura a, abet.periodo pe"
+            " WHERE a.asignatura_id = ca.asignatura_id AND pe.periodo_id = ca.periodo_id AND ca.usuario_id = %s"
+            " AND a.codigo = %s AND pe.codigo = %s", (ctx.usuario_id(anterior), asignatura, periodo)).rowcount
+        assert quitadas == 1, f"{anterior} no tenía {asignatura} en {periodo}"
     ctx.api.dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
                           " SELECT %s, a.asignatura_id, pe.periodo_id FROM abet.asignatura a, abet.periodo pe"
                           " WHERE a.codigo = %s AND pe.codigo = %s", (ctx.usuario_id(correo), asignatura, periodo))
@@ -731,3 +768,217 @@ def _sin_contrasena(ctx: Escenario) -> None:
     _codigo(ctx, 0)
     salida = _salida(ctx)
     assert not re.search(r"contrase(?:ñ|n)a\s*[:=]?\s*[^\s.,;]", salida, flags=re.IGNORECASE), salida
+
+
+# Enmienda J-192 de la spec 022. Un curso tiene una sola coordinación en cada periodo (V1_21)
+
+def _fila_del_curso(ctx: Escenario, asignatura: str, periodo: str) -> list[tuple[str, bool]]:
+    return ctx.filas("SELECT u.correo, u.activo FROM acceso.coordinacion_alcance ca"
+                     " JOIN acceso.usuario_autorizado u USING (usuario_id) JOIN abet.asignatura a USING (asignatura_id)"
+                     " JOIN abet.periodo pe USING (periodo_id) WHERE a.codigo = %s AND pe.codigo = %s ORDER BY u.correo",
+                     asignatura, periodo)
+
+
+def _insertar_fila(ctx: Escenario) -> None:
+    fila = ctx.extras["fila_j192"]
+    ctx.antes = ctx.conteos()
+    ctx.error_directo = None
+    try:
+        if fila["carrera"] is not None:
+            ctx.api.dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id)"
+                                  " SELECT %s, carrera_id FROM abet.carrera WHERE codigo = %s",
+                                  (ctx.usuario_id(fila["correo"]), fila["carrera"]))
+        else:
+            ctx.api.dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                                  " SELECT %s, a.asignatura_id, pe.periodo_id FROM abet.asignatura a, abet.periodo pe"
+                                  " WHERE a.codigo = %s AND pe.codigo = %s",
+                                  (ctx.usuario_id(fila["correo"]), fila["asignatura"], fila["periodo"]))
+    except psycopg.Error as falla:
+        ctx.error_directo = falla
+
+
+@when(parsers.re(r'el dueño de la base da a "(?P<correo>[^"]+)" (?:la asignatura (?P<asignatura>[0-9]+) en '
+                 r'(?P<periodo>[0-9]{4}-[0-9])(?P<curso_ocupado>, que ya coordina otra cuenta)?|la carrera "(?P<carrera>[A-Z]+)"'
+                 r'(?P<carrera_ocupada>, que ya tiene otra cuenta)?)'))
+def _da_la_fila(ctx: Escenario, correo: str, asignatura: str | None, periodo: str | None, curso_ocupado: str | None,
+                carrera: str | None, carrera_ocupada: str | None) -> None:
+    # La frase «que ya coordina otra cuenta» o «que ya tiene otra cuenta» se comprueba antes del INSERT, para que el
+    # escenario no pase por una base que no tiene el caso que dice.
+    if curso_ocupado:
+        assert [c for c, _ in _fila_del_curso(ctx, asignatura, periodo) if c != correo], "el curso no tenía otra coordinación"
+    if carrera_ocupada:
+        assert ctx.uno("SELECT count(*) FROM acceso.coordinacion_alcance ca JOIN abet.carrera c USING (carrera_id)"
+                       " WHERE c.codigo = %s AND ca.usuario_id <> %s", carrera, ctx.usuario_id(correo)) >= 1
+    ctx.extras["fila_j192"] = {"correo": correo, "asignatura": asignatura, "periodo": periodo, "carrera": carrera}
+    _insertar_fila(ctx)
+
+
+@then(parsers.re(r'PostgreSQL la acepta'))
+def _acepta(ctx: Escenario) -> None:
+    assert ctx.error_directo is None, ctx.error_directo
+    assert ctx.conteos()["acceso.coordinacion_alcance"] == ctx.antes["acceso.coordinacion_alcance"] + 1
+
+
+@given(parsers.re(r'"(?P<correo>[^"]+)" dada de baja, con su fila de (?P<asignatura>[0-9]+) en (?P<periodo>[0-9]{4}-[0-9])'))
+def _dada_de_baja_con_su_curso(ctx: Escenario, correo: str, asignatura: str, periodo: str) -> None:
+    ctx.api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (correo,))
+    assert _fila_del_curso(ctx, asignatura, periodo) == [(correo, False)]
+
+
+@then(parsers.re(r'después de quitar la fila de "(?P<correo>[^"]+)" la misma fila entra'))
+def _relevo(ctx: Escenario, correo: str) -> None:
+    fila = ctx.extras["fila_j192"]
+    quitadas = ctx.api.dueno.execute(
+        "DELETE FROM acceso.coordinacion_alcance ca USING abet.asignatura a, abet.periodo pe"
+        " WHERE a.asignatura_id = ca.asignatura_id AND pe.periodo_id = ca.periodo_id AND ca.usuario_id = %s"
+        " AND a.codigo = %s AND pe.codigo = %s", (ctx.usuario_id(correo), fila["asignatura"], fila["periodo"])).rowcount
+    assert quitadas == 1
+    _insertar_fila(ctx)
+    assert ctx.error_directo is None, ctx.error_directo
+    assert _fila_del_curso(ctx, fila["asignatura"], fila["periodo"]) == [(fila["correo"], True)]
+
+
+def _psql_v1_21(ctx: Escenario) -> subprocess.CompletedProcess[str]:
+    entorno = ctx.plantillas.base_desechable._entorno()
+    return subprocess.run([entorno.get("PSQL", "psql"), "-X", "-q", "-1", "-v", "ON_ERROR_STOP=1", "-d",
+                           ctx.api.base.nombre, "-f", str(V1_21)], env=entorno, capture_output=True, text=True,
+                          encoding="utf-8", check=False, timeout=300)
+
+
+def _hay_indice(ctx: Escenario) -> bool:
+    return ctx.uno("SELECT to_regclass(%s) IS NOT NULL", f"acceso.{INDICE_DEL_CURSO}") is True
+
+
+@given(parsers.re(r'una base desechable en V1_20 con dos cuentas que coordinan (?P<asignatura>[0-9]+) en '
+                  r'(?P<periodo>[0-9]{4}-[0-9])'))
+def _base_en_v1_20_con_dos(ctx: Escenario, asignatura: str, periodo: str) -> None:
+    ctx.crear_base("antes_de_v1_21")
+    ctx.sesiones.clear()
+    assert not _hay_indice(ctx), "la base de partida ya tiene V1_21"
+    for correo in ("coordinacion.v121.uno@example.invalid", "coordinacion.v121.dos@example.invalid"):
+        ctx.api.dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR')", (correo,))
+        ctx.api.dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                              " SELECT %s, a.asignatura_id, pe.periodo_id FROM abet.asignatura a, abet.periodo pe"
+                              " WHERE a.codigo = %s AND pe.codigo = %s", (ctx.usuario_id(correo), asignatura, periodo))
+    assert len(_fila_del_curso(ctx, asignatura, periodo)) == 2
+    ctx.extras["curso_j192"] = (asignatura, periodo)
+
+
+@when(parsers.re(r'psql aplica V1_21'))
+def _aplica_v1_21(ctx: Escenario) -> None:
+    ctx.extras["v1_21"] = _psql_v1_21(ctx)
+
+
+@then(parsers.re(r'la migración se detiene con «(?P<texto>[^»]+)» y no nombra ningún correo'))
+def _se_detiene(ctx: Escenario, texto: str) -> None:
+    corrida = ctx.extras["v1_21"]
+    salida = corrida.stdout + corrida.stderr
+    assert corrida.returncode != 0, salida
+    assert texto in salida, salida
+    asignatura, periodo = ctx.extras["curso_j192"]
+    ids = ctx.filas("SELECT a.asignatura_id, pe.periodo_id FROM abet.asignatura a, abet.periodo pe"
+                    " WHERE a.codigo = %s AND pe.codigo = %s", asignatura, periodo)
+    assert f"asignatura_id {ids[0][0]} en periodo_id {ids[0][1]}" in salida, salida
+    assert "@" not in salida, salida
+
+
+@then(parsers.re(r'la base sigue sin uq_coordinacion_alcance_curso'))
+def _sin_indice(ctx: Escenario) -> None:
+    assert not _hay_indice(ctx)
+    assert len(_fila_del_curso(ctx, *ctx.extras["curso_j192"])) == 2
+
+
+@then(parsers.re(r'después de quitar la fila que sobra, V1_21 se aplica y crea uq_coordinacion_alcance_curso'))
+def _aplica_despues(ctx: Escenario) -> None:
+    asignatura, periodo = ctx.extras["curso_j192"]
+    ctx.api.dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = %s",
+                          (ctx.usuario_id("coordinacion.v121.dos@example.invalid"),))
+    corrida = _psql_v1_21(ctx)
+    assert corrida.returncode == 0, corrida.stdout + corrida.stderr
+    assert _hay_indice(ctx)
+    assert ctx.uno("SELECT pg_get_indexdef(%s::regclass)", f"acceso.{INDICE_DEL_CURSO}") == (
+        "CREATE UNIQUE INDEX uq_coordinacion_alcance_curso ON acceso.coordinacion_alcance USING btree"
+        " (asignatura_id, periodo_id) WHERE (asignatura_id IS NOT NULL)")
+    assert _fila_del_curso(ctx, asignatura, periodo) == [("coordinacion.v121.uno@example.invalid", True)]
+
+
+@then(parsers.re(r'termina con código 1 y el informe dice que (?P<asignatura>[0-9]+) ya tiene su coordinación en '
+                 r'(?P<periodo>[0-9]{4}-[0-9]) con otra cuenta'))
+def _curso_ocupado(ctx: Escenario, asignatura: str, periodo: str) -> None:
+    _codigo(ctx, 1)
+    salida = _salida(ctx)
+    assert f"El curso {asignatura} ya tiene su coordinación en {periodo} con otra cuenta" in salida, salida
+    assert "No se guardó nada." in salida, salida
+
+
+@then(parsers.re(r'el informe dice que la cuenta ya tiene el alcance de (?P<asignatura>[0-9]+) en '
+                 r'(?P<periodo>[0-9]{4}-[0-9])'))
+def _ya_tiene_el_alcance(ctx: Escenario, asignatura: str, periodo: str) -> None:
+    salida = _salida(ctx)
+    assert f"La cuenta de coordinación ya existe y ya tiene el alcance de {asignatura} en {periodo}." in salida, salida
+    assert "Registró 0 filas nuevas." in salida, salida
+
+
+# Fuera del .feature (J-192, revisión de Codex del 2026-12-15). Dos escrituras que compiten por un curso y un argumento mal
+# formado que no se repite.
+
+def test_el_registro_que_pierde_la_carrera_por_el_curso_sale_con_1(ctx: Escenario) -> None:
+    """Otra transacción da 5643 en 2026-2 a otra cuenta después de la lectura del guion y antes de su escritura. El índice
+    del curso rechaza la fila del guion, que sale con 1 y el aviso del curso ocupado. No debe salir con 3, ni guardar la
+    cuenta nueva, ni mostrar un correo."""
+    ctx.crear_base("quimica_plan")
+    asignatura, periodo = "5643", "2026-2"
+    assert _fila_del_curso(ctx, asignatura, periodo) == []
+    entorno = C.entorno_de_programacion(ctx.api.base.nombre)
+    entorno["CORREO_COORDINACION"] = "coordinacion.nueva@example.invalid"
+    orden = [sys.executable, "-I", str(REGISTRAR), "--asignatura", asignatura, "--periodo", periodo, "--aplicar"]
+    # La otra transacción queda abierta, con su fila sin confirmar, mientras el guion lee y escribe.
+    with psycopg.connect(ctx.api.base.conexion) as otra:
+        otra.execute("INSERT INTO acceso.usuario_autorizado (correo, rol)"
+                     " VALUES ('coordinacion.rival@example.invalid', 'COORDINADOR')")
+        otra.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                     " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
+                     " abet.asignatura a, abet.periodo pe WHERE u.correo = 'coordinacion.rival@example.invalid'"
+                     " AND a.codigo = %s AND pe.codigo = %s", (asignatura, periodo))
+        guion = subprocess.Popen(orden, env=entorno, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                 encoding="utf-8")
+        try:
+            limite = time.monotonic() + 60
+            # El guion pasó su revisión y espera, en el índice del curso, la fila sin confirmar de la otra transacción.
+            while not ctx.uno("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
+                              " AND wait_event_type = 'Lock' AND query LIKE %s",
+                              "%INSERT INTO acceso.coordinacion_alcance%"):
+                assert guion.poll() is None, guion.communicate()
+                assert time.monotonic() < limite, "el guion no llegó a esperar el índice del curso"
+                time.sleep(0.2)
+            otra.commit()
+            salida, error = guion.communicate(timeout=60)
+        finally:
+            if guion.poll() is None:
+                guion.kill()
+                guion.communicate()
+    texto = salida + error
+    assert guion.returncode == 1, texto
+    assert f"El curso {asignatura} ya tiene su coordinación en {periodo} con otra cuenta" in texto, texto
+    assert "No se guardó nada." in texto and "rechazó la escritura" not in texto and "@" not in texto, texto
+    assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado"
+                   " WHERE correo = 'coordinacion.nueva@example.invalid'") == 0
+    assert _fila_del_curso(ctx, asignatura, periodo) == [("coordinacion.rival@example.invalid", True)]
+
+
+@pytest.mark.parametrize("argumentos", [
+    ("--asignatura", "persona.inventada@example.invalid", "--periodo", "2026-2"),
+    ("--asignatura", "5643", "--periodo", "persona.inventada@example.invalid"),
+    ("--carrera", "persona.inventada@example.invalid"),
+])
+def test_un_argumento_mal_formado_no_se_repite_en_el_rechazo(argumentos: tuple[str, ...]) -> None:
+    """Un correo escrito por error como asignatura, periodo o carrera sale con 1 sin repetirse, antes de llegar a la base,
+    porque PSQL apunta a un psql que no existe y el guion no lo llama."""
+    entorno = {clave: valor for clave, valor in os.environ.items() if not clave.startswith("PG")}
+    entorno.update(CORREO_COORDINACION="coordinacion@example.invalid", PSQL="/sin/psql/en/esta/ruta")
+    corrida = subprocess.run([sys.executable, "-I", str(REGISTRAR), *argumentos, "--aplicar"], env=entorno,
+                             capture_output=True, text=True, encoding="utf-8", check=False, timeout=60)
+    texto = corrida.stdout + corrida.stderr
+    assert corrida.returncode == 1, texto
+    assert "no tiene la forma" in texto and "No se guardó nada." in texto, texto
+    assert "@" not in texto and "persona.inventada" not in texto, texto

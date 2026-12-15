@@ -2,6 +2,17 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.16.0] - 2026-12-15
+
+### Agregado
+
+- `db/migration/V1_21__un_coordinador_por_curso.sql` crea el índice único parcial `uq_coordinacion_alcance_curso` sobre `acceso.coordinacion_alcance (asignatura_id, periodo_id)`, así que un curso tiene una sola coordinación en cada periodo, de una cuenta activa o dada de baja (decisión de Jefferson del 2026-12-15, J-192 de la spec 022, AD-384, FR-224, SC-146, BR-ACCESO-13 y BR-ACCESO-14). Las filas de carrera quedan fuera del índice y no cambian, y cambiar la coordinación de un curso es quitar antes la fila de la cuenta anterior. Antes de crear el índice, la migración se detiene si un curso ya tiene dos coordinaciones en un periodo, y nombra el `asignatura_id` y el `periodo_id` sin ningún correo.
+
+### Cambiado
+
+- `db/herramientas/registrar_coordinacion.py` sale con 1 y no guarda nada, en seco y con `--aplicar`, cuando otra cuenta ya coordina el curso en el periodo, también si otra escritura gana la carrera entre la revisión y el INSERT. El aviso no nombra a la otra cuenta. La cuenta que ya coordina el curso puede repetir su registro con 0 filas nuevas, y los rechazos de forma de `--asignatura`, `--periodo` y `--carrera` nombran el valor recibido solo si tiene forma de código, así que un correo escrito por error ya no se repite.
+- `db/datos/humo_022_inventado.sql`, `db/datos/historico_quimica_inventado.sql` y `db/datos/quimica_2026_1_inventado.sql` dan la fila del curso con `ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance`, así que un curso que ya coordina otra cuenta detiene la semilla en vez de quedar sin su fila.
+
 ## [0.15.1] - 2026-12-15
 
 ### Cambiado

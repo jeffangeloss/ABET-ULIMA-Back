@@ -33,6 +33,13 @@
 # cambian, para no romper el enlace con las pruebas del Front. Q20 lista ahora la fila de acceso.docente_seccion fuera del
 # alcance de la cuenta. El texto de «El consejo de una sección cruzada…» cambia el 2026-12-07 (revisión de la 016) a uno que sirve a la
 # coordinación que dicta la sección y a la que no, sin cambiar el título.
+
+# Enmienda J-192 de la spec 022 (2026-12-15). Un curso tiene una sola coordinación en cada periodo, y V1_21 lo exige con el
+# índice único parcial uq_coordinacion_alcance_curso, que cuenta las filas de asignatura de cuentas activas o dadas de baja y
+# no toca las de carrera. Como coordinador.quimica ya tiene 5643 en 2026-1 desde los Antecedentes, «Una cuenta con alcance de
+# carrera y de curso recibe el tipo más amplio» pasa esa fila a la otra cuenta en lugar de sumarla, y la corrida en seco, la
+# corrida con --aplicar dos veces y la de las contraseñas registran 5643 en 2026-2, un curso sin coordinación. Los títulos no
+# cambian. Suman cinco escenarios, tres de US-70 sobre la base y la migración y dos de US-72 sobre el guion.
 Característica: Alcance de la coordinación por carrera y por curso
   Como coordinación de una carrera o de un curso, quiero ver todas las secciones que me tocan y ninguna otra,
   para seguir el registro sin leer lo que mide otra carrera u otro curso.
@@ -110,6 +117,32 @@ Característica: Alcance de la coordinación por carrera y por curso
     Entonces PostgreSQL responde el SQLSTATE 42501
     Y db/pruebas/probar_rol_app.sql lista SELECT como único privilegio de abet_app en esa tabla
 
+  @spec008 @corte1 @US-70
+  Esquema del escenario: Un curso tiene una sola coordinación en cada periodo
+    Cuando el dueño de la base da a "<cuenta>" <fila>
+    Entonces PostgreSQL <resultado>
+
+    Ejemplos:
+      | cuenta                              | fila                                                      | resultado                                    |
+      | coordinacion@example.invalid        | la asignatura 5643 en 2026-1, que ya coordina otra cuenta | la rechaza con uq_coordinacion_alcance_curso |
+      | coordinacion@example.invalid        | la asignatura 5643 en 2026-2                              | la acepta                                    |
+      | coordinador.quimica@example.invalid | la carrera "AMB", que ya tiene otra cuenta                | la acepta                                    |
+
+  @spec008 @corte1 @US-70
+  Escenario: Para cambiar la coordinación de un curso se quita antes la fila de la cuenta anterior
+    Dado "coordinador.quimica@example.invalid" dada de baja, con su fila de 5643 en 2026-1
+    Cuando el dueño de la base da a "coordinacion@example.invalid" la asignatura 5643 en 2026-1
+    Entonces PostgreSQL la rechaza con uq_coordinacion_alcance_curso
+    Y después de quitar la fila de "coordinador.quimica@example.invalid" la misma fila entra
+
+  @spec008 @corte1 @US-70
+  Escenario: V1_21 no se aplica sobre una base con dos coordinaciones del mismo curso
+    Dado una base desechable en V1_20 con dos cuentas que coordinan 450002 en 2026-2
+    Cuando psql aplica V1_21
+    Entonces la migración se detiene con «un curso tiene más de una coordinación en el periodo» y no nombra ningún correo
+    Y la base sigue sin uq_coordinacion_alcance_curso
+    Y después de quitar la fila que sobra, V1_21 se aplica y crea uq_coordinacion_alcance_curso
+
   @spec008 @corte1 @US-71
   Escenario: La coordinación del curso ve las secciones de 5643 en orden y ninguna otra
     Dado "coordinador.quimica@example.invalid" tiene la sesión iniciada con rol "COORDINADOR"
@@ -127,7 +160,7 @@ Característica: Alcance de la coordinación por carrera y por curso
 
   @spec008 @corte1 @US-71
   Escenario: Una cuenta con alcance de carrera y de curso recibe el tipo más amplio
-    Dado "coordinacion@example.invalid" también con alcance de la asignatura "5643" en "2026-1"
+    Dado "coordinacion@example.invalid" también con alcance de la asignatura "5643" en "2026-1", en lugar de "coordinador.quimica@example.invalid"
     Y "coordinacion@example.invalid" tiene la sesión iniciada con rol "COORDINADOR"
     Cuando pide GET /api/sesion y GET /api/secciones?periodo=2026-1
     Entonces el alcance es de tipo "CARRERA" con las carreras ["AMB"] y las asignaturas ["5643"]
@@ -220,8 +253,8 @@ Característica: Alcance de la coordinación por carrera y por curso
   @spec008 @corte1 @US-72
   Escenario: La corrida en seco del registro de la coordinación informa sin repetir el correo
     Dado la variable CORREO_COORDINACION con "otra.coordinacion@example.invalid"
-    Cuando db/herramientas/registrar_coordinacion.py corre con --asignatura 5643 --periodo 2026-1 sin --aplicar
-    Entonces el informe dice que registraría 1 cuenta de coordinación nueva con el alcance de 5643 en 2026-1
+    Cuando db/herramientas/registrar_coordinacion.py corre con --asignatura 5643 --periodo 2026-2 sin --aplicar
+    Entonces el informe dice que registraría 1 cuenta de coordinación nueva con el alcance de 5643 en 2026-2
     Y el informe no repite el correo
     Y acceso.usuario_autorizado y acceso.coordinacion_alcance no ganan ninguna fila
     Y el guion termina con código 0
@@ -229,9 +262,9 @@ Característica: Alcance de la coordinación por carrera y por curso
   @spec008 @corte1 @US-72
   Escenario: Con --aplicar escribe una vez y se puede repetir
     Dado la variable CORREO_COORDINACION con " Otra.Coordinacion@EXAMPLE.invalid "
-    Cuando el guion corre con --asignatura 5643 --periodo 2026-1 y --aplicar dos veces
+    Cuando el guion corre con --asignatura 5643 --periodo 2026-2 y --aplicar dos veces
     Entonces acceso.usuario_autorizado tiene 1 fila "otra.coordinacion@example.invalid" con rol "COORDINADOR", activa y sin fila en acceso.credencial
-    Y acceso.coordinacion_alcance tiene 1 fila de 5643 en 2026-1 para esa cuenta
+    Y acceso.coordinacion_alcance tiene 1 fila de 5643 en 2026-2 para esa cuenta
     Y la segunda corrida informa 0 filas nuevas
 
   @spec008 @corte1 @US-72
@@ -248,6 +281,27 @@ Característica: Alcance de la coordinación por carrera y por curso
     Y la variable CORREO_COORDINACION con "otra.coordinacion@example.invalid"
     Cuando el guion corre con --asignatura 5643 --periodo 2026-1 y --aplicar
     Entonces termina con código 1, activo sigue falso y el informe dice que la cuenta está dada de baja
+
+  @spec008 @corte1 @US-72
+  Esquema del escenario: Un curso que ya tiene su coordinación no recibe una segunda cuenta
+    Dado la variable CORREO_COORDINACION con "otra.coordinacion@example.invalid"
+    Cuando el guion corre con --asignatura 5643 --periodo 2026-1 <modo>
+    Entonces termina con código 1 y el informe dice que 5643 ya tiene su coordinación en 2026-1 con otra cuenta
+    Y el informe no repite el correo
+    Y ninguna tabla de acceso gana filas
+
+    Ejemplos:
+      | modo          |
+      | sin --aplicar |
+      | y --aplicar   |
+
+  @spec008 @corte1 @US-72
+  Escenario: La cuenta que ya coordina el curso puede repetir su registro
+    Dado la variable CORREO_COORDINACION con "coordinador.quimica@example.invalid"
+    Cuando el guion corre con --asignatura 5643 --periodo 2026-1 y --aplicar
+    Entonces el guion termina con código 0
+    Y el informe dice que la cuenta ya tiene el alcance de 5643 en 2026-1
+    Y ninguna tabla de acceso gana filas
 
   @spec008 @corte1 @US-72
   Esquema del escenario: Un argumento inválido se rechaza antes de escribir
@@ -277,6 +331,6 @@ Característica: Alcance de la coordinación por carrera y por curso
   @spec008 @corte1 @US-72
   Escenario: El guion no escribe contraseñas ni las muestra
     Dado la variable CORREO_COORDINACION con "otra.coordinacion@example.invalid"
-    Cuando el guion corre con --asignatura 5643 --periodo 2026-1 y --aplicar
+    Cuando el guion corre con --asignatura 5643 --periodo 2026-2 y --aplicar
     Entonces acceso.credencial no gana ninguna fila
     Y la salida no contiene la palabra «contraseña» seguida de un valor

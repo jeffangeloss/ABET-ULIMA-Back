@@ -226,7 +226,9 @@ def materializar(ctx: Any) -> dict[str, Any]:
             periodo = w["cursos"][codigo].periodo if codigo in w["cursos"] else PERIODO
             d.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
                       " SELECT u.usuario_id, a.asignatura_id, p.periodo_id FROM acceso.usuario_autorizado u, abet.asignatura a,"
-                      " abet.periodo p WHERE u.correo = %s AND a.codigo = %s AND p.codigo = %s ON CONFLICT DO NOTHING",
+                      " abet.periodo p WHERE u.correo = %s AND a.codigo = %s AND p.codigo = %s"
+                      # Con destino, para que el curso que ya coordina otra cuenta falle con 23505 (J-192).
+                      " ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING",
                       (correo, codigo, periodo))
         mundo["usuario"][correo] = C.usuario(d, correo)
     for c in cursos:
