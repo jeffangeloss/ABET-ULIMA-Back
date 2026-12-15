@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
+- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd, con `develop` integrado en 5f25f7e después de la fusión del PR #171 (la spec, 2026-12-15 13:40)
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: Revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id (entrada del 2026-12-15 14:32). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
-- **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
-- **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Último cambio**: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35). Antes: la revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id (entrada del 2026-12-15 14:32)
+- **En curso**: el PR de `feat/024-entregables-por-so` hacia `develop`, que entra antes que el del código del Front (AD-403)
+- **Siguiente paso**: la fusión de este PR y del PR del código del Front, la prueba en Staging (T580) y la versión 0.18.0 del Back y del Front en Production. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.1 en `main` con el PR #154 y el release `v0.17.1` sobre 3cacf9c, en Production desde el 2026-12-15 13:11), con su rama `feat/024-entregables-por-so` para el contrato de la spec 024.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:35 (Lima) · feat/024-entregables-por-so · Cierre de la spec 024 (T590 y T591)
+- Quién: Claude (sesión líder). La tabla de `audit.md` sale de un guion que lee los nueve `.feature` y toma cada resultado del informe `--cucumberjson` de pytest-bdd y del JSON de Vitest, y su suma de casos del Back (150) coincide con los elementos del informe. El código lo hicieron el Implementer del Back (d096984 a acafa66) y el del Front (6a35b14 a 323f740), y Codex revisó los dos en solo lectura
+- Qué cambió: `specs/024-entregables-por-so/audit.md` nuevo (87 escenarios, 185 casos, 0 sin prueba), AD-406 en `spec.md`, las tareas hechas marcadas en `tasks.md`, la sección «Cierre del 2026-12-15 de D-116 y D-117 (spec 024)» y las líneas fechadas de FR-008, FR-010, FR-011 y «Fuera de alcance» en `specs/012-zip-r17-coordinacion/spec.md`, y la Verification del 2026-12-15 en las specs vivas r17, r18 y avance
+- Por qué: T590 y T591 de la spec 024, y AD-406, que acepta sin código nuevo el hallazgo de Codex sobre P4 frente a un Back 0.17.0
+- Lo que debe hacer, cómo se probó: los siete módulos de pasos de la 024 dan 150 passed en 52,59 s sobre 5f25f7e, `npx vitest run tests/spec024` del Front da 84 passed, los humos `humo_zip` (5 passed) y `humo_zip_por_so` (1 passed) pasaron en local, y `scripts/matriz_cumplimiento.py --front ../front-024 --comprobar` da 169 reglas y 0 huecos
+- Lo que no debe hacer, cómo se probó: las filas de D-116 y D-117 de la spec 012 no cambian, porque la sección nueva las cierra aparte; ninguna prueba lee el texto de `spec.md` de la 012 (grep de `012-zip-r17-coordinacion` en `tests/` de los dos repos, que solo lee sus `.feature`)
+- Correcciones: ninguna en esta entrada
+- Cómo se reporta: PR de `feat/024-entregables-por-so` a `develop`, con `audit.md` como matriz
+- Pendiente y siguiente paso: la CI de este PR con la suite entera, la fusión antes del PR del código del Front, T580 en Staging y la publicación de la 0.18.0
 
 ### 2026-12-15 14:32 (Lima) · feat/024-entregables-por-so · Revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
