@@ -766,13 +766,16 @@ CIFRAS_022 = {
 }
 
 
-def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1")) -> dict[str, Any]:
+def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1"),
+              sos: Sequence[int] = (1, 2, 3, 4)) -> dict[str, Any]:
     """Los cursos 999001 y 999002 de 2026-2 con sus cuentas, sus cargas PUBLICADA y la declaración vigente de cada R-17.
 
     Corre con la conexión del dueño sobre los datos de 2026-2. Las cifras son las de CIFRAS_022 con el conjunto
     R-PRUEBA-022, de nivel esperado 3 y meta de 70,0 %. Devuelve el mundo, con los identificadores que los rótulos de los
     .feature (501, 701...) nombran, que las pruebas completan con sus cambios. pis es el plan de 999001, de dos PI por omisión y
     de seis o siete en los escenarios de la cabida, y cada PI que no está en CIFRAS_022 copia las cifras del PI 1.1.
+    sos son los SO que abet.asignatura_so asigna a 999001 y 999002, y plan() solo admite los PI de esos SO (AD-402 de la spec 024:
+    con los PI 5.1 y 5.2 el arnés pasa sos=(1, 2, 3, 4, 5), porque sin la fila del SO 5 el plan los pierde en silencio).
     """
     d = conexion
     for codigo, nombre in ((CURSO_022, "Curso de prueba R-18"), (CURSO_DE_UNA_SECCION_022, "Curso de prueba de una sección"),
@@ -783,8 +786,8 @@ def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1"))
               " WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('999001', '999002')")
     d.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
               " SELECT cv.catalogo_version_id, a.asignatura_id, s.so_id FROM abet.catalogo_version cv"
-              " JOIN abet.so s ON s.catalogo_version_id = cv.catalogo_version_id AND s.numero IN (1, 2, 3, 4),"
-              " abet.asignatura a WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('999001', '999002')")
+              " JOIN abet.so s ON s.catalogo_version_id = cv.catalogo_version_id AND s.numero = ANY(%s),"
+              " abet.asignatura a WHERE cv.codigo = 'AMB-2026' AND a.codigo IN ('999001', '999002')", (list(sos),))
     plan(d, CURSO_022, pis)
     plan(d, CURSO_DE_UNA_SECCION_022, ("1.1", "2.1"))
     conjunto_aprobado(d, CONJUNTO_022, meta_logro=0.70, nivel_esperado=3, corte_rojo=0.50)

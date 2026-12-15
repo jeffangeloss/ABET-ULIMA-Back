@@ -82,6 +82,43 @@ def etapas(conexion: Connection[Any], secciones: list[int]) -> dict[int, Etapa]:
     return {int(seccion_id): Etapa(etapa, carga_id) for seccion_id, etapa, carga_id in filas}
 
 
+# Spec 024 (FR-227, AD-400). Los SO del plan de medición de una asignatura en un periodo, unidos entre carreras, sin mirar las cargas.
+_SOS = """
+SELECT DISTINCT p.so_numero
+FROM abet.plan_medicion pm
+JOIN abet.pi p ON p.pi_id = pm.pi_id
+WHERE pm.periodo_id = %s AND pm.asignatura_id = %s
+ORDER BY p.so_numero
+"""
+_SOS_POR_CODIGO = """
+SELECT a.codigo, p.so_numero
+FROM abet.plan_medicion pm
+JOIN abet.pi p ON p.pi_id = pm.pi_id
+JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id
+JOIN abet.asignatura a ON a.asignatura_id = pm.asignatura_id
+WHERE pe.codigo = %s AND a.codigo = ANY(%s)
+GROUP BY a.codigo, p.so_numero
+ORDER BY a.codigo, p.so_numero
+"""
+
+
+def sos_del_curso(conexion: Connection[Any], periodo_id: int, asignatura_id: int) -> list[int]:
+    """Los SO del plan de la asignatura en el periodo, en orden ascendente y unidos entre carreras (FR-227).
+
+    Es la única fuente de los SO de un curso: la ruta 17 la usa para el campo `so` y las rutas 19 y 22 para el 422 de un SO
+    que el curso no mide, así que un botón nunca pide un SO que la ruta rechaza (AD-400). Una asignatura sin plan da [].
+    """
+    return [int(so) for (so,) in conexion.execute(_SOS, (periodo_id, asignatura_id)).fetchall()]
+
+
+def sos_por_asignatura(conexion: Connection[Any], periodo: str, asignaturas: list[str]) -> dict[str, list[int]]:
+    """Lo mismo que sos_del_curso() para varias asignaturas a la vez, por código, con [] para la que no tiene plan."""
+    sos: dict[str, list[int]] = {codigo: [] for codigo in asignaturas}
+    for codigo, so in conexion.execute(_SOS_POR_CODIGO, (periodo, list(set(asignaturas)))).fetchall():
+        sos[codigo].append(int(so))
+    return sos
+
+
 def disponibilidades(conexion: Connection[Any], etapas_de_las_secciones: dict[int, Etapa]) -> dict[int, r17.Disponibilidad]:
     """Si el R-17 de cada sección está listo, por seccion_id, con la función de BR-R17-16 y la transacción de quien llama.
 

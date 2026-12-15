@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/024-entregables-por-so`, desde `develop` 0d24ac8
+- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: la spec 024 en borrador, con el R-17, el R-18 y la rúbrica por SO, un .zip por SO con sus carpetas y un botón por SO en P7 (entrada del 2026-12-15 13:23). Antes: T080 en Staging y la ayuda de P7 con «Cargar y descomprimir» (spec 012 y Front 0.17.1, entrada del 2026-12-15 12:47)
+- **Último cambio**: T520, el patrón SO y sos_del_curso() de la spec 024 (entrada del 2026-12-15 13:30). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:30 (Lima) · feat/024-entregables-por-so · T520, el patrón SO y sos_del_curso() de la spec 024
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/configuracion.py` (`SO` y `SO_MAL_FORMADO`), `abet_carga/avance.py` (`sos_del_curso()` y `sos_por_asignatura()`), `tests/cargas_de_prueba.py` (`mundo_022(..., sos=)`, con los SO 1 a 4 por omisión) y `tests/test_so_024.py`.
+- Por qué: T520 de la spec 024 (FR-225, FR-227, AD-394, AD-400 y AD-402): `mundo_022()` siembra solo los SO 1 a 4 en `abet.asignatura_so` y `plan()` une con esa tabla, así que el arnés de la 024 pasa `sos=(1, 2, 3, 4, 5)` para que 999001 mida 4.1, 4.2, 5.1 y 5.2.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_so_024.py` da 38 passed: el patrón acepta 1 a 20, 450010 da [2, 5], 999001 da [4, 5] con el plan cargado en desorden, 450002 da [5], una asignatura sin plan da [] y la unión entre carreras da [1, 2, 4, 5]; el plan de 999001 trae los cuatro PI.
+- Lo que no debe hacer, cómo se probó: el patrón rechaza `0`, `21`, `04`, `4.5`, `abc`, vacío, espacios, signo y un dígito no ASCII; `mundo_022()` sin `sos=(…, 5)` se niega con «no admite el plan» y no pierde los PI en silencio.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T521 (R-17 por SO).
 
 ### 2026-12-15 13:23 (Lima) · docs/024-entregables-por-so · Spec 024, entregables por SO para el Portafolio de Medición
 - Quién: Claude (líder, sesión de la spec 024). Subagentes: Explore (Haiku) mapeó el código de las rutas 7, 17, 19 y 22 con archivo y línea; tres lentes Sonnet (necesidad, tamaño y solapamiento, verificabilidad contra Neon y el arnés) y un crítico Opus auditaron las 21 candidatas, y el líder decidió los choques en `revision-historias.md`; un agente Sonnet escribió los nueve `.feature`, que el líder leyó con pytest-bdd (87 escenarios, una etiqueta US cada uno, sin títulos repetidos dentro de la spec ni con otras specs) y corrigió en el aviso del R-18 de P7.
