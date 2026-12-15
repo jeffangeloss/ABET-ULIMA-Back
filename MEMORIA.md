@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T522, el R-18 de un SO (entrada del 2026-12-15 13:37). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T523, el nombre y el armado del .zip por SO (entrada del 2026-12-15 13:38). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:38 (Lima) · feat/024-entregables-por-so · T523, el nombre y el armado del .zip por SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/r17_zip.py`: `nombre_del_zip(..., so=None)`, `armar_zip()` con pares (ruta, bytes) (acepta también `R17DeSeccion`), las constantes `CARPETA_R18`, `CARPETA_RUBRICAS`, `CARPETA_ENCUESTA` y `CARPETA_PLAN`, `CARPETAS_CON_AVISO`, `avisos()`, `leame_de_rubricas()`, `ruta_en_carpeta()` y `entrada_de()`; `tests/test_r17_zip_so_024.py`.
+- Por qué: T523 de la spec 024 (US-313, FR-236 a FR-240, AD-397 y AD-401): un .zip por SO con las secciones, el R-18, la rúbrica y los avisos en un orden fijo, y los LEAME.txt en UTF-8 con BOM porque Blackboard no crea carpetas vacías.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r17_zip_so_024.py tests/test_r17_zip.py` da 98 passed: el nombre con SO 4, 12 y 20 queda en 100 caracteres sin perder el código ni el sufijo, el corte en un espacio lo quita antes del sufijo, las entradas desordenadas salen 9, 701, 1001, R-18, rúbrica, encuesta y plan, los LEAME.txt empiezan con EF BB BF y dicen su texto escrito a mano, y las pruebas de hoy de la 012 pasan sin tocarse. Las pruebas se vieron fallar antes del código (error de importación).
+- Lo que no debe hacer, cómo se probó: una ruta repetida, vacía, sin carpeta, con `..`, con barras repetidas, con espacio al borde o de más de dos partes rechaza el armado con ValueError; sin entradas no hay .zip; con `CARPETAS_CON_AVISO` vacía no hay avisos; el armado no escribe en el disco ni crea entradas de directorio.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T524 (la rúbrica) y las rutas.
 
 ### 2026-12-15 13:37 (Lima) · feat/024-entregables-por-so · T522, el R-18 de un SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
