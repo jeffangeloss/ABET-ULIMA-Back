@@ -50,6 +50,7 @@ Esta spec viva fija qué devuelve la ruta `GET /api/avance` de la interfaz de pr
 - P7 escribe lo que trae la ruta, con «N de M secciones con carga publicada.» y cada etapa con texto además de cualquier color, y su título para la coordinación de un curso es «Avance del registro del curso» (propuesta, FR-014 de la spec 008). Sus textos viven en `docs/01-arquitectura/frontend.md` del Front y los prueba Vitest.
 - **Fuente**: US-64, US-65, FR-009, FR-010 y J-47 de la spec 007, y FR-014 de la spec 008.
 - **Prueba**: «La ruta 17 da la etapa de cada sección en el orden de asignatura y número» (`avance_del_registro.feature`) y «La ruta 17 da la etapa de cada sección del curso y ninguna de otro curso» (`avance_del_curso.feature`). Los escenarios de P7 los prueba Vitest en el Front.
+- **Cambio del 2026-12-15 (spec 024).** Cada elemento de `secciones` suma el campo `so` de BR-AVANCE-07, como campo aditivo. Las demás claves, el orden y el conteo no cambian, y la prueba de claves cerradas suma la clave. **Prueba** (`so_en_el_avance.feature`): «Las claves de cada sección son las de hoy más so».
 
 ### BR-AVANCE-05: Los correos de los profesores esperan a D-47 y a D-51
 - El campo `profesores` de US-66 no existe mientras D-47 no se responda en Ambiental ni D-51 en Industrial. Si la respuesta es sí, trae solo a la cuenta COORDINADOR, en orden alfabético, los correos de los usuarios activos con rol PROFESOR de `acceso.docente_seccion` en las secciones CON_RECHAZO y SIN_CARGA, y `[]` en las demás, sin nombres y sin envío desde la aplicación.
@@ -65,6 +66,13 @@ Esta spec viva fija qué devuelve la ruta `GET /api/avance` de la interfaz de pr
 - P7 cuenta «N de M secciones con R-17 listo.» con estas cifras, sin recalcularlas, y escribe el motivo de cada sección que no está lista (US-112 de la spec 012).
 - **Fuente**: US-111, FR-009 y FR-010 de la spec 012, y AD-124.
 - **Prueba** (`specs/012-zip-r17-coordinacion/aceptacion/r17_listo_en_el_avance.feature`): «Cada sección trae listo y motivo», «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA», «La ruta 17, la ruta 7 y la ruta 19 coinciden» y «La comprobación no arma libros ni suma datos de personas». La prueba de las claves cerradas de BR-AVANCE-04 pasa a esperar `r17` en cada sección (T021), y los escenarios de P7 los prueba Vitest en el Front.
+
+### BR-AVANCE-07: Campo so de cada sección (spec 024) (propuesta)
+- Cada elemento de `secciones` suma el campo `so`, la lista de los SO que mide la asignatura de la sección en el periodo, en orden ascendente, como enteros. Sale de `sos_del_curso(conexion, periodo_id, asignatura_id)` de `abet_carga/avance.py`, que lee el plan del periodo y la asignatura y une los SO de todas sus carreras, sin mirar la carrera de la cuenta, y vale `[]` para una asignatura sin plan. Una sección sin carga trae los SO de su asignatura (AD-400).
+- Es la misma función que usan las rutas 19 y 22 para el 422 del SO no medido, así que P7 nunca ofrece un botón para un SO que la ruta rechazaría. La ruta 17 sigue sin armar libros, sin escribir archivos y sin cifras del R-17, niveles, correos ni nombres de personas.
+- P7 ofrece un botón «Descargar el .zip del SO {n}» por cada SO de la lista, también en un curso de un SO, y sin el campo, frente a un Back anterior, el botón de hoy (J-197). Los textos de P7 los prueba Vitest en el Front.
+- **Fuente**: US-317 y US-318, FR-227, FR-252 y FR-253 de la spec 024, J-197 y AD-400.
+- **Prueba** (`specs/024-entregables-por-so/aceptacion/so_en_el_avance.feature`): «Cada sección trae los SO del plan de su asignatura en orden ascendente», «Una sección sin carga trae los SO de su asignatura», «Una asignatura sin plan trae una lista vacía», «La lista sale en orden ascendente aunque el plan se haya cargado en desorden», «La lista une los SO de todas las carreras del plan», «La lista coincide con los SO que las rutas 19 y 22 aceptan», «Las claves de cada sección son las de hoy más so» y «La ruta 17 sigue sin armar libros ni escribir archivos».
 
 ## Verification
 

@@ -94,9 +94,10 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
-| BR-AVANCE-04 | avance | 2 | Ninguna | Con escenario |
+| BR-AVANCE-04 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-05 | avance | 1 | Ninguna | Con escenario |
 | BR-AVANCE-06 | avance | 4 | Ninguna | Con escenario |
+| BR-AVANCE-07 | avance | 8 | Ninguna | Con escenario |
 | BR-CARGA-01 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-02 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-03 | carga-export | 8 | Ninguna | Con escenario |
@@ -159,18 +160,19 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-04 | r17 | 9 | test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva, test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto, test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis, tests/test_r17.py, test_br_r17_04_lo_que_xml_no_admite_pasa_a_u_fffd_y_el_libro_abre | Con escenario |
 | BR-R17-05 | r17 | 5 | Ninguna | Con escenario |
-| BR-R17-06 | r17 | 3 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
+| BR-R17-06 | r17 | 5 | test_br_r17_06_el_r17_no_deja_que_el_navegador_adivine_su_tipo, tests/test_api_cargas.py | Con escenario |
 | BR-R17-07 | r17 | 2 | Ninguna | Con escenario |
 | BR-R17-08 | r17 | 6 | test_br_r17_08_la_tabla_es_una_matriz_con_una_fila_por_estudiante_y_una_columna_por_pi, test_br_r17_08_la_matriz_conserva_el_formato_de_la_plantilla_con_encabezados_ajustados, test_br_r17_08_la_matriz_trae_los_mismos_pares_de_v_tabla_maestra_pi, test_br_r17_08_143_estudiantes_amplian_la_tabla_una_fila_hacia_abajo, test_br_r17_08_cinco_pi_con_40_estudiantes_dan_40_filas_y_cinco_columnas_de_pi, test_br_r17_08_un_pi_con_300_estudiantes_dan_300_filas_en_orden, test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_dan_40_filas_hasta_la_columna_h, test_br_r17_08_mas_de_seis_pi_no_caben_y_el_r17_no_se_trunca, test_br_r17_08_matriz_ordena_por_primera_aparicion_deja_vacia_la_celda_sin_nivel_y_borra_la_tabla_vieja, test_br_r17_08_nada_de_la_plantilla_apunta_a_las_filas_de_la_tabla_salvo_su_propio_rango | Con escenario |
-| BR-R17-09 | r17 | 2 | Ninguna | Con escenario |
+| BR-R17-09 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-10 | r17 | 7 | Ninguna | Con escenario |
 | BR-R17-11 | r17 | 4 | test_br_r17_11_cada_descripcion_del_instrumento_ajusta_su_texto_como_g17_y_su_fila_la_muestra_entera, test_br_r17_11_el_alto_de_una_fila_del_bloque_i_sale_de_las_medidas_de_la_plantilla_y_no_pasa_de_409, test_br_r17_11_cada_fila_del_bloque_i_toma_el_alto_y_el_estilo_de_sus_propios_textos, test_br_r17_11_con_textos_que_caben_ninguna_fila_cambia_de_alto, tests/test_r17.py, tests/test_descripcion_instrumento.py | Con escenario |
 | BR-R17-12 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-13 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-14 | r17 | 15 | Ninguna | Con escenario |
-| BR-R17-15 | r17 | 18 | Ninguna | Con escenario |
+| BR-R17-15 | r17 | 47 | Ninguna | Con escenario |
 | BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
 | BR-R17-17 | r17 | 3 | test_us_301_un_fragmento_sin_id_hace_fallar_la_generacion_y_no_deja_libro, test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version, tests/test_r17.py, tests/test_plantilla_r18.py | Con escenario |
+| BR-R17-18 | r17 | 10 | Ninguna | Con escenario |
 | BR-R18-01 | r18 | 2 | tests/rutas_registradas.py, tests/test_rutas_protegidas.py | Con escenario |
 | BR-R18-02 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-03 | r18 | 3 | Ninguna | Con escenario |
@@ -192,21 +194,22 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-19 | r18 | 16 | Ninguna | Con escenario |
 | BR-R18-20 | r18 | 14 | Ninguna | Con escenario |
 | BR-R18-21 | r18 | 14 | Ninguna | Con escenario |
-| BR-R18-22 | r18 | 15 | Ninguna | Con escenario |
+| BR-R18-22 | r18 | 21 | Ninguna | Con escenario |
 | BR-R18-23 | r18 | 8 | Ninguna | Con escenario |
 | BR-R18-24 | r18 | 10 | tests/test_plantilla_r18.py | Con escenario |
 | BR-R18-25 | r18 | 13 | Ninguna | Con escenario |
 | BR-R18-26 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-27 | r18 | 11 | Ninguna | Con escenario |
 | BR-R18-28 | r18 | 5 | Ninguna | Con escenario |
-| BR-R18-29 | r18 | 4 | Ninguna | Con escenario |
+| BR-R18-29 | r18 | 5 | Ninguna | Con escenario |
 | BR-R18-30 | r18 | 15 | Ninguna | Con escenario |
-| BR-R18-31 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-31 | r18 | 8 | Ninguna | Con escenario |
 | BR-R18-32 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-33 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-34 | r18 | 17 | Ninguna | Con escenario |
 | BR-R18-35 | r18 | 28 | Ninguna | Con escenario |
 | BR-R18-36 | r18 | 7 | Ninguna | Con escenario |
+| BR-R18-37 | r18 | 9 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
