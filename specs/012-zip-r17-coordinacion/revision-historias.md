@@ -94,3 +94,50 @@ Los veredictos de las lentes son SOBREVIVE (S), CORREGIR (C), FUSIONAR (F), PART
 
 - D-61 a D-65 de la carrera y J-78 a J-81 de Jefferson, con sus valores provisionales en `spec.md`.
 - AD-120 a AD-132 del crítico, en la tabla de arriba.
+
+## Enmienda del 2026-12-15 · el .zip con el formato del Portafolio
+
+**Entrada**: el pedido de Jefferson del 2026-12-15 sobre el correo «Zip R17 Prueba» de Claudia León del 2026-12-14, con su árbol del Portafolio («Ciclo / SO# / Curso / Secciones…») y cuatro capturas del Portafolio de Medición de Industrial, citados literal en la sección «Enmienda del 2026-12-15» de `spec.md`. Seis candidatas (C-01 a C-06 de la enmienda, numeradas aparte de las de la revisión del 2026-11-30) y seis decisiones técnicas (AD-a a AD-f), a las que el crítico suma dos, el registro de la descarga y las carpetas fuera de las secciones, y que la tabla numera AD-385 a AD-392, escritas desde la coordinación del curso, el Back y la privacidad.
+**Salida**: ninguna historia nueva. La enmienda cambia US-109 (escenario 1 y «Sin periodo la ruta usa el periodo vigente»), US-110 y US-112 (escenarios 2 y 3, el escenario nuevo de la lista cerrada y el del humo), FR-004, FR-005, FR-010, FR-011, SC-002 y SC-004, cierra D-62 y abre D-116, D-117 y J-193.
+**Fuentes**: los informes de las tres lentes (Sonnet) y del crítico de arquitectura (Opus) del 2026-12-15, cada uno sin ver los demás, sobre `develop` del Back (474c194) y del Front (dfd6682).
+
+### Veredictos por candidata
+
+| Candidata | Título | Necesidad | Solapamiento y tamaño | Verificabilidad | Destino |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | El .zip se llama como la carpeta del curso y trae las secciones en su raíz | S, son las dos mitades del pedido | P, el nombre enmienda US-109 y las entradas enmiendan US-110 | C, la base de la historia no toca `abet.v_r17_por_pi`, la cabecera `filename*` necesita su escenario y el corte va después de `upper()` | Enmienda de US-109 (nombre) y de US-110 (entradas), sin historia nueva |
+| C-02 | El R-18 del curso entra al .zip cuando ya se puede descargar | M, el pedido no lo nombra y el R-18 tiene su propio botón | P y M, siete causas de omisión, el tope y el registro sin escenario | C, el R-18 lee `abet.r18_declaracion` y no `abet.r18_borrador`, y con la 411 y la 412 sin carga nunca sale | Sale, a D-116 |
+| C-03 | P7 explica dónde subir el .zip y guarda el nombre en mayúsculas | S, sin el Front el nombre nunca llega al navegador | P, el nombre y el texto de ayuda tienen razones de cambio distintas | C, falta el escenario del texto y los casos de `filename*` mal formado | Enmienda de US-112 (escenarios 2 y 3) y escenario nuevo de la lista cerrada |
+| C-04 | Carpetas vacías para la encuesta, el plan de mejora y las rúbricas | R, el pedido no las pide y ya existen en la captura 4 | F con C-01, pero sin construir antes de Staging | M, los nombres del correo y de la captura difieren y nadie probó carpetas vacías | Sale, a D-116 |
+| C-05 | Un .zip por curso y SO para los cursos con dos SO | R, nadie lo pide y el R-17 trae todos los PI | M, es una épica que cambia el R-17 oficial | M, la ruta 19 no recibe SO y la base de prueba no trae los PI 4.x de 450002 | Sale, a D-117 |
+| C-06 | Ninguna entrada trae datos de personas y los nombres siguen siendo seguros | F con C-01 | F, repite el escenario vigente de privacidad | F, solo cambia «Sección 701» por «701» | Fusionada en US-110, con el esquema de limpieza sobre el nombre del .zip |
+
+Ninguna candidata sobrevive como historia propia. C-02, C-04 y C-05 salen porque dos lentes o más las marcan R o M. C-01, C-03 y C-06 se aplican como enmiendas de las historias que ya existen, con los escenarios que piden sus correcciones, como el orden 9, 701 y 1001 en la raíz, la «ß» que crece en mayúsculas y los nombres de cabecera que no cumplen la lista cerrada.
+
+### Crítico de arquitectura
+
+| ID | Decisión | Veredicto | Razón | Destino |
+| --- | --- | --- | --- | --- |
+| AD-385 | La ruta 19 conserva su dirección y sus guardias | SE_SOSTIENE | P7 es su única llamante y el contrato, las pruebas y el humo fijan la dirección | Sin cambio |
+| AD-386 | El nombre en mayúsculas se deriva de `abet.asignatura.nombre`, sin columna nueva | SE_SOSTIENE | El nombre ya llega a la ruta 19 y la limpieza ya existe. `upper()` alarga «ß», así que el corte va después | Función pura `nombre_del_zip()` en `abet_carga/r17_zip.py`, con limpieza, `upper()`, NFC y corte, en ese orden |
+| AD-387 | El .zip no lleva carpeta raíz | DUDOSA | Lo pide Jefferson y Blackboard descomprime en la carpeta elegida, pero una subida en otro curso ya no da aviso y nadie probó un .zip sin raíz | Se mantiene con dos condiciones, la prueba de Staging T080 y el texto de P7 en la misma versión que el Back. El periodo en el nombre del .zip queda sin hacer, porque se aparta de «igual que la carpeta» |
+| AD-388 | La carpeta de cada sección es solo su número | SE_SOSTIENE | La captura 4 muestra 1003 a 1015 sin «Sección», y otro nombre crearía carpetas hermanas | Sin cambio |
+| AD-389 | El R-18 entra cuando pasan las condiciones de la ruta 22 | CAMBIAR | La regla se sostiene, pero copiar las guardias de la ruta 22 duplica su orden y el `assert` de `r18.armar()` tumbaría el .zip | Sin efecto, porque C-02 sale. Si D-116 lo pide, una función `motivo_sin_r18()` en `abet_carga/analisis_curso.py` sirve a las dos rutas |
+| AD-390 | `filename` ASCII sin tildes y `filename*` en UTF-8 | CAMBIAR | `filename*` hace falta, porque Starlette codifica en latin-1, pero un respaldo transliterado pide una regla más sin uso | `filename` sigue con `R017_CODIGO_AAAA-C.zip`, `filename*` lleva el nombre en mayúsculas y el Front lo valida con la lista cerrada de J-193 |
+| AD-391 | Qué línea deja la descarga con el R-18 dentro | DUDOSA | Solo aplica si el R-18 entra | Sin efecto, la línea `descarga_r17` no cambia |
+| AD-392 | Las carpetas fuera de las secciones (R-18, encuesta, plan y rúbricas) | DUDOSA | Los nombres del correo y de la captura difieren, y una carpeta con otro nombre deja una hermana | No se crean, hasta D-116 |
+
+### Faltantes que la enmienda cubre
+
+- El texto de P7 y de la guía de la coordinación, que mandaban a subir el .zip en el Portafolio del curso de coordinación de la carrera y que con el .zip sin raíz derramarían ahí las carpetas de las secciones (FR-011 y FR-013).
+- La lectura de `filename*` en el Front, con `decodeURIComponent` dentro de un `try`, porque un porcentaje mal formado no debe romper la descarga (J-193).
+- Las pruebas que fijan la estructura anterior, en `tests/test_r17_zip.py`, `tests/test_api_resumen_curso.py`, los pasos de `carpetas_del_zip.feature` y `descarga_del_zip.feature`, y en el Front `tests/spec012/`, `tests/spec020/export_y_botones.test.tsx` y `e2e/humo_zip.spec.ts`.
+- La prueba en Staging de un .zip sin raíz dentro de una carpeta de curso que ya tiene secciones (T080).
+
+### Lista de la enmienda
+
+| Historia | Qué cambia | Archivo |
+| --- | --- | --- |
+| US-109 | El nombre del .zip en el escenario 1 y en «Sin periodo la ruta usa el periodo vigente» | `descarga_del_zip.feature` |
+| US-110 | Las entradas `NNN/archivo`, el nombre del .zip en mayúsculas, el orden en la raíz, el corte después de `upper()` y la carpeta «701» del escenario de privacidad | `carpetas_del_zip.feature` |
+| US-112 | El archivo guardado, la lista cerrada de la cabecera, el texto de ayuda y el humo | `pantalla_zip_en_p7.feature` |

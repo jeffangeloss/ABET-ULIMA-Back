@@ -32,7 +32,9 @@ Característica: Descarga de los R-17 del curso en un .zip
     Dado la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643 (propuesta)
     Entonces la respuesta es 200 con el tipo application/zip
-    Y la cabecera Content-Disposition trae attachment y el nombre R017_5643_2026-1.zip
+    Y la cabecera Content-Disposition trae attachment, filename R017_5643_2026-1.zip y filename* con «5643 QUÍMICA GENERAL.zip» en UTF-8
+  # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El paso decía «la cabecera Content-Disposition trae attachment y el nombre
+  # R017_5643_2026-1.zip».
     Y las cabeceras traen Cache-Control no-store y X-Content-Type-Options nosniff
     Y las entradas del .zip son 2, la de la 701 y la de la 702 en ese orden
 
@@ -78,7 +80,8 @@ Característica: Descarga de los R-17 del curso en un .zip
   Escenario: Sin periodo la ruta usa el periodo vigente
     Dado la 701 de 5643 en 2026-1 con su R-17 listo y PERIODO_VIGENTE en 2026-1
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/r17.zip?asignatura=5643
-    Entonces la respuesta es 200 y su nombre es R017_5643_2026-1.zip
+    Entonces la respuesta es 200 y su nombre es «5643 QUÍMICA GENERAL.zip»
+  # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El paso decía «su nombre es R017_5643_2026-1.zip».
 
   @spec012 @US-109
   Esquema del escenario: La ruta responde 401, 403 y 422 antes de leer la base
