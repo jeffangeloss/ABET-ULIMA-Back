@@ -271,7 +271,9 @@ class SoNoMedido(R17NoDisponible):
     def __init__(self, so: int) -> None:
         super().__init__()
         self.so = so
-        self.args = (self.mensaje.format(so=so),)
+        # La ruta 7 responde `motivo.mensaje`, así que el texto con el SO va en la instancia y la clase conserva la plantilla.
+        self.mensaje = self.mensaje.format(so=so)
+        self.args = (self.mensaje,)
 
 
 # BR-R17-16. Cada motivo de disponibilidad() y la excepción que _generar() lanza por él, la misma de siempre.

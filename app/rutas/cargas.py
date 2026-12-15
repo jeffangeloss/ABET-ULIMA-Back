@@ -75,7 +75,17 @@ from abet_carga.carga import Resultado, ResultadoCarga, cargar
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.rutas import resultados
-from app.configuracion import FORMA_INESPERADA, PERIODO, PERIODO_MAL_FORMADO, REGISTRO, ajustes_de, conexion, error
+from app.configuracion import (
+    FORMA_INESPERADA,
+    PERIODO,
+    PERIODO_MAL_FORMADO,
+    REGISTRO,
+    SO,
+    SO_MAL_FORMADO,
+    ajustes_de,
+    conexion,
+    error,
+)
 
 # BR-ACCESO-10. El router exige la sesión, así que ninguna ruta suya responde sin ella aunque la olvide.
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
@@ -231,14 +241,18 @@ def leer_constancia(
             responses={200: {"content": {XLSX: {}}}})
 def descargar_r17(
     carga_id: int,
+    so: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
 ) -> Response:
     if not _seccion_legible(abierta, usuario, carga_id):
         return _ajena()
+    # La forma del SO se valida después del 403, así que una sección ajena sigue con el suyo (FR-226, AD-394).
+    if so is not None and not SO.fullmatch(so):
+        return error(422, SO_MAL_FORMADO)
     with tempfile.TemporaryDirectory(prefix="abet_r17_") as carpeta:
         try:
-            ruta = r17.generar(abierta, carga_id, Path(carpeta))
+            ruta = r17.generar(abierta, carga_id, Path(carpeta), so=None if so is None else int(so))
         except r17.R17NoDisponible as motivo:
             return error(motivo.codigo_http, motivo.mensaje)
         contenido = ruta.read_bytes()

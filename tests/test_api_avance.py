@@ -149,7 +149,8 @@ def test_br_avance_06_cada_seccion_trae_r17_con_listo_motivo_y_provisional(api: 
     cuerpo = _avance(api.sesion(A.COORDINACION))
     assert len(cuerpo["secciones"]) == 5
     for seccion in cuerpo["secciones"]:
-        assert list(seccion) == ["seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17"]
+        # Spec 024 (FR-252, BR-AVANCE-07): la clave aditiva `so` va al final y es la única que cambia la lista cerrada.
+        assert list(seccion) == ["seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so"]
         assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
     # Ninguna sección tiene carga PUBLICADA, y ninguna trae un R-17 listo.
     assert all(seccion["r17"] == SIN_CARGA for seccion in cuerpo["secciones"])

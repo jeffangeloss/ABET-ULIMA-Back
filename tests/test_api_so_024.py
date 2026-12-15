@@ -1,0 +1,435 @@
+"""Las rutas 7, 17, 19 y 22 con `so` (T530 a T533 de la spec 024, US-311, US-313, US-315 y US-317, FR-225 a FR-252).
+
+Cada prueba pide la ruta con una sesión de example.invalid y lee la respuesta con zipfile y openpyxl. Los esperados están escritos a mano
+desde los .feature, y las cifras de comparación salen de pedir la misma ruta sin `so`. La base es la copia desechable de
+tests/api_de_prueba.py con 450010 de dos SO y 999001 con los PI 4.1, 4.2, 5.1 y 5.2.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import io
+import logging
+import re
+import sys
+import zipfile
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+from urllib.parse import unquote
+
+import openpyxl
+import pytest
+
+from abet_carga import r17
+from app import permisos
+from app.rutas import resumen_curso
+
+
+def _modulo(nombre: str) -> ModuleType:
+    if nombre not in sys.modules:
+        especificacion = importlib.util.spec_from_file_location(nombre, Path(__file__).with_name(f"{nombre}.py"))
+        assert especificacion is not None and especificacion.loader is not None
+        modulo = importlib.util.module_from_spec(especificacion)
+        sys.modules[nombre] = modulo
+        especificacion.loader.exec_module(modulo)
+    return sys.modules[nombre]
+
+
+A = _modulo("api_de_prueba")
+C = _modulo("cargas_de_prueba")
+api, base, plantilla = A.api, A.base, A.plantilla
+ZIP, R18 = "/api/resumen-curso/r17.zip", "/api/resumen-curso/r18.xlsx"
+SO_MAL = {"detail": "El SO debe ser un número entero de 1 a 20."}
+CORREO = re.compile(r"[^@\s]+@[^@\s]+")
+OCHO = re.compile(r"(?<![0-9])[0-9]{8}(?![0-9])")
+CARPETA_R18 = "Reporte de Nivel de Cumplimiento del SO (R18)"
+ENCUESTA = "Encuesta de Percepción del SO de la Asignatura/LEAME.txt"
+PLAN = "Plan de Mejora (si se requiere)/LEAME.txt"
+
+
+@pytest.fixture(autouse=True)
+def _registro(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO, logger="abet.api")
+
+
+@pytest.fixture
+def curso(api: Any) -> dict[str, Any]:
+    """999001 con los PI 4.1, 4.2, 5.1 y 5.2, sus tres secciones con R-17 completo y el análisis sin declarar."""
+    return C.mundo_999001_024(api.dueno)
+
+
+@pytest.fixture
+def declarado(api: Any, curso: dict[str, Any]) -> dict[str, Any]:
+    C.declarar_curso_024(api.dueno, curso)
+    return curso
+
+
+def _pedir(api: Any, correo: str, ruta: str, **parametros: Any) -> Any:
+    return api.sesion(correo).get(ruta, params={"periodo": "2026-2", "asignatura": "999001", **parametros})
+
+
+def _zip(respuesta: Any) -> zipfile.ZipFile:
+    assert respuesta.status_code == 200, respuesta.text
+    return zipfile.ZipFile(io.BytesIO(respuesta.content))
+
+
+def _valores(contenido: bytes) -> dict[str, list[list[Any]]]:
+    libro = openpyxl.load_workbook(io.BytesIO(contenido))
+    return {h.title: [[c.value for c in fila] for fila in h.iter_rows()] for h in libro.worksheets}
+
+
+def _sin_so(monkeypatch: pytest.MonkeyPatch, so_ausente: int, *cargas: int) -> None:
+    """Hace que r17.generar() diga SoNoMedido para esas cargas cuando se pide un SO.
+
+    Una carga solo pierde un SO si su carrera no lo tiene en el plan (la vista sale de abet.plan_medicion), y eso pide una segunda
+    carrera en el curso. El armado de esa situación real lo prueba tests/test_so_024.py con la unión entre carreras, y aquí se
+    prueba lo que la ruta hace con la razón: omitir la sección y anotarla (FR-241).
+    """
+    real = r17.generar
+
+    def generar(conexion: Any, carga_id: int, carpeta: Path, *args: Any, **kwargs: Any) -> Path:
+        if kwargs.get("so") == so_ausente and carga_id in cargas:
+            raise r17.SoNoMedido(kwargs["so"])
+        return real(conexion, carga_id, carpeta, *args, **kwargs)
+
+    monkeypatch.setattr(r17, "generar", generar)
+
+
+def _linea(caplog: pytest.LogCaptureFixture, evento: str) -> str:
+    [linea] = [r.getMessage() for r in caplog.records if f"evento={evento}" in r.getMessage()]
+    return linea
+
+
+# --- La forma del parámetro y el orden de los errores (FR-225, FR-226) ---
+
+@pytest.mark.parametrize("ruta", [ZIP, R18])
+@pytest.mark.parametrize("so", ["abc", "4.5", "0", "21", "04", "", " 4", "-1"])
+def test_fr_226_un_so_mal_formado_responde_422_sin_leer_secciones(api: Any, curso: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+                                                                ruta: str, so: str) -> None:
+    cliente = api.sesion(C.COORD_CURSO_022)
+
+    def no_debe_leer(*_: Any, **__: Any) -> Any:
+        raise AssertionError("la ruta leyó las secciones con un so mal formado")
+
+    monkeypatch.setattr(permisos, "secciones_visibles", no_debe_leer)
+    respuesta = cliente.get(ruta, params={"periodo": "2026-2", "asignatura": "999001", "so": so})
+    assert (respuesta.status_code, respuesta.json()) == (422, SO_MAL)
+    assert "content-disposition" not in respuesta.headers
+
+
+@pytest.mark.parametrize("ruta", [ZIP, R18])
+def test_fr_226_el_profesor_recibe_403_antes_del_422_del_so(api: Any, curso: dict[str, Any], ruta: str) -> None:
+    respuesta = _pedir(api, "profesor.901@example.invalid", ruta, so="abc")
+    assert (respuesta.status_code, respuesta.json()) == (403, {"detail": "Esta página es de la Coordinación."})
+
+
+@pytest.mark.parametrize(("parametros", "detalle"), [
+    ({"periodo": "2026", "so": "abc"}, "El periodo no tiene la forma AAAA-C."),
+    ({"asignatura": "99900", "so": "abc"}, "La asignatura no tiene la forma de un código de 4 o 6 cifras.")])
+@pytest.mark.parametrize("ruta", [ZIP, R18])
+def test_fr_226_el_periodo_y_la_asignatura_se_dicen_antes_que_el_so(api: Any, curso: dict[str, Any], ruta: str,
+                                                                  parametros: dict[str, str], detalle: str) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, ruta, **parametros)
+    assert (respuesta.status_code, respuesta.json()) == (422, {"detail": detalle})
+
+
+def test_fr_226_sin_sesion_responde_401_con_so_mal_formado(api: Any, curso: dict[str, Any]) -> None:
+    for ruta in (ZIP, R18):
+        assert api.cliente().get(ruta, params={"periodo": "2026-2", "asignatura": "999001", "so": "abc"}).status_code == 401
+
+
+# --- Un SO que el curso no mide (FR-228) ---
+
+@pytest.mark.parametrize("ruta", [ZIP, R18])
+@pytest.mark.parametrize("so", ["1", "6", "20"])
+def test_fr_228_un_so_que_el_curso_no_mide_responde_422_sin_armar_nada(api: Any, declarado: dict[str, Any], ruta: str, so: str) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, ruta, so=so)
+    assert (respuesta.status_code, respuesta.json()) == (422, {"detail": f"El curso no mide el SO {so} en el periodo."})
+    assert "content-disposition" not in respuesta.headers
+
+
+@pytest.mark.parametrize(("ruta", "detalle"), [
+    (ZIP, "Ninguna sección del curso tiene R-17 listo en el periodo."),
+    (R18, "Ninguna sección del curso está a su cargo en el periodo.")])
+@pytest.mark.parametrize("so", ["4", "6"])
+def test_fr_228_un_curso_fuera_del_alcance_responde_el_409_de_hoy_con_cualquier_so(
+        api: Any, declarado: dict[str, Any], ruta: str, detalle: str, so: str) -> None:
+    respuesta = _pedir(api, C.COORD_OTRA_022, ruta, so=so)
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": detalle})
+    sin_so = _pedir(api, C.COORD_OTRA_022, ruta)
+    assert (sin_so.status_code, sin_so.json()) == (409, {"detail": detalle})
+
+
+# --- La ruta 19 (FR-236 a FR-248, FR-251) ---
+
+@pytest.mark.parametrize("so", [4, 5])
+def test_fr_237_el_zip_del_so_trae_secciones_r18_rubrica_y_avisos_en_orden_y_se_llama_con_el_so(
+        api: Any, declarado: dict[str, Any], so: int) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=so)
+    zf = _zip(respuesta)
+    assert zf.namelist() == [f"90{n}/R017_999001_90{n}_2026-2_SO{so}.xlsx" for n in (1, 2, 3)] + [
+        f"{CARPETA_R18}/R018_999001_2026-2_SO{so}.xlsx", f"Rúbricas/RUBRICA_999001_2026-2_SO{so}.xlsx", ENCUESTA, PLAN]
+    assert not any(n.endswith("/") for n in zf.namelist())
+    disposicion = respuesta.headers["content-disposition"]
+    assert disposicion == (f'attachment; filename="R017_999001_2026-2_SO{so}.zip"; '
+                           f"filename*=UTF-8''999001%20CURSO%20DE%20PRUEBA%20R-18%20%28SO%20{so}%29.zip")
+    assert unquote(disposicion.split("UTF-8''")[1]) == f"999001 CURSO DE PRUEBA R-18 (SO {so}).zip"
+    assert respuesta.headers["x-abet-r18"] == "INCLUIDO"
+    assert respuesta.headers["cache-control"] == "no-store" and respuesta.headers["x-content-type-options"] == "nosniff"
+    # Cada R-17 trae solo los PI del SO y el R-18 es el mismo libro de la ruta 22 con so.
+    pis = {4: ["4.1", "4.2"], 5: ["5.1", "5.2"]}[so]
+    for n in (1, 2, 3):
+        hoja = _valores(zf.read(f"90{n}/R017_999001_90{n}_2026-2_SO{so}.xlsx"))["Cursos de Carrera"]
+        assert hoja[14][1] == f"Student Outcome (SO) {so}" and [hoja[r][1] for r in (16, 17)] == pis
+    r18_aparte = _pedir(api, C.COORD_CURSO_022, R18, so=so)
+    assert r18_aparte.status_code == 200
+    # El libro lleva la hora de su armado, así que se comparan las hojas de datos y no los bytes.
+    de_la_ruta_19 = _valores(zf.read(f"{CARPETA_R18}/R018_999001_2026-2_SO{so}.xlsx"))
+    de_la_ruta_22 = _valores(r18_aparte.content)
+    assert de_la_ruta_19 == de_la_ruta_22
+
+
+def test_fr_240_los_avisos_traen_su_texto_en_utf8_con_bom(api: Any, declarado: dict[str, Any]) -> None:
+    zf = _zip(_pedir(api, C.COORD_CURSO_022, ZIP, so=4))
+    for ruta, uso in ((ENCUESTA, "la encuesta de percepción del SO de la asignatura"), (PLAN, "el plan de mejora, si se requiere")):
+        contenido = zf.read(ruta)
+        assert contenido[:3] == b"\xef\xbb\xbf"
+        assert contenido.decode("utf-8") == (f"﻿Esta carpeta es para {uso}. Blackboard no crea carpetas vacías, "
+                                             "por eso viene con este archivo. Puede borrarlo.")
+
+
+def test_fr_230_sin_so_el_zip_es_el_de_la_0_17_0_sin_carpetas_nuevas_ni_cabecera(api: Any, declarado: dict[str, Any]) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP)
+    zf = _zip(respuesta)
+    assert zf.namelist() == [f"90{n}/R017_999001_90{n}_2026-2.xlsx" for n in (1, 2, 3)]
+    assert "x-abet-r18" not in respuesta.headers
+    assert respuesta.headers["content-disposition"] == ('attachment; filename="R017_999001_2026-2.zip"; '
+                                                        "filename*=UTF-8''999001%20CURSO%20DE%20PRUEBA%20R-18.zip")
+
+
+@pytest.mark.parametrize(("situacion", "codigo", "listas"), [
+    ("pendiente", "R17_PENDIENTES", ["901", "902"]), ("sin_declarar", "SIN_DECLARAR", ["901", "902", "903"]),
+    ("desactualizado", "DESACTUALIZADO", ["901", "902", "903"])])
+def test_fr_248_sin_r18_posible_el_zip_sale_con_los_r17_y_la_cabecera_dice_el_motivo(
+        api: Any, curso: dict[str, Any], situacion: str, codigo: str, listas: list[str]) -> None:
+    if situacion == "pendiente":
+        C.quitar_declaracion_r17_022(api.dueno, curso, 703)
+    else:
+        if situacion == "desactualizado":
+            C.declarar_curso_024(api.dueno, curso)
+            api.dueno.execute(
+                "UPDATE abet.medicion SET nivel_original = 1 WHERE carga_id = %s AND pi_id = (SELECT p.pi_id FROM abet.pi p JOIN"
+                " abet.catalogo_version cv USING (catalogo_version_id) WHERE cv.codigo = 'AMB-2026' AND p.codigo = '5.1')",
+                (curso["carga"][502],))
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    zf = _zip(respuesta)
+    assert respuesta.headers["x-abet-r18"] == codigo
+    nombres = zf.namelist()
+    assert [n for n in nombres if n[:3].isdigit()] == [f"{s}/R017_999001_{s}_2026-2_SO4.xlsx"
+                                                       for s in listas]
+    assert not any(n.startswith(CARPETA_R18 + "/") for n in nombres)
+    assert {"Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx", ENCUESTA, PLAN} <= set(nombres)
+
+
+def test_fr_247_el_r18_se_arma_con_todas_las_secciones_aunque_una_quede_omitida_del_zip(
+        api: Any, curso: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    # La 903 no tiene PI del SO 4 en su carga: sale omitida del .zip, y el curso sigue completo para el R-18.
+    _sin_so(monkeypatch, 4, curso["carga"][503])
+    C.declarar_curso_024(api.dueno, curso)
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    zf = _zip(respuesta)
+    assert [n for n in zf.namelist() if n[:3].isdigit()] == ["901/R017_999001_901_2026-2_SO4.xlsx", "902/R017_999001_902_2026-2_SO4.xlsx"]
+    assert respuesta.headers["x-abet-r18"] == "INCLUIDO"
+    constancia = _valores(zf.read(f"{CARPETA_R18}/R018_999001_2026-2_SO4.xlsx"))["Constancia"]
+    secciones = [fila[0] for fila in constancia if fila[0] in ("901", "902", "903")]
+    assert secciones == ["901", "902", "903"]
+
+
+def test_fr_241_una_seccion_cuya_carga_no_trae_el_so_queda_omitida_y_se_anota(
+        api: Any, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    C.cuenta_coordinador(api.dueno, C.COORD_450010, asignatura="450010")
+    _sin_so(monkeypatch, 2, mundo["carga"][412])
+    respuesta = api.sesion(C.COORD_450010).get(ZIP, params={"periodo": "2026-2", "asignatura": "450010", "so": 2})
+    zf = _zip(respuesta)
+    assert [n for n in zf.namelist() if n[:3].isdigit()] == ["410/R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx"]
+    linea = _linea(caplog, "descarga_r17")
+    assert " so=2 " in linea and "incluidas=410 " in linea and "omitidas=412" in linea
+    # Con el SO 5 entran las dos.
+    otra = api.sesion(C.COORD_450010).get(ZIP, params={"periodo": "2026-2", "asignatura": "450010", "so": 5})
+    assert [n for n in _zip(otra).namelist() if n[:3].isdigit()] == [
+        "410/R017_450010_410_2026-2_SO5_PROVISIONAL.xlsx", "412/R017_450010_412_2026-2_SO5_PROVISIONAL.xlsx"]
+
+
+def test_fr_228_si_todas_las_secciones_se_omiten_por_el_so_responde_el_409_de_hoy(api: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    C.cuenta_coordinador(api.dueno, C.COORD_450010, asignatura="450010")
+    _sin_so(monkeypatch, 2, mundo["carga"][410], mundo["carga"][412])
+    respuesta = api.sesion(C.COORD_450010).get(ZIP, params={"periodo": "2026-2", "asignatura": "450010", "so": 2})
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": "Ninguna sección del curso tiene R-17 listo en el periodo."})
+
+
+def test_fr_242_el_413_nombra_el_so_y_el_tope_se_mide_con_todo_dentro(api: Any, declarado: dict[str, Any],
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    cliente = api.sesion(C.COORD_CURSO_022)
+    parametros = {"periodo": "2026-2", "asignatura": "999001"}
+    completo = len(cliente.get(ZIP, params={**parametros, "so": 4}).content)
+    monkeypatch.setattr(resumen_curso, "TOPE_DEL_ZIP", completo // 2)
+    cola = " supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas."
+    for so, texto in (("4", "El .zip del SO 4"), ("5", "El .zip del SO 5"), (None, "El .zip del curso")):
+        pedido = {**parametros, **({} if so is None else {"so": so})}
+        respuesta = cliente.get(ZIP, params=pedido)
+        assert (respuesta.status_code, respuesta.json()) == (413, {"detail": texto + cola}), so
+        assert "content-disposition" not in respuesta.headers
+
+
+def test_fr_251_el_registro_lleva_so_y_r18_sin_personas_y_sin_so_queda_como_hoy(
+        api: Any, declarado: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
+    _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    linea = _linea(caplog, "descarga_r17")
+    assert re.search(r"periodo=2026-2 asignatura=999001 so=4 incluidas=901,902,903 omitidas=- r18=INCLUIDO$", linea), linea
+    assert not CORREO.search(linea.replace("usuario_id", "")) and not OCHO.search(linea)
+    caplog.clear()
+    _pedir(api, C.COORD_CURSO_022, ZIP)
+    linea = _linea(caplog, "descarga_r17")
+    assert " so=" not in linea and "r18=" not in linea and linea.endswith("incluidas=901,902,903 omitidas=-")
+
+
+def test_fr_251_el_registro_dice_el_codigo_cuando_no_hay_r18(api: Any, curso: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
+    _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert _linea(caplog, "descarga_r17").endswith("r18=SIN_DECLARAR")
+
+
+def test_ad_405_el_zip_con_so_se_arma_en_una_transaccion_de_solo_lectura_y_no_escribe(
+        api: Any, declarado: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    antes = api.uno("SELECT (SELECT count(*) FROM abet.r18_declaracion) + (SELECT count(*) FROM abet.mejora_declaracion)"
+                    " + (SELECT count(*) FROM abet.carga)")
+    vistas: dict[str, str] = {}
+    real = resumen_curso.rubrica.armar
+
+    def espia(conexion: Any, *args: Any) -> Any:
+        vistas["solo_lectura"] = conexion.execute("SHOW transaction_read_only").fetchone()[0]
+        vistas["aislamiento"] = conexion.execute("SHOW transaction_isolation").fetchone()[0]
+        return real(conexion, *args)
+
+    monkeypatch.setattr(resumen_curso.rubrica, "armar", espia)
+    assert _pedir(api, C.COORD_CURSO_022, ZIP, so=4).status_code == 200
+    assert vistas == {"solo_lectura": "on", "aislamiento": "repeatable read"}
+    assert api.uno("SELECT (SELECT count(*) FROM abet.r18_declaracion) + (SELECT count(*) FROM abet.mejora_declaracion)"
+                   " + (SELECT count(*) FROM abet.carga)") == antes
+
+
+# --- La ruta 22 (FR-243 a FR-246) ---
+
+@pytest.mark.parametrize(("so", "pis", "ausentes"), [(4, ("4.1", "4.2"), ("5.1", "5.2")), (5, ("5.1", "5.2"), ("4.1", "4.2"))])
+def test_fr_245_la_ruta_22_con_so_entrega_solo_los_pi_del_so_con_su_nombre(
+        api: Any, declarado: dict[str, Any], so: int, pis: tuple[str, ...], ausentes: tuple[str, ...]) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, R18, so=so)
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-disposition"] == f'attachment; filename="R018_999001_2026-2_SO{so}.xlsx"'
+    texto = "\n".join(str(c) for hoja in _valores(respuesta.content).values() for fila in hoja for c in fila if c is not None)
+    assert all(f"PI {pi}" in texto or pi in texto for pi in pis) and not any(f"Conteo por categoría del PI {pi}" in texto for pi in ausentes)
+    sin = _pedir(api, C.COORD_CURSO_022, R18)
+    assert sin.headers["content-disposition"] == 'attachment; filename="R018_999001_2026-2.xlsx"'
+
+
+@pytest.mark.parametrize("so", [None, 4, 5])
+def test_fr_244_un_cambio_en_otro_so_deja_desactualizado_el_r18_de_cualquier_so(api: Any, declarado: dict[str, Any], so: int | None) -> None:
+    api.dueno.execute(
+        "UPDATE abet.medicion SET nivel_original = 1 WHERE carga_id = %s AND pi_id = (SELECT p.pi_id FROM abet.pi p JOIN"
+        " abet.catalogo_version cv USING (catalogo_version_id) WHERE cv.codigo = 'AMB-2026' AND p.codigo = '5.1')",
+        (declarado["carga"][502],))
+    parametros = {} if so is None else {"so": so}
+    respuesta = _pedir(api, C.COORD_CURSO_022, R18, **parametros)
+    assert (respuesta.status_code, respuesta.json()) == (409, {
+        "detail": "El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18."})
+
+
+@pytest.mark.parametrize("so", [None, 4, 5])
+def test_fr_244_sin_declarar_responde_el_mismo_409_con_cualquier_so(api: Any, curso: dict[str, Any], so: int | None) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, R18, **({} if so is None else {"so": so}))
+    assert (respuesta.status_code, respuesta.json()) == (409, {
+        "detail": "Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar."})
+
+
+def test_fr_251_el_registro_de_la_ruta_22_lleva_so_y_sin_so_no_trae_la_clave(
+        api: Any, declarado: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
+    _pedir(api, C.COORD_CURSO_022, R18, so=4)
+    linea = _linea(caplog, "descarga_r18")
+    assert re.search(r"periodo=2026-2 asignatura=999001 so=4 incluidas=901,902,903 omitidas=- analisis=curso$", linea), linea
+    caplog.clear()
+    _pedir(api, C.COORD_CURSO_022, R18)
+    assert " so=" not in _linea(caplog, "descarga_r18")
+
+
+# --- La ruta 7 (FR-226, FR-229, FR-235) ---
+
+def _r17_de_450010(api: Any, correo: str, carga: int, **parametros: Any) -> Any:
+    return api.sesion(correo).get(f"/api/cargas/{carga}/r17.xlsx", params=parametros)
+
+
+@pytest.mark.parametrize("so", ["abc", "4.5", "0", "21", ""])
+def test_fr_226_la_ruta_7_con_so_mal_formado_responde_422_en_una_seccion_propia(api: Any, so: str) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    respuesta = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410], so=so)
+    assert (respuesta.status_code, respuesta.json()) == (422, SO_MAL)
+    assert "content-disposition" not in respuesta.headers
+
+
+@pytest.mark.parametrize("so", ["abc", "2", "6"])
+def test_fr_226_la_ruta_7_con_una_seccion_ajena_responde_el_403_de_hoy_con_cualquier_so(api: Any, so: str) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    respuesta = _r17_de_450010(api, "docente410@example.invalid", mundo["carga"][410], so=so)
+    assert respuesta.status_code == 403 and "content-disposition" not in respuesta.headers
+    assert respuesta.json() == _r17_de_450010(api, "docente410@example.invalid", mundo["carga"][410]).json()
+
+
+@pytest.mark.parametrize("so", ["1", "6", "20"])
+def test_fr_229_la_ruta_7_con_un_so_que_la_carga_no_mide_responde_422_sin_error_interno(api: Any, so: str) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    respuesta = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410], so=so)
+    assert (respuesta.status_code, respuesta.json()) == (422, {"detail": f"La carga no mide el SO {so}."})
+
+
+def test_fr_235_la_ruta_7_con_so_entrega_el_libro_del_so_con_su_nombre_y_sin_so_el_de_hoy(api: Any) -> None:
+    mundo = C.mundo_450010_024(api.dueno)
+    con = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410], so="2")
+    assert con.status_code == 200
+    assert con.headers["content-disposition"] == 'attachment; filename="R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx"'
+    assert _valores(con.content)["Cursos de Carrera"][14][1] == "Student Outcome (SO) 2"
+    sin = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410])
+    assert sin.headers["content-disposition"] == 'attachment; filename="R017_450010_410_2026-2_PROVISIONAL.xlsx"'
+    assert _valores(sin.content)["Cursos de Carrera"][14][1] == "Student Outcome (SO) 2 y 5"
+
+
+def test_fr_232_la_disponibilidad_con_so_es_la_misma_que_sin_so(api: Any) -> None:
+    mundo = C.mundo_450010_024(api.dueno, declarar_r17=False)
+    sin = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410])
+    con = _r17_de_450010(api, C.DOCENTE_VARIAS, mundo["carga"][410], so="2")
+    assert sin.status_code == con.status_code == 409 and sin.json() == con.json()
+
+
+# --- La ruta 17 (FR-227, FR-252) ---
+
+def test_fr_252_cada_seccion_de_la_ruta_17_trae_los_so_de_su_asignatura_y_las_claves_de_hoy_mas_so(api: Any, curso: dict[str, Any]) -> None:
+    C.mundo_450010_024(api.dueno)
+    C.cuenta_coordinador(api.dueno, "coordinacion.todo@example.invalid", carrera="AMB")
+    cuerpo = api.sesion("coordinacion.todo@example.invalid").get("/api/avance", params={"periodo": "2026-2"}).json()
+    por_curso = {(s["asignatura"]["codigo"], s["numero"]): s for s in cuerpo["secciones"]}
+    assert por_curso[("999001", "901")]["so"] == [4, 5] and por_curso[("450010", "410")]["so"] == [2, 5]
+    assert por_curso[("450002", "410")]["so"] == [5] and por_curso[("450010", "412")]["so"] == [2, 5]
+    for seccion in cuerpo["secciones"]:
+        assert sorted(seccion) == ["asignatura", "carga_id", "etapa", "numero", "r17", "seccion_id", "so"]
+        assert all(isinstance(n, int) and not isinstance(n, bool) for n in seccion["so"])
+        assert sorted(seccion["r17"]) == ["listo", "motivo", "provisional"]
+
+
+def test_fr_227_la_lista_de_la_ruta_17_coincide_con_los_so_que_las_rutas_19_y_22_aceptan(api: Any, declarado: dict[str, Any]) -> None:
+    cliente = api.sesion(C.COORD_CURSO_022)
+    lista = cliente.get("/api/avance", params={"periodo": "2026-2"}).json()["secciones"][0]["so"]
+    assert lista == [4, 5]
+    for so in range(1, 21):
+        for ruta in (ZIP, R18):
+            codigo = cliente.get(ruta, params={"periodo": "2026-2", "asignatura": "999001", "so": so}).status_code
+            assert (codigo == 200) == (so in lista), (ruta, so, codigo)

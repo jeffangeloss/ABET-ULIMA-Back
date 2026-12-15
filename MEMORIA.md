@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T524, la rúbrica general del SO (entrada del 2026-12-15 13:39). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T530 a T533, las rutas 7, 17, 19 y 22 con el SO (entrada del 2026-12-15 13:50). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:50 (Lima) · feat/024-entregables-por-so · T530 a T533, las rutas 7, 17, 19 y 22 con el SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/rutas/resumen_curso.py`: la ruta 19 y la 22 reciben `so` como texto (`SO.fullmatch`), con el orden 401, 403, 422 de periodo, 422 de asignatura y 422 del SO sin leer secciones, el 422 «El curso no mide el SO {n} en el periodo.» solo con secciones visibles, `_codigo_de_rechazo()` (el antiguo `_rechazo_del_r18` con su código), `_entregables_del_so()` (R-18, rúbrica y avisos en la misma transacción), la cabecera `X-ABET-R18`, el 413 con el SO y el registro con `so=` y `r18=`. `app/rutas/cargas.py`: la ruta 7 valida `so` tras el 403. `app/rutas/avance.py`: cada sección trae `so`. `abet_carga/r17.py`: `SoNoMedido.mensaje` ya con el SO. `tests/test_api_so_024.py` (71 pruebas) y la prueba de claves cerradas de `tests/test_api_avance.py`.
+- Por qué: T530 a T533 de la spec 024 (US-311, US-313, US-315, US-317, FR-225 a FR-252): descargar el R-17 y el .zip de un SO, y el R-18 de un SO, sin cambiar nada cuando no se pide `so` (FR-230).
+- Lo que debe hacer, cómo se probó: `pytest tests/test_api_so_024.py` da 71 passed y `pytest tests/test_api_avance.py tests/test_api_resumen_curso.py tests/test_api_cargas.py tests/test_r17_zip.py` da 222 passed. Con `so=4` o `so=5` el .zip de 999001 trae 901, 902 y 903, el R-18, la rúbrica y los dos LEAME.txt en ese orden, con el nombre `R017_999001_2026-2_SO{n}.zip` y `X-ABET-R18: INCLUIDO`, y su R-18 tiene las mismas hojas que el de la ruta 22; con R-17 pendiente, sin declarar o desactualizado sale el .zip con la cabecera con el código y sin carpeta del R-18; la omisión de una sección sin el SO, el 413 con el SO, el registro con `so=` y `r18=`, la transacción de solo lectura y los campos `so` de la ruta 17 (2 y 5 en 450010, 4 y 5 en 999001) quedaron con esperado escrito a mano.
+- Lo que no debe hacer, cómo se probó: un `so` mal formado (abc, 4.5, 0, 21, 04, vacío, con espacio o con signo) responde 422 sin leer secciones y el profesor o una sección ajena siguen con su 403; un SO que el curso no mide responde 422 sin armar nada y sin secciones visibles el 409 de hoy; sin `so` las tres rutas responden como hoy, sin cabecera ni clave nueva en el registro; un cambio en un PI de otro SO deja desactualizado el R-18 de cualquier SO.
+- Correcciones: La omisión de una carga sin un SO se prueba con `r17.generar` simulado, porque la vista parte del plan de la carrera de la carga y solo una segunda carrera quita un SO; la unión entre carreras se prueba en `tests/test_so_024.py`.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T534 (pasos pytest-bdd), T512 y T550.
 
 ### 2026-12-15 13:39 (Lima) · feat/024-entregables-por-so · T524, la rúbrica general del SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
