@@ -723,7 +723,9 @@ def cuenta_coordinador(
     if asignatura is not None:
         conexion.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
                          " SELECT %s, a.asignatura_id, p.periodo_id FROM abet.asignatura a, abet.periodo p"
-                         " WHERE a.codigo = %s AND p.codigo = %s ON CONFLICT DO NOTHING", (usuario_id, asignatura, PERIODO))
+                         " WHERE a.codigo = %s AND p.codigo = %s"
+                         # Con destino, para que el curso que ya coordina otra cuenta falle con 23505 (J-192).
+                         " ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING", (usuario_id, asignatura, PERIODO))
     if dicta is not None:
         conexion.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)"
                          " ON CONFLICT DO NOTHING", (usuario_id, seccion(conexion, *dicta)))

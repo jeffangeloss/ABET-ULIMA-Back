@@ -765,6 +765,77 @@ BEGIN
     RAISE NOTICE 'ok A12 V1_20 admite NIVEL_VACIO con RECHAZA_FILA y NO_SE_ADMITE DEFINIDO, con sus comentarios, y no deja datos';
 END $$;
 
+-- A13 (enmienda J-192 de la spec 022, AD-384 y BR-ACCESO-13). V1_21 crea uq_coordinacion_alcance_curso, que admite una sola
+-- fila de asignatura por curso y periodo, de cualquier cuenta, activa o dada de baja, y no limita las filas de carrera. Las
+-- altas van en un subbloque que se deshace. Deben entrar el mismo curso en otro periodo para otra cuenta, la misma carrera para
+-- dos cuentas y el curso para la segunda cuenta después de quitar la fila de la primera. Deben fallar con 23505 en el índice el
+-- mismo curso y periodo para la segunda cuenta, con la primera activa y con la primera dada de baja.
+DO $$
+DECLARE
+    v_uno int;
+    v_dos int;
+    v_asignatura int;
+    v_periodo int;
+    v_otro_periodo int;
+    v_carrera int;
+    v_restriccion text;
+    v_rechazos int := 0;
+BEGIN
+    SELECT asignatura_id INTO v_asignatura FROM abet.asignatura WHERE codigo = '450002';
+    SELECT periodo_id INTO v_periodo FROM abet.periodo WHERE codigo = '2026-2';
+    SELECT periodo_id INTO v_otro_periodo FROM abet.periodo WHERE codigo <> '2026-2' ORDER BY periodo_id LIMIT 1;
+    SELECT carrera_id INTO v_carrera FROM abet.carrera WHERE codigo = 'AMB';
+    IF v_asignatura IS NULL OR v_periodo IS NULL OR v_otro_periodo IS NULL OR v_carrera IS NULL THEN
+        RAISE EXCEPTION 'FALLA A13: faltan 450002, 2026-2, otro periodo o la carrera AMB en la base de pruebas';
+    END IF;
+    BEGIN
+        INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.a13.uno@example.invalid', 'COORDINADOR')
+        RETURNING usuario_id INTO v_uno;
+        INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.a13.dos@example.invalid', 'COORDINADOR')
+        RETURNING usuario_id INTO v_dos;
+        INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id) VALUES (v_uno, v_asignatura, v_periodo);
+        INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id) VALUES (v_dos, v_asignatura, v_otro_periodo);
+        INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id) VALUES (v_uno, v_carrera), (v_dos, v_carrera);
+        FOR v_ronda IN 1..2 LOOP
+            IF v_ronda = 2 THEN
+                UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = v_uno;
+            END IF;
+            BEGIN
+                INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id) VALUES (v_dos, v_asignatura, v_periodo);
+                RAISE EXCEPTION 'FALLA A13: una segunda coordinación de 450002 en 2026-2 debe rechazarse (ronda %)', v_ronda;
+            EXCEPTION WHEN unique_violation THEN
+                GET STACKED DIAGNOSTICS v_restriccion = CONSTRAINT_NAME;
+                IF v_restriccion <> 'uq_coordinacion_alcance_curso' THEN
+                    RAISE EXCEPTION 'FALLA A13: la segunda coordinación debe chocar con uq_coordinacion_alcance_curso y chocó con %', v_restriccion;
+                END IF;
+                v_rechazos := v_rechazos + 1;
+            END;
+        END LOOP;
+        DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = v_uno AND asignatura_id = v_asignatura;
+        INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id) VALUES (v_dos, v_asignatura, v_periodo);
+        IF (SELECT count(*) FROM acceso.coordinacion_alcance WHERE asignatura_id = v_asignatura AND periodo_id = v_periodo) <> 1 THEN
+            RAISE EXCEPTION 'FALLA A13: 450002 en 2026-2 debe quedar con una sola coordinación';
+        END IF;
+        RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'deshacer A13';
+    EXCEPTION WHEN SQLSTATE 'P0001' THEN
+        IF SQLERRM <> 'deshacer A13' THEN
+            RAISE;
+        END IF;
+    END;
+    IF v_rechazos <> 2 THEN
+        RAISE EXCEPTION 'FALLA A13: se esperaban 2 rechazos y hubo %', v_rechazos;
+    END IF;
+    IF EXISTS (SELECT 1 FROM acceso.usuario_autorizado WHERE correo LIKE 'coordinacion.a13.%') THEN
+        RAISE EXCEPTION 'FALLA A13: las altas de prueba deben deshacerse';
+    END IF;
+    IF pg_get_indexdef('acceso.uq_coordinacion_alcance_curso'::regclass)
+           <> 'CREATE UNIQUE INDEX uq_coordinacion_alcance_curso ON acceso.coordinacion_alcance USING btree (asignatura_id, periodo_id) WHERE (asignatura_id IS NOT NULL)'
+       OR obj_description('acceso.uq_coordinacion_alcance_curso'::regclass, 'pg_class') !~ 'J-192' THEN
+        RAISE EXCEPTION 'FALLA A13: uq_coordinacion_alcance_curso debe ser único y parcial sobre (asignatura_id, periodo_id), con su comentario';
+    END IF;
+    RAISE NOTICE 'ok A13 V1_21 rechaza una segunda coordinación del mismo curso y periodo, también con la primera de baja, y admite otro periodo, la misma carrera y el relevo';
+END $$;
+
 -- ---------------------------------------------------------------------------------------------
 -- 3. Números del R-17 de la sección 410 de 450002 (misma distribución que el caso real)
 -- ---------------------------------------------------------------------------------------------
@@ -1560,12 +1631,14 @@ WHERE cr.conjunto_reglas_id = pv.conjunto_reglas_id AND c.carrera_id = cr.carrer
 DELETE FROM abet.conjunto_reglas cr USING abet.carrera c WHERE c.carrera_id = cr.carrera_id AND c.codigo = 'IND';
 -- Q20 (spec 008): una coordinación activa sin fila de alcance.
 INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.sin.alcance@example.invalid', 'COORDINADOR');
--- Q20 (spec 016): una coordinación con alcance de la carrera AMB y una fila de docente en una sección que su alcance no cubre.
+-- Q20 (spec 016): una coordinación con alcance del curso 5643 en 2026-2 y una fila de docente en una sección de 450010 que su
+-- alcance no cubre. Hasta el 2026-12-15 su curso era 450002, el mismo de la coordinación de abajo, y desde V1_21 un curso tiene
+-- una sola coordinación en cada periodo (J-192).
 INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.fuera.de.alcance@example.invalid', 'COORDINADOR');
 INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
 SELECT u.usuario_id, a.asignatura_id, pe.periodo_id
 FROM acceso.usuario_autorizado u, abet.asignatura a, abet.periodo pe
-WHERE u.correo = 'coordinacion.fuera.de.alcance@example.invalid' AND a.codigo = '450002' AND pe.codigo = '2026-2';
+WHERE u.correo = 'coordinacion.fuera.de.alcance@example.invalid' AND a.codigo = '5643' AND pe.codigo = '2026-2';
 INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)
 SELECT u.usuario_id, s.seccion_id
 FROM acceso.usuario_autorizado u, abet.seccion s JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id

@@ -181,6 +181,9 @@ VARIANTES = {
     # US-297). El paso «se aplican las migraciones pendientes hasta V1_20» aplica después, en orden, V1_19 de la spec 022 y
     # V1_20, como Flyway en una rama de Neon en V1_18, así que V1_20 nunca corre sobre una base sin V1_19 (AD-368).
     "antes_de_v1_20": {"hasta": (1, 18)},
+    # Enmienda J-192 de la spec 022. Los datos de 2026-2 con las migraciones hasta V1_20, la base de partida de V1_21, para
+    # el escenario que comprueba que V1_21 se detiene ante un curso con dos coordinaciones.
+    "antes_de_v1_21": {"hasta": (1, 20)},
 }
 
 

@@ -40,6 +40,7 @@ from types import ModuleType
 from typing import Any
 
 import psycopg
+import pytest
 from openpyxl import Workbook, load_workbook
 from psycopg import sql
 from pytest_bdd import given, parsers, scenario, then, when
@@ -360,6 +361,15 @@ def _variable_del_correo(ctx: Escenario, correo: str) -> None:
     assert correo == OTRAS_VARIABLES["CORREO_COORDINACION"]
     ctx.crear_base("quimica_plan")
     assert ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = %s", correo) == 0
+    # Desde J-192 (2026-12-15) un curso tiene una sola coordinación en cada periodo. La rama develop no tiene la de 5643
+    # en 2026-1 antes de la siembra, así que la base releva a coordinador.quimica, que la tendría: le quita la fila y la
+    # da de baja, porque Q20 señala una coordinación activa sin alcance.
+    assert ctx.filas("UPDATE acceso.usuario_autorizado SET activo = false"
+                     " WHERE correo = 'coordinador.quimica@example.invalid' RETURNING 1") == [(1,)]
+    assert ctx.filas("DELETE FROM acceso.coordinacion_alcance ca USING acceso.usuario_autorizado u, abet.asignatura a,"
+                     " abet.periodo pe WHERE u.usuario_id = ca.usuario_id AND a.asignatura_id = ca.asignatura_id"
+                     " AND pe.periodo_id = ca.periodo_id AND u.correo = 'coordinador.quimica@example.invalid'"
+                     " AND a.codigo = '5643' AND pe.codigo = '2026-1' RETURNING 1") == [(1,)]
 
 
 # Cuando
@@ -1124,39 +1134,62 @@ def _lee_como_antes(ctx: Escenario) -> None:
 
 # Pruebas del cierre fuera del .feature (T056). Lo que el cierre no debe dar de baja.
 
-def test_el_cierre_no_da_de_baja_una_cuenta_con_algo_fuera_de_la_capacitacion(ctx: Escenario) -> None:
-    """Un profesor del CSV que dicta también la 410 de 2026-2, una coordinación con otro curso y la coordinación de
-    Ambiental, que suma el alcance de 5643 a su carrera, quedan activos, los profesores de 2026-2 no cambian, y una
-    segunda corrida no da de baja a nadie."""
+# Desde J-192 (2026-12-15) un curso tiene una sola coordinación en cada periodo, así que la coordinación con otro curso y
+# la de Ambiental con 5643 ya no conviven con la de la capacitación en una misma base: cada caso es una variante.
+CASOS_DEL_CIERRE = {
+    # (dadas de baja además de 701 y 703, cuentas fuera que quedan activas, texto del informe de las de fuera)
+    "solo la capacitación": ({"coordinador.quimica@example.invalid"}, {"docente702@example.invalid"},
+                             "1 cuenta tiene secciones o alcance fuera de 5643 en 2026-1 y queda activa."),
+    "con otro curso": (set(), {"docente702@example.invalid", "coordinador.quimica@example.invalid"},
+                       "2 cuentas tienen secciones o alcance fuera de 5643 en 2026-1 y quedan activas."),
+    "Ambiental con el curso": (set(), {"docente702@example.invalid", "AMBIENTAL"},
+                               "2 cuentas tienen secciones o alcance fuera de 5643 en 2026-1 y quedan activas."),
+}
+
+
+@pytest.mark.parametrize("caso", list(CASOS_DEL_CIERRE))
+def test_el_cierre_no_da_de_baja_una_cuenta_con_algo_fuera_de_la_capacitacion(ctx: Escenario, caso: str) -> None:
+    """Un profesor del CSV que dicta también la 410 de 2026-2 queda activo, y la coordinación de 5643 en 2026-1 cae solo
+    si no tiene nada más: con otro curso (450002 en 2026-1) queda activa, y si el curso pasa a la coordinación de
+    Ambiental, que suma 5643 a su carrera, esa queda activa y la anterior, ya sin el curso, no entra al cierre. Los
+    profesores de 2026-2 no cambian y una segunda corrida no da de baja a nadie."""
+    de_baja, fuera, informe = CASOS_DEL_CIERRE[caso]
     con_cuentas_de_la_capacitacion(ctx)
     ctx.filas("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s) RETURNING 1",
               ctx.usuario_id("docente702@example.invalid"), ctx.seccion_de("410"))
-    ctx.filas("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinador.doble@example.invalid',"
-              " 'COORDINADOR') RETURNING 1")
-    ctx.filas("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
-              " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
-              " abet.asignatura a, abet.periodo pe WHERE u.correo = 'coordinador.doble@example.invalid'"
-              " AND a.codigo IN ('5643', '450002') AND pe.codigo = '2026-1' RETURNING 1")
     ambiental = ctx.uno("SELECT u.correo FROM acceso.usuario_autorizado u JOIN acceso.coordinacion_alcance ca"
                         " USING (usuario_id) WHERE ca.carrera_id IS NOT NULL")
-    ctx.filas("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
-              " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
-              " abet.asignatura a, abet.periodo pe WHERE u.correo = %s AND a.codigo = '5643' AND pe.codigo = '2026-1'"
-              " RETURNING 1", ambiental)
+    fuera = {ambiental if correo == "AMBIENTAL" else correo for correo in fuera}
+    if caso == "con otro curso":
+        ctx.filas("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                  " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
+                  " abet.asignatura a, abet.periodo pe WHERE u.correo = 'coordinador.quimica@example.invalid'"
+                  " AND a.codigo = '450002' AND pe.codigo = '2026-1' RETURNING 1")
+    elif caso == "Ambiental con el curso":
+        assert ctx.filas("DELETE FROM acceso.coordinacion_alcance ca USING acceso.usuario_autorizado u,"
+                         " abet.asignatura a, abet.periodo pe WHERE u.usuario_id = ca.usuario_id"
+                         " AND a.asignatura_id = ca.asignatura_id AND pe.periodo_id = ca.periodo_id"
+                         " AND u.correo = 'coordinador.quimica@example.invalid' AND a.codigo = '5643'"
+                         " AND pe.codigo = '2026-1' RETURNING 1") == [(1,)]
+        ctx.filas("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                  " SELECT u.usuario_id, a.asignatura_id, pe.periodo_id FROM acceso.usuario_autorizado u,"
+                  " abet.asignatura a, abet.periodo pe WHERE u.correo = %s AND a.codigo = '5643' AND pe.codigo = '2026-1'"
+                  " RETURNING 1", ambiental)
     antes = {correo: activo for correo, _, activo in cuentas(ctx)}
     corrida = cerrar(ctx, "--programacion", str(ctx.extras["csv"]), "--periodo", "2026-1", "--aplicar")
     assert corrida.returncode == 0, corrida.stdout + corrida.stderr
-    assert "Dio de baja 2 cuentas de profesor y 1 de coordinación" in corrida.stdout
-    assert ("3 cuentas tienen secciones o alcance fuera de 5643 en 2026-1 y quedan activas."
-            in corrida.stdout.splitlines())
+    assert f"Dio de baja 2 cuentas de profesor y {len(de_baja)} de coordinación" in corrida.stdout
+    assert informe in corrida.stdout.splitlines()
     despues = {correo: activo for correo, _, activo in cuentas(ctx)}
-    dadas_de_baja = {"docente701@example.invalid", "docente703@example.invalid", "coordinador.quimica@example.invalid"}
+    dadas_de_baja = {"docente701@example.invalid", "docente703@example.invalid"} | de_baja
     assert {correo for correo, activo in despues.items() if antes[correo] and not activo} == dadas_de_baja
-    assert despues["docente702@example.invalid"] and despues["coordinador.doble@example.invalid"] and despues[ambiental]
+    assert all(despues[correo] for correo in fuera)
+    assert despues["coordinador.quimica@example.invalid"] == (caso != "solo la capacitación")
     otra = cerrar(ctx, "--programacion", str(ctx.extras["csv"]), "--periodo", "2026-1", "--aplicar")
     assert otra.returncode == 0, otra.stdout + otra.stderr
     assert "Dio de baja 0 cuentas de profesor y 0 de coordinación" in otra.stdout
-    assert "3 cuentas ya estaban dadas de baja." in otra.stdout.splitlines()
+    ya = len(dadas_de_baja)
+    assert f"{ya} cuentas ya estaban dadas de baja." in otra.stdout.splitlines()
     assert {correo: activo for correo, _, activo in cuentas(ctx)} == despues
 
 

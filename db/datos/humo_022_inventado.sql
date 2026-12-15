@@ -122,7 +122,7 @@ FROM acceso.usuario_autorizado u
 JOIN abet.asignatura a ON a.codigo IN ('999001', '999002')
 JOIN abet.periodo pe ON pe.codigo = '2026-2'
 WHERE u.correo = 'coordinacion.curso@example.invalid'
-ON CONFLICT DO NOTHING;
+ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING;
 
 INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id)
 SELECT u.usuario_id, c.carrera_id

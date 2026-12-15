@@ -17,6 +17,12 @@ periodo nulos, y ve todas las secciones del plan de estudios de esa carrera en c
 y a --periodo, y sale con 2 si se combinan, y con 1 si la carrera no existe. Lo demás, la corrida en seco, el correo que nunca
 se repite, el rechazo de un correo con otro rol o dado de baja y el ON CONFLICT DO NOTHING, es igual en los dos modos.
 
+Un curso tiene una sola coordinación en cada periodo (J-192 de la spec 022, V1_21). Si otra cuenta, activa o dada de baja,
+ya tiene la fila de esa asignatura y ese periodo, el guion sale con 1 sin escribir nada, en seco y con --aplicar, y la
+escritura lo vuelve a revisar dentro de su transacción. El alcance se inserta con ON CONFLICT ON CONSTRAINT
+uq_coordinacion_alcance, así que solo la fila repetida de la misma cuenta se omite, y un choque con el índice
+uq_coordinacion_alcance_curso detiene la escritura en vez de dejar una cuenta sin su curso.
+
 Una asignatura sin plan de medición en el periodo entra con un aviso, porque la coordinación puede registrarse antes
 que el plan. La conexión llega por las variables de libpq que psql lee solo (PGHOST, PGDATABASE, PGUSER, PGPASSWORD,
 PGSSLMODE y las demás), nunca por argumentos, y PSQL nombra el programa psql cuando no está en el PATH, como en el
@@ -24,7 +30,7 @@ Windows. El correo viaja a psql por su entorno y psql lo lee con \\getenv, así 
 guion usa solo la biblioteca estándar, para que corra con el Python 3.14 del Windows sin instalar paquetes.
 
 Códigos de salida. 0 cuando la corrida en seco o la escritura salen bien, 1 cuando la cuenta ya existe con otro rol o
-está dada de baja, o la asignatura, el periodo o el correo no son válidos, 2 sin la variable o con un argumento que
+está dada de baja, el curso ya tiene la coordinación de otra cuenta, o la asignatura, el periodo o el correo no son válidos, 2 sin la variable o con un argumento que
 falta, antes de conectarse, y 3 cuando psql falta, la base no responde o rechaza la escritura.
 """
 
@@ -46,6 +52,11 @@ PERIODO = re.compile(r"[0-9]{4}-[0-2]")
 CORREO = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 LARGO_CORREO = 254
 NADA = "No se guardó nada."
+# El índice de V1_21 que da a cada curso una sola coordinación en cada periodo (J-192).
+INDICE_DEL_CURSO = "uq_coordinacion_alcance_curso"
+# Un argumento mal formado se nombra en su rechazo solo si tiene forma de código, así que un correo escrito por error en
+# --asignatura, --periodo o --carrera no se repite (revisión de Codex del 2026-12-15).
+CODIGO_NOMBRABLE = re.compile(r"[0-9A-Za-z-]{1,20}")
 
 # La lectura, que no escribe. Devuelve una sola fila separada por «|».
 LECTURA = r"""
@@ -65,16 +76,33 @@ SELECT (SELECT count(*) FROM abet.asignatura WHERE codigo = :'asignatura'),
         JOIN acceso.usuario_autorizado u ON u.usuario_id = ca.usuario_id
         JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
         JOIN abet.periodo pe ON pe.periodo_id = ca.periodo_id
-        WHERE u.correo = :'correo' AND a.codigo = :'asignatura' AND pe.codigo = :'periodo');
+        WHERE u.correo = :'correo' AND a.codigo = :'asignatura' AND pe.codigo = :'periodo'),
+       (SELECT count(*) FROM acceso.coordinacion_alcance ca
+        JOIN acceso.usuario_autorizado u ON u.usuario_id = ca.usuario_id
+        JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
+        JOIN abet.periodo pe ON pe.periodo_id = ca.periodo_id
+        WHERE u.correo <> :'correo' AND a.codigo = :'asignatura' AND pe.codigo = :'periodo');
 """
 
-# La escritura, en una sola transacción. Vuelve a revisar el rol y el estado de la cuenta antes del alcance, y si la
-# cuenta no es una COORDINADOR activa deshace todo.
+# La escritura, en una sola transacción. Primero revisa que ninguna otra cuenta tenga el curso en el periodo (J-192), y
+# después el rol y el estado de la cuenta antes del alcance. Si el curso ya tiene otra coordinación o la cuenta no es una
+# COORDINADOR activa, deshace todo.
 ESCRITURA = r"""
 \set ON_ERROR_STOP 1
 \set VERBOSITY terse
 \getenv correo CORREO_COORDINACION
 BEGIN;
+SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM acceso.coordinacion_alcance ca
+    JOIN acceso.usuario_autorizado u ON u.usuario_id = ca.usuario_id
+    JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
+    JOIN abet.periodo pe ON pe.periodo_id = ca.periodo_id
+    WHERE u.correo <> :'correo' AND a.codigo = :'asignatura' AND pe.codigo = :'periodo'
+) THEN 'true' ELSE 'false' END AS ocupado \gset
+\if :ocupado
+ROLLBACK;
+\echo RESULTADO curso_ocupado
+\else
 WITH nueva AS (
     INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (:'correo', 'COORDINADOR')
     ON CONFLICT DO NOTHING
@@ -89,7 +117,7 @@ WITH nuevo AS (
     SELECT u.usuario_id, a.asignatura_id, pe.periodo_id
     FROM acceso.usuario_autorizado u, abet.asignatura a, abet.periodo pe
     WHERE u.correo = :'correo' AND a.codigo = :'asignatura' AND pe.codigo = :'periodo'
-    ON CONFLICT DO NOTHING
+    ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING
     RETURNING 1
 )
 SELECT count(*) AS alcances FROM nuevo \gset
@@ -98,6 +126,7 @@ COMMIT;
 \else
 ROLLBACK;
 \echo RESULTADO cuenta_invalida
+\endif
 \endif
 """
 
@@ -206,9 +235,9 @@ def main(argv: list[str] | None = None) -> int:
     if argumentos.carrera is not None:
         return _por_carrera(argumentos.carrera, correo, argumentos.aplicar)
     if not ASIGNATURA.fullmatch(asignatura):
-        return _falla(f"La asignatura {asignatura} no tiene la forma de un código de asignatura. {NADA}", 1)
+        return _falla(f"La asignatura{_nombrable(asignatura)} no tiene la forma de un código de asignatura. {NADA}", 1)
     if not PERIODO.fullmatch(periodo):
-        return _falla(f"El periodo {periodo} no tiene la forma AAAA-C. {NADA}", 1)
+        return _falla(f"El periodo{_nombrable(periodo)} no tiene la forma AAAA-C. {NADA}", 1)
 
     modo = "con --aplicar" if argumentos.aplicar else "en seco"
     print(f"Registro de la coordinación de {asignatura} en {periodo}, {modo}.")
@@ -216,9 +245,9 @@ def main(argv: list[str] | None = None) -> int:
     if lectura is None:
         return _falla(f"No se encontró psql. PSQL nombra su ruta completa. {NADA}", 3)
     partes = lectura.stdout.strip().split("|")
-    if lectura.returncode != 0 or len(partes) != 6:
+    if lectura.returncode != 0 or len(partes) != 7:
         return _falla(f"La base no respondió a la lectura. {NADA}", 3)
-    hay_asignatura, hay_periodo, rol, estado, filas_plan, alcances_previos = partes
+    hay_asignatura, hay_periodo, rol, estado, filas_plan, alcances_previos, de_otras_cuentas = partes
     if hay_asignatura == "0":
         return _falla(f"La asignatura {asignatura} no existe en abet.asignatura. {NADA}", 1)
     if hay_periodo == "0":
@@ -227,6 +256,8 @@ def main(argv: list[str] | None = None) -> int:
         return _falla(f"La cuenta ya existe con otro rol y el guion no lo cambia. {NADA}", 1)
     if estado == "baja":
         return _falla(f"La cuenta está dada de baja y el guion no la reactiva. {NADA}", 1)
+    if de_otras_cuentas != "0":
+        return _falla(_ocupado(asignatura, periodo), 1)
     if filas_plan == "0":
         print(f"Aviso. La asignatura {asignatura} no tiene plan de medición en {periodo}, así que la coordinación verá "
               "sus secciones sin indicadores hasta que la carrera registre el plan.")
@@ -242,8 +273,14 @@ def main(argv: list[str] | None = None) -> int:
     if escritura is None:
         return _falla(f"No se encontró psql. PSQL nombra su ruta completa. {NADA}", 3)
     resultado = re.search(r"^RESULTADO (\S+)(?: (\d+))?$", escritura.stdout, flags=re.M)
+    # Si otra corrida o una escritura directa dio el curso a otra cuenta después de la revisión, el índice del curso rechaza
+    # la fila con 23505, la transacción se deshace entera y el informe es el del curso ocupado (J-192).
+    if escritura.returncode != 0 and INDICE_DEL_CURSO in escritura.stderr:
+        return _falla(_ocupado(asignatura, periodo), 1)
     if escritura.returncode != 0 or resultado is None:
         return _falla(f"La base rechazó la escritura. {NADA}", 3)
+    if resultado[1] == "curso_ocupado":
+        return _falla(_ocupado(asignatura, periodo), 1)
     if resultado[1] == "cuenta_invalida":
         return _falla(f"La cuenta cambió durante el registro y ya no es una coordinación activa. {NADA}", 1)
     cuentas, alcances = int(resultado[1]), int(resultado[2])
@@ -259,7 +296,7 @@ def _plural(n: int, singular: str, plural: str) -> str:
 def _por_carrera(carrera: str, correo: str, aplicar: bool) -> int:
     """El registro con una fila de carrera en acceso.coordinacion_alcance (spec 016, BR-ACCESO-18), con los mismos códigos."""
     if not CARRERA.fullmatch(carrera):
-        return _falla(f"La carrera {carrera} no tiene la forma de un código de carrera. {NADA}", 1)
+        return _falla(f"La carrera{_nombrable(carrera)} no tiene la forma de un código de carrera. {NADA}", 1)
     print(f"Registro de la coordinación de la carrera {carrera}, {'con --aplicar' if aplicar else 'en seco'}.")
     lectura = _psql(LECTURA_CARRERA, {"carrera": carrera}, correo)
     if lectura is None:
@@ -293,6 +330,17 @@ def _por_carrera(carrera: str, correo: str, aplicar: bool) -> int:
           f"carrera {carrera}.")
     print("La cuenta no recibe una clave de ingreso. Con el enlace de activación que Jefferson genera con generar_enlaces.py (en la vista previa, --rama develop), cada persona escribe su propia contraseña.")
     return 0
+
+
+def _nombrable(valor: str) -> str:
+    """El valor con un espacio delante si tiene forma de código, y nada si no la tiene."""
+    return f" {valor}" if CODIGO_NOMBRABLE.fullmatch(valor) else ""
+
+
+def _ocupado(asignatura: str, periodo: str) -> str:
+    """El rechazo de J-192, sin el correo de ninguna de las dos cuentas."""
+    return (f"El curso {asignatura} ya tiene su coordinación en {periodo} con otra cuenta, y un curso tiene una sola (J-192). "
+            f"Para cambiarla se quita antes la fila de la cuenta anterior. {NADA}")
 
 
 def _frase(verbo: str, cuenta_nueva: bool, alcance_nuevo: bool, asignatura: str, periodo: str) -> str:
