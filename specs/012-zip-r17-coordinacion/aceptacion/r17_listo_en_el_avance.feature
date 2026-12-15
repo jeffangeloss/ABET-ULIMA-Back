@@ -21,6 +21,7 @@ Característica: El avance del registro dice si el R-17 de cada sección está l
   Antecedentes:
     Dado una base desechable con la siembra de Química de 2026-1
 
+  # (enmendado) Enmendado el 2026-12-15 por la spec 024 (T512, J-197): cada sección trae además el campo `so` (BR-AVANCE-07); lo prueba so_en_el_avance.feature. El título no cambia.
   @spec012 @US-111
   Escenario: Cada sección trae listo y motivo
     Dado la 701 de 5643 en 2026-1 con su R-17 listo

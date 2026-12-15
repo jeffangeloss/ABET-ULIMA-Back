@@ -46,7 +46,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # El .zip del SO y su nombre (FR-236, FR-237)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: El .zip del SO trae sus secciones y se llama con el SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -69,7 +69,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
       | 5  | 5.1 y 5.2 |
 
   # La coordinación del curso de dos SO que más usa P7: las dos secciones de 450010 y los dos SO del humo.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: El .zip de cada SO de 450010 trae la 410 y la 412 con los PI de su SO
     # (paso nuevo)
     Dado la 410 y la 412 de 450010 en 2026-2 con su R-17 listo
@@ -90,7 +90,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # Las carpetas sin contenido (FR-240, D-120, AD-401)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: La encuesta y el plan de mejora traen un LEAME.txt breve con BOM
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -109,7 +109,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
 
   # Blackboard Staging no crea una carpeta que no trae ningún archivo, así que ninguna carpeta del .zip queda sin uno (prueba del
   # 2026-12-15, Entregables/prueba_zip_staging/carpetas_por_so/).
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Ninguna carpeta del .zip queda sin un archivo
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -122,7 +122,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     Y el .zip no trae entradas de directorio
 
   # La lista CARPETAS_CON_AVISO se vacía sin tocar el resto del armado (FR-240), si Blackboard cambia y crea carpetas vacías.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Con la lista CARPETAS_CON_AVISO vacía el .zip sale sin esas dos carpetas y el resto igual
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -136,7 +136,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # Un curso de un solo SO (J-194, J-197)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Un curso de un solo SO tiene la misma forma con so y lleva el SO en el nombre
     Dado una base desechable con la siembra de Química de 2026-1
     Y la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
@@ -155,7 +155,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # ---------------------------------------------------------------------------------------------------------------
 
   # La 412 de 450010 sube un export con solo la columna del PI 5.1. Su R-17 está listo, pero no tiene ningún PI del SO 2.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: Una sección cuya carga no trae el SO pedido queda omitida del .zip y se anota en el registro
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo y la 412 con su R-17 listo y una carga que mide solo el PI 5.1
@@ -172,7 +172,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
       | 5  | «410/R017_450010_410_2026-2_SO5_PROVISIONAL.xlsx» y «412/R017_450010_412_2026-2_SO5_PROVISIONAL.xlsx», en ese orden                    | 410 y 412 | ninguna  |
 
   # Sin ninguna sección en el .zip la respuesta es el 409 de hoy, también cuando todas se omiten por el SO.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: Sin ninguna sección en el .zip la respuesta es el 409 de hoy
     # (paso nuevo)
     Dado <caso>
@@ -191,7 +191,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
 
   # La base mide 100 menos lo que ocupa « (SO N)», y el nombre entero antes de «.zip» queda en 100 caracteres como máximo, que es el
   # tope de la lista cerrada de J-193. Con SO 4 el sufijo ocupa 7 caracteres y con SO 12 ocupa 8.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: Un nombre largo se corta sin perder el código ni « (SO N)»
     Dado la asignatura 9999 con un nombre inventado de 150 letras «ß»
     # (paso ampliado) el paso de la 012 admite «con so <n>»
@@ -207,7 +207,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
       | 20 |
 
   # La base se corta a 93 caracteres y su último carácter es un espacio, que se quita antes de sumar « (SO 4)».
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: El corte que cae en un espacio lo quita antes de sumar el SO
     # (paso nuevo)
     Dado la asignatura 9999 con un nombre inventado de 87 letras «X», un espacio y 50 letras «Y»
@@ -216,7 +216,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     Y el nombre termina en «X (SO 4)» antes de «.zip»
     Y el nombre no trae un punto ni un espacio antes de « (SO 4)»
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: El nombre con so se limpia como el de hoy
     Dado la asignatura 9999 «<nombre>»
     Cuando se arma el nombre del .zip con so 4
@@ -233,7 +233,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # El armado del .zip (FR-238, FR-239, AD-397)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Las secciones van primero en orden de número y después el R-18, la rúbrica y los avisos
     # (paso ampliado) el paso de la 012 recibe pares (ruta, bytes) y no solo R-17
     Dado los R-17 de las secciones 1001, 9 y 701 de 9999 en 2026-1 con so 4, el R-18, la rúbrica y los dos avisos
@@ -242,7 +242,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     # (paso nuevo)
     Y el .zip no trae entradas de directorio
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Una ruta repetida rechaza el armado
     # (paso nuevo)
     Dado dos entradas con la ruta «701/R017_9999_701_2026-1_SO4.xlsx»
@@ -250,7 +250,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     # (paso nuevo)
     Entonces el armado falla con un ValueError y no entrega ningún .zip
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: Los nombres de las carpetas son constantes y pasan por _parte_segura
     # (paso nuevo)
     Dado la constante <constante> de abet_carga/r17_zip.py
@@ -272,7 +272,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # El tope de 4 000 000 bytes (FR-242, AD-405)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Esquema del escenario: Un .zip más grande que el tope responde 413 con un texto que nombra el SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -289,7 +289,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
       |          | El .zip del curso supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas. |
 
   # El tope se mide con el R-18, la rúbrica y los avisos dentro, y ninguno se quita para caber.
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: El tope se mide con la rúbrica y los avisos dentro y no se quitan para caber
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -303,7 +303,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   # Datos de personas, registro y determinismo (FR-251, SC-152)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Ningún nombre ni aviso trae datos de personas
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -316,7 +316,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     # no se afirma que el .zip entero esté libre de nombres: el contenido de cada R-17 sigue con los datos de personas que ya
     # entrega la ruta 7 (D-65 de la 012, SC-152).
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: La descarga es de solo lectura y el registro lleva el SO sin datos de personas
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -326,7 +326,7 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
     Y el registro abet.api trae una línea con evento=descarga_r17, periodo 2026-2, asignatura 999001, so 4, incluidas 901, 902 y 903 y omitidas ninguna
     Y esa línea no trae correos, nombres de personas ni números de ocho cifras
 
-  @spec024 @US-313
+  @spec024 @corte1 @US-313
   Escenario: Dos descargas del mismo SO traen las mismas entradas en el mismo orden
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2

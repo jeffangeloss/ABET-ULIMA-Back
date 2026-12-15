@@ -53,7 +53,7 @@ Característica: El R-18 de un SO trae solo sus PI
   # El contenido del libro (FR-245)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: El R-18 del SO 4 trae solo los PI 4.1 y 4.2 con las cifras y el análisis del R-18 completo
     # (paso nuevo)
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
@@ -75,7 +75,7 @@ Característica: El R-18 de un SO trae solo sus PI
     # (paso nuevo)
     Y la causa y la acción de cada PI del libro son las de abet.r18_declaracion_pi de la declaración vigente
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Esquema del escenario: El R-18 de cada SO trae solo los PI de su SO
     # (paso nuevo)
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "<so>"
@@ -94,7 +94,7 @@ Característica: El R-18 de un SO trae solo sus PI
   # «Resumen por categorías» (FR-245)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: La hoja «Resumen por categorías» cuenta solo los PI del SO
     # (paso nuevo)
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
@@ -113,7 +113,7 @@ Característica: El R-18 de un SO trae solo sus PI
 
   # La ruta evalúa sus guardias sobre el curso entero y después aplica del_so(), así que el 409 es el mismo con cualquier so y sin so.
   # Un cambio de cifras en el PI 5.1 deja desactualizado el análisis también para el SO 4.
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Esquema del escenario: Un cambio en el SO 5 deja desactualizado también el R-18 del SO 4
     # (paso nuevo)
     Dado que la 902 reemplazó su carga por la 512 con la declaración 712 completa y otras cifras solo en el PI 5.1, y el análisis no se declaró de nuevo
@@ -128,7 +128,7 @@ Característica: El R-18 de un SO trae solo sus PI
       | &so=5    |
       |          |
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Esquema del escenario: La ruta 22 con so responde el mismo 409 que sin so cuando el curso no está listo
     Dado que <estado>
     Cuando "coordinacion.curso@example.invalid" pide GET /api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=999001<consulta>
@@ -147,7 +147,7 @@ Característica: El R-18 de un SO trae solo sus PI
   # El nombre y la Constancia (FR-246, J-194)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Esquema del escenario: El nombre del R-18 lleva _SO{n} antes de _PROVISIONAL
     # (paso nuevo)
     Dado que el conjunto de reglas de las tres secciones <estado_del_conjunto>
@@ -167,14 +167,16 @@ Característica: El R-18 de un SO trae solo sus PI
     # copia de una corrida con el conjunto R-PRUEBA-022 pasado a BORRADOR. Con el conjunto aprobado de mundo_022() el nombre
     # no lleva sufijo, como los escenarios vigentes de la 022.
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: La Constancia del R-18 dice el SO y lista los niveles esperados solo de sus PI
     # (paso nuevo)
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
     # (paso nuevo)
     Entonces la hoja «Constancia» trae la fila «Student Outcome (SO)» con el valor 4
     # (paso nuevo)
-    Y la hoja «Constancia» lista las secciones 901, 902 y 903 y el nivel esperado 3 de los PI 4.1 y 4.2, y ninguno de los PI 5.1 ni 5.2
+    # Corregido el 2026-12-15 en la implementación: la Constancia lista «Nivel esperado del PI x» solo cuando el nivel es distinto de 3
+    # (abet_carga/r18.py, _hoja_constancia), y en 999001 todos los PI tienen nivel esperado 3, así que no trae ninguna de esas filas.
+    Y la hoja «Constancia» lista las secciones 901, 902 y 903 y ningún «Nivel esperado del PI», porque el nivel esperado de los PI 4.1 y 4.2 es 3, y no nombra los PI 5.1 ni 5.2
     # (paso nuevo)
     Y la hoja «Constancia» del R-18 sin so no trae la fila «Student Outcome (SO)»
 
@@ -182,7 +184,7 @@ Característica: El R-18 de un SO trae solo sus PI
   # Registro (FR-251, AD-404)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: La descarga con so deja una línea de registro con el SO y sin textos ni personas
     # (paso nuevo)
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
@@ -190,14 +192,14 @@ Característica: El R-18 de un SO trae solo sus PI
     Entonces el registro de abet.api trae una línea WARNING con evento=descarga_r18, el usuario_id de la cuenta, periodo=2026-2, asignatura=999001, so=4, incluidas=901,902,903, omitidas=- y analisis=curso
     Y la línea no trae correos, nombres ni el texto de ninguna causa o acción
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: La descarga sin so deja la línea de registro de hoy, sin la clave so
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2" y asignatura "999001"
     Entonces el registro de abet.api trae una línea WARNING con evento=descarga_r18, el usuario_id de la cuenta, periodo=2026-2, asignatura=999001, incluidas=901,902,903, omitidas=- y analisis=curso
     # (paso nuevo)
     Y la línea no trae la clave so
 
-  @spec024 @US-314
+  @spec024 @corte1 @US-314
   Escenario: La ruta 22 con so es de solo lectura
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
     Entonces la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY

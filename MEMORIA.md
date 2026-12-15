@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T530 a T533, las rutas 7, 17, 19 y 22 con el SO (entrada del 2026-12-15 13:50). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T534, T512 y T550, los pasos de los .feature de la 024 y el humo del .zip por SO (entrada del 2026-12-15 14:08). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:08 (Lima) · feat/024-entregables-por-so · T534, T512 y T550, los pasos de los .feature de la 024 y el humo del .zip por SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `tests/aceptacion/pasos/`: `test_parametro_so_feature.py`, `test_so_en_el_avance_feature.py`, `test_r17_por_so_feature.py`, `test_rubricas_del_so_feature.py`, `test_zip_por_so_feature.py`, `test_zip_por_so_r18_feature.py`, `test_r18_por_so_feature.py` y los ayudantes `pasos_so_024.py` y `pasos_entregables_r18_024.py`; los nueve .feature quedan registrados en `test_lectura_gherkin_es.py` con una prueba de sus historias US-311 a US-319 y de que cada escenario del Back tiene su `@scenario`; `@corte1` en todos los escenarios de la 024; comentarios «(enmendado)» fechados en cuatro escenarios de la 012; `scripts/api_local.sh --humo-024` con `scripts/sembrar_humo_024.py` y `tests/test_humo_024.py`.
+- Por qué: T534, T512 y T550 de la spec 024: cada escenario de aceptación del Back corre con pytest-bdd, y el Front tiene una API local con el curso de dos SO para bajar los dos .zip.
+- Lo que debe hacer, cómo se probó: Los siete módulos dan 150 passed; `test_lectura_gherkin_es.py` 630 passed; `tests/test_humo_024.py` y `tests/test_humo_022.py` 49 passed. `api_local.sh --humo-024` arma el clúster, siembra 999001 con los SO 4 y 5, y con la sesión de coordinacion.curso@ el .zip del SO 4 y el del SO 5 traen 7 entradas cada uno con `X-ABET-R18: INCLUIDO`; se cortó con INT al proceso de uvicorn y el clúster se borró.
+- Lo que no debe hacer, cómo se probó: `--humo-024` con `--quimica` o con `--humo-022` sale con 2 sin armar nada; sin `--humo-024` el modo seco no trae sus cuentas ni su conjunto; ninguna escena del Back se omite.
+- Correcciones: Se corrigieron con su comentario fechado: la celda M24:M26 de `r17_por_so.feature` (agregado de todos los PI del libro), el «nivel esperado 3» de la Constancia en `r18_por_so.feature` (solo se lista si el nivel no es 3) y la asignatura 9990 de `parametro_so.feature` (es un código válido, pasó a 99900). La prueba de claves cerradas de `test_r17_listo_en_el_avance_feature.py` suma `so`. Los pasos los escribieron cuatro subagentes por archivo, y se verificó de su trabajo que los siete módulos corren juntos (150 passed) y que no tocaron app/ ni abet_carga/.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: La siembra del humo no es un .sql: usa las ayudas de `tests/cargas_de_prueba.py` porque la declaración del R-17 y del análisis se calcula con la lógica de las rutas. Corrida completa de la suite y matriz de cumplimiento.
 
 ### 2026-12-15 13:50 (Lima) · feat/024-entregables-por-so · T530 a T533, las rutas 7, 17, 19 y 22 con el SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.

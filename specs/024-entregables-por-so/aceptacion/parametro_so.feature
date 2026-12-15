@@ -42,7 +42,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
   # Un so mal formado responde 422 antes de leer la base (FR-226)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: Un so con otra forma responde 422 sin leer la base
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -69,7 +69,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
       | r18.xlsx   |     |
 
   # El guardián va primero (FR-226): un profesor con un so mal formado recibe el 403 de hoy y no el 422.
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Escenario: Un profesor con un so mal formado recibe 403 en la ruta 19
     Dado que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
     Y profesor.901@example.invalid con sesión
@@ -78,7 +78,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
     Y la ruta no abrió ninguna consulta a la base
 
   # El orden de los errores de la consulta es 401, 403, 422 del periodo, 422 de la asignatura y 422 del so (FR-226).
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: El so mal formado se evalúa después de la sesión, el rol, el periodo y la asignatura
     Dado que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
     Y <quien>
@@ -93,7 +93,8 @@ Característica: El parámetro so en las rutas 7, 19 y 22
       | profesor.901@example.invalid con sesión    | r18.xlsx | ?periodo=2026-2&asignatura=999001&so=abc         | 403    | Esta página es de la Coordinación.                            |
       | coordinacion.curso@example.invalid         | r17.zip  | ?periodo=2026&asignatura=999001&so=abc           | 422    | El periodo no tiene la forma AAAA-C.                          |
       | coordinacion.curso@example.invalid         | r18.xlsx | ?periodo=2026&asignatura=999001&so=abc           | 422    | El periodo no tiene la forma AAAA-C.                          |
-      | coordinacion.curso@example.invalid         | r17.zip  | ?periodo=2026-2&asignatura=9990&so=abc           | 422    | La asignatura no tiene la forma de un código de 4 o 6 cifras. |
+      # Corregido el 2026-12-15 en la implementacion: 9990 tiene 4 cifras y es un codigo valido, asi que se usa 99900 (5 cifras), como en tests/test_api_so_024.py.
+      | coordinacion.curso@example.invalid         | r17.zip  | ?periodo=2026-2&asignatura=99900&so=abc          | 422    | La asignatura no tiene la forma de un código de 4 o 6 cifras. |
       | coordinacion.curso@example.invalid         | r18.xlsx | ?periodo=2026-2&so=abc                           | 422    | La asignatura no tiene la forma de un código de 4 o 6 cifras. |
 
   # ---------------------------------------------------------------------------------------------------------------
@@ -101,7 +102,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
   # ---------------------------------------------------------------------------------------------------------------
 
   # 999001 mide los SO 4 y 5. El 1 y el 20 tienen la forma correcta y el curso no los mide, así que el 422 no depende de la forma.
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: Un SO que el curso no mide responde 422 en las rutas 19 y 22 sin armar ningún libro
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -122,7 +123,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
 
   # J-106. Un 422 antes del alcance revelaría el plan de un curso ajeno, así que sin secciones visibles se responde el 409 de hoy
   # con cualquier so bien formado. coordinacion.otra tiene alcance solo de 999003 y 999009 no tiene secciones.
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: Un curso fuera del alcance responde el 409 de hoy con cualquier so
     Dado que 999001 tiene tres secciones en 2026-2 con el R-17 completo y 999009 no tiene ninguna
     Cuando <cuenta> pide GET /api/resumen-curso/<ruta>?periodo=2026-2&asignatura=<asignatura>&so=<so>
@@ -143,7 +144,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
   # ---------------------------------------------------------------------------------------------------------------
 
   # En la ruta 7 la forma del so se valida después de _seccion_legible(), así que una sección ajena sigue con su 403.
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: La ruta 7 con un so mal formado responde 422 en una sección propia
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -160,7 +161,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
       | 21  |
       |     |
 
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: La ruta 7 con una sección ajena responde el 403 de hoy con cualquier so
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -176,7 +177,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
       | 6   |
 
   # La 410 de 450010 mide el SO 2 y el SO 5, así que el 1 y el 6 son bien formados y no los mide.
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Esquema del escenario: La ruta 7 con un SO que la carga no mide responde 422 sin armar el libro
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -197,7 +198,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
   # Sin so, las tres rutas responden como en la 0.17.0 (FR-230)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Escenario: Sin so la ruta 19 entrega el .zip de la 0.17.0, sin carpetas nuevas ni cabecera del R-18
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -216,7 +217,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
     # nombre no lleva _PROVISIONAL. Los nombres de los escenarios vigentes de la 022 (R018_999001_2026-2.xlsx) confirman la
     # ausencia del sufijo para el R-18.
 
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Escenario: Sin so la ruta 22 entrega el R-18 de la 0.17.0 con todos los PI del curso
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -229,7 +230,7 @@ Característica: El parámetro so en las rutas 7, 19 y 22
     Y la hoja «I_y_II» trae los bloques de los PI 4.1, 4.2, 5.1 y 5.2
     Y el nombre del archivo no termina en _PROPUESTA
 
-  @spec024 @US-311
+  @spec024 @corte1 @US-311
   Escenario: Sin so la ruta 7 entrega el R-17 de la 0.17.0 con los tres PI de la carga
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo

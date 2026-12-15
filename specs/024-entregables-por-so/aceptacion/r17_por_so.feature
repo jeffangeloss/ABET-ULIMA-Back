@@ -41,7 +41,7 @@ Característica: El R-17 de un SO trae solo sus PI
   # El contenido del libro (FR-233)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Escenario: El R-17 del SO 2 trae solo 2.1 y 2.2 con las cifras del R-17 completo
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -58,12 +58,14 @@ Característica: El R-17 de un SO trae solo sus PI
     Y E24 y E25 de «Cursos de Carrera» guardan 0.8 y 0.6 con formato «0.0%»
     # (paso nuevo)
     Y la matriz de estudiantes trae las columnas «PI 2.1» y «PI 2.2», y no trae la columna «PI 5.1»
+    # Corregido el 2026-12-15 en la implementación: M24:M26 es un agregado de todos los PI del libro y se recalcula (con so=2 da 6, 14 y 0,7 y sin so
+    # da 9, 21 y 0,7), así que se compara con su valor aparte y las demás celdas de los bloques I y II y las frecuencias van iguales celda por celda.
     # (paso nuevo)
     Y los bloques I y II y las frecuencias de los PI 2.1 y 2.2 son iguales celda por celda a los del R-17 sin so de la misma carga
     # verificar: el rótulo exacto de las columnas de la matriz sale de _matriz() (abet_carga/r17.py:515) y el escenario lo copia
     # de una corrida, no de memoria.
 
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Escenario: El R-17 del SO 5 trae solo 5.1 y oculta las filas sobrantes del bloque I
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -84,7 +86,7 @@ Característica: El R-17 de un SO trae solo sus PI
     Y la matriz de estudiantes trae la columna «PI 5.1» y no trae «PI 2.1» ni «PI 2.2»
 
   # Cada recuadro del R-17 arma un bloque por PI («PI 2.1 · …», abet_carga/r17.py:628-650).
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Esquema del escenario: Los recuadros A y B nombran solo los PI del SO
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -109,7 +111,7 @@ Característica: El R-17 de un SO trae solo sus PI
       | 5  | 5.1       | 2.2     |
 
   # La 410 tiene 10 estudiantes. El 99000010 solo tiene mediciones del PI 5.1, y los otros nueve tienen las de 2.1, 2.2 y 5.1.
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Escenario: Un estudiante sin mediciones del SO no suma una fila vacía a la matriz
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo y el estudiante 99000010 con mediciones solo del PI 5.1
@@ -127,7 +129,7 @@ Característica: El R-17 de un SO trae solo sus PI
   # La hoja «Constancia» describe la carga entera (FR-234, J-195)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Escenario: La Constancia del R-17 de un SO describe la carga completa y lo dice en su primera línea
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo
@@ -143,7 +145,7 @@ Característica: El R-17 de un SO trae solo sus PI
   # El nombre (FR-235, J-194)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Esquema del escenario: El nombre del R-17 provisional lleva _SO{n} antes de _PROVISIONAL
     # (paso nuevo)
     Dado la 410 y la 412 de 450010 en 2026-2 con su R-17 listo
@@ -159,7 +161,7 @@ Característica: El R-17 de un SO trae solo sus PI
       | 412     | 2  | R017_450010_412_2026-2_SO2_PROVISIONAL.xlsx  |
       | 412     | 5  | R017_450010_412_2026-2_SO5_PROVISIONAL.xlsx  |
 
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Esquema del escenario: El nombre del R-17 definitivo lleva _SO{n} y no lleva _PROVISIONAL
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -182,7 +184,7 @@ Característica: El R-17 de un SO trae solo sus PI
 
   # Con el tope de PI bajado a 2, la carga de 3 PI supera la plantilla aunque el SO 2 tenga solo 2 PI. Con so la respuesta es la misma
   # que sin so, y la ruta 17 dice el mismo motivo, para que P7, la ruta 7 y la ruta 19 coincidan.
-  @spec024 @US-312
+  @spec024 @corte1 @US-312
   Esquema del escenario: La disponibilidad del R-17 no cambia con so
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con <situacion>

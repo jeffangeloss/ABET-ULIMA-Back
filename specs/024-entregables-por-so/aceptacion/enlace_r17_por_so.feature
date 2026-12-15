@@ -27,7 +27,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
   Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO en el resultado de mi carga, para subir en la
   carpeta de cada SO solo lo de ese SO.
 
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Escenario: Una carga de dos SO muestra un enlace por SO
     Dado la carga 7001 PUBLICADA de la 410 de 450010 con los indicadores 2.1, 2.2 y 5.1 y la declaración vigente
     Cuando docente.varias@example.invalid abre P4 de esa carga
@@ -38,7 +38,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
     # (paso nuevo)
     Y P4 no trae el enlace «Descargar R-17»
 
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Escenario: Una carga de un SO muestra el enlace de hoy
     Dado la carga 7002 PUBLICADA de la 701 de 5643 con el indicador 6.1 y la declaración vigente
     Cuando docente701@example.invalid abre P4 de esa carga
@@ -48,7 +48,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
     Y P4 no trae ningún enlace «Descargar el R-17 del SO»
 
   # Sin indicadores, ya sea por un Back anterior a la ruta 13 o por una lista vacía, queda el enlace de hoy.
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Esquema del escenario: Sin indicadores queda el enlace de hoy
     Dado la carga 7001 PUBLICADA de la 410 de 450010 con <caso>
     Cuando docente.varias@example.invalid abre P4 de esa carga
@@ -62,7 +62,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
       | la ruta 13 con una lista vacía de indicadores y la declaración vigente |
 
   # El respaldo del nombre lleva el SO, como el del .zip de P7 (FR-257).
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Esquema del escenario: El respaldo del nombre del R-17 lleva el SO
     Dado la carga 7001 PUBLICADA de la 410 de 450010 con los indicadores 2.1, 2.2 y 5.1 y la declaración vigente
     Y la respuesta de la ruta 7 con so=<so>, un libro de Excel y la cabecera <cabecera>
@@ -78,7 +78,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
       | 5  | attachment                                                           | R017_carga_7001_SO5.xlsx                   |
 
   # El clic simple pide el libro con fetch y credenciales, con so en la consulta, como el enlace de hoy (spec 013).
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Escenario: El clic en el enlace de un SO pide la ruta 7 con ese so
     Dado la carga 7001 PUBLICADA de la 410 de 450010 con los indicadores 2.1, 2.2 y 5.1 y la declaración vigente
     Cuando docente.varias@example.invalid pulsa «Descargar el R-17 del SO 5»
@@ -87,7 +87,7 @@ Característica: El profesor descarga su R-17 de cada SO en P4
     Y no hay ninguna petición con so=2
 
   # Sin declaración vigente P4 no ofrece ningún libro, y los enlaces por SO tampoco.
-  @spec024 @US-319 @delegado_a_vitest
+  @spec024 @corte1 @US-319 @delegado_a_vitest
   Escenario: Sin la declaración vigente no hay enlaces por SO
     Dado la carga 7001 PUBLICADA de la 410 de 450010 con los indicadores 2.1, 2.2 y 5.1 y sin declaración vigente
     Cuando docente.varias@example.invalid abre P4 de esa carga

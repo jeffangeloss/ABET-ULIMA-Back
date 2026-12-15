@@ -27,7 +27,7 @@
 Característica: La ruta 17 dice qué SO mide cada sección
   Como pantalla P7, quiero saber qué SO mide cada curso, para ofrecer un botón por SO sin pedir otra ruta por curso.
 
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Esquema del escenario: Cada sección trae los SO del plan de su asignatura en orden ascendente
     # (paso nuevo)
     Dado el plan de 2026-2 de 450002, 450010 y 450020 con las secciones del periodo inventado
@@ -44,7 +44,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
       | 450002     | 412     | [5]    |
 
   # La lista es del plan de la asignatura, no de las cargas, así que una sección sin carga también la trae.
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: Una sección sin carga trae los SO de su asignatura
     # (paso nuevo)
     Dado el plan de 2026-2 de 450002, 450010 y 450020 con las secciones del periodo inventado
@@ -53,7 +53,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
     Entonces la sección 412 de 450010 trae etapa SIN_CARGA y so [2, 5]
     # verificar: el nombre de la etapa de una sección sin carga sale de abet_carga/avance.py y el escenario lo copia de una corrida.
 
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: Una asignatura sin plan trae una lista vacía
     # (paso nuevo)
     Dado el plan de 2026-2 de 450002, 450010 y 450020 con las secciones del periodo inventado
@@ -65,7 +65,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
     # inventada a 450020 en 2026-2.
 
   # El plan se inserta en desorden y la lista sale ascendente.
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: La lista sale en orden ascendente aunque el plan se haya cargado en desorden
     Dado que 999001 mide los PI 5.2, 4.1, 5.1 y 4.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -74,7 +74,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
     Entonces las secciones 901, 902 y 903 de 999001 traen so [4, 5]
 
   # La unión es entre carreras, como SIN_PLAN (abet_carga/avance.py:54-55): con el plan de IND de 999001 suma los SO 1 y 2.
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: La lista une los SO de todas las carreras del plan
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -84,7 +84,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
     Entonces las secciones 901, 902 y 903 de 999001 traen so [1, 2, 4, 5]
 
   # Un botón nunca debe pedir un SO que la ruta rechaza (AD-400): los SO de la lista son los que las rutas 19 y 22 aceptan.
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Esquema del escenario: La lista coincide con los SO que las rutas 19 y 22 aceptan
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -103,7 +103,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
       | r18.xlsx | 1  | la lista so de la 901 no incluye 1 y la respuesta es 422 con «El curso no mide el SO 1 en el periodo.» |
 
   # BR-AVANCE-04 con la clave nueva. La prueba de claves cerradas suma `so` (FR-252).
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: Las claves de cada sección son las de hoy más so
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -115,7 +115,7 @@ Característica: La ruta 17 dice qué SO mide cada sección
     Y la respuesta no trae porcentajes, niveles, correos, nombres de personas ni números de ocho cifras
     # verificar: la lista de claves sale de app/rutas/avance.py:62-80 y de BR-AVANCE-04; una corrida del paso de la 012 la confirma.
 
-  @spec024 @US-317
+  @spec024 @corte1 @US-317
   Escenario: La ruta 17 sigue sin armar libros ni escribir archivos
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
