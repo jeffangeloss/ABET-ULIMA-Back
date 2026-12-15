@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T523, el nombre y el armado del .zip por SO (entrada del 2026-12-15 13:38). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T524, la rúbrica general del SO (entrada del 2026-12-15 13:39). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:39 (Lima) · feat/024-entregables-por-so · T524, la rúbrica general del SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/rubrica.py` nuevo (`armar()` y `nombre_del_archivo()`) y `tests/test_rubrica_024.py`. `abet_carga/r17.py` sigue sin leer `abet.rubrica_nivel`.
+- Por qué: T524 de la spec 024 (US-316, FR-249 y FR-250, AD-398): la carpeta «Rúbricas» del .zip trae la rúbrica general de los PI del SO, y un PI sin filas lleva «Sin rúbrica en el sistema».
+- Lo que debe hacer, cómo se probó: `pytest tests/test_rubrica_024.py` da 8 passed: el SO 4 y el SO 5 de 999001 traen 12 filas de datos, una por PI y por nivel -1, 1, 2, 3, 4 y 5, con el descriptor y la descripción que lee una consulta aparte a `abet.rubrica_nivel` y `abet.pi`, sin fórmulas y con «ABET_SIS_MED» de autor. Se vieron fallar antes del código (error de importación).
+- Lo que no debe hacer, cómo se probó: ninguna fila trae un PI de otro SO; el PI 4.2 sin filas deja 7 filas y la del 4.2 trae el nivel vacío y el aviso; sin filas en ninguno de los PI del SO, o con un SO que el curso no mide, no hay libro (`None`); el libro no trae correos, «Profesor», números de sección ni nombres; `r17.py` no contiene `rubrica_nivel`.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T530 a T533 (las rutas 7, 19, 22 y 17).
 
 ### 2026-12-15 13:38 (Lima) · feat/024-entregables-por-so · T523, el nombre y el armado del .zip por SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
