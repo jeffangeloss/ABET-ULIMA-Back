@@ -293,6 +293,7 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 | AD-403 | Contrato del Front, después el Back, después el código del Front, con los botones por SO solo frente al campo nuevo | Un Back viejo ignora `so` y entrega el archivo completo (crítico fila 2), y la CI del Back lee el contrato del Front |
 | AD-404 | `so=` y `r18=` en el registro, sin registro nuevo en la ruta 7 | La línea de hoy no dice qué SO se entregó (crítico fila 23) |
 | AD-405 | El tope de 4 000 000 bytes sobre el .zip entero, con el texto del SO | El R-18, la rúbrica y los avisos suman bytes, y quitarlos en silencio para caber escondería una entrega incompleta (crítico filas 7 y 22) |
+| AD-406 | P4 no distingue un Back 0.17.0, y una vuelta atrás del Back a la 0.17.x se hace junto con la del Front a la 0.17.1 (cierre del 2026-12-15) | La ruta 13 ya traía `so` en cada indicador, así que P4 no tiene un campo nuevo que mirar, y el orden de publicación saca primero el Back (revisión de Codex del Front) |
 
 ## Decisiones que esta spec cierra
 

@@ -2,7 +2,7 @@
 # API local en la Mac sobre un clúster desechable, para probar el Front con su proxy de Vite (T036 a T038).
 #
 # Uso.
-#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica | --humo-022]
+#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica | --humo-022 | --humo-024]
 #
 # El guion arma con db/pruebas/cluster_desechable.sh un clúster de PostgreSQL 18 desechable, con su socket
 # propio y sin TCP, así que nunca toca el clúster de la Mac (localhost:5432) ni abet_sis_med_dev. En ese
@@ -20,6 +20,12 @@
 # él solo en este modo. Las cargas no se siembran, que las suben los profesores con los exports humo_022_*.xlsx de
 # tests/datos_inventados/. Imprime la línea ABET_CLAVES_ARCHIVO=<ruta> del archivo de contraseñas, que el Front lee con la misma
 # variable. Excluye a --quimica, y el guion sale con 2 antes de armar nada.
+#
+# Con --humo-024 prepara el humo del .zip por SO (spec 024, T550). Como --humo-022, salta la demostración 011 y la siembra de Química, y
+# corre scripts/sembrar_humo_024.py, que deja el curso 999001 de Ambiental con dos SO (4 y 5), sus secciones 901 a 903 con la carga
+# publicada y el R-17 declarado, el análisis del curso declarado, el conjunto de reglas R-PRUEBA-022 aprobado y la cuenta
+# coordinacion.curso@ con su fila de asignatura, para que el Front baje los dos .zip. Imprime también ABET_CLAVES_ARCHIVO=<ruta>.
+# Excluye a --quimica y a --humo-022.
 #
 # Asigna contraseñas al azar a los profesores de prueba y a las coordinaciones de Ambiental y Química.
 # scripts/asignar_clave.py las lee por la entrada estándar. Solo quedan en un archivo temporal con permisos 600
@@ -39,19 +45,26 @@ PUERTO=8000
 SIN_HTTPS=0
 QUIMICA=0
 HUMO_022=0
+HUMO_024=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --sin-https) SIN_HTTPS=1 ;;
         --puerto) PUERTO="${2:?Falta el número de puerto}"; shift ;;
         --quimica) QUIMICA=1 ;;
         --humo-022) HUMO_022=1 ;;
-        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica] [--humo-022]" >&2
+        --humo-024) HUMO_024=1 ;;
+        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica] [--humo-022] [--humo-024]" >&2
            exit 2 ;;
     esac
     shift
 done
 if [ "$QUIMICA" -eq 1 ] && [ "$HUMO_022" -eq 1 ]; then
     echo "--humo-022 y --quimica se excluyen entre sí: cada una prepara su propia base. Elija una." >&2
+    exit 2
+fi
+
+if [ "$HUMO_024" -eq 1 ] && { [ "$QUIMICA" -eq 1 ] || [ "$HUMO_022" -eq 1 ]; }; then
+    echo "--humo-024, --humo-022 y --quimica se excluyen entre sí: cada una prepara su propia base. Elija una." >&2
     exit 2
 fi
 
@@ -67,6 +80,13 @@ if [ "$HUMO_022" -eq 1 ]; then
               profesor.901@example.invalid profesor.902@example.invalid profesor.999002@example.invalid
               coordinacion.curso@example.invalid direccion.amb@example.invalid)
     CONJUNTO="R-HUMO-022"
+fi
+if [ "$HUMO_024" -eq 1 ]; then
+    # Las de mundo_022 de tests/cargas_de_prueba.py que escribe la siembra, más las tres de siempre en 2026-2.
+    USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
+              profesor.901@example.invalid profesor.902@example.invalid profesor.903@example.invalid
+              coordinacion.curso@example.invalid direccion.amb@example.invalid)
+    CONJUNTO="R-PRUEBA-022"
 fi
 if [ "${ABET_API_LOCAL_SECO:-0}" = "1" ]; then
     # Modo seco, para las pruebas. Imprime el conjunto de reglas y las cuentas que reciben clave, y sale antes de armar el clúster.
@@ -109,7 +129,9 @@ for datos in periodo_2026_2_inventado.sql varias_secciones_2026_2_inventado.sql;
     psql_bd -f "$RAIZ/db/datos/$datos" >/dev/null
 done
 echo "ok guardia, rol $ROL sin contraseña y datos inventados de 2026-2"
-if [ "$HUMO_022" -eq 1 ]; then
+if [ "$HUMO_024" -eq 1 ]; then
+    DATABASE_URL="host=$PGHOST port=$PGPORT dbname=$BD user=postgres" uv run --frozen python -I "$RAIZ/scripts/sembrar_humo_024.py"
+elif [ "$HUMO_022" -eq 1 ]; then
     psql_bd -f "$RAIZ/db/datos/humo_022_inventado.sql" >/dev/null
     echo "ok datos del humo 022 (999001 con 901 y 902, 999002 con 901, PI 5.1, cinco cuentas y $CONJUNTO aprobado)"
 else
@@ -119,7 +141,7 @@ else
     echo "ok plan inventado de Química General (5643) en 2026-1"
 fi
 
-if [ "$QUIMICA" -eq 0 ] && [ "$HUMO_022" -eq 0 ]; then
+if [ "$QUIMICA" -eq 0 ] && [ "$HUMO_022" -eq 0 ] && [ "$HUMO_024" -eq 0 ]; then
     # Los archivos del ensayo y su respaldo se borran junto con el clúster.
     DEMOSTRACION="$(mktemp -d "$PGHOST/abet_demo_011_XXXXXX")"
     MAESTRAS="$RAIZ/tests/datos_inventados/maestras_011"
@@ -150,7 +172,7 @@ for correo in "${USUARIOS[@]}"; do
 done
 unset clave
 echo "ok contraseñas de ${USUARIOS[*]} en $CLAVES (permisos 600; se borra al cortar el guion)"
-if [ "$HUMO_022" -eq 1 ]; then
+if [ "$HUMO_022" -eq 1 ] || [ "$HUMO_024" -eq 1 ]; then
     # El Front lee esta ruta como ABET_CLAVES_ARCHIVO, con una línea «correo clave» por cuenta.
     echo "ABET_CLAVES_ARCHIVO=$CLAVES"
 fi

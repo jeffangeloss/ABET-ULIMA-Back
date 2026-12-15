@@ -29,7 +29,7 @@ Característica: La rúbrica general del SO dentro del .zip
   Como coordinación, quiero que la carpeta «Rúbricas» del .zip traiga la rúbrica general de los PI del SO, para no armarla a mano
   cada ciclo.
 
-  @spec024 @US-316
+  @spec024 @corte1 @US-316
   Esquema del escenario: Ambiental trae el libro con los seis niveles de cada PI del SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -53,7 +53,7 @@ Característica: La rúbrica general del SO dentro del .zip
       | 5  | 5.1 y 5.2 | 4.1 o 4.2 |
 
   # Una carrera con rúbrica para unos PI y no para otros: el PI sin filas lleva la fila de aviso y no se omite.
-  @spec024 @US-316
+  @spec024 @corte1 @US-316
   Escenario: Un PI del SO sin filas en la rúbrica lleva «Sin rúbrica en el sistema»
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -66,7 +66,7 @@ Característica: La rúbrica general del SO dentro del .zip
     Y la fila del PI 4.2 trae la columna Nivel vacía y la columna Descriptor con «Sin rúbrica en el sistema»
     Y el .zip no trae «Rúbricas/LEAME.txt»
 
-  @spec024 @US-316
+  @spec024 @corte1 @US-316
   Escenario: Si ningún PI del SO tiene filas la carpeta trae un LEAME.txt y no un libro
     Dado una base desechable con la siembra de Química de 2026-1
     Y la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
@@ -81,7 +81,7 @@ Característica: La rúbrica general del SO dentro del .zip
     Y el .zip no trae ninguna entrada que empiece con «Rúbricas/RUBRICA_»
 
   # El libro y el LEAME.txt describen el sistema de los PI y no a las personas (SC-152).
-  @spec024 @US-316
+  @spec024 @corte1 @US-316
   Escenario: El libro de la rúbrica no trae nombres, correos ni códigos
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -95,7 +95,7 @@ Característica: La rúbrica general del SO dentro del .zip
     # verificar: la última línea exige conocer cómo openpyxl fija creator en celdas.py. Si el módulo no lo fija, el escenario comprueba
     # solo las dos líneas anteriores.
 
-  @spec024 @US-316
+  @spec024 @corte1 @US-316
   Escenario: El nombre del libro de la rúbrica lleva el SO y la entrada está en NFC
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2

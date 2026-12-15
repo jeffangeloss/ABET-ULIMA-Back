@@ -40,7 +40,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   # Un botón por SO (FR-253)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: Un curso de dos SO trae un botón por SO y no el botón del curso
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Cuando la coordinación abre P7 en 2026-2
@@ -51,7 +51,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Y el bloque de 450010 dice «2 de 2 secciones con R-17 listo.»
 
   # El curso de un solo SO también recibe su botón por SO, para que el nombre del .zip lleve el SO que va en la carpeta (J-197).
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: Un curso de un solo SO trae un solo botón por SO
     Dado la respuesta de la ruta 17 con la 701 y la 702 de 5643 con r17 listo, la 703 y la 704 sin él, y so [6] en las cuatro
     Cuando la coordinación abre P7 en 2026-1
@@ -62,7 +62,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Y el bloque de 5643 no trae el botón «Descargar los R-17 del curso (.zip)»
 
   # Un Back de la 0.17.0 ignora so y entrega el archivo completo, así que sin el campo, o con una lista vacía, queda el botón de hoy (AD-403).
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Esquema del escenario: Sin el campo so o con una lista vacía queda el botón de hoy
     Dado la respuesta de la ruta 17 con la 701 y la 702 de 5643 con r17 listo, <caso>
     Cuando la coordinación abre P7 en 2026-1
@@ -75,7 +75,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
       | sin la clave so en ninguna sección          |
       | con so [] en las dos secciones              |
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: Un curso sin R-17 listo no ofrece ningún botón
     Dado la respuesta de la ruta 17 con las cuatro secciones de 5643 sin r17 listo y so [6] en las cuatro
     Cuando la coordinación abre P7 en 2026-1
@@ -87,7 +87,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   # La descarga (FR-254)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: El botón del SO descarga su .zip con su nombre y solo él queda en espera
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta de la ruta 19 con so=2, un .zip, filename R017_450010_2026-2_SO2.zip y filename* con «450010 GESTIÓN SOSTENIBLE DE RESIDUOS (SO 2).zip», demorada en la prueba
@@ -102,7 +102,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Y al llegar la respuesta P7 guarda el archivo «450010 GESTIÓN SOSTENIBLE DE RESIDUOS (SO 2).zip» y vuelve a habilitar el botón
 
   # El respaldo del nombre lleva el SO (FR-254): filename* si cumple J-193, si no filename y si no R017_{asignatura}_{periodo}_SO{n}.zip.
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Esquema del escenario: El nombre de la cabecera que no cumple la lista cerrada no se usa y el respaldo lleva el SO
     Dado la respuesta de la ruta 19 de 450010 en 2026-2 con so=2 y la cabecera <cabecera>
     Cuando la coordinación pulsa «Descargar el .zip del SO 2»
@@ -122,7 +122,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   # El aviso del R-18 (FR-255)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Esquema del escenario: Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta de la ruta 19 con so=<so>, un .zip y la cabecera X-ABET-R18 <cabecera>
@@ -137,7 +137,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
       | 2  | R17_PENDIENTES   | Este .zip no trae el R-18 del SO 2, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso». |
       | 5  | DESACTUALIZADO   | Este .zip no trae el R-18 del SO 5, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso». |
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta de la ruta 19 con so=2, un .zip y la cabecera X-ABET-R18 INCLUIDO
@@ -150,7 +150,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   # Los errores (FR-254)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Esquema del escenario: Un 409, un 413 o un 422 de la ruta 19 se muestra con su detalle y no guarda ningún archivo
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta <codigo> de la ruta 19 con so=2 y «<detalle>»
@@ -171,27 +171,27 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
 
   # (enmendado) de «P7 dice dónde y cómo subir el .zip» de la 012. El texto de la 012 decía que la carpeta del curso «lleva el mismo
   # nombre del .zip». Con un .zip por SO esa frase deja de ser verdad y se retira.
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: P7 dice en qué carpeta se sube cada .zip
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Cuando la coordinación abre P7 en 2026-2
     Entonces junto a los botones dice «Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.»
     Y no trae ningún enlace mientras D-63 siga abierta
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: La ayuda nueva no dice que la carpeta lleva el nombre del .zip
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Cuando la coordinación abre P7 en 2026-2
     # (paso nuevo)
     Entonces ningún texto de P7 dice «que lleva el mismo nombre del .zip» ni «Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones»
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: Con R-17 provisionales P7 sigue avisando que el provisional se borra a mano
     Dado la respuesta de la ruta 17 con la 410 de 450010 con r17.listo verdadero y r17.provisional verdadero, y so [2, 5]
     Cuando la coordinación abre P7 en 2026-2
     Entonces P7 trae la franja «Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.»
 
-  @spec024 @US-318 @delegado_a_vitest
+  @spec024 @corte1 @US-318 @delegado_a_vitest
   Escenario: El profesor no ve los botones por SO
     Dado docente.varias@example.invalid con sesión
     Cuando abre sus pantallas
@@ -201,7 +201,7 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   # Humo con Playwright (FR-261, SC-150)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-318 @playwright
+  @spec024 @corte1 @US-318 @playwright
   Escenario: El humo descarga desde P7 los dos .zip de un curso de dos SO
     # (paso nuevo)
     Dado el clúster desechable de scripts/api_local.sh --humo-024 con 999001 midiendo los PI 4.1, 4.2, 5.1 y 5.2, sus tres secciones con R-17 listo y el análisis del curso declarado

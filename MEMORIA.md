@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/024-entregables-por-so`, desde `develop` 0d24ac8
+- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd, con `develop` integrado en 5f25f7e después de la fusión del PR #171 (la spec, 2026-12-15 13:40)
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: la spec 024 en borrador, con el R-17, el R-18 y la rúbrica por SO, un .zip por SO con sus carpetas y un botón por SO en P7 (entrada del 2026-12-15 13:23). Antes: T080 en Staging y la ayuda de P7 con «Cargar y descomprimir» (spec 012 y Front 0.17.1, entrada del 2026-12-15 12:47)
-- **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
-- **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Último cambio**: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580), en `tasks.md` y `audit.md` (entrada del 2026-12-15 14:45). Antes: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35)
+- **En curso**: el PR #172 de `feat/024-entregables-por-so` hacia `develop`, con la 0.18.0, y el PR #156 del código del Front
+- **Siguiente paso**: la fusión de los dos PR, los PR de `develop` a `main` con el tag `v0.18.0` y Production comprobada, el Back antes que el Front (AD-406). Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson, y las decisiones D-118 a D-121 de Claudia León
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.1 en `main` con el PR #154 y el release `v0.17.1` sobre 3cacf9c, en Production desde el 2026-12-15 13:11), con su rama `feat/024-entregables-por-so` para el contrato de la spec 024.
 
@@ -36,6 +36,116 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:45 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y la prueba en Staging de los .zip por SO (T580)
+- Quién: Claude (sesión líder), sin subagentes en el Back. La prueba en Staging la condujo la sesión en el navegador integrado con la sesión de Jefferson
+- Qué cambió: `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock` pasan a 0.18.0; `CHANGELOG.md` suma la 0.18.0 (el parámetro `so` de las rutas 7, 19 y 22, el campo `so` de la ruta 17, las dos respuestas 422 y AD-406); `specs/024-entregables-por-so/tasks.md` marca T580 y T592, y `audit.md` suma la sección «Prueba en Staging (T580)» y saca T580 de «Lo que queda abierto»
+- Por qué: T580, T592 y T596 de la spec 024, con la versión dentro del mismo PR como en la 0.17.0 (8b64eac), para que la suite de la CI corra una sola vez
+- Lo que debe hacer, cómo se probó: en Blackboard Staging, a las 14:41, los dos .zip del humo `humo_zip_por_so` («999001 CURSO DE PRUEBA R-18 (SO 4).zip», 117356 bytes, y «(SO 5).zip», 117091 bytes) se suben con «Cargar y descomprimir» en `Prueba D por SO/SO4/999001 CURSO DE PRUEBA R-18` y en `…/SO5/…`; PROPFIND muestra en cada SO las siete carpetas con su archivo y el mismo tamaño en bytes que su entrada del .zip, de los 14 archivos. `uv run pytest tests/test_esqueleto.py` da 6 passed con la versión nueva
+- Lo que no debe hacer, cómo se probó: ninguna carpeta del .zip se pierde al descomprimir (las dos con `LEAME.txt` aparecen en PROPFIND), y ningún archivo de un SO lleva el sufijo del otro (lista de PROPFIND). Sin `so`, nada cambia en el código de este commit
+- Correcciones: la primera redacción del CHANGELOG decía que un SO no medido recibe «El curso no mide el SO N en el periodo.» en todas las rutas; el código de la ruta 7 responde «La carga no mide el SO N.» (`abet_carga/r17.py`, `SoNoMedido`), y el CHANGELOG lo dice así. El SHA-256 de los archivos de Staging no se comparó, porque la descarga desde la página falla con «Failed to fetch»
+- Cómo se reporta: PR #172, CHANGELOG 0.18.0, `audit.md` y `Entregables/prueba_zip_staging/por_so/resultado_por_so.md` fuera de git, con dos capturas
+- Pendiente y siguiente paso: la CI de este PR, su fusión y la del PR #156 del Front, y la publicación de la 0.18.0 en Production, el Back primero
+
+### 2026-12-15 14:35 (Lima) · feat/024-entregables-por-so · Cierre de la spec 024 (T590 y T591)
+- Quién: Claude (sesión líder). La tabla de `audit.md` sale de un guion que lee los nueve `.feature` y toma cada resultado del informe `--cucumberjson` de pytest-bdd y del JSON de Vitest, y su suma de casos del Back (150) coincide con los elementos del informe. El código lo hicieron el Implementer del Back (d096984 a acafa66) y el del Front (6a35b14 a 323f740), y Codex revisó los dos en solo lectura
+- Qué cambió: `specs/024-entregables-por-so/audit.md` nuevo (87 escenarios, 185 casos, 0 sin prueba), AD-406 en `spec.md`, las tareas hechas marcadas en `tasks.md`, la sección «Cierre del 2026-12-15 de D-116 y D-117 (spec 024)» y las líneas fechadas de FR-008, FR-010, FR-011 y «Fuera de alcance» en `specs/012-zip-r17-coordinacion/spec.md`, y la Verification del 2026-12-15 en las specs vivas r17, r18 y avance
+- Por qué: T590 y T591 de la spec 024, y AD-406, que acepta sin código nuevo el hallazgo de Codex sobre P4 frente a un Back 0.17.0
+- Lo que debe hacer, cómo se probó: los siete módulos de pasos de la 024 dan 150 passed en 52,59 s sobre 5f25f7e, `npx vitest run tests/spec024` del Front da 84 passed, los humos `humo_zip` (5 passed) y `humo_zip_por_so` (1 passed) pasaron en local, y `scripts/matriz_cumplimiento.py --front ../front-024 --comprobar` da 169 reglas y 0 huecos
+- Lo que no debe hacer, cómo se probó: las filas de D-116 y D-117 de la spec 012 no cambian, porque la sección nueva las cierra aparte; ninguna prueba lee el texto de `spec.md` de la 012 (grep de `012-zip-r17-coordinacion` en `tests/` de los dos repos, que solo lee sus `.feature`)
+- Correcciones: ninguna en esta entrada
+- Cómo se reporta: PR de `feat/024-entregables-por-so` a `develop`, con `audit.md` como matriz
+- Pendiente y siguiente paso: la CI de este PR con la suite entera, la fusión antes del PR del código del Front, T580 en Staging y la publicación de la 0.18.0
+
+### 2026-12-15 14:32 (Lima) · feat/024-entregables-por-so · Revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/rutas/resumen_curso.py`: la ruta 22 con `so` responde 422 «El curso no mide el SO N en el periodo.» si tras `del_so()` el plan queda vacío, y la ruta 19 con `so` entrega el .zip sin carpeta del R-18 y sin cabecera `X-ABET-R18` en ese caso, con `r18=-` en el registro. `abet_carga/rubrica.py`: la consulta trae `pi_id` y el control de las filas ya escritas va por `pi_id`. Pruebas en `tests/test_api_so_024.py` y `tests/test_rubrica_024.py`.
+- Por qué: Codex revisó el Back de la 024 y halló dos defectos: con un SO que solo trae Industrial en el plan (el SO 1 en 999001) la ruta 22 caía en el assert de `r18.armar` con un 500, y la rúbrica descartaba por código de PI la fila «Sin rúbrica en el sistema» del 5.1 de Industrial cuando Ambiental tenía el suyo (FR-249, FR-250, AD-398).
+- Lo que debe hacer, cómo se probó: `pytest tests/test_rubrica_024.py tests/test_api_so_024.py tests/test_api_resumen_curso.py tests/test_r18_de_una_seccion.py` da 159 passed y los cinco módulos de pasos de la 024 corridos aparte pasan. La ruta 22 con so=1 en 999001 da 422 y con so=4 sigue dando 200; el libro del SO 5 con los dos 5.1 trae 7 filas del 5.1 (seis de Ambiental y la de Industrial con el nivel vacío) y 6 del 5.2. Las dos pruebas nuevas de la ruta 22 y la de la rúbrica se vieron fallar antes del arreglo (500 y fila perdida).
+- Lo que no debe hacer, cómo se probó: ninguna ruta da 500 con un SO que solo trae otra carrera: la ruta 19 con so=1 responde el 409 de hoy porque ninguna sección entra al .zip.
+- Correcciones: Ningún código de FR-248 dice «el R-18 de este SO quedaría vacío», así que la ruta 19 no inventa uno: omite la carpeta y la cabecera. El caso solo se alcanza con el estado simulado, porque una sección que entra al .zip trae PI del SO.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: Se detuvo la segunda corrida completa a pedido del líder; la corre la CI.
+
+### 2026-12-15 14:25 (Lima) · feat/024-entregables-por-so · Corrección de la corrida completa de la 024: claves de la ruta 17 y orden de parámetros
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `tests/aceptacion/pasos/test_avance_feature.py` suma `so` a `CLAVES_DE_SECCION`; en `app/rutas/resumen_curso.py` y `app/rutas/cargas.py` el parámetro `so` pasa al final de la firma, después de las dependencias.
+- Por qué: La primera corrida completa dio 11 fallas: diez por la lista cerrada de claves de la ruta 17 de `test_avance_feature.py`, que no traía `so`, y una porque `tests/test_r18_de_una_seccion.py` llama a `r18_del_curso` con argumentos por posición y `so` entre ellos movía el usuario.
+- Lo que debe hacer, cómo se probó: `test_avance_feature.py` 14 passed; `test_r18_de_una_seccion.py`, `test_api_so_024.py`, `test_api_cargas.py`, `test_api_resumen_curso.py` y `test_api_avance.py` 232 passed.
+- Lo que no debe hacer, cómo se probó: las rutas siguen sin tomar `so` como número del framework: se recibe como texto y un valor mal formado sigue dando 422 propio, comprobado por `tests/test_api_so_024.py`.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: Nueva corrida completa.
+
+### 2026-12-15 14:08 (Lima) · feat/024-entregables-por-so · T534, T512 y T550, los pasos de los .feature de la 024 y el humo del .zip por SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `tests/aceptacion/pasos/`: `test_parametro_so_feature.py`, `test_so_en_el_avance_feature.py`, `test_r17_por_so_feature.py`, `test_rubricas_del_so_feature.py`, `test_zip_por_so_feature.py`, `test_zip_por_so_r18_feature.py`, `test_r18_por_so_feature.py` y los ayudantes `pasos_so_024.py` y `pasos_entregables_r18_024.py`; los nueve .feature quedan registrados en `test_lectura_gherkin_es.py` con una prueba de sus historias US-311 a US-319 y de que cada escenario del Back tiene su `@scenario`; `@corte1` en todos los escenarios de la 024; comentarios «(enmendado)» fechados en cuatro escenarios de la 012; `scripts/api_local.sh --humo-024` con `scripts/sembrar_humo_024.py` y `tests/test_humo_024.py`.
+- Por qué: T534, T512 y T550 de la spec 024: cada escenario de aceptación del Back corre con pytest-bdd, y el Front tiene una API local con el curso de dos SO para bajar los dos .zip.
+- Lo que debe hacer, cómo se probó: Los siete módulos dan 150 passed; `test_lectura_gherkin_es.py` 630 passed; `tests/test_humo_024.py` y `tests/test_humo_022.py` 49 passed. `api_local.sh --humo-024` arma el clúster, siembra 999001 con los SO 4 y 5, y con la sesión de coordinacion.curso@ el .zip del SO 4 y el del SO 5 traen 7 entradas cada uno con `X-ABET-R18: INCLUIDO`; se cortó con INT al proceso de uvicorn y el clúster se borró.
+- Lo que no debe hacer, cómo se probó: `--humo-024` con `--quimica` o con `--humo-022` sale con 2 sin armar nada; sin `--humo-024` el modo seco no trae sus cuentas ni su conjunto; ninguna escena del Back se omite.
+- Correcciones: Se corrigieron con su comentario fechado: la celda M24:M26 de `r17_por_so.feature` (agregado de todos los PI del libro), el «nivel esperado 3» de la Constancia en `r18_por_so.feature` (solo se lista si el nivel no es 3) y la asignatura 9990 de `parametro_so.feature` (es un código válido, pasó a 99900). La prueba de claves cerradas de `test_r17_listo_en_el_avance_feature.py` suma `so`. Los pasos los escribieron cuatro subagentes por archivo, y se verificó de su trabajo que los siete módulos corren juntos (150 passed) y que no tocaron app/ ni abet_carga/.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: La siembra del humo no es un .sql: usa las ayudas de `tests/cargas_de_prueba.py` porque la declaración del R-17 y del análisis se calcula con la lógica de las rutas. Corrida completa de la suite y matriz de cumplimiento.
+
+### 2026-12-15 13:50 (Lima) · feat/024-entregables-por-so · T530 a T533, las rutas 7, 17, 19 y 22 con el SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/rutas/resumen_curso.py`: la ruta 19 y la 22 reciben `so` como texto (`SO.fullmatch`), con el orden 401, 403, 422 de periodo, 422 de asignatura y 422 del SO sin leer secciones, el 422 «El curso no mide el SO {n} en el periodo.» solo con secciones visibles, `_codigo_de_rechazo()` (el antiguo `_rechazo_del_r18` con su código), `_entregables_del_so()` (R-18, rúbrica y avisos en la misma transacción), la cabecera `X-ABET-R18`, el 413 con el SO y el registro con `so=` y `r18=`. `app/rutas/cargas.py`: la ruta 7 valida `so` tras el 403. `app/rutas/avance.py`: cada sección trae `so`. `abet_carga/r17.py`: `SoNoMedido.mensaje` ya con el SO. `tests/test_api_so_024.py` (71 pruebas) y la prueba de claves cerradas de `tests/test_api_avance.py`.
+- Por qué: T530 a T533 de la spec 024 (US-311, US-313, US-315, US-317, FR-225 a FR-252): descargar el R-17 y el .zip de un SO, y el R-18 de un SO, sin cambiar nada cuando no se pide `so` (FR-230).
+- Lo que debe hacer, cómo se probó: `pytest tests/test_api_so_024.py` da 71 passed y `pytest tests/test_api_avance.py tests/test_api_resumen_curso.py tests/test_api_cargas.py tests/test_r17_zip.py` da 222 passed. Con `so=4` o `so=5` el .zip de 999001 trae 901, 902 y 903, el R-18, la rúbrica y los dos LEAME.txt en ese orden, con el nombre `R017_999001_2026-2_SO{n}.zip` y `X-ABET-R18: INCLUIDO`, y su R-18 tiene las mismas hojas que el de la ruta 22; con R-17 pendiente, sin declarar o desactualizado sale el .zip con la cabecera con el código y sin carpeta del R-18; la omisión de una sección sin el SO, el 413 con el SO, el registro con `so=` y `r18=`, la transacción de solo lectura y los campos `so` de la ruta 17 (2 y 5 en 450010, 4 y 5 en 999001) quedaron con esperado escrito a mano.
+- Lo que no debe hacer, cómo se probó: un `so` mal formado (abc, 4.5, 0, 21, 04, vacío, con espacio o con signo) responde 422 sin leer secciones y el profesor o una sección ajena siguen con su 403; un SO que el curso no mide responde 422 sin armar nada y sin secciones visibles el 409 de hoy; sin `so` las tres rutas responden como hoy, sin cabecera ni clave nueva en el registro; un cambio en un PI de otro SO deja desactualizado el R-18 de cualquier SO.
+- Correcciones: La omisión de una carga sin un SO se prueba con `r17.generar` simulado, porque la vista parte del plan de la carrera de la carga y solo una segunda carrera quita un SO; la unión entre carreras se prueba en `tests/test_so_024.py`.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T534 (pasos pytest-bdd), T512 y T550.
+
+### 2026-12-15 13:39 (Lima) · feat/024-entregables-por-so · T524, la rúbrica general del SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/rubrica.py` nuevo (`armar()` y `nombre_del_archivo()`) y `tests/test_rubrica_024.py`. `abet_carga/r17.py` sigue sin leer `abet.rubrica_nivel`.
+- Por qué: T524 de la spec 024 (US-316, FR-249 y FR-250, AD-398): la carpeta «Rúbricas» del .zip trae la rúbrica general de los PI del SO, y un PI sin filas lleva «Sin rúbrica en el sistema».
+- Lo que debe hacer, cómo se probó: `pytest tests/test_rubrica_024.py` da 8 passed: el SO 4 y el SO 5 de 999001 traen 12 filas de datos, una por PI y por nivel -1, 1, 2, 3, 4 y 5, con el descriptor y la descripción que lee una consulta aparte a `abet.rubrica_nivel` y `abet.pi`, sin fórmulas y con «ABET_SIS_MED» de autor. Se vieron fallar antes del código (error de importación).
+- Lo que no debe hacer, cómo se probó: ninguna fila trae un PI de otro SO; el PI 4.2 sin filas deja 7 filas y la del 4.2 trae el nivel vacío y el aviso; sin filas en ninguno de los PI del SO, o con un SO que el curso no mide, no hay libro (`None`); el libro no trae correos, «Profesor», números de sección ni nombres; `r17.py` no contiene `rubrica_nivel`.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T530 a T533 (las rutas 7, 19, 22 y 17).
+
+### 2026-12-15 13:38 (Lima) · feat/024-entregables-por-so · T523, el nombre y el armado del .zip por SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/r17_zip.py`: `nombre_del_zip(..., so=None)`, `armar_zip()` con pares (ruta, bytes) (acepta también `R17DeSeccion`), las constantes `CARPETA_R18`, `CARPETA_RUBRICAS`, `CARPETA_ENCUESTA` y `CARPETA_PLAN`, `CARPETAS_CON_AVISO`, `avisos()`, `leame_de_rubricas()`, `ruta_en_carpeta()` y `entrada_de()`; `tests/test_r17_zip_so_024.py`.
+- Por qué: T523 de la spec 024 (US-313, FR-236 a FR-240, AD-397 y AD-401): un .zip por SO con las secciones, el R-18, la rúbrica y los avisos en un orden fijo, y los LEAME.txt en UTF-8 con BOM porque Blackboard no crea carpetas vacías.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r17_zip_so_024.py tests/test_r17_zip.py` da 98 passed: el nombre con SO 4, 12 y 20 queda en 100 caracteres sin perder el código ni el sufijo, el corte en un espacio lo quita antes del sufijo, las entradas desordenadas salen 9, 701, 1001, R-18, rúbrica, encuesta y plan, los LEAME.txt empiezan con EF BB BF y dicen su texto escrito a mano, y las pruebas de hoy de la 012 pasan sin tocarse. Las pruebas se vieron fallar antes del código (error de importación).
+- Lo que no debe hacer, cómo se probó: una ruta repetida, vacía, sin carpeta, con `..`, con barras repetidas, con espacio al borde o de más de dos partes rechaza el armado con ValueError; sin entradas no hay .zip; con `CARPETAS_CON_AVISO` vacía no hay avisos; el armado no escribe en el disco ni crea entradas de directorio.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T524 (la rúbrica) y las rutas.
+
+### 2026-12-15 13:37 (Lima) · feat/024-entregables-por-so · T522, el R-18 de un SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/analisis_curso.py` (`del_so()`), `abet_carga/r18.py` (`nombre_del_archivo(..., so)`, `armar(..., so=)` y la fila «Student Outcome (SO)» de la Constancia), `tests/cargas_de_prueba.py` (`mundo_999001_024()`, `estado_de_999001_024()` y `declarar_curso_024()`) y `tests/test_r18_por_so_024.py`.
+- Por qué: T522 de la spec 024 (US-314, FR-243 a FR-246, BR-R18-37): el R-18 de un SO trae solo sus PI con las cifras, causas y acciones del completo, y las guardias siguen siendo del curso.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r18_por_so_024.py tests/test_r18_de_una_seccion.py tests/test_plantilla_r18.py` da 53 passed y 1 skipped (el skip es de antes): `del_so()` deja solo los PI del SO en indicadores, plan, cifras por sección y del curso y análisis sin tocar el original; el libro del SO 4 trae 4.1 y 4.2, sus filas de III_y_IV iguales a las del completo, las cifras 5/15/20/0,75, 4/6/10/0,6 y 1/9/10/0,9 escritas a mano y dos cuadros de conteo; el nombre lleva `_SO{n}` antes de `_PROVISIONAL`; la Constancia dice el SO. Las pruebas se vieron fallar antes del código (7 AttributeError y 4 TypeError).
+- Lo que no debe hacer, cómo se probó: el libro del SO 4 no trae ni los PI 5.1 y 5.2 ni sus causas y acciones; la Constancia del R-18 sin `so` no trae la fila del SO; un cambio de cifras solo en el PI 5.1 deja el análisis desactualizado también para `del_so(…, 4)`; un SO sin PI deja las listas vacías.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T523 (nombre y armado del .zip).
+
+### 2026-12-15 13:34 (Lima) · feat/024-entregables-por-so · T521, el R-17 de un SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/r17.py`: `generar(..., so=None)`, el filtro en `_VISTA`, `_MEDICIONES` y `_ANALISIS`, `_nombre()` con `_SO{n}`, la excepción `SoNoMedido` (422, «La carga no mide el SO {n}.») y la primera línea de la hoja «Constancia»; `tests/cargas_de_prueba.py` (`mundo_450010_024()`); `tests/test_r17_por_so_024.py`.
+- Por qué: T521 de la spec 024 (US-312, FR-229 y FR-231 a FR-235, BR-R17-18): el R-17 de un SO trae solo sus PI, con las cifras del completo, y la guardia evita el `IndexError` de `filas[0]` con una carga sin PI del SO.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r17_por_so_024.py tests/test_r17.py tests/test_r17_disponibilidad.py tests/test_r17_recuadro.py` da 189 passed: el SO 2 de la 410 de 450010 trae 2.1 y 2.2 con B15 «Student Outcome (SO) 2», la fila 19 oculta, las celdas de los bloques y las frecuencias iguales a las del R-17 sin `so`, los recuadros A y B solo con sus PI, la matriz sin el estudiante que no tiene mediciones del SO y los nombres `R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx` a mano. Las pruebas se vieron fallar antes del código (13 con TypeError por `so` y 3 con AttributeError por `SoNoMedido`).
+- Lo que no debe hacer, cómo se probó: un SO que la carga no mide (1, 6, 20) lanza `SoNoMedido` sin armar el libro; con el tope de PI en 2 o sin declaración vigente, `so=2` lanza la misma razón que sin `so`; el R-17 sin `so` conserva su nombre y su Constancia sin la línea nueva.
+- Correcciones: el conteo K24:M26 (M24 a M26) suma los PI del libro y por eso con `so=2` da 6, 14 y 0,7 en lugar de 9, 21 y 0,7: el escenario «iguales celda por celda» se lee sin esas tres celdas, que se recalculan.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T522 (R-18 por SO).
+
+### 2026-12-15 13:30 (Lima) · feat/024-entregables-por-so · T520, el patrón SO y sos_del_curso() de la spec 024
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/configuracion.py` (`SO` y `SO_MAL_FORMADO`), `abet_carga/avance.py` (`sos_del_curso()` y `sos_por_asignatura()`), `tests/cargas_de_prueba.py` (`mundo_022(..., sos=)`, con los SO 1 a 4 por omisión) y `tests/test_so_024.py`.
+- Por qué: T520 de la spec 024 (FR-225, FR-227, AD-394, AD-400 y AD-402): `mundo_022()` siembra solo los SO 1 a 4 en `abet.asignatura_so` y `plan()` une con esa tabla, así que el arnés de la 024 pasa `sos=(1, 2, 3, 4, 5)` para que 999001 mida 4.1, 4.2, 5.1 y 5.2.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_so_024.py` da 38 passed: el patrón acepta 1 a 20, 450010 da [2, 5], 999001 da [4, 5] con el plan cargado en desorden, 450002 da [5], una asignatura sin plan da [] y la unión entre carreras da [1, 2, 4, 5]; el plan de 999001 trae los cuatro PI.
+- Lo que no debe hacer, cómo se probó: el patrón rechaza `0`, `21`, `04`, `4.5`, `abc`, vacío, espacios, signo y un dígito no ASCII; `mundo_022()` sin `sos=(…, 5)` se niega con «no admite el plan» y no pierde los PI en silencio.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T521 (R-17 por SO).
 
 ### 2026-12-15 13:23 (Lima) · docs/024-entregables-por-so · Spec 024, entregables por SO para el Portafolio de Medición
 - Quién: Claude (líder, sesión de la spec 024). Subagentes: Explore (Haiku) mapeó el código de las rutas 7, 17, 19 y 22 con archivo y línea; tres lentes Sonnet (necesidad, tamaño y solapamiento, verificabilidad contra Neon y el arnés) y un crítico Opus auditaron las 21 candidatas, y el líder decidió los choques en `revision-historias.md`; un agente Sonnet escribió los nueve `.feature`, que el líder leyó con pytest-bdd (87 escenarios, una etiqueta US cada uno, sin títulos repetidos dentro de la spec ni con otras specs) y corrigió en el aviso del R-18 de P7.

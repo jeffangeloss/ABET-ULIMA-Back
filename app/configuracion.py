@@ -28,6 +28,10 @@ PERIODO_MAL_FORMADO = "El periodo no tiene la forma AAAA-C."
 # Código de asignatura de 4 o 6 cifras, como ck_asignatura_codigo, y el 422 de la ruta 20 (BR-RESULTADOS-12, propuesta).
 ASIGNATURA = re.compile(r"[0-9]{4}(?:[0-9]{2})?")
 ASIGNATURA_MAL_FORMADA = "La asignatura no tiene la forma de un código de 4 o 6 cifras."
+# Spec 024 (FR-225, AD-394). El SO llega como texto y se valida a mano, porque un `so: int` daría el 422 genérico de FastAPI antes del
+# 403, y ck_so_numero admite de 1 a 20. fullmatch con «[1-9]|1[0-9]|20» no acepta ceros a la izquierda, signos ni espacios.
+SO = re.compile(r"[1-9]|1[0-9]|20")
+SO_MAL_FORMADO = "El SO debe ser un número entero de 1 a 20."
 LARGO_MINIMO_DEL_SECRETO = 32
 FORMA_INESPERADA = "La petición no tiene la forma esperada."
 ERROR_INTERNO = "Ocurrió un error interno. Intente de nuevo."

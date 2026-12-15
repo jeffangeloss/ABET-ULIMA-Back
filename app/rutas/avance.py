@@ -59,8 +59,9 @@ def leer(
             if etapa.carga_id is not None and disponibles[seccion_id].listo
         ]
         provisionales = avance.cargas_provisionales(abierta, cargas_listas)
+        sos = avance.sos_por_asignatura(abierta, periodo, sorted({visible.asignatura for visible in visibles}))
     secciones = [
-        _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales)
+        _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales, sos[visible.asignatura])
         for visible in visibles
     ]
     return JSONResponse({"periodo": periodo,
@@ -69,7 +70,7 @@ def leer(
 
 
 def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad,
-             provisionales: set[int]) -> dict[str, Any]:
+             provisionales: set[int], so: list[int] | None = None) -> dict[str, Any]:
     return {
         "seccion_id": visible.seccion_id,
         "asignatura": {"codigo": visible.asignatura, "nombre": visible.asignatura_nombre},
@@ -78,4 +79,6 @@ def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: 
         "carga_id": etapa.carga_id,
         "r17": {"listo": disponible.listo, "motivo": disponible.motivo,
                 "provisional": etapa.carga_id in provisionales if disponible.listo else None},
+        # Los SO del plan de la asignatura en el periodo, unidos entre carreras y en orden ascendente (FR-252, BR-AVANCE-07).
+        "so": [] if so is None else so,
     }

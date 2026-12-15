@@ -23,7 +23,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
   Como coordinación, quiero que el .zip del SO traiga su R-18 cuando el análisis del curso permite descargarlo y, si no, que me
   diga por qué sin frenar los R-17, para subir los R-17 primero y completar el R-18 después.
 
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Esquema del escenario: Con el análisis vigente el .zip del SO trae el R-18 del SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -46,7 +46,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
 
   # Cada motivo de la ruta 22 sale en la cabecera, y el .zip no trae la carpeta del R-18 y no falla por esa razón. Las entradas de R-17
   # son las de las secciones con R-17 listo. La rúbrica y los avisos van siempre.
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Esquema del escenario: Sin R-18 posible el .zip sale con los R-17 y la cabecera dice el motivo
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que <situacion>
@@ -73,7 +73,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
   # El R-18 se arma con todas las secciones visibles del curso, no solo con las que entran al .zip (FR-247). La 903 sube un export con
   # solo los PI 5.1 y 5.2: su R-17 está listo y no tiene ningún PI del SO 4, así que queda fuera del .zip del SO 4 y el curso sigue
   # completo, con el análisis vigente.
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Escenario: El R-18 se arma con todas las secciones del curso aunque una quede omitida del .zip
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
@@ -93,7 +93,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
 
   # La sección 903 sin declaración vigente deja el curso incompleto, y el R-18 se calcularía mal si el estado se leyera solo con las
   # secciones que entran al .zip, que son la 901 y la 902.
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Escenario: Una sección omitida por su R-17 pendiente impide el R-18 aunque las incluidas estén completas
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que la 903 tiene su carga 503 sin declaración vigente del R-17, y la 901 y la 902 tienen R-17 completo
@@ -108,7 +108,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
   # Registro y lectura (FR-247, FR-251)
   # ---------------------------------------------------------------------------------------------------------------
 
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Esquema del escenario: El registro del .zip dice r18= con INCLUIDO o con el código
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que <situacion>
@@ -122,7 +122,7 @@ Característica: El R-18 del SO dentro del .zip, o el motivo en la respuesta
       | las tres tienen R-17 completo y "coordinacion.curso@example.invalid" declaró el análisis del curso y no cambió nada después | INCLUIDO     |
       | las tres tienen R-17 completo y no hay ni borrador ni declaración del análisis                              | SIN_DECLARAR |
 
-  @spec024 @US-315
+  @spec024 @corte1 @US-315
   Escenario: El .zip con R-18 se arma en una sola transacción de solo lectura
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
