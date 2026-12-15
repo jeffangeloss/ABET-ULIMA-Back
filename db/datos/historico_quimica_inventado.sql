@@ -95,7 +95,7 @@ WITH nuevas AS (
     JOIN abet.asignatura a ON a.codigo = '5643'
     JOIN abet.periodo pe ON pe.codigo IN ('2025-1', '2025-2')
     WHERE u.correo = 'coordinador.quimica@example.invalid' AND u.activo AND u.rol = 'COORDINADOR'
-    ON CONFLICT DO NOTHING
+    ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING
     RETURNING 1
 )
 SELECT count(*) AS historico_alcances FROM nuevas \gset

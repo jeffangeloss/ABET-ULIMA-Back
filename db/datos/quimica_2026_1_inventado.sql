@@ -72,7 +72,7 @@ FROM acceso.usuario_autorizado u
 JOIN abet.asignatura a ON a.codigo = '5643'
 JOIN abet.periodo pe ON pe.codigo = '2026-1'
 WHERE u.correo = 'coordinador.quimica@example.invalid'
-ON CONFLICT DO NOTHING;
+ON CONFLICT ON CONSTRAINT uq_coordinacion_alcance DO NOTHING;
 
 -- Comprobación final. Cada dato queda como lo describe la cabecera, aunque ya existiera antes.
 DO $$
