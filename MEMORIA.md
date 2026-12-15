@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `fix/r18-solo-coordinacion-del-curso`, desde `develop` b330071
-- **Versión publicada**: 0.15.0 en Production desde el 2026-12-14 15:41 (770de84, PR #160 develop→main, tag `v0.15.0`), con el Front 0.16.0 (15d269d, PR #145, tag `v0.16.0`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.14.0 (c4446c8, PR #153), desde el 2026-12-14 13:39.
-- **Último cambio**: la versión 0.15.1, en la que solo la coordinación del curso escribe el análisis del R-18 (J-191, entrada del 2026-12-15 06:55). Antes: cierre de los restos documentales de `specs/022-r18-oficial` y registro de la versión 0.15.0 en Production (entrada del 2026-12-14 16:05). Antes: la versión 0.15.0 con el 0 que rechaza la carga, el R-17 en matriz y la llegada (entrada del 2026-12-14 14:59).
-- **En curso**: el PR de `fix/r18-solo-coordinacion-del-curso` a `develop`, después del PR #147 del Front con la misma rama (fusionado en `develop` a las 06:50), y la 0.15.1 a `main` y a Production con `herramientas_neon/publicar_0151.sh`.
+- **Rama de trabajo**: `docs/version-0151-en-production`, desde `develop` 2cd62e7
+- **Versión publicada**: 0.15.1 en Production desde el 2026-12-15 07:32 (56848ce, PR #163 develop→main, tag `v0.15.1`), con el Front 0.16.1 (76a7926, PR #148, tag `v0.16.1`) desde la misma hora, y Neon principal en Flyway 1.20 desde el 2026-12-11 14:52 (T465 de la 023), con el conjunto de reglas 1 de Ambiental aprobado el 2026-12-14 a las 12:22 (T493). Antes estuvo la 0.15.0 (770de84, PR #160), desde el 2026-12-14 15:41.
+- **Último cambio**: registro de la versión 0.15.1 en Production (entrada del 2026-12-15 07:34). Antes: la versión 0.15.1, en la que solo la coordinación del curso escribe el análisis del R-18 (J-191, entrada del 2026-12-15 06:55). Antes: cierre de los restos documentales de `specs/022-r18-oficial` y registro de la versión 0.15.0 en Production (entrada del 2026-12-14 16:05). Antes: la versión 0.15.0 con el 0 que rechaza la carga, el R-17 en matriz y la llegada (entrada del 2026-12-14 14:59).
+- **En curso**: ninguno.
 - **Siguiente paso**: el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson. Con la 022 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12, aunque el curso tenga una sección. 450002 ya tiene en la rama principal el texto final de Claudia y el instrumento Proyecto (T077, a las 11:04). Sigue sin confirmar con la carrera el código SIG-01-3-FI-R-17 de la 0.13.1 (J-185). La siguiente spec la elige Jefferson.
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.16.0 en `main` con el PR #145 y el tag `v0.16.0` sobre 15d269d, en Production desde el 2026-12-14 15:41; `develop` en b6d3308 con la 0.16.1 del PR #147, y el PR #148 de `develop` a `main` abierto).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.16.1 en `main` con el PR #148 y el tag `v0.16.1` sobre 76a7926, en Production desde el 2026-12-15 07:32).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 07:34 (Lima) · docs/version-0151-en-production · Versión 0.15.1 en Production
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.15.1 en Production y el Front 0.16.1.
+- Por qué: cierre de la publicación de J-191. `herramientas_neon/publicar_0151.sh` fusionó el PR #162 en `develop` a las 07:16 y el PR #163 en `main` a las 07:31 (56848ce, tag `v0.15.1`). Publicó el Back y, cuando su alias sirvió ese commit, fusionó el PR #148 del Front a las 07:32 (76a7926, tag `v0.16.1`). El registro dice «FIN» a las 07:32:56.
+- Lo que debe hacer, cómo se probó: `BACK=wt/back-r18-curso FRONT=wt/front-r18-curso bash herramientas_neon/comprobar_produccion_sin_claves.sh "Solo la coordinación del curso escribe este análisis."` sale con 0. Los dos alias sirven el `main` de su repositorio, `/api/cargas` da 401 sin cookie, directo y por el Front, y el JS publicado trae el texto nuevo. Los Releases `v0.15.1` y `v0.16.1` existen. Una consulta de solo lectura en la principal (conector de Neon), con la condición de `_ESCRIBE_EL_CURSO`, da para 450002 en 2026-2 que escribe la cuenta con fila de asignatura y no la de la fila de carrera AMB.
+- Lo que no debe hacer, cómo se probó: el JS publicado no trae «la de la carrera del curso escribe» (0 coincidencias con `curl` y `grep -c`). Que la coordinación de AMB no vea el formulario en P12 no se comprobó con sesión, porque pide la contraseña de una cuenta real.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 06:55 (Lima) · fix/r18-solo-coordinacion-del-curso · Solo la coordinación del curso escribe el R-18 (0.15.1)
 - Quién: Claude Code (Opus 5.5), con `ui-con-nombre` y `ui-ux-pro-max` para el texto del aviso del Front. Codex (`codex-review-r18-curso`, gpt-6.2-sol, solo lectura) revisó los dos diffs sin bloqueantes. Corrió 2 pruebas de Gherkin y contó escenarios y casos. Señaló conteos por historia desfasados en `spec.md`, la línea 57 de `spec.md` y la 797 de `revision-historias.md` sin la enmienda, la matriz histórica de `audit.md` reescrita y una fila con la historia equivocada, y tres comentarios viejos del Front. Todo se corrigió y los conteos se rehicieron con un guion sobre las etiquetas.
