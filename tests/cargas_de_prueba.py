@@ -1074,4 +1074,48 @@ def mundo_450010_024(conexion: psycopg.Connection, *, declarar_r17: bool = True,
     return mundo
 
 
+# Causa y acción de cada PI del análisis del curso 999001, las de r18_por_so.feature.
+TEXTOS_999001_024 = {
+    "4.1": ("La rúbrica llegó tarde.", "Publicar la rúbrica en la primera semana."),
+    "4.2": ("Faltó práctica guiada.", "Agregar dos sesiones de práctica."),
+    "5.1": ("El muestreo se vio tarde.", "Adelantar el muestreo dos semanas."),
+    "5.2": ("El informe no tenía formato.", "Entregar una plantilla de informe."),
+}
+
+
+def mundo_999001_024(conexion: psycopg.Connection) -> dict[str, Any]:
+    """999001 con los PI 4.1, 4.2, 5.1 y 5.2 y los SO 1 a 5 (AD-402), con sus tres secciones y el R-17 declarado de cada una."""
+    return mundo_022(conexion, pis=PIS_999001_024, sos=SOS_999001_024)
+
+
+def estado_de_999001_024(conexion: psycopg.Connection, mundo: dict[str, Any]) -> Any:
+    """El estado del curso 999001 de hoy, con las tres secciones, como lo lee la ruta 22."""
+    from abet_carga import analisis_curso
+    secciones = [(mundo["seccion"][(CURSO_022, n)], n) for n in ("901", "902", "903")]
+    return analisis_curso.estado_del_curso(conexion, PERIODO, CURSO_022, secciones)
+
+
+def declarar_curso_024(conexion: psycopg.Connection, mundo: dict[str, Any], textos: dict[str, tuple[str, str]] | None = None,
+                       *, correo: str = COORD_CURSO_022) -> int:
+    """Declara con la conexión del dueño el análisis del curso 999001 con la foto del estado de hoy, que queda vigente."""
+    textos = textos or TEXTOS_999001_024
+    estado = estado_de_999001_024(conexion, mundo)
+    asignatura_id, periodo_id = mundo["asignatura"][CURSO_022], mundo["periodo"]
+    declaracion = int(uno(conexion, "INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)"
+                                    " VALUES (%s, %s, 1, %s) RETURNING declaracion_id",
+                          (periodo_id, asignatura_id, mundo["usuario"][correo])))
+    for s in estado.secciones:
+        conexion.execute(
+            "INSERT INTO abet.r18_declaracion_seccion (declaracion_id, periodo_id, asignatura_id, seccion_id, carga_id, carrera_id,"
+            " mejora_declaracion_id) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (declaracion, periodo_id, asignatura_id, s.seccion_id, s.carga_id, s.carrera_id, s.declaracion_r17))
+    for i in estado.indicadores:
+        causa, accion = textos[i.pi]
+        conexion.execute(
+            "INSERT INTO abet.r18_declaracion_pi (declaracion_id, pi_id, periodo_id, asignatura_id, tipo, causa, accion, logro_pct,"
+            " meta_pct, semaforo) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (declaracion, i.pi_id, periodo_id, asignatura_id, i.tipo, causa, accion, i.logro, i.meta, i.semaforo))
+    return declaracion
+
+
 # --- fin del bloque de la spec 024 ---

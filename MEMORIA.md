@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T521, el R-17 de un SO (entrada del 2026-12-15 13:34). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T522, el R-18 de un SO (entrada del 2026-12-15 13:37). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:37 (Lima) · feat/024-entregables-por-so · T522, el R-18 de un SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/analisis_curso.py` (`del_so()`), `abet_carga/r18.py` (`nombre_del_archivo(..., so)`, `armar(..., so=)` y la fila «Student Outcome (SO)» de la Constancia), `tests/cargas_de_prueba.py` (`mundo_999001_024()`, `estado_de_999001_024()` y `declarar_curso_024()`) y `tests/test_r18_por_so_024.py`.
+- Por qué: T522 de la spec 024 (US-314, FR-243 a FR-246, BR-R18-37): el R-18 de un SO trae solo sus PI con las cifras, causas y acciones del completo, y las guardias siguen siendo del curso.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r18_por_so_024.py tests/test_r18_de_una_seccion.py tests/test_plantilla_r18.py` da 53 passed y 1 skipped (el skip es de antes): `del_so()` deja solo los PI del SO en indicadores, plan, cifras por sección y del curso y análisis sin tocar el original; el libro del SO 4 trae 4.1 y 4.2, sus filas de III_y_IV iguales a las del completo, las cifras 5/15/20/0,75, 4/6/10/0,6 y 1/9/10/0,9 escritas a mano y dos cuadros de conteo; el nombre lleva `_SO{n}` antes de `_PROVISIONAL`; la Constancia dice el SO. Las pruebas se vieron fallar antes del código (7 AttributeError y 4 TypeError).
+- Lo que no debe hacer, cómo se probó: el libro del SO 4 no trae ni los PI 5.1 y 5.2 ni sus causas y acciones; la Constancia del R-18 sin `so` no trae la fila del SO; un cambio de cifras solo en el PI 5.1 deja el análisis desactualizado también para `del_so(…, 4)`; un SO sin PI deja las listas vacías.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T523 (nombre y armado del .zip).
 
 ### 2026-12-15 13:34 (Lima) · feat/024-entregables-por-so · T521, el R-17 de un SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.

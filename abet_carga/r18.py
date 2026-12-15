@@ -161,13 +161,18 @@ class R18:
     provisional: bool
 
 
-def nombre_del_archivo(asignatura: str, periodo: str, provisional: bool) -> str:
-    """R018_{codigo}_{periodo}[_PROVISIONAL].xlsx. ck_asignatura_codigo y ck_periodo_codigo dejan solo cifras y guiones."""
-    return f"R018_{asignatura}_{periodo}{'_PROVISIONAL' if provisional else ''}.xlsx"
+def nombre_del_archivo(asignatura: str, periodo: str, provisional: bool, so: int | None = None) -> str:
+    """R018_{codigo}_{periodo}[_SO{n}][_PROVISIONAL].xlsx. ck_asignatura_codigo y ck_periodo_codigo dejan solo cifras y guiones."""
+    del_so = "" if so is None else f"_SO{so}"
+    return f"R018_{asignatura}_{periodo}{del_so}{'_PROVISIONAL' if provisional else ''}.xlsx"
 
 
-def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente, ahora: datetime | None = None) -> R18:
+def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: AnalisisVigente, ahora: datetime | None = None,
+          so: int | None = None) -> R18:
     """Arma el R-18 oficial del curso del estado dado, ya listo, sin bloqueo y con su análisis vigente.
+
+    so (spec 024, BR-R18-37) es el SO del libro, para el nombre y la fila de la Constancia. El filtro de los PI no lo hace esta
+    función: el estado y el análisis ya llegan con solo los PI del SO, por analisis_curso.del_so(), y las guardias son del curso.
 
     Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, así que el estado, el plan, las cargas y el nombre de
     quien declaró salen de la misma instantánea, y no escribe. estado.indicadores y analisis traen un PI por cada PI con calificados.
@@ -188,13 +193,13 @@ def armar(conexion: psycopg.Connection, estado: EstadoDelCurso, analisis: Analis
     _hoja_iii_y_iv(libro[HOJA_III], estado, analisis, plan)
     _ajustar_la_impresion(libro[HOJA_I], libro[HOJA_III])
     _hoja_resumen(libro.create_sheet(HOJA_RESUMEN), conexion, estado, analisis)
-    _hoja_constancia(libro.create_sheet(HOJA_CONSTANCIA), estado, analisis, secciones, cargas, asignatura, provisional, ahora)
+    _hoja_constancia(libro.create_sheet(HOJA_CONSTANCIA), estado, analisis, secciones, cargas, asignatura, provisional, ahora, so)
     _propiedades(libro, estado, provisional, ahora)
     _logotipo(libro[HOJA_I])
     salida = io.BytesIO()
     libro.save(salida)
     contenido = forma_r18.reinyectar_forma(salida.getvalue())
-    return R18(contenido, nombre_del_archivo(estado.asignatura, estado.periodo, provisional), [s.numero for s in secciones], [], provisional)
+    return R18(contenido, nombre_del_archivo(estado.asignatura, estado.periodo, provisional, so), [s.numero for s in secciones], [], provisional)
 
 
 # Lectura
@@ -586,12 +591,14 @@ def _hoja_resumen(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoD
 
 def _hoja_constancia(hoja: Worksheet, estado: EstadoDelCurso, analisis: AnalisisVigente,
                      secciones: Sequence[analisis_curso.SeccionDelCurso], cargas: dict[int, dict[str, Any]], asignatura: str,
-                     provisional: bool, ahora: datetime) -> None:
+                     provisional: bool, ahora: datetime, so: int | None = None) -> None:
     del ahora
     declaracion = f"Declaración {analisis.declaracion_id} del R-18"
     datos: list[tuple[str, object]] = [
-        ("Documento", DOCUMENTO), ("Periodo", estado.periodo), ("Asignatura", f"{estado.asignatura} {asignatura}"),
-        ("Origen", ORIGEN), ("Versión de la API", abet_carga.__version__), ("Análisis del curso", declaracion)]
+        ("Documento", DOCUMENTO), ("Periodo", estado.periodo), ("Asignatura", f"{estado.asignatura} {asignatura}")]
+    if so is not None:
+        datos.append(("Student Outcome (SO)", so))  # FR-246, J-194
+    datos += [("Origen", ORIGEN), ("Versión de la API", abet_carga.__version__), ("Análisis del curso", declaracion)]
     datos.append(("Declarado por", DECLARADO_POR))
     datos.append(("Declarado el (hora de Lima)", analisis.declarada_en.astimezone(HORA_DE_LIMA).strftime("%Y-%m-%d %H:%M")))
     datos.append(("Carácter del R-18", "PROVISIONAL" if provisional else "OFICIAL"))
