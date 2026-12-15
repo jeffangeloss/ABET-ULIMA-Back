@@ -16,6 +16,7 @@ Característica: P7 ofrece el .zip de los R-17 del curso
   Como coordinación, quiero descargar el .zip desde el avance del registro y saber dónde subirlo, para no crear copias
   en la carpeta equivocada de la Colección.
 
+  # (enmendado) Enmendado el 2026-12-15 por la spec 024 (T512, J-197): el bloque ofrece un botón por SO y no el del curso entero; lo prueba pantalla_zip_por_so_en_p7.feature. El título de este escenario no cambia.
   @spec012 @US-112 @delegado_a_vitest
   Escenario: El bloque del curso cuenta los R-17 listos y ofrece el botón
     Dado la respuesta de la ruta 17 con la 701 y la 702 de 5643 con r17 listo y la 703 y la 704 sin él
@@ -31,6 +32,7 @@ Característica: P7 ofrece el .zip de los R-17 del curso
     Cuando la coordinación abre P7 en 2026-1
     Entonces la 703 dice «Declaración pendiente.» y la 704 dice «Sin carga publicada.» (propuesta)
 
+  # (enmendado) Enmendado el 2026-12-15 por la spec 024 (T512, J-197): el botón de cada SO pide la ruta 19 con so y el nombre del .zip lleva «(SO N)»; el escenario de la 024 lo prueba. El título no cambia.
   @spec012 @US-112 @delegado_a_vitest
   Escenario: El botón descarga el .zip con su nombre y se deshabilita mientras espera
     Dado la respuesta de la ruta 19 con un .zip, filename R017_5643_2026-1.zip y filename* con «5643 QUÍMICA GENERAL.zip», demorada en la prueba
@@ -67,10 +69,12 @@ Característica: P7 ofrece el .zip de los R-17 del curso
   Escenario: P7 dice dónde y cómo subir el .zip
     Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo
     Cuando la coordinación abre P7 en 2026-1
-    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.» (propuesta)
+    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.» (propuesta)
   # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El texto decía «Suba el .zip en el Portafolio de Medición del curso de
   # coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para
   # sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.».
+  # Cambio del 2026-12-15 tras T080 en Staging, con Learn 4001.9. El paso suma «Cargar» y luego «Cargar y descomprimir», el
+  # nombre de la opción en esa versión. Decía «Entre primero a esa carpeta y elija «Cargar paquete ZIP».».
     Y no trae ningún enlace mientras D-63 siga abierta
 
   @spec012 @US-112 @delegado_a_vitest
@@ -99,6 +103,7 @@ Característica: P7 ofrece el .zip de los R-17 del curso
     Cuando abre sus pantallas
     Entonces ninguna trae el botón del .zip y P7 no está en su menú
 
+  # (enmendado) Enmendado el 2026-12-15 por la spec 024 (T512, J-197): el humo baja los dos .zip de un curso de dos SO; lo prueba pantalla_zip_por_so_en_p7.feature. El título no cambia.
   @spec012 @US-112 @playwright
   Escenario: El humo descarga el .zip desde P7
     Dado el clúster desechable de scripts/api_local.sh con la siembra de Química y la 701 y la 702 con su R-17 listo

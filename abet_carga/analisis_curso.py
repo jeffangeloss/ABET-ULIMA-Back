@@ -267,6 +267,23 @@ def estado_del_curso(conexion: psycopg.Connection[Any], periodo: str, asignatura
     return EstadoDelCurso(periodo, asignatura, ids["periodo_id"], ids["asignatura_id"], del_curso, indicadores, bloqueo, cifras)
 
 
+def del_so(estado: EstadoDelCurso, analisis: AnalisisVigente, so: int) -> tuple[EstadoDelCurso, AnalisisVigente]:
+    """El estado y el análisis del curso con solo los PI del SO, sin consultar la base (FR-243, AD-396).
+
+    Filtra indicadores, cifras.plan, cifras.del_curso, cifras.por_seccion y analisis.indicadores con dataclasses.replace y deja
+    igual lo que es del curso entero: las secciones, el bloqueo, la vigencia y la declaración. Se llama después de las guardias
+    de la ruta 22, que se evalúan sobre el curso completo, y antes de r18.armar(). Los originales no cambian.
+    """
+    cifras = replace(
+        estado.cifras,
+        plan=[e for e in estado.cifras.plan if e["so"] == so],
+        por_seccion={clave: fila for clave, fila in estado.cifras.por_seccion.items() if clave[1] == so},
+        del_curso={clave: fila for clave, fila in estado.cifras.del_curso.items() if clave[0] == so})
+    del_estado = replace(estado, indicadores=tuple(i for i in estado.indicadores if i.so == so), cifras=cifras)
+    del_analisis = replace(analisis, indicadores=tuple(i for i in analisis.indicadores if i.so == so))
+    return del_estado, del_analisis
+
+
 def declaracion_vigente(conexion: psycopg.Connection[Any], periodo_id: int, asignatura_id: int) -> DeclaracionDelCurso | None:
     """La declaración del análisis del curso de mayor declaracion_id con su foto, o None si el curso no tiene ninguna."""
     [vigente] = _filas(conexion, _VIGENTE, periodo_id, asignatura_id) or [None]

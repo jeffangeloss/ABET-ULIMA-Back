@@ -59,7 +59,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
-from abet_carga import analisis_curso, avance, r17, r17_zip, r18, resultados
+from abet_carga import analisis_curso, avance, r17, r17_zip, r18, resultados, rubrica
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.configuracion import (
@@ -68,6 +68,8 @@ from app.configuracion import (
     PERIODO,
     PERIODO_MAL_FORMADO,
     REGISTRO,
+    SO,
+    SO_MAL_FORMADO,
     ajustes_de,
     conexion,
     error,
@@ -91,6 +93,12 @@ DESACTUALIZADO = "El análisis del curso quedó desactualizado. Declárelo de nu
 MAS_DE_SEIS_PI = "El curso mide {total} PI y el R-18 admite hasta 6."
 ZIP_DEMASIADO_GRANDE = ("El .zip del curso supera el tamaño que el servidor puede entregar. "
                         "Descargue los R-17 de cada sección en Cargas.")
+# Spec 024 (FR-226, FR-228, FR-242, FR-248). Los textos nuevos son propuestas que pasan por specs/020-textos-sin-ia/textos.md.
+SO_NO_MEDIDO = "El curso no mide el SO {so} en el periodo."
+ZIP_DEL_SO_DEMASIADO_GRANDE = ("El .zip del SO {so} supera el tamaño que el servidor puede entregar. "
+                               "Descargue los R-17 de cada sección en Cargas.")
+R18_INCLUIDO = "INCLUIDO"
+CABECERA_R18 = "X-ABET-R18"
 
 
 @router.get("/resumen-curso")
@@ -137,6 +145,15 @@ def cursos(
     return JSONResponse({"periodo": periodo, "cursos": lista})
 
 
+def _so_pedido(so: str | None) -> int | None:
+    """El SO pedido como número, o None si no vino. Con una forma que no es de 1 a 20 lanza ValueError (FR-225, AD-394)."""
+    if so is None:
+        return None
+    if not SO.fullmatch(so):
+        raise ValueError(so)
+    return int(so)
+
+
 @router.get("/resumen-curso/r17.zip", response_class=Response, responses={200: {"content": {ZIP: {}}}})
 def r17_del_curso(
     request: Request,
@@ -144,6 +161,7 @@ def r17_del_curso(
     asignatura: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
+    so: str | None = None,
 ) -> Response:
     if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
         return error(403, permisos.SOLO_COORDINACION)
@@ -152,12 +170,21 @@ def r17_del_curso(
         return error(422, PERIODO_MAL_FORMADO)
     if asignatura is None or not ASIGNATURA.fullmatch(asignatura):
         return error(422, ASIGNATURA_MAL_FORMADA)
+    try:
+        numero_so = _so_pedido(so)
+    except ValueError:
+        return error(422, SO_MAL_FORMADO)
     incluidas: list[r17_zip.R17DeSeccion] = []
     omitidas: list[str] = []
+    extras: list[tuple[str, bytes]] = []
+    estado_del_r18: str | None = R18_INCLUIDO
     with tempfile.TemporaryDirectory(prefix="abet_r17_zip_") as carpeta, abierta.transaction():
         abierta.execute(_SOLO_LECTURA)
         visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
                     if v.asignatura == asignatura]
+        # Con secciones visibles y un SO que el curso no mide, un 422 propio sin armar nada. Sin secciones, el 409 de hoy (AD-395).
+        if numero_so is not None and visibles and numero_so not in avance.sos_por_asignatura(abierta, periodo, [asignatura])[asignatura]:
+            return error(422, SO_NO_MEDIDO.format(so=numero_so))
         etapas = avance.etapas(abierta, [v.seccion_id for v in visibles])
         for visible in visibles:
             carga_id = etapas[visible.seccion_id].carga_id
@@ -165,32 +192,79 @@ def r17_del_curso(
                 omitidas.append(visible.numero)
                 continue
             try:
-                ruta = r17.generar(abierta, carga_id, Path(carpeta))
+                ruta = r17.generar(abierta, carga_id, Path(carpeta), so=numero_so)
             except r17.R17NoDisponible:
                 # Las razones de disponibilidad() (BR-R17-16), que FR-002 nombra como DeclaracionPendiente y
                 # SeccionSuperaPlantilla. Una carga PUBLICADA sin PI da CargaNoPublicada, y la ruta 17 la llama
-                # SIN_CARGA_PUBLICADA y no la lista como R-17 listo, así que el .zip tampoco la trae.
+                # SIN_CARGA_PUBLICADA y no la lista como R-17 listo, así que el .zip tampoco la trae. Con so, una carga sin
+                # PI de ese SO (SoNoMedido) queda fuera igual y se anota entre las omitidas (FR-241).
                 omitidas.append(visible.numero)
                 continue
             incluidas.append(r17_zip.R17DeSeccion(visible.periodo, visible.asignatura, visible.asignatura_nombre,
                                                   visible.numero, ruta.name, ruta.read_bytes()))
+        if incluidas and numero_so is not None:
+            # El R-18 y la rúbrica salen de la misma instantánea, con todas las secciones visibles del curso y no solo con las
+            # que entran al .zip (FR-247, AD-399).
+            extras, estado_del_r18 = _entregables_del_so(abierta, periodo, asignatura, numero_so,
+                                                         [(v.seccion_id, v.numero) for v in visibles])
     # El mismo mensaje para un curso fuera del alcance, sin secciones o sin ningún R-17 listo (FR-003).
     if not incluidas:
         return error(409, SIN_R17_LISTO)
-    contenido = r17_zip.armar_zip(incluidas)
+    contenido = r17_zip.armar_zip([*incluidas, *extras])
     if len(contenido) > TOPE_DEL_ZIP:
-        return error(413, ZIP_DEMASIADO_GRANDE)
-    _registrar(usuario.usuario_id, periodo, asignatura, [r.seccion for r in incluidas], omitidas)
+        return error(413, ZIP_DEMASIADO_GRANDE if numero_so is None else ZIP_DEL_SO_DEMASIADO_GRANDE.format(so=numero_so))
+    _registrar(usuario.usuario_id, periodo, asignatura, [r.seccion for r in incluidas], omitidas,
+               None if numero_so is None else (numero_so, estado_del_r18 or "-"))
     # filename queda en ASCII como respaldo, y filename* trae el nombre del curso en UTF-8 (RFC 5987), porque Starlette
     # escribe las cabeceras en latin-1 y una letra fuera de latin-1 daría un 500 (J-193, AD-390).
-    nombre = r17_zip.nombre_del_zip(incluidas[0].codigo_asignatura, incluidas[0].nombre_asignatura)
+    nombre = r17_zip.nombre_del_zip(incluidas[0].codigo_asignatura, incluidas[0].nombre_asignatura, numero_so)
+    sufijo = "" if numero_so is None else f"_SO{numero_so}"
     cabeceras = {
-        "Content-Disposition": (f'attachment; filename="R017_{asignatura}_{periodo}.zip"; '
+        "Content-Disposition": (f'attachment; filename="R017_{asignatura}_{periodo}{sufijo}.zip"; '
                                 f"filename*=UTF-8''{quote(nombre, safe='')}"),
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     }
+    if numero_so is not None and estado_del_r18 is not None:
+        cabeceras[CABECERA_R18] = estado_del_r18
     return Response(contenido, media_type=ZIP, headers=cabeceras)
+
+
+def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatura: str, so: int,
+                        visibles: list[tuple[int, str]]) -> tuple[list[tuple[str, bytes]], str | None]:
+    """Las entradas del .zip del SO que no son R-17, y el valor de X-ABET-R18: el R-18, la rúbrica y los avisos (US-313, US-315).
+
+    El R-18 entra solo si la ruta 22 lo entregaría, con las mismas guardias sobre el curso entero y en el mismo orden. Si no,
+    sale el código del rechazo y el .zip sigue con lo demás, sin 409 por esa razón (FR-248). Corre dentro de la transacción de
+    la ruta 19, así que lee la misma instantánea que los R-17.
+    """
+    extras: list[tuple[str, bytes]] = []
+    codigo: str | None = R18_INCLUIDO
+    estado = analisis_curso.estado_del_curso(abierta, periodo, asignatura, visibles)
+    if (rechazo := _codigo_de_rechazo(estado)) is not None:
+        codigo = rechazo[0]
+    else:
+        analisis = analisis_curso.analisis_vigente(abierta, estado)
+        if analisis is None:
+            codigo = "SIN_DECLARAR"
+        elif analisis.desactualizada:
+            codigo = "DESACTUALIZADO"
+        else:
+            del_estado, del_analisis = analisis_curso.del_so(estado, analisis, so)
+            if del_estado.cifras.plan:
+                libro = r18.armar(abierta, del_estado, del_analisis, so=so)
+                extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_R18, libro.nombre), libro.contenido))
+            else:
+                # Ningún código de FR-248 dice «el R-18 de este SO quedaría vacío», y no se inventa uno: sin carpeta y sin cabecera.
+                codigo = None
+    libro_rubrica = rubrica.armar(abierta, periodo, asignatura, so)
+    if libro_rubrica is None:
+        extras.append(r17_zip.leame_de_rubricas())
+    else:
+        extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_RUBRICAS, rubrica.nombre_del_archivo(asignatura, periodo, so)),
+                       libro_rubrica))
+    extras.extend(r17_zip.avisos())
+    return extras, codigo
 
 
 @router.get("/resumen-curso/r18.xlsx", response_class=Response, responses={200: {"content": {XLSX: {}}}})
@@ -200,6 +274,7 @@ def r18_del_curso(
     asignatura: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
+    so: str | None = None,
 ) -> Response:
     if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
         return error(403, permisos.SOLO_COORDINACION)
@@ -208,6 +283,10 @@ def r18_del_curso(
         return error(422, PERIODO_MAL_FORMADO)
     if asignatura is None or not ASIGNATURA.fullmatch(asignatura):
         return error(422, ASIGNATURA_MAL_FORMADA)
+    try:
+        numero_so = _so_pedido(so)
+    except ValueError:
+        return error(422, SO_MAL_FORMADO)
     with abierta.transaction():
         abierta.execute(_SOLO_LECTURA)
         visibles = [(v.seccion_id, v.numero) for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
@@ -215,17 +294,25 @@ def r18_del_curso(
         # El mismo texto para un curso fuera del alcance y para uno sin secciones (J-106).
         if not visibles:
             return error(409, analisis_del_curso.SIN_SECCIONES)
+        if numero_so is not None and numero_so not in avance.sos_por_asignatura(abierta, periodo, [asignatura])[asignatura]:
+            return error(422, SO_NO_MEDIDO.format(so=numero_so))
         estado = analisis_curso.estado_del_curso(abierta, periodo, asignatura, visibles)
-        if (rechazo := _rechazo_del_r18(estado)) is not None:
-            return rechazo
+        if (rechazo := _codigo_de_rechazo(estado)) is not None:
+            return error(rechazo[1], rechazo[2])
         # La misma función de vigencia que la ruta 29 (AD-341), así que el botón y la ruta no se contradicen.
         analisis = analisis_curso.analisis_vigente(abierta, estado)
         if analisis is None:
             return error(409, SIN_DECLARAR)
         if analisis.desactualizada:
             return error(409, DESACTUALIZADO)
-        libro = r18.armar(abierta, estado, analisis)
-    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas)
+        # Las guardias miran el curso entero (FR-244), y recién ahora se queda con los PI del SO.
+        if numero_so is not None:
+            estado, analisis = analisis_curso.del_so(estado, analisis, numero_so)
+            # El SO puede venir solo de otra carrera del plan, y entonces ningún PI de las cargas lo mide: sin libro, nunca un 500.
+            if not estado.cifras.plan:
+                return error(422, SO_NO_MEDIDO.format(so=numero_so))
+        libro = r18.armar(abierta, estado, analisis, so=numero_so)
+    _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas, numero_so)
     cabeceras = {
         "Content-Disposition": f'attachment; filename="{libro.nombre}"',
         "Cache-Control": "no-store",
@@ -234,35 +321,44 @@ def r18_del_curso(
     return Response(libro.contenido, media_type=XLSX, headers=cabeceras)
 
 
-def _rechazo_del_r18(estado: analisis_curso.EstadoDelCurso) -> Response | None:
-    """409 o 422 de un curso que no puede dar libro, en el orden de la spec 022: carreras, reglas, R-17 pendientes y topes (AD-351)."""
+def _codigo_de_rechazo(estado: analisis_curso.EstadoDelCurso) -> tuple[str, int, str] | None:
+    """(código, estado HTTP, mensaje) de un curso que no puede dar libro, en el orden de la spec 022: carreras, reglas, R-17
+    pendientes y topes (AD-351). El código es el que la ruta 19 con so pone en X-ABET-R18 (FR-248)."""
     if estado.bloqueo == analisis_curso.CURSO_DE_VARIAS_CARRERAS:
-        return error(409, analisis_del_curso.VARIAS_CARRERAS)
+        return "VARIAS_CARRERAS", 409, analisis_del_curso.VARIAS_CARRERAS
     if estado.bloqueo == analisis_curso.REGLAS_DISTINTAS:
-        return error(409, analisis_del_curso.REGLAS_DISTINTAS)
+        return "REGLAS_DISTINTAS", 409, analisis_del_curso.REGLAS_DISTINTAS
     # Un R-17 pendiente manda sobre el análisis sin declarar y sobre el desactualizado, y sobre los topes del libro.
     if estado.faltan:
-        return error(409, analisis_del_curso.R17_PENDIENTES.format(listos=estado.total - estado.faltan, total=estado.total))
+        return ("R17_PENDIENTES", 409,
+                analisis_del_curso.R17_PENDIENTES.format(listos=estado.total - estado.faltan, total=estado.total))
     if estado.total > r18.TOPE_DE_SECCIONES:
-        return error(422, analisis_del_curso.MAS_DE_44.format(total=estado.total))
+        return "MAS_DE_44", 422, analisis_del_curso.MAS_DE_44.format(total=estado.total)
     if len(estado.cifras.plan) > r18.TOPE_DE_PI:
-        return error(422, MAS_DE_SEIS_PI.format(total=len(estado.cifras.plan)))
+        return "MAS_DE_SEIS_PI", 422, MAS_DE_SEIS_PI.format(total=len(estado.cifras.plan))
     return None
 
 
-def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:
-    """Línea de la descarga con el identificador de la cuenta y los números de sección."""
+def _registrar_r18(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str],
+                   so: int | None = None) -> None:
+    """Línea de la descarga con el identificador de la cuenta y los números de sección, y con so= si se pidió (FR-251)."""
+    sufijo = "" if so is None else f" so={so}"
     REGISTRO.warning(f"evento=descarga_r18 hora={datetime.now(HORA_DE_LIMA).isoformat()} usuario_id={usuario_id}"
-                     f" periodo={periodo} asignatura={asignatura} incluidas={','.join(incluidas) or '-'}"
+                     f" periodo={periodo} asignatura={asignatura}{sufijo} incluidas={','.join(incluidas) or '-'}"
                      f" omitidas={','.join(omitidas) or '-'} analisis=curso")
 
 
-def _registrar(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str]) -> None:
+def _registrar(usuario_id: int, periodo: str, asignatura: str, incluidas: list[str], omitidas: list[str],
+               del_so: tuple[int, str] | None = None) -> None:
     """Línea de FR-007 con solo identificadores de la cuenta y números de sección, sin correos ni nombres de personas.
 
     Sale con el nivel WARNING, como las demás líneas con evento de abet.api, porque sin una configuración del registro solo
     ese nivel y los mayores llegan a los registros de Vercel, y una línea INFO de la descarga se perdería.
+
+    Con so (del_so = (so, valor de X-ABET-R18)), la línea suma so= después de la asignatura y r18= al final (FR-251).
     """
+    con_so = "" if del_so is None else f" so={del_so[0]}"
+    r18 = "" if del_so is None else f" r18={del_so[1]}"
     REGISTRO.warning(f"evento=descarga_r17 hora={datetime.now(HORA_DE_LIMA).isoformat()} usuario_id={usuario_id}"
-                     f" periodo={periodo} asignatura={asignatura} incluidas={','.join(incluidas) or '-'}"
-                     f" omitidas={','.join(omitidas) or '-'}")
+                     f" periodo={periodo} asignatura={asignatura}{con_so} incluidas={','.join(incluidas) or '-'}"
+                     f" omitidas={','.join(omitidas) or '-'}{r18}")

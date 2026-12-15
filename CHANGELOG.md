@@ -2,6 +2,18 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.18.0] - 2026-12-15
+
+### Agregado
+
+- Los entregables del curso salen por SO, porque el Portafolio de Medición de Blackboard se ordena ahora como Ciclo, SO y Curso, sin carpeta por PI (pedido de Claudia León, spec 024, US-313 a US-319). La ruta 19 (`GET /api/resumen-curso/r17.zip`) acepta `so` y arma el .zip de ese SO, llamado como la carpeta del curso más « (SO N)», por ejemplo «450002 PRINCIPIOS DE INGENIERÍA SOSTENIBLE (SO 4).zip». Trae una carpeta por sección con su R-17 de ese SO, la carpeta «Reporte de Nivel de Cumplimiento del SO (R18)» con el R-18 del SO, «Rúbricas» con la rúbrica del SO, y «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)» con un `LEAME.txt` cada una, porque «Cargar y descomprimir» de Blackboard no crea carpetas vacías. La cabecera `X-ABET-R18` dice `INCLUIDO` o por qué el R-18 no entró (por ejemplo `SIN_DECLARAR` o `DESACTUALIZADO`), y el .zip sale igual con lo demás.
+- La ruta 7 (`GET /api/cargas/{id}/r17.xlsx`) y la ruta 22 (R-18 del curso) aceptan `so` y entregan el libro solo con los PI de ese SO. La ruta 17 (avance) suma a cada sección el campo `so`, con los SO que mide su curso en el periodo, para que P7 muestre un botón por SO.
+- Un `so` que no es un entero de 1 a 20 recibe 422 «El SO debe ser un número entero de 1 a 20.». Un SO que el curso no mide en el periodo recibe 422 «El curso no mide el SO N en el periodo.» en las rutas 19 y 22, y 422 «La carga no mide el SO N.» en la ruta 7.
+
+### Sin cambios
+
+- Sin `so`, las rutas 7, 19 y 22 responden igual que en la 0.17.0 (FR-230), así que un Front 0.17.x sigue funcionando con este Back. El Back se publica antes que el Front 0.18.0 y, si se vuelve atrás, el Front vuelve con él, porque P4 no distingue un Back 0.17.0 (AD-406).
+
 ## [0.17.0] - 2026-12-15
 
 ### Cambiado

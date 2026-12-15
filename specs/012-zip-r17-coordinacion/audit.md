@@ -127,3 +127,24 @@ Esta sección cruza la enmienda del 2026-12-15 con sus escenarios y pruebas, sin
 Revisaron el cambio Codex (gpt-6.2-sol, solo lectura), un revisor de Claude sobre su informe y tres revisores de Claude, de coherencia, pruebas y redacción, con un verificador cada uno. Sus hallazgos confirmados se corrigen en la misma rama. La lista cerrada del Front pasa a la letra de J-193, con un nombre de un carácter, «(» al comienzo y el tope de 100 caracteres, y lee los parámetros de la cabecera enteros. La prueba de la cabecera fija a mano el nombre esperado, y el humo deja de exigir la marca UTF-8 en entradas que ahora son ASCII. Un mutante de cada guarda de `nombreDelZip` (sin «..», sin NFC, sin el tope, sin leer las comillas y con `filename` antes que `filename*`) hace fallar al menos una prueba.
 
 Pendientes de la enmienda. T080 y T085 son de Jefferson. D-116 (el R-18 y las carpetas de la encuesta, del plan y de las rúbricas) y D-117 (un .zip por SO) siguen con su valor provisional. Un nombre con una letra fuera de la lista de J-193, como «Ç», o con «¿» sale en `filename*`, y P7 lo guarda con el respaldo `R017_CODIGO_AAAA-C.zip`.
+
+## T080 y la ayuda de P7 (2026-12-15, T086)
+
+Esta sección registra T080 y el cambio de la ayuda de P7 que trajo, sin reescribir las tablas de arriba. El título del escenario «P7 dice dónde y cómo subir el .zip» no cambia, y su texto esperado suma «o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir»», con el comentario de la fecha en `pantalla_zip_en_p7.feature`.
+
+T080 se hizo el 2026-12-15 a las 12:20 y a las 12:21, con la sesión de Jefferson en Blackboard Staging (Learn 4001.9, curso Pro_ABET_C01). El .zip inventado de 5643 del humo del Front, subido con «Cargar» y luego «Cargar y descomprimir» dentro de «Prueba ZIP 2026-12-15/5643 QUÍMICA GENERAL», que ya tenía la carpeta «701», deja `701/` y `702/` directo dentro de ella, cada una con su R-17 y los bytes del .zip, sin carpeta extra ni copia «(1)». La segunda subida con la casilla de sobrescribir reemplaza los dos archivos. La evidencia vive fuera del repositorio en `Entregables/prueba_zip_staging/enmienda_2026-12-15/`. El Blackboard oficial corre 4001.7, con «Cargar paquete ZIP», así que la ayuda nombra las dos opciones.
+
+| Repositorio | Comando | Resultado |
+| --- | --- | --- |
+| Back | `scripts/matriz_cumplimiento.py --front ../front-ayuda --comprobar` | 32 historias, 242 escenarios, 166 reglas, 10 pendientes con su razón y 0 huecos |
+| Back | `tests/test_frases_retiradas.py` con `ABET_FRONT_RAIZ=../front-ayuda` | 29 passed |
+| Back | `tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py` con `ABET_FRONT_RAIZ=../front-ayuda` | 41 passed en 84,19 s |
+| Front | `npx tsc --noEmit` y `npm run build` | Sin errores |
+| Front | `npx vitest run` | 111 archivos, 1513 pruebas aprobadas y 1 pendiente |
+| Front | `URL_FRONT=http://localhost:5199 npx playwright test e2e/humo_zip.spec.ts` contra `scripts/api_local.sh --sin-https --quimica` | 5 passed con una base recién armada, con la ayuda nueva completa en el bloque de 5643 |
+
+| Criterio | Estado al 2026-12-15 | Evidencia o razón |
+| --- | --- | --- |
+| SC-004 | Cumplido | T080 en Staging, con Learn 4001.9 y «Cargar y descomprimir» |
+
+Pendientes. T085 sigue con Jefferson. D-116 y D-117 pasan a la spec 024, que trata el R-17, el R-18 y el .zip por SO. La misma tarde, en Staging, «Cargar y descomprimir» no crea las carpetas vacías de un .zip y responde «Correcto» igual, y crea una carpeta solo si trae un archivo dentro (`Entregables/prueba_zip_staging/carpetas_por_so/`).

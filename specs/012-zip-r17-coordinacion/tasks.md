@@ -48,9 +48,10 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 
 ## Fase 8 · Enmienda del 2026-12-15 (formato del Portafolio)
 
-- [ ] T080 [Jefferson] Subir en Staging el .zip inventado de 5643 dentro de una carpeta de prueba «5643 QUÍMICA GENERAL» que ya tiene la carpeta «701», con la casilla de sobrescribir, y comprobar SC-004 enmendado, que `701/` y `702/` quedan directo dentro de ella sin una copia «(1)» · 0,5 h
+- [x] T080 [Jefferson] Subir en Staging el .zip inventado de 5643 dentro de una carpeta de prueba «5643 QUÍMICA GENERAL» que ya tiene la carpeta «701», con la casilla de sobrescribir, y comprobar SC-004 enmendado, que `701/` y `702/` quedan directo dentro de ella sin una copia «(1)». Hecho el 2026-12-15 a las 12:20 y 12:21 con la sesión de Jefferson en Staging (Learn 4001.9), con la opción «Cargar y descomprimir» · 0,5 h
 - [x] T081 [Back] Escribir primero los escenarios enmendados de US-109 y US-110 y después `ruta_de_entrada()` con `NNN/archivo`, `nombre_del_zip()` en `abet_carga/r17_zip.py` y la cabecera con `filename` y `filename*` de la ruta 19, con las pruebas de `tests/test_r17_zip.py`, `tests/test_api_resumen_curso.py` y los pasos de los dos `.feature` [US-109, US-110] · 3 h
 - [x] T082 [Front] Escribir primero los escenarios enmendados de US-112 y después `nombreDelZip()` con `filename*` y la lista cerrada de J-193, el texto de ayuda de P7, la guía de la coordinación, la §18 del contrato y la §15 de `docs/01-arquitectura/frontend.md` [US-112] · 3 h
 - [x] T083 [Front] Humo `e2e/humo_zip.spec.ts` con el nombre «5643 QUÍMICA GENERAL.zip» y las entradas `701/` y `702/` contra `scripts/api_local.sh` [US-112] · 1 h
 - [x] T084 [Back] Sección «Enmienda del 2026-12-15» en `audit.md`, sin reescribir las filas de la matriz, y la Verification fechada del cambio de BR-R17-15 · 1 h
 - [ ] T085 [Jefferson] Llevar a Claudia León D-116 (R-18 y carpetas de la encuesta, del plan y de las rúbricas en el .zip, con el nombre exacto «del SO» o «del PI») y D-117 (un .zip por SO en los cursos con dos SO) · 0,25 h
+- [x] T086 [Front] [Back] La ayuda de P7, la guía, FR-011 y su escenario suman «Cargar» y luego «Cargar y descomprimir», el nombre de la opción en Learn 4001.9 que encontró T080 (Front 0.17.1) [US-112] · 0,5 h
