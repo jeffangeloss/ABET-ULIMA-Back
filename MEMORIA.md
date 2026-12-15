@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T534, T512 y T550, los pasos de los .feature de la 024 y el humo del .zip por SO (entrada del 2026-12-15 14:08). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: Corrección de la corrida completa de la 024: claves de la ruta 17 y orden de parámetros (entrada del 2026-12-15 14:25). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:25 (Lima) · feat/024-entregables-por-so · Corrección de la corrida completa de la 024: claves de la ruta 17 y orden de parámetros
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `tests/aceptacion/pasos/test_avance_feature.py` suma `so` a `CLAVES_DE_SECCION`; en `app/rutas/resumen_curso.py` y `app/rutas/cargas.py` el parámetro `so` pasa al final de la firma, después de las dependencias.
+- Por qué: La primera corrida completa dio 11 fallas: diez por la lista cerrada de claves de la ruta 17 de `test_avance_feature.py`, que no traía `so`, y una porque `tests/test_r18_de_una_seccion.py` llama a `r18_del_curso` con argumentos por posición y `so` entre ellos movía el usuario.
+- Lo que debe hacer, cómo se probó: `test_avance_feature.py` 14 passed; `test_r18_de_una_seccion.py`, `test_api_so_024.py`, `test_api_cargas.py`, `test_api_resumen_curso.py` y `test_api_avance.py` 232 passed.
+- Lo que no debe hacer, cómo se probó: las rutas siguen sin tomar `so` como número del framework: se recibe como texto y un valor mal formado sigue dando 422 propio, comprobado por `tests/test_api_so_024.py`.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: Nueva corrida completa.
 
 ### 2026-12-15 14:08 (Lima) · feat/024-entregables-por-so · T534, T512 y T550, los pasos de los .feature de la 024 y el humo del .zip por SO
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.

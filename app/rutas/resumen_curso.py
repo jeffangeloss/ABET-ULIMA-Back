@@ -159,9 +159,9 @@ def r17_del_curso(
     request: Request,
     periodo: str | None = None,
     asignatura: str | None = None,
-    so: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
+    so: str | None = None,
 ) -> Response:
     if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
         return error(403, permisos.SOLO_COORDINACION)
@@ -268,9 +268,9 @@ def r18_del_curso(
     request: Request,
     periodo: str | None = None,
     asignatura: str | None = None,
-    so: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
+    so: str | None = None,
 ) -> Response:
     if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
         return error(403, permisos.SOLO_COORDINACION)

@@ -30,7 +30,8 @@ ETAPAS = ("PUBLICADA", "CON_RECHAZO", "SIN_CARGA", "SIN_PROFESOR", "SIN_PLAN")
 # Claves cerradas de la respuesta y de cada sección (BR-AVANCE-04), con el campo aditivo r17 de BR-AVANCE-06 (spec 012,
 # T021). profesores espera a D-47 y D-51 (BR-AVANCE-05).
 CLAVES = {"periodo", "conteo", "secciones"}
-CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17"}
+# Spec 024 (BR-AVANCE-07, FR-252): la clave aditiva `so` suma a las cinco de la lista cerrada y a r17.
+CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so"}
 CLAVES_DE_R17 = ["listo", "motivo", "provisional"]
 PLANES = {"450002": ("5.1", "5.2", "5.3"), "450010": ("2.1", "2.2", "5.1")}
 

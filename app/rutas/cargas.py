@@ -241,9 +241,9 @@ def leer_constancia(
             responses={200: {"content": {XLSX: {}}}})
 def descargar_r17(
     carga_id: int,
-    so: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
+    so: str | None = None,
 ) -> Response:
     if not _seccion_legible(abierta, usuario, carga_id):
         return _ajena()
