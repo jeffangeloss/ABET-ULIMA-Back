@@ -129,9 +129,18 @@ Los 87 escenarios llevan además `@corte1`, que exige `test_lectura_gherkin_es.p
 - Un SO que solo aporta otra carrera del plan aparece en la ruta 17 por AD-400. La ruta 22 responde 422 «El curso no mide el SO {n} en el periodo.», y la ruta 19 responde el 409 de hoy, porque ninguna sección entra al .zip.
 - Si el R-18 de un SO quedara vacío, la ruta 19 entrega el .zip sin la carpeta del R-18 y sin la cabecera `X-ABET-R18`, y el registro dice `r18=-`. El caso no se alcanza con datos reales, porque una sección que entra al .zip siempre trae PI del SO, y ningún código de FR-248 lo nombra.
 
+## Prueba en Staging (T580)
+
+El 2026-12-15 a las 14:41, en Blackboard Staging (Learn 4001.9, Colección de contenido de Pro_ABET_C01), los dos .zip que
+el humo `humo_zip_por_so` descarga desde P7, «999001 CURSO DE PRUEBA R-18 (SO 4).zip» (117356 bytes) y «… (SO 5).zip»
+(117091 bytes), se suben con «Cargar y descomprimir» (UTF-8) en `Prueba D por SO/SO4/999001 CURSO DE PRUEBA R-18` y en
+`…/SO5/…`. Blackboard responde «Correcto: Elemento añadido.» y PROPFIND muestra en cada SO las siete carpetas con su
+archivo (tres R-17, el R-18, la rúbrica y los dos `LEAME.txt`), con el mismo tamaño en bytes que su entrada del .zip, de
+los 14 archivos. El SHA-256 queda sin comparar, porque la descarga desde la página de Blackboard falla con «Failed to
+fetch». El detalle y las capturas están fuera de git, en `Entregables/prueba_zip_staging/por_so/resultado_por_so.md`.
+
 ## Lo que queda abierto
 
-- T580, la prueba en Staging con los dos .zip inventados de un curso de dos SO, en carpetas de prueba.
 - D-118 a D-121 para Claudia León, que son los nombres exactos de las cuatro carpetas, la rúbrica sin filas en el sistema, los `LEAME.txt` de la encuesta y del plan de mejora, y si el profesor sube su R-17 por SO (US-319).
 
 ## Escenarios sin prueba hallada

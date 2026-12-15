@@ -46,13 +46,13 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T550 [Back] Modo `--humo-024` de `scripts/api_local.sh` con `db/datos/humo_024_inventado.sql`, copiado del `--humo-022`, y `tests/test_humo_022.py` al día si cambia la lista de cuentas [US-318] · 1 h · hecho el 2026-12-15
 - [x] T560 [Front] Humo con Playwright: `e2e/humo_zip.spec.ts` al día con el botón por SO de Química, y un humo nuevo que descarga desde P7 los dos .zip del curso de dos SO, revisa sus entradas y mide la duración de cada descarga [US-318] · 1 h · hecho el 2026-12-15
 - [x] T570 [Front] Humo de P4 con el enlace por SO, o su escenario en Vitest si el humo no lo alcanza [US-319] · 0,5 h · hecho el 2026-12-15
-- [ ] T580 [Jefferson] Prueba en Staging con los dos .zip inventados del curso de dos SO, en carpetas de prueba con forma de SO y curso, con capturas en `Entregables/prueba_zip_staging/por_so/`. La sesión la conduce en el navegador integrado con la sesión de Jefferson [US-313] · 0,5 h
+- [x] T580 [Jefferson] Prueba en Staging con los dos .zip inventados del curso de dos SO, en carpetas de prueba con forma de SO y curso, con capturas en `Entregables/prueba_zip_staging/por_so/`. La sesión la conduce en el navegador integrado con la sesión de Jefferson [US-313] · 0,5 h · hecho el 2026-12-15
 
 ## Fase 6 · Cierre
 
 - [x] T590 [Back] Sección fechada en `specs/012-zip-r17-coordinacion/spec.md` que cierra D-116 y D-117 y remite a la 024, sin reescribir sus filas, y líneas «Cambio del 2026-12-15 (spec 024)» en FR-008, FR-010 y FR-011 · 0,3 h · hecho el 2026-12-15
 - [x] T591 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de las specs vivas · 0,5 h · hecho el 2026-12-15
-- [ ] T592 [Back] [Front] MEMORIA.md al día en los dos repos y CHANGELOG con la versión nueva · 0,3 h
+- [x] T592 [Back] [Front] MEMORIA.md al día en los dos repos y CHANGELOG con la versión nueva · 0,3 h · hecho el 2026-12-15
 
 ## Fase 7 · Publicación
 

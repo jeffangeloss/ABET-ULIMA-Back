@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd, con `develop` integrado en 5f25f7e después de la fusión del PR #171 (la spec, 2026-12-15 13:40)
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35). Antes: la revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id (entrada del 2026-12-15 14:32)
-- **En curso**: el PR de `feat/024-entregables-por-so` hacia `develop`, que entra antes que el del código del Front (AD-403)
-- **Siguiente paso**: la fusión de este PR y del PR del código del Front, la prueba en Staging (T580) y la versión 0.18.0 del Back y del Front en Production. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Último cambio**: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580), en `tasks.md` y `audit.md` (entrada del 2026-12-15 14:45). Antes: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35)
+- **En curso**: el PR #172 de `feat/024-entregables-por-so` hacia `develop`, con la 0.18.0, y el PR #156 del código del Front
+- **Siguiente paso**: la fusión de los dos PR, los PR de `develop` a `main` con el tag `v0.18.0` y Production comprobada, el Back antes que el Front (AD-406). Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson, y las decisiones D-118 a D-121 de Claudia León
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.1 en `main` con el PR #154 y el release `v0.17.1` sobre 3cacf9c, en Production desde el 2026-12-15 13:11), con su rama `feat/024-entregables-por-so` para el contrato de la spec 024.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:45 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y la prueba en Staging de los .zip por SO (T580)
+- Quién: Claude (sesión líder), sin subagentes en el Back. La prueba en Staging la condujo la sesión en el navegador integrado con la sesión de Jefferson
+- Qué cambió: `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock` pasan a 0.18.0; `CHANGELOG.md` suma la 0.18.0 (el parámetro `so` de las rutas 7, 19 y 22, el campo `so` de la ruta 17, las dos respuestas 422 y AD-406); `specs/024-entregables-por-so/tasks.md` marca T580 y T592, y `audit.md` suma la sección «Prueba en Staging (T580)» y saca T580 de «Lo que queda abierto»
+- Por qué: T580, T592 y T596 de la spec 024, con la versión dentro del mismo PR como en la 0.17.0 (8b64eac), para que la suite de la CI corra una sola vez
+- Lo que debe hacer, cómo se probó: en Blackboard Staging, a las 14:41, los dos .zip del humo `humo_zip_por_so` («999001 CURSO DE PRUEBA R-18 (SO 4).zip», 117356 bytes, y «(SO 5).zip», 117091 bytes) se suben con «Cargar y descomprimir» en `Prueba D por SO/SO4/999001 CURSO DE PRUEBA R-18` y en `…/SO5/…`; PROPFIND muestra en cada SO las siete carpetas con su archivo y el mismo tamaño en bytes que su entrada del .zip, de los 14 archivos. `uv run pytest tests/test_esqueleto.py` da 6 passed con la versión nueva
+- Lo que no debe hacer, cómo se probó: ninguna carpeta del .zip se pierde al descomprimir (las dos con `LEAME.txt` aparecen en PROPFIND), y ningún archivo de un SO lleva el sufijo del otro (lista de PROPFIND). Sin `so`, nada cambia en el código de este commit
+- Correcciones: la primera redacción del CHANGELOG decía que un SO no medido recibe «El curso no mide el SO N en el periodo.» en todas las rutas; el código de la ruta 7 responde «La carga no mide el SO N.» (`abet_carga/r17.py`, `SoNoMedido`), y el CHANGELOG lo dice así. El SHA-256 de los archivos de Staging no se comparó, porque la descarga desde la página falla con «Failed to fetch»
+- Cómo se reporta: PR #172, CHANGELOG 0.18.0, `audit.md` y `Entregables/prueba_zip_staging/por_so/resultado_por_so.md` fuera de git, con dos capturas
+- Pendiente y siguiente paso: la CI de este PR, su fusión y la del PR #156 del Front, y la publicación de la 0.18.0 en Production, el Back primero
 
 ### 2026-12-15 14:35 (Lima) · feat/024-entregables-por-so · Cierre de la spec 024 (T590 y T591)
 - Quién: Claude (sesión líder). La tabla de `audit.md` sale de un guion que lee los nueve `.feature` y toma cada resultado del informe `--cucumberjson` de pytest-bdd y del JSON de Vitest, y su suma de casos del Back (150) coincide con los elementos del informe. El código lo hicieron el Implementer del Back (d096984 a acafa66) y el del Front (6a35b14 a 323f740), y Codex revisó los dos en solo lectura
