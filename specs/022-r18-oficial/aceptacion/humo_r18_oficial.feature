@@ -12,8 +12,9 @@
 #   de profesor.901@example.invalid y la 902, de profesor.902@example.invalid.
 # - Curso 999002 «Curso de prueba de una sección», con la sección 901 de profesor.999002@example.invalid, llamada «Ana Prueba
 #   Uno», y el PI 5.1 con meta de 80,0 %.
-# - Cuentas de la coordinación. coordinacion.curso@example.invalid, llamada «Luis Prueba Dos» y con fila de asignatura 999001, y
-#   direccion.amb@example.invalid, con fila de carrera AMB y sin nombre.
+# - Cuentas de la coordinación. coordinacion.curso@example.invalid, llamada «Luis Prueba Dos» y con filas de asignatura 999001 y
+#   999002, que escribe el R-18 de los dos cursos, y direccion.amb@example.invalid, con fila de carrera AMB y sin nombre, que solo
+#   los ve (J-191, 2026-12-15).
 # - El conjunto de reglas de la carrera está APROBADO con la meta definida, para que el nombre del libro no lleve el sufijo
 #   _PROVISIONAL (BR-R17-05 y BR-R17-06). Con reglas sin aprobar la prueba espera el sufijo y lo lee de la respuesta.
 #
@@ -100,7 +101,7 @@ Característica: Humo del R-18 oficial de punta a punta
   Escenario: El curso de una sección descarga el R-18 con el análisis que declara la coordinación
     Dado que 999002 del 2026-2 tiene solo la sección 901 de "profesor.999002@example.invalid", con 12 calificados y 10 en los niveles 3 y 4
     Y que la profesora declaró el R-17 de la 901 con su causa y su acción
-    Cuando "direccion.amb@example.invalid" abre P12 de 999002
+    Cuando "coordinacion.curso@example.invalid" abre P12 de 999002
     Entonces P12 muestra el editor del curso y omite la descarga hasta que la coordinación declara su análisis
     Y P12 dice «Declarado el» con la fecha de hoy y no muestra «Ana Prueba Uno», «Coordinador:» ni un correo
     Cuando la coordinación descarga el R-18 desde P12

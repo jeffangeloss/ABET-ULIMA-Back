@@ -2599,6 +2599,13 @@ def _una_seccion_completa_022(ctx: Escenario) -> None:
     assert ctx.uno("SELECT estado FROM abet.carga WHERE carga_id = %s", mundo["carga"][601]) == "PUBLICADA"
 
 
+@given(parsers.re(r'que "(?P<correo>coordinacion\.999002@example\.invalid)" coordina el curso 999002 en 2026-2'))
+def _coordina_999002_022(ctx: Escenario, correo: str) -> None:
+    """Cuenta COORDINADOR inventada con la fila de asignatura 999002 en 2026-2, la única que escribe su análisis (J-191)."""
+    C.mundo_de(ctx)
+    C.cuenta_coordinador(ctx.api.dueno, correo, asignatura="999002")
+
+
 @given(parsers.re(r"que 999002 tiene solo la sección 901 con su R-17 completo"))
 def _una_seccion_con_r17_022(ctx: Escenario) -> None:
     _una_seccion_completa_022(ctx)

@@ -174,7 +174,8 @@ Característica: Curso listo para el R-18 oficial
   @spec022 @corte1 @US-261
   Escenario: El R-17 completo habilita el análisis de un curso de una sección
     Dado que 999002 tiene solo la sección 901, con su carga PUBLICADA y su declaración vigente completa
-    Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999002 en 2026-2
+    Y que "coordinacion.999002@example.invalid" coordina el curso 999002 en 2026-2
+    Cuando "coordinacion.999002@example.invalid" pide la ruta 29 de 999002 en 2026-2
     Entonces la respuesta es 200 con listo verdadero, faltan 0 y total 1
     Y puede_editar es verdadero y borrador es nulo
     Y declaracion es nulo
@@ -192,7 +193,8 @@ Característica: Curso listo para el R-18 oficial
 
   @spec022 @corte1 @US-261
   Escenario: Una cuenta que dicta y coordina declara el R-17 y el R-18 por separado
-    Dado que una cuenta coordinadora dicta la única sección de 999002
+    Dado que una cuenta coordinadora dicta la única sección de 999002 y coordina ese curso
+    # J-191 (2026-12-15): la fila de asignatura del curso es la que firma el R-18, y la de carrera solo lo ve
     Cuando la cuenta declara por separado el R-17 de la sección y el R-18 del curso
     Entonces la ruta 29 trae el análisis del curso y la ayuda conserva el texto del R-17
     Y la foto del R-18 referencia la declaración de la sección

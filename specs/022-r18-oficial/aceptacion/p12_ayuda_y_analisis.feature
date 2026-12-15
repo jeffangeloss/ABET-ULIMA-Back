@@ -32,7 +32,7 @@
 #   varios alumnos llegaron sin la base previa.» en [Contenido, Alumnos] y acción «Adelantar el tema y repasar la base en la
 #   primera semana.» en [Contenido].
 # - Cuentas. coordinacion.curso@example.invalid (COORDINADOR con fila de asignatura 999001) y direccion.amb@example.invalid
-#   (COORDINADOR con fila de carrera AMB, la carrera de las cargas del curso). direccion.ind@example.invalid es COORDINADOR
+#   (COORDINADOR con fila de carrera AMB, la carrera de las cargas del curso, que desde J-191 del 2026-12-15 lo ve y no lo escribe). direccion.ind@example.invalid es COORDINADOR
 #   con fila de carrera IND, cuyo plan de estudios también trae 999001 aunque las cargas son de AMB,
 #   y ve el curso solo en lectura. Las horas de Lima son las de UTC menos cinco horas.
 #
@@ -221,9 +221,9 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
     Y la región no tiene texto antes de que escriba nada
 
   @spec022 @corte1 @US-283 @delegado_a_vitest
-  Escenario: Otra cuenta de la coordinación ve el mismo borrador y puede seguir escribiendo
+  Escenario: Otra pestaña de la coordinación del curso ve el mismo borrador y puede seguir escribiendo
     Dado que la ruta 29 simulada de 999001 del 2026-2 trae el borrador en la versión 1 con la causa «La sección 903 recibió el tema con dos semanas de retraso.» en el PI 5.1
-    Cuando "direccion.amb@example.invalid" abre P12 de 999001 del 2026-2
+    Cuando "coordinacion.curso@example.invalid" abre P12 de 999001 del 2026-2 en otra pestaña
     Entonces ve esa causa en «Causa probable» del PI 5.1
     Y puede seguir escribiendo
     Y el siguiente PUT de la ruta 30 lleva la versión 1
@@ -278,14 +278,14 @@ Característica: Ayuda, escritura, declaración y vigencia del análisis del cur
     Y después P12 pide la ruta 29 con periodo "2026-1" y asignatura "999001"
     Y ningún PUT lleva el periodo "2026-1"
 
-  # J-170. Una coordinación con el curso a la vista por el plan de estudios de otra carrera, o sin fila de asignatura, no firma el
-  # análisis, y la ruta 29 responde puede_editar falso.
+  # J-170 y J-191 (2026-12-15). Una coordinación sin fila de asignatura del curso, sea la de la carrera de las cargas o la de otra
+  # carrera que lo ve por su plan de estudios, no firma el análisis, y la ruta 29 responde puede_editar falso.
   @spec022 @corte1 @US-283 @delegado_a_vitest
   Escenario: Una cuenta sin permiso de escritura ve el curso sin campos ni botones de escritura
     Dado que la ruta 29 simulada de 999001 del 2026-2 trae las tres secciones con el R-17 listo y puede_editar falso
     Cuando "direccion.ind@example.invalid" abre P12 de 999001 del 2026-2
     Entonces ve la ayuda del PI 5.1 con lo que declaró cada sección
-    Y ve el aviso «Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.» (propuesta)
+    Y ve el aviso «Solo la coordinación del curso escribe este análisis.» (propuesta)
     Y no ve campos de causa ni de acción ni el botón «Guardar declaración»
     Y la ruta 30 y la ruta 31 no reciben ninguna llamada
 

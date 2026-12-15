@@ -207,8 +207,10 @@ def test_el_alcance_de_cada_coordinacion_es_el_del_feature(base: Any) -> None:
                               " LEFT JOIN abet.carrera c ON c.carrera_id = ca.carrera_id"
                               " LEFT JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id"
                               " LEFT JOIN abet.periodo p ON p.periodo_id = ca.periodo_id"
-                              " WHERE u.correo = ANY(%s) ORDER BY 1", sorted(CUENTAS))
+                              " WHERE u.correo = ANY(%s) ORDER BY 1, 3", sorted(CUENTAS))
+    # J-191 (2026-12-15). La coordinación de los dos cursos escribe su R-18, y la de la carrera solo lo ve.
     assert alcance == [("coordinacion.curso@example.invalid", None, "999001", "2026-2"),
+                       ("coordinacion.curso@example.invalid", None, "999002", "2026-2"),
                        ("direccion.amb@example.invalid", "AMB", None, None)]
 
 
