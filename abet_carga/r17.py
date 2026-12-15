@@ -161,7 +161,7 @@ SELECT periodo, codigo_asignatura, asignatura, seccion, carga_id, provisional, s
        n_nivel_3, n_nivel_4, n_esperado_o_superior, n_sin_evidencia, n_total, pct_logro_sobre_calificados,
        pct_logro_sobre_total_con_sin_evidencia, meta_logro_pct
 FROM abet.v_r17_por_pi
-WHERE carga_id = %s
+WHERE carga_id = %s AND (%s::smallint IS NULL OR so = %s)
 ORDER BY so, CAST(split_part(pi, '.', 2) AS smallint)
 """
 
@@ -208,7 +208,7 @@ SELECT p.codigo AS pi, d.tipo, d.causa, d.accion,
 FROM abet.carga_columna cc
 JOIN abet.pi p ON p.pi_id = cc.pi_id
 LEFT JOIN abet.mejora_declaracion_pi d ON d.pi_id = cc.pi_id AND d.declaracion_id = %(vigente)s
-WHERE cc.carga_id = %(carga)s
+WHERE cc.carga_id = %(carga)s AND (%(so)s::smallint IS NULL OR p.so_numero = %(so)s)
 ORDER BY p.so_numero, p.numero
 """
 _VIGENTE = "SELECT max(declaracion_id) AS declaracion_id FROM abet.mejora_declaracion WHERE carga_id = %s"
@@ -226,7 +226,7 @@ SELECT p.so_numero, p.codigo AS pi, e.codigo AS estudiante, m.nivel_original
 FROM abet.medicion m
 JOIN abet.pi p         ON p.pi_id = m.pi_id
 JOIN abet.estudiante e ON e.estudiante_id = m.estudiante_id
-WHERE m.carga_id = %s
+WHERE m.carga_id = %s AND (%s::smallint IS NULL OR p.so_numero = %s)
 ORDER BY p.so_numero, p.numero, m.fila_origen
 """
 
@@ -260,6 +260,18 @@ class DeclaracionPendiente(R17NoDisponible):
 
     mensaje = "Complete la causa y la acción de cada indicador en la página de la carga antes de descargar el R-17."
     codigo_http = 409
+
+
+class SoNoMedido(R17NoDisponible):
+    """La carga no tiene PI del SO pedido (BR-R17-18, FR-229). Sin este filtro la lista de filas queda vacía y filas[0] fallaría."""
+
+    mensaje = "La carga no mide el SO {so}."
+    codigo_http = 422
+
+    def __init__(self, so: int) -> None:
+        super().__init__()
+        self.so = so
+        self.args = (self.mensaje.format(so=so),)
 
 
 # BR-R17-16. Cada motivo de disponibilidad() y la excepción que _generar() lanza por él, la misma de siempre.
@@ -301,37 +313,45 @@ def disponibilidad(conexion: psycopg.Connection, carga_id: int | None, *,
     return Disponibilidad(True, None)
 
 
-def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, *, exigir_declaracion: bool = True) -> Path:
+def generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, *, exigir_declaracion: bool = True,
+            so: int | None = None) -> Path:
     """Escribe el R-17 de la carga en carpeta y devuelve su ruta, o lanza la razón por la que no lo tiene.
 
     exigir_declaracion falso deja los recuadros A y B vacíos y no lee la declaración. Lo usa solo el ensayo de la
     capacitación (db/herramientas/ensayar_capacitacion.py), que compara las cifras con la tabla maestra en una base
     aparte antes de que ningún profesor declare, y la prueba que arma el R-17 de una base anterior a V1_15. La ruta 7
     y el comando python -m abet_carga r17 siempre la exigen (BR-R17-12).
+
+    so (spec 024, BR-R17-18) deja en el libro solo los PI de ese SO, con las mismas cifras, y suma _SO{n} al nombre. La
+    disponibilidad, el tope de PI y la declaración siguen siendo de la carga entera (FR-232), y una carga sin PI de ese SO lanza
+    SoNoMedido antes de armar nada.
     """
     if conexion.info.transaction_status != TransactionStatus.IDLE:
-        return _generar(conexion, carga_id, carpeta, exigir_declaracion)
+        return _generar(conexion, carga_id, carpeta, exigir_declaracion, so)
     with conexion.transaction():
         conexion.execute(SOLO_LECTURA)
-        return _generar(conexion, carga_id, carpeta, exigir_declaracion)
+        return _generar(conexion, carga_id, carpeta, exigir_declaracion, so)
 
 
-def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_declaracion: bool) -> Path:
+def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_declaracion: bool,
+             so: int | None = None) -> Path:
     cuerpo = constancia.armar(conexion, carga_id)
     # BR-R17-16. La razón por la que la carga no tiene R-17 sale de disponibilidad(), antes de armar el libro, y llega a
     # la ruta 7 con la misma excepción, el mismo mensaje y el mismo código de siempre.
     razon = disponibilidad(conexion, carga_id, exigir_declaracion=exigir_declaracion).motivo
     if razon is not None:
         raise RAZONES[razon]()
-    filas = _leer(conexion, _VISTA, carga_id)
-    mediciones = _leer(conexion, _MEDICIONES, carga_id)
-    recuadros = _recuadros(conexion, carga_id) if exigir_declaracion else None
+    filas = _leer(conexion, _VISTA, carga_id, so, so)
+    if so is not None and not filas:
+        raise SoNoMedido(so)
+    mediciones = _leer(conexion, _MEDICIONES, carga_id, so, so)
+    recuadros = _recuadros(conexion, carga_id, so) if exigir_declaracion else None
     plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
     [carrera] = _leer(conexion, _CARRERA, carga_id)
     profesores = _profesores(conexion, carga_id)
-    libro = _libro(filas, plan, mediciones, cuerpo, provisional, carrera["nombre"], recuadros, profesores)
-    ruta = carpeta / _nombre(filas[0], provisional)
+    libro = _libro(filas, plan, mediciones, cuerpo, provisional, carrera["nombre"], recuadros, profesores, so)
+    ruta = carpeta / _nombre(filas[0], provisional, so)
     salida = io.BytesIO()
     libro.save(salida)
     # BR-R17-17. El recuadro del formato se reinyecta en memoria y el archivo se escribe solo si todo terminó bien.
@@ -391,7 +411,7 @@ def alto_de_fila_del_bloque_i(descripcion_pi: str | None, descripcion_instrument
     return min(TOPE_DE_ALTO, alto)
 
 
-def _analisis_vigente(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]] | None:
+def _analisis_vigente(conexion: psycopg.Connection, carga_id: int, so: int | None = None) -> list[dict[str, Any]] | None:
     """Cada PI de la carga con su registro en la declaración vigente, o None si falta la declaración o le falta un PI.
 
     Una base anterior a V1_15 no tiene dónde guardar la declaración, así que su carga tampoco la tiene y recibe el
@@ -404,15 +424,18 @@ def _analisis_vigente(conexion: psycopg.Connection, carga_id: int) -> list[dict[
     if vigente["declaracion_id"] is None:
         return None
     with conexion.cursor(row_factory=dict_row) as cursor:
-        pis = cursor.execute(_ANALISIS, {"vigente": vigente["declaracion_id"], "carga": carga_id}).fetchall()
+        pis = cursor.execute(_ANALISIS, {"vigente": vigente["declaracion_id"], "carga": carga_id, "so": so}).fetchall()
     if any(pi["con_calificados"] and pi["tipo"] is None for pi in pis):
         return None
     return pis
 
 
-def _recuadros(conexion: psycopg.Connection, carga_id: int) -> tuple[str, str]:
-    """Textos de B29 y B34 desde la declaración vigente, o DeclaracionPendiente si falta o le falta un PI."""
-    pis = _analisis_vigente(conexion, carga_id)
+def _recuadros(conexion: psycopg.Connection, carga_id: int, so: int | None = None) -> tuple[str, str]:
+    """Textos de B29 y B34 desde la declaración vigente, o DeclaracionPendiente si falta o le falta un PI.
+
+    Con so solo entran los PI de ese SO, y la completitud de la declaración ya se comprobó sobre la carga entera en disponibilidad().
+    """
+    pis = _analisis_vigente(conexion, carga_id, so)
     if pis is None:
         raise DeclaracionPendiente()
     return componer_recuadros([
@@ -420,10 +443,11 @@ def _recuadros(conexion: psycopg.Connection, carga_id: int) -> tuple[str, str]:
         for pi in pis])
 
 
-def _nombre(fila: dict[str, Any], provisional: bool) -> str:
+def _nombre(fila: dict[str, Any], provisional: bool, so: int | None = None) -> str:
     # ck_asignatura_codigo, ck_seccion_numero y ck_periodo_codigo dejan solo cifras y guiones en el nombre.
     sufijo = "_PROVISIONAL" if provisional else ""
-    return f"R017_{fila['codigo_asignatura']}_{fila['seccion']}_{fila['periodo']}{sufijo}.xlsx"
+    del_so = "" if so is None else f"_SO{so}"
+    return f"R017_{fila['codigo_asignatura']}_{fila['seccion']}_{fila['periodo']}{del_so}{sufijo}.xlsx"
 
 
 def _libro(
@@ -435,6 +459,7 @@ def _libro(
     carrera: str,
     recuadros: tuple[str, str] | None,
     profesores: str | None,
+    so: int | None = None,
 ) -> Workbook:
     libro = load_workbook(PLANTILLA)
     hoja = libro[HOJA]
@@ -452,7 +477,7 @@ def _libro(
     if recuadros is not None:
         aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
     _matriz(hoja, mediciones)
-    _hoja_constancia(libro.create_sheet("Constancia"), cuerpo, provisional)
+    _hoja_constancia(libro.create_sheet("Constancia"), cuerpo, provisional, so)
     _propiedades(libro, filas[0], provisional)
     return libro
 
@@ -767,11 +792,14 @@ def _logran(fila: dict[str, Any]) -> str | None:
     return f"{fila['n_esperado_o_superior']} de {fila['n_total'] - fila['n_sin_evidencia']}"
 
 
-def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool) -> None:
+def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool, so: int | None = None) -> None:
     autor = f"Subido por {cuerpo['subida_por']}" if cuerpo["subida_por"] else "Sin registro de quién subió la carga"
-    filas: list[tuple[object, object]] = [("Constancia de la carga", None), (None, None), *_datos(cuerpo, provisional)]
+    # BR-R17-18 (J-195). Con so, la constancia describe la carga entera y una primera línea lo dice (FR-234).
+    del_so = [] if so is None else [(f"Este R-17 muestra solo los PI del SO {so}. La constancia describe la carga completa.", None)]
+    filas: list[tuple[object, object]] = [*del_so, ("Constancia de la carga", None), (None, None), *_datos(cuerpo, provisional)]
     filas += [(autor, None)]
-    oraciones = [1, len(filas)]
+    desplazamiento = len(del_so)
+    oraciones = [*range(1, desplazamiento + 2), len(filas)]
     filas += [(None, None), ("Avisos", len(cuerpo["avisos"]))]
     filas += [(_linea_de_aviso(aviso), aviso["mensaje"]) for aviso in cuerpo["avisos"]]
     filas += [("Rechazos de fila", len(cuerpo["rechazos"]))]
@@ -786,7 +814,7 @@ def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool)
     # El título, el autor y la frase final son oraciones que ocupan las dos columnas.
     for numero in oraciones:
         hoja.merge_cells(start_row=numero, start_column=1, end_row=numero, end_column=2)
-    hoja["A1"].font = Font(name=FUENTE, size=14, bold=True)
+    hoja[f"A{desplazamiento + 1}"].font = Font(name=FUENTE, size=14, bold=True)
     hoja.column_dimensions["A"].width = 48
     hoja.column_dimensions["B"].width = 75
     # Una página A4 de ancho y tantas de alto como haga falta, para que rótulos y valores no se separen.

@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: T520, el patrón SO y sos_del_curso() de la spec 024 (entrada del 2026-12-15 13:30). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: T521, el R-17 de un SO (entrada del 2026-12-15 13:34). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:34 (Lima) · feat/024-entregables-por-so · T521, el R-17 de un SO
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `abet_carga/r17.py`: `generar(..., so=None)`, el filtro en `_VISTA`, `_MEDICIONES` y `_ANALISIS`, `_nombre()` con `_SO{n}`, la excepción `SoNoMedido` (422, «La carga no mide el SO {n}.») y la primera línea de la hoja «Constancia»; `tests/cargas_de_prueba.py` (`mundo_450010_024()`); `tests/test_r17_por_so_024.py`.
+- Por qué: T521 de la spec 024 (US-312, FR-229 y FR-231 a FR-235, BR-R17-18): el R-17 de un SO trae solo sus PI, con las cifras del completo, y la guardia evita el `IndexError` de `filas[0]` con una carga sin PI del SO.
+- Lo que debe hacer, cómo se probó: `pytest tests/test_r17_por_so_024.py tests/test_r17.py tests/test_r17_disponibilidad.py tests/test_r17_recuadro.py` da 189 passed: el SO 2 de la 410 de 450010 trae 2.1 y 2.2 con B15 «Student Outcome (SO) 2», la fila 19 oculta, las celdas de los bloques y las frecuencias iguales a las del R-17 sin `so`, los recuadros A y B solo con sus PI, la matriz sin el estudiante que no tiene mediciones del SO y los nombres `R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx` a mano. Las pruebas se vieron fallar antes del código (13 con TypeError por `so` y 3 con AttributeError por `SoNoMedido`).
+- Lo que no debe hacer, cómo se probó: un SO que la carga no mide (1, 6, 20) lanza `SoNoMedido` sin armar el libro; con el tope de PI en 2 o sin declaración vigente, `so=2` lanza la misma razón que sin `so`; el R-17 sin `so` conserva su nombre y su Constancia sin la línea nueva.
+- Correcciones: el conteo K24:M26 (M24 a M26) suma los PI del libro y por eso con `so=2` da 6, 14 y 0,7 en lugar de 9, 21 y 0,7: el escenario «iguales celda por celda» se lee sin esas tres celdas, que se recalculan.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: T522 (R-18 por SO).
 
 ### 2026-12-15 13:30 (Lima) · feat/024-entregables-por-so · T520, el patrón SO y sos_del_curso() de la spec 024
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.

@@ -1033,3 +1033,45 @@ def pedir_29(ctx: Any, correo: str | None, periodo: Any = PERIODO, asignatura: A
 
 
 # --- fin de las ayudas de pasos de la spec 022 ---
+
+
+# --- Spec 024 (T520 a T534). El curso 450010 de dos SO y el arnés de 999001 con los PI 4.1, 4.2, 5.1 y 5.2 ---
+
+DOCENTE_VARIAS = "docente.varias@example.invalid"
+PIS_999001_024 = ("4.1", "4.2", "5.1", "5.2")
+SOS_999001_024 = (1, 2, 3, 4, 5)
+# Las cifras de r17_por_so.feature como {PI: (logrados, calificados)}: la 410 con diez estudiantes y la 412 con ocho.
+CIFRAS_450010_024 = {
+    "410": {"2.1": (8, 10), "2.2": (6, 10), "5.1": (7, 10)},
+    "412": {"2.1": (4, 8), "2.2": (6, 8), "5.1": (6, 8)},
+}
+# Declaración vigente de la 410, causa y acción por PI, la de r17_por_so.feature.
+TEXTOS_410_024 = {
+    "2.1": ("Las prácticas se concentraron al final del ciclo.", "Distribuir las prácticas desde la semana 3."),
+    "2.2": ("El informe no tenía una rúbrica previa.", "Entregar la rúbrica en la primera semana."),
+    "5.1": ("El muestreo se explicó una sola vez.", "Repetir el muestreo en el laboratorio."),
+}
+
+
+def mundo_450010_024(conexion: psycopg.Connection, *, declarar_r17: bool = True,
+                     solo_5_1: Sequence[str] = ()) -> dict[str, Any]:
+    """La 410 y la 412 de 450010 en 2026-2, con su carga PUBLICADA y, por omisión, la declaración vigente de su R-17.
+
+    450010 de db/datos/varias_secciones_2026_2_inventado.sql no trae cargas. Las dos van con el conjunto R-2026-BORRADOR, así
+    que sus R-17 son provisionales, y con los estudiantes 99000001 en adelante. solo_5_1 son los códigos de estudiante de la 410
+    que quedan con mediciones únicamente del PI 5.1, sin las filas de 2.1 y 2.2. Rótulos: carga 410 y 412 en mundo["carga"].
+    """
+    mundo: dict[str, Any] = {"seccion": {}, "carga": {}, "r17": {}, "usuario": {}, "siguiente_estudiante": 99000001}
+    for numero, rotulo in (("410", 410), ("412", 412)):
+        publicar_seccion_022(conexion, mundo, "450010", numero, rotulo, rotulo + 1000 if declarar_r17 else None,
+                             CIFRAS_450010_024[numero], conjunto=BORRADOR, correo_docente=DOCENTE_VARIAS,
+                             textos=TEXTOS_410_024 if numero == "410" else None)
+    for codigo in solo_5_1:
+        conexion.execute(
+            "DELETE FROM abet.medicion WHERE carga_id = %s AND pi_id IN (SELECT pi_id FROM abet.pi WHERE so_numero = 2)"
+            " AND estudiante_id = (SELECT estudiante_id FROM abet.estudiante WHERE codigo = %s)",
+            (mundo["carga"][410], codigo))
+    return mundo
+
+
+# --- fin del bloque de la spec 024 ---
