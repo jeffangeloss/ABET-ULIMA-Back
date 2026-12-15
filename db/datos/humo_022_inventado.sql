@@ -5,7 +5,8 @@
 -- (la consulta Q21 de db/plataforma/neon/controles_neon.sql sigue en 0 filas). El plan de medición de AMB con el PI 5.1 en los dos
 -- cursos. Las cuentas PROFESOR profesor.901@, profesor.902@ y profesor.999002@ (esta se llama «Ana Prueba Uno»), cada una con su
 -- sección en acceso.docente_seccion. La cuenta COORDINADOR coordinacion.curso@ (se llama «Luis Prueba Dos») con el alcance de
--- la asignatura 999001 en 2026-2 y la cuenta COORDINADOR direccion.amb@ con el alcance de la carrera AMB y sin nombre. Y el conjunto
+-- las asignaturas 999001 y 999002 en 2026-2, que es la que escribe el R-18 de los dos cursos (J-191 de la spec 022, 2026-12-15),
+-- y la cuenta COORDINADOR direccion.amb@ con el alcance de la carrera AMB y sin nombre, que solo los ve. Y el conjunto
 -- de reglas R-HUMO-022 de AMB, APROBADO con META_LOGRO 0,80, NIVEL_ESPERADO 3, que es el del conjunto vigente de la API local, y los
 -- otros tres parámetros DEFINIDOS (la consulta Q11 exige que un conjunto aprobado no deje ninguno pendiente, y sin
 -- TRATO_SIN_EVIDENCIA definido el R-18 llevaría el sufijo _PROVISIONAL que el feature no espera, BR-R17-05 y BR-R17-06).
@@ -113,11 +114,12 @@ JOIN abet.asignatura a ON a.codigo = v.asignatura
 JOIN abet.seccion s ON s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id AND s.numero = v.numero
 ON CONFLICT DO NOTHING;
 
--- El alcance de la coordinación del curso (la asignatura 999001 en 2026-2) y el de la dirección de la carrera (AMB).
+-- El alcance de la coordinación de los dos cursos (las asignaturas 999001 y 999002 en 2026-2), la única que escribe su R-18
+-- (J-191), y el de la dirección de la carrera (AMB), que lo ve.
 INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
 SELECT u.usuario_id, a.asignatura_id, pe.periodo_id
 FROM acceso.usuario_autorizado u
-JOIN abet.asignatura a ON a.codigo = '999001'
+JOIN abet.asignatura a ON a.codigo IN ('999001', '999002')
 JOIN abet.periodo pe ON pe.codigo = '2026-2'
 WHERE u.correo = 'coordinacion.curso@example.invalid'
 ON CONFLICT DO NOTHING;
@@ -216,7 +218,8 @@ BEGIN
     END IF;
 
     SELECT string_agg(u.correo || '=' || coalesce('carrera ' || c.codigo, '')
-                      || coalesce('asignatura ' || a.codigo || ' en ' || pe.codigo, ''), ',' ORDER BY u.correo COLLATE "C")
+                      || coalesce('asignatura ' || a.codigo || ' en ' || pe.codigo, ''), ','
+                      ORDER BY u.correo COLLATE "C", a.codigo COLLATE "C")
       INTO v_texto
     FROM acceso.coordinacion_alcance ca
     JOIN acceso.usuario_autorizado u ON u.usuario_id = ca.usuario_id
@@ -226,6 +229,7 @@ BEGIN
     WHERE u.correo IN ('profesor.901@example.invalid', 'profesor.902@example.invalid', 'profesor.999002@example.invalid',
                        'coordinacion.curso@example.invalid', 'direccion.amb@example.invalid');
     IF v_texto IS DISTINCT FROM 'coordinacion.curso@example.invalid=asignatura 999001 en 2026-2,'
+                                || 'coordinacion.curso@example.invalid=asignatura 999002 en 2026-2,'
                                 || 'direccion.amb@example.invalid=carrera AMB' THEN
         RAISE EXCEPTION 'El alcance de las coordinaciones del humo no es el esperado (%)', coalesce(v_texto, 'ninguno');
     END IF;

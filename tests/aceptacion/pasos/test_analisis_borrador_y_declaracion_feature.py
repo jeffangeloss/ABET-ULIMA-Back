@@ -32,7 +32,6 @@ FEATURE = "specs/022-r18-oficial/aceptacion/analisis_borrador_y_declaracion.feat
 C = sys.modules["cargas_de_prueba"]
 A = sys.modules["api_de_prueba"]
 COORD = "coordinacion.curso@example.invalid"
-DIRECCION = "direccion.amb@example.invalid"
 APLICACION = "abet_prueba_022_borrador"
 TABLAS = ("r18_borrador", "r18_borrador_pi", "r18_declaracion", "r18_declaracion_pi", "r18_declaracion_seccion")
 TIPOS = {"1.1": "BUENA_PRACTICA", "2.1": "OPORTUNIDAD_MEJORA"}
@@ -60,9 +59,14 @@ def test_guardado_siguiente() -> None:
     """US-263, escenario 2."""
 
 
-@scenario(FEATURE, "Otra cuenta de la coordinación del curso lee el mismo borrador")
-def test_otra_cuenta_lee_el_borrador() -> None:
-    """US-263, escenario 3."""
+@scenario(FEATURE, "La coordinación del curso lee su borrador en la ruta 29")
+def test_la_coordinacion_lee_su_borrador() -> None:
+    """US-263, escenario 3, enmendado por J-191 (2026-12-15)."""
+
+
+@scenario(FEATURE, "La coordinación de la carrera de las cargas no recibe el borrador del curso")
+def test_la_carrera_no_recibe_el_borrador() -> None:
+    """US-265, J-191 (2026-12-15)."""
 
 
 @scenario(FEATURE, "Un guardado con una versión vieja responde 409 con el borrador vigente")
@@ -170,7 +174,7 @@ def test_restriccion_de_la_base_en_la_declaracion() -> None:
     """US-264, escenario 10."""
 
 
-@scenario(FEATURE, "La coordinación con el curso en su alcance guarda el borrador y declara")
+@scenario(FEATURE, "La coordinación del curso guarda el borrador y declara")
 def test_la_coordinacion_con_alcance_escribe() -> None:
     """US-265, escenario 1, con cuatro casos."""
 
@@ -185,12 +189,12 @@ def test_sin_alcance_recibe_403() -> None:
     """US-265, escenario 3, con dos casos."""
 
 
-@scenario(FEATURE, "La coordinación de otra carrera que alcanza el curso por su plan de estudios no lo firma")
+@scenario(FEATURE, "La coordinación de una carrera no firma el análisis del curso, aunque sea la carrera de sus cargas")
 def test_otra_carrera_no_firma() -> None:
     """US-265, escenario 4, con dos casos."""
 
 
-@scenario(FEATURE, "La coordinación de otra carrera ve el curso en la ruta 29 y no lo edita")
+@scenario(FEATURE, "La coordinación de una carrera ve el curso en la ruta 29 y no lo edita")
 def test_otra_carrera_lee_y_no_edita() -> None:
     """US-265, escenario 5."""
 
@@ -457,16 +461,19 @@ def _borrador_solo_con_el_pi_1_1(ctx: Escenario) -> None:
     C.guardar_borrador_022(ctx.api.dueno, _mundo(ctx), 1, {"1.1": C.TEXTOS_BORRADOR_022["1.1"]})
 
 
-@given(parsers.re(r'que "direccion\.ind@example\.invalid" tiene una fila de carrera IND, y las cargas de 999001 en 2026-2 son de AMB'))
-def _direccion_ind(ctx: Escenario) -> None:
+@given(parsers.re(r'que "(?P<correo>direccion\.ind@example\.invalid|direccion\.amb@example\.invalid)" tiene una fila de carrera '
+                  r'(?P<carrera>IND|AMB), y las cargas de 999001 en 2026-2 son de AMB'))
+def _direccion_de_carrera(ctx: Escenario, correo: str, carrera: str) -> None:
+    """direccion.ind recibe aquí su fila de IND. direccion.amb ya trae la de AMB en los datos de la 022 (cargas_de_prueba.py)."""
     mundo = _mundo(ctx)
-    C.alcanzar_con_industrial_022(ctx.api.dueno, mundo)
+    if carrera == "IND":
+        C.alcanzar_con_industrial_022(ctx.api.dueno, mundo)
     assert ctx.filas("SELECT c.codigo FROM acceso.coordinacion_alcance ca JOIN abet.carrera c USING (carrera_id)"
-                     " WHERE ca.usuario_id = %s", mundo["usuario"][C.DIRECCION_IND_022]) == [("IND",)]
+                     " WHERE ca.usuario_id = %s", mundo["usuario"][correo]) == [(carrera,)]
     assert ctx.filas("SELECT DISTINCT ca.codigo FROM abet.carga c JOIN abet.carrera ca USING (carrera_id) JOIN abet.seccion s USING (seccion_id)"
                      " WHERE s.asignatura_id = %s", mundo["asignatura"]["999001"]) == [("AMB",)]
-    ctx.sesion(C.DIRECCION_IND_022)
-    ctx.extras["con_sesion"] = C.DIRECCION_IND_022
+    ctx.sesion(correo)
+    ctx.extras["con_sesion"] = correo
 
 
 @given(parsers.re(r'que "(?P<correo>[^"]+)" declara el análisis completo de 999001 en 2026-2'))
@@ -601,12 +608,15 @@ def _pide_sin_cookie(ctx: Escenario, ruta: str) -> None:
 
 @when(parsers.re(r"dos peticiones de la ruta 30 con versión 1 llegan a la vez"))
 def _dos_guardados_a_la_vez(ctx: Escenario) -> None:
-    """Las dos esperan el mismo bloqueo de la fila del borrador, que un control suelta cuando ambas ya lo esperan."""
+    """Dos pestañas de la coordinación del curso esperan el mismo bloqueo del borrador, que un control suelta cuando ambas lo esperan.
+
+    Desde J-191 (2026-12-15) solo la coordinación del curso escribe, así que las dos peticiones son dos sesiones de la misma cuenta.
+    """
     api, mundo = ctx.api, _mundo(ctx)
     opciones = f"-c lock_timeout=30s -c application_name={APLICACION}"
     ajustes = replace(api.ajustes, database_url=make_conninfo(api.ajustes.database_url, options=opciones))
     clientes = []
-    for correo in (COORD, DIRECCION):
+    for correo in (COORD, COORD):
         cliente = api.cliente(ajustes)
         acceso = cliente.post("/api/sesion", json={"correo": correo, "contrasena": api.claves.get(correo) or api.asignar(correo)})
         assert acceso.status_code == 200
@@ -1063,8 +1073,8 @@ def _borrador_con_vinietas(ctx: Escenario, cuantas: str, donde: str) -> None:
 def _envia_y_pierde_el_curso(ctx: Escenario, correo: str, ruta: str) -> None:
     """Reemplaza la lectura del cuerpo por una que, antes de devolverlo, le quita a la cuenta su fila de asignatura y le da una de IND.
 
-    Con la fila de IND la cuenta sigue viendo 999001 por el plan de estudios de IND, que no es la carrera de las cargas, y deja de
-    escribirlo. El 403 de antes del cuerpo ya pasó, así que solo lo atrapa la comprobación de dentro de la escritura.
+    Con la fila de IND la cuenta sigue viendo 999001 por el plan de estudios de IND y deja de escribirlo, porque una fila de carrera
+    no firma el análisis del curso (J-191). El 403 de antes del cuerpo ya pasó, así que solo lo atrapa la comprobación de dentro de la escritura.
     """
     from app.rutas import mejora
 
@@ -1086,9 +1096,10 @@ def _envia_y_pierde_el_curso(ctx: Escenario, correo: str, ruta: str) -> None:
                      " WHERE co.usuario_id = %s", usuario) == [("IND",)]
 
 
-@when(parsers.re(r'"(?P<correo>[^"]+)" declara con la ruta 31 y la versión 3 mientras "(?P<otro>[^"]+)" guarda con la ruta 30 la versión 4'))
-def _declara_mientras_otro_guarda(ctx: Escenario, correo: str, otro: str) -> None:
-    """La declaración y el guardado esperan el mismo bloqueo del borrador, el guardado primero, y un control lo suelta.
+@when(parsers.re(r'"(?P<correo>[^"]+)" declara con la ruta 31 y la versión 3 mientras otra pestaña suya guarda con la ruta 30 la versión 4'))
+def _declara_mientras_otra_pestana_guarda(ctx: Escenario, correo: str) -> None:
+    """La declaración y el guardado de otra pestaña de la misma cuenta esperan el mismo bloqueo del borrador, el guardado primero,
+    y un control lo suelta. Desde J-191 (2026-12-15) solo la coordinación del curso escribe, así que son dos sesiones suyas.
 
     El guardado toma la fila y confirma la versión 4. La declaración, que ya tenía su instantánea con la versión 3, encuentra la fila
     cambiada y su SELECT … FOR UPDATE falla con el SQLSTATE 40001 (REPEATABLE READ), que mejora._una_vez_mas repite hasta el 409.
@@ -1096,19 +1107,20 @@ def _declara_mientras_otro_guarda(ctx: Escenario, correo: str, otro: str) -> Non
     api, mundo = ctx.api, _mundo(ctx)
     opciones = f"-c lock_timeout=30s -c application_name={APLICACION}"
     ajustes = replace(api.ajustes, database_url=make_conninfo(api.ajustes.database_url, options=opciones))
-    clientes = {}
-    for cuenta in (otro, correo):
+    clientes = []
+    for _pestana in ("guarda", "declara"):
         cliente = api.cliente(ajustes)
-        acceso = cliente.post("/api/sesion", json={"correo": cuenta, "contrasena": api.claves.get(cuenta) or api.asignar(cuenta)})
+        acceso = cliente.post("/api/sesion", json={"correo": correo, "contrasena": api.claves.get(correo) or api.asignar(correo)})
         assert acceso.status_code == 200
-        clientes[cuenta] = cliente
+        clientes.append(cliente)
+    pestana_que_guarda, pestana_que_declara = clientes
     ctx.extras["tablas_antes"] = _tablas(ctx)
     guardado = {"version": 3, "indicadores": [_indicador("1.1", causa="Texto que la otra pestaña deja en la versión 4 del borrador.")]}
     with psycopg.connect(api.base.conexion, autocommit=False) as control, ThreadPoolExecutor(max_workers=2) as hilos:
         control.execute("SELECT 1 FROM abet.r18_borrador WHERE asignatura_id = %s FOR UPDATE", (mundo["asignatura"]["999001"],))
-        guarda = hilos.submit(A.pedir_r18, clientes[otro], "PUT", A.RUTA_30, asignatura="999001", cuerpo=guardado)
+        guarda = hilos.submit(A.pedir_r18, pestana_que_guarda, "PUT", A.RUTA_30, asignatura="999001", cuerpo=guardado)
         _esperar_bloqueos(control, 1)
-        declara = hilos.submit(A.pedir_r18, clientes[correo], "POST", A.RUTA_31, asignatura="999001", cuerpo={"version": 3})
+        declara = hilos.submit(A.pedir_r18, pestana_que_declara, "POST", A.RUTA_31, asignatura="999001", cuerpo={"version": 3})
         _esperar_bloqueos(control, 2)
         control.commit()
         respuesta_del_guardado = guarda.result(timeout=60)

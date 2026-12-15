@@ -1677,10 +1677,11 @@ def test_la_spec_021_trae_55_escenarios_con_68_casos_4_van_a_pytest_bdd_41_a_vit
     assert len(del_back) == 4
 
 
-def test_la_spec_022_trae_266_escenarios_con_402_casos_205_van_a_pytest_bdd_55_a_vitest_y_6_a_playwright() -> None:
-    # T310 de specs/022-r18-oficial/tasks.md. Cada escenario lleva @spec022, un corte (@corte1 en 248 y @corte2 en 18, los
+def test_la_spec_022_trae_267_escenarios_con_403_casos_206_van_a_pytest_bdd_55_a_vitest_y_6_a_playwright() -> None:
+    # T310 de specs/022-r18-oficial/tasks.md. Cada escenario lleva @spec022, un corte (@corte1 en 249 y @corte2 en 18, los
     # de US-268, US-266 y US-301), una sola historia de las que spec.md asigna a su archivo y un solo ejecutor: pytest-bdd, Vitest
-    # (@delegado_a_vitest) o Playwright (@playwright). Los 205 de pytest-bdd traen 317 casos, y cuatro de ellos llevan
+    # (@delegado_a_vitest) o Playwright (@playwright). La enmienda J-191 del 2026-12-15 suma un escenario y un caso a
+    # analisis_borrador_y_declaracion. Los 206 de pytest-bdd traen 318 casos, y cuatro de ellos llevan
     # @manual_local porque leen el adjunto o piden abrir el libro en Microsoft Excel. Las 29 historias, de US-260 a US-287 y US-301,
     # tienen al menos un escenario. Ningún título de la 022 se repite en el archivo de otra spec.
     escenarios, casos, historias = 0, 0, set()
@@ -1708,20 +1709,20 @@ def test_la_spec_022_trae_266_escenarios_con_402_casos_205_van_a_pytest_bdd_55_a
             destino = _destino_de_la_020(escenario)
             destinos[destino] += 1
             casos_por_destino[destino] += propios
-    assert (escenarios, casos) == (266, 402), (escenarios, casos)
-    assert por_archivo == {"r18_curso_listo": 17, "analisis_base": 21, "analisis_borrador_y_declaracion": 51,
+    assert (escenarios, casos) == (267, 403), (escenarios, casos)
+    assert por_archivo == {"r18_curso_listo": 17, "analisis_base": 21, "analisis_borrador_y_declaracion": 52,
                            "analisis_vigencia": 14, "r18_descarga_oficial": 15, "r18_plantilla": 15,
                            "r18_hojas_oficiales": 31, "r18_marcas_y_constancia": 19,
                            "r18_resumen_por_categorias": 19, "p12_entrada_y_estados": 24, "p12_ayuda_y_analisis": 32,
                            "humo_r18_oficial": 5, "r17_recuadro_sig": 3}, por_archivo
-    assert casos_por_archivo == {"r18_curso_listo": 22, "analisis_base": 58, "analisis_borrador_y_declaracion": 88,
+    assert casos_por_archivo == {"r18_curso_listo": 22, "analisis_base": 58, "analisis_borrador_y_declaracion": 89,
                                  "analisis_vigencia": 14, "r18_descarga_oficial": 24, "r18_plantilla": 22,
                                  "r18_hojas_oficiales": 34, "r18_marcas_y_constancia": 27,
                                  "r18_resumen_por_categorias": 25, "p12_entrada_y_estados": 33,
                                  "p12_ayuda_y_analisis": 47, "humo_r18_oficial": 5, "r17_recuadro_sig": 3}, casos_por_archivo
-    assert cortes == {"corte1": 248, "corte2": 18}, cortes
-    assert destinos == {"pytest-bdd": 205, "vitest": 55, "playwright": 6}, destinos
-    assert casos_por_destino == {"pytest-bdd": 317, "vitest": 79, "playwright": 6}, casos_por_destino
+    assert cortes == {"corte1": 249, "corte2": 18}, cortes
+    assert destinos == {"pytest-bdd": 206, "vitest": 55, "playwright": 6}, destinos
+    assert casos_por_destino == {"pytest-bdd": 318, "vitest": 79, "playwright": 6}, casos_por_destino
     assert manuales == 4
     assert historias == {f"US-{n}" for n in (*range(260, 288), 301)}
     propios_022 = [e.name for ruta in SPEC_022 for e in _feature(ruta).scenarios.values()]
@@ -1730,7 +1731,7 @@ def test_la_spec_022_trae_266_escenarios_con_402_casos_205_van_a_pytest_bdd_55_a
 
 
 def test_cada_escenario_de_pytest_bdd_de_la_spec_022_tiene_su_paso() -> None:
-    # T310 de specs/022-r18-oficial/tasks.md, que se cierra cuando T320 a T380 dejan sus módulos de pasos. Los 205 escenarios
+    # T310 de specs/022-r18-oficial/tasks.md, que se cierra cuando T320 a T380 dejan sus módulos de pasos. Los 206 escenarios
     # sin @delegado_a_vitest ni @playwright los atan los módulos de tests/aceptacion/pasos/ (test_analisis_base_feature.py,
     # test_r18_curso_listo_feature.py, test_analisis_vigencia_feature.py, test_analisis_borrador_y_declaracion_feature.py,
     # test_r18_plantilla_feature.py, test_r18_hojas_oficiales_feature.py, test_r18_marcas_y_constancia_feature.py,
@@ -1740,7 +1741,7 @@ def test_cada_escenario_de_pytest_bdd_de_la_spec_022_tiene_su_paso() -> None:
     enlazados = _titulos_enlazados()
     del_back = [(ruta, e) for ruta in SPEC_022 for e in _feature(ruta).scenarios.values()
                 if _destino_de_la_020(e) == "pytest-bdd"]
-    assert len(del_back) == 205
+    assert len(del_back) == 206
     nombres = [e.name for _, e in del_back]
     assert sorted({n for n in nombres if nombres.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_022 for e in _feature(ruta).scenarios.values()}

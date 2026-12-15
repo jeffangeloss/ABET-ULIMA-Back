@@ -337,10 +337,11 @@ def test_la_misma_cuenta_declara_el_r17_y_el_r18() -> None:
     """US-261, enmienda del 2026-12-14."""
 
 
-@given("que una cuenta coordinadora dicta la única sección de 999002")
+@given("que una cuenta coordinadora dicta la única sección de 999002 y coordina ese curso")
 def _cuenta_con_doble_rol(ctx: Escenario) -> None:
+    """Como cleon en 450002: dicta la única sección y tiene la fila de asignatura, que es la que escribe el R-18 (J-191)."""
     _mundo(ctx)
-    C.cuenta_coordinador(ctx.api.dueno, DIRECCION, dicta=("999002", "901"), nombre="Coordinación Prueba")
+    C.cuenta_coordinador(ctx.api.dueno, DIRECCION, asignatura="999002", dicta=("999002", "901"), nombre="Coordinación Prueba")
 
 
 def _textos_doble_rol(origen: str) -> list[dict[str, Any]]:
