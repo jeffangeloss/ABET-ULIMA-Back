@@ -15,75 +15,107 @@ from pathlib import Path
 
 import pytest
 
-from abet_carga.r17_zip import R17DeSeccion, armar_zip, ruta_de_entrada
+from abet_carga.r17_zip import R17DeSeccion, armar_zip, nombre_del_zip, ruta_de_entrada
 
 ARCHIVO = "R017_5643_701_2026-1_PROVISIONAL.xlsx"
 
 
 def entrada(nombre: str = "Química General", seccion: str = "701", archivo: str = ARCHIVO, codigo: str = "5643",
             periodo: str = "2026-1") -> str:
-    return ruta_de_entrada(periodo, codigo, nombre, seccion, archivo)
+    # El nombre de la asignatura ya no entra a la ruta, y los tests comprueban que no la cambia.
+    return ruta_de_entrada(periodo, codigo, seccion, archivo)
 
 
 def r17(seccion: str, contenido: bytes = b"x", nombre: str = "Química General") -> R17DeSeccion:
     return R17DeSeccion("2026-1", "5643", nombre, seccion, f"R017_5643_{seccion}_2026-1_PROVISIONAL.xlsx", contenido)
 
 
-def test_la_ruta_lleva_periodo_curso_seccion_y_archivo() -> None:
-    assert entrada() == f"2026-1/5643 Química General/Sección 701/{ARCHIVO}"
+def test_la_ruta_lleva_solo_la_seccion_y_el_archivo() -> None:
+    assert entrada() == f"701/{ARCHIVO}"
+    ruta = entrada()
+    assert not ruta.startswith(("2026-1/", "5643 ")) and ruta.count("/") == 1
 
 
-def test_el_nombre_de_la_asignatura_pasa_a_nfc() -> None:
+def test_el_nombre_de_la_asignatura_ya_no_entra_a_la_ruta() -> None:
+    assert entrada(nombre="Física / Química") == entrada(nombre="Otro curso") == f"701/{ARCHIVO}"
+
+
+def test_el_nombre_del_zip_es_el_del_curso_en_mayusculas() -> None:
+    assert nombre_del_zip("5643", "Química General") == "5643 QUÍMICA GENERAL.zip"
+    assert nombre_del_zip("450002", "Principios de Ingeniería Sostenible") == "450002 PRINCIPIOS DE INGENIERÍA SOSTENIBLE.zip"
+
+
+def test_el_nombre_del_zip_pasa_a_nfc() -> None:
     descompuesto = unicodedata.normalize("NFD", "Química General")
     assert descompuesto != "Química General"
-    ruta = entrada(nombre=descompuesto)
-    assert ruta == f"2026-1/5643 Química General/Sección 701/{ARCHIVO}"
-    assert unicodedata.is_normalized("NFC", ruta)
+    nombre = nombre_del_zip("5643", descompuesto)
+    assert nombre == "5643 QUÍMICA GENERAL.zip" and unicodedata.is_normalized("NFC", nombre)
+
+
+@pytest.mark.parametrize("nombre, esperado", [
+    ("Física / Química", "9999 FÍSICA QUÍMICA.zip"),
+    ("Ética: teoría y práctica", "9999 ÉTICA TEORÍA Y PRÁCTICA.zip"),
+    ("¿Qué es *esto*?", "9999 ¿QUÉ ES ESTO.zip"),
+    ("Curso con punto final.", "9999 CURSO CON PUNTO FINAL.zip"),
+    ("../../salir", "9999 .. .. SALIR.zip"),
+    ("Ingeniería de la Straße", "9999 INGENIERÍA DE LA STRASSE.zip"),
+])
+def test_el_nombre_del_zip_se_limpia_y_pasa_a_mayusculas(nombre: str, esperado: str) -> None:
+    resultado = nombre_del_zip("9999", nombre)
+    assert resultado == esperado
+    assert "/" not in resultado and "\\" not in resultado and not resultado.startswith(".")
+    assert not resultado.removesuffix(".zip").endswith((".", " "))
 
 
 @pytest.mark.parametrize("caracter", list('/\\:*?"<>|') + ["\x00", "\x07", "\t", "\n", "\x7f"])
 def test_cada_caracter_prohibido_se_cambia_por_un_espacio(caracter: str) -> None:
-    ruta = entrada(nombre=f"Física{caracter}Química")
-    assert ruta.split("/")[1] == "5643 Física Química"
-    assert len(ruta.split("/")) == 4 and "\\" not in ruta
+    assert nombre_del_zip("5643", f"Física{caracter}Química") == "5643 FÍSICA QUÍMICA.zip"
 
 
 def test_los_espacios_repetidos_quedan_en_uno_y_los_de_los_bordes_se_quitan() -> None:
-    assert entrada(nombre="  Física   \t  Química  ").split("/")[1] == "5643 Física Química"
+    assert nombre_del_zip("5643", "  Física   \t  Química  ") == "5643 FÍSICA QUÍMICA.zip"
 
 
-@pytest.mark.parametrize("nombre, carpeta", [
-    ("Curso con punto final.", "5643 Curso con punto final"),
-    ("Curso con puntos...", "5643 Curso con puntos"),
-    ("Curso con espacio y punto . . ", "5643 Curso con espacio y punto"),
-    ("../../salir", "5643 .. .. salir"),
-    ("..", "5643"),
-    ("", "5643"),
-    ("   ", "5643"),
+@pytest.mark.parametrize("nombre, esperado", [
+    ("Curso con puntos...", "5643 CURSO CON PUNTOS.zip"),
+    ("Curso con espacio y punto . . ", "5643 CURSO CON ESPACIO Y PUNTO.zip"),
+    ("..", "5643.zip"),
+    ("", "5643.zip"),
+    ("   ", "5643.zip"),
 ])
-def test_ninguna_carpeta_termina_en_punto_o_espacio_ni_queda_vacia(nombre: str, carpeta: str) -> None:
-    ruta = entrada(nombre=nombre)
-    assert ruta.split("/")[1] == carpeta
-    assert all(parte not in ("", ".", "..") and not parte.endswith((".", " ")) for parte in ruta.split("/")[:-1])
+def test_el_nombre_del_zip_no_termina_en_punto_o_espacio_ni_queda_sin_codigo(nombre: str, esperado: str) -> None:
+    assert nombre_del_zip("5643", nombre) == esperado
 
 
 def test_el_nombre_largo_se_corta_a_100_caracteres_sin_cortar_el_codigo() -> None:
-    carpeta = entrada(nombre="Ab" * 75).split("/")[1]
-    assert len(carpeta) == 100 and carpeta.startswith("5643 Ab")
+    nombre = nombre_del_zip("5643", "Ab" * 75)
+    assert len(nombre.removesuffix(".zip")) == 100 and nombre.startswith("5643 AB")
+
+
+def test_el_corte_se_hace_despues_de_pasar_a_mayusculas() -> None:
+    nombre = nombre_del_zip("9999", "ß" * 150).removesuffix(".zip")
+    assert len(nombre) == 100 and nombre.startswith("9999 SS") and set(nombre[5:]) == {"S"}
 
 
 def test_el_corte_no_deja_un_espacio_ni_un_punto_al_final() -> None:
-    # El carácter 100 de la carpeta cae justo en el espacio que sigue a una palabra.
-    nombre = "A" * 94 + " Zeta"
-    carpeta = entrada(nombre=nombre).split("/")[1]
-    assert carpeta == "5643 " + "A" * 94
-    punto = entrada(nombre="A" * 94 + "..B").split("/")[1]
-    assert punto == "5643 " + "A" * 94, punto  # el corte deja el primer punto al final y se quita
+    assert nombre_del_zip("5643", "A" * 94 + " Zeta") == "5643 " + "A" * 94 + ".zip"
+    assert nombre_del_zip("5643", "A" * 94 + "..B") == "5643 " + "A" * 94 + ".zip"
 
 
 def test_un_nombre_con_marcas_combinadas_se_normaliza_antes_de_cortar() -> None:
-    carpeta = entrada(nombre=unicodedata.normalize("NFD", "é" * 150)).split("/")[1]
-    assert len(carpeta) == 100 and unicodedata.is_normalized("NFC", carpeta)
+    nombre = nombre_del_zip("5643", unicodedata.normalize("NFD", "é" * 150))
+    assert len(nombre.removesuffix(".zip")) == 100 and unicodedata.is_normalized("NFC", nombre)
+
+
+def test_el_nombre_del_zip_empieza_siempre_por_el_codigo() -> None:
+    for nombre in ("ß" * 300, "Ab" * 200, "../../..", "\x00" * 5, ""):
+        assert nombre_del_zip("450002", nombre).startswith("450002")
+
+
+@pytest.mark.parametrize("codigo", ["56/43", "..", "", "5643 ", "56\x0043"])
+def test_el_nombre_del_zip_rechaza_un_codigo_que_no_es_una_parte_segura(codigo: str) -> None:
+    with pytest.raises(ValueError):
+        nombre_del_zip(codigo, "Química General")
 
 
 @pytest.mark.parametrize("campo, valor", [
@@ -97,13 +129,14 @@ def test_un_componente_que_no_es_una_sola_parte_segura_se_rechaza(campo: str, va
     datos = {"periodo": "2026-1", "codigo": "5643", "seccion": "701", "archivo": ARCHIVO}
     datos[campo] = valor
     with pytest.raises(ValueError):
-        ruta_de_entrada(datos["periodo"], datos["codigo"], "Química General", datos["seccion"], datos["archivo"])
+        ruta_de_entrada(datos["periodo"], datos["codigo"], datos["seccion"], datos["archivo"])
 
 
 def test_la_ruta_no_trae_correos_nombres_de_personas_ni_codigos_de_estudiantes() -> None:
     ruta = entrada()
     assert "@" not in ruta and "Profesor" not in ruta
     assert not any(parte.isdigit() and len(parte) == 8 for parte in ruta.replace("/", " ").split())
+    assert "@" not in nombre_del_zip("5643", "Química General")
 
 
 def test_el_zip_trae_las_entradas_en_orden_de_numero_de_seccion_sin_importar_el_orden_de_llegada() -> None:
@@ -112,7 +145,7 @@ def test_el_zip_trae_las_entradas_en_orden_de_numero_de_seccion_sin_importar_el_
     for _ in range(5):
         random.shuffle(secciones)
         with zipfile.ZipFile(BytesIO(armar_zip([r17(s) for s in secciones]))) as zf:
-            assert [i.filename.split("/")[2] for i in zf.infolist()] == [f"Sección {s}" for s in esperado]
+            assert [i.filename.split("/")[0] for i in zf.infolist()] == esperado
 
 
 def test_dos_armados_traen_los_mismos_nombres_en_el_mismo_orden() -> None:
@@ -127,10 +160,18 @@ def test_el_zip_conserva_el_contenido_de_cada_archivo_y_pasa_la_prueba_de_integr
         assert zf.read(zf.namelist()[0]) == b"uno" and zf.read(zf.namelist()[1]) == b"dos" * 1000
 
 
-def test_zipfile_marca_utf8_en_los_nombres_con_tilde() -> None:
+def test_el_zip_marca_utf8_solo_si_una_entrada_trae_caracteres_fuera_de_ascii() -> None:
     with zipfile.ZipFile(BytesIO(armar_zip([r17("701")]))) as zf:
         [info] = zf.infolist()
-    assert info.flag_bits & 0x800 and info.filename.startswith("2026-1/5643 Química General/Sección 701/")
+    assert info.filename.isascii() and not info.flag_bits & 0x800
+    with zipfile.ZipFile(BytesIO(armar_zip([R17DeSeccion("2026-1", "5643", "Química", "701", "R017_Ñ.xlsx", b"x")]))) as zf:
+        [info] = zf.infolist()
+    assert info.filename == "701/R017_Ñ.xlsx" and info.flag_bits & 0x800
+
+
+def test_el_zip_no_trae_carpeta_de_periodo_ni_de_curso() -> None:
+    with zipfile.ZipFile(BytesIO(armar_zip([r17("701"), r17("702")]))) as zf:
+        assert all(n.count("/") == 1 and n.split("/")[0] in ("701", "702") for n in zf.namelist())
 
 
 def test_el_zip_no_trae_entradas_de_directorio_ni_rutas_absolutas() -> None:

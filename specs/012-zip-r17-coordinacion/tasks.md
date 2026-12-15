@@ -45,3 +45,12 @@ Cada tarea lleva al comienzo el lugar donde ocurre, como en las specs anteriores
 - [ ] T070 [Jefferson] Subir en Staging el .zip inventado de 5643 que da la vista previa, dentro de una carpeta de prueba, y comprobar SC-004 · 0,5 h
 - [x] T071 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de BR-R17-15, BR-R17-16 y BR-AVANCE-06 · 1 h · hecha el 2026-12-04, con `cumplimiento.md` de la spec 008 regenerado · [audit.md](./audit.md)
 - [x] T072 [Jefferson] Autorizar el despliegue en Production después de `audit.md` · 0,25 h · Autorizado el 2026-12-06 con el «Sí, todo» de Jefferson, que pidió el sistema en la página oficial para el lunes 2026-12-07; Back #67 y Front #47 fusionados en `develop` y publicados en la versión 0.4.0. T060 sigue abierta
+
+## Fase 8 · Enmienda del 2026-12-15 (formato del Portafolio)
+
+- [ ] T080 [Jefferson] Subir en Staging el .zip inventado de 5643 dentro de una carpeta de prueba «5643 QUÍMICA GENERAL» que ya tiene la carpeta «701», con la casilla de sobrescribir, y comprobar SC-004 enmendado, que `701/` y `702/` quedan directo dentro de ella sin una copia «(1)» · 0,5 h
+- [x] T081 [Back] Escribir primero los escenarios enmendados de US-109 y US-110 y después `ruta_de_entrada()` con `NNN/archivo`, `nombre_del_zip()` en `abet_carga/r17_zip.py` y la cabecera con `filename` y `filename*` de la ruta 19, con las pruebas de `tests/test_r17_zip.py`, `tests/test_api_resumen_curso.py` y los pasos de los dos `.feature` [US-109, US-110] · 3 h
+- [x] T082 [Front] Escribir primero los escenarios enmendados de US-112 y después `nombreDelZip()` con `filename*` y la lista cerrada de J-193, el texto de ayuda de P7, la guía de la coordinación, la §18 del contrato y la §15 de `docs/01-arquitectura/frontend.md` [US-112] · 3 h
+- [x] T083 [Front] Humo `e2e/humo_zip.spec.ts` con el nombre «5643 QUÍMICA GENERAL.zip» y las entradas `701/` y `702/` contra `scripts/api_local.sh` [US-112] · 1 h
+- [x] T084 [Back] Sección «Enmienda del 2026-12-15» en `audit.md`, sin reescribir las filas de la matriz, y la Verification fechada del cambio de BR-R17-15 · 1 h
+- [ ] T085 [Jefferson] Llevar a Claudia León D-116 (R-18 y carpetas de la encuesta, del plan y de las rúbricas en el .zip, con el nombre exacto «del SO» o «del PI») y D-117 (un .zip por SO en los cursos con dos SO) · 0,25 h

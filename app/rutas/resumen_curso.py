@@ -32,8 +32,8 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    transacción READ ONLY con REPEATABLE READ. Una sección sin carga PUBLICADA o cuya generación lanza R17NoDisponible, que
    es la misma razón de r17.disponibilidad(), queda fuera sin fallar el .zip, y cualquier otro error, como una falla de la
    base, responde el 500 de siempre sin un .zip parcial. Sin ninguna sección en el .zip la respuesta es un 409 con un solo
-   mensaje, también para un curso fuera del alcance o sin secciones, y nunca un .zip vacío. Las entradas las nombra y arma
-   abet_carga/r17_zip.py en memoria. Un .zip de más de TOPE_DEL_ZIP bytes responde 413, por debajo del tope del cuerpo de
+   mensaje, también para un curso fuera del alcance o sin secciones, y nunca un .zip vacío. Las entradas, el nombre del .zip (en filename*, UTF-8) y el .zip en
+   memoria los da abet_carga/r17_zip.py. Un .zip de más de TOPE_DEL_ZIP bytes responde 413, por debajo del tope del cuerpo de
    una respuesta de Vercel. Cada descarga entregada deja una línea en el registro abet.api con evento=descarga_r17, el
    usuario_id, el periodo, la asignatura y los números de las secciones incluidas y omitidas, sin correos, nombres ni
    códigos de estudiantes (FR-007). La ruta no escribe nada en la base.
@@ -53,6 +53,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import psycopg
 from fastapi import APIRouter, Depends, Request, Response
@@ -180,8 +181,12 @@ def r17_del_curso(
     if len(contenido) > TOPE_DEL_ZIP:
         return error(413, ZIP_DEMASIADO_GRANDE)
     _registrar(usuario.usuario_id, periodo, asignatura, [r.seccion for r in incluidas], omitidas)
+    # filename queda en ASCII como respaldo, y filename* trae el nombre del curso en UTF-8 (RFC 5987), porque Starlette
+    # escribe las cabeceras en latin-1 y una letra fuera de latin-1 daría un 500 (J-193, AD-390).
+    nombre = r17_zip.nombre_del_zip(incluidas[0].codigo_asignatura, incluidas[0].nombre_asignatura)
     cabeceras = {
-        "Content-Disposition": f'attachment; filename="R017_{asignatura}_{periodo}.zip"',
+        "Content-Disposition": (f'attachment; filename="R017_{asignatura}_{periodo}.zip"; '
+                                f"filename*=UTF-8''{quote(nombre, safe='')}"),
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     }

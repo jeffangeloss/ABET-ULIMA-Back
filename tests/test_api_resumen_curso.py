@@ -409,11 +409,14 @@ def test_fr_002_el_zip_trae_solo_las_secciones_del_curso_pedido_con_su_r17_listo
     _publicar_y_declarar(api, "450002", "410", 99000301)
     _publicar_y_declarar(api, "450010", "410", 99000401)
     _publicar_y_declarar(api, "450002", "411", 99000311, declarar=False)
-    nombre = api.uno("SELECT nombre FROM abet.asignatura WHERE codigo = '450002'")
+    assert api.uno("SELECT nombre FROM abet.asignatura WHERE codigo = '450002'") == "Principios de Ingeniería Sostenible"
     respuesta = api.sesion(A.COORDINACION).get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"})
-    assert _entradas(respuesta) == [f"{A.PERIODO}/450002 {nombre}/Sección 410/R017_450002_410_{A.PERIODO}_PROVISIONAL.xlsx"]
+    assert _entradas(respuesta) == [f"410/R017_450002_410_{A.PERIODO}_PROVISIONAL.xlsx"]
     assert respuesta.headers["content-type"] == "application/zip"
-    assert respuesta.headers["content-disposition"] == f'attachment; filename="R017_450002_{A.PERIODO}.zip"'
+    # Esperado escrito a mano, sin nombre_del_zip(): «450002 PRINCIPIOS DE INGENIERÍA SOSTENIBLE.zip» con la Í en UTF-8.
+    assert respuesta.headers["content-disposition"] == (
+        f"attachment; filename=\"R017_450002_{A.PERIODO}.zip\"; "
+        "filename*=UTF-8''450002%20PRINCIPIOS%20DE%20INGENIER%C3%8DA%20SOSTENIBLE.zip")
     assert (respuesta.headers["cache-control"], respuesta.headers["x-content-type-options"]) == ("no-store", "nosniff")
 
 
@@ -424,7 +427,19 @@ def test_fr_002_la_ruta_19_trae_exactamente_las_secciones_con_listo_verdadero_de
     secciones = cliente.get("/api/avance", params={"periodo": A.PERIODO}).json()["secciones"]
     listas = [s["numero"] for s in secciones if s["asignatura"]["codigo"] == "450002" and s["r17"]["listo"]]
     entradas = _entradas(cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}))
-    assert listas == ["410"] and [e.split("/")[2] for e in entradas] == ["Sección 410"]
+    assert listas == ["410"] and [e.split("/")[0] for e in entradas] == ["410"]
+
+
+def test_fr_004_una_letra_fuera_de_latin_1_en_el_nombre_de_la_asignatura_da_200_con_filename_codificado(api: Any) -> None:
+    # Antes el nombre iba en filename y Starlette, que escribe las cabeceras en latin-1, respondía 500 con «Ő».
+    _publicar_y_declarar(api, "450002", "410", 99000301)
+    api.dueno.execute("UPDATE abet.asignatura SET nombre = %s WHERE codigo = '450002'", ("Curso Inventado Őrnagy",))
+    respuesta = api.sesion(A.COORDINACION).get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"})
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.headers["content-disposition"] == (
+        f"attachment; filename=\"R017_450002_{A.PERIODO}.zip\"; "
+        "filename*=UTF-8''450002%20CURSO%20INVENTADO%20%C5%90RNAGY.zip")
+    assert _entradas(respuesta) == [f"410/R017_450002_410_{A.PERIODO}_PROVISIONAL.xlsx"]
 
 
 def test_fr_006_un_zip_del_tamano_del_tope_se_entrega_y_uno_de_un_byte_mas_responde_413(
@@ -480,7 +495,9 @@ def test_fr_001_sin_periodo_la_ruta_19_usa_el_periodo_vigente(api: Any) -> None:
     cliente = api.sesion(A.COORDINACION)
     sin_periodo = cliente.get(ZIP, params={"asignatura": "450002"})
     assert api.ajustes.periodo_vigente == A.PERIODO
-    assert sin_periodo.headers["content-disposition"] == f'attachment; filename="R017_450002_{A.PERIODO}.zip"'
+    assert sin_periodo.headers["content-disposition"] == cliente.get(
+        ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}).headers["content-disposition"]
+    assert sin_periodo.headers["content-disposition"].startswith(f'attachment; filename="R017_450002_{A.PERIODO}.zip"; ')
     assert _entradas(sin_periodo) == _entradas(cliente.get(ZIP, params={"periodo": A.PERIODO, "asignatura": "450002"}))
 
 
