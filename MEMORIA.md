@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd, con `develop` integrado en 5f25f7e después de la fusión del PR #171 (la spec, 2026-12-15 13:40)
-- **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580), en `tasks.md` y `audit.md` (entrada del 2026-12-15 14:45). Antes: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35)
-- **En curso**: el PR #172 de `feat/024-entregables-por-so` hacia `develop`, con la 0.18.0, y el PR #156 del código del Front
-- **Siguiente paso**: la fusión de los dos PR, los PR de `develop` a `main` con el tag `v0.18.0` y Production comprobada, el Back antes que el Front (AD-406). Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson, y las decisiones D-118 a D-121 de Claudia León
+- **Rama de trabajo**: `docs/version-0180-en-production`, desde `develop` 19bbc34
+- **Versión publicada**: 0.18.0 del Back en Production desde el 2026-12-15 15:33 (35870db, PR #173 develop→main fusionado a las 15:32, tag y Release `v0.18.0`), con el Front 0.18.0 (05e21a1, PR #157, Release `v0.18.0`) desde el 2026-12-15 15:34. Sin migración: Neon principal sigue en Flyway 1.21. Antes estuvo la 0.17.0 (8d0f0b0, PR #169) desde el 2026-12-15 12:33
+- **Último cambio**: registro de la versión 0.18.0 en Production y T596 y T597 de la spec 024 (entrada del 2026-12-15 15:35). Antes: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580, entrada del 2026-12-15 14:45)
+- **En curso**: nada.
+- **Siguiente paso**: las respuestas de Claudia León a D-118 a D-121 de la spec 024 (los nombres exactos de las cuatro carpetas, la carpeta «Rúbricas», los `LEAME.txt` y quién sube el R-17 por SO), con las preguntas listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.1 en `main` con el PR #154 y el release `v0.17.1` sobre 3cacf9c, en Production desde el 2026-12-15 13:11), con su rama `feat/024-entregables-por-so` para el contrato de la spec 024.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.18.0 en `main` con el PR #157 y el Release `v0.18.0` sobre 05e21a1, en Production desde el 2026-12-15 15:34).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 15:35 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
+- Quién: Claude (sesión líder), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.18.0 del Back y del Front en Production, y `specs/024-entregables-por-so/tasks.md` marca T596 y T597.
+- Por qué: cierre de la publicación de la spec 024. `herramientas_neon/publicar_0180.sh develop` fusionó el PR #172 del Back (19bbc34, 15:11:15) y el PR #156 del Front (1829c8b, 15:11:28) después de su check `pruebas`, y `publicar_0180.sh main` fusionó el PR #173 del Back (35870db, 15:32:24) y, con el alias del Back sirviendo ese commit en READY, el PR #157 del Front (05e21a1, 15:33:13). `release.yml` creó los dos Release `v0.18.0` (15:32:34 y 15:33:24).
+- Lo que debe hacer, cómo se probó: `BACK=wt/back-humo FRONT=wt/front-humo bash herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"` sale con 0. Los dos alias sirven el `main` de su repositorio en READY y el JS publicado del Front trae «Descargar el .zip del SO». El OpenAPI de Production (`/api/openapi.json`) lista `so` en las rutas 7 (`/api/cargas/{carga_id}/r17.xlsx`), 19 (`/api/resumen-curso/r17.zip`) y 22 (`/api/resumen-curso/r18.xlsx`).
+- Lo que no debe hacer, cómo se probó: sin sesión, las rutas 7, 19 y 22 responden 401 con `so` y sin `so`, directo y por el Front; con un token inventado, `/api/activacion/consulta` y `/api/activacion` dan 410, sin cookies y con no-store; la página del Front trae Referrer-Policy no-referrer y frame-ancestors 'none'.
+- Correcciones: ninguna. P7 y P4 con una cuenta no se abrieron en Production, porque el navegador de la app no tenía sesión y la sesión no escribe contraseñas; el comportamiento con datos está probado en local (humos `humo_zip` y `humo_zip_por_so`) y en Blackboard Staging (T580).
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 14:45 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y la prueba en Staging de los .zip por SO (T580)
 - Quién: Claude (sesión líder), sin subagentes en el Back. La prueba en Staging la condujo la sesión en el navegador integrado con la sesión de Jefferson
