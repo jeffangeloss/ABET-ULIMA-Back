@@ -37,9 +37,10 @@
 #   la acción ocupa un renglón del R-18, a 15 puntos, y Excel corta sin avisar un renglón de más de 409 puntos, así que la ruta compone el
 #   recuadro de cada PI con r17.componer_recuadros(), como lo escribe el libro, y lo mide con cabe_en_el_renglon() de abet_carga/r18.py. 27
 #   líneas a 15 puntos, con la del rótulo del PI, miden 405 y caben. 28 miden 420 y no caben. La ruta 30 no mide, como la ruta 15.
-# - Escribe el análisis del curso una cuenta COORDINADOR activa con una fila de asignatura del curso en el periodo o con una fila
-#   de carrera cuya carrera es la de las cargas del curso, que es una sola (cambio de diseño 7, BR-R18-07). La fila de carrera
-#   de otra carrera que alcanza el curso por plan de estudios (app/permisos.py:66-72) lo lee y no lo firma.
+# - Escribe el análisis del curso solo una cuenta COORDINADOR activa con una fila de asignatura del curso en el periodo: cada
+#   coordinación de curso hace su R-18 con el consolidado de sus secciones (J-191, decisión de Jefferson del 2026-12-15, que
+#   enmienda el cambio de diseño 7). Una fila de carrera, sea la de la carrera de las cargas o la de otra carrera que alcanza el
+#   curso por su plan de estudios (app/permisos.py:66-72), lo lee y no lo firma.
 # - El tipo de cada PI sale del logro y la meta del curso, con resultados.en_meta() (abet_carga/resultados.py:57) y sin corte
 #   rojo. La foto del semáforo de la declaración es VERDE cuando llega a la meta y ROJO cuando no llega (cambio de diseño 4).
 # - La normalización del texto es app/rutas/mejora.py:183-199. Pasa a NFC (la forma normal compuesta de Unicode), cambia \r\n
@@ -100,16 +101,24 @@ Característica: Borrador y declaración del análisis del curso
     # como _VACIAR_LOS_DEMAS de la ruta 15 (app/rutas/mejora.py:141-144)
 
   @spec022 @corte1 @US-263
-  Escenario: Otra cuenta de la coordinación del curso lee el mismo borrador
-    Dado que "direccion.amb@example.invalid" guardó el borrador de 999001 en la versión 1
+  Escenario: La coordinación del curso lee su borrador en la ruta 29
+    Dado que "coordinacion.curso@example.invalid" guardó el borrador de 999001 en la versión 1
     Cuando "coordinacion.curso@example.invalid" pide la ruta 29 de 999001 en 2026-2
     Entonces borrador trae la versión 1 y los textos guardados en los PI 1.1 y 2.1, con sus listas de categorías vacías
     Y puede_editar es verdadero
 
+  # J-191 (2026-12-15). La coordinación de la carrera ve el R-18 del curso para otros fines y no lo escribe, así que la ruta 29 no
+  # le trae el borrador, como a la coordinación de otra carrera.
+  @spec022 @corte1 @US-265
+  Escenario: La coordinación de la carrera de las cargas no recibe el borrador del curso
+    Dado que "coordinacion.curso@example.invalid" guardó el borrador de 999001 en la versión 1
+    Cuando "direccion.amb@example.invalid" pide la ruta 29 de 999001 en 2026-2
+    Entonces borrador es nulo y puede_editar es falso
+
   @spec022 @corte1 @US-263
   Escenario: Un guardado con una versión vieja responde 409 con el borrador vigente
     Dado que el borrador de 999001 está en la versión 2
-    Cuando "direccion.amb@example.invalid" envía la ruta 30 con versión 1 y un texto distinto en la causa del PI 2.1
+    Cuando "coordinacion.curso@example.invalid" envía la ruta 30 con versión 1 y un texto distinto en la causa del PI 2.1
     Entonces la respuesta es 409 con el detail «Otra pestaña guardó un texto más reciente.»
     Y la respuesta trae el borrador de la versión 2
     Y abet.r18_borrador_pi no cambia
@@ -288,7 +297,7 @@ Característica: Borrador y declaración del análisis del curso
   @spec022 @corte1 @US-264
   Escenario: Un guardado que confirma mientras la declaración espera deja un 409 y no un 500
     Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el borrador completo está en la versión 3
-    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y la versión 3 mientras "direccion.amb@example.invalid" guarda con la ruta 30 la versión 4
+    Cuando "coordinacion.curso@example.invalid" declara con la ruta 31 y la versión 3 mientras otra pestaña suya guarda con la ruta 30 la versión 4
     Entonces la respuesta es 409 con el detail «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.»
     Y la respuesta trae el borrador de la versión 4
     Y abet.r18_declaracion no trae filas de 999001
@@ -371,7 +380,6 @@ Característica: Borrador y declaración del análisis del curso
     Ejemplos:
       | cuenta                               |
       | coordinacion.curso@example.invalid   |
-      | direccion.amb@example.invalid        |
 
   @spec022 @corte1 @US-264
   Escenario: Una declaración que la API deja pasar y el CHECK rechaza sale como 422 con un registro sin datos
@@ -383,7 +391,7 @@ Característica: Borrador y declaración del análisis del curso
     Y abet.r18_declaracion no trae filas de 999001
 
   @spec022 @corte1 @US-265
-  Esquema del escenario: La coordinación con el curso en su alcance guarda el borrador y declara
+  Esquema del escenario: La coordinación del curso guarda el borrador y declara
     Dado que las tres secciones de 999001 tienen el R-17 completo en 2026-2 y el curso tiene el borrador completo en la versión 1
     Cuando "<cuenta>" envía <ruta>
     Entonces la respuesta es <respuesta>
@@ -392,9 +400,7 @@ Característica: Borrador y declaración del análisis del curso
     Ejemplos:
       | cuenta                               | ruta                                         | respuesta           | tabla                | columna           |
       | coordinacion.curso@example.invalid   | la ruta 30 con versión 1 y el PI 1.1         | 200 con versión 2   | abet.r18_borrador    | actualizado_por   |
-      | direccion.amb@example.invalid        | la ruta 30 con versión 1 y el PI 1.1         | 200 con versión 2   | abet.r18_borrador    | actualizado_por   |
       | coordinacion.curso@example.invalid   | la ruta 31 con versión 1                     | 201                 | abet.r18_declaracion | declarada_por     |
-      | direccion.amb@example.invalid        | la ruta 31 con versión 1                     | 201                 | abet.r18_declaracion | declarada_por     |
 
   @spec022 @corte1 @US-265
   Esquema del escenario: El profesor recibe 403 aunque su cuerpo no sea JSON
@@ -431,33 +437,42 @@ Característica: Borrador y declaración del análisis del curso
     Cuando "coordinacion.curso@example.invalid" envía <ruta> y, antes de que la ruta devuelva el cuerpo, el dueño de la base cambia su fila de asignatura 999001 por una fila de carrera IND
     Entonces la respuesta es 403 con el detail «El curso no está a su cargo.»
     Y abet.r18_borrador y abet.r18_declaracion no cambian
-    # con la fila de carrera IND la cuenta sigue viendo 999001 por el plan de estudios de IND y ya no lo escribe, porque sus cargas son de AMB
+    # con la fila de carrera IND la cuenta sigue viendo 999001 por el plan de estudios de IND y ya no lo escribe, porque una fila de carrera no firma el análisis del curso (J-191)
 
     Ejemplos:
       | ruta                  |
       | la ruta 30            |
       | la ruta 31            |
 
+  # J-191 (2026-12-15). Cada coordinación de curso hace su R-18. La coordinación de la carrera de las cargas solo lo ve, como la de otra
+  # carrera que alcanza el curso por su plan de estudios.
   @spec022 @corte1 @US-265
-  Esquema del escenario: La coordinación de otra carrera que alcanza el curso por su plan de estudios no lo firma
-    Dado que "direccion.ind@example.invalid" tiene una fila de carrera IND, y las cargas de 999001 en 2026-2 son de AMB
+  Esquema del escenario: La coordinación de una carrera no firma el análisis del curso, aunque sea la carrera de sus cargas
+    Dado que "<cuenta>" tiene una fila de carrera <carrera>, y las cargas de 999001 en 2026-2 son de AMB
     Y que las tres secciones de 999001 tienen el R-17 completo y el borrador está en la versión 1
     Cuando envía <ruta> para 999001 en 2026-2 con una versión y un cuerpo válidos
     Entonces la respuesta es 403 con el detail «El curso no está a su cargo.»
     Y abet.r18_borrador y abet.r18_declaracion no cambian
 
     Ejemplos:
-      | ruta                  |
-      | la ruta 30            |
-      | la ruta 31            |
+      | cuenta                          | carrera | ruta                  |
+      | direccion.amb@example.invalid   | AMB     | la ruta 30            |
+      | direccion.amb@example.invalid   | AMB     | la ruta 31            |
+      | direccion.ind@example.invalid   | IND     | la ruta 30            |
+      | direccion.ind@example.invalid   | IND     | la ruta 31            |
 
   @spec022 @corte1 @US-265
-  Escenario: La coordinación de otra carrera ve el curso en la ruta 29 y no lo edita
-    Dado que "direccion.ind@example.invalid" tiene una fila de carrera IND, y las cargas de 999001 en 2026-2 son de AMB
+  Esquema del escenario: La coordinación de una carrera ve el curso en la ruta 29 y no lo edita
+    Dado que "<cuenta>" tiene una fila de carrera <carrera>, y las cargas de 999001 en 2026-2 son de AMB
     Y que las tres secciones de 999001 tienen el R-17 completo
     Cuando pide la ruta 29 de 999001 en 2026-2
     Entonces la respuesta es 200 con listo verdadero y puede_editar falso
-    # BR-R18-07 y J-170, cambio de diseño 7. La lectura sigue el alcance de app/permisos.py:66-72 y la escritura exige la carrera de las cargas
+    # J-191 enmienda BR-R18-07 y J-170. La lectura sigue el alcance de app/permisos.py:66-72 y la escritura exige la fila de asignatura
+
+    Ejemplos:
+      | cuenta                          | carrera |
+      | direccion.amb@example.invalid   | AMB     |
+      | direccion.ind@example.invalid   | IND     |
 
   @spec022 @corte1 @US-265
   Esquema del escenario: Sin sesión las rutas del análisis del curso responden 401

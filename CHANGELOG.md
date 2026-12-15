@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.15.1] - 2026-12-15
+
+### Cambiado
+
+- Solo la coordinación del curso, con su fila de asignatura y periodo, guarda el borrador y declara el análisis del R-18 (decisión de Jefferson del 2026-12-15, J-191 de la spec 022, que enmienda J-170, AD-343, FR-152, SC-106 y BR-ACCESO-27). La coordinación de la carrera, también la de la carrera de las cargas, ve el curso en la ruta 29 con `puede_editar` falso y sin el borrador, y las rutas 30 y 31 le responden 403 «El curso no está a su cargo.». Cada coordinación de curso hace su R-18 con el consolidado de todas sus secciones. La siembra del humo de la 022 (`db/datos/humo_022_inventado.sql`) da a `coordinacion.curso@example.invalid` también el curso 999002, y el texto R22-034 de `specs/020-textos-sin-ia/textos.md` pasa a «Solo la coordinación del curso escribe este análisis.».
+
 ## [0.15.0] - 2026-12-14
 
 ### Cambiado

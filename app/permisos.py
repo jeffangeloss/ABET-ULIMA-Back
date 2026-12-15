@@ -117,8 +117,8 @@ LEFT JOIN abet.asignatura a ON a.asignatura_id = ca.asignatura_id
 WHERE u.usuario_id = %s
 GROUP BY u.rol
 """
-# Una cuenta COORDINADOR activa escribe el análisis de un curso con una fila de asignatura del curso y el periodo, o con una fila de
-# carrera igual a la carrera de las cargas PUBLICADA del curso en el periodo, siempre que esa carrera sea una sola (AD-343).
+# Solo una cuenta COORDINADOR activa con una fila de asignatura del curso y el periodo escribe el análisis del curso (AD-343,
+# enmendada por J-191 el 2026-12-15). Una fila de carrera, también la de la carrera de las cargas, solo lo lee.
 _ESCRIBE_EL_CURSO = """
 SELECT 1
 FROM acceso.usuario_autorizado u
@@ -126,14 +126,7 @@ JOIN acceso.coordinacion_alcance ca ON ca.usuario_id = u.usuario_id
 JOIN abet.periodo pe                ON pe.codigo = %(periodo)s
 JOIN abet.asignatura a              ON a.codigo = %(asignatura)s
 WHERE u.usuario_id = %(usuario)s AND u.activo AND u.rol = 'COORDINADOR'
-  AND ((ca.asignatura_id = a.asignatura_id AND ca.periodo_id = pe.periodo_id)
-       OR (ca.carrera_id IS NOT NULL
-           AND EXISTS (SELECT 1 FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
-                       WHERE s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id
-                         AND c.estado = 'PUBLICADA' AND c.carrera_id = ca.carrera_id)
-           AND NOT EXISTS (SELECT 1 FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
-                           WHERE s.periodo_id = pe.periodo_id AND s.asignatura_id = a.asignatura_id
-                             AND c.estado = 'PUBLICADA' AND c.carrera_id <> ca.carrera_id)))
+  AND ca.asignatura_id = a.asignatura_id AND ca.periodo_id = pe.periodo_id
 """
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
@@ -250,12 +243,12 @@ def puede_declarar(conexion: Connection[Any], usuario_id: int, seccion_id: int) 
 
 
 def puede_analizar_curso(conexion: Connection[Any], usuario_id: int, periodo: str, asignatura: str) -> bool:
-    """Si el usuario escribe el borrador y la declaración del análisis del curso en el periodo (spec 022, AD-343, BR-R18-07).
+    """Si el usuario escribe el borrador y la declaración del análisis del curso en el periodo (spec 022, AD-343 y J-191).
 
-    Escribe una cuenta COORDINADOR activa con una fila de asignatura del curso y del periodo, o con una fila de carrera que es la
-    carrera de las cargas PUBLICADA del curso, que debe ser una sola. La fila de carrera de otra carrera que alcanza el curso por su
-    plan de estudios lo lee con puede_leer() y no lo firma, y el profesor nunca escribe, aunque dicte una sección del curso. Un curso
-    sin cargas publicadas no lo escribe ninguna fila de carrera. periodo y asignatura son los códigos que la ruta ya validó.
+    Escribe solo una cuenta COORDINADOR activa con una fila de asignatura del curso y del periodo: cada coordinación de curso hace
+    su R-18 con todas sus secciones (J-191, 2026-12-15). Una fila de carrera, también la de la carrera de las cargas, lo lee con
+    puede_leer() y no lo firma, y el profesor nunca escribe, aunque dicte una sección del curso. periodo y asignatura son los
+    códigos que la ruta ya validó.
     """
     parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura}
     with conexion.transaction():
