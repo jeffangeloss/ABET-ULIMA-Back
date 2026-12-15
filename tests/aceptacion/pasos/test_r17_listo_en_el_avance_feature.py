@@ -11,6 +11,8 @@ localhost:5432.
   armar un plan de siete PI. Desde BR-R17-08 (2026-12-06) las mediciones ya no cuentan, porque la tabla se amplía.
 - El tercer escenario compara la ruta 17 con la ruta 7 y con la ruta 19, que llegó con T023 de la spec 012. Una respuesta
   distinta del 200 de la ruta 19 hace fallar el escenario, y ya no se omite la mitad del .zip.
+- Desde la enmienda del 2026-12-15 cada entrada del .zip es «NNN/R017_….xlsx», con la sección en la raíz, y el
+  número se lee del comienzo de la entrada.
 """
 
 from __future__ import annotations
@@ -200,7 +202,7 @@ def _las_del_zip(ctx: Escenario) -> None:
     zip_ = ctx.extras["ruta_19"]
     assert zip_.status_code == 200, zip_.text
     entradas = zipfile.ZipFile(io.BytesIO(zip_.content)).namelist()
-    del_zip = {m["numero"] for m in (re.search(r"Sección (?P<numero>[0-9]+)/", e) for e in entradas) if m}
+    del_zip = {m["numero"] for m in (re.match(r"(?P<numero>[0-9]+)/R017_", e) for e in entradas) if m}
     assert del_zip == listas, (del_zip, listas)
 
 

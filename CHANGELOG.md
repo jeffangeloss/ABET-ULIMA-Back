@@ -2,6 +2,13 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.17.0] - 2026-12-15
+
+### Cambiado
+
+- El .zip de los R-17 del curso (ruta 19, `GET /api/resumen-curso/r17.zip`) sigue el formato del Portafolio de Medición que pide Claudia León en su correo del 2026-12-14 (enmienda del 2026-12-15 de la spec 012, D-62 cerrada). Su raíz trae una carpeta por sección, nombrada solo con su número, con su R-17 dentro, como `410/R017_450002_410_2026-2_PROVISIONAL.xlsx`, y ya no lleva la carpeta del periodo ni la del curso, porque la coordinación lo sube con «Cargar paquete ZIP» estando dentro de la carpeta del curso. Antes cada entrada era `2026-2/450002 Principios de Ingeniería Sostenible/Sección 410/…`.
+- El .zip se llama como la carpeta del curso, con el código y el nombre en mayúsculas, como «450002 PRINCIPIOS DE INGENIERÍA SOSTENIBLE.zip». La cabecera `Content-Disposition` lleva ese nombre en `filename*=UTF-8''…` y conserva `filename="R017_CODIGO_AAAA-C.zip"`, solo ASCII, para un navegador o un Front anterior (J-193). El nombre se limpia de los caracteres que un archivo no admite, pasa a mayúsculas y se corta a 100 caracteres sin cortar el código.
+
 ## [0.16.0] - 2026-12-15
 
 ### Agregado

@@ -25,6 +25,7 @@ import re
 import sys
 import zipfile
 from typing import Any
+from urllib.parse import unquote
 
 import pytest
 from openpyxl import load_workbook
@@ -45,7 +46,7 @@ PERIODO = "2026-1"
 RUTA = "/api/resumen-curso/r17.zip"
 NIVELES = (1, 2, 4, 3)
 OCHO_CIFRAS = re.compile(r"(?<![0-9])[0-9]{8}(?![0-9])")
-SECCION_DE_LA_ENTRADA = re.compile(r"^[^/]+/[^/]+/Sección (?P<numero>[0-9]+)/[^/]+\.xlsx$")
+SECCION_DE_LA_ENTRADA = re.compile(r"^(?P<numero>[0-9]+)/[^/]+\.xlsx$")
 
 
 @scenario(FEATURE, "El .zip trae un R-17 por cada sección con su R-17 listo")
@@ -142,7 +143,7 @@ def _numeros(entradas: list[str]) -> list[str]:
     numeros = []
     for entrada in entradas:
         coincidencia = SECCION_DE_LA_ENTRADA.match(entrada)
-        assert coincidencia is not None, f"la entrada «{entrada}» no tiene la forma AAAA-C/CURSO/Sección NNN/R-17.xlsx"
+        assert coincidencia is not None, f"la entrada «{entrada}» no tiene la forma NNN/R-17.xlsx"
         numeros.append(coincidencia["numero"])
     return numeros
 
@@ -376,16 +377,27 @@ def _200(ctx: Escenario) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
 
 
-@then(parsers.re(r"la respuesta es 200 y su nombre es (?P<nombre>\S+)"))
+def _nombre_en_filename_estrella(ctx: Escenario) -> str:
+    """El nombre que la cabecera entrega en filename*, decodificado de UTF-8 según RFC 5987."""
+    cabecera = ctx.respuesta.headers["content-disposition"]
+    coincidencia = re.fullmatch(r'attachment; filename="[^"]+"; filename\*=UTF-8\'\'(?P<n>[A-Za-z0-9%._-]+)', cabecera)
+    assert coincidencia is not None, cabecera
+    return unquote(coincidencia["n"], errors="strict")
+
+
+@then(parsers.re(r"la respuesta es 200 y su nombre es «(?P<nombre>[^»]+)»"))
 def _200_y_su_nombre(ctx: Escenario, nombre: str) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
-    assert ctx.respuesta.headers["content-disposition"] == f'attachment; filename="{nombre}"'
+    assert _nombre_en_filename_estrella(ctx) == nombre
 
 
-@then(parsers.re(r"la cabecera Content-Disposition trae attachment y el nombre (?P<nombre>\S+)"))
-def _content_disposition(ctx: Escenario, nombre: str) -> None:
-    assert ctx.respuesta.headers["content-disposition"] == f'attachment; filename="{nombre}"'
-    assert nombre.isascii(), "el nombre del .zip es solo ASCII (FR-004)"
+@then(parsers.re(r"la cabecera Content-Disposition trae attachment, filename (?P<respaldo>\S+) y filename\* con «(?P<nombre>[^»]+)» en UTF-8"))
+def _content_disposition(ctx: Escenario, respaldo: str, nombre: str) -> None:
+    assert respaldo.isascii(), "el respaldo del .zip es solo ASCII (FR-004)"
+    cabecera = ctx.respuesta.headers["content-disposition"]
+    assert cabecera.startswith(f'attachment; filename="{respaldo}"; filename*=UTF-8\'\''), cabecera
+    assert _nombre_en_filename_estrella(ctx) == nombre
+    assert cabecera.isascii()
 
 
 @then("las cabeceras traen Cache-Control no-store y X-Content-Type-Options nosniff")
@@ -430,7 +442,6 @@ def _sin_consultas(ctx: Escenario) -> None:
 def _dos_entradas_en_orden(ctx: Escenario) -> None:
     entradas = _el_zip(ctx).namelist()
     assert _numeros(entradas) == ["701", "702"], entradas
-    assert all(entrada.startswith(f"{PERIODO}/5643 Química General/Sección ") for entrada in entradas), entradas
 
 
 @then(parsers.re(rf"(?P<correo>{CORREO}) recibe el \.zip de (?P<asignatura>[0-9]+) en (?P<periodo>[0-9]{{4}}-[0-9]) con la 701 y la 702"))
@@ -495,11 +506,12 @@ def _sin_comparar_bytes(ctx: Escenario) -> None:
         assert _valores(primera.read(nombre)) == _valores(segunda.read(nombre)), nombre
 
 
-@then("ninguna entrada trae un correo, «Profesor Inventado» ni un número de ocho cifras")
+@then("ningún nombre de entrada ni el nombre del .zip traen un correo, «Profesor Inventado» ni un número de ocho cifras")
 def _entradas_sin_datos_de_personas(ctx: Escenario) -> None:
     entradas = _el_zip(ctx).namelist()
     assert entradas, "el .zip no trae entradas, la prueba no revisaría nada"
-    for entrada in entradas:
+    nombre_del_zip = unquote(re.search(r"filename\*=UTF-8''(?P<n>\S+)$", ctx.respuesta.headers["content-disposition"])["n"])
+    for entrada in [*entradas, nombre_del_zip, ctx.respuesta.headers["content-disposition"]]:
         assert "@" not in entrada and "Profesor Inventado" not in entrada and not OCHO_CIFRAS.search(entrada), entrada
     # Los nombres de los profesores siguen solo en D10 de cada libro (BR-R17-14), y la ruta 7 ya los entrega.
     zip_ = _el_zip(ctx)
@@ -509,9 +521,10 @@ def _entradas_sin_datos_de_personas(ctx: Escenario) -> None:
 
 @then(parsers.re(r"la 701 lleva una sola carpeta «(?P<carpeta>[^»]+)»"))
 def _una_sola_carpeta(ctx: Escenario, carpeta: str) -> None:
-    de_la_701 = [e for e in _el_zip(ctx).namelist() if f"/{carpeta}/" in e]
+    entradas = _el_zip(ctx).namelist()
+    de_la_701 = [e for e in entradas if e.startswith(f"{carpeta}/")]
     assert len(de_la_701) == 1, de_la_701
-    assert [e.split("/")[2] for e in _el_zip(ctx).namelist()].count(carpeta) == 1
+    assert [e.split("/")[0] for e in entradas].count(carpeta) == 1
 
 
 # Entonces, la transacción y el registro

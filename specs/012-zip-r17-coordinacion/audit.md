@@ -34,7 +34,7 @@ Cada título se compara con el `@scenario` de su archivo de pasos o con el títu
 | Archivo `.feature` | Historia | Escenarios | Prueba |
 | --- | --- | --- | --- |
 | `descarga_del_zip.feature` | US-109 | «El .zip trae un R-17 por cada sección con su R-17 listo»; «Cada entrada es el mismo R-17 que entrega la ruta 7»; «Una sección sin R-17 listo se omite sin fallar el .zip»; «Sin ninguna sección en el .zip la respuesta es el mismo 409»; «Una coordinación sin alcance sobre el curso no recibe sus R-17 listos»; «Sin periodo la ruta usa el periodo vigente»; «La ruta responde 401, 403 y 422 antes de leer la base»; «Un .zip más grande que el tope responde 413»; «La descarga es de solo lectura y deja una línea en el registro sin datos de personas»; «Un error de la base aborta toda la descarga» | `test_descarga_del_zip_feature.py` |
-| `carpetas_del_zip.feature` | US-110 | «La entrada lleva el periodo, el curso y la sección, y el nombre del R-17 de la ruta 7»; «El nombre de la asignatura se limpia para que sea una carpeta válida»; «Un nombre largo se corta sin perder el código» | `test_carpetas_del_zip_feature.py` |
+| `carpetas_del_zip.feature` | US-110 | «La entrada lleva el periodo, el curso y la sección, y el nombre del R-17 de la ruta 7» (título enmendado el 2026-12-15); «El nombre de la asignatura se limpia para que sea una carpeta válida» (título enmendado el 2026-12-15); «Un nombre largo se corta sin perder el código» | `test_carpetas_del_zip_feature.py` |
 | `carpetas_del_zip.feature` | US-110 | «Dos descargas traen los mismos nombres en el mismo orden»; «Un R-17 definitivo lleva el nombre sin sufijo»; «Ninguna carpeta ni archivo trae datos de personas» | `test_descarga_del_zip_feature.py`, porque piden la ruta 19 entera |
 | `r17_listo_en_el_avance.feature` | US-111 | «Cada sección trae listo y motivo»; «Una carga que no cabe en la plantilla trae SUPERA_PLANTILLA»; «La ruta 17, la ruta 7 y la ruta 19 coinciden»; «La comprobación no arma libros ni suma datos de personas» | `test_r17_listo_en_el_avance_feature.py` |
 | `pantalla_zip_en_p7.feature` | US-112 | «El bloque del curso cuenta los R-17 listos y ofrece el botón»; «Cada sección sin R-17 listo dice por qué»; «El botón descarga el .zip con su nombre y se deshabilita mientras espera»; «Un 409 o un 413 de la ruta 19 se muestra con su detalle»; «P7 dice dónde y cómo subir el .zip»; «Con R-17 provisionales P7 avisa que el provisional se borra a mano»; «Con los R-17 listos definitivos P7 omite el aviso de provisionales»; «Un curso sin R-17 listo no ofrece el botón»; «El profesor no ve el botón» | Vitest `tests/spec012/zip_en_p7.test.tsx` del Front (`@delegado_a_vitest`) |
@@ -86,3 +86,44 @@ Las pruebas del Back corren en clústeres desechables de PostgreSQL, nunca en `l
 - La franja de provisionales de P7 aparece siempre mientras todos los conjuntos de reglas sigan en BORRADOR, hallazgo menor de la revisión del 2026-12-02 que la §15.4 de `docs/01-arquitectura/frontend.md` del Front ya anota.
 - Antes de fusionar, la rama resuelve sus choques con la spec 011 si esa se fusiona primero (J-81), y vuelve a correr la suite completa con `ABET_FRONT_RAIZ`.
 - T003 (D-61 a D-65 con Claudia León y la Secretaría Académica), T004, T005, T070 y T072 son de Jefferson.
+
+## Enmienda del 2026-12-15 (formato del Portafolio, T084)
+
+Esta sección cruza la enmienda del 2026-12-15 con sus escenarios y pruebas, sin reescribir las tablas de arriba, que quedan como la auditoría del 2026-12-04. Dos títulos de `carpetas_del_zip.feature` cambian. «La entrada lleva el periodo, el curso y la sección, y el nombre del R-17 de la ruta 7» pasa a «La entrada lleva solo la sección y el nombre del R-17 de la ruta 7», y «El nombre de la asignatura se limpia para que sea una carpeta válida» pasa a «El nombre de la asignatura se limpia para que sea un nombre de archivo válido». Las filas de arriba conservan el título anterior (título enmendado el 2026-12-15).
+
+**Comando**: `ABET_FRONT_RAIZ=../front-zip uv run --frozen --no-build pytest -q -rfE -p no:cacheprovider`, la misma orden sobre los archivos de la spec 012 en dos llamadas (sin mezclar `tests/` con `tests/aceptacion/pasos/`), `scripts/matriz_cumplimiento.py --front ../front-zip --comprobar`, `bash scripts/preflight.sh`, y en el Front `npx tsc --noEmit`, `npx vitest run`, `npm run build`, `bash scripts/preflight.sh` y el humo `npx playwright test e2e/humo_zip.spec.ts` contra `scripts/api_local.sh --sin-https --quimica`.  
+**Resultado**: corrida del 2026-12-15 sobre `feat/zip-formato-portafolio` del Back y del Front, desde `develop` 474c194 y dfd6682.
+
+| Conjunto | Historias | Escenarios | Casos | Con prueba | Huecos |
+| --- | --- | --- | --- | --- | --- |
+| Spec 012 tras la enmienda | 4 | 33 | 48 | 33 | 0 |
+
+| Archivo `.feature` | Historia | Escenarios nuevos o enmendados | Prueba |
+| --- | --- | --- | --- |
+| `descarga_del_zip.feature` | US-109 | «El .zip trae un R-17 por cada sección con su R-17 listo» y «Sin periodo la ruta usa el periodo vigente», con la cabecera `filename` y `filename*` y el nombre «5643 QUÍMICA GENERAL.zip» | `test_descarga_del_zip_feature.py` |
+| `carpetas_del_zip.feature` | US-110 | «La entrada lleva solo la sección y el nombre del R-17 de la ruta 7», «El .zip se llama como la carpeta del curso, en mayúsculas», «Las secciones van en la raíz del .zip en orden de número», «El nombre de la asignatura se limpia para que sea un nombre de archivo válido» (6 ejemplos) y «Un nombre largo se corta sin perder el código» | `test_carpetas_del_zip_feature.py`, sin base |
+| `carpetas_del_zip.feature` | US-110 | «Ninguna carpeta ni archivo trae datos de personas», con una sola carpeta «701» | `test_descarga_del_zip_feature.py` |
+| `r17_listo_en_el_avance.feature` | US-111 | «La ruta 17, la ruta 7 y la ruta 19 coinciden», sin cambio de texto, con el paso que lee el número de sección del comienzo de cada entrada | `test_r17_listo_en_el_avance_feature.py` |
+| `pantalla_zip_en_p7.feature` | US-112 | «El botón descarga el .zip con su nombre y se deshabilita mientras espera», «Un nombre de la cabecera que no cumple la lista cerrada no se usa» (5 ejemplos) y «P7 dice dónde y cómo subir el .zip» | Vitest `tests/spec012/zip_en_p7.test.tsx` del Front, con `it.each` del título exacto |
+| `pantalla_zip_en_p7.feature` | US-112 | «El humo descarga el .zip desde P7» | Playwright `e2e/humo_zip.spec.ts` del Front |
+
+| Repositorio | Comando | Resultado |
+| --- | --- | --- |
+| Back | Suite completa con `ABET_FRONT_RAIZ=../front-zip` | 1 failed, 4954 passed y 20 skipped en 1073,55 s. La falla era el paso de «La ruta 17, la ruta 7 y la ruta 19 coinciden», que todavía leía «Sección NNN/», y tras leer «NNN/R017_» su archivo da 4 passed en 3,03 s |
+| Back | `tests/test_api_resumen_curso.py` y `tests/test_r17_zip.py` | 137 passed en 27,18 s, después de fijar a mano el `filename*` esperado de 450002 |
+| Back | `test_carpetas_del_zip_feature.py`, `test_descarga_del_zip_feature.py` y `test_matriz_cumplimiento_feature.py` | 70 passed en 123,32 s |
+| Back | `scripts/matriz_cumplimiento.py --front ../front-zip --comprobar` | 32 historias, 242 escenarios, 166 reglas, 10 pendientes con su razón y 0 huecos, con BR-R17-15 en 18 escenarios después de regenerar `cumplimiento.md` |
+| Back | `bash scripts/preflight.sh` | Sin fallas |
+| Front | `npx tsc --noEmit` y `npm run build` | Sin errores |
+| Front | `npx vitest run` | 111 archivos, 1513 pruebas aprobadas y 1 pendiente |
+| Front | `bash scripts/preflight.sh` | Sin fallas |
+| Front | `npx playwright test e2e/humo_zip.spec.ts` | 5 passed con una base recién armada, el archivo «5643 QUÍMICA GENERAL.zip» y las entradas `701/R017_5643_701_2026-1_PROVISIONAL.xlsx` y `702/R017_5643_702_2026-1_PROVISIONAL.xlsx` |
+
+| Criterio | Estado al 2026-12-15 | Evidencia o razón |
+| --- | --- | --- |
+| SC-002 | Cumplido | El humo descarga desde P7 el .zip «5643 QUÍMICA GENERAL.zip» con las entradas de la 701 y la 702 en su carpeta y sin la 703 ni la 704 |
+| SC-004 | Pendiente de Jefferson (T080) | La subida en Staging de un .zip sin carpeta raíz dentro de una carpeta «5643 QUÍMICA GENERAL» que ya tiene la «701» |
+
+Revisaron el cambio Codex (gpt-6.2-sol, solo lectura), un revisor de Claude sobre su informe y tres revisores de Claude, de coherencia, pruebas y redacción, con un verificador cada uno. Sus hallazgos confirmados se corrigen en la misma rama. La lista cerrada del Front pasa a la letra de J-193, con un nombre de un carácter, «(» al comienzo y el tope de 100 caracteres, y lee los parámetros de la cabecera enteros. La prueba de la cabecera fija a mano el nombre esperado, y el humo deja de exigir la marca UTF-8 en entradas que ahora son ASCII. Un mutante de cada guarda de `nombreDelZip` (sin «..», sin NFC, sin el tope, sin leer las comillas y con `filename` antes que `filename*`) hace fallar al menos una prueba.
+
+Pendientes de la enmienda. T080 y T085 son de Jefferson. D-116 (el R-18 y las carpetas de la encuesta, del plan y de las rúbricas) y D-117 (un .zip por SO) siguen con su valor provisional. Un nombre con una letra fuera de la lista de J-193, como «Ç», o con «¿» sale en `filename*`, y P7 lo guarda con el respaldo `R017_CODIGO_AAAA-C.zip`.

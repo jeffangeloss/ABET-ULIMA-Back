@@ -33,10 +33,26 @@ Característica: P7 ofrece el .zip de los R-17 del curso
 
   @spec012 @US-112 @delegado_a_vitest
   Escenario: El botón descarga el .zip con su nombre y se deshabilita mientras espera
-    Dado la respuesta de la ruta 19 con un .zip y el nombre R017_5643_2026-1.zip, demorada en la prueba
+    Dado la respuesta de la ruta 19 con un .zip, filename R017_5643_2026-1.zip y filename* con «5643 QUÍMICA GENERAL.zip», demorada en la prueba
     Cuando la coordinación pulsa «Descargar los R-17 del curso (.zip)»
     Entonces el botón queda deshabilitado con «Preparando el .zip…» (propuesta)
-    Y al llegar la respuesta P7 guarda el archivo R017_5643_2026-1.zip y vuelve a habilitar el botón
+    Y al llegar la respuesta P7 guarda el archivo «5643 QUÍMICA GENERAL.zip» y vuelve a habilitar el botón
+  # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). La respuesta traía solo el nombre R017_5643_2026-1.zip y P7 guardaba ese
+  # archivo.
+
+  @spec012 @US-112 @delegado_a_vitest
+  Esquema del escenario: Un nombre de la cabecera que no cumple la lista cerrada no se usa
+    Dado la respuesta de la ruta 19 de 5643 en 2026-1 con la cabecera <cabecera>
+    Cuando la coordinación pulsa «Descargar los R-17 del curso (.zip)»
+    Entonces P7 guarda el archivo <guardado>
+
+    Ejemplos:
+      | cabecera                                                                  | guardado                 |
+      | attachment; filename="R017_5643_2026-1.zip"                               | R017_5643_2026-1.zip     |
+      | attachment; filename="R017_5643_2026-1.zip"; filename*=UTF-8''..%2F..%2Fx.zip | R017_5643_2026-1.zip |
+      | attachment; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.exe            | R017_5643_2026-1.zip     |
+      | attachment; filename*=UTF-8''5643%20QU%E0%A4%A                            | R017_5643_2026-1.zip     |
+      | attachment; filename*=UTF-8''5643%5CQU%C3%8DMICA.zip                      | R017_5643_2026-1.zip     |
 
   @spec012 @US-112 @delegado_a_vitest
   Escenario: Un 409 o un 413 de la ruta 19 se muestra con su detalle
@@ -51,7 +67,10 @@ Característica: P7 ofrece el .zip de los R-17 del curso
   Escenario: P7 dice dónde y cómo subir el .zip
     Dado la respuesta de la ruta 17 con la 701 de 5643 con r17 listo
     Cuando la coordinación abre P7 en 2026-1
-    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.» (propuesta)
+    Entonces junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.» (propuesta)
+  # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El texto decía «Suba el .zip en el Portafolio de Medición del curso de
+  # coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para
+  # sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.».
     Y no trae ningún enlace mientras D-63 siga abierta
 
   @spec012 @US-112 @delegado_a_vitest
@@ -84,5 +103,7 @@ Característica: P7 ofrece el .zip de los R-17 del curso
   Escenario: El humo descarga el .zip desde P7
     Dado el clúster desechable de scripts/api_local.sh con la siembra de Química y la 701 y la 702 con su R-17 listo
     Cuando coordinador.quimica@example.invalid entra, abre P7 en 2026-1 y pulsa «Descargar los R-17 del curso (.zip)»
-    Entonces el navegador guarda R017_5643_2026-1.zip en una carpeta temporal fuera del repositorio
-    Y sus entradas son las de la 701 y la 702 dentro de «2026-1/5643 Química General/»
+    Entonces el navegador guarda «5643 QUÍMICA GENERAL.zip» en una carpeta temporal fuera del repositorio
+    Y sus entradas son las de la 701 y la 702 en las carpetas «701/» y «702/» de su raíz
+  # Enmienda del 2026-12-15 (pedido de Claudia León, D-62 cerrada). El navegador guardaba R017_5643_2026-1.zip y las entradas iban dentro de
+  # «2026-1/5643 Química General/».
