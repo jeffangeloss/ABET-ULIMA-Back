@@ -13,6 +13,7 @@ import logging
 import re
 import sys
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -94,6 +95,28 @@ def _sin_so(monkeypatch: pytest.MonkeyPatch, so_ausente: int, *cargas: int) -> N
         return real(conexion, carga_id, carpeta, *args, **kwargs)
 
     monkeypatch.setattr(r17, "generar", generar)
+
+
+def _plan_de_industrial(api: Any, sos: tuple[int, ...], pis: tuple[str, ...]) -> None:
+    """Suma a 999001 el plan de Industrial en 2026-2 con esos SO y PI, sin cargas de esa carrera (como la unión entre carreras)."""
+    asignatura = int(api.uno("SELECT asignatura_id FROM abet.asignatura WHERE codigo = '999001'"))
+    api.dueno.execute(
+        "INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id)"
+        " SELECT pe.periodo_id, cv.carrera_id, cv.catalogo_version_id FROM abet.periodo pe, abet.catalogo_version cv"
+        " WHERE pe.codigo = '2026-2' AND cv.codigo = 'IND-2026' ON CONFLICT DO NOTHING")
+    api.dueno.execute(
+        "INSERT INTO abet.plan_estudios (catalogo_version_id, asignatura_id, ciclo_malla)"
+        " SELECT cv.catalogo_version_id, %s, 5 FROM abet.catalogo_version cv WHERE cv.codigo = 'IND-2026'", (asignatura,))
+    api.dueno.execute(
+        "INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+        " SELECT cv.catalogo_version_id, %s, s.so_id FROM abet.catalogo_version cv"
+        " JOIN abet.so s USING (catalogo_version_id) WHERE cv.codigo = 'IND-2026' AND s.numero = ANY(%s)",
+        (asignatura, list(sos)))
+    api.dueno.execute(
+        "INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id)"
+        " SELECT pe.periodo_id, %s, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id"
+        " FROM abet.periodo pe, abet.catalogo_version cv JOIN abet.pi p USING (catalogo_version_id)"
+        " WHERE pe.codigo = '2026-2' AND cv.codigo = 'IND-2026' AND p.codigo = ANY(%s)", (asignatura, list(pis)))
 
 
 def _linea(caplog: pytest.LogCaptureFixture, evento: str) -> str:
@@ -433,3 +456,40 @@ def test_fr_227_la_lista_de_la_ruta_17_coincide_con_los_so_que_las_rutas_19_y_22
         for ruta in (ZIP, R18):
             codigo = cliente.get(ruta, params={"periodo": "2026-2", "asignatura": "999001", "so": so}).status_code
             assert (codigo == 200) == (so in lista), (ruta, so, codigo)
+
+
+# --- Un SO que solo trae otra carrera del plan (revisión de Codex, 2026-12-15) ---
+
+def test_la_ruta_22_con_un_so_que_solo_trae_otra_carrera_responde_422_y_no_500(api: Any, declarado: dict[str, Any]) -> None:
+    _plan_de_industrial(api, (1,), ("1.1",))
+    assert api.sesion(C.COORD_CURSO_022).get("/api/avance", params={"periodo": "2026-2"}).json()["secciones"][0]["so"] == [1, 4, 5]
+    respuesta = _pedir(api, C.COORD_CURSO_022, R18, so=1)
+    assert (respuesta.status_code, respuesta.json()) == (422, {"detail": "El curso no mide el SO 1 en el periodo."})
+    assert "content-disposition" not in respuesta.headers
+    assert _pedir(api, C.COORD_CURSO_022, R18, so=4).status_code == 200
+
+
+def test_la_ruta_19_con_un_so_que_solo_trae_otra_carrera_responde_el_409_de_hoy_y_no_500(api: Any, declarado: dict[str, Any]) -> None:
+    # Ninguna carga de Ambiental trae PI del SO 1, así que ninguna sección entra al .zip y no hay R-18 que armar.
+    _plan_de_industrial(api, (1,), ("1.1",))
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=1)
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": "Ninguna sección del curso tiene R-17 listo en el periodo."})
+
+
+def test_la_ruta_19_con_el_r18_del_so_vacio_entrega_el_zip_sin_su_carpeta_y_sin_cabecera(
+        api: Any, declarado: dict[str, Any], caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Si una sección entra con el SO y aun así el estado del curso no trae PI de ese SO, el R-18 quedaría vacío: sin carpeta,
+    # sin código inventado en X-ABET-R18 y nunca un 500.
+    real = resumen_curso.analisis_curso.del_so
+
+    def vacio(estado: Any, analisis: Any, so: int) -> Any:
+        del_estado, del_analisis = real(estado, analisis, so)
+        return replace(del_estado, indicadores=(), cifras=replace(del_estado.cifras, plan=[])), del_analisis
+
+    monkeypatch.setattr(resumen_curso.analisis_curso, "del_so", vacio)
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    nombres = _zip(respuesta).namelist()
+    assert not any(n.startswith(CARPETA_R18 + "/") for n in nombres)
+    assert ENCUESTA in nombres and PLAN in nombres and "Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx" in nombres
+    assert "x-abet-r18" not in respuesta.headers
+    assert " so=4 " in _linea(caplog, "descarga_r17") and _linea(caplog, "descarga_r17").endswith("omitidas=- r18=-")

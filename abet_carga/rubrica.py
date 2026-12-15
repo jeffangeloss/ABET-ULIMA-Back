@@ -29,14 +29,14 @@ SIN_RUBRICA = "Sin rúbrica en el sistema"
 ANCHOS = (6, 8, 60, 8, 90)
 
 _FILAS = """
-SELECT p.so_numero, p.codigo AS pi, p.descripcion, r.nivel, r.descriptor
+SELECT p.so_numero, p.codigo AS pi, p.descripcion, r.nivel, r.descriptor, p.pi_id
 FROM (SELECT DISTINCT pm.pi_id
       FROM abet.plan_medicion pm
       JOIN abet.periodo pe ON pe.periodo_id = pm.periodo_id AND pe.codigo = %(periodo)s
       JOIN abet.asignatura a ON a.asignatura_id = pm.asignatura_id AND a.codigo = %(asignatura)s) plan
 JOIN abet.pi p ON p.pi_id = plan.pi_id AND p.so_numero = %(so)s
 LEFT JOIN abet.rubrica_nivel r ON r.pi_id = p.pi_id
-ORDER BY p.numero, p.codigo, r.nivel
+ORDER BY p.numero, p.codigo, p.pi_id, r.nivel
 """
 
 
@@ -48,7 +48,7 @@ def nombre_del_archivo(asignatura: str, periodo: str, so: int) -> str:
 def armar(conexion: psycopg.Connection[Any], periodo: str, asignatura: str, so: int) -> bytes | None:
     """El libro de la rúbrica del SO, o None si el curso no mide el SO o ninguno de sus PI tiene filas en abet.rubrica_nivel."""
     filas = conexion.execute(_FILAS, {"periodo": periodo, "asignatura": asignatura, "so": so}).fetchall()
-    if not any(nivel is not None for _, _, _, nivel, _ in filas):
+    if not any(fila[3] is not None for fila in filas):
         return None
     libro = Workbook()
     hoja = libro.active
@@ -60,16 +60,17 @@ def armar(conexion: psycopg.Connection[Any], periodo: str, asignatura: str, so: 
         hoja[f"{letra}1"].font = Font(bold=True)
         hoja.column_dimensions[letra].width = ancho
     fila = 1
-    pis_con_filas = {pi for _, pi, _, nivel, _ in filas if nivel is not None}
-    vistos: set[str] = set()
-    for numero_so, pi, descripcion, nivel, descriptor in filas:
-        if nivel is None and pi in pis_con_filas:
+    # Por pi_id y no por código: Ambiental e Industrial pueden tener cada una su 5.1, y la rúbrica de una no cubre a la otra.
+    pis_con_filas = {fila[5] for fila in filas if fila[3] is not None}
+    vistos: set[int] = set()
+    for numero_so, pi, descripcion, nivel, descriptor, pi_id in filas:
+        if nivel is None and pi_id in pis_con_filas:
             continue
         if nivel is None:
-            if pi in vistos:
+            if pi_id in vistos:
                 continue
             descriptor = SIN_RUBRICA
-        vistos.add(pi)
+        vistos.add(pi_id)
         fila += 1
         for letra, valor in zip("ABCDE", (numero_so, pi, descripcion, nivel, descriptor), strict=True):
             celdas.escribir(hoja, f"{letra}{fila}", valor)

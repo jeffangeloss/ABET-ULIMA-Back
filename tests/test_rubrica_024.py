@@ -105,3 +105,32 @@ def test_fr_249_el_libro_no_trae_personas_y_lleva_el_sistema_como_autor(api: Any
 
 def test_ad_398_r17_sigue_sin_leer_la_rubrica() -> None:
     assert "rubrica_nivel" not in Path(r17.__file__).read_text(encoding="utf-8")
+
+
+def test_fr_250_dos_carreras_con_el_mismo_codigo_de_pi_no_se_tapan_la_rubrica(api: Any, mundo: dict[str, Any]) -> None:
+    # Revisión de Codex del 2026-12-15. Industrial suma su propio PI 5.1 al plan de 999001, sin rúbrica en el sistema
+    # (db/migration/V1_12), y la rúbrica del 5.1 de Ambiental no lo cubre: el libro lleva su fila «Sin rúbrica en el sistema».
+    asignatura = int(api.uno("SELECT asignatura_id FROM abet.asignatura WHERE codigo = '999001'"))
+    api.dueno.execute(
+        "INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id)"
+        " SELECT pe.periodo_id, cv.carrera_id, cv.catalogo_version_id FROM abet.periodo pe, abet.catalogo_version cv"
+        " WHERE pe.codigo = '2026-2' AND cv.codigo = 'IND-2026' ON CONFLICT DO NOTHING")
+    api.dueno.execute("INSERT INTO abet.plan_estudios (catalogo_version_id, asignatura_id, ciclo_malla)"
+                      " SELECT cv.catalogo_version_id, %s, 5 FROM abet.catalogo_version cv WHERE cv.codigo = 'IND-2026'",
+                      (asignatura,))
+    api.dueno.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+                      " SELECT cv.catalogo_version_id, %s, s.so_id FROM abet.catalogo_version cv"
+                      " JOIN abet.so s USING (catalogo_version_id) WHERE cv.codigo = 'IND-2026' AND s.numero = 5", (asignatura,))
+    api.dueno.execute("INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id)"
+                      " SELECT pe.periodo_id, %s, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id"
+                      " FROM abet.periodo pe, abet.catalogo_version cv JOIN abet.pi p USING (catalogo_version_id)"
+                      " WHERE pe.codigo = '2026-2' AND cv.codigo = 'IND-2026' AND p.codigo = '5.1'", (asignatura,))
+    assert api.uno("SELECT count(*) FROM abet.rubrica_nivel r JOIN abet.pi p USING (pi_id) JOIN abet.catalogo_version cv"
+                   " USING (catalogo_version_id) WHERE cv.codigo = 'IND-2026' AND p.codigo = '5.1'") == 0
+    contenido = rubrica.armar(api.dueno, "2026-2", "999001", 5)
+    assert contenido is not None
+    filas = [[c.value for c in fila] for fila in _libro(contenido)["Rúbrica general"].iter_rows(min_row=2)]
+    assert [f[1] for f in filas] == ["5.1"] * 7 + ["5.2"] * 6
+    sin_rubrica = [f for f in filas if f[4] == "Sin rúbrica en el sistema"]
+    assert len(sin_rubrica) == 1 and sin_rubrica[0][:2] == [5, "5.1"] and sin_rubrica[0][3] is None
+    assert [f[3] for f in filas if f[1] == "5.1" and f[4] != "Sin rúbrica en el sistema"] == [-1, 1, 2, 3, 4, 5]

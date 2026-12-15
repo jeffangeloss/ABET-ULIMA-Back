@@ -177,7 +177,7 @@ def r17_del_curso(
     incluidas: list[r17_zip.R17DeSeccion] = []
     omitidas: list[str] = []
     extras: list[tuple[str, bytes]] = []
-    estado_del_r18 = R18_INCLUIDO
+    estado_del_r18: str | None = R18_INCLUIDO
     with tempfile.TemporaryDirectory(prefix="abet_r17_zip_") as carpeta, abierta.transaction():
         abierta.execute(_SOLO_LECTURA)
         visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
@@ -214,7 +214,7 @@ def r17_del_curso(
     if len(contenido) > TOPE_DEL_ZIP:
         return error(413, ZIP_DEMASIADO_GRANDE if numero_so is None else ZIP_DEL_SO_DEMASIADO_GRANDE.format(so=numero_so))
     _registrar(usuario.usuario_id, periodo, asignatura, [r.seccion for r in incluidas], omitidas,
-               None if numero_so is None else (numero_so, estado_del_r18))
+               None if numero_so is None else (numero_so, estado_del_r18 or "-"))
     # filename queda en ASCII como respaldo, y filename* trae el nombre del curso en UTF-8 (RFC 5987), porque Starlette
     # escribe las cabeceras en latin-1 y una letra fuera de latin-1 daría un 500 (J-193, AD-390).
     nombre = r17_zip.nombre_del_zip(incluidas[0].codigo_asignatura, incluidas[0].nombre_asignatura, numero_so)
@@ -225,13 +225,13 @@ def r17_del_curso(
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     }
-    if numero_so is not None:
+    if numero_so is not None and estado_del_r18 is not None:
         cabeceras[CABECERA_R18] = estado_del_r18
     return Response(contenido, media_type=ZIP, headers=cabeceras)
 
 
 def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatura: str, so: int,
-                        visibles: list[tuple[int, str]]) -> tuple[list[tuple[str, bytes]], str]:
+                        visibles: list[tuple[int, str]]) -> tuple[list[tuple[str, bytes]], str | None]:
     """Las entradas del .zip del SO que no son R-17, y el valor de X-ABET-R18: el R-18, la rúbrica y los avisos (US-313, US-315).
 
     El R-18 entra solo si la ruta 22 lo entregaría, con las mismas guardias sobre el curso entero y en el mismo orden. Si no,
@@ -239,7 +239,7 @@ def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatu
     la ruta 19, así que lee la misma instantánea que los R-17.
     """
     extras: list[tuple[str, bytes]] = []
-    codigo = R18_INCLUIDO
+    codigo: str | None = R18_INCLUIDO
     estado = analisis_curso.estado_del_curso(abierta, periodo, asignatura, visibles)
     if (rechazo := _codigo_de_rechazo(estado)) is not None:
         codigo = rechazo[0]
@@ -251,8 +251,12 @@ def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatu
             codigo = "DESACTUALIZADO"
         else:
             del_estado, del_analisis = analisis_curso.del_so(estado, analisis, so)
-            libro = r18.armar(abierta, del_estado, del_analisis, so=so)
-            extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_R18, libro.nombre), libro.contenido))
+            if del_estado.cifras.plan:
+                libro = r18.armar(abierta, del_estado, del_analisis, so=so)
+                extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_R18, libro.nombre), libro.contenido))
+            else:
+                # Ningún código de FR-248 dice «el R-18 de este SO quedaría vacío», y no se inventa uno: sin carpeta y sin cabecera.
+                codigo = None
     libro_rubrica = rubrica.armar(abierta, periodo, asignatura, so)
     if libro_rubrica is None:
         extras.append(r17_zip.leame_de_rubricas())
@@ -304,6 +308,9 @@ def r18_del_curso(
         # Las guardias miran el curso entero (FR-244), y recién ahora se queda con los PI del SO.
         if numero_so is not None:
             estado, analisis = analisis_curso.del_so(estado, analisis, numero_so)
+            # El SO puede venir solo de otra carrera del plan, y entonces ningún PI de las cargas lo mide: sin libro, nunca un 500.
+            if not estado.cifras.plan:
+                return error(422, SO_NO_MEDIDO.format(so=numero_so))
         libro = r18.armar(abierta, estado, analisis, so=numero_so)
     _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas, numero_so)
     cabeceras = {

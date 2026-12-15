@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd
 - **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: Corrección de la corrida completa de la 024: claves de la ruta 17 y orden de parámetros (entrada del 2026-12-15 14:25). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
+- **Último cambio**: Revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id (entrada del 2026-12-15 14:32). Antes: la spec 024 en borrador (entrada del 2026-12-15 13:23)
 - **En curso**: el PR de `docs/024-entregables-por-so` hacia `develop`, cuya fusión aprueba la spec con la autorización global de Jefferson
 - **Siguiente paso**: el contrato del Front (T513) en `feat/024-entregables-por-so` del Front, después la implementación del Back (T520 a T534) y del Front (T540 a T543) con pruebas primero, el humo `--humo-024`, la prueba en Staging (T580) y la publicación. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:32 (Lima) · feat/024-entregables-por-so · Revisión de Codex de la 024, el SO de otra carrera y la rúbrica por pi_id
+- Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
+- Qué cambió: `app/rutas/resumen_curso.py`: la ruta 22 con `so` responde 422 «El curso no mide el SO N en el periodo.» si tras `del_so()` el plan queda vacío, y la ruta 19 con `so` entrega el .zip sin carpeta del R-18 y sin cabecera `X-ABET-R18` en ese caso, con `r18=-` en el registro. `abet_carga/rubrica.py`: la consulta trae `pi_id` y el control de las filas ya escritas va por `pi_id`. Pruebas en `tests/test_api_so_024.py` y `tests/test_rubrica_024.py`.
+- Por qué: Codex revisó el Back de la 024 y halló dos defectos: con un SO que solo trae Industrial en el plan (el SO 1 en 999001) la ruta 22 caía en el assert de `r18.armar` con un 500, y la rúbrica descartaba por código de PI la fila «Sin rúbrica en el sistema» del 5.1 de Industrial cuando Ambiental tenía el suyo (FR-249, FR-250, AD-398).
+- Lo que debe hacer, cómo se probó: `pytest tests/test_rubrica_024.py tests/test_api_so_024.py tests/test_api_resumen_curso.py tests/test_r18_de_una_seccion.py` da 159 passed y los cinco módulos de pasos de la 024 corridos aparte pasan. La ruta 22 con so=1 en 999001 da 422 y con so=4 sigue dando 200; el libro del SO 5 con los dos 5.1 trae 7 filas del 5.1 (seis de Ambiental y la de Industrial con el nivel vacío) y 6 del 5.2. Las dos pruebas nuevas de la ruta 22 y la de la rúbrica se vieron fallar antes del arreglo (500 y fila perdida).
+- Lo que no debe hacer, cómo se probó: ninguna ruta da 500 con un SO que solo trae otra carrera: la ruta 19 con so=1 responde el 409 de hoy porque ninguna sección entra al .zip.
+- Correcciones: Ningún código de FR-248 dice «el R-18 de este SO quedaría vacío», así que la ruta 19 no inventa uno: omite la carpeta y la cabecera. El caso solo se alcanza con el estado simulado, porque una sección que entra al .zip trae PI del SO.
+- Cómo se reporta: informe al líder y, al cierre, la entrada del PR de `feat/024-entregables-por-so`.
+- Pendiente y siguiente paso: Se detuvo la segunda corrida completa a pedido del líder; la corre la CI.
 
 ### 2026-12-15 14:25 (Lima) · feat/024-entregables-por-so · Corrección de la corrida completa de la 024: claves de la ruta 17 y orden de parámetros
 - Quién: Claude (Implementer, Sonnet 5.5), sin subagentes, con la spec 024 aprobada en el PR de la spec.
