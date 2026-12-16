@@ -1,5 +1,7 @@
 # Auditoría de las historias de la spec 024, entregables por SO para el Portafolio de Medición
 
+> **Cambio del 2026-12-15, por la noche (enmienda de J-196).** Seis filas de la matriz llevan la marca «título enmendado», porque su escenario cambió de título y de resultado esperado con la decisión de Jefferson «No, es necesario declarar». Sus filas quedan como registro de la corrida de entonces, y lo vigente está en la sección «Enmienda del 2026-12-15 de J-196».
+
 Este archivo cruza cada escenario de la spec 024 (US-311 a US-319) con su prueba y su resultado. Los nueve archivos `.feature` contienen 87 escenarios, que con las filas de sus esquemas suman 185 casos. El código del Back está en `feat/024-entregables-por-so` (de d096984 a acafa66, con `develop` integrado en 5f25f7e) y el del Front en la rama del mismo nombre (de 6a35b14 a 323f740), sobre el contrato del PR #155 del Front y la spec del PR #171 del Back. La tabla sale de un guion que lee los `.feature` y toma cada resultado de una corrida real, el informe `--cucumberjson` de pytest-bdd para el Back y el JSON de Vitest para el Front.
 
 ## Corridas del 2026-12-15
@@ -60,7 +62,7 @@ Los 67 escenarios automáticos del Back quedan enlazados en los siete módulos d
 | US-313 | `zip_por_so.feature` · Un curso de un solo SO tiene la misma forma con so y lleva el SO en el nombre | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa |
 | US-313 | `zip_por_so.feature` · Un nombre largo se corta sin perder el código ni « (SO N)» (3 filas) | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa |
 | US-313 | `zip_por_so.feature` · Una ruta repetida rechaza el armado | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa |
-| US-313 | `zip_por_so.feature` · Una sección cuya carga no trae el SO pedido queda omitida del .zip y se anota en el registro (2 filas) | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa |
+| US-313 | `zip_por_so.feature` · Una sección cuya carga no trae el SO pedido queda omitida del .zip y se anota en el registro (2 filas) | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
 | US-314 | `r18_por_so.feature` · El R-18 de cada SO trae solo los PI de su SO (2 filas) | `tests/aceptacion/pasos/test_r18_por_so_feature.py` (pytest-bdd) | pasa |
 | US-314 | `r18_por_so.feature` · El R-18 del SO 4 trae solo los PI 4.1 y 4.2 con las cifras y el análisis del R-18 completo | `tests/aceptacion/pasos/test_r18_por_so_feature.py` (pytest-bdd) | pasa |
 | US-314 | `r18_por_so.feature` · El nombre del R-18 lleva _SO{n} antes de _PROVISIONAL (6 filas) | `tests/aceptacion/pasos/test_r18_por_so_feature.py` (pytest-bdd) | pasa |
@@ -74,9 +76,9 @@ Los 67 escenarios automáticos del Back quedan enlazados en los siete módulos d
 | US-315 | `zip_por_so_r18.feature` · Con el análisis vigente el .zip del SO trae el R-18 del SO (2 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
 | US-315 | `zip_por_so_r18.feature` · El .zip con R-18 se arma en una sola transacción de solo lectura | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
 | US-315 | `zip_por_so_r18.feature` · El R-18 se arma con todas las secciones del curso aunque una quede omitida del .zip | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
-| US-315 | `zip_por_so_r18.feature` · El registro del .zip dice r18= con INCLUIDO o con el código (2 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
-| US-315 | `zip_por_so_r18.feature` · Sin R-18 posible el .zip sale con los R-17 y la cabecera dice el motivo (4 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
-| US-315 | `zip_por_so_r18.feature` · Una sección omitida por su R-17 pendiente impide el R-18 aunque las incluidas estén completas | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
+| US-315 | `zip_por_so_r18.feature` · El registro del .zip dice r18= con INCLUIDO o con el código (2 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
+| US-315 | `zip_por_so_r18.feature` · Sin R-18 posible el .zip sale con los R-17 y la cabecera dice el motivo (4 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
+| US-315 | `zip_por_so_r18.feature` · Una sección omitida por su R-17 pendiente impide el R-18 aunque las incluidas estén completas | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
 | US-316 | `rubricas_del_so.feature` · Ambiental trae el libro con los seis niveles de cada PI del SO (2 filas) | `tests/aceptacion/pasos/test_rubricas_del_so_feature.py` (pytest-bdd) | pasa |
 | US-316 | `rubricas_del_so.feature` · El libro de la rúbrica no trae nombres, correos ni códigos | `tests/aceptacion/pasos/test_rubricas_del_so_feature.py` (pytest-bdd) | pasa |
 | US-316 | `rubricas_del_so.feature` · El nombre del libro de la rúbrica lleva el SO y la entrada está en NFC | `tests/aceptacion/pasos/test_rubricas_del_so_feature.py` (pytest-bdd) | pasa |
@@ -91,7 +93,7 @@ Los 67 escenarios automáticos del Back quedan enlazados en los siete módulos d
 | US-317 | `so_en_el_avance.feature` · Una asignatura sin plan trae una lista vacía | `tests/aceptacion/pasos/test_so_en_el_avance_feature.py` (pytest-bdd) | pasa |
 | US-317 | `so_en_el_avance.feature` · Una sección sin carga trae los SO de su asignatura | `tests/aceptacion/pasos/test_so_en_el_avance_feature.py` (pytest-bdd) | pasa |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · Con R-17 provisionales P7 sigue avisando que el provisional se borra a mano | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
-| US-318 | `pantalla_zip_por_so_en_p7.feature` · Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18 | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18 | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · El botón del SO descarga su .zip con su nombre y solo él queda en espera | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · El humo descarga desde P7 los dos .zip de un curso de dos SO | `ABET-ULIMA-Front/e2e/humo_zip_por_so.spec.ts` (Playwright) | pasa en el humo local |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · El nombre de la cabecera que no cumple la lista cerrada no se usa y el respaldo lleva el SO (7 filas) | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
@@ -103,7 +105,7 @@ Los 67 escenarios automáticos del Back quedan enlazados en los siete módulos d
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · Un curso de dos SO trae un botón por SO y no el botón del curso | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · Un curso de un solo SO trae un solo botón por SO | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · Un curso sin R-17 listo no ofrece ningún botón | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
-| US-318 | `pantalla_zip_por_so_en_p7.feature` · Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón (3 filas) | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón (3 filas) | `ABET-ULIMA-Front/tests/spec024/zip_por_so_en_p7.test.tsx` (Vitest) | pasa · título enmendado el 2026-12-15, ver «Enmienda del 2026-12-15 de J-196» |
 | US-319 | `enlace_r17_por_so.feature` · El clic en el enlace de un SO pide la ruta 7 con ese so | `ABET-ULIMA-Front/tests/spec024/enlace_r17_por_so.test.tsx` (Vitest) | pasa |
 | US-319 | `enlace_r17_por_so.feature` · El respaldo del nombre del R-17 lleva el SO (4 filas) | `ABET-ULIMA-Front/tests/spec024/enlace_r17_por_so.test.tsx` (Vitest) | pasa |
 | US-319 | `enlace_r17_por_so.feature` · Sin indicadores queda el enlace de hoy (2 filas) | `ABET-ULIMA-Front/tests/spec024/enlace_r17_por_so.test.tsx` (Vitest) | pasa |
@@ -147,3 +149,52 @@ fetch». El detalle y las capturas están fuera de git, en `Entregables/prueba_z
 ## Escenarios sin prueba hallada
 
 Ninguno. El guion encontró prueba y resultado para los 87 escenarios.
+
+## Enmienda del 2026-12-15 de J-196
+
+Ante la pregunta de si le servía un .zip por SO solo con los R-17 mientras no hay análisis, Jefferson respondió el 2026-12-15 «No, es necesario declarar». La enmienda cambia US-315 y US-318 en sitio (FR-263 a FR-272, SC-155, AD-407 a AD-413). El Back está en `feat/024-zip-exige-r18` desde `develop` cd326be, y el Front en la rama del mismo nombre, con el contrato del PR #161 (fusionado a las 22:40) y el código del PR #162.
+
+### Corridas de la enmienda
+
+| Comando | Resultado |
+| --- | --- |
+| `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_so_024.py` | 84 aprobadas. Las de FR-263 a FR-268 se vieron fallar contra cd326be antes del código. |
+| Los pasos de `zip_por_so_r18` y `r18_por_so` | 32 aprobadas. |
+| Los pasos de `zip_por_so` y `rubricas_del_so` con `tests/test_lectura_gherkin_es.py` (subagente implementador) | 669 aprobadas. Los escenarios que esperan un .zip fallan si se quita la línea que declara el análisis. |
+| `ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider` (suite entera del Back) | 5348 aprobadas y 20 omitidas en 947 s, con el Front de la rama. La corrida anterior dio 1 fallo en `test_cumplimiento_md_esta_al_dia_con_el_front_real`, que se explica en las decisiones de la implementación. |
+| `tests/test_frases_retiradas.py` con `ABET_FRONT_RAIZ` en la rama del Front | 29 aprobadas. |
+| `npx vitest run` y `npm run build` del Front (422fc91, con los dos arreglos de la revisión) | 115 archivos, 1608 aprobadas y 1 pendiente, y la compilación sin errores. `tests/spec024` da 94 aprobadas. |
+| Humos con Playwright | Con la API local de la rama (`scripts/api_local.sh --sin-https`) y el Front 422fc91, `humo_zip_sin_declarar.spec.ts` con `HUMO_024_SIN_DECLARAR=1` y `--humo-024` da 1 aprobada, `humo_zip_por_so.spec.ts` con `--humo-024` da 1 aprobada y `humo_zip.spec.ts` con `--quimica` da 5 aprobadas. Las capturas quedan en `notas_spec024/humo/`, fuera de git. |
+| Revisión de Codex del código, solo lectura | Sin hallazgos en el Back. Dos casos menores en el Front, corregidos en 422fc91 con su prueba vista fallar antes del arreglo: un 413 con `SIN_DECLARAR` mostraba el botón hacia P12, contra FR-269, y un 200 sin INCLUIDO con el cuerpo cortado perdía el texto de FR-270. |
+
+### Escenario, prueba y resultado de la enmienda
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-313 | `zip_por_so.feature` · Con cargas de dos carreras el .zip del SO no sale y la cabecera dice VARIAS_CARRERAS | `tests/aceptacion/pasos/test_zip_por_so_feature.py` (pytest-bdd) | pasa |
+| US-315 | `zip_por_so_r18.feature` · Sin R-18 posible el .zip del SO no sale y la respuesta dice el motivo y el código (4 filas) | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
+| US-315 | `zip_por_so_r18.feature` · Una sección omitida por su R-17 pendiente detiene el .zip aunque las incluidas estén completas | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
+| US-315 | `zip_por_so_r18.feature` · El registro de un .zip entregado dice r18=INCLUIDO | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
+| US-315 | FR-263 con `MAS_DE_44`, `MAS_DE_SEIS_PI` y `VARIAS_CARRERAS` simulados, la precedencia de dos motivos y el borrador sin declarar, FR-264 a FR-268 | `tests/test_api_so_024.py` (`test_fr_263_*` a `test_fr_268_*`) | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso (4 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO (3 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest), la fila INCLUIDO en «Un 200 con X-ABET-R18 en INCLUIDO se guarda sin error ni botón» | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · El humo con el análisis sin declarar muestra el rechazo y lleva a P12 | `ABET-ULIMA-Front/e2e/humo_zip_sin_declarar.spec.ts` (Playwright) | pasa |
+
+Los escenarios de `zip_por_so.feature` y `rubricas_del_so.feature` que esperan un .zip conservan su título y suman el paso «que "<correo>" declaró el análisis de <asignatura> en <periodo>», y 5643 publica la 701 a la 704 para que su R-18 se pueda armar.
+
+### Decisiones de la implementación
+
+- El humo de Química, `e2e/humo_zip.spec.ts`, no estaba en la enmienda. Deja a la 703 y la 704 sin carga, así que con la regla nueva el .zip del SO 6 se rechaza con `R17_PENDIENTES`. Desde la 0.19.0 comprueba en P7 ese rechazo, sin archivo guardado y sin el botón hacia P12, y que la ruta 7 entrega el R-17 de la 701 y la 702 con el SO 6 (FR-268). Las entradas del .zip de 5643 con sus cuatro secciones las prueba `zip_por_so.feature`, y las de un .zip con R-18, `e2e/humo_zip_por_so.spec.ts`.
+- La guía de Química no cita entre comillas latinas el prefijo «El .zip del SO N necesita el R-18 del curso.», porque el cotejo de citas del Front no lo halla con un número en `src/` ni en el contrato. Lo describe, y cita los dos motivos de la ruta 22 que el contrato trae.
+- Las líneas **Prueba** de BR-R17-15 y BR-R18-37 citaban cinco títulos de escenario que la enmienda cambió, y `test_cumplimiento_md_esta_al_dia_con_el_front_real` falló en la suite. Se pusieron los títulos nuevos y se regeneró `specs/008-ciclo-quimica-industrial/cumplimiento.md`, donde BR-R18-37 vuelve a 9 escenarios y BR-R17-15 pasa de 47 a 48.
+- La última decisión del cierre, que entregaba el .zip sin la carpeta del R-18 y sin cabecera cuando el R-18 del SO quedaba vacío, cambia con FR-265, que responde el 422 «El curso no mide el SO {n} en el periodo.» sin cabecera.
+
+### Publicación de la 0.19.0
+
+El Back entró a `develop` con el PR #176 (fccaabf, fusionado a las 23:39) y el Front con el PR #162 (e4821e7, a las 23:39), después del contrato del PR #161, como pide AD-403. `herramientas_neon/publicar_0190.sh main` fusionó el PR #177 del Back de `develop` a `main` a las 23:57 (eee119e, tag y Release `v0.19.0` a las 23:58) y el PR #163 del Front a las 23:58 (2908d0d, Release `v0.19.0`), y los dos quedaron en Production a las 23:58, sin migración.
+
+| Comprobación en Production | Resultado |
+| --- | --- |
+| `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"` | Sale con 0. Los alias del Back y del Front sirven `main` (eee119e y 2908d0d), el JS publicado trae la frase de FR-271, las rutas 26 y 27 dan 410 sin cookies y con no-store, y las cabeceras del Front siguen. |
+| `GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4` sin cookie | 401. El rechazo con una sesión real no se comprobó en Production, porque pide una contraseña que escribe Jefferson. Lo cubren el humo de SC-155 y `tests/test_api_so_024.py`. |
