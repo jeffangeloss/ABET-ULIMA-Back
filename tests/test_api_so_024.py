@@ -231,28 +231,114 @@ def test_fr_230_sin_so_el_zip_es_el_de_la_0_17_0_sin_carpetas_nuevas_ni_cabecera
                                                         "filename*=UTF-8''999001%20CURSO%20DE%20PRUEBA%20R-18.zip")
 
 
-@pytest.mark.parametrize(("situacion", "codigo", "listas"), [
-    ("pendiente", "R17_PENDIENTES", ["901", "902"]), ("sin_declarar", "SIN_DECLARAR", ["901", "902", "903"]),
-    ("desactualizado", "DESACTUALIZADO", ["901", "902", "903"])])
-def test_fr_248_sin_r18_posible_el_zip_sale_con_los_r17_y_la_cabecera_dice_el_motivo(
-        api: Any, curso: dict[str, Any], situacion: str, codigo: str, listas: list[str]) -> None:
+# Enmienda del 2026-12-15 (J-196 enmendada, FR-263). El .zip del SO sale solo con su R-18. Sin R-18 posible, la ruta 19 responde el
+# rechazo de la ruta 22 con el prefijo del .zip y el código en X-ABET-R18, sin .zip parcial. Los textos se escriben a mano.
+NECESITA_EL_R18 = "El .zip del SO 4 necesita el R-18 del curso. "
+
+
+def _desactualizar(api: Any, curso: dict[str, Any]) -> None:
+    """Declara el análisis y después cambia un nivel del PI 5.1 en la carga 502, así que la declaración queda vieja."""
+    C.declarar_curso_024(api.dueno, curso)
+    api.dueno.execute(
+        "UPDATE abet.medicion SET nivel_original = 1 WHERE carga_id = %s AND pi_id = (SELECT p.pi_id FROM abet.pi p JOIN"
+        " abet.catalogo_version cv USING (catalogo_version_id) WHERE cv.codigo = 'AMB-2026' AND p.codigo = '5.1')",
+        (curso["carga"][502],))
+
+
+@pytest.mark.parametrize(("situacion", "codigo", "motivo"), [
+    ("pendiente", "R17_PENDIENTES",
+     "Faltan R-17 del curso en el periodo (completos 2 de 3). El R-18 se arma cuando todos están completos."),
+    ("sin_declarar", "SIN_DECLARAR", "Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar."),
+    ("desactualizado", "DESACTUALIZADO", "El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.")])
+def test_fr_263_sin_r18_posible_la_ruta_19_con_so_rechaza_el_zip_con_el_motivo_y_el_codigo(
+        api: Any, curso: dict[str, Any], caplog: pytest.LogCaptureFixture, situacion: str, codigo: str, motivo: str) -> None:
     if situacion == "pendiente":
         C.quitar_declaracion_r17_022(api.dueno, curso, 703)
-    else:
-        if situacion == "desactualizado":
-            C.declarar_curso_024(api.dueno, curso)
-            api.dueno.execute(
-                "UPDATE abet.medicion SET nivel_original = 1 WHERE carga_id = %s AND pi_id = (SELECT p.pi_id FROM abet.pi p JOIN"
-                " abet.catalogo_version cv USING (catalogo_version_id) WHERE cv.codigo = 'AMB-2026' AND p.codigo = '5.1')",
-                (curso["carga"][502],))
+    elif situacion == "desactualizado":
+        _desactualizar(api, curso)
     respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
-    zf = _zip(respuesta)
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": NECESITA_EL_R18 + motivo})
     assert respuesta.headers["x-abet-r18"] == codigo
-    nombres = zf.namelist()
-    assert [n for n in nombres if n[:3].isdigit()] == [f"{s}/R017_999001_{s}_2026-2_SO4.xlsx"
-                                                       for s in listas]
-    assert not any(n.startswith(CARPETA_R18 + "/") for n in nombres)
-    assert {"Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx", ENCUESTA, PLAN} <= set(nombres)
+    assert "content-disposition" not in respuesta.headers and respuesta.content[:2] != b"PK"
+    # FR-266. Un rechazo no deja la línea de una descarga, como un rechazo de la ruta 22.
+    assert not [r for r in caplog.records if "evento=descarga_r17" in r.getMessage()]
+    # La ruta 22 con el mismo SO responde el mismo motivo sin el prefijo, así que las dos rutas no se contradicen.
+    assert _pedir(api, C.COORD_CURSO_022, R18, so=4).json() == {"detail": motivo}
+
+
+def test_fr_263_un_borrador_guardado_sin_declarar_sigue_rechazando_el_zip(api: Any, curso: dict[str, Any]) -> None:
+    # Un borrador con causa y acción en cada PI, sin la fila de abet.r18_declaracion, no es un análisis declarado (ruta 31).
+    asignatura_id, periodo_id = curso["asignatura"][C.CURSO_022], curso["periodo"]
+    api.dueno.execute("INSERT INTO abet.r18_borrador (periodo_id, asignatura_id, version, actualizado_por) VALUES (%s, %s, 1, %s)",
+                      (periodo_id, asignatura_id, curso["usuario"][C.COORD_CURSO_022]))
+    api.dueno.execute("INSERT INTO abet.r18_borrador_pi (periodo_id, asignatura_id, pi_id, causa, accion) SELECT periodo_id,"
+                      " asignatura_id, pi_id, 'Causa escrita.', 'Acción escrita.' FROM abet.plan_medicion"
+                      " WHERE periodo_id = %s AND asignatura_id = %s", (periodo_id, asignatura_id))
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert respuesta.status_code == 409 and respuesta.headers["x-abet-r18"] == "SIN_DECLARAR"
+
+
+def test_fr_268_con_el_zip_rechazado_el_r17_de_cada_seccion_sigue_en_la_ruta_7(api: Any, curso: dict[str, Any]) -> None:
+    # El rechazo es del paquete del SO y no de los R-17: la ruta 7 entrega el R-17 de una sección con el mismo SO (C-30).
+    assert _pedir(api, C.COORD_CURSO_022, ZIP, so=4).status_code == 409
+    respuesta = api.sesion(C.COORD_CURSO_022).get(f"/api/cargas/{curso['carga'][501]}/r17.xlsx", params={"so": 4})
+    assert respuesta.status_code == 200 and respuesta.content[:2] == b"PK"
+
+
+def test_fr_263_reglas_distintas_tambien_rechaza_el_zip(api: Any, curso: dict[str, Any]) -> None:
+    C.conjunto_con_022(api.dueno, "R-PRUEBA-022-DISTINTO", meta=0.75, nivel=3)
+    api.dueno.execute("UPDATE abet.carga SET conjunto_reglas_id = (SELECT conjunto_reglas_id FROM abet.conjunto_reglas"
+                      " WHERE version = 'R-PRUEBA-022-DISTINTO') WHERE carga_id = %s", (curso["carga"][502],))
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": NECESITA_EL_R18 + (
+        "Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.")})
+    assert respuesta.headers["x-abet-r18"] == "REGLAS_DISTINTAS"
+
+
+def test_fr_263_con_dos_motivos_manda_el_primero_del_orden_de_la_ruta_22(api: Any, curso: dict[str, Any]) -> None:
+    # Reglas distintas en la 502 y la 903 sin declaración vigente: REGLAS_DISTINTAS va antes que R17_PENDIENTES, como en la ruta 22.
+    C.conjunto_con_022(api.dueno, "R-PRUEBA-022-DISTINTO", meta=0.75, nivel=3)
+    api.dueno.execute("UPDATE abet.carga SET conjunto_reglas_id = (SELECT conjunto_reglas_id FROM abet.conjunto_reglas"
+                      " WHERE version = 'R-PRUEBA-022-DISTINTO') WHERE carga_id = %s", (curso["carga"][502],))
+    C.quitar_declaracion_r17_022(api.dueno, curso, 703)
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert respuesta.status_code == 409 and respuesta.headers["x-abet-r18"] == "REGLAS_DISTINTAS"
+    assert _pedir(api, C.COORD_CURSO_022, R18, so=4).json()["detail"].startswith("Las secciones del curso usan reglas distintas")
+
+
+@pytest.mark.parametrize(("codigo", "estado", "motivo"), [
+    ("MAS_DE_44", 422, "El curso tiene 45 secciones y el R-18 admite hasta 44."),
+    ("MAS_DE_SEIS_PI", 422, "El curso mide 7 PI y el R-18 admite hasta 6."),
+    ("VARIAS_CARRERAS", 409, "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.")])
+def test_fr_263_cada_codigo_rechaza_con_el_estado_de_la_ruta_22(api: Any, declarado: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+                                                                codigo: str, estado: int, motivo: str) -> None:
+    # Las tres situaciones piden una base que la prueba no arma (45 secciones, 7 PI o dos carreras con cargas), así que se simula solo
+    # el rechazo de _codigo_de_rechazo(), la misma función que usa la ruta 22, y se prueba lo que la ruta 19 hace con él.
+    monkeypatch.setattr(resumen_curso, "_codigo_de_rechazo", lambda _estado: (codigo, estado, motivo))
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert (respuesta.status_code, respuesta.json()) == (estado, {"detail": NECESITA_EL_R18 + motivo})
+    assert respuesta.headers["x-abet-r18"] == codigo and "content-disposition" not in respuesta.headers
+
+
+def test_fr_264_ninguna_seccion_lista_sigue_con_el_409_de_hoy_antes_del_r18(api: Any, curso: dict[str, Any]) -> None:
+    for rotulo in (701, 702, 703):
+        C.quitar_declaracion_r17_022(api.dueno, curso, rotulo)
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": "Ninguna sección del curso tiene R-17 listo en el periodo."})
+    assert "x-abet-r18" not in respuesta.headers
+
+
+def test_fr_264_el_413_se_mide_despues_del_rechazo_del_r18(api: Any, curso: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    # Sin declarar y con un tope mínimo, la respuesta es el rechazo del R-18 y no el 413, porque el .zip nunca se arma sin su R-18.
+    monkeypatch.setattr(resumen_curso, "TOPE_DEL_ZIP", 1)
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
+    assert respuesta.status_code == 409 and respuesta.headers["x-abet-r18"] == "SIN_DECLARAR"
+
+
+def test_fr_267_sin_so_el_zip_sale_aunque_el_analisis_no_este_declarado(api: Any, curso: dict[str, Any]) -> None:
+    respuesta = _pedir(api, C.COORD_CURSO_022, ZIP)
+    assert _zip(respuesta).namelist() == [f"90{n}/R017_999001_90{n}_2026-2.xlsx" for n in (1, 2, 3)]
+    assert "x-abet-r18" not in respuesta.headers
 
 
 def test_fr_247_el_r18_se_arma_con_todas_las_secciones_aunque_una_quede_omitida_del_zip(
@@ -274,6 +360,9 @@ def test_fr_241_una_seccion_cuya_carga_no_trae_el_so_queda_omitida_y_se_anota(
     mundo = C.mundo_450010_024(api.dueno)
     C.cuenta_coordinador(api.dueno, C.COORD_450010, asignatura="450010")
     _sin_so(monkeypatch, 2, mundo["carga"][412])
+    # El curso 450010 de este mundo no tiene análisis declarado, y desde la enmienda del 2026-12-15 eso rechaza el .zip (FR-263, que
+    # tiene sus propias pruebas). Aquí se aísla la omisión del R-17 (FR-241) con el R-18 del SO dado por entregado.
+    monkeypatch.setattr(resumen_curso, "_entregables_del_so", lambda *_args: ([], None))
     respuesta = api.sesion(C.COORD_450010).get(ZIP, params={"periodo": "2026-2", "asignatura": "450010", "so": 2})
     zf = _zip(respuesta)
     assert [n for n in zf.namelist() if n[:3].isdigit()] == ["410/R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx"]
@@ -319,9 +408,14 @@ def test_fr_251_el_registro_lleva_so_y_r18_sin_personas_y_sin_so_queda_como_hoy(
     assert " so=" not in linea and "r18=" not in linea and linea.endswith("incluidas=901,902,903 omitidas=-")
 
 
-def test_fr_251_el_registro_dice_el_codigo_cuando_no_hay_r18(api: Any, curso: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
-    _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
-    assert _linea(caplog, "descarga_r17").endswith("r18=SIN_DECLARAR")
+def test_fr_266_un_zip_rechazado_no_deja_linea_y_el_entregado_dice_r18_incluido(
+        api: Any, curso: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
+    # Enmienda del 2026-12-15. Antes el .zip sin R-18 dejaba r18=SIN_DECLARAR; ahora ese .zip no existe.
+    assert _pedir(api, C.COORD_CURSO_022, ZIP, so=4).status_code == 409
+    assert not [r for r in caplog.records if "evento=descarga_r17" in r.getMessage()]
+    C.declarar_curso_024(api.dueno, curso)
+    assert _pedir(api, C.COORD_CURSO_022, ZIP, so=4).status_code == 200
+    assert _linea(caplog, "descarga_r17").endswith("r18=INCLUIDO")
 
 
 def test_ad_405_el_zip_con_so_se_arma_en_una_transaccion_de_solo_lectura_y_no_escribe(
@@ -476,10 +570,10 @@ def test_la_ruta_19_con_un_so_que_solo_trae_otra_carrera_responde_el_409_de_hoy_
     assert (respuesta.status_code, respuesta.json()) == (409, {"detail": "Ninguna sección del curso tiene R-17 listo en el periodo."})
 
 
-def test_la_ruta_19_con_el_r18_del_so_vacio_entrega_el_zip_sin_su_carpeta_y_sin_cabecera(
+def test_fr_265_la_ruta_19_con_el_r18_del_so_vacio_responde_el_422_del_so_no_medido_como_la_ruta_22(
         api: Any, declarado: dict[str, Any], caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Si una sección entra con el SO y aun así el estado del curso no trae PI de ese SO, el R-18 quedaría vacío: sin carpeta,
-    # sin código inventado en X-ABET-R18 y nunca un 500.
+    # Si una sección entra con el SO y aun así el estado del curso no trae PI de ese SO, el R-18 quedaría vacío. Desde la enmienda del
+    # 2026-12-15 el .zip no sale sin R-18: el mismo 422 de la ruta 22 (resumen_curso.py, «SO_NO_MEDIDO»), sin cabecera y nunca un 500.
     real = resumen_curso.analisis_curso.del_so
 
     def vacio(estado: Any, analisis: Any, so: int) -> Any:
@@ -488,8 +582,6 @@ def test_la_ruta_19_con_el_r18_del_so_vacio_entrega_el_zip_sin_su_carpeta_y_sin_
 
     monkeypatch.setattr(resumen_curso.analisis_curso, "del_so", vacio)
     respuesta = _pedir(api, C.COORD_CURSO_022, ZIP, so=4)
-    nombres = _zip(respuesta).namelist()
-    assert not any(n.startswith(CARPETA_R18 + "/") for n in nombres)
-    assert ENCUESTA in nombres and PLAN in nombres and "Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx" in nombres
-    assert "x-abet-r18" not in respuesta.headers
-    assert " so=4 " in _linea(caplog, "descarga_r17") and _linea(caplog, "descarga_r17").endswith("omitidas=- r18=-")
+    assert (respuesta.status_code, respuesta.json()) == (422, {"detail": "El curso no mide el SO 4 en el periodo."})
+    assert "x-abet-r18" not in respuesta.headers and "content-disposition" not in respuesta.headers
+    assert not [r for r in caplog.records if "evento=descarga_r17" in r.getMessage()]

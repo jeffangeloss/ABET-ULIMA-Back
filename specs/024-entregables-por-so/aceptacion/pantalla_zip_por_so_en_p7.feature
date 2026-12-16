@@ -10,6 +10,12 @@
 # el .zip» y «El humo descarga el .zip desde P7» pasan a «(enmendado)» con el texto de este archivo cuando la ruta 17 trae `so`. Sin
 # el campo `so` (un Back de la 0.17.0) siguen como están (SC-148).
 #
+# Enmienda del 2026-12-15 (J-196 enmendada por Jefferson, «No, es necesario declarar»). La ruta 19 con `so` ya no entrega el .zip sin
+# su R-18 y responde el motivo con el código en X-ABET-R18 (FR-263). P7 muestra ese motivo como error, no guarda nada y, con
+# SIN_DECLARAR o DESACTUALIZADO, ofrece «Ver el R-18 del curso», que abre P12 (FR-269). Un 200 sin INCLUIDO tampoco se guarda
+# (FR-270), y la ayuda avisa antes de pulsar (FR-271). Los escenarios del aviso de FR-255, que se retira, se enmiendan en sitio con su
+# título nuevo, y la ayuda y los errores suman lo nuevo. Spec: FR-269 a FR-271 y SC-155.
+#
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
 # - 450010 «Gestión Sostenible de Residuos», periodo 2026-2, secciones 410 y 412 con r17 listo, `so` [2, 5], cuenta
 #   coord.450010@example.invalid (fila de asignatura 450010).
@@ -119,32 +125,53 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
       | attachment                                                                                                                | R017_450010_2026-2_SO2.zip                            |
 
   # ---------------------------------------------------------------------------------------------------------------
-  # El aviso del R-18 (FR-255)
+  # El .zip que no sale sin su R-18 (FR-269 y FR-270, enmienda del 2026-12-15)
   # ---------------------------------------------------------------------------------------------------------------
 
+  # Antes «Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón», con un .zip guardado. Ahora la ruta
+  # 19 rechaza el .zip, y el botón hacia P12 sale solo con los dos códigos que se resuelven declarando el análisis.
   @spec024 @corte1 @US-318 @delegado_a_vitest
-  Esquema del escenario: Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón
+  Esquema del escenario: Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
-    Y la respuesta de la ruta 19 con so=<so>, un .zip y la cabecera X-ABET-R18 <cabecera>
-    Cuando la coordinación pulsa «Descargar el .zip del SO <so>»
-    Entonces P7 guarda el .zip
     # (paso nuevo)
-    Y junto al botón del SO <so> dice «<aviso>»
+    Y la respuesta <estado> de la ruta 19 con so=<so>, la cabecera X-ABET-R18 <cabecera> y «<detalle>»
+    Cuando la coordinación pulsa «Descargar el .zip del SO <so>»
+    Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
+    # (paso nuevo)
+    Y bajo el error <boton> el botón secundario «Ver el R-18 del curso»
 
     Ejemplos:
-      | so | cabecera         | aviso                                                                                                                                                                      |
-      | 2  | SIN_DECLARAR     | Este .zip no trae el R-18 del SO 2, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso». |
-      | 2  | R17_PENDIENTES   | Este .zip no trae el R-18 del SO 2, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso». |
-      | 5  | DESACTUALIZADO   | Este .zip no trae el R-18 del SO 5, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso». |
+      | so | estado | cabecera       | detalle                                                                                                                                     | boton     |
+      | 2  | 409    | SIN_DECLARAR   | El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.       | aparece   |
+      | 5  | 409    | DESACTUALIZADO | El .zip del SO 5 necesita el R-18 del curso. El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.      | aparece   |
+      | 2  | 409    | R17_PENDIENTES | El .zip del SO 2 necesita el R-18 del curso. Faltan R-17 del curso en el periodo (completos 1 de 2). El R-18 se arma cuando todos están completos. | no aparece |
+      | 2  | 422    | MAS_DE_SEIS_PI | El .zip del SO 2 necesita el R-18 del curso. El curso mide 7 PI y el R-18 admite hasta 6.                                                   | no aparece |
 
   @spec024 @corte1 @US-318 @delegado_a_vitest
-  Escenario: Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18
+  Escenario: «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
-    Y la respuesta de la ruta 19 con so=2, un .zip y la cabecera X-ABET-R18 INCLUIDO
-    Cuando la coordinación pulsa «Descargar el .zip del SO 2»
-    Entonces P7 guarda el .zip
+    Y la respuesta 409 de la ruta 19 con so=2, la cabecera X-ABET-R18 SIN_DECLARAR y «El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.»
+    Cuando la coordinación pulsa «Descargar el .zip del SO 2» y después, con el teclado, «Ver el R-18 del curso»
     # (paso nuevo)
-    Y P7 no muestra ningún texto que empiece con «Este .zip no trae el R-18»
+    Entonces P7 pide abrir P12 de la asignatura 450010, que usa el mismo periodo de la cabecera que P7
+    # (paso nuevo)
+    Y el error y el botón son del SO 2, y el botón del SO 5 no muestra nada
+
+  # Antes «Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18». Un 200 sin INCLUIDO solo llega de un Back 0.18.x en
+  # una vuelta atrás, y el Front nuevo no guarda ese .zip (AD-412).
+  @spec024 @corte1 @US-318 @delegado_a_vitest
+  Esquema del escenario: Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO
+    Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
+    Y la respuesta de la ruta 19 con so=2, un .zip y la cabecera X-ABET-R18 <cabecera>
+    Cuando la coordinación pulsa «Descargar el .zip del SO 2»
+    # (paso nuevo)
+    Entonces P7 <resultado>
+
+    Ejemplos:
+      | cabecera     | resultado                                                                                                                                                                                             |
+      | INCLUIDO     | guarda el .zip y no muestra ningún error junto al botón                                                                                                                                               |
+      | SIN_DECLARAR | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y ofrece «Ver el R-18 del curso»              |
+      | (ausente)    | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y no ofrece «Ver el R-18 del curso»           |
 
   # ---------------------------------------------------------------------------------------------------------------
   # Los errores (FR-254)
@@ -158,6 +185,8 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
     # (paso nuevo)
     Y el botón «Descargar el .zip del SO 2» vuelve a habilitarse con su texto
+    # (paso de la enmienda del 2026-12-15, FR-269) sin X-ABET-R18 no hay botón hacia P12
+    Y bajo el error no aparece el botón secundario «Ver el R-18 del curso»
 
     Ejemplos:
       | codigo | detalle                                                                                                          |
@@ -175,7 +204,8 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
   Escenario: P7 dice en qué carpeta se sube cada .zip
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Cuando la coordinación abre P7 en 2026-2
-    Entonces junto a los botones dice «Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.»
+    # (enmendado el 2026-12-15, FR-271) la ayuda empieza con la condición del R-18
+    Entonces junto a los botones dice «Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo. Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.»
     Y no trae ningún enlace mientras D-63 siga abierta
 
   @spec024 @corte1 @US-318 @delegado_a_vitest
@@ -218,3 +248,14 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Y la prueba anota en su salida la duración de cada descarga, sin fijar un límite
     # verificar: el nombre de los archivos 999001 sin _PROVISIONAL depende de que --humo-024 use un conjunto de reglas aprobado, como
     # R-PRUEBA-022 de mundo_022(). El modo --humo-024 se copia del --humo-022 y suma el SO 4 al plan de 999001 (AD-402).
+
+  # Enmienda del 2026-12-15 (SC-155). El mismo curso del humo con el análisis sin declarar.
+  @spec024 @corte1 @US-318 @playwright
+  Escenario: El humo con el análisis sin declarar muestra el rechazo y lleva a P12
+    # (paso nuevo)
+    Dado el clúster desechable de scripts/api_local.sh --humo-024 con HUMO_024_SIN_DECLARAR=1, con 999001 y sus tres secciones con R-17 listo y el análisis del curso sin declarar
+    Cuando coordinacion.curso@example.invalid entra, abre P7 en 2026-2 y pulsa «Descargar el .zip del SO 4»
+    # (paso nuevo)
+    Entonces P7 muestra «El .zip del SO 4 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» y el navegador no guarda ningún archivo
+    # (paso nuevo)
+    Y «Ver el R-18 del curso» abre P12 con el título «R-18 del curso»

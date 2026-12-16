@@ -103,9 +103,9 @@ def test_un_curso_de_un_solo_so_tiene_la_misma_forma() -> None:
     """US-313, J-194 y J-197."""
 
 
-@scenario(FEATURE, "Una sección cuya carga no trae el SO pedido queda omitida del .zip y se anota en el registro")
-def test_una_seccion_cuya_carga_no_trae_el_so_queda_omitida() -> None:
-    """US-313, FR-241."""
+@scenario(FEATURE, "Con cargas de dos carreras el .zip del SO no sale y la cabecera dice VARIAS_CARRERAS")
+def test_con_cargas_de_dos_carreras_el_zip_del_so_no_sale() -> None:
+    """US-313, FR-241 y FR-263."""
 
 
 @scenario(FEATURE, "Sin ninguna sección en el .zip la respuesta es el 409 de hoy")
@@ -380,6 +380,19 @@ def _701_y_702_listas(ctx: Escenario) -> None:
     _publicar_de_quimica(ctx, "702", declarada=True)
 
 
+@given(parsers.re(r'que "(?P<correo>[^"]+)" declaró el análisis de (?P<asignatura>[0-9]+) en (?P<periodo>[0-9]{4}-[0-9])'))
+def _declaro_el_analisis(ctx: Escenario, correo: str, asignatura: str, periodo: str) -> None:
+    """La precondición de la enmienda del 2026-12-15 (FR-263): el análisis del curso vigente con la foto de hoy."""
+    C.declarar_curso(ctx.api.dueno, periodo, asignatura, correo)
+    assert ctx.cuenta("r18_declaracion") == 1
+
+
+@given("las secciones 701 a 704 de 5643 en 2026-1 con su R-17 listo")
+def _701_a_704_listas(ctx: Escenario) -> None:
+    for numero in ("701", "702", "703", "704"):
+        _publicar_de_quimica(ctx, numero, declarada=True)
+
+
 @given("la lista CARPETAS_CON_AVISO vacía en la prueba")
 def _lista_vacia(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(r17_zip, "CARPETAS_CON_AVISO", ())
@@ -462,6 +475,16 @@ def _codigo_y_detalle(ctx: Escenario, codigo: str, detalle: str) -> None:
     assert ctx.respuesta.status_code == int(codigo), ctx.respuesta.text
     assert ctx.respuesta.json() == {"detail": detalle}
     assert ctx.respuesta.headers["cache-control"] == "no-store"
+
+
+@then(parsers.re(r"la cabecera X-ABET-R18 es (?P<codigo>[A-Z_]+)"))
+def _cabecera_r18(ctx: Escenario, codigo: str) -> None:
+    assert ctx.respuesta.headers["x-abet-r18"] == codigo
+
+
+@then("el registro abet.api no trae ninguna línea con evento=descarga_r17")
+def _sin_linea_en_el_registro(caplog: pytest.LogCaptureFixture) -> None:
+    assert not [r for r in caplog.records if r.name == "abet.api" and "evento=descarga_r17" in r.getMessage()], caplog.text
 
 
 @then("la respuesta no trae cuerpo .zip")
@@ -564,6 +587,12 @@ def _las_carpetas_son(estado: Estado, ctx: Escenario, lista: str) -> None:
         if carpeta not in vistas:
             vistas.append(carpeta)
     assert vistas == _citadas(lista)
+
+
+@then(parsers.re(r"el \.zip trae la entrada «(?P<ruta>[^»]+)»"))
+def _con_la_entrada(estado: Estado, ctx: Escenario, ruta: str) -> None:
+    nombres = _zip_de(estado, ctx).namelist()
+    assert ruta in nombres, nombres
 
 
 @then(parsers.re(r"el \.zip no trae la carpeta «(?P<carpeta>[^»]+)»"))

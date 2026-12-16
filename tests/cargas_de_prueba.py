@@ -1098,12 +1098,31 @@ def estado_de_999001_024(conexion: psycopg.Connection, mundo: dict[str, Any]) ->
 def declarar_curso_024(conexion: psycopg.Connection, mundo: dict[str, Any], textos: dict[str, tuple[str, str]] | None = None,
                        *, correo: str = COORD_CURSO_022) -> int:
     """Declara con la conexión del dueño el análisis del curso 999001 con la foto del estado de hoy, que queda vigente."""
-    textos = textos or TEXTOS_999001_024
-    estado = estado_de_999001_024(conexion, mundo)
-    asignatura_id, periodo_id = mundo["asignatura"][CURSO_022], mundo["periodo"]
+    return _declarar_analisis(conexion, estado_de_999001_024(conexion, mundo), mundo["periodo"], mundo["asignatura"][CURSO_022],
+                              mundo["usuario"][correo], textos or TEXTOS_999001_024)
+
+
+def declarar_curso(conexion: psycopg.Connection, periodo: str, asignatura: str, correo: str) -> int:
+    """Declara el análisis de cualquier curso con la foto de hoy de las secciones que ve la cuenta, como la lee la ruta 22.
+
+    Es la precondición de un .zip por SO desde la enmienda del 2026-12-15 (FR-263). Cada PI lleva una causa y una acción inventadas.
+    """
+    from abet_carga import analisis_curso
+    from app import permisos
+    usuario_id = usuario(conexion, correo)
+    secciones = [(v.seccion_id, v.numero) for v in permisos.secciones_visibles(conexion, usuario_id, periodo) if v.asignatura == asignatura]
+    estado = analisis_curso.estado_del_curso(conexion, periodo, asignatura, secciones)
+    periodo_id = int(uno(conexion, "SELECT periodo_id FROM abet.periodo WHERE codigo = %s", (periodo,)))
+    asignatura_id = int(uno(conexion, "SELECT asignatura_id FROM abet.asignatura WHERE codigo = %s", (asignatura,)))
+    textos = {i.pi: (f"Causa inventada del PI {i.pi}.", f"Acción inventada del PI {i.pi}.") for i in estado.indicadores}
+    return _declarar_analisis(conexion, estado, periodo_id, asignatura_id, usuario_id, textos)
+
+
+def _declarar_analisis(conexion: psycopg.Connection, estado: Any, periodo_id: int, asignatura_id: int, usuario_id: int,
+                       textos: dict[str, tuple[str, str]]) -> int:
+    """Escribe la declaración del análisis con la foto del estado dado (secciones e indicadores), sin pasar por la ruta 31."""
     declaracion = int(uno(conexion, "INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)"
-                                    " VALUES (%s, %s, 1, %s) RETURNING declaracion_id",
-                          (periodo_id, asignatura_id, mundo["usuario"][correo])))
+                                    " VALUES (%s, %s, 1, %s) RETURNING declaracion_id", (periodo_id, asignatura_id, usuario_id)))
     for s in estado.secciones:
         conexion.execute(
             "INSERT INTO abet.r18_declaracion_seccion (declaracion_id, periodo_id, asignatura_id, seccion_id, carga_id, carrera_id,"

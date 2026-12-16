@@ -36,7 +36,10 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    memoria los da abet_carga/r17_zip.py. Un .zip de más de TOPE_DEL_ZIP bytes responde 413, por debajo del tope del cuerpo de
    una respuesta de Vercel. Cada descarga entregada deja una línea en el registro abet.api con evento=descarga_r17, el
    usuario_id, el periodo, la asignatura y los números de las secciones incluidas y omitidas, sin correos, nombres ni
-   códigos de estudiantes (FR-007). La ruta no escribe nada en la base.
+   códigos de estudiantes (FR-007). La ruta no escribe nada en la base. Con so (spec 024), el .zip trae además el R-18 del SO, y
+   desde la enmienda del 2026-12-15 (J-196, FR-263 a FR-266) no sale sin él. Si la ruta 22 no entregaría ese R-18, la respuesta lleva
+   su estado HTTP y su motivo detrás de NECESITA_EL_R18, con el código en X-ABET-R18 y sin línea en el registro, y un R-18 del SO
+   vacío responde el 422 de SO_NO_MEDIDO. El orden es el 409 de ninguna sección lista, el rechazo del R-18 y el 413.
 7. La ruta 22 (spec 022, BR-R18-01 a BR-R18-07) entrega en un libro de Excel el R-18 oficial del curso, con el mismo guardián y el
    mismo orden 401, 403 y 422 que la ruta 20. Las secciones salen solo de app/permisos.secciones_visibles() filtradas por la
    asignatura, y el estado, la vigencia y el análisis salen de abet_carga/analisis_curso.py, la misma función que la ruta 29. Después
@@ -99,6 +102,8 @@ ZIP_DEL_SO_DEMASIADO_GRANDE = ("El .zip del SO {so} supera el tamaño que el ser
                                "Descargue los R-17 de cada sección en Cargas.")
 R18_INCLUIDO = "INCLUIDO"
 CABECERA_R18 = "X-ABET-R18"
+# Enmienda del 2026-12-15 (FR-263, AD-408). Va antes del motivo de la ruta 22, que no se reescribe. Pasa por specs/020-textos-sin-ia/textos.md.
+NECESITA_EL_R18 = "El .zip del SO {so} necesita el R-18 del curso. "
 
 
 @router.get("/resumen-curso")
@@ -177,7 +182,7 @@ def r17_del_curso(
     incluidas: list[r17_zip.R17DeSeccion] = []
     omitidas: list[str] = []
     extras: list[tuple[str, bytes]] = []
-    estado_del_r18: str | None = R18_INCLUIDO
+    sin_r18: JSONResponse | None = None
     with tempfile.TemporaryDirectory(prefix="abet_r17_zip_") as carpeta, abierta.transaction():
         abierta.execute(_SOLO_LECTURA)
         visibles = [v for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
@@ -205,16 +210,19 @@ def r17_del_curso(
         if incluidas and numero_so is not None:
             # El R-18 y la rúbrica salen de la misma instantánea, con todas las secciones visibles del curso y no solo con las
             # que entran al .zip (FR-247, AD-399).
-            extras, estado_del_r18 = _entregables_del_so(abierta, periodo, asignatura, numero_so,
-                                                         [(v.seccion_id, v.numero) for v in visibles])
-    # El mismo mensaje para un curso fuera del alcance, sin secciones o sin ningún R-17 listo (FR-003).
+            extras, sin_r18 = _entregables_del_so(abierta, periodo, asignatura, numero_so,
+                                                  [(v.seccion_id, v.numero) for v in visibles])
+    # El mismo mensaje para un curso fuera del alcance, sin secciones o sin ningún R-17 listo (FR-003), antes que el R-18 (FR-264).
     if not incluidas:
         return error(409, SIN_R17_LISTO)
+    # Enmienda del 2026-12-15 (J-196, FR-263 y FR-265). El .zip del SO nunca sale sin su R-18, y un rechazo no deja línea (FR-266).
+    if sin_r18 is not None:
+        return sin_r18
     contenido = r17_zip.armar_zip([*incluidas, *extras])
     if len(contenido) > TOPE_DEL_ZIP:
         return error(413, ZIP_DEMASIADO_GRANDE if numero_so is None else ZIP_DEL_SO_DEMASIADO_GRANDE.format(so=numero_so))
     _registrar(usuario.usuario_id, periodo, asignatura, [r.seccion for r in incluidas], omitidas,
-               None if numero_so is None else (numero_so, estado_del_r18 or "-"))
+               None if numero_so is None else (numero_so, R18_INCLUIDO))
     # filename queda en ASCII como respaldo, y filename* trae el nombre del curso en UTF-8 (RFC 5987), porque Starlette
     # escribe las cabeceras en latin-1 y una letra fuera de latin-1 daría un 500 (J-193, AD-390).
     nombre = r17_zip.nombre_del_zip(incluidas[0].codigo_asignatura, incluidas[0].nombre_asignatura, numero_so)
@@ -225,38 +233,44 @@ def r17_del_curso(
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     }
-    if numero_so is not None and estado_del_r18 is not None:
-        cabeceras[CABECERA_R18] = estado_del_r18
+    if numero_so is not None:
+        cabeceras[CABECERA_R18] = R18_INCLUIDO
     return Response(contenido, media_type=ZIP, headers=cabeceras)
 
 
-def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatura: str, so: int,
-                        visibles: list[tuple[int, str]]) -> tuple[list[tuple[str, bytes]], str | None]:
-    """Las entradas del .zip del SO que no son R-17, y el valor de X-ABET-R18: el R-18, la rúbrica y los avisos (US-313, US-315).
+def _rechazo_del_zip(so: int, codigo: str, estado_http: int, motivo: str) -> JSONResponse:
+    """El rechazo de la ruta 19 con so cuando la ruta 22 no entregaría el R-18 (FR-263, AD-408 y AD-409).
 
-    El R-18 entra solo si la ruta 22 lo entregaría, con las mismas guardias sobre el curso entero y en el mismo orden. Si no,
-    sale el código del rechazo y el .zip sigue con lo demás, sin 409 por esa razón (FR-248). Corre dentro de la transacción de
-    la ruta 19, así que lee la misma instantánea que los R-17.
+    Lleva el estado HTTP de la ruta 22 para ese código, el motivo de la ruta 22 sin reescribirlo después de NECESITA_EL_R18, y el código
+    en X-ABET-R18, para que P7 elija su camino sin leer el texto.
     """
-    extras: list[tuple[str, bytes]] = []
-    codigo: str | None = R18_INCLUIDO
+    respuesta = error(estado_http, NECESITA_EL_R18.format(so=so) + motivo)
+    respuesta.headers[CABECERA_R18] = codigo
+    return respuesta
+
+
+def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatura: str, so: int,
+                        visibles: list[tuple[int, str]]) -> tuple[list[tuple[str, bytes]], JSONResponse | None]:
+    """Las entradas del .zip del SO que no son R-17 (el R-18, la rúbrica y los avisos), o el rechazo si el R-18 no sale (US-313, US-315).
+
+    El R-18 entra solo si la ruta 22 lo entregaría, con las mismas guardias sobre el curso entero y en el mismo orden. Desde la
+    enmienda del 2026-12-15 (J-196, «No, es necesario declarar»), si no lo entregaría, el .zip no sale y la función devuelve la
+    respuesta del rechazo (FR-263), o el 422 del SO no medido si el R-18 del SO quedaría vacío, como la ruta 22 (FR-265). Corre dentro
+    de la transacción de la ruta 19, así que lee la misma instantánea que los R-17.
+    """
     estado = analisis_curso.estado_del_curso(abierta, periodo, asignatura, visibles)
     if (rechazo := _codigo_de_rechazo(estado)) is not None:
-        codigo = rechazo[0]
-    else:
-        analisis = analisis_curso.analisis_vigente(abierta, estado)
-        if analisis is None:
-            codigo = "SIN_DECLARAR"
-        elif analisis.desactualizada:
-            codigo = "DESACTUALIZADO"
-        else:
-            del_estado, del_analisis = analisis_curso.del_so(estado, analisis, so)
-            if del_estado.cifras.plan:
-                libro = r18.armar(abierta, del_estado, del_analisis, so=so)
-                extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_R18, libro.nombre), libro.contenido))
-            else:
-                # Ningún código de FR-248 dice «el R-18 de este SO quedaría vacío», y no se inventa uno: sin carpeta y sin cabecera.
-                codigo = None
+        return [], _rechazo_del_zip(so, *rechazo)
+    analisis = analisis_curso.analisis_vigente(abierta, estado)
+    if analisis is None:
+        return [], _rechazo_del_zip(so, "SIN_DECLARAR", 409, SIN_DECLARAR)
+    if analisis.desactualizada:
+        return [], _rechazo_del_zip(so, "DESACTUALIZADO", 409, DESACTUALIZADO)
+    del_estado, del_analisis = analisis_curso.del_so(estado, analisis, so)
+    if not del_estado.cifras.plan:
+        return [], error(422, SO_NO_MEDIDO.format(so=so))
+    libro = r18.armar(abierta, del_estado, del_analisis, so=so)
+    extras: list[tuple[str, bytes]] = [(r17_zip.ruta_en_carpeta(r17_zip.CARPETA_R18, libro.nombre), libro.contenido)]
     libro_rubrica = rubrica.armar(abierta, periodo, asignatura, so)
     if libro_rubrica is None:
         extras.append(r17_zip.leame_de_rubricas())
@@ -264,7 +278,7 @@ def _entregables_del_so(abierta: psycopg.Connection[Any], periodo: str, asignatu
         extras.append((r17_zip.ruta_en_carpeta(r17_zip.CARPETA_RUBRICAS, rubrica.nombre_del_archivo(asignatura, periodo, so)),
                        libro_rubrica))
     extras.extend(r17_zip.avisos())
-    return extras, codigo
+    return extras, None
 
 
 @router.get("/resumen-curso/r18.xlsx", response_class=Response, responses={200: {"content": {XLSX: {}}}})
