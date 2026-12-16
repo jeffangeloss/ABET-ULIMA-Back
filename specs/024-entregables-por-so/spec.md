@@ -33,13 +33,14 @@ Los escenarios viven en `specs/024-entregables-por-so/aceptacion/`, en español 
 
 ## Clarifications
 
-### Cierre del 2026-12-15 de D-118 y D-121 (decisión de Jefferson)
+### Cierre del 2026-12-15 de D-118, D-119 y D-121 (decisión de Jefferson)
 
-Jefferson decidió el 2026-12-15 dos de las cuatro preguntas para Claudia León. Las cuatro carpetas del curso dentro del .zip por SO llevan los nombres de su lista, la lista nueva, y no los de la captura del Portafolio del 14-12 (D-118). El R-17 de cada sección lo sube al Portafolio la coordinación del curso, porque es quien tiene el permiso sobre la carpeta del curso (D-121). Los nombres de D-118 ya son las constantes de `abet_carga/r17_zip.py`, así que el .zip, P7 y la ayuda no cambian. Las filas de D-118 y D-121 en «Decisiones abiertas» quedan sin cambios, como registro de la propuesta de entonces.
+Jefferson decidió el 2026-12-15 tres de las cuatro preguntas para Claudia León. Las cuatro carpetas del curso dentro del .zip por SO llevan los nombres de su lista, la lista nueva, y no los de la captura del Portafolio del 14-12 (D-118). La carpeta «Rúbricas» lleva la rúbrica general que el sistema guarda para los PI del SO (D-119). El R-17 de cada sección lo sube al Portafolio la coordinación del curso, porque es quien tiene el permiso sobre la carpeta del curso (D-121). Los nombres de D-118 ya son las constantes de `abet_carga/r17_zip.py`, así que el .zip, P7 y la ayuda no cambian. Las filas de D-118, D-119 y D-121 en «Decisiones abiertas» quedan sin cambios, como registro de la propuesta de entonces.
 
 - Q: ¿Qué nombres quedan? → A: «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)», que son `CARPETA_R18`, `CARPETA_RUBRICAS`, `CARPETA_ENCUESTA` y `CARPETA_PLAN` de `abet_carga/r17_zip.py` (FR-239). Los nombres de la captura del 14-12, «del PI (R18)» y «(Sí se requiere)», no se usan.
+- Q: ¿Qué cambia con D-119? → A: Nada en el sistema. El .zip ya trae `Rúbricas/RUBRICA_{asignatura}_{periodo}_SO{n}.xlsx` desde `abet.rubrica_nivel` (FR-249). En Neon principal, el 2026-12-15, Ambiental tiene rúbrica para sus 17 PI con los niveles -1 y 1 a 5 (102 filas), así que sus cursos reciben el libro. Industrial tiene 21 PI sin filas y sigue con el `LEAME.txt` de FR-250 hasta que su rúbrica entre al sistema.
 - Q: ¿Qué cambia con D-121? → A: Nada en el sistema. P7 ya dice a la coordinación que suba cada .zip, y la guía de capacitación ya dice que la subida la hace la coordinación con su cuenta de Blackboard. P4 ofrece al profesor «Descargar el R-17 del SO {n}» (FR-257) sin pedirle que lo suba, así que US-319 queda como descarga y no se retira, aunque la sesión de aclaraciones lo anunciaba para este caso. Quitar esos enlaces sería un cambio de una pantalla publicada que nadie pidió.
-- Q: ¿Qué sigue abierto? → A: D-119 y D-120, que siguen con su valor provisional y esperan a Claudia León.
+- Q: ¿Qué sigue abierto? → A: D-120, que sigue con su valor provisional y espera a Claudia León.
 
 ### Session 2026-12-15
 

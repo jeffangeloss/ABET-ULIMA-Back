@@ -141,8 +141,8 @@ fetch». El detalle y las capturas están fuera de git, en `Entregables/prueba_z
 
 ## Lo que queda abierto
 
-- D-119 y D-120 para Claudia León, que son la rúbrica sin filas en el sistema y los `LEAME.txt` de la encuesta y del plan de mejora.
-- D-118 y D-121 quedaron cerradas el 2026-12-15 por decisión de Jefferson, con los nombres de carpeta que ya usa el código y la coordinación del curso como quien sube el R-17 de cada sección. US-319 sigue como descarga en P4 (sección «Cierre del 2026-12-15 de D-118 y D-121» de `spec.md`).
+- D-120 para Claudia León, que son los `LEAME.txt` de la encuesta y del plan de mejora.
+- D-118, D-119 y D-121 quedaron cerradas el 2026-12-15 por decisión de Jefferson, con los nombres de carpeta que ya usa el código, la rúbrica general del sistema en «Rúbricas» y la coordinación del curso como quien sube el R-17 de cada sección. US-319 sigue como descarga en P4 (sección «Cierre del 2026-12-15 de D-118, D-119 y D-121» de `spec.md`).
 
 ## Escenarios sin prueba hallada
 

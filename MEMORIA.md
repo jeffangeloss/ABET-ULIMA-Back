@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `docs/d118-nombres-de-carpetas`, desde `develop` 4b82a72
 - **Versión publicada**: 0.18.0 del Back en Production desde el 2026-12-15 15:33 (35870db, PR #173 develop→main fusionado a las 15:32, tag y Release `v0.18.0`), con el Front 0.18.0 (05e21a1, PR #157, Release `v0.18.0`) desde el 2026-12-15 15:34. Sin migración: Neon principal sigue en Flyway 1.21. Antes estuvo la 0.17.0 (8d0f0b0, PR #169) desde el 2026-12-15 12:33
-- **Último cambio**: cierre de D-118 y D-121 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:52). Antes: registro de la versión 0.18.0 en Production y T596 y T597 de la spec 024 (entrada del 2026-12-15 15:35)
+- **Último cambio**: cierre de D-119 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 (entrada del 2026-12-15 21:52) y registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:35)
 - **En curso**: nada.
-- **Siguiente paso**: las respuestas de Claudia León a D-119 y D-120 de la spec 024 (si le basta la rúbrica general del sistema en «Rúbricas», que Industrial no tiene, y los `LEAME.txt` de la encuesta y del plan de mejora), con las preguntas listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 (los `LEAME.txt` de la encuesta y del plan de mejora) y a la pregunta 3 (el .zip sin R-18), con las preguntas listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.18.0 en `main` con el PR #157 y el Release `v0.18.0` sobre 05e21a1, en Production desde el 2026-12-15 15:34).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 21:58 (Lima) · docs/d118-nombres-de-carpetas · Cierre de D-119 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: la sección de cierre de `specs/024-entregables-por-so/spec.md` pasa a «Cierre del 2026-12-15 de D-118, D-119 y D-121 (decisión de Jefferson)» con la pregunta de D-119, y `audit.md` deja abierta solo D-120. Sigue a la entrada del 2026-12-15 21:52 de esta misma rama.
+- Por qué: Jefferson respondió el 2026-12-15 sobre «Rúbricas» «Entonces usa ese, porque ese es la rúbrica por lo que tengo entendido, si este curso es de ambienal por eso».
+- Lo que debe hacer, cómo se probó: el .zip ya trae la rúbrica general de `abet.rubrica_nivel` (FR-249), y Ambiental tiene 102 filas para sus 17 PI en Neon principal; el check `pruebas` del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún código cambia en este commit; Industrial, sin filas, sigue con el `LEAME.txt` de FR-250.
+- Correcciones: el primer intento de este commit se detuvo porque el guion buscaba una frase con otras palabras, y el hook frenó el commit sin MEMORIA; no se subió nada a medias.
+- Cómo se reporta: este registro y el PR #175 a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 21:52 (Lima) · docs/d118-nombres-de-carpetas · Cierre de D-118 y D-121 (decisión de Jefferson)
 - Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
