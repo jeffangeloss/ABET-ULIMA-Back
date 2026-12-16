@@ -33,6 +33,14 @@ Los escenarios viven en `specs/024-entregables-por-so/aceptacion/`, en español 
 
 ## Clarifications
 
+### Cierre del 2026-12-15 de D-118 y D-121 (decisión de Jefferson)
+
+Jefferson decidió el 2026-12-15 dos de las cuatro preguntas para Claudia León. Las cuatro carpetas del curso dentro del .zip por SO llevan los nombres de su lista, la lista nueva, y no los de la captura del Portafolio del 14-12 (D-118). El R-17 de cada sección lo sube al Portafolio la coordinación del curso, porque es quien tiene el permiso sobre la carpeta del curso (D-121). Los nombres de D-118 ya son las constantes de `abet_carga/r17_zip.py`, así que el .zip, P7 y la ayuda no cambian. Las filas de D-118 y D-121 en «Decisiones abiertas» quedan sin cambios, como registro de la propuesta de entonces.
+
+- Q: ¿Qué nombres quedan? → A: «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)», que son `CARPETA_R18`, `CARPETA_RUBRICAS`, `CARPETA_ENCUESTA` y `CARPETA_PLAN` de `abet_carga/r17_zip.py` (FR-239). Los nombres de la captura del 14-12, «del PI (R18)» y «(Sí se requiere)», no se usan.
+- Q: ¿Qué cambia con D-121? → A: Nada en el sistema. P7 ya dice a la coordinación que suba cada .zip, y la guía de capacitación ya dice que la subida la hace la coordinación con su cuenta de Blackboard. P4 ofrece al profesor «Descargar el R-17 del SO {n}» (FR-257) sin pedirle que lo suba, así que US-319 queda como descarga y no se retira, aunque la sesión de aclaraciones lo anunciaba para este caso. Quitar esos enlaces sería un cambio de una pantalla publicada que nadie pidió.
+- Q: ¿Qué sigue abierto? → A: D-119 y D-120, que siguen con su valor provisional y esperan a Claudia León.
+
 ### Session 2026-12-15
 
 - Q: ¿Qué pide Claudia con «dos versiones del R17 y R18»? → A: «Donde se segrege o solamente se conserve lo correspondiente a dicho SO.» El líder lo lee como un R-17 por sección y un R-18 por curso para cada SO, con solo los PI de ese SO, entregados en un .zip por SO que se sube en la carpeta del curso dentro de la carpeta de su SO.
@@ -212,7 +220,7 @@ Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO e
 - **FR-236** `r17_zip.nombre_del_zip(codigo, nombre, so=None)` limpia el nombre como hoy y, con `so`, corta la base a `100 - len(" (SO N)")` caracteres, le quita el punto o espacio final y le suma « (SO N)» antes de «.zip» (J-194).
 - **FR-237** Con `so`, la ruta 19 responde `filename="R017_{asignatura}_{periodo}_SO{n}.zip"` y `filename*` con el nombre de FR-236, ambos dentro de la lista cerrada de J-193.
 - **FR-238** `r17_zip.armar_zip(entradas)` recibe pares (ruta, bytes) con cada parte ya validada por `_parte_segura`, pone primero los R-17 en orden de número de sección y después el R-18, la rúbrica y los avisos en un orden fijo, rechaza rutas repetidas y no escribe entradas de directorio (AD-397).
-- **FR-239** Los nombres de carpeta «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)» son constantes de `abet_carga/r17_zip.py`, en un solo lugar, provisionales hasta D-118.
+- **FR-239** Los nombres de carpeta «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)» son constantes de `abet_carga/r17_zip.py`, en un solo lugar, provisionales hasta D-118. Cambio del 2026-12-15 (D-118 cerrada por Jefferson). Los cuatro nombres quedan fijos y dejan de ser provisionales.
 - **FR-240** Con `so`, el .zip trae `Encuesta de Percepción del SO de la Asignatura/LEAME.txt` y `Plan de Mejora (si se requiere)/LEAME.txt`, cada uno con «Esta carpeta es para {uso}. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.» (propuesta), con {uso} «la encuesta de percepción del SO de la asignatura» o «el plan de mejora, si se requiere», en UTF-8 con BOM (D-120 y AD-401). La lista `CARPETAS_CON_AVISO` se vacía sin tocar el resto del armado.
 - **FR-241** Con `so`, la ruta 19 omite la sección cuya carga no trae PI del SO, igual que una sección con `R17NoDisponible`, y la nombra en «omitidas» del registro.
 - **FR-242** Con `so`, el 413 dice «El .zip del SO {n} supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas.» (propuesta). El tope se mide con el R-18, la rúbrica y los avisos dentro, y ninguno se quita para caber (AD-405).

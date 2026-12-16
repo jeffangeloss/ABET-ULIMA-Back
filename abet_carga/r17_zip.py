@@ -115,7 +115,7 @@ def _orden_de_seccion(seccion: str) -> tuple[tuple[int, ...], str]:
 
 
 # Spec 024 (FR-238 a FR-240, AD-397, AD-401). Las cuatro carpetas del Portafolio dentro de la carpeta del curso. Los nombres son
-# provisionales hasta D-118 y cambian solo aquí.
+# los de la lista nueva, que Jefferson fijó el 2026-12-15 al cerrar D-118, y cambian solo aquí.
 CARPETA_R18 = "Reporte de Nivel de Cumplimiento del SO (R18)"
 CARPETA_RUBRICAS = "Rúbricas"
 CARPETA_ENCUESTA = "Encuesta de Percepción del SO de la Asignatura"

@@ -27,7 +27,7 @@
 # - «Las entradas del .zip» son los nombres que lee zipfile del cuerpo de la respuesta, sin escribir el .zip en el repositorio. Las
 #   entradas de R-17 son las de las secciones y van primero, en orden de número de sección. Después van el R-18, la rúbrica y los
 #   avisos en un orden fijo (FR-238): R-18, rúbrica, encuesta y plan de mejora. El .zip no escribe entradas de directorio.
-# - Las carpetas del Portafolio son constantes de abet_carga/r17_zip.py (FR-239), provisionales hasta D-118. Las cuatro:
+# - Las carpetas del Portafolio son constantes de abet_carga/r17_zip.py (FR-239), fijadas por Jefferson al cerrar D-118 el 2026-12-15. Las cuatro:
 #     Reporte de Nivel de Cumplimiento del SO (R18)
 #     Rúbricas
 #     Encuesta de Percepción del SO de la Asignatura

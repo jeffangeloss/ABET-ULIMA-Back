@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/version-0180-en-production`, desde `develop` 19bbc34
+- **Rama de trabajo**: `docs/d118-nombres-de-carpetas`, desde `develop` 4b82a72
 - **Versión publicada**: 0.18.0 del Back en Production desde el 2026-12-15 15:33 (35870db, PR #173 develop→main fusionado a las 15:32, tag y Release `v0.18.0`), con el Front 0.18.0 (05e21a1, PR #157, Release `v0.18.0`) desde el 2026-12-15 15:34. Sin migración: Neon principal sigue en Flyway 1.21. Antes estuvo la 0.17.0 (8d0f0b0, PR #169) desde el 2026-12-15 12:33
-- **Último cambio**: registro de la versión 0.18.0 en Production y T596 y T597 de la spec 024 (entrada del 2026-12-15 15:35). Antes: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580, entrada del 2026-12-15 14:45)
+- **Último cambio**: cierre de D-118 y D-121 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:52). Antes: registro de la versión 0.18.0 en Production y T596 y T597 de la spec 024 (entrada del 2026-12-15 15:35)
 - **En curso**: nada.
-- **Siguiente paso**: las respuestas de Claudia León a D-118 a D-121 de la spec 024 (los nombres exactos de las cuatro carpetas, la carpeta «Rúbricas», los `LEAME.txt` y quién sube el R-17 por SO), con las preguntas listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Siguiente paso**: las respuestas de Claudia León a D-119 y D-120 de la spec 024 (si le basta la rúbrica general del sistema en «Rúbricas», que Industrial no tiene, y los `LEAME.txt` de la encuesta y del plan de mejora), con las preguntas listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.18.0 en `main` con el PR #157 y el Release `v0.18.0` sobre 05e21a1, en Production desde el 2026-12-15 15:34).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 21:52 (Lima) · docs/d118-nombres-de-carpetas · Cierre de D-118 y D-121 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: `specs/024-entregables-por-so/spec.md` suma la sección fechada «Cierre del 2026-12-15 de D-118 y D-121 (decisión de Jefferson)» y la línea «Cambio del 2026-12-15» de FR-239, sin tocar las filas de D-118 y D-121. `audit.md` deja abiertas solo D-119 y D-120. La regla de la ruta 19 en `specs/features/r17/r17.spec.md` suma su cambio fechado, y el comentario de `abet_carga/r17_zip.py` y el de `zip_por_so.feature` dejan de decir «provisionales hasta D-118».
+- Por qué: Jefferson respondió el 2026-12-15 «usar los nombres de la nueva lista» (D-118) y «el coordinador del curso sube eso, porque es quien le dan permiso por el curso» (D-121).
+- Lo que debe hacer, cómo se probó: los cuatro nombres de carpeta siguen iguales en `abet_carga/r17_zip.py`, así que el .zip no cambia; el check `pruebas` del PR corre la suite completa. Ambiental tiene rúbrica para sus 17 PI con los niveles -1 y 1 a 5 (102 filas) e Industrial tiene 21 PI sin filas, según una consulta de solo lectura a Neon principal desde el Windows.
+- Lo que no debe hacer, cómo se probó: ninguna constante ni texto de pantalla cambia (`git diff` sin cambios de código fuera del comentario). P4 sigue ofreciendo al profesor la descarga por SO sin pedirle subirla, así que US-319 no se retira.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 15:35 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
 - Quién: Claude (sesión líder), sin subagentes.
