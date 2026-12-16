@@ -11,6 +11,9 @@ cifras y los estudiantes (99200000 en adelante) son inventados. Corre con la con
 correr con otra cosa que un socket local. No asigna contraseñas, que api_local.sh guarda aparte como hash.
 
     DATABASE_URL="host=... dbname=abet_local user=postgres" python3 -I scripts/sembrar_humo_024.py
+
+Con HUMO_024_SIN_DECLARAR=1 deja el análisis del curso sin declarar, para el humo del rechazo del .zip por SO de la enmienda del
+2026-12-15 (SC-155, T604): P7 muestra el motivo y «Ver el R-18 del curso» abre P12.
 """
 
 from __future__ import annotations
@@ -41,11 +44,14 @@ def main() -> int:
         return 2
     sys.path.insert(0, str(RAIZ))
     C = _modulo("cargas_de_prueba")
+    sin_declarar = os.environ.get("HUMO_024_SIN_DECLARAR") == "1"
     with psycopg.connect(conninfo, autocommit=True) as conexion:
         with conexion.transaction():
             mundo = C.mundo_999001_024(conexion)  # type: ignore[attr-defined]
-            C.declarar_curso_024(conexion, mundo)  # type: ignore[attr-defined]
-    print("ok humo 024 (999001 con los SO 4 y 5, tres secciones con R-17 declarado y el análisis del curso declarado)")
+            if not sin_declarar:
+                C.declarar_curso_024(conexion, mundo)  # type: ignore[attr-defined]
+    analisis = "sin declarar" if sin_declarar else "declarado"
+    print(f"ok humo 024 (999001 con los SO 4 y 5, tres secciones con R-17 declarado y el análisis del curso {analisis})")
     return 0
 
 

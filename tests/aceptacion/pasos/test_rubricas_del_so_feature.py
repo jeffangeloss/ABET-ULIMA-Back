@@ -132,12 +132,19 @@ def _base_de_quimica(ctx: Escenario) -> None:
                    " ON cv.catalogo_version_id = p.catalogo_version_id WHERE cv.codigo = 'IND-2026' AND p.codigo = '6.1'") == 0
 
 
-@given("la 701 y la 702 de 5643 en 2026-1 con su R-17 listo")
-def _701_y_702_listas(ctx: Escenario) -> None:
-    for numero in ("701", "702"):
+@given("las secciones 701 a 704 de 5643 en 2026-1 con su R-17 listo")
+def _701_a_704_listas(ctx: Escenario) -> None:
+    for numero in ("701", "702", "703", "704"):
         carga = ctx.publicar_seccion_de_quimica(numero, (1, 2, 4, 3))
         C.declarar(ctx.api.dueno, carga)
         assert ctx.cuenta("mejora_declaracion", "carga_id = %s", carga) == 1
+
+
+@given(parsers.re(r'que "(?P<correo>[^"]+)" declaró el análisis de (?P<asignatura>[0-9]+) en (?P<periodo>[0-9]{4}-[0-9])'))
+def _declaro_el_analisis(ctx: Escenario, correo: str, asignatura: str, periodo: str) -> None:
+    """La precondición de la enmienda del 2026-12-15 (FR-263): el análisis del curso vigente con la foto de hoy."""
+    C.declarar_curso(ctx.api.dueno, periodo, asignatura, correo)
+    assert ctx.cuenta("r18_declaracion") == 1
 
 
 # Cuando

@@ -2,6 +2,17 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.19.0] - 2026-12-15
+
+### Cambiado
+
+- Con `so`, la ruta 19 (`GET /api/resumen-curso/r17.zip`) ya no entrega el .zip del SO sin su R-18 (enmienda del 2026-12-15 de J-196 de la spec 024, decisión de Jefferson «No, es necesario declarar», FR-263 a FR-268, AD-407 y AD-408). Si el R-18 del curso no se puede armar, la respuesta lleva el estado y el motivo de la ruta 22 precedidos de «El .zip del SO N necesita el R-18 del curso. », y la cabecera `X-ABET-R18` dice cuál de los siete casos es (`R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`). Un .zip entregado siempre dice `INCLUIDO`. Antes el .zip salía igual, sin la carpeta del R-18, y la cabecera avisaba la falta.
+- El 409 de ninguna sección con su R-17 listo va antes del rechazo del R-18, y el 413 del tope de tamaño se mide solo con un .zip que ya trae su R-18. Un R-18 del SO sin ningún PI medido responde 422 «El curso no mide el SO N en el periodo.», sin cabecera. Un .zip rechazado no deja línea `descarga_r17` en el registro, y el entregado la deja con `r18=INCLUIDO`.
+
+### Sin cambios
+
+- Sin `so`, la ruta 19 responde igual que en la 0.18.0 (FR-267), y la ruta 7 sigue entregando el R-17 de cada sección con `so` aunque el .zip del SO se rechace (FR-268).
+
 ## [0.18.0] - 2026-12-15
 
 ### Agregado

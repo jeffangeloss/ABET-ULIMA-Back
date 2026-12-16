@@ -112,3 +112,53 @@ La auditoría encontró casos que ninguna candidata escribía, y entran como esc
 | US-319 | El profesor descarga su R-17 de cada SO en P4 | C-10 (Front) | P2 | `enlace_r17_por_so.feature` |
 
 Sin verificar, y así lo dice el informe a Jefferson: «Cargar paquete ZIP» de Learn 4001.7 del Blackboard oficial, el límite de duración de la función del Back en Vercel con el R-18 dentro del .zip, si existe en 2026-2 un curso compartido por dos carreras y cómo se ve un `.txt` en la Colección.
+
+## Enmienda del 2026-12-15 de J-196 (decisión de Jefferson)
+
+**Entrada**: el pedido de Jefferson del 2026-12-15 («No, es necesario declarar»), ante la pregunta de si le servía que el .zip saliera solo con los R-17 mientras no hay análisis, y 8 candidatas (C-22 a C-29), escritas desde la ruta 19, las guardias del R-18, la pantalla P7 y la publicación.
+**Salida**: US-315 y US-318 enmendadas en sitio con título nuevo. C-22 absorbe C-23 y la parte del Back de C-27, C-24 absorbe C-25, C-28 y la parte del Front de C-27, C-26 sale refutada, C-29 queda para después y la auditoría suma C-30 como requisito (FR-268).
+**Fuentes**: `notas_spec024/enmienda_j196/candidatas.md` y `notas_spec024/revisiones/auditoria_j196_codex.md`, en la carpeta `ABET_SIS_MED`, fuera del repositorio. Las tres lentes y el crítico corrieron en Codex (gpt-6.2-sol, solo lectura), un proveedor distinto del que escribe la enmienda, sobre el Back `cd326be`, el Front `0ddacdd` y el Front 0.18.0 `05e21a1`.
+
+### Veredictos por candidata
+
+| Candidata | Necesidad | Solapamiento y tamaño | Verificabilidad | Destino |
+| --- | --- | --- | --- | --- |
+| C-22 La ruta 19 con `so` entrega el .zip solo con el R-18 | SOBREVIVE | SOBREVIVE, absorbe la matriz de C-23 | CORREGIR, título «El .zip por SO incluye su R-18 vigente», filas con el R-17 completo explícito y el 409 o el 422 sin `Content-Disposition` | US-315 enmendada, FR-263 a FR-267 |
+| C-23 Todos los códigos bloquean | SOBREVIVE | FUSIONAR con C-22 | CORREGIR, guardias de la ruta 22 después de que entra un R-17 y 422 con el R-18 vacío | FR-263, FR-265 y AD-407 |
+| C-24 P7 dice por qué y lleva a declarar | SOBREVIVE | SOBREVIVE | CORREGIR, botón solo con `SIN_DECLARAR` o `DESACTUALIZADO`, cero archivos guardados y P12 con el periodo y el curso de la descarga | US-318 enmendada, FR-269 |
+| C-25 La ayuda avisa antes de pulsar | MOVER_A_DESPUES | FUSIONAR con C-24 | CORREGIR, frase junto a los botones por SO | FR-271, fusionada con C-24 |
+| C-26 Deshabilitar el botón según la vigencia | REFUTADA | PARTIR | CORREGIR | Fuera de alcance |
+| C-27 Contrato, guía, specs vivas, MASTER y textos | SOBREVIVE | FUSIONAR, el contrato y las reglas con C-22 y la guía y los textos con C-24 | CORREGIR, cotejar BR-R17-15, `MASTER.md` y R24-011 | FR-272 |
+| C-28 Retirar el aviso de FR-255 | REFUTADA como retirada aislada | FUSIONAR con C-24 | CORREGIR, guardar solo un 200 con INCLUIDO | FR-270 y AD-412 |
+| C-29 Registrar los rechazos | MOVER_A_DESPUES | SOBREVIVE | CORREGIR, un evento propio si se prioriza | Fuera de alcance (para después) |
+
+### Choques entre lentes y cómo se deciden
+
+- C-25. La lente de necesidad la deja para después y la de tamaño la fusiona con C-24. Entra fusionada, porque es una frase de la ayuda que ya cambia con C-24 y avisa antes de un rechazo que P7 no puede anticipar (C-26 refutada).
+- C-28. Retirar el aviso sin más dejaría guardar en silencio el .zip sin R-18 de un Back 0.18.x. Se fusiona con C-24 como la regla de FR-270, que muestra un error en su lugar.
+
+### Historias y escenarios faltantes
+
+- C-30, propuesta de la auditoría. Con un bloqueo del curso, la coordinación sigue descargando el R-17 de cada sección en P4. Entra como FR-268, con `test_fr_268_con_el_zip_rechazado_el_r17_de_cada_seccion_sigue_en_la_ruta_7` y la guía.
+- Guardias combinadas. `test_fr_263_con_dos_motivos_manda_el_primero_del_orden_de_la_ruta_22` prueba reglas distintas con un R-17 pendiente, y `test_fr_264_el_413_se_mide_despues_del_rechazo_del_r18` prueba el tope con el análisis sin declarar.
+- Declaración efectiva. `test_fr_263_un_borrador_guardado_sin_declarar_sigue_rechazando_el_zip` prueba que un borrador sin la ruta 31 no basta, y el humo con `HUMO_024_SIN_DECLARAR=1` recorre el rechazo en P7 y el paso a P12 (SC-155).
+- Regresiones. Los 200 parciales de `zip_por_so_r18.feature` pasan a rechazos, la fila `SIN_DECLARAR` del registro sale porque un rechazo no deja línea, el caso sin `so` se prueba con el curso sin declarar (`test_fr_267_sin_so_el_zip_sale_aunque_el_analisis_no_este_declarado`), y los escenarios de `zip_por_so.feature` y `rubricas_del_so.feature` que esperan un .zip declaran antes el análisis.
+
+### Crítica de arquitectura
+
+| Decisión | Veredicto | Razón | Cómo queda |
+| --- | --- | --- | --- |
+| AD-407 Los siete códigos bloquean | DUDOSA | Los cursos con varias carreras, reglas distintas, más de 44 secciones o más de seis PI pierden el .zip por SO | Se sostiene por el pedido literal, con la alternativa del crítico como FR-268 |
+| AD-408 Estado y motivo de la ruta 22 con el prefijo | SE_SOSTIENE | Las dos rutas no se contradicen y el Front ya muestra el `detail` | Sin cambios |
+| AD-409 La cabecera en el error, leída en `aErrorApi` | SE_SOSTIENE | `pedir()` lanza antes de devolver la respuesta | Sin cambios |
+| AD-410 El orden de FR-264 | SE_SOSTIENE | Conserva el 409 que no revela un curso ajeno | Sin cambios, con la precedencia probada |
+| AD-411 El R-18 del SO vacío da el 422 del SO no medido | SE_SOSTIENE | Es la respuesta de la ruta 22 | Sin cambios |
+| AD-412 Dejar el aviso de FR-255 para un Back 0.18.x | CAMBIAR | El aviso deja guardar el .zip sin R-18, en silencio si falta la cabecera | El Front nuevo guarda solo un 200 con INCLUIDO (FR-270) |
+| AD-413 El botón hacia P12 | CAMBIAR | Hay que verificar el periodo, y una cuenta sin permiso llegaría a un formulario que no tiene | P7 y P12 usan el periodo de la cabecera, y P12 ya dice a esa cuenta quién escribe el análisis. Las pruebas del Front comprueban el periodo y el teclado |
+
+### Lista que sale de la enmienda
+
+| Id | Historia | Candidatas | Prioridad | `.feature` |
+| --- | --- | --- | --- | --- |
+| US-315 (título enmendado) | El .zip por SO incluye su R-18 vigente, o la respuesta dice por qué no sale | C-04, C-22, C-23, C-27 (Back), C-30 | P1 | `zip_por_so_r18.feature` y `zip_por_so.feature` |
+| US-318 (título enmendado) | P7 ofrece un .zip por SO, dice dónde subirlo y qué falta si no sale | C-06 (Front), C-07, C-09 (Front), C-18, C-24, C-25, C-27 (Front), C-28 | P1 | `pantalla_zip_por_so_en_p7.feature` |

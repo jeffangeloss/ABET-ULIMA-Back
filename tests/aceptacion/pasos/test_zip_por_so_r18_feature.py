@@ -14,9 +14,9 @@ from pytest_bdd import parsers, scenario, then
 
 from .pasos_entregables_r18_024 import *  # noqa: F403  (los pasos compartidos se registran por este import)
 from .pasos_entregables_r18_024 import (
-    CARPETA_R18,
     HOJA_CONSTANCIA,
     HOJA_I,
+    lineas_del_evento,
     comprobar_los_bloques,
     entradas_de,
     la_entrada_del_r18,
@@ -38,8 +38,8 @@ def test_con_el_analisis_vigente_el_zip_del_so_trae_el_r_18_del_so() -> None:
     """US-315."""
 
 
-@scenario(FEATURE, "Sin R-18 posible el .zip sale con los R-17 y la cabecera dice el motivo")
-def test_sin_r_18_posible_el_zip_sale_con_los_r_17_y_la_cabecera_dice_el_motivo() -> None:
+@scenario(FEATURE, "Sin R-18 posible el .zip del SO no sale y la respuesta dice el motivo y el código")
+def test_sin_r_18_posible_el_zip_del_so_no_sale_y_la_respuesta_dice_el_motivo_y_el_codigo() -> None:
     """US-315."""
 
 
@@ -48,13 +48,13 @@ def test_el_r_18_se_arma_con_todas_las_secciones_del_curso_aunque_una_quede_omit
     """US-315."""
 
 
-@scenario(FEATURE, "Una sección omitida por su R-17 pendiente impide el R-18 aunque las incluidas estén completas")
-def test_una_seccion_omitida_por_su_r_17_pendiente_impide_el_r_18_aunque_las_incluidas_esten_completas() -> None:
+@scenario(FEATURE, "Una sección omitida por su R-17 pendiente detiene el .zip aunque las incluidas estén completas")
+def test_una_seccion_omitida_por_su_r_17_pendiente_detiene_el_zip_aunque_las_incluidas_esten_completas() -> None:
     """US-315."""
 
 
-@scenario(FEATURE, "El registro del .zip dice r18= con INCLUIDO o con el código")
-def test_el_registro_del_zip_dice_r18_con_incluido_o_con_el_codigo() -> None:
+@scenario(FEATURE, "El registro de un .zip entregado dice r18=INCLUIDO")
+def test_el_registro_de_un_zip_entregado_dice_r18_incluido() -> None:
     """US-315."""
 
 
@@ -65,7 +65,7 @@ def test_el_zip_con_r_18_se_arma_en_una_sola_transaccion_de_solo_lectura() -> No
 
 @then(parsers.re(r"la cabecera X-ABET-R18 es (?P<codigo>[A-Z0-9_]+)"))
 def entonces_cabecera_r18(ctx: Escenario, codigo: str) -> None:
-    assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    # Desde la enmienda del 2026-12-15 la cabecera va también en el rechazo (FR-263), así que el estado lo comprueba otro paso.
     assert ctx.respuesta.headers["x-abet-r18"] == codigo
 
 
@@ -98,18 +98,9 @@ def entonces_bloques_de_la_entrada(ctx: Escenario, pis: str) -> None:
     assert HOJA_I in libro_de(la_entrada_del_r18(ctx)).sheetnames
 
 
-@then(parsers.re(r"el \.zip no trae entradas que empiecen con «(?P<prefijo>[^»]+)»"))
-def entonces_sin_entradas_con_prefijo(ctx: Escenario, prefijo: str) -> None:
-    assert prefijo == f"{CARPETA_R18}/"
-    nombres = zip_de_la_respuesta(ctx).namelist()
-    assert not [n for n in nombres if n.startswith(prefijo)], nombres
-
-
-@then(parsers.re(r"el \.zip trae (?P<texto>«[^»]+», «[^»]+» y «[^»]+»)"))
-def entonces_zip_trae(ctx: Escenario, texto: str) -> None:
-    nombres = zip_de_la_respuesta(ctx).namelist()
-    esperadas = entradas_de(texto)
-    assert len(esperadas) == 3 and set(esperadas) <= set(nombres), nombres
+@then("el registro abet.api no trae ninguna línea con evento=descarga_r17")
+def entonces_sin_linea_del_zip(ctx: Escenario) -> None:
+    assert not lineas_del_evento(ctx, "descarga_r17")
 
 
 @then("la hoja «Constancia» de la entrada del R-18 lista las secciones 901, 902 y 903")
