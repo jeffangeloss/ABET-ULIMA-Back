@@ -73,10 +73,10 @@ Las tareas siguen el orden de AD-403 y FR-262, que es el contrato del Front, el 
 - [x] T606 [Front] Pruebas de Vitest en `tests/spec024/zip_exige_r18_en_p7.test.tsx` y las de `zip_por_so_en_p7.test.tsx` al día, antes del código [US-318] · 0,5 h · hecho el 2026-12-15
 - [x] T607 [Front] `ErrorApi` con `r18`, P7 con el error, el botón hacia P12 y la ayuda, y `App.tsx` con `alVerR18` [US-318] · 1 h · hecho el 2026-12-15
 - [x] T608 [Front] `MASTER.md`, guía §4.6 y `docs/01-arquitectura/frontend.md` al día [US-318] · 0,3 h · hecho el 2026-12-15
-- [ ] T609 [Front] Humo con Playwright del curso sin declarar, y el humo de hoy con el análisis declarado [SC-150, SC-155] · 0,5 h. Cambio del 2026-12-15 en la implementación: suma `e2e/humo_zip.spec.ts` de Química, que deja a la 703 y la 704 sin carga, así que ahora comprueba el rechazo con R17_PENDIENTES y la ruta 7 de la 701 y la 702 (FR-268)
-- [ ] T610 [Back] [Front] Revisión del código por otro proveedor · 0,3 h
-- [ ] T611 [Back] `audit.md` con la sección de la enmienda y Verification fechada de BR-R17-15 · 0,3 h
-- [ ] T612 [Back] [Front] MEMORIA.md, CHANGELOG y versión 0.19.0 en los dos repos · 0,2 h
+- [x] T609 [Front] Humo con Playwright del curso sin declarar, y el humo de hoy con el análisis declarado [SC-150, SC-155] · 0,5 h. Cambio del 2026-12-15 en la implementación: suma `e2e/humo_zip.spec.ts` de Química, que deja a la 703 y la 704 sin carga, así que ahora comprueba el rechazo con R17_PENDIENTES y la ruta 7 de la 701 y la 702 (FR-268) · hecho el 2026-12-15 (con la API local: SC-155 1 passed, `humo_zip_por_so.spec.ts` 1 passed y `humo_zip.spec.ts` 5 passed)
+- [x] T610 [Back] [Front] Revisión del código por otro proveedor · 0,3 h · hecho el 2026-12-15 (Codex, solo lectura, sin hallazgos en el Back y dos casos menores del Front corregidos en 422fc91)
+- [x] T611 [Back] `audit.md` con la sección de la enmienda y Verification fechada de BR-R17-15 · 0,3 h · hecho el 2026-12-15
+- [x] T612 [Back] [Front] MEMORIA.md, CHANGELOG y versión 0.19.0 en los dos repos · 0,2 h · hecho el 2026-12-15 (PR #176 del Back y #162 del Front)
 - [x] T613 [Front] PR del contrato a `develop`, fusionado antes que el del Back · 0,2 h · hecho el 2026-12-15 (PR #161, fusionado a las 22:40)
-- [ ] T614 [Back] PR a `develop`, release a `main` con su tag y Production comprobada con `so` y sin `so` · 0,5 h
-- [ ] T615 [Front] PR del código a `develop`, release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` [SC-153] · 0,5 h
+- [x] T614 [Back] PR a `develop`, release a `main` con su tag y Production comprobada con `so` y sin `so` · 0,5 h · hecho el 2026-12-15 (PR #176 y #177, eee119e, `v0.19.0`, en Production a las 23:58; sin cookie la ruta 19 con `so` da 401, y el rechazo con sesión lo cubren el humo y las pruebas)
+- [x] T615 [Front] PR del código a `develop`, release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` [SC-153] · 0,5 h · hecho el 2026-12-15 (PR #162 y #163, 2908d0d, `v0.19.0`, en Production a las 23:58)

@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` cd326be
-- **Versión publicada**: 0.18.0 del Back en Production desde el 2026-12-15 15:33 (35870db, PR #173 develop→main fusionado a las 15:32, tag y Release `v0.18.0`), con el Front 0.18.0 (05e21a1, PR #157, Release `v0.18.0`) desde el 2026-12-15 15:34. Sin migración: Neon principal sigue en Flyway 1.21. Antes estuvo la 0.17.0 (8d0f0b0, PR #169) desde el 2026-12-15 12:33
-- **Último cambio**: enmienda de J-196 de la spec 024, el .zip por SO exige el R-18, versión 0.19.0 (entrada del 2026-12-15 23:12). Antes: cierre de D-119 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 (entrada del 2026-12-15 21:52) y registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:35)
-- **En curso**: enmienda de J-196 de la spec 024 (decisión de Jefferson, «No, es necesario declarar»). El contrato entró al Front con el PR #161, este PR lleva el Back 0.19.0 y el código de P7 va en el PR #162 del Front, que se fusiona después de este (FR-262, AD-403).
-- **Siguiente paso**: la publicación de la 0.19.0 con `herramientas_neon/publicar_0190.sh` y `audit.md` de la enmienda. Los tres humos ya pasaron con la API local de esta rama (entrada del Front del 2026-12-15 23:07). Después, la respuesta de Claudia León a D-120 de la spec 024 (los `LEAME.txt` de la encuesta y del plan de mejora); la pregunta 3 (el .zip sin R-18) la cerró Jefferson con esta enmienda. Las preguntas siguen listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
+- **Fecha**: 2026-12-16
+- **Rama de trabajo**: `docs/024-cierre-j196`, desde `develop` fccaabf
+- **Versión publicada**: 0.19.0 del Back en Production desde el 2026-12-15 23:58 (eee119e, PR #177 develop→main fusionado a las 23:57, tag y Release `v0.19.0`), con el Front 0.19.0 (2908d0d, PR #163, Release `v0.19.0`) desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.18.0 (35870db, PR #173) desde el 2026-12-15 15:33
+- **Último cambio**: cierre de la enmienda de J-196 y registro de la 0.19.0 en Production (entrada del 2026-12-16 00:00). Antes: enmienda de J-196 de la spec 024, el .zip por SO exige el R-18, versión 0.19.0 (entrada del 2026-12-15 23:12). Antes: cierre de D-119 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 (entrada del 2026-12-15 21:52) y registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:35)
+- **En curso**: nada de la spec 024 fuera de D-120.
+- **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 (los `LEAME.txt` de la encuesta y del plan de mejora); la pregunta 3 (el .zip sin R-18) la cerró Jefferson con esta enmienda. Las preguntas siguen listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.18.0 en `main` con el PR #157 y el Release `v0.18.0` sobre 05e21a1, en Production desde el 2026-12-15 15:34).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.19.0 en `main` con el PR #163 y el Release `v0.19.0` sobre 2908d0d, en Production desde el 2026-12-15 23:58).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-16 00:00 (Lima) · docs/024-cierre-j196 · Cierre de la enmienda de J-196 y 0.19.0 en Production
+- Quién: Claude (sesión lateral de la enmienda) publicó con `herramientas_neon/publicar_0190.sh`, comprobó Production y escribió este cierre.
+- Qué cambió: `specs/024-entregables-por-so/audit.md` llena sus corridas, la matriz y la revisión de la enmienda y suma la publicación. `specs/features/r17/r17.spec.md` suma la Verification fechada de BR-R17-15, y `tasks.md` marca T609 a T612, T614 y T615.
+- Por qué: cierre de la enmienda de J-196 (T609 a T615), por la decisión de Jefferson del 2026-12-15 «No, es necesario declarar».
+- Lo que debe hacer, cómo se probó: el PR #176 entró a `develop` a las 23:39 y el #177 a `main` a las 23:57 (eee119e, `v0.19.0`); el Front 0.19.0 (2908d0d) quedó en Production a las 23:58. `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"` sale con 0: los alias sirven `main` y el JS trae la frase de FR-271.
+- Lo que no debe hacer, cómo se probó: sin cookie, la ruta 19 con `so=4` responde 401 en Production, y las rutas 26 y 27 siguen en 410. El rechazo con una sesión real no se probó en Production, porque pide una contraseña que escribe Jefferson; lo cubren el humo de SC-155 y `tests/test_api_so_024.py`.
+- Correcciones: ninguna en este cierre.
+- Cómo se reporta: este registro, el PR a `develop` y el informe a la sesión que pidió la enmienda. Sigue D-120 de Claudia León.
 
 ### 2026-12-15 23:12 (Lima) · feat/024-zip-exige-r18 · Enmienda de J-196: el .zip por SO exige el R-18 (0.19.0)
 - Quién: Claude (sesión lateral de la enmienda) escribió la enmienda, el código y las pruebas. Codex (gpt-6.2-sol, solo lectura) auditó las candidatas C-22 a C-29 con las tres lentes y el crítico, y cada cita suya se cotejó con el código antes de aceptarla; una que atribuía a P12 una línea de P8 se corrigió con `src/componentes/AnalisisDelCursoPorIndicador.tsx:72` del Front. El subagente Implementer (Sonnet) adaptó `zip_por_so.feature`, `rubricas_del_so.feature` y sus pasos, y se comprobó que sus escenarios fallan sin la declaración del análisis. Codex (gpt-6.2-sol, solo lectura) revisó después este diff contra la spec y el contrato y no halló nada en el Back.
