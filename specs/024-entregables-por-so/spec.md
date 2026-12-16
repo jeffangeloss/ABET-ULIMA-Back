@@ -11,7 +11,7 @@
 
 Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid` y códigos de 99000000 a 99999999. Los cursos de los escenarios son 999001 «Curso de prueba R-18» de `mundo_022()` (`tests/cargas_de_prueba.py:769-817`) con los PI 4.1, 4.2, 5.1 y 5.2 de Ambiental, 450010 «Gestión Sostenible de Residuos» de `db/datos/varias_secciones_2026_2_inventado.sql` (SO 2 con 2.1 y 2.2, SO 5 con 5.1) y 5643 «Química General» de la siembra de Química (solo 6.1, IND-2026). En los datos inventados 450002 mide solo 5.1 a 5.3 (`db/datos/periodo_2026_2_inventado.sql:43`), así que ningún escenario lo usa con dos SO. Los cursos reales de dos SO salen de una lectura de solo lectura de Neon principal del 2026-12-15 y no entran a ninguna prueba.
 
-Prefijos e identificadores. La épica continúa la numeración (EP-24). Las historias son US-311 a US-319, porque `develop` llega a US-310 (US-999 es una etiqueta de prueba). Las decisiones de la carrera siguen desde D-118 (D-117 de la 012), las de Jefferson desde J-194 (J-193 de la 012) y las del líder desde AD-393 (AD-392). Los requisitos son FR-225 a FR-262 y los criterios de éxito SC-147 a SC-154, después de FR-224 y SC-146. Las tareas empiezan en T500, porque `develop` llega a T494. Las reglas nuevas de las specs vivas son BR-R17-18, BR-R18-37 y BR-AVANCE-07. La spec no toma migración ni consulta de control Q.
+Prefijos e identificadores. La épica continúa la numeración (EP-24). Las historias son US-311 a US-319, porque `develop` llega a US-310 (US-999 es una etiqueta de prueba). Las decisiones de la carrera siguen desde D-118 (D-117 de la 012), las de Jefferson desde J-194 (J-193 de la 012) y las del líder desde AD-393 (AD-392). Los requisitos son FR-225 a FR-262 y los criterios de éxito SC-147 a SC-154, después de FR-224 y SC-146. Las tareas empiezan en T500, porque `develop` llega a T494. Las reglas nuevas de las specs vivas son BR-R17-18, BR-R18-37 y BR-AVANCE-07. La spec no toma migración ni consulta de control Q. La enmienda del 2026-12-15 de J-196 suma FR-263 a FR-272, SC-155, AD-407 a AD-413, las candidatas C-22 a C-30 y las tareas T600 a T615.
 
 Siglas y términos. Las de las specs 001 a 023 valen aquí. Un SO del curso es un número de SO con al menos un PI en `abet.plan_medicion` del periodo y la asignatura. Pedir con `so` es llamar a una ruta con el parámetro de consulta `so`. El Portafolio es el Portafolio de Medición de Blackboard, y una carpeta del curso es la carpeta con el nombre del curso dentro de la carpeta de su SO.
 
@@ -32,6 +32,24 @@ Los escenarios viven en `specs/024-entregables-por-so/aceptacion/`, en español 
 | Base | Nada | Tablas, vistas, permisos y migraciones |
 
 ## Clarifications
+
+### Enmienda del 2026-12-15 de J-196 (decisión de Jefferson)
+
+Ante la pregunta de si le servía que el .zip saliera solo con los R-17 mientras no hay análisis, Jefferson respondió el 2026-12-15 «No, es necesario declarar». Con `so`, la ruta 19 ya no entrega el .zip sin el R-18 del SO, y P7 dice por qué y qué hacer. Sin `so`, el .zip del curso no cambia (FR-230 y FR-267). La enmienda cambia US-315 y US-318 en sitio, retira FR-248 y FR-255, enmienda FR-251 y suma FR-263 a FR-272, SC-155 y AD-407 a AD-413. Las candidatas C-22 a C-30 y su auditoría están en `revision-historias.md`. La fila de J-196 en «Decisiones abiertas» queda como registro de la propuesta de entonces, con su línea de cambio.
+
+- Q: ¿Qué códigos de `X-ABET-R18` detienen el .zip? → A: Los siete. Con `R17_PENDIENTES`, `REGLAS_DISTINTAS`, `VARIAS_CARRERAS` y `MAS_DE_44` la ruta 30 no deja guardar ni declarar el análisis, y con `MAS_DE_SEIS_PI` la ruta 22 no arma el libro, así que con cualquiera de ellos el .zip saldría sin R-18, que es lo que Jefferson rechaza (AD-407). En esos cursos el R-17 de cada sección sigue en P4 (FR-268).
+- Q: ¿Qué responde la ruta 19? → A: El estado HTTP y el motivo de la ruta 22 para ese código, después de «El .zip del SO {n} necesita el R-18 del curso. », con el código en `X-ABET-R18` y sin ningún .zip (FR-263, AD-408 y AD-409).
+- Q: ¿Qué hace P7? → A: Muestra el motivo como error junto al botón y no guarda nada. Si el código es `SIN_DECLARAR` o `DESACTUALIZADO`, suma el botón «Ver el R-18 del curso», que abre P12, donde la coordinación del curso declara el análisis (FR-269 y AD-413). La ayuda de los .zip por SO avisa antes de pulsar que cada .zip necesita el análisis declarado (FR-271).
+- Q: ¿Qué pasa con el aviso de FR-255? → A: Se retira. El Front nuevo guarda un .zip por SO solo si la respuesta trae `X-ABET-R18: INCLUIDO` y trata cualquier otro 200 como error, así que un Back 0.18.x en una vuelta atrás tampoco deja guardar un .zip sin R-18 (FR-270 y AD-412).
+
+### Cierre del 2026-12-15 de D-118, D-119 y D-121 (decisión de Jefferson)
+
+Jefferson decidió el 2026-12-15 tres de las cuatro preguntas para Claudia León. Las cuatro carpetas del curso dentro del .zip por SO llevan los nombres de su lista, la lista nueva, y no los de la captura del Portafolio del 14-12 (D-118). La carpeta «Rúbricas» lleva la rúbrica general que el sistema guarda para los PI del SO (D-119). El R-17 de cada sección lo sube al Portafolio la coordinación del curso, porque es quien tiene el permiso sobre la carpeta del curso (D-121). Los nombres de D-118 ya son las constantes de `abet_carga/r17_zip.py`, así que el .zip, P7 y la ayuda no cambian. Las filas de D-118, D-119 y D-121 en «Decisiones abiertas» quedan sin cambios, como registro de la propuesta de entonces.
+
+- Q: ¿Qué nombres quedan? → A: «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)», que son `CARPETA_R18`, `CARPETA_RUBRICAS`, `CARPETA_ENCUESTA` y `CARPETA_PLAN` de `abet_carga/r17_zip.py` (FR-239). Los nombres de la captura del 14-12, «del PI (R18)» y «(Sí se requiere)», no se usan.
+- Q: ¿Qué cambia con D-119? → A: Nada en el sistema. El .zip ya trae `Rúbricas/RUBRICA_{asignatura}_{periodo}_SO{n}.xlsx` desde `abet.rubrica_nivel` (FR-249). En Neon principal, el 2026-12-15, Ambiental tiene rúbrica para sus 17 PI con los niveles -1 y 1 a 5 (102 filas), así que sus cursos reciben el libro. Industrial tiene 21 PI sin filas y sigue con el `LEAME.txt` de FR-250 hasta que su rúbrica entre al sistema.
+- Q: ¿Qué cambia con D-121? → A: Nada en el sistema. P7 ya dice a la coordinación que suba cada .zip, y la guía de capacitación ya dice que la subida la hace la coordinación con su cuenta de Blackboard. P4 ofrece al profesor «Descargar el R-17 del SO {n}» (FR-257) sin pedirle que lo suba, así que US-319 queda como descarga y no se retira, aunque la sesión de aclaraciones lo anunciaba para este caso. Quitar esos enlaces sería un cambio de una pantalla publicada que nadie pidió.
+- Q: ¿Qué sigue abierto? → A: D-120, que sigue con su valor provisional y espera a Claudia León.
 
 ### Session 2026-12-15
 
@@ -109,7 +127,7 @@ Como coordinación de un curso que mide dos SO, quiero el R-18 de un SO con solo
 
 ---
 
-### US-315: El R-18 del SO dentro del .zip, o el motivo en la respuesta (Priority: P1)
+### US-315: El .zip por SO incluye su R-18 vigente, o la respuesta dice por qué no sale (Priority: P1)
 
 Como coordinación, quiero que el .zip del SO traiga su R-18 cuando el análisis del curso permite descargarlo y, si no, que me diga por qué sin frenar los R-17, para subir los R-17 primero y completar el R-18 después.
 
@@ -122,6 +140,8 @@ Como coordinación, quiero que el .zip del SO traiga su R-18 cuando el análisis
 **Pantalla**: ninguna. La ruta 19 (P7 lee la cabecera en US-318).
 
 **Acceptance Scenarios** (`zip_por_so_r18.feature`): con el análisis vigente el .zip trae el R-18 del SO; un Esquema con cada motivo de la ruta 22 (R-17 pendientes, sin declarar, desactualizado) da el .zip sin la carpeta del R-18 y la cabecera con su código; el R-18 se arma con todas las secciones visibles del curso aunque una quede omitida del .zip; el registro dice `r18=` con el código.
+
+**Cambio del 2026-12-15 (J-196 enmendada por Jefferson, C-22 con C-23 y C-27).** Antes el título era «El R-18 del SO dentro del .zip, o el motivo en la respuesta», y sin R-18 posible el .zip salía con los R-17. Ahora la historia dice «Como coordinación, quiero que el .zip del SO salga solo con su R-18 y, si el R-18 no se puede armar, que la descarga se detenga y me diga el motivo, para no subir al Portafolio un .zip incompleto». El Independent Test sin declarar espera un 409 con «El .zip del SO 4 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.», `X-ABET-R18: SIN_DECLARAR`, sin `Content-Disposition` y sin línea `evento=descarga_r17`. En `zip_por_so_r18.feature`, el Esquema de los motivos espera el rechazo con su código en las filas `R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO` y `REGLAS_DISTINTAS`, la sección omitida por su R-17 pendiente detiene el .zip y el registro de un .zip entregado dice `r18=INCLUIDO`. En `zip_por_so.feature`, un curso con cargas de dos carreras da `VARIAS_CARRERAS`, y cada escenario que espera un .zip declara antes el análisis. `MAS_DE_44` y `MAS_DE_SEIS_PI` se prueban en `tests/test_api_so_024.py` con el rechazo simulado (FR-263 a FR-268).
 
 ---
 
@@ -157,7 +177,7 @@ Como pantalla P7, quiero saber qué SO mide cada curso, para ofrecer un botón p
 
 ---
 
-### US-318: P7 ofrece un .zip por SO y dice dónde subirlo (Priority: P1)
+### US-318: P7 ofrece un .zip por SO, dice dónde subirlo y qué falta si no sale (Priority: P1)
 
 Como coordinación, quiero en P7 un botón por cada SO del curso y una ayuda que diga en qué carpeta va cada .zip, para no subir un .zip en la carpeta de otro SO.
 
@@ -170,6 +190,8 @@ Como coordinación, quiero en P7 un botón por cada SO del curso y una ayuda que
 **Pantalla**: P7 «Avance del registro».
 
 **Acceptance Scenarios** (`pantalla_zip_por_so_en_p7.feature`): un curso de dos SO trae un botón por SO; un curso de un SO trae un solo botón por SO; sin el campo `so` (Back viejo) queda el botón de hoy; el botón guarda el .zip con su nombre y solo él queda en espera; el respaldo del nombre lleva el SO; la cabecera `X-ABET-R18` distinta de INCLUIDO muestra el aviso del R-18; un 409, 413 o 422 se muestra con su detalle; la ayuda nueva no dice que la carpeta lleva el nombre del .zip; el humo descarga los dos .zip de un curso de dos SO.
+
+**Cambio del 2026-12-15 (J-196 enmendada por Jefferson, C-24 con C-25, C-27 y C-28).** Antes el título era «P7 ofrece un .zip por SO y dice dónde subirlo», y una cabecera `X-ABET-R18` distinta de INCLUIDO mostraba el aviso del R-18 de FR-255. Ahora el rechazo de la ruta 19 con `so` muestra su `detail` como error junto al botón, no guarda ningún archivo y, con `SIN_DECLARAR` o `DESACTUALIZADO`, suma el botón secundario «Ver el R-18 del curso», que abre P12 del curso. Un 200 sin INCLUIDO tampoco se guarda, y la ayuda avisa antes de pulsar que cada .zip necesita el análisis declarado. En `pantalla_zip_por_so_en_p7.feature`, el escenario del aviso del R-18 pasa a esos dos casos, y el humo suma el curso sin declarar (FR-269 a FR-271 y SC-155).
 
 ---
 
@@ -192,6 +214,7 @@ Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO e
 - Un curso de dos carreras con planes distintos: los SO salen de la unión del plan del periodo y la asignatura, y una sección cuya carga no trae el SO pedido se omite del .zip y da 422 en la ruta 7 (AD-395).
 - Un curso de más de seis PI en dos SO: la disponibilidad sigue siendo de la carga y el R-18 del curso, así que sus R-17 quedan con SUPERA_PLANTILLA y el R-18 con su 422, como hoy (AD-396). En 2026-2 ningún curso llega ahí.
 - Un Front nuevo contra un Back 0.17.0, en una vuelta atrás: el Back ignora `so` y entrega el archivo completo. P7 y P4 ofrecen los botones por SO solo cuando las respuestas traen el campo nuevo (AD-403).
+- Desde la enmienda del 2026-12-15, un curso con cargas de dos carreras, reglas distintas, más de 44 secciones o más de seis PI no tiene .zip por SO mientras la causa siga (AD-407). El R-17 de cada sección sale en P4, desde «Ver resultado» de P7 o desde Cargas, con `so` o sin él (FR-268). La omisión de una sección cuya carga no trae el SO pedido queda para un curso de una carrera.
 - Dos descargas seguidas del SO 4 y el SO 5 son dos instantáneas. Si alguien declara entre las dos, los dos R-18 pueden salir de declaraciones distintas, y la Constancia de cada uno nombra la suya.
 
 ## Requirements *(mandatory)*
@@ -212,7 +235,7 @@ Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO e
 - **FR-236** `r17_zip.nombre_del_zip(codigo, nombre, so=None)` limpia el nombre como hoy y, con `so`, corta la base a `100 - len(" (SO N)")` caracteres, le quita el punto o espacio final y le suma « (SO N)» antes de «.zip» (J-194).
 - **FR-237** Con `so`, la ruta 19 responde `filename="R017_{asignatura}_{periodo}_SO{n}.zip"` y `filename*` con el nombre de FR-236, ambos dentro de la lista cerrada de J-193.
 - **FR-238** `r17_zip.armar_zip(entradas)` recibe pares (ruta, bytes) con cada parte ya validada por `_parte_segura`, pone primero los R-17 en orden de número de sección y después el R-18, la rúbrica y los avisos en un orden fijo, rechaza rutas repetidas y no escribe entradas de directorio (AD-397).
-- **FR-239** Los nombres de carpeta «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)» son constantes de `abet_carga/r17_zip.py`, en un solo lugar, provisionales hasta D-118.
+- **FR-239** Los nombres de carpeta «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)» son constantes de `abet_carga/r17_zip.py`, en un solo lugar, provisionales hasta D-118. Cambio del 2026-12-15 (D-118 cerrada por Jefferson). Los cuatro nombres quedan fijos y dejan de ser provisionales.
 - **FR-240** Con `so`, el .zip trae `Encuesta de Percepción del SO de la Asignatura/LEAME.txt` y `Plan de Mejora (si se requiere)/LEAME.txt`, cada uno con «Esta carpeta es para {uso}. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.» (propuesta), con {uso} «la encuesta de percepción del SO de la asignatura» o «el plan de mejora, si se requiere», en UTF-8 con BOM (D-120 y AD-401). La lista `CARPETAS_CON_AVISO` se vacía sin tocar el resto del armado.
 - **FR-241** Con `so`, la ruta 19 omite la sección cuya carga no trae PI del SO, igual que una sección con `R17NoDisponible`, y la nombra en «omitidas» del registro.
 - **FR-242** Con `so`, el 413 dice «El .zip del SO {n} supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas.» (propuesta). El tope se mide con el R-18, la rúbrica y los avisos dentro, y ninguno se quita para caber (AD-405).
@@ -221,14 +244,14 @@ Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO e
 - **FR-245** Con `so`, el R-18 trae en las hojas I a IV, en «Resumen por categorías» y en la Constancia solo los PI del SO, con las mismas cifras, causas y acciones que el R-18 sin `so`. «Resumen por categorías» se recalcula solo, porque recorre `estado.cifras.plan`.
 - **FR-246** Con `so`, `nombre_del_archivo()` da `R018_{asignatura}_{periodo}_SO{n}[_PROVISIONAL].xlsx` y la Constancia del R-18 suma la fila «Student Outcome (SO)» con el número (J-194).
 - **FR-247** Con `so`, la ruta 19 calcula en la misma transacción el estado del curso con todas sus secciones visibles y, si la ruta 22 entregaría el R-18, suma `Reporte de Nivel de Cumplimiento del SO (R18)/` con el libro de FR-245 y responde `X-ABET-R18: INCLUIDO` (J-196).
-- **FR-248** Si la ruta 22 no entregaría el R-18, la ruta 19 con `so` entrega el .zip sin la carpeta del R-18 y responde `X-ABET-R18` con el código del rechazo (`R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`), sin 409 por esa razón (AD-399).
+- **FR-248** Si la ruta 22 no entregaría el R-18, la ruta 19 con `so` entrega el .zip sin la carpeta del R-18 y responde `X-ABET-R18` con el código del rechazo (`R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`), sin 409 por esa razón (AD-399). **Retirado el 2026-12-15 (J-196 enmendada por Jefferson). Lo reemplaza FR-263.**
 - **FR-249** `abet_carga/rubrica.py` (nuevo) arma con openpyxl y `abet_carga/celdas.py` el libro `RUBRICA_{asignatura}_{periodo}_SO{n}.xlsx` con la hoja «Rúbrica general» y las columnas SO, PI, Descripción del PI, Nivel y Descriptor, una fila por PI del SO y nivel en orden, desde el `pi_id` del plan (AD-398).
 - **FR-250** Un PI del SO sin filas en `abet.rubrica_nivel` lleva una fila con «Sin rúbrica en el sistema» en Descriptor. Si ningún PI del SO tiene filas, el .zip trae `Rúbricas/LEAME.txt` con «Las rúbricas de este SO todavía no están en el sistema. Suba aquí la rúbrica general y las específicas del curso.» (propuesta) en lugar del libro (D-119).
-- **FR-251** Las líneas `evento=descarga_r17` y `evento=descarga_r18` del registro `abet.api` suman `so=N` cuando viene, y la del .zip suma `r18=` con INCLUIDO o el código, sin correos, nombres ni códigos de estudiantes (AD-404). La ruta 7 sigue sin registro.
+- **FR-251** Las líneas `evento=descarga_r17` y `evento=descarga_r18` del registro `abet.api` suman `so=N` cuando viene, y la del .zip suma `r18=` con INCLUIDO o el código, sin correos, nombres ni códigos de estudiantes (AD-404). La ruta 7 sigue sin registro. **Cambio del 2026-12-15 (FR-266).** La línea del .zip por SO sale solo con un .zip entregado, así que `r18=` dice siempre INCLUIDO.
 - **FR-252** La ruta 17 suma a cada sección el campo `so`, la lista de FR-227, como campo aditivo de BR-AVANCE-04, y la prueba de claves cerradas suma la clave.
 - **FR-253** P7 muestra, si las secciones del curso traen `so` y N es mayor que 0, un botón «Descargar el .zip del SO {n}» por cada SO del curso, también en un curso de un SO, en lugar de «Descargar los R-17 del curso (.zip)». Sin el campo, muestra el botón de hoy (J-197).
 - **FR-254** El botón pide la ruta 19 con `so`, queda deshabilitado con «Preparando el .zip…» solo él, guarda el archivo con `filename*` si cumple J-193, si no con `filename` y si no con `R017_{asignatura}_{periodo}_SO{n}.zip`, y muestra el `detail` de un 409, 413 o 422.
-- **FR-255** Si la respuesta trae `X-ABET-R18` distinto de INCLUIDO, P7 muestra junto al botón «Este .zip no trae el R-18 del SO {n}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».» (propuesta).
+- **FR-255** Si la respuesta trae `X-ABET-R18` distinto de INCLUIDO, P7 muestra junto al botón «Este .zip no trae el R-18 del SO {n}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».» (propuesta). **Retirado el 2026-12-15 (AD-412). Lo reemplazan FR-269 y FR-270.**
 - **FR-256** La ayuda de P7 pasa a «Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.» (propuesta, J-197), y deja de decir que la carpeta lleva el nombre del .zip.
 - **FR-257** P4 muestra, si los indicadores de la ruta 13 traen dos SO o más, un enlace «Descargar el R-17 del SO {n}» por SO con `so` en la ruta 7, y con un SO o sin indicadores el enlace de hoy. El respaldo del nombre es `R017_carga_{id}_SO{n}.xlsx` (J-198).
 - **FR-258** Los textos nuevos de FR-226, FR-228, FR-229, FR-234, FR-240, FR-242, FR-250 y FR-253 a FR-257 entran a `specs/020-textos-sin-ia/textos.md` y pasan `tests/test_frases_retiradas.py` (J-199).
@@ -236,6 +259,19 @@ Como profesor de un curso que mide dos SO, quiero un enlace al R-17 de cada SO e
 - **FR-260** La guía de la coordinación (`docs/capacitacion/guia_quimica.md` §4.6) y `docs/01-arquitectura/frontend.md` describen un .zip por SO, la carpeta del SO y el aviso del R-18.
 - **FR-261** `scripts/api_local.sh` suma el modo `--humo-024` con `db/datos/humo_024_inventado.sql`, copiado del `--humo-022`, con un curso inventado de Ambiental de dos SO, coordinación del curso con alcance de asignatura, R-17 listos y análisis declarado (AD-402).
 - **FR-262** El PR del Front con el contrato entra antes que el del Back, en ramas de igual nombre, y el código del Front después del Back (AD-403).
+
+Requisitos de la enmienda del 2026-12-15 de J-196.
+
+- **FR-263** Con `so`, la ruta 19 entrega el .zip solo si la ruta 22 entregaría el R-18 del SO, con las mismas guardias sobre el curso entero y en el mismo orden (`VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `R17_PENDIENTES`, `MAS_DE_44`, `MAS_DE_SEIS_PI`, `SIN_DECLARAR` y `DESACTUALIZADO`). Si no, responde el estado HTTP de la ruta 22 para ese código, 422 con `MAS_DE_44` y `MAS_DE_SEIS_PI` y 409 con los demás, con `{"detail": "El .zip del SO {n} necesita el R-18 del curso. " + motivo}`, donde el motivo es el texto de la ruta 22 sin cambios, y con `X-ABET-R18` igual al código, sin `Content-Disposition` y sin ningún .zip (AD-407 a AD-409).
+- **FR-264** La ruta 19 con `so` sigue el orden 401, 403, 422 de periodo, asignatura o `so` mal formados, 422 del SO fuera del plan con secciones visibles, generación de los R-17, 409 de ninguna sección lista sin `X-ABET-R18`, rechazo de FR-263 y 413 del tope. Un rechazo del R-18 sale antes de armar el .zip, de medir su tamaño y de registrar la descarga (AD-410).
+- **FR-265** Si el R-18 del SO quedaría sin PI, la ruta 19 con `so` responde el 422 «El curso no mide el SO {n} en el periodo.» de la ruta 22, sin el prefijo de FR-263 y sin `X-ABET-R18` (AD-411).
+- **FR-266** Un rechazo de FR-263 o FR-265 no deja la línea `evento=descarga_r17`, y la línea de un .zip por SO entregado dice `r18=INCLUIDO` (enmienda de FR-251).
+- **FR-267** Sin `so`, la ruta 19 entrega el .zip de la 0.17.0 aunque el análisis del curso no esté declarado (FR-230).
+- **FR-268** El rechazo detiene solo el paquete del SO. La ruta 7 sigue entregando el R-17 de cada sección, con `so` y sin él, y la guía de la coordinación dice dónde descargarlo cuando el .zip del curso no sale (C-30).
+- **FR-269** Ante un rechazo de la ruta 19 con `so`, P7 muestra el `detail` como error junto al botón del SO, sin reescribirlo, y no guarda ningún archivo. Si `X-ABET-R18` es `SIN_DECLARAR` o `DESACTUALIZADO`, suma debajo el botón secundario «Ver el R-18 del curso», que abre P12 del mismo curso con el periodo de la cabecera, el mismo que usa P7. Con otro código, sin la cabecera o ante un 413, no muestra ese botón (AD-413).
+- **FR-270** Con `so`, P7 guarda el archivo solo si el 200 trae `X-ABET-R18: INCLUIDO`. Un 200 con otro valor o sin la cabecera, que solo da un Back 0.18.x en una vuelta atrás, se muestra como error con «El .zip del SO {n} llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» (propuesta), con el botón de FR-269 si el código lo pide, y no guarda nada (AD-412).
+- **FR-271** La ayuda de los .zip por SO de P7 suma «Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo.» (propuesta, C-25 fusionada con C-24).
+- **FR-272** Los textos de FR-263, FR-270 y FR-271 entran a `specs/020-textos-sin-ia/textos.md` y pasan `tests/test_frases_retiradas.py`. El contrato del Front describe la respuesta nueva en una sección fechada, y la guía de la coordinación, `docs/01-arquitectura/frontend.md` y `design-system/abet-ulima/MASTER.md` del Front dejan de decir que el .zip sale sin el R-18 (C-27). El orden de los PR sigue FR-262.
 
 ### Key Entities
 
@@ -251,6 +287,7 @@ Ninguna nueva. La spec lee `abet.plan_medicion`, `abet.pi`, `abet.rubrica_nivel`
 - **SC-152** Ninguna respuesta, nombre de entrada, `LEAME.txt`, libro de rúbrica ni línea del registro de esta spec trae un dato de personas que la ruta 7 no entregue ya a esa cuenta.
 - **SC-153** Después de publicar, la versión nueva responde en Production con `so` y sin `so`, comprobada sin claves con `herramientas_neon/comprobar_produccion_sin_claves.sh`.
 - **SC-154** Ningún .zip, libro ni export real entra al repositorio.
+- **SC-155** En el clúster desechable de `scripts/api_local.sh --humo-024` con `HUMO_024_SIN_DECLARAR=1`, el humo con Playwright pulsa «Descargar el .zip del SO 4» en P7, ve el motivo del rechazo, comprueba que no se guardó ningún archivo y abre P12 del curso con «Ver el R-18 del curso» (enmienda del 2026-12-15).
 
 ## Decisiones abiertas
 
@@ -274,6 +311,8 @@ De Jefferson (J).
 | J-198 | El R-17 del profesor | Un enlace por SO en P4 cuando la carga mide dos SO o más, y el de hoy si mide uno |
 | J-199 | Textos nuevos | Las propuestas de FR-226, FR-228, FR-229, FR-234, FR-240, FR-242, FR-250 y FR-253 a FR-257, con el registro de la spec 020 |
 
+**Cambio del 2026-12-15 (J-196 enmendada por Jefferson).** El valor de J-196 pasa a «El .zip del SO no sale sin su R-18, y P7 dice por qué y lleva a declarar el análisis», por su respuesta «No, es necesario declarar». La fila queda como registro de la propuesta de entonces (FR-263 a FR-272).
+
 Con la autorización global de Jefferson, la fusión del PR de esta spec fija estos valores provisionales, y el informe del PR los nombra.
 
 ## Decisiones del líder
@@ -294,6 +333,13 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 | AD-404 | `so=` y `r18=` en el registro, sin registro nuevo en la ruta 7 | La línea de hoy no dice qué SO se entregó (crítico fila 23) |
 | AD-405 | El tope de 4 000 000 bytes sobre el .zip entero, con el texto del SO | El R-18, la rúbrica y los avisos suman bytes, y quitarlos en silencio para caber escondería una entrega incompleta (crítico filas 7 y 22) |
 | AD-406 | P4 no distingue un Back 0.17.0, y una vuelta atrás del Back a la 0.17.x se hace junto con la del Front a la 0.17.1 (cierre del 2026-12-15) | La ruta 13 ya traía `so` en cada indicador, así que P4 no tiene un campo nuevo que mirar, y el orden de publicación saca primero el Back (revisión de Codex del Front) |
+| AD-407 | Los siete códigos de `X-ABET-R18` detienen el .zip del SO (enmienda del 2026-12-15) | Con cualquiera de ellos el .zip saldría sin R-18, que Jefferson rechaza. La ruta 30 no deja declarar con cuatro de ellos (`app/rutas/analisis_curso.py:257-266`) y la ruta 22 no arma el libro con `MAS_DE_SEIS_PI`. El crítico la marcó DUDOSA porque esos cursos pierden el .zip, y su alternativa, documentar la descarga de cada R-17 en P4, es FR-268 |
+| AD-408 | El estado HTTP y el motivo de la ruta 22, con el prefijo del .zip | Las dos rutas no se contradicen, y el Front ya muestra el `detail` de un 409 o un 422 (`src/servicios/api.ts:246-269`) |
+| AD-409 | `X-ABET-R18` también en la respuesta del rechazo, leída en `aErrorApi` del Front | `pedir()` lanza antes de devolver la respuesta, así que leerla en `descargarZipDelCurso` cubre solo los éxitos (`src/servicios/api.ts:287-303`) |
+| AD-410 | El orden de FR-264, con el 409 de ninguna sección lista antes del R-18 y el 413 después | Conserva el 409 que no revela el plan de un curso ajeno, y el tamaño depende del .zip completo (`app/rutas/resumen_curso.py:166-230`) |
+| AD-411 | El R-18 del SO vacío responde el 422 del SO no medido, sin cabecera | Es la respuesta de la ruta 22 para el mismo caso, y ningún código de `X-ABET-R18` lo nombra |
+| AD-412 | Con `so`, el Front nuevo guarda solo un 200 con INCLUIDO, y el aviso de FR-255 se retira | El crítico pidió CAMBIAR la propuesta de dejar el aviso, porque dejaba guardar el .zip sin R-18 de un Back 0.18.x y, sin la cabecera, en silencio. Una vuelta atrás del Back a la 0.18.x va con la del Front a la 0.18.0 |
+| AD-413 | «Ver el R-18 del curso» bajo el error con `SIN_DECLARAR` o `DESACTUALIZADO`, hacia P12 del curso con el periodo de la cabecera | Son los dos códigos que se resuelven declarando. P7 y P12 leen el mismo periodo de la cabecera (`src/App.tsx:442` y `:643-669`), y P12 dice a una cuenta sin permiso «Solo la coordinación del curso escribe este análisis.» (`src/componentes/AnalisisDelCursoPorIndicador.tsx:72`). El crítico pidió verificar ese periodo y el foco con teclado |
 
 ## Decisiones que esta spec cierra
 
@@ -306,6 +352,8 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 - Los botones del R-18 por SO en P12 (C-08 del Front). La coordinación recibe el R-18 de cada SO dentro del .zip, y P12 sigue con el R-18 del curso.
 - Un análisis del R-18 por SO. El análisis sigue siendo uno por curso (AD-396).
 - Un `LEAME.txt` con la razón dentro de la carpeta del R-18 (C-04b).
+- Deshabilitar el botón del .zip de un SO según la vigencia del análisis (C-26, refutada en la enmienda del 2026-12-15). La ruta 17 no trae la vigencia, y el Back detiene el .zip aunque P7 tenga datos viejos.
+- Registrar los rechazos del .zip con su código (C-29, para después). La línea `evento=descarga_r17` acredita solo descargas entregadas.
 - Partir la Constancia del R-17 por SO (J-195).
 - El .zip de toda la carrera (D-61 de la 012).
 - La subida automática a Blackboard.

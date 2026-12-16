@@ -12,8 +12,11 @@
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid y estudiantes de 99000000 a
 # 99999999.
 # - 999001 «Curso de prueba R-18» de mundo_022() (tests/cargas_de_prueba.py:769-817), periodo 2026-2, carrera AMB, PI 4.1, 4.2, 5.1
-#   y 5.2, secciones 901, 902 y 903 con su R-17 completo y el análisis del curso sin declarar (por eso el .zip sale sin la carpeta
-#   del R-18), cuenta coordinacion.curso@example.invalid (fila de asignatura 999001). Mide los SO 4 y 5.
+#   y 5.2, secciones 901, 902 y 903 con su R-17 completo y el análisis del curso sin declarar, cuenta coordinacion.curso@example.invalid
+#   (fila de asignatura 999001). Mide los SO 4 y 5.
+#   Enmienda del 2026-12-15 (J-196, FR-263). El .zip por SO sale solo con el análisis del curso declarado, porque la ruta 19 con so
+#   no entrega el .zip si la ruta 22 no entregaría el R-18 del curso. Por eso cada escenario que espera un .zip declara el análisis
+#   después de sus «Dado», y el .zip trae siempre la carpeta del R-18. Los rechazos sin análisis declarado viven en zip_por_so_r18.feature.
 # - 450010 «Gestión Sostenible de Residuos» (db/datos/varias_secciones_2026_2_inventado.sql), periodo 2026-2, secciones 410 y 412
 #   de docente.varias@example.invalid, PI 2.1 y 2.2 (SO 2) y 5.1 (SO 5), coordinación coord.450010@example.invalid (fila de
 #   asignatura 450010). Mide los SO 2 y 5. Sus R-17 son provisionales (conjunto de reglas del arnés en BORRADOR).
@@ -27,7 +30,7 @@
 # - «Las entradas del .zip» son los nombres que lee zipfile del cuerpo de la respuesta, sin escribir el .zip en el repositorio. Las
 #   entradas de R-17 son las de las secciones y van primero, en orden de número de sección. Después van el R-18, la rúbrica y los
 #   avisos en un orden fijo (FR-238): R-18, rúbrica, encuesta y plan de mejora. El .zip no escribe entradas de directorio.
-# - Las carpetas del Portafolio son constantes de abet_carga/r17_zip.py (FR-239), provisionales hasta D-118. Las cuatro:
+# - Las carpetas del Portafolio son constantes de abet_carga/r17_zip.py (FR-239), fijadas por Jefferson al cerrar D-118 el 2026-12-15. Las cuatro:
 #     Reporte de Nivel de Cumplimiento del SO (R18)
 #     Rúbricas
 #     Encuesta de Percepción del SO de la Asignatura
@@ -50,13 +53,15 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Esquema del escenario: El .zip del SO trae sus secciones y se llama con el SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=<so>
     Entonces la respuesta es 200 con el tipo application/zip
     # (paso ampliado) el paso de la 012 admite el nombre con « (SO N)»
     Y la cabecera Content-Disposition trae attachment, filename R017_999001_2026-2_SO<so>.zip y filename* con «999001 CURSO DE PRUEBA R-18 (SO <so>).zip» en UTF-8
     Y las cabeceras traen Cache-Control no-store y X-Content-Type-Options nosniff
     # (paso nuevo)
-    Y las entradas del .zip son, en este orden, «901/R017_999001_901_2026-2_SO<so>.xlsx», «902/R017_999001_902_2026-2_SO<so>.xlsx», «903/R017_999001_903_2026-2_SO<so>.xlsx», «Rúbricas/RUBRICA_999001_2026-2_SO<so>.xlsx», «Encuesta de Percepción del SO de la Asignatura/LEAME.txt» y «Plan de Mejora (si se requiere)/LEAME.txt»
+    Y las entradas del .zip son, en este orden, «901/R017_999001_901_2026-2_SO<so>.xlsx», «902/R017_999001_902_2026-2_SO<so>.xlsx», «903/R017_999001_903_2026-2_SO<so>.xlsx», «Reporte de Nivel de Cumplimiento del SO (R18)/R018_999001_2026-2_SO<so>.xlsx», «Rúbricas/RUBRICA_999001_2026-2_SO<so>.xlsx», «Encuesta de Percepción del SO de la Asignatura/LEAME.txt» y «Plan de Mejora (si se requiere)/LEAME.txt»
     # (paso nuevo)
     Y ninguna entrada del .zip termina en «/»
     # (paso nuevo)
@@ -73,6 +78,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Esquema del escenario: El .zip de cada SO de 450010 trae la 410 y la 412 con los PI de su SO
     # (paso nuevo)
     Dado la 410 y la 412 de 450010 en 2026-2 con su R-17 listo
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coord.450010@example.invalid" declaró el análisis de 450010 en 2026-2
     Cuando coord.450010@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=450010&so=<so>
     Entonces la respuesta es 200 con el tipo application/zip
     Y la cabecera Content-Disposition trae attachment, filename R017_450010_2026-2_SO<so>.zip y filename* con «450010 GESTIÓN SOSTENIBLE DE RESIDUOS (SO <so>).zip» en UTF-8
@@ -94,6 +101,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Esquema del escenario: La encuesta y el plan de mejora traen un LEAME.txt breve con BOM
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     # (paso nuevo)
     Entonces la entrada «<carpeta>/LEAME.txt» dice «Esta carpeta es para <uso>. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.»
@@ -113,11 +122,13 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: Ninguna carpeta del .zip queda sin un archivo
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     # (paso nuevo)
     Entonces cada carpeta que nombran las entradas del .zip, cada prefijo de ruta antes de una «/», contiene al menos un archivo
     # (paso nuevo)
-    Y las carpetas del .zip son «901», «902», «903», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)»
+    Y las carpetas del .zip son «901», «902», «903», «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)»
     # (paso nuevo)
     Y el .zip no trae entradas de directorio
 
@@ -126,11 +137,13 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: Con la lista CARPETAS_CON_AVISO vacía el .zip sale sin esas dos carpetas y el resto igual
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     # (paso nuevo)
     Y la lista CARPETAS_CON_AVISO vacía en la prueba
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     # (paso nuevo)
-    Entonces las entradas del .zip son, en este orden, «901/R017_999001_901_2026-2_SO4.xlsx», «902/R017_999001_902_2026-2_SO4.xlsx», «903/R017_999001_903_2026-2_SO4.xlsx» y «Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx»
+    Entonces las entradas del .zip son, en este orden, «901/R017_999001_901_2026-2_SO4.xlsx», «902/R017_999001_902_2026-2_SO4.xlsx», «903/R017_999001_903_2026-2_SO4.xlsx», «Reporte de Nivel de Cumplimiento del SO (R18)/R018_999001_2026-2_SO4.xlsx» y «Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx»
 
   # ---------------------------------------------------------------------------------------------------------------
   # Un curso de un solo SO (J-194, J-197)
@@ -139,37 +152,44 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   @spec024 @corte1 @US-313
   Escenario: Un curso de un solo SO tiene la misma forma con so y lleva el SO en el nombre
     Dado una base desechable con la siembra de Química de 2026-1
-    Y la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
+    # (paso nuevo) el R-18 exige que todas las secciones que ve la cuenta tengan su R-17 listo, y coordinador.quimica ve la 701 a la 704
+    Y las secciones 701 a 704 de 5643 en 2026-1 con su R-17 listo
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinador.quimica@example.invalid" declaró el análisis de 5643 en 2026-1
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643&so=6
     Entonces la respuesta es 200 con el tipo application/zip
     Y la cabecera Content-Disposition trae attachment, filename R017_5643_2026-1_SO6.zip y filename* con «5643 QUÍMICA GENERAL (SO 6).zip» en UTF-8
     # (paso nuevo)
-    Y las entradas del .zip son, en este orden, «701/R017_5643_701_2026-1_SO6_PROVISIONAL.xlsx», «702/R017_5643_702_2026-1_SO6_PROVISIONAL.xlsx», «Rúbricas/LEAME.txt», «Encuesta de Percepción del SO de la Asignatura/LEAME.txt» y «Plan de Mejora (si se requiere)/LEAME.txt»
+    Y las entradas del .zip son, en este orden, «701/R017_5643_701_2026-1_SO6_PROVISIONAL.xlsx», «702/R017_5643_702_2026-1_SO6_PROVISIONAL.xlsx», «703/R017_5643_703_2026-1_SO6_PROVISIONAL.xlsx», «704/R017_5643_704_2026-1_SO6_PROVISIONAL.xlsx», «Reporte de Nivel de Cumplimiento del SO (R18)/R018_5643_2026-1_SO6_PROVISIONAL.xlsx», «Rúbricas/LEAME.txt», «Encuesta de Percepción del SO de la Asignatura/LEAME.txt» y «Plan de Mejora (si se requiere)/LEAME.txt»
     # (paso nuevo)
     Y la entrada «Rúbricas/LEAME.txt» dice «Las rúbricas de este SO todavía no están en el sistema. Suba aquí la rúbrica general y las específicas del curso.»
     # (paso nuevo)
-    Y el .zip no trae la carpeta «Reporte de Nivel de Cumplimiento del SO (R18)»
+    Y el .zip trae la entrada «Reporte de Nivel de Cumplimiento del SO (R18)/R018_5643_2026-1_SO6_PROVISIONAL.xlsx»
 
   # ---------------------------------------------------------------------------------------------------------------
-  # La sección cuya carga no trae el SO pedido (FR-241, AD-395)
+  # La sección cuya carga no trae el SO pedido y el curso con dos carreras (FR-241, FR-263, AD-395)
   # ---------------------------------------------------------------------------------------------------------------
 
-  # La 412 de 450010 sube un export con solo la columna del PI 5.1. Su R-17 está listo, pero no tiene ningún PI del SO 2.
+  # La 412 de 450010 sube un export con solo la columna del PI 5.1 y es de Industrial, así que el curso tiene cargas de dos carreras
+  # en el periodo. La ruta 22 no mezcla carreras en un R-18, y desde la enmienda del 2026-12-15 el .zip del SO no sale sin él. La
+  # omisión de FR-241 sigue probada en zip_por_so_r18.feature («El R-18 se arma con todas las secciones del curso aunque una quede
+  # omitida del .zip») y en tests/test_api_so_024.py::test_fr_241.
   @spec024 @corte1 @US-313
-  Esquema del escenario: Una sección cuya carga no trae el SO pedido queda omitida del .zip y se anota en el registro
+  Esquema del escenario: Con cargas de dos carreras el .zip del SO no sale y la cabecera dice VARIAS_CARRERAS
     # (paso nuevo)
     Dado la 410 de 450010 en 2026-2 con su R-17 listo y la 412 con su R-17 listo y una carga que mide solo el PI 5.1
     Cuando coord.450010@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=450010&so=<so>
-    Entonces la respuesta es 200 con el tipo application/zip
+    Entonces la respuesta es 409 con «El .zip del SO <so> necesita el R-18 del curso. El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.»
     # (paso nuevo)
-    Y las entradas de R-17 del .zip son <entradas>
+    Y la cabecera X-ABET-R18 es VARIAS_CARRERAS
+    Y la respuesta no trae cuerpo .zip
     # (paso nuevo)
-    Y el registro abet.api trae una línea con evento=descarga_r17, periodo 2026-2, asignatura 450010, so <so>, incluidas <incluidas> y omitidas <omitidas>
+    Y el registro abet.api no trae ninguna línea con evento=descarga_r17
 
     Ejemplos:
-      | so | entradas                                                                                                                              | incluidas | omitidas |
-      | 2  | «410/R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx»                                                                                     | 410       | 412      |
-      | 5  | «410/R017_450010_410_2026-2_SO5_PROVISIONAL.xlsx» y «412/R017_450010_412_2026-2_SO5_PROVISIONAL.xlsx», en ese orden                    | 410 y 412 | ninguna  |
+      | so |
+      | 2  |
+      | 5  |
 
   # Sin ninguna sección en el .zip la respuesta es el 409 de hoy, también cuando todas se omiten por el SO.
   @spec024 @corte1 @US-313
@@ -276,6 +296,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Esquema del escenario: Un .zip más grande que el tope responde 413 con un texto que nombra el SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     # (paso nuevo)
     Y el tope del .zip de 999001 bajado en la prueba, de modo que el .zip entero supera 4 000 000 bytes
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001<consulta>
@@ -293,6 +315,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: El tope se mide con la rúbrica y los avisos dentro y no se quitan para caber
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     # (paso nuevo)
     Y el tope del .zip de 999001 bajado a la suma de los bytes de los tres R-17 del SO 4, de modo que solo los R-17 caben
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
@@ -307,6 +331,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: Ningún nombre ni aviso trae datos de personas
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     Entonces ningún nombre de entrada ni el nombre del .zip traen un correo, «Profesor Inventado» ni un número de ocho cifras
     # (paso nuevo)
@@ -320,6 +346,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: La descarga es de solo lectura y el registro lleva el SO sin datos de personas
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     Entonces la transacción de la ruta es READ ONLY con REPEATABLE READ y la base no gana ninguna fila
     # (paso nuevo)
@@ -330,6 +358,8 @@ Característica: Un .zip por SO con las secciones y las carpetas del curso
   Escenario: Dos descargas del mismo SO traen las mismas entradas en el mismo orden
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     # (paso nuevo)
     Cuando coordinacion.curso@example.invalid pide el .zip del SO 4 de 999001 en 2026-2 dos veces
     Entonces las dos traen las mismas entradas en el mismo orden

@@ -10,8 +10,11 @@
 # - 999001 «Curso de prueba R-18» de mundo_022(conexion, pis=("4.1", "4.2", "5.1", "5.2")), periodo 2026-2, carrera AMB (catálogo
 #   AMB-2026, con la rúbrica de sus 17 PI y los niveles -1, 1, 2, 3, 4 y 5, 102 filas en total, db/migration/V1_03:508-510),
 #   secciones 901, 902 y 903 con su R-17 completo, cuenta coordinacion.curso@example.invalid. Mide los SO 4 y 5.
+#   Enmienda del 2026-12-15 (J-196, FR-263). El .zip por SO sale solo con el análisis del curso declarado, y por eso cada escenario
+#   lo declara después de sus «Dado».
 # - 5643 «Química General» de la siembra de Química de 2026-1, solo con el PI 6.1 (IND-2026, sin filas en abet.rubrica_nivel,
 #   db/migration/V1_12:246-248), cuenta coordinador.quimica@example.invalid.
+#   Con la misma enmienda, el R-18 de 5643 exige el R-17 listo de las cuatro secciones que ve la cuenta (701 a 704) y el análisis declarado.
 #
 # Vocabulario de los pasos.
 # - Los pasos sin marca existen en tests/aceptacion/pasos/ y se reutilizan con el mismo texto. «(paso nuevo)» marca el que no existe
@@ -33,6 +36,8 @@ Característica: La rúbrica general del SO dentro del .zip
   Esquema del escenario: Ambiental trae el libro con los seis niveles de cada PI del SO
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=<so>
     # (paso nuevo)
     Entonces la entrada «Rúbricas/RUBRICA_999001_2026-2_SO<so>.xlsx» abre con openpyxl y trae la hoja «Rúbrica general»
@@ -57,6 +62,8 @@ Característica: La rúbrica general del SO dentro del .zip
   Escenario: Un PI del SO sin filas en la rúbrica lleva «Sin rúbrica en el sistema»
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     # (paso nuevo)
     Y que el PI 4.2 de AMB-2026 no tiene filas en abet.rubrica_nivel en la base de prueba
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
@@ -69,7 +76,10 @@ Característica: La rúbrica general del SO dentro del .zip
   @spec024 @corte1 @US-316
   Escenario: Si ningún PI del SO tiene filas la carpeta trae un LEAME.txt y no un libro
     Dado una base desechable con la siembra de Química de 2026-1
-    Y la 701 y la 702 de 5643 en 2026-1 con su R-17 listo
+    # (paso nuevo) el R-18 exige que todas las secciones que ve la cuenta tengan su R-17 listo
+    Y las secciones 701 a 704 de 5643 en 2026-1 con su R-17 listo
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinador.quimica@example.invalid" declaró el análisis de 5643 en 2026-1
     Cuando coordinador.quimica@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643&so=6
     # (paso nuevo)
     Entonces la carpeta «Rúbricas» del .zip trae solo «Rúbricas/LEAME.txt»
@@ -85,6 +95,8 @@ Característica: La rúbrica general del SO dentro del .zip
   Escenario: El libro de la rúbrica no trae nombres, correos ni códigos
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     # (paso ampliado) el paso de la 024 lee celdas de la entrada de la rúbrica
     Entonces la entrada «Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx» no trae en ninguna celda un correo, un número de ocho cifras ni «Profesor Inventado»
@@ -99,6 +111,8 @@ Característica: La rúbrica general del SO dentro del .zip
   Escenario: El nombre del libro de la rúbrica lleva el SO y la entrada está en NFC
     Dado que 999001 mide los PI 4.1, 4.2, 5.1 y 5.2 en 2026-2
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
+    # (paso de la enmienda del 2026-12-15, FR-263)
+    Y que "coordinacion.curso@example.invalid" declaró el análisis de 999001 en 2026-2
     Cuando coordinacion.curso@example.invalid pide GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4
     # (paso nuevo)
     Entonces el nombre de la entrada de la rúbrica es «Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx» y está en NFC

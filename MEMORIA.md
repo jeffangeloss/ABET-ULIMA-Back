@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `docs/024-entregables-por-so` 26c2bcd, con `develop` integrado en 5f25f7e después de la fusión del PR #171 (la spec, 2026-12-15 13:40)
-- **Versión publicada**: 0.17.0 del Back en Production desde el 2026-12-15 12:33 (8d0f0b0, PR #169 develop→main, tag `v0.17.0`). El Front 0.17.1 (3cacf9c, PR #154, release `v0.17.1`) está en Production desde el 2026-12-15 13:11, comprobado con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`; el PR #170 del Back a `develop` (0d24ac8) fue solo documentación y no pasó a `main`. Antes estuvo la 0.16.0 (8d55615, PR #166), desde el 2026-12-15 10:27, con Neon principal en Flyway 1.21
-- **Último cambio**: la versión 0.18.0, su CHANGELOG y la prueba en Staging de los dos .zip por SO (T580), en `tasks.md` y `audit.md` (entrada del 2026-12-15 14:45). Antes: el cierre de la 024, `audit.md`, la sección de la spec 012 que cierra D-116 y D-117, AD-406 y la Verification de r17, r18 y avance (entrada del 2026-12-15 14:35)
-- **En curso**: el PR #172 de `feat/024-entregables-por-so` hacia `develop`, con la 0.18.0, y el PR #156 del código del Front
-- **Siguiente paso**: la fusión de los dos PR, los PR de `develop` a `main` con el tag `v0.18.0` y Production comprobada, el Back antes que el Front (AD-406). Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson, y las decisiones D-118 a D-121 de Claudia León
+- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` cd326be
+- **Versión publicada**: 0.18.0 del Back en Production desde el 2026-12-15 15:33 (35870db, PR #173 develop→main fusionado a las 15:32, tag y Release `v0.18.0`), con el Front 0.18.0 (05e21a1, PR #157, Release `v0.18.0`) desde el 2026-12-15 15:34. Sin migración: Neon principal sigue en Flyway 1.21. Antes estuvo la 0.17.0 (8d0f0b0, PR #169) desde el 2026-12-15 12:33
+- **Último cambio**: enmienda de J-196 de la spec 024, el .zip por SO exige el R-18, versión 0.19.0 (entrada del 2026-12-15 23:12). Antes: cierre de D-119 de la spec 024 por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 (entrada del 2026-12-15 21:52) y registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:35)
+- **En curso**: enmienda de J-196 de la spec 024 (decisión de Jefferson, «No, es necesario declarar»). El contrato entró al Front con el PR #161, este PR lleva el Back 0.19.0 y el código de P7 va en el PR #162 del Front, que se fusiona después de este (FR-262, AD-403).
+- **Siguiente paso**: la publicación de la 0.19.0 con `herramientas_neon/publicar_0190.sh` y `audit.md` de la enmienda. Los tres humos ya pasaron con la API local de esta rama (entrada del Front del 2026-12-15 23:07). Después, la respuesta de Claudia León a D-120 de la spec 024 (los `LEAME.txt` de la encuesta y del plan de mejora); la pregunta 3 (el .zip sin R-18) la cerró Jefferson con esta enmienda. Las preguntas siguen listas fuera de git en `notas_zip_portafolio/preguntas_claudia_carpetas_por_so.md`. Sigue el reemplazo en Blackboard del R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`, que hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.17.1 en `main` con el PR #154 y el release `v0.17.1` sobre 3cacf9c, en Production desde el 2026-12-15 13:11), con su rama `feat/024-entregables-por-so` para el contrato de la spec 024.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.18.0 en `main` con el PR #157 y el Release `v0.18.0` sobre 05e21a1, en Production desde el 2026-12-15 15:34).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,45 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 23:12 (Lima) · feat/024-zip-exige-r18 · Enmienda de J-196: el .zip por SO exige el R-18 (0.19.0)
+- Quién: Claude (sesión lateral de la enmienda) escribió la enmienda, el código y las pruebas. Codex (gpt-6.2-sol, solo lectura) auditó las candidatas C-22 a C-29 con las tres lentes y el crítico, y cada cita suya se cotejó con el código antes de aceptarla; una que atribuía a P12 una línea de P8 se corrigió con `src/componentes/AnalisisDelCursoPorIndicador.tsx:72` del Front. El subagente Implementer (Sonnet) adaptó `zip_por_so.feature`, `rubricas_del_so.feature` y sus pasos, y se comprobó que sus escenarios fallan sin la declaración del análisis. Codex (gpt-6.2-sol, solo lectura) revisó después este diff contra la spec y el contrato y no halló nada en el Back.
+- Qué cambió: `app/rutas/resumen_curso.py` rechaza el .zip por SO sin R-18 con `_rechazo_del_zip`, con el estado y el motivo de la ruta 22, el prefijo `NECESITA_EL_R18` y el código en `X-ABET-R18`, después del 409 de ninguna sección lista y antes del 413, sin registrar la descarga. `tests/test_api_so_024.py` suma las pruebas de FR-263 a FR-268 y `tests/cargas_de_prueba.py` la ayuda `declarar_curso`. Se enmiendan en sitio `zip_por_so_r18.feature`, `zip_por_so.feature`, `rubricas_del_so.feature` y `pantalla_zip_por_so_en_p7.feature` con sus pasos, la spec (Clarifications, US-315 y US-318, FR-263 a FR-272, SC-155, AD-407 a AD-413, FR-248 y FR-255 retirados), `revision-historias.md`, `tasks.md` (T600 a T615), BR-R17-15, `textos.md` (R24-014 a R24-017, R24-011 retirado) y `scripts/sembrar_humo_024.py` (`HUMO_024_SIN_DECLARAR=1`). La versión pasa a 0.19.0 en `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock`, con su CHANGELOG.
+- Por qué: decisión de Jefferson del 2026-12-15 «No, es necesario declarar», ante la pregunta de si le servía un .zip por SO solo con los R-17 (J-196 enmendada, US-315 y US-318).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q` con `ABET_FRONT_RAIZ` en la rama del Front da 5348 passed y 20 skipped en 947 s. Antes, `tests/test_api_so_024.py` dio 84 passed, `test_zip_por_so_r18_feature.py` con `test_r18_por_so_feature.py` 32 passed, los pasos de `zip_por_so` y `rubricas_del_so` con `test_lectura_gherkin_es.py` 669 passed y `tests/test_frases_retiradas.py` 29 passed con el Front de la rama.
+- Lo que no debe hacer, cómo se probó: cada uno de los siete códigos rechaza sin `Content-Disposition` y sin línea `evento=descarga_r17` (`test_fr_263_*` y `test_fr_266_*`), un borrador guardado sin declarar sigue rechazando, sin `so` el .zip sale aunque el análisis no esté declarado (`test_fr_267_*`) y la ruta 7 con `so` sigue dando su R-17 (`test_fr_268_*`).
+- Correcciones: `test_fr_241` falló con SIN_DECLARAR, porque 450010 no tiene análisis declarado, y se aisló con `monkeypatch` de `_entregables_del_so`. El rango de tareas se escribió «T600 a T619» y se corrigió a «T600 a T615». La primera corrida de la suite usó `-n0` sin pytest-xdist y no corrió, y se repitió sin esa opción. La segunda dio 1 failed en `test_cumplimiento_md_esta_al_dia_con_el_front_real`, porque las líneas **Prueba** de BR-R17-15 y BR-R18-37 citaban cinco títulos de escenario que la enmienda cambió. Se pusieron los títulos nuevos en `specs/features/r17/r17.spec.md` y `specs/features/r18/r18.spec.md` y se regeneró `specs/008-ciclo-quimica-industrial/cumplimiento.md`, donde BR-R18-37 vuelve a 9 escenarios y BR-R17-15 pasa de 47 a 48.
+- Cómo se reporta: este registro, el PR a `develop` y el CHANGELOG de la 0.19.0. `audit.md` recibe la sección de la enmienda con el humo y la publicación.
+
+### 2026-12-15 21:58 (Lima) · docs/d118-nombres-de-carpetas · Cierre de D-119 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: la sección de cierre de `specs/024-entregables-por-so/spec.md` pasa a «Cierre del 2026-12-15 de D-118, D-119 y D-121 (decisión de Jefferson)» con la pregunta de D-119, y `audit.md` deja abierta solo D-120. Sigue a la entrada del 2026-12-15 21:52 de esta misma rama.
+- Por qué: Jefferson respondió el 2026-12-15 sobre «Rúbricas» «Entonces usa ese, porque ese es la rúbrica por lo que tengo entendido, si este curso es de ambienal por eso».
+- Lo que debe hacer, cómo se probó: el .zip ya trae la rúbrica general de `abet.rubrica_nivel` (FR-249), y Ambiental tiene 102 filas para sus 17 PI en Neon principal; el check `pruebas` del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún código cambia en este commit; Industrial, sin filas, sigue con el `LEAME.txt` de FR-250.
+- Correcciones: el primer intento de este commit se detuvo porque el guion buscaba una frase con otras palabras, y el hook frenó el commit sin MEMORIA; no se subió nada a medias.
+- Cómo se reporta: este registro y el PR #175 a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
+
+### 2026-12-15 21:52 (Lima) · docs/d118-nombres-de-carpetas · Cierre de D-118 y D-121 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: `specs/024-entregables-por-so/spec.md` suma la sección fechada «Cierre del 2026-12-15 de D-118 y D-121 (decisión de Jefferson)» y la línea «Cambio del 2026-12-15» de FR-239, sin tocar las filas de D-118 y D-121. `audit.md` deja abiertas solo D-119 y D-120. La regla de la ruta 19 en `specs/features/r17/r17.spec.md` suma su cambio fechado, y el comentario de `abet_carga/r17_zip.py` y el de `zip_por_so.feature` dejan de decir «provisionales hasta D-118».
+- Por qué: Jefferson respondió el 2026-12-15 «usar los nombres de la nueva lista» (D-118) y «el coordinador del curso sube eso, porque es quien le dan permiso por el curso» (D-121).
+- Lo que debe hacer, cómo se probó: los cuatro nombres de carpeta siguen iguales en `abet_carga/r17_zip.py`, así que el .zip no cambia; el check `pruebas` del PR corre la suite completa. Ambiental tiene rúbrica para sus 17 PI con los niveles -1 y 1 a 5 (102 filas) e Industrial tiene 21 PI sin filas, según una consulta de solo lectura a Neon principal desde el Windows.
+- Lo que no debe hacer, cómo se probó: ninguna constante ni texto de pantalla cambia (`git diff` sin cambios de código fuera del comentario). P4 sigue ofreciendo al profesor la descarga por SO sin pedirle subirla, así que US-319 no se retira.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
+
+### 2026-12-15 15:35 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
+- Quién: Claude (sesión líder), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.18.0 del Back y del Front en Production, y `specs/024-entregables-por-so/tasks.md` marca T596 y T597.
+- Por qué: cierre de la publicación de la spec 024. `herramientas_neon/publicar_0180.sh develop` fusionó el PR #172 del Back (19bbc34, 15:11:15) y el PR #156 del Front (1829c8b, 15:11:28) después de su check `pruebas`, y `publicar_0180.sh main` fusionó el PR #173 del Back (35870db, 15:32:24) y, con el alias del Back sirviendo ese commit en READY, el PR #157 del Front (05e21a1, 15:33:13). `release.yml` creó los dos Release `v0.18.0` (15:32:34 y 15:33:24).
+- Lo que debe hacer, cómo se probó: `BACK=wt/back-humo FRONT=wt/front-humo bash herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"` sale con 0. Los dos alias sirven el `main` de su repositorio en READY y el JS publicado del Front trae «Descargar el .zip del SO». El OpenAPI de Production (`/api/openapi.json`) lista `so` en las rutas 7 (`/api/cargas/{carga_id}/r17.xlsx`), 19 (`/api/resumen-curso/r17.zip`) y 22 (`/api/resumen-curso/r18.xlsx`).
+- Lo que no debe hacer, cómo se probó: sin sesión, las rutas 7, 19 y 22 responden 401 con `so` y sin `so`, directo y por el Front; con un token inventado, `/api/activacion/consulta` y `/api/activacion` dan 410, sin cookies y con no-store; la página del Front trae Referrer-Policy no-referrer y frame-ancestors 'none'.
+- Correcciones: ninguna. P7 y P4 con una cuenta no se abrieron en Production, porque el navegador de la app no tenía sesión y la sesión no escribe contraseñas; el comportamiento con datos está probado en local (humos `humo_zip` y `humo_zip_por_so`) y en Blackboard Staging (T580).
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 14:45 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y la prueba en Staging de los .zip por SO (T580)
 - Quién: Claude (sesión líder), sin subagentes en el Back. La prueba en Staging la condujo la sesión en el navegador integrado con la sesión de Jefferson
