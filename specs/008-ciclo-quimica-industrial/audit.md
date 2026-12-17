@@ -193,3 +193,7 @@ Nota del 2026-11-24. El PR del Front se empuja y se fusiona en develop antes que
 - El humo de Playwright no corre en este cierre ni en la CI, y su resultado es el de T053 en local.
 - La regla de ocho cifras del preflight revisa solo las líneas que agrega un cambio, así que un código real que un commit anterior agregó no lo detiene ninguna regla (`docs/devops.md`).
 - La revisión con axe-core queda fuera de alcance, porque pide una dependencia nueva, y un texto que hereda el fondo de su elemento padre sigue fuera de la prueba de contraste.
+
+## Cambio del 2026-12-17 (spec 025, US-330)
+
+El escenario «La tarjeta de P2 muestra el camino de la sección y su paso actual» de `sistema_visual.feature` pasa del camino de dos pasos al de cuatro, como fecha `spec.md` («Cambio del 2026-12-17 (spec 025, US-330)»), y lleva la marca «(enmendado)» en su paso. El título no cambia. Su prueba del Front, `tests/spec008/sistema_visual.test.tsx`, cambió en el PR #166 del Front y pasa en `npx vitest run` de 8f28e44, con 129 archivos, 1768 aprobadas y 1 pendiente.

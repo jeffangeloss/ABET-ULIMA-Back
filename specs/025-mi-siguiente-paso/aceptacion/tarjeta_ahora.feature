@@ -52,6 +52,9 @@ Característica: La tarjeta «Ahora» de la llegada
     Entonces la tarjeta trae la línea «R-17 de la sección 901 · Paso 3 de 4»
     Y la razón dice «Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.»
 
+  # Cambio del 2026-12-17 (J-208, valor provisional «manda US-60»). El control del archivo de P3 queda cerca de y=1290 px a 375x812,
+  # debajo de «Antes de subir» de US-60 (spec 007), así que el humo anota su posición y exige a la vista la línea del paso de P3. El
+  # último paso vuelve a exigirse cuando Jefferson decida J-208.
   @spec025 @corte1 @US-322 @playwright
   Escenario: El botón de la tarjeta abre la pantalla con la acción a la vista en el celular
     Dado profesor.999002 con la 999002/901 sin ninguna carga, en una ventana de 375x812
