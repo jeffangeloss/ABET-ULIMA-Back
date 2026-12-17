@@ -43,6 +43,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T700 [Front] Humo con Playwright `e2e/humo_025.spec.ts` sobre `scripts/api_local.sh --humo-025`: P13 del profesor y de la coordinación que dicta a 375x812 y a 1100 px, una sola marca «Ahora» y un solo botón principal por pantalla, ningún texto con fecha, el botón principal visible sin desplazar a 375x812, el conteo antes y después de declarar, ningún texto para actuar bajo 16 px y el alto de la cabecera del Director a 375 px (SC-158) [US-322] [US-328] [US-329] · 2 h
 - [ ] T701 [Front] Medición de los cinco perfiles (`profesor`, `prof_coord`, `coord_curso`, `coord_carrera` y `dir_doble`) en el mismo clúster, con capturas y la tabla de lo que ve cada perfil en `notas_spec025/medicion/`, fuera de git (SC-159, AD-426) · 1 h
 - [ ] T702 [Front] Los humos de hoy que pasan por `ingresar` corren con la llegada nueva antes de publicar · 0,3 h
+- [ ] T703 [Front] J-206 y J-207 (2026-12-17): una sola función del conteo «{l} de {t} sección o secciones con R-17 listo.» para P7, P12 y la espera de P13, donde hoy `conteoR17()` de `src/pantallas/Avance.tsx:107` pone el singular y `esperaDelCurso()` de `src/servicios/siguiente_paso.ts:306` arma su propia copia sin él, y la razón del paso 2 del R-18 de R25-022 en singular con una sola sección, con las pruebas de los dos escenarios nuevos y la del humo [US-323] [US-325] · 0,5 h
 
 ## Fase 5 · Cierre de la entrega 1
 

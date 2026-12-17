@@ -22,6 +22,16 @@ Característica: El estado de espera
     Y P13 no trae la marca «Ahora» ni un botón principal
     Y el botón secundario «Ir a 999001 para ver qué falta» abre P12 del curso 999001
 
+  # Cambio del 2026-12-17 (J-206, decisión de Jefferson). Escenario nuevo. Con una sola sección, el conteo de la espera dice «sección»
+  # en singular, como conteoR17() de P7 y P12, y ya no «0 de 1 secciones» como pedía R25-028 hasta ese cambio.
+  @spec025 @corte1 @US-325 @delegado_a_vitest
+  Escenario: La espera de un curso de una sola sección dice «sección» en singular
+    Dado coordinacion.curso dicta la 999001/902 declarada y coordina 999002
+    Y la 999002/901 sin export
+    Cuando coordinacion.curso ingresa
+    Entonces P13 dice «El R-18 de 999002 espera el R-17 de la sección 901, que sube su profesor. 0 de 1 sección con R-17 listo.»
+    Y ningún texto de P13 dice «0 de 1 secciones»
+
   @spec025 @corte1 @US-325 @delegado_a_vitest
   Esquema del escenario: La espera nombra cada causa con su verbo
     Dado coordinacion.curso dicta la 999001/902 declarada y coordina 999001
