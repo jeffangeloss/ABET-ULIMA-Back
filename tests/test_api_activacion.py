@@ -135,7 +135,8 @@ def test_br_acceso_23_la_activacion_guarda_la_credencial_gasta_el_enlace_y_abre_
     cliente = api.cliente()
     respuesta = cliente.post(ACTIVACION, json={"token": token, "contrasena": CLAVE})
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True}
+    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True,
+                                "coordina_en_periodo_vigente": []}
     assert respuesta.headers["cache-control"] == "no-store"
     cookies = respuesta.headers.get_list("set-cookie")
     sesion = next(c for c in cookies if c.startswith("abet_sesion="))
@@ -160,7 +161,9 @@ def test_j46_la_activacion_indica_si_la_coordinacion_dicta_en_el_periodo(
     cliente = api.cliente()
     respuesta = cliente.post(ACTIVACION, json={"token": _enlace(api, correo), "contrasena": CLAVE})
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"correo": correo, "rol": "COORDINADOR", "dicta_en_periodo_vigente": esperado}
+    # Spec 025 (FR-276, AD-417): la activación también trae los cursos del R-18 del periodo vigente.
+    assert respuesta.json() == {"correo": correo, "rol": "COORDINADOR", "dicta_en_periodo_vigente": esperado,
+                                "coordina_en_periodo_vigente": ["450010"]}
     assert cliente.get("/api/sesion").json()["dicta_en_periodo_vigente"] is esperado
 
 
@@ -169,8 +172,9 @@ def test_j46_el_esquema_de_activacion_declara_la_asignacion_docente() -> None:
     respuesta = esquema["paths"][ACTIVACION]["post"]["responses"]["200"]["content"]["application/json"]
     nombre = respuesta["schema"]["$ref"].rsplit("/", 1)[1]
     usuario = esquema["components"]["schemas"][nombre]
-    assert set(usuario["required"]) == {"correo", "rol", "dicta_en_periodo_vigente"}
+    assert set(usuario["required"]) == {"correo", "rol", "dicta_en_periodo_vigente", "coordina_en_periodo_vigente"}
     assert usuario["properties"]["dicta_en_periodo_vigente"]["type"] == "boolean"
+    assert usuario["properties"]["coordina_en_periodo_vigente"]["items"]["type"] == "string"
 
 
 @pytest.mark.parametrize("largo", [14, 129, 1024])
@@ -368,3 +372,12 @@ def test_br_acceso_26_el_registro_no_guarda_el_token_el_hash_ni_la_contrasena(ap
     for secreto in (token, _hash(token), otro, _hash(otro), CLAVE, hash_guardado, A.DOCENTE_410, A.DOCENTE_411):
         assert not [m for m in mensajes if secreto in m], secreto[:6]
     assert "evento=error_interno tipo=CheckViolation sqlstate=23514 restriccion=ck_credencial_hash" in mensajes
+
+
+def test_br_acceso_29_la_activacion_de_una_carrera_sola_trae_una_lista_vacia(api: Any) -> None:
+    # Spec 025 (FR-276): una fila de carrera no escribe ningún R-18, así que no cuenta como curso que coordina.
+    correo = "activacion.carrera@example.invalid"
+    C.cuenta_coordinador(api.dueno, correo, carrera="AMB")
+    respuesta = api.cliente().post(ACTIVACION, json={"token": _enlace(api, correo), "contrasena": CLAVE})
+    assert respuesta.status_code == 200
+    assert respuesta.json()["coordina_en_periodo_vigente"] == []

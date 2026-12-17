@@ -767,7 +767,7 @@ CIFRAS_022 = {
 
 
 def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1"),
-              sos: Sequence[int] = (1, 2, 3, 4)) -> dict[str, Any]:
+              sos: Sequence[int] = (1, 2, 3, 4), sin_publicar: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:
     """Los cursos 999001 y 999002 de 2026-2 con sus cuentas, sus cargas PUBLICADA y la declaración vigente de cada R-17.
 
     Corre con la conexión del dueño sobre los datos de 2026-2. Las cifras son las de CIFRAS_022 con el conjunto
@@ -776,6 +776,7 @@ def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1"),
     de seis o siete en los escenarios de la cabida, y cada PI que no está en CIFRAS_022 copia las cifras del PI 1.1.
     sos son los SO que abet.asignatura_so asigna a 999001 y 999002, y plan() solo admite los PI de esos SO (AD-402 de la spec 024:
     con los PI 5.1 y 5.2 el arnés pasa sos=(1, 2, 3, 4, 5), porque sin la fila del SO 5 el plan los pierde en silencio).
+    sin_publicar son las secciones (asignatura, número) que quedan con su profesor y sin ninguna carga (spec 025, T635).
     """
     d = conexion
     for codigo, nombre in ((CURSO_022, "Curso de prueba R-18"), (CURSO_DE_UNA_SECCION_022, "Curso de prueba de una sección"),
@@ -810,13 +811,19 @@ def mundo_022(conexion: psycopg.Connection, pis: Sequence[str] = ("1.1", "2.1"),
         mundo["usuario"][correo] = int(uno(d, "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'PROFESOR')"
                                               " RETURNING usuario_id", (correo,)))
     for (asignatura, numero), cifras in CIFRAS_022.items():
+        if (asignatura, numero) in sin_publicar:
+            seccion_id = mundo["seccion"][(asignatura, numero)] = seccion(d, asignatura, numero)
+            d.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                      (mundo["usuario"][PROFESORES_022[(asignatura, numero)]], seccion_id))
+            continue
         if asignatura == CURSO_022:
             cifras = {pi: cifras.get(pi, cifras["1.1"]) for pi in pis}
         publicar_seccion_022(d, mundo, asignatura, numero, CARGAS_022[(asignatura, numero)],
                              R17_022[CARGAS_022[(asignatura, numero)]], cifras)
     # La declaración 801 se hizo el 2026-12-05 a las 10:15 de Lima, que son las 15:15 de UTC (r18_curso_listo.feature).
-    d.execute("UPDATE abet.mejora_declaracion SET declarada_en = TIMESTAMPTZ '2026-12-05 15:15:00+00' WHERE declaracion_id = %s",
-              (mundo["r17"][801],))
+    if 801 in mundo["r17"]:
+        d.execute("UPDATE abet.mejora_declaracion SET declarada_en = TIMESTAMPTZ '2026-12-05 15:15:00+00' WHERE declaracion_id = %s",
+                  (mundo["r17"][801],))
     return mundo
 
 
@@ -1014,12 +1021,12 @@ def declarar_r17_de_nuevo_022(conexion: psycopg.Connection, mundo: dict[str, Any
 
 # --- Spec 022 (T330 a T334). Ayudas de los pasos, que reciben el escenario (ctx) de tests/aceptacion/pasos/conftest.py ---
 
-def mundo_de(ctx: Any, pis: Sequence[str] = ("1.1", "2.1")) -> dict[str, Any]:
+def mundo_de(ctx: Any, pis: Sequence[str] = ("1.1", "2.1"), sin_publicar: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:
     """Mundo de la 022 del escenario, que se crea la primera vez que alguien lo pide, con la base de las migraciones completas."""
     if "mundo_022" not in ctx.extras:
         ctx.crear_base("periodo")
         assert ctx.uno("SELECT to_regclass('abet.r18_borrador') IS NOT NULL") is True
-        ctx.extras["mundo_022"] = mundo_022(ctx.api.dueno, pis)
+        ctx.extras["mundo_022"] = mundo_022(ctx.api.dueno, pis, sin_publicar=sin_publicar)
     return ctx.extras["mundo_022"]
 
 

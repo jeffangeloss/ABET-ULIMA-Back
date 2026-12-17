@@ -45,10 +45,11 @@ class CorreoSalida(BaseModel):
 
 
 class UsuarioSalida(CorreoSalida):
-    """Correo, rol y asignación en el periodo vigente de la cuenta activada."""
+    """Correo, rol, asignación y cursos que coordina en el periodo vigente de la cuenta activada (spec 025, AD-417)."""
 
     rol: str
     dicta_en_periodo_vigente: bool
+    coordina_en_periodo_vigente: list[str]
 
 
 @router.post("/activacion/consulta", response_model=CorreoSalida)
@@ -66,11 +67,14 @@ def activar(entrada: ActivacionEntrada, request: Request, abierta: psycopg.Conne
             usuario, token = activacion.activar(
                 abierta, entrada.token, entrada.contrasena, request.cookies.get(sesion.COOKIE),
             )
-            dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, ajustes_de(request).periodo_vigente)
+            periodo = ajustes_de(request).periodo_vigente
+            dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, periodo)
+            coordina = permisos.cursos_que_coordina(abierta, usuario.usuario_id, periodo)
     except activacion.EnlaceNoSirve:
         return error(410, activacion.ENLACE_NO_SIRVE)
     except activacion.ContrasenaInvalida as invalida:
         return error(422, invalida.detalle)
-    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol, "dicta_en_periodo_vigente": dicta})
+    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol, "dicta_en_periodo_vigente": dicta,
+                              "coordina_en_periodo_vigente": coordina})
     sesion.fijar_cookie(request, respuesta, token)
     return respuesta

@@ -140,6 +140,27 @@ def cargas_provisionales(conexion: Connection[Any], cargas_listas: list[int]) ->
     return {carga_id for (carga_id,) in filas}
 
 
+def campo_r17(etapa: Etapa, disponible: r17.Disponibilidad, provisionales: set[int]) -> dict[str, Any]:
+    """El campo r17 de una sección, con listo, motivo y la marca provisional de un R-17 listo (BR-AVANCE-06, spec 012).
+
+    Lo arman la ruta 17 y, desde la spec 025, la ruta 4 en las secciones donde la cuenta sube (FR-273), así que las dos dicen lo
+    mismo de la misma sección.
+    """
+    return {"listo": disponible.listo, "motivo": disponible.motivo,
+            "provisional": etapa.carga_id in provisionales if disponible.listo else None}
+
+
+def r17_de_las_secciones(conexion: Connection[Any], secciones: list[int]) -> dict[int, dict[str, Any]]:
+    """El campo r17 de cada sección dada, por seccion_id, con la transacción de quien llama (FR-273 de la spec 025)."""
+    etapas_de_las_secciones = etapas(conexion, secciones)
+    disponibles = disponibilidades(conexion, etapas_de_las_secciones)
+    listas = [etapa.carga_id for seccion_id, etapa in etapas_de_las_secciones.items()
+              if etapa.carga_id is not None and disponibles[seccion_id].listo]
+    provisionales = cargas_provisionales(conexion, listas)
+    return {seccion_id: campo_r17(etapa, disponibles[seccion_id], provisionales)
+            for seccion_id, etapa in etapas_de_las_secciones.items()}
+
+
 def conteo(etapas_de_las_secciones: list[str]) -> dict[str, int]:
     """Conteo de la respuesta, con el total de secciones y una cifra por etapa, también las que valen 0."""
     return {"secciones": len(etapas_de_las_secciones),

@@ -1,6 +1,6 @@
 # Tasks: Mi siguiente paso
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-17**: spec en borrador para aprobación en `docs/025-mi-siguiente-paso` del Back. Se aprueba con la fusión de su PR hacia `develop`, con la autorización global de Jefferson.
+**Input**: spec.md, plan.md · **Estado al 2026-12-17**: spec aprobada con la fusión del PR #179 del Back (01:45), contrato y MASTER.md en el PR #165 del Front y el Back de la entrega 1 en `feat/025-mi-siguiente-paso`.
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[Base]` es la base y `[Jefferson]` marca lo que solo él decide o hace. Cada tarea de código empieza con su prueba, vista fallar, y termina con la prueba que debe pasar y la que no debe pasar. Las tareas de la entrega 1 van de T620 a T716, y las de la entrega 2 de T720 a T759.
 
@@ -9,21 +9,21 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T620 Contexto con el plan de producción de la V7 y los hechos verificados (lectura de solo lectura de Production del 2026-12-17), 24 candidatas desde cuatro ángulos (C-01 a C-05, C-10 a C-23 y C-30 a C-34), tres lentes y la crítica de arquitectura, fuera de git en `notas_spec025/` · 2026-12-17
 - [x] T621 `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 23 `.feature` [US-320..US-342] · 2026-12-17
 - [x] T622 [Back] Registro de los 23 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` y la prueba `test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte` · 0,3 h · hecho el 2026-12-17
-- [ ] T623 [Jefferson] Aprobación por la fusión del PR de la spec, con D-122 y J-200 a J-205 en su valor provisional y la autorización global · 0,1 h
+- [x] T623 [Jefferson] Aprobación por la fusión del PR de la spec, con D-122 y J-200 a J-205 en su valor provisional y la autorización global · 0,1 h · hecho el 2026-12-17 01:45 con la fusión del PR #179 del Back
 
 ## Fase 1 · Contrato
 
 - [x] T624 [Back] BR-ACCESO-29 y el cambio fechado de BR-ACCESO-17 (J-200) y de la enmienda de J-46 en `specs/features/acceso/acceso.spec.md`; BR-PERIODO-09 en `specs/features/periodo/periodo.spec.md`; la enmienda fechada de J-46 (J-201) en `specs/007-experiencia-por-cuenta/spec.md` y la del Camino en `specs/008-ciclo-quimica-industrial/spec.md`; las filas R25-001 a R25-053 en `specs/020-textos-sin-ia/textos.md` [US-320] [US-321] [US-329] [US-330] · 0,5 h · hecho el 2026-12-17 en el PR de la spec
-- [ ] T625 [Front] `docs/03-api/contrato.md` §24 con `r17` y `cambios_sin_declarar` de la ruta 4 (`null` donde la cuenta no sube, `REPEATABLE READ, READ ONLY`) y `coordina_en_periodo_vigente` de la ruta 2 en §4 y §15.3, y su índice en `docs/specs/api-contracts.md`. PR propio que entra antes que el del Back (AD-430) [US-320] [US-321] · 0,5 h
-- [ ] T626 [Front] `design-system/abet-ulima/MASTER.md` con la tarjeta «Ahora», «Después le toca», el sombrero, el Camino de 4 pasos con «Puede descargarlo» sin marca, el conteo del menú con cifras tabulares y ancho fijo y la excepción a T10 de «Declarar el R-17» junto a «Guardar declaración» (AD-419), pasado por `ui-con-nombre` y `ui-ux-pro-max`, en el mismo PR de T625 [US-322] [US-328] [US-330] · 0,5 h
+- [x] T625 [Front] `docs/03-api/contrato.md` §24 con `r17` y `cambios_sin_declarar` de la ruta 4 (`null` donde la cuenta no sube, `REPEATABLE READ, READ ONLY`) y `coordina_en_periodo_vigente` de la ruta 2 en §4 y §15.3, y su índice en `docs/specs/api-contracts.md`. PR propio que entra antes que el del Back (AD-430) [US-320] [US-321] · 0,5 h · hecho el 2026-12-17 en el PR #165 del Front, fusionado a las 01:03
+- [x] T626 [Front] `design-system/abet-ulima/MASTER.md` con la tarjeta «Ahora», «Después le toca», el sombrero, el Camino de 4 pasos con «Puede descargarlo» sin marca, el conteo del menú con cifras tabulares y ancho fijo y la excepción a T10 de «Declarar el R-17» junto a «Guardar declaración» (AD-419), pasado por `ui-con-nombre` y `ui-ux-pro-max`, en el mismo PR de T625 [US-322] [US-328] [US-330] · 0,5 h · hecho el 2026-12-17 en el PR #165 del Front
 
 ## Fase 2 · Back de la entrega 1
 
-- [ ] T630 [Back] `cursos_que_coordina(conn, usuario, periodo)` en `app/permisos.py` con la condición de `_ESCRIBE_EL_CURSO` y el periodo, en una consulta, con pruebas de una fila de asignatura del periodo, una de otro periodo, una de carrera, un PROFESOR y dos filas del mismo curso [US-321] · 0,5 h
-- [ ] T631 [Back] POST y GET `/api/sesion` y la ruta 27 `POST /api/activacion` con `coordina_en_periodo_vigente`, y las pruebas de claves cerradas de `tests/test_api_sesion.py` y `tests/test_api_activacion.py` al día [US-321] · 0,5 h
-- [ ] T632 [Back] Ruta 4 con `r17` y `cambios_sin_declarar` en las secciones con `puede_subir`, `null` en las demás, en `REPEATABLE READ, READ ONLY`, con `avance.disponibilidades()`, `avance.cargas_provisionales()` y una consulta para los cambios, y la prueba de claves cerradas de `tests/test_api_secciones.py` al día. Antes, una prueba compara la ruta 4 y la 17 sobre la sección que dicta la coordinación [US-320] · 1,5 h
-- [ ] T633 [Back] Modo `--humo-025` de `scripts/api_local.sh` con `db/datos/humo_025_inventado.sql`, que suma a `--humo-022` la fila de `coordinacion.curso` en `acceso.docente_seccion` y las cuentas de los cinco perfiles de la medición, y `tests/test_humo_022.py` al día si cambia la lista de cuentas [US-322] [US-329] · 1 h
-- [ ] T635 [Back] Pasos de pytest-bdd de `ruta_4_con_r17.feature` y `ruta_2_cursos_que_coordina.feature`, el enlace de sus escenarios en `test_la_spec_025_…` y la suite entera, con las cifras de partida de `develop` más las nuevas · 1 h
+- [x] T630 [Back] `cursos_que_coordina(conn, usuario, periodo)` en `app/permisos.py` con la condición de `_ESCRIBE_EL_CURSO` y el periodo, en una consulta, con pruebas de una fila de asignatura del periodo, una de otro periodo, una de carrera, un PROFESOR y dos filas del mismo curso [US-321] · 0,5 h · hecho el 2026-12-17 en `feat/025-mi-siguiente-paso`
+- [x] T631 [Back] POST y GET `/api/sesion` y la ruta 27 `POST /api/activacion` con `coordina_en_periodo_vigente`, y las pruebas de claves cerradas de `tests/test_api_sesion.py` y `tests/test_api_activacion.py` al día [US-321] · 0,5 h · hecho el 2026-12-17 en `feat/025-mi-siguiente-paso`
+- [x] T632 [Back] Ruta 4 con `r17` y `cambios_sin_declarar` en las secciones con `puede_subir`, `null` en las demás, en `REPEATABLE READ, READ ONLY`, con `avance.disponibilidades()`, `avance.cargas_provisionales()` y una consulta para los cambios, y la prueba de claves cerradas de `tests/test_api_secciones.py` al día. Antes, una prueba compara la ruta 4 y la 17 sobre la sección que dicta la coordinación [US-320] · 1,5 h · hecho el 2026-12-17 en `feat/025-mi-siguiente-paso`
+- [x] T633 [Back] Modo `--humo-025` de `scripts/api_local.sh` con `db/datos/humo_025_inventado.sql`, que suma a `--humo-022` la fila de `coordinacion.curso` en `acceso.docente_seccion` y las cuentas de los cinco perfiles de la medición, y `tests/test_humo_022.py` al día si cambia la lista de cuentas [US-322] [US-329] · 1 h · hecho el 2026-12-17 en `feat/025-mi-siguiente-paso`
+- [x] T635 [Back] Pasos de pytest-bdd de `ruta_4_con_r17.feature` y `ruta_2_cursos_que_coordina.feature`, el enlace de sus escenarios en `test_la_spec_025_…` y la suite entera, con las cifras de partida de `develop` más las nuevas · 1 h
 
 ## Fase 3 · Front de la entrega 1
 

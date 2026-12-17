@@ -7,7 +7,8 @@ responde 401 con «Correo o contraseña incorrectos.» sin la cabecera Set-Cooki
 de una serie de fallos responde 429. GET devuelve el correo y el rol de la sesión vigente, o 401, y desde la
 spec 008 el campo aditivo alcance, con tipo SECCIONES, CARRERA o CURSO y los códigos de carrera y de asignatura de
 las filas de acceso.coordinacion_alcance, que da app/permisos.alcance_de() (BR-ACCESO-13, T031). POST y GET
-incluyen dicta_en_periodo_vigente (J-46, spec 007).
+incluyen dicta_en_periodo_vigente (J-46, spec 007) y, desde la spec 025, coordina_en_periodo_vigente, los cursos cuyo R-18
+escribe la cuenta en el periodo vigente (BR-ACCESO-29, AD-417).
 DELETE vence la sesión y devuelve la cookie con Max-Age 0, y responde 204 también sin sesión
 (propuesta). El cuerpo IngresoEntrada limita el correo a 254 caracteres, el ancho de la columna, y
 la contraseña a 1024, para que un cuerpo enorme no cueste un hash Argon2id (propuesta).
@@ -36,11 +37,12 @@ class IngresoEntrada(BaseModel):
 
 
 class UsuarioSalida(BaseModel):
-    """Correo, rol y asignación en el periodo vigente del usuario de la sesión."""
+    """Correo, rol, asignación y cursos que coordina en el periodo vigente del usuario de la sesión."""
 
     correo: str
     rol: str
     dicta_en_periodo_vigente: bool
+    coordina_en_periodo_vigente: list[str]
 
 
 class AlcanceSalida(BaseModel):
@@ -67,7 +69,9 @@ def iniciar(entrada: IngresoEntrada, request: Request, abierta: psycopg.Connecti
     except sesion.IngresoFallido:
         return error(401, sesion.INCORRECTOS)
     dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, ajustes.periodo_vigente)
-    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol, "dicta_en_periodo_vigente": dicta})
+    coordina = permisos.cursos_que_coordina(abierta, usuario.usuario_id, ajustes.periodo_vigente)
+    respuesta = JSONResponse({"correo": usuario.correo, "rol": usuario.rol, "dicta_en_periodo_vigente": dicta,
+                              "coordina_en_periodo_vigente": coordina})
     respuesta.headers["Cache-Control"] = "no-store"
     sesion.fijar_cookie(request, respuesta, token)
     return respuesta
@@ -81,8 +85,10 @@ def actual(request: Request, abierta: psycopg.Connection[Any] = Depends(conexion
         sesion.fijar_aviso(request, respuesta, vigencia=0)
         return respuesta
     alcance = permisos.alcance_de(abierta, usuario.usuario_id)
-    dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, ajustes_de(request).periodo_vigente)
+    periodo = ajustes_de(request).periodo_vigente
+    dicta = permisos.dicta_en_periodo(abierta, usuario.usuario_id, periodo)
     return SesionSalida(correo=usuario.correo, rol=usuario.rol, dicta_en_periodo_vigente=dicta,
+                        coordina_en_periodo_vigente=permisos.cursos_que_coordina(abierta, usuario.usuario_id, periodo),
                         alcance=AlcanceSalida(tipo=alcance.tipo, carreras=list(alcance.carreras),
                                               asignaturas=list(alcance.asignaturas)))
 

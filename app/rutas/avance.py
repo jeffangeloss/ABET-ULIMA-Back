@@ -77,8 +77,7 @@ def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: 
         "numero": visible.numero,
         "etapa": etapa.etapa,
         "carga_id": etapa.carga_id,
-        "r17": {"listo": disponible.listo, "motivo": disponible.motivo,
-                "provisional": etapa.carga_id in provisionales if disponible.listo else None},
+        "r17": avance.campo_r17(etapa, disponible, provisionales),
         # Los SO del plan de la asignatura en el periodo, unidos entre carreras y en orden ascendente (FR-252, BR-AVANCE-07).
         "so": [] if so is None else so,
     }
