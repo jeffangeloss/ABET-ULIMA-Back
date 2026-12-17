@@ -47,6 +47,7 @@ from pytest_bdd import given, parsers, scenario, then, when
 
 from abet_carga import r17
 from abet_carga.carga import Configuracion, cargar
+from app import permisos
 
 Escenario = Any
 A = sys.modules["api_de_prueba"]
@@ -525,8 +526,21 @@ def _mismo_r17(ctx: Escenario) -> None:
     # Con el Back nuevo y el rol de la aplicación que nació en V1_11, como abet_app en Neon. El ingreso y la ruta 12
     # leen acceso.coordinacion_alcance, así que sin el SELECT del callback responden 500.
     cliente = ctx.sesion(A.DOCENTE_410)
-    for ruta in ("/api/sesion", "/api/secciones"):
-        assert cliente.get(ruta).status_code == 200, ruta
+    # Cambio del 2026-12-17 (spec 025, BR-PERIODO-09). Desde la spec 025 la ruta 4 lee también abet.mejora_borrador y
+    # abet.mejora_declaracion, que nacen en V1_15, así que en esta base en V1_14 ya no responde 200, como la ruta 7 desde la
+    # spec 005. El ingreso sigue pasando por la API, y el alcance de la ruta 4 se lee con permisos.secciones_visibles(),
+    # la misma función de la ruta, y el rol de la aplicación.
+    # for ruta in ("/api/sesion", "/api/secciones"):
+    #     assert cliente.get(ruta).status_code == 200, ruta
+    assert cliente.get("/api/sesion").status_code == 200
+    usuario_id, periodo, numero = ctx.filas(
+        "SELECT u.usuario_id, pe.codigo, s.numero FROM acceso.usuario_autorizado u, abet.carga c"
+        " JOIN abet.seccion s USING (seccion_id) JOIN abet.periodo pe ON pe.periodo_id = s.periodo_id"
+        " WHERE u.correo = %s AND c.carga_id = %s", A.DOCENTE_410, ctx.carga_id)[0]
+    with psycopg.connect(ctx.api.base.conexion) as conexion:
+        conexion.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(ctx.api.base.rol_app)))
+        visibles = permisos.secciones_visibles(conexion, usuario_id, periodo)
+    assert numero == "410" and [(v.asignatura, v.numero) for v in visibles] == [("450002", "410")]
     assert ctx.uno("SELECT has_table_privilege(%s, 'acceso.coordinacion_alcance', 'SELECT')", ctx.api.base.rol_app)
     # Desde la spec 005 (US-49) la ruta 7 pide la declaración vigente, que una base en V1_14 no puede tener, así que
     # responde el 409 de la declaración pendiente, después del alcance, y no un 403 ni un 500. Las celdas se comparan

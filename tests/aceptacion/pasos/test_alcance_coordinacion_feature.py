@@ -537,7 +537,9 @@ def _sin_450002(ctx: Escenario) -> None:
                  r'(?P<asignaturas>\[[^\]]*\]) \(propuesta\)'))
 def _sesion_con_alcance(ctx: Escenario, rol: str, tipo: str, asignaturas: str) -> None:
     assert ctx.respuesta.status_code == 200, ctx.respuesta.text
+    # coordina_en_periodo_vigente (spec 025, BR-ACCESO-29) queda vacía: la fila de 5643 es de 2026-1 y el periodo vigente es 2026-2.
     assert _cuerpo(ctx) == {"correo": ctx.extras["con_sesion"], "rol": rol, "dicta_en_periodo_vigente": False,
+                            "coordina_en_periodo_vigente": [],
                             "alcance": {"tipo": tipo, "carreras": [], "asignaturas": _lista(asignaturas)}}
 
 

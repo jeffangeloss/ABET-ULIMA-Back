@@ -403,6 +403,8 @@ Como profesor o coordinación que usa el sistema una o dos veces por ciclo, quie
 
 **Acceptance Scenarios** (`sistema_visual.feature`, todos `@delegado_a_vitest`): el contraste AA de los tokens, el componente y el rol de cada estado (esquema), los rótulos fijados sin cambios, la tarjeta de P2 con el camino y el paso actual (esquema), el botón principal del paso actual, la sección sin plan sin pasos, la marca del paso escrita, la coordinación sin pasos ni ruta 8, el error de Ingreso junto al formulario, el bloqueo por intentos, el movimiento reducido y ningún recurso de terceros ni dependencia nueva.
 
+**Cambio del 2026-12-17 (spec 025, US-330).** El camino de dos pasos de la tarjeta de P2 pasa a cuatro, «Subir el export», «Escribir el análisis», «Declarar el R-17» y «Descargar el R-17», con las marcas «Hecho», «Ahora», «Corregir» y «Pendiente» (FR-293 de la spec 025). El primer paso deja «Subir el export de Blackboard» (J-158 de la spec 020) por «Subir el export», como la V7 (`prototipos_navegacion/comun/piezas.js:238`), porque el campo del archivo en P3 ya dice «Export de Blackboard» (`src/pantallas/SubirExport.tsx:99` del Front). Los escenarios de `sistema_visual.feature` que nombran el camino de dos pasos reciben la marca «(enmendado)» cuando llegue su prueba al día.
+
 ---
 
 ### US-82: Uso a 375 px y con teclado (Priority: P2)

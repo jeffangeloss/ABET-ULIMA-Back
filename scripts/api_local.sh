@@ -2,7 +2,7 @@
 # API local en la Mac sobre un clúster desechable, para probar el Front con su proxy de Vite (T036 a T038).
 #
 # Uso.
-#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica | --humo-022 | --humo-024]
+#   bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica | --humo-022 | --humo-024 | --humo-025]
 #
 # El guion arma con db/pruebas/cluster_desechable.sh un clúster de PostgreSQL 18 desechable, con su socket
 # propio y sin TCP, así que nunca toca el clúster de la Mac (localhost:5432) ni abet_sis_med_dev. En ese
@@ -27,11 +27,17 @@
 # coordinacion.curso@ con su fila de asignatura, para que el Front baje los dos .zip. Imprime también ABET_CLAVES_ARCHIVO=<ruta>.
 # Excluye a --quimica y a --humo-022.
 #
+# Con --humo-025 prepara el humo y la medición de la spec 025 (T633, FR-298, SC-158 y SC-159). Hace lo de --humo-022 y suma después
+# db/datos/humo_025_inventado.sql, con la 999001/902 dictada por coordinacion.curso@, los cursos 999003 y 999004 con su 901 y las
+# cuentas de los cinco perfiles de la medición (profesor.901@, coordinacion.curso@, coordinacion.otra@, direccion.amb@ y
+# direccion.doble@). El conjunto es R-HUMO-022 e imprime también ABET_CLAVES_ARCHIVO=<ruta>. Excluye a los otros tres modos.
+#
 # Asigna contraseñas al azar a los profesores de prueba y a las coordinaciones de Ambiental y Química.
 # scripts/asignar_clave.py las lee por la entrada estándar. Solo quedan en un archivo temporal con permisos 600
 # fuera del repositorio, cuya ruta se imprime. SESION_SECRETO también se genera al azar y no se imprime.
 #
-# Con ABET_API_LOCAL_SECO=1 el guion solo imprime CONJUNTO y USUARIOS y sale con 0 sin armar nada (lo usa tests/test_humo_022.py).
+# Con ABET_API_LOCAL_SECO=1 el guion solo imprime CONJUNTO, USUARIOS y SIEMBRAS y sale con 0 sin armar nada (lo usan
+# tests/test_humo_022.py, tests/test_humo_024.py y tests/test_humo_025.py).
 #
 # Después arranca uvicorn en 127.0.0.1 con la conexión del rol de la aplicación. --sin-https deja la cookie
 # abet_sesion sin el atributo Secure, porque el navegador no devuelve una cookie Secure por http, y la API
@@ -46,6 +52,7 @@ SIN_HTTPS=0
 QUIMICA=0
 HUMO_022=0
 HUMO_024=0
+HUMO_025=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --sin-https) SIN_HTTPS=1 ;;
@@ -53,7 +60,8 @@ while [ "$#" -gt 0 ]; do
         --quimica) QUIMICA=1 ;;
         --humo-022) HUMO_022=1 ;;
         --humo-024) HUMO_024=1 ;;
-        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica] [--humo-022] [--humo-024]" >&2
+        --humo-025) HUMO_025=1 ;;
+        *) echo "Opción desconocida $1. Uso: bash scripts/api_local.sh [--sin-https] [--puerto 8000] [--quimica] [--humo-022] [--humo-024] [--humo-025]" >&2
            exit 2 ;;
     esac
     shift
@@ -68,18 +76,26 @@ if [ "$HUMO_024" -eq 1 ] && { [ "$QUIMICA" -eq 1 ] || [ "$HUMO_022" -eq 1 ]; }; 
     exit 2
 fi
 
+if [ "$HUMO_025" -eq 1 ] && { [ "$QUIMICA" -eq 1 ] || [ "$HUMO_022" -eq 1 ] || [ "$HUMO_024" -eq 1 ]; }; then
+    echo "--humo-025, --humo-024, --humo-022 y --quimica se excluyen entre sí: cada una prepara su propia base. Elija una." >&2
+    exit 2
+fi
+
 BD="abet_local"
 ROL="abet_app"
 USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
           docente701@example.invalid docente702@example.invalid docente703@example.invalid coordinador.quimica@example.invalid)
 CLAVES=""
 CONJUNTO="R-2026-BORRADOR"
+# Los archivos de db/datos/ que siembran --humo-022 y --humo-025, en el orden en que corren. El modo seco los imprime.
+SIEMBRAS=()
 if [ "$HUMO_022" -eq 1 ]; then
     # Los cinco de humo_022_inventado.sql y los tres de 2026-2 que no dependen de la siembra de Química.
     USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
               profesor.901@example.invalid profesor.902@example.invalid profesor.999002@example.invalid
               coordinacion.curso@example.invalid direccion.amb@example.invalid)
     CONJUNTO="R-HUMO-022"
+    SIEMBRAS=(humo_022_inventado.sql)
 fi
 if [ "$HUMO_024" -eq 1 ]; then
     # Las de mundo_022 de tests/cargas_de_prueba.py que escribe la siembra, más las tres de siempre en 2026-2.
@@ -88,10 +104,21 @@ if [ "$HUMO_024" -eq 1 ]; then
               coordinacion.curso@example.invalid direccion.amb@example.invalid)
     CONJUNTO="R-PRUEBA-022"
 fi
+if [ "$HUMO_025" -eq 1 ]; then
+    # Las de --humo-022 y las dos que suma humo_025_inventado.sql para los perfiles coord_curso y dir_doble.
+    USUARIOS=(docente410@example.invalid docente.varias@example.invalid coordinacion@example.invalid
+              profesor.901@example.invalid profesor.902@example.invalid profesor.999002@example.invalid
+              coordinacion.curso@example.invalid direccion.amb@example.invalid
+              coordinacion.otra@example.invalid direccion.doble@example.invalid)
+    CONJUNTO="R-HUMO-022"
+    SIEMBRAS=(humo_022_inventado.sql humo_025_inventado.sql)
+fi
 if [ "${ABET_API_LOCAL_SECO:-0}" = "1" ]; then
-    # Modo seco, para las pruebas. Imprime el conjunto de reglas y las cuentas que reciben clave, y sale antes de armar el clúster.
+    # Modo seco, para las pruebas. Imprime el conjunto de reglas, las cuentas que reciben clave y las siembras, y sale antes de
+    # armar el clúster.
     echo "CONJUNTO=$CONJUNTO"
     echo "USUARIOS=${USUARIOS[*]}"
+    echo "SIEMBRAS=${SIEMBRAS[*]:-}"
     exit 0
 fi
 
@@ -131,9 +158,16 @@ done
 echo "ok guardia, rol $ROL sin contraseña y datos inventados de 2026-2"
 if [ "$HUMO_024" -eq 1 ]; then
     DATABASE_URL="host=$PGHOST port=$PGPORT dbname=$BD user=postgres" uv run --frozen python -I "$RAIZ/scripts/sembrar_humo_024.py"
-elif [ "$HUMO_022" -eq 1 ]; then
-    psql_bd -f "$RAIZ/db/datos/humo_022_inventado.sql" >/dev/null
-    echo "ok datos del humo 022 (999001 con 901 y 902, 999002 con 901, PI 5.1, cinco cuentas y $CONJUNTO aprobado)"
+elif [ "${#SIEMBRAS[@]}" -gt 0 ]; then
+    for siembra in "${SIEMBRAS[@]}"; do
+        psql_bd -f "$RAIZ/db/datos/$siembra" >/dev/null
+        case "$siembra" in
+            humo_022_inventado.sql)
+                echo "ok datos del humo 022 (999001 con 901 y 902, 999002 con 901, PI 5.1, cinco cuentas y $CONJUNTO aprobado)" ;;
+            humo_025_inventado.sql)
+                echo "ok datos del humo 025 (999001/902 de coordinacion.curso, 999003 y 999004 con su 901 y los cinco perfiles)" ;;
+        esac
+    done
 else
     psql_bd -f "$RAIZ/db/datos/quimica_2026_1_inventado.sql" >/dev/null
     DESCRIPCION_INSTRUMENTO="Portafolio inventado de Química General." \
@@ -141,7 +175,7 @@ else
     echo "ok plan inventado de Química General (5643) en 2026-1"
 fi
 
-if [ "$QUIMICA" -eq 0 ] && [ "$HUMO_022" -eq 0 ] && [ "$HUMO_024" -eq 0 ]; then
+if [ "$QUIMICA" -eq 0 ] && [ "$HUMO_022" -eq 0 ] && [ "$HUMO_024" -eq 0 ] && [ "$HUMO_025" -eq 0 ]; then
     # Los archivos del ensayo y su respaldo se borran junto con el clúster.
     DEMOSTRACION="$(mktemp -d "$PGHOST/abet_demo_011_XXXXXX")"
     MAESTRAS="$RAIZ/tests/datos_inventados/maestras_011"
@@ -172,7 +206,7 @@ for correo in "${USUARIOS[@]}"; do
 done
 unset clave
 echo "ok contraseñas de ${USUARIOS[*]} en $CLAVES (permisos 600; se borra al cortar el guion)"
-if [ "$HUMO_022" -eq 1 ] || [ "$HUMO_024" -eq 1 ]; then
+if [ "$HUMO_022" -eq 1 ] || [ "$HUMO_024" -eq 1 ] || [ "$HUMO_025" -eq 1 ]; then
     # El Front lee esta ruta como ABET_CLAVES_ARCHIVO, con una línea «correo clave» por cuenta.
     echo "ABET_CLAVES_ARCHIVO=$CLAVES"
 fi

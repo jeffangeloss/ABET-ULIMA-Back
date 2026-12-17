@@ -332,8 +332,10 @@ def _todas_pueden_subir(ctx: Escenario) -> None:
     assert secciones and all(s["puede_subir"] is True for s in secciones)
 
 
-@then(parsers.re(r'ninguna sección trae una clave que no esté en la lista cerrada de la ruta 4 más puede_subir'))
+@then(parsers.re(r'ninguna sección trae una clave que no esté en la lista cerrada de la ruta 4 más puede_subir, r17 y '
+                 r'cambios_sin_declarar$'))
 def _lista_cerrada(ctx: Escenario) -> None:
+    # Cambio del 2026-12-17 (spec 025, BR-PERIODO-09): r17 y cambios_sin_declarar entran a la lista cerrada.
     cerrada = {"seccion_id", "asignatura", "numero", "periodo", "pi", "tiene_plan", "estado", "carga_id", "filas_leidas",
-               "filas_aceptadas", "puede_subir"}
+               "filas_aceptadas", "puede_subir", "r17", "cambios_sin_declarar"}
     assert all(set(s) == cerrada for s in ctx.respuesta.json())

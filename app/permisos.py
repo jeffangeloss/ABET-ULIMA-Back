@@ -23,6 +23,9 @@ docente_seccion fuera del alcance no da escritura ni lectura. secciones_donde_su
 puede_ver_avance() deja leer la ruta 17 solo a una cuenta activa con rol COORDINADOR (BR-ACCESO-12) y no da secciones
 nuevas, porque las del avance son las de secciones_visibles() (BR-AVANCE-02).
 
+Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cuyo R-18 escribe la cuenta en un periodo, con
+la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
+
 Las rutas de secciones, cargas, constancia y R-17 y el comando python -m abet_carga preguntan aquí
 antes de leer o de escribir, y responden SIN_ALCANCE, el detail del 403 del contrato, cuando la
 respuesta es no. Una sección que no existe da el mismo no que una ajena, así que conocer un
@@ -127,6 +130,17 @@ JOIN abet.periodo pe                ON pe.codigo = %(periodo)s
 JOIN abet.asignatura a              ON a.codigo = %(asignatura)s
 WHERE u.usuario_id = %(usuario)s AND u.activo AND u.rol = 'COORDINADOR'
   AND ca.asignatura_id = a.asignatura_id AND ca.periodo_id = pe.periodo_id
+"""
+# Spec 025 (FR-276, AD-417 y BR-ACCESO-29). Los cursos cuyo R-18 escribe la cuenta en el periodo, con la misma condición de
+# _ESCRIBE_EL_CURSO: una cuenta COORDINADOR activa con una fila de asignatura de ese periodo. Una fila de carrera no cuenta.
+_CURSOS_QUE_COORDINA = """
+SELECT DISTINCT a.codigo
+FROM acceso.usuario_autorizado u
+JOIN acceso.coordinacion_alcance ca ON ca.usuario_id = u.usuario_id
+JOIN abet.periodo pe                ON pe.periodo_id = ca.periodo_id
+JOIN abet.asignatura a              ON a.asignatura_id = ca.asignatura_id
+WHERE u.usuario_id = %(usuario)s AND u.activo AND u.rol = 'COORDINADOR' AND pe.codigo = %(periodo)s
+ORDER BY a.codigo
 """
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
@@ -253,6 +267,16 @@ def puede_analizar_curso(conexion: Connection[Any], usuario_id: int, periodo: st
     parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura}
     with conexion.transaction():
         return conexion.execute(_ESCRIBE_EL_CURSO, parametros).fetchone() is not None
+
+
+def cursos_que_coordina(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[str]:
+    """Los códigos de asignatura donde puede_analizar_curso() es verdadero en el periodo, ordenados y sin repetidos (FR-276).
+
+    Es el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27, en una sola consulta. Un PROFESOR, una cuenta inactiva o una
+    COORDINADOR sin filas de asignatura del periodo reciben una lista vacía, también con filas de carrera (BR-ACCESO-29).
+    """
+    with conexion.transaction():
+        return [codigo for (codigo,) in conexion.execute(_CURSOS_QUE_COORDINA, {"usuario": usuario_id, "periodo": periodo})]
 
 
 def _alcanza(conexion: Connection[Any], usuario_id: int, seccion_id: int, *, coordinador_alcanza: bool,

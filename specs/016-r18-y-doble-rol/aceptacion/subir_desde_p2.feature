@@ -31,7 +31,9 @@ Característica: Subir export desde P2 donde la cuenta puede subir
     Dado que "docente410@example.invalid" tiene la sesión iniciada con rol "PROFESOR"
     Cuando pide GET /api/secciones con periodo "2026-2"
     Entonces cada sección de la respuesta trae puede_subir igual a true
-    Y ninguna sección trae una clave que no esté en la lista cerrada de la ruta 4 más puede_subir
+    # Cambio del 2026-12-17 (spec 025, BR-PERIODO-09).
+    # Y ninguna sección trae una clave que no esté en la lista cerrada de la ruta 4 más puede_subir
+    Y ninguna sección trae una clave que no esté en la lista cerrada de la ruta 4 más puede_subir, r17 y cambios_sin_declarar
 
   @spec016 @corte1 @US-135 @delegado_a_vitest
   Escenario: P2 pinta «Subir export» solo donde puede_subir es verdadero
