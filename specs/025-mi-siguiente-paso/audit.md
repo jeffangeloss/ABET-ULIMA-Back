@@ -141,3 +141,8 @@ BR-ACCESO-29 en `specs/features/acceso/acceso.spec.md` y BR-PERIODO-09 en `specs
 
 - Los valores provisionales J-207 y J-208 esperan a Jefferson. El segundo deja el control del archivo de P3 cerca de y=1290 px a 375x812, y el humo anota su posición.
 - La regla de FR-284 con tres descargas o más y el campo del Back para SUPERA_PLANTILLA declarada pasan a la entrega 2.
+
+## Cambio del 2026-12-17 (J-207 y J-208 cerradas por Jefferson)
+
+- Jefferson confirma en el chat los dos valores provisionales («Confirmo»). J-207 deja la razón del paso 2 del R-18 en singular con una sola sección, y J-208 deja P3 como está, con «Antes de subir» de US-60 antes del control del archivo.
+- El último paso del escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular» (`tarjeta_ahora.feature`) pasa a exigir a la vista la línea del paso de P3, que es lo que `e2e/humo_025.spec.ts` ya comprobaba. Su fila de la matriz no cambia, y el título tampoco.

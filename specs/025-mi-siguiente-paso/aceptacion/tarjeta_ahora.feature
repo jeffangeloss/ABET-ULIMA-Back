@@ -55,12 +55,14 @@ Característica: La tarjeta «Ahora» de la llegada
   # Cambio del 2026-12-17 (J-208, valor provisional «manda US-60»). El control del archivo de P3 queda cerca de y=1290 px a 375x812,
   # debajo de «Antes de subir» de US-60 (spec 007), así que el humo anota su posición y exige a la vista la línea del paso de P3. El
   # último paso vuelve a exigirse cuando Jefferson decida J-208.
+  # Cambio del 2026-12-17 (J-208 cerrada por Jefferson, «Confirmo»). Manda US-60 y P3 no cambia, así que el último paso exige a la
+  # vista la línea del paso de P3, que es lo que el humo comprueba. El título no cambia, para el cotejo con el humo.
   @spec025 @corte1 @US-322 @playwright
   Escenario: El botón de la tarjeta abre la pantalla con la acción a la vista en el celular
     Dado profesor.999002 con la 999002/901 sin ninguna carga, en una ventana de 375x812
     Cuando profesor.999002 ingresa y pulsa «Ir a subir el export de la sección 901»
     Entonces se abre P3 de la 999002/901
-    Y el control para elegir el archivo se ve sin desplazar
+    Y la línea «R-17 de la sección 901 · Paso 1 de 4, subir el export» se ve sin desplazar
 
   @spec025 @corte1 @US-322 @delegado_a_vitest
   Escenario: La llegada tiene una sola marca «Ahora» y un solo botón principal

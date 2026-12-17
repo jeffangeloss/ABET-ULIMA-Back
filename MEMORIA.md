@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-17
-- **Rama de trabajo**: `docs/025-cierre-entrega1`, desde `develop` 9308132
+- **Rama de trabajo**: `docs/025-j207-j208`, desde `develop` 21a55af
 - **Versión publicada**: 0.20.0 del Back en Production desde el 2026-12-17 09:27 (b1ff244, PR #183 develop→main fusionado a las 09:26, tag y Release `v0.20.0`), con el Front 0.20.0 (e8cdb95, PR #167, Release `v0.20.0`) desde el 2026-12-17 09:28, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.19.0 (eee119e, PR #177) desde el 2026-12-15 23:58
-- **Último cambio**: cierre de la entrega 1 de la spec 025, con `audit.md`, J-208, las enmiendas de US-226 de la 020 y del camino de P2 de la 008, y la Verification de BR-ACCESO-29 y BR-PERIODO-09, entrada del 2026-12-17 09:28. Antes: J-206 y J-207 de la spec 025, entrada del 2026-12-17 07:36
+- **Último cambio**: J-207 y J-208 de la spec 025 cerradas por Jefferson, entrada del 2026-12-17 15:26. Antes: cierre de la entrega 1 de la spec 025, con `audit.md`, J-208, las enmiendas de US-226 de la 020 y del camino de P2 de la 008, y la Verification de BR-ACCESO-29 y BR-PERIODO-09, entrada del 2026-12-17 09:28. Antes: J-206 y J-207 de la spec 025, entrada del 2026-12-17 07:36
 - **En curso**: la entrega 2 de la spec 025 (T720 a T759), con el registro de descargas, V1_22 corrida desde `ssh windows-worker`, las llegadas de la coordinación, de la carrera y del Director, y la versión 0.21.0
-- **Siguiente paso**: la entrega 2 de la spec 025, que suma además el campo de la ruta 4 que dice si una carga SUPERA_PLANTILLA está declarada y la regla de FR-284 con tres descargas o más (revisión de opencode del Front). J-207 y J-208 esperan a Jefferson, D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
+- **Siguiente paso**: la entrega 2 de la spec 025, que suma además el campo de la ruta 4 que dice si una carga SUPERA_PLANTILLA está declarada y la regla de FR-284 con tres descargas o más (revisión de opencode del Front). J-207 y J-208 quedan cerradas, D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.20.0 en `main` con el PR #167 y el Release `v0.20.0` sobre e8cdb95, en Production desde el 2026-12-17 09:28; código de la entrega 1 en el PR #166 y su cierre en `docs/025-cierre-entrega1`).
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-17 15:26 (Lima) · docs/025-j207-j208 · J-207 y J-208 de la spec 025 cerradas por Jefferson
+
+- Quién: Claude Code (Opus) a pedido de Jefferson, sin subagentes.
+- Qué cambió: `spec.md` marca J-207 y J-208 como cerradas y suma a US-331 una nota fechada sobre P3 en el celular. `tarjeta_ahora.feature` cambia el último paso del escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular», que pasa a exigir a la vista la línea del paso de P3, con su comentario fechado y el título igual. `orden_de_los_pasos.feature` suma la nota de J-207, y `audit.md` una sección fechada.
+- Por qué: Jefferson confirma en el chat los dos valores provisionales («Confirmo»). Con J-208 manda US-60 de la spec 007, así que el control del archivo de P3 no se exige a la vista y el escenario pide lo que el humo ya comprueba.
+- Lo que debe hacer, cómo se probó: `uv run pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` lee todos los `.feature`, y `uv run python scripts/matriz_cumplimiento.py --front <Front> --comprobar` no da huecos. Resultados en el PR.
+- Lo que no debe hacer, cómo se probó: ningún título de escenario cambia, así que el cotejo con los `it()` y los `test()` del Front sigue igual (lo comprueba la matriz). No hay cambio de código ni de base.
+- Correcciones: ninguna.
+- Cómo se reporta: PR a `develop` con el PR hermano del Front, que actualiza el comentario del humo y su MEMORIA.
+- Pendiente y siguiente paso: la entrega 2 de la spec 025, con el brief `notas_spec025/brief_entrega2.md` fuera del repo.
 
 ### 2026-12-17 09:28 (Lima) · docs/025-cierre-entrega1 · Cierre de la entrega 1 de la spec 025 y la 0.20.0 en Production
 - Quién: Claude (sesión lateral de la V7). Un Implementer (Sonnet) escribió `specs/025-mi-siguiente-paso/audit.md` con un guion propio fuera del repo, que lee los `.feature` y toma cada resultado de una corrida real; Claude revisó sus conteos y cotejó con el informe de Codex lo que la tabla dice de él. Claude escribió el resto y publicó la 0.20.0 con `herramientas_neon/publicar_0200.sh main`.
