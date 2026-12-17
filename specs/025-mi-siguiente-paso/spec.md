@@ -41,6 +41,7 @@ Los escenarios viven en `specs/025-mi-siguiente-paso/aceptacion/`, en español (
 - Q: ¿La coordinación que dicta fuera de su curso ve esa sección? → A: Todavía no. Production no tiene ninguna cuenta en ese caso (lectura de solo lectura del 2026-12-17), y cambiar la regla abre las rutas 4, 12, 17, 19, 22, 28 y 29, así que BR-ACCESO-17 no cambia y la enmienda queda para después (J-200).
 - Q: ¿Cambia el menú? → A: Suma «Mi siguiente paso» primera, con su conteo, y conserva todas las entradas y los rótulos de hoy, que citan los `.feature` de las specs 001 y 004 (`src/servicios/rotulos.ts:1-4`). La maqueta acortaba rótulos, y eso queda para después (AD-420).
 - Q: ¿De qué cursos sale el R-18 de la coordinación en la entrega 1? → A: De `coordina_en_periodo_vigente`, un campo nuevo de la ruta 2 con las asignaturas cuyo R-18 escribe la cuenta en el periodo vigente. `alcance.asignaturas` no sirve, porque junta las filas de todos los periodos (`app/permisos.py:109-119`) y la ruta 29 de un curso de otro periodo responde 409 (AD-417).
+- Q: ¿Cómo dice la espera el conteo de un curso de una sola sección? → A: Con «sección» en singular cuando el total es 1, «0 de 1 sección con R-17 listo.», como `conteoR17()` de P7 y P12 (`ABET-ULIMA-Front/src/pantallas/Avance.tsx:107`). Lo decidió Jefferson el 2026-12-17 a las 07:33 («Aplica»), J-206.
 - Q: ¿De qué periodo son los pasos? → A: Siempre del periodo vigente de la ruta 18, aunque la cabecera muestre otro, porque P13 dice lo que toca en el ciclo en curso (AD-431).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -462,6 +463,8 @@ De Jefferson (J).
 | J-203 | La prueba con 2 o 3 profesores reales en Preview antes de publicar la entrega 1 | La coordina Jefferson y no detiene la publicación mientras él no diga lo contrario |
 | J-204 | Textos nuevos | Los de la tabla «Textos de P13» de `plan.md` y de FR-285, FR-286, FR-289 y FR-292 a FR-297, con el registro de la spec 020 |
 | J-205 | Qué descarga cierra el paso 4 de un R-17 con dos SO o más (entrega 2) | Cualquier descarga del R-17 de la declaración vigente, con o sin SO |
+| J-206 | El conteo de la espera de un curso de una sola sección (R25-028) | Cerrada por Jefferson el 2026-12-17 a las 07:33 («Aplica»). «sección» en singular cuando el total es 1, «0 de 1 sección con R-17 listo.», con la misma regla de `conteoR17()` de P7 y P12 |
+| J-207 | La razón del paso 2 del R-18 de un curso de una sola sección (R25-022) | «La sección {n} tiene su R-17 listo. Ya puede escribir el análisis del curso.», porque «Las {t} secciones» con {t} en 1 diría «Las 1 secciones» |
 
 Con la autorización global de Jefferson, la fusión del PR de esta spec fija estos valores provisionales, y el informe del PR los nombra.
 

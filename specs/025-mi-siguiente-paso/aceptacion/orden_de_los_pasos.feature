@@ -51,6 +51,16 @@ Característica: El orden de los pasos con varias secciones y papeles
     Entonces la tarjeta es la del R-18 del curso 999002 en el paso 3
     Y «Después le toca» trae el R-18 del curso 999001 en el paso 2
 
+  # Cambio del 2026-12-17 (J-207, valor provisional). Escenario nuevo. Con una sola sección, la razón del paso 2 del R-18 nombra la
+  # sección en singular, porque R25-022 con {t} en 1 diría «Las 1 secciones tienen su R-17 listo.».
+  @spec025 @corte1 @US-323 @delegado_a_vitest
+  Escenario: La razón del paso 2 del R-18 de un curso de una sola sección va en singular
+    Dado coordinacion.curso dicta la 999001/902 declarada y coordina 999002
+    Y la 999002/901 con el R-17 listo y el análisis del curso 999002 sin escribir
+    Cuando coordinacion.curso ingresa
+    Entonces la tarjeta es la del R-18 del curso 999002 en el paso 2
+    Y la tarjeta dice «La sección 901 tiene su R-17 listo. Ya puede escribir el análisis del curso.»
+
   @spec025 @corte1 @US-323 @delegado_a_vitest
   Escenario: Una sección de otra persona nunca entra en los pasos
     Dado coordinacion.curso dicta la 999001/902 declarada y coordina 999001
