@@ -230,6 +230,7 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 - `app/permisos.py` suma a `_ALCANCE` el parámetro `docente_alcanza`. Con él, una cuenta COORDINADOR activa alcanza una sección si tiene fila en `acceso.docente_seccion` y la sección está en su alcance de `acceso.coordinacion_alcance` (J-51 ligera, AD-171), sin un segundo rol por correo.
 - Solo `puede_subir()`, `puede_declarar()` y la llamada de `abet_carga/__main__.py` usan el parámetro. `secciones_visibles()`, `periodos_visibles()`, `puede_leer()`, `puede_reemplazar()` y `puede_ver_avance()` no cambian, y la fila de `acceso.docente_seccion` no cambia lo que la cuenta ve. Una fila de docente en una sección fuera de su alcance no da escritura ni lectura, y una cuenta dada de baja recibe 401 aunque conserve su fila (BR-ACCESO-06).
 - Las rutas 5, 15 y 16 dejan escribir a esa cuenta en su sección, `leer_mejora()` da `puede_editar` verdadero y la ruta 4 suma el campo aditivo `puede_subir` por sección, calculado con la misma regla. `ck_usuario_autorizado_rol` y `uq_usuario_autorizado_correo` no cambian, y el rol sigue siendo COORDINADOR.
+- **Cambio del 2026-12-17 (spec 025, J-200).** La regla no cambia. La coordinación que dicta una sección fuera de su alcance sigue sin verla ni trabajarla, porque Production no tiene ninguna cuenta en ese caso, y la enmienda queda para cuando la tenga.
 - **Fuente**: US-133, US-135, FR-013, FR-014, FR-016, J-103 y AD-171 de la spec 016.
 - **Prueba** (`coordinacion_que_dicta.feature` y `subir_desde_p2.feature`): «Sube en la sección que dicta y su rol sigue siendo COORDINADOR», «Sin fila en docente_seccion no sube aunque la sección esté en su alcance», «Una fila en docente_seccion fuera de su alcance de coordinación no da escritura», «Edita el análisis en la sección que dicta», «Declara y obtiene el R-17 de su sección», «Lee sin editar el análisis de la sección de otro profesor», «Una cuenta dada de baja recibe 401 aunque conserve su fila en docente_seccion», «La lectura de la coordinación no cambia con la fila de docente_seccion», «La ruta 4 marca puede_subir en la sección que dicta la coordinación» y «La ruta 4 marca puede_subir en las secciones del profesor».
 
@@ -308,11 +309,18 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 - **Fuente**: US-260, US-267, FR-140, FR-154 y J-106 de la spec 022.
 - **Prueba** (`r18_curso_listo.feature`, módulo `test_r18_curso_listo_feature.py`): «El profesor recibe 403 en la ruta 29», «Un curso fuera del alcance y uno sin secciones responden 409 con el mismo detail» y «Sin sesión la ruta 29 responde 401 y no lee nada» y, en `r18_descarga_oficial.feature` (módulo `test_r18_descarga_oficial_feature.py`), «El profesor recibe 403 y la ruta no arma ningún libro», «Un curso ajeno y uno sin secciones reciben el mismo texto sin cifras» y «Sin sesión la ruta 22 responde 401 y no entrega ningún libro».
 
+### BR-ACCESO-29: La sesión dice los cursos que la cuenta coordina en el periodo vigente (spec 025) (propuesta)
+- POST y GET de `/api/sesion` y la ruta 27 `POST /api/activacion` suman `coordina_en_periodo_vigente`, la lista ordenada y sin repetidos de los códigos de asignatura en los que la cuenta cumple la condición de `_ESCRIBE_EL_CURSO` (`app/permisos.py`) con `PERIODO_VIGENTE`, leída en una sola consulta. Una cuenta PROFESOR, o COORDINADOR sin filas de asignatura en ese periodo, recibe una lista vacía, y una fila de carrera o de otro periodo no suma ningún curso.
+- La lista no reemplaza a `alcance.asignaturas` de GET `/api/sesion`, que junta las filas de todos los periodos (AD-417), y ninguna ruta escribe en la base para armarla.
+- **Fuente**: US-321, FR-276 y AD-417 de la spec 025.
+- **Prueba** (`ruta_2_cursos_que_coordina.feature`): «La coordinación del curso trae su curso del periodo vigente al ingresar y al pedir la sesión», «Una fila de asignatura de otro periodo no cuenta como curso que coordina», «Una fila de carrera no cuenta como curso que coordina», «El profesor trae una lista vacía de cursos que coordina», «Los cursos que coordina salen ordenados y sin repetidos» y «La activación de la cuenta trae los cursos que coordina».
+
 ### Enmienda de J-46: Asignación docente del periodo vigente en la sesión
 
 - POST y GET de `/api/sesion` devuelven `dicta_en_periodo_vigente` con el resultado de comprobar si la cuenta puede subir un export en alguna sección de `PERIODO_VIGENTE` según BR-ACCESO-17.
 - **Cambio del 2026-12-14 (llegada de quien dicta).** La ruta 27 `POST /api/activacion` devuelve la misma clave booleana junto con `correo` y `rol` cuando abre la sesión.
 - **Fuente**: J-46 y FR-011 de la spec 007, y FR-068 de la spec 018.
+- **Cambio del 2026-12-17 (spec 025, J-201).** La llegada de PROFESOR y de COORDINADOR con `dicta_en_periodo_vigente` verdadero pasa a P13 «Mi siguiente paso» (`#/siguiente`). La clave y su cálculo no cambian.
 
 ## Verification
 

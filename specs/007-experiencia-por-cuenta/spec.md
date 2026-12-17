@@ -268,6 +268,8 @@ De Jefferson (J), con el valor que propone la spec.
 
 **Enmienda de J-46 del 2026-12-14.** POST y GET de `/api/sesion` devuelven `dicta_en_periodo_vigente`. El Back comprueba con una consulta de existencia si hay al menos una sección de `PERIODO_VIGENTE` asignada en `acceso.docente_seccion` con el alcance de escritura de BR-ACCESO-17. Para una cuenta COORDINADOR, la asignación debe estar dentro de su alcance de curso o de carrera. El campo de sesión permite elegir la pantalla e iniciar su precarga sin esperar la lista, los estados de carga ni los planes de medición de la ruta 4. P2 sigue leyendo `puede_subir` de esa ruta para ofrecer «Subir export» en cada sección. Los rótulos y permisos siguen el alcance de la cuenta.
 
+**Enmienda del 2026-12-17 (J-201 de la spec 025).** P13 "Mi siguiente paso" para PROFESOR y para COORDINADOR que dicta al menos una sección del periodo vigente. P7 para COORDINADOR sin asignación docente válida en ese periodo hasta la entrega 2 de la spec 025.
+
 ## Fuera de alcance
 
 - El bloque de reglas y parámetros pendientes al comienzo de P7 (C-C04). La lista de pendientes con su efecto va al acta de la reunión con Claudia antes de la semana 15, y el bloque entra en la ruta 17 después de US-45 a US-49 de la spec 005.

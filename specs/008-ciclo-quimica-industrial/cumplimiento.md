@@ -91,6 +91,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-26 | acceso | 5 | Ninguna | Con escenario |
 | BR-ACCESO-27 | acceso | 7 | Ninguna | Con escenario |
 | BR-ACCESO-28 | acceso | 6 | Ninguna | Con escenario |
+| BR-ACCESO-29 | acceso | 6 | Ninguna | Con escenario |
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
@@ -155,6 +156,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-PERIODO-06 | periodo | 7 | Ninguna | Con escenario |
 | BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
 | BR-PERIODO-08 | periodo | 18 | Ninguna | Con escenario |
+| BR-PERIODO-09 | periodo | 10 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
