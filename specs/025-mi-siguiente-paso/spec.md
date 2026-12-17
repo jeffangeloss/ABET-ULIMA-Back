@@ -465,6 +465,7 @@ De Jefferson (J).
 | J-205 | Qué descarga cierra el paso 4 de un R-17 con dos SO o más (entrega 2) | Cualquier descarga del R-17 de la declaración vigente, con o sin SO |
 | J-206 | El conteo de la espera de un curso de una sola sección (R25-028) | Cerrada por Jefferson el 2026-12-17 a las 07:33 («Aplica»). «sección» en singular cuando el total es 1, «0 de 1 sección con R-17 listo.», con la misma regla de `conteoR17()` de P7 y P12 |
 | J-207 | La razón del paso 2 del R-18 de un curso de una sola sección (R25-022) | «La sección {n} tiene su R-17 listo. Ya puede escribir el análisis del curso.», porque «Las {t} secciones» con {t} en 1 diría «Las 1 secciones» |
+| J-208 | P3 en un celular de 375x812 al llegar desde la tarjeta «Ahora» (2026-12-17) | Manda US-60 de la spec 007 y P3 no cambia. La lista «Antes de subir» va antes del control del archivo (`antes_de_subir.feature` de la 007) y mide unos 554 px, así que el control queda cerca de y=1290 px y no se ve sin desplazar, como pedían el escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular» y US-331. El humo anota la posición y exige a la vista la línea del paso |
 
 Con la autorización global de Jefferson, la fusión del PR de esta spec fija estos valores provisionales, y el informe del PR los nombra.
 

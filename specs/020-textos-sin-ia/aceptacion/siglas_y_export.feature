@@ -64,11 +64,15 @@ Característica: Las siglas se explican una vez y el export tiene un solo nombre
     Entonces el botón del menú y el de P4 que abre P6 dicen «Ver mis logros por SO»
     Y la tarjeta de la 412 en «Mis secciones» dice «PI del plan: 5.1, 5.2, 5.3» y no dice «Indicador de Desempeño»
 
+  # Cambio del 2026-12-17 (spec 025, FR-293). El primer paso del camino de cuatro pasos se llama «Subir el export», como la V7, y la
+  # tarjeta nombra el export de Blackboard en la línea de lo que falta. El título no cambia. Su último paso decía, hasta el
+  # 2026-12-16, «el primer paso de la tarjeta de la 410 dice «Subir el export de Blackboard»».
   @spec020 @corte1 @US-226 @delegado_a_vitest
   Escenario: El primer paso de P2 nombra el export de Blackboard
     Dado el docente410@example.invalid con la 410 de 450002 sin carga publicada
     Cuando abre «Mis secciones»
-    Entonces el primer paso de la tarjeta de la 410 dice «Subir el export de Blackboard»
+    Entonces el primer paso de la tarjeta de la 410 dice «Subir el export»
+    Y la tarjeta de la 410 dice «Falta subir el export de Blackboard de esta sección.»
 
   @spec020 @corte1 @US-226 @delegado_a_vitest
   Esquema del escenario: El aviso de P7 sobre las secciones sin plan nombra el export de Blackboard

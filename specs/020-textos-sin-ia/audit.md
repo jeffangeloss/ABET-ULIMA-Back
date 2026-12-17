@@ -125,3 +125,7 @@ La revisión de otro proveedor (T177 y T189) no escribió nada. Codex (gpt-6.2-s
 - El aviso «fixture 'ctx' not found», que aparece cuando pytest recibe intercalados archivos de carpetas distintas y no aparece en la suite completa ni en la corrida aislada en orden de carpetas, como en la spec 018.
 - `e2e/humo_quimica.spec.ts` y `e2e/humo_zip.spec.ts`, que piden `scripts/api_local.sh --quimica` y `EXPORTS_QUIMICA`, la carpeta de exports inventados del generador de US-74, y caen sin ellos igual que en `develop`. `e2e/humo_tablero.spec.ts` sí corrió contra la API local en T196.
 - Una lectura de P4, P6 y la franja con un lector de pantalla real.
+
+## Cambio del 2026-12-17 (spec 025, FR-293)
+
+La fila de US-226 «El primer paso de P2 nombra el export de Blackboard» queda como registro de la corrida del 2026-12-10. Desde la spec 025, el primer paso del camino de cuatro pasos se llama «Subir el export», como la V7, y la tarjeta nombra el export de Blackboard en su línea de lo que falta, «Falta subir el export de Blackboard de esta sección.». El escenario conserva su título y cambia su último paso, con su nota en `siglas_y_export.feature`. Su prueba del Front, `tests/spec020/export_y_botones.test.tsx`, cambió en el PR #166 del Front y pasa en `npx vitest run` de 8f28e44, con 129 archivos, 1768 aprobadas y 1 pendiente.
