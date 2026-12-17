@@ -24,6 +24,7 @@ from types import ModuleType
 import pytest
 from psycopg import sql
 
+from app import permisos
 from app import sesion as modulo_sesion
 from app.main import Ajustes, ConfiguracionDeLaApi, crear_app
 
@@ -76,7 +77,8 @@ def test_br_acceso_03_un_usuario_autorizado_entra_con_su_contrasena(api: object,
     cliente = api.cliente()
     respuesta = _ingresar(cliente, A.DOCENTE_410, clave)
     assert respuesta.status_code == 200
-    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True}
+    assert respuesta.json() == {"correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True,
+                                "coordina_en_periodo_vigente": []}
     cookie = _cookie(respuesta)
     token = re.match(r"abet_sesion=([^;]+)", cookie).group(1)
     atributos = _atributos(cookie)
@@ -91,7 +93,7 @@ def test_br_acceso_03_un_usuario_autorizado_entra_con_su_contrasena(api: object,
     actual = cliente.get("/api/sesion")
     # Desde la spec 008 la sesión suma el campo aditivo alcance (BR-ACCESO-13), SECCIONES para el profesor.
     assert actual.status_code == 200 and actual.json() == {
-        "correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True,
+        "correo": A.DOCENTE_410, "rol": "PROFESOR", "dicta_en_periodo_vigente": True, "coordina_en_periodo_vigente": [],
         "alcance": {"tipo": "SECCIONES", "carreras": [], "asignaturas": []}}
     assert token not in respuesta.text and clave not in respuesta.text
     assert clave not in caplog.text and token not in caplog.text
@@ -471,3 +473,68 @@ def test_br_acceso_02_el_comando_rechaza_una_contrasena_vacia(api: object) -> No
                              capture_output=True, text=True, check=False)
     assert corrida.returncode == 2
     assert api.uno("SELECT count(*) FROM acceso.credencial") == 0
+
+
+# Spec 025 (T630 y T631, US-321, FR-276, AD-417 y BR-ACCESO-29). coordina_en_periodo_vigente son los cursos cuyo R-18 escribe la
+# cuenta en el periodo vigente, con la condición de puede_analizar_curso(), en orden y sin repetidos.
+
+COORDINA = "coordina.025@example.invalid"
+
+
+def _fila_de_asignatura(api: object, correo: str, asignatura: str, periodo: str) -> None:
+    api.dueno.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                      " SELECT u.usuario_id, a.asignatura_id, p.periodo_id FROM acceso.usuario_autorizado u,"
+                      " abet.asignatura a, abet.periodo p WHERE u.correo = %s AND a.codigo = %s AND p.codigo = %s",
+                      (correo, asignatura, periodo))
+
+
+def test_br_acceso_29_cursos_que_coordina_da_solo_las_filas_de_asignatura_del_periodo_en_orden(api: object) -> None:
+    C.sembrar_450004(api.dueno)
+    usuario_id = C.cuenta_coordinador(api.dueno, COORDINA, carrera="AMB", asignatura="450010")
+    _fila_de_asignatura(api, COORDINA, "450002", A.PERIODO)
+    _fila_de_asignatura(api, COORDINA, "450004", "2026-1")
+    # Dos filas del mismo curso, en 2026-2 y en 2026-1: cada periodo lo cuenta una vez y solo el suyo (V1_21 impide otra cuenta).
+    _fila_de_asignatura(api, COORDINA, "450002", "2026-1")
+    assert permisos.cursos_que_coordina(api.dueno, usuario_id, A.PERIODO) == ["450002", "450010"]
+    assert permisos.cursos_que_coordina(api.dueno, usuario_id, "2026-1") == ["450002", "450004"]
+    assert permisos.cursos_que_coordina(api.dueno, usuario_id, "2025-2") == []
+    # La misma condición que la escritura del R-18: cada curso de la lista lo escribe y ninguno fuera de ella.
+    for curso in ("450002", "450004", "450010"):
+        esperado = curso in ("450002", "450010")
+        assert permisos.puede_analizar_curso(api.dueno, usuario_id, A.PERIODO, curso) is esperado, curso
+
+
+def test_br_acceso_29_el_profesor_la_carrera_sola_y_la_cuenta_inactiva_no_coordinan_cursos(api: object) -> None:
+    solo_carrera = C.cuenta_coordinador(api.dueno, "solo.carrera.025@example.invalid", carrera="AMB")
+    inactiva = C.cuenta_coordinador(api.dueno, COORDINA, asignatura="450010")
+    api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = %s", (inactiva,))
+    profesor = C.usuario(api.dueno, A.DOCENTE_410)
+    for usuario_id in (solo_carrera, inactiva, profesor):
+        assert permisos.cursos_que_coordina(api.dueno, usuario_id, A.PERIODO) == [], usuario_id
+
+
+def test_br_acceso_29_post_y_get_de_la_sesion_traen_los_cursos_que_coordina(api: object) -> None:
+    C.cuenta_coordinador(api.dueno, COORDINA, asignatura="450010")
+    _fila_de_asignatura(api, COORDINA, "450002", "2026-1")
+    cliente = api.cliente()
+    ingreso = _ingresar(cliente, COORDINA, api.asignar(COORDINA))
+    assert ingreso.status_code == 200
+    assert ingreso.json() == {"correo": COORDINA, "rol": "COORDINADOR", "dicta_en_periodo_vigente": False,
+                              "coordina_en_periodo_vigente": ["450010"]}
+    actual = cliente.get("/api/sesion").json()
+    assert actual["coordina_en_periodo_vigente"] == ["450010"]
+    assert actual["alcance"] == {"tipo": "CURSO", "carreras": [], "asignaturas": ["450002", "450010"]}
+
+
+def test_br_acceso_29_el_profesor_trae_una_lista_vacia_y_el_esquema_la_declara(api: object) -> None:
+    cliente = api.cliente()
+    ingreso = _ingresar(cliente, A.DOCENTE_410, api.asignar(A.DOCENTE_410))
+    assert ingreso.json()["coordina_en_periodo_vigente"] == []
+    assert cliente.get("/api/sesion").json()["coordina_en_periodo_vigente"] == []
+    esquema = crear_app().openapi()
+    for metodo in ("post", "get"):
+        respuesta = esquema["paths"]["/api/sesion"][metodo]["responses"]["200"]["content"]["application/json"]
+        nombre = respuesta["schema"]["$ref"].rsplit("/", 1)[1]
+        propiedades = esquema["components"]["schemas"][nombre]
+        assert "coordina_en_periodo_vigente" in propiedades["required"], metodo
+        assert propiedades["properties"]["coordina_en_periodo_vigente"]["items"]["type"] == "string", metodo

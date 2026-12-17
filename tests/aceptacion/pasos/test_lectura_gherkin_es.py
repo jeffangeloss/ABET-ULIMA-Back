@@ -2046,8 +2046,8 @@ def test_la_spec_024_trae_sus_escenarios_con_su_historia_y_los_del_back_tienen_s
 def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
     # T622 de specs/025-mi-siguiente-paso/tasks.md. Cada escenario lleva @spec025, el corte de su entrega (@corte1 de US-320 a US-334 y
     # @corte2 de US-335 a US-342) y la historia que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a Playwright, nunca a dos.
-    # Las 23 historias tienen al menos un escenario y ningún título se repite en el archivo de otra spec. El enlace de cada escenario de
-    # pytest-bdd con su paso llega con T635 (entrega 1) y T735 (entrega 2).
+    # Las 23 historias tienen al menos un escenario y ningún título se repite en el archivo de otra spec. Desde T635, cada escenario
+    # @corte1 que va a pytest-bdd (16, de US-320 y US-321) tiene su @scenario en un módulo de pasos; los @corte2 llegan con T735.
     historias = set()
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_025, SPEC_025, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_025[nombre]
@@ -2062,3 +2062,8 @@ def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_025 for e in _feature(ruta).scenarios.values()}
     assert sorted(set(propios) & otros) == []
+    enlazados = _titulos_enlazados()
+    del_back = [(ruta, e) for ruta in SPEC_025 for e in _feature(ruta).scenarios.values()
+                if "corte1" in e.tags and not {"delegado_a_vitest", "playwright"} & set(e.tags)]
+    assert len(del_back) == 16
+    assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []

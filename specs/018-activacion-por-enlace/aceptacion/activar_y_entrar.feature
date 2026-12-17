@@ -30,7 +30,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando se envía POST /api/activacion con {"token": "T1", "contrasena": "Frase-larga-de-ejemplo-2026"}
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y fija la cookie "abet_sesion" con HttpOnly, Secure, SameSite=Lax, Path=/ y Max-Age 43200
     Y fija la cookie "abet_hay_sesion=1"
     Y la respuesta lleva "Cache-Control" igual a "no-store"
@@ -72,7 +74,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando se envía POST /api/activacion con T1 y una contraseña de "<largo>" caracteres
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y el contador de PasswordHasher.hash marca 1 llamada
 
     Ejemplos:
@@ -99,7 +103,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando se envía POST /api/activacion con T1 y la contraseña de prueba
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y el enlace queda con usado_en distinto de nulo
 
   @spec018 @corte1 @US-163 @SC-041
@@ -129,7 +135,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando se envía POST /api/activacion con T1, la contraseña de prueba y la cookie "abet_sesion" con el valor "no-es-una-sesion"
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
 
   @spec018 @corte1 @US-163 @SC-041
   Escenario: La credencial, el uso del enlace y la sesión van en una sola transacción
@@ -146,7 +154,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando se envía POST /api/activacion con T2 y la contraseña de prueba
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR"}
-    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false}
+    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false, "coordina_en_periodo_vigente": []}
     Y fija las cookies "abet_sesion" y "abet_hay_sesion=1"
 
   @spec018 @corte1 @US-163 @SC-041
@@ -156,7 +166,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Cuando envía POST /api/sesion con su correo y la contraseña de prueba
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y fija "abet_sesion" y "abet_hay_sesion=1"
 
   @spec018 @corte1 @US-163 @SC-041
@@ -182,7 +194,9 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Y envía POST /api/sesion con su correo y la contraseña de prueba
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la última respuesta es 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y la sesión que abrió la activación tiene creada_en posterior a los 5 fallos
 
   @spec018 @corte1 @US-163 @SC-041 @delegado_a_vitest

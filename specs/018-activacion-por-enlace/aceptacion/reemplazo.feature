@@ -28,7 +28,9 @@ Característica: El enlace reemplaza la contraseña que la persona ya tenía
     Cuando se envía POST /api/activacion con T1 y la contraseña nueva
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y acceso.credencial tiene 1 fila de ese usuario con un hash_clave distinto de HC0 y actualizado_en de hace menos de un minuto
     Y la sesión anterior queda con expira_en menor o igual que la hora de la base
     Y existe 1 sesión nueva vigente de ese usuario
@@ -40,14 +42,18 @@ Característica: El enlace reemplaza la contraseña que la persona ya tenía
     Entonces la API responde 401 con {"detail": "Correo o contraseña incorrectos."}
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Y con la contraseña nueva responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Y con la contraseña nueva responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Y con la contraseña nueva responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Y con la contraseña nueva responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
 
   @spec018 @corte1 @US-165 @SC-043
   Escenario: Mientras nadie use el enlace la contraseña vieja sigue sirviendo
     Cuando envía POST /api/sesion con "docente410@example.invalid" y "Clave-Vieja-2026!"
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR"}
-    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true}
+    Entonces la API responde 200 con {"correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true, "coordina_en_periodo_vigente": []}
     Y el enlace de T1 sigue con usado_en nulo
     Y la credencial conserva HC0
 
@@ -73,7 +79,9 @@ Característica: El enlace reemplaza la contraseña que la persona ya tenía
     Cuando se activa con T1 y con T2, las dos con la contraseña nueva
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces las dos respuestas son 200 con el mismo conjunto de claves {"correo", "rol"}
-    Entonces las dos respuestas son 200 con el mismo conjunto de claves ["correo", "rol", "dicta_en_periodo_vigente"]
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces las dos respuestas son 200 con el mismo conjunto de claves ["correo", "rol", "dicta_en_periodo_vigente"]
+    Entonces las dos respuestas son 200 con el mismo conjunto de claves ["correo", "rol", "dicta_en_periodo_vigente", "coordina_en_periodo_vigente"]
     Y las dos fijan las mismas cookies con los mismos atributos
 
   @spec018 @corte1 @US-165 @SC-043
@@ -83,7 +91,9 @@ Característica: El enlace reemplaza la contraseña que la persona ya tenía
     Cuando se envía POST /api/activacion con T3 y la contraseña nueva
     # Cambio del 2026-12-14 (llegada de quien dicta).
     # Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR"}
-    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false}
+    # Cambio del 2026-12-17 (spec 025, cursos que coordina, FR-276).
+    # Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false}
+    Entonces la API responde 200 con {"correo": "coordinacion@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": false, "coordina_en_periodo_vigente": []}
     Y la sesión anterior de esa cuenta queda vencida
 
   @spec018 @corte1 @US-165 @SC-043 @delegado_a_vitest

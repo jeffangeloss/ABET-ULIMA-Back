@@ -34,7 +34,7 @@ def _correr(*argumentos: str, seco: bool = False) -> tuple[int, str, str]:
     return proceso.returncode, salida, error
 
 
-@pytest.mark.parametrize("otro", ["--quimica", "--humo-022"])
+@pytest.mark.parametrize("otro", ["--quimica", "--humo-022", "--humo-025"])
 def test_humo_024_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str) -> None:
     for orden in ((otro, "--humo-024"), ("--humo-024", otro)):
         codigo, salida, error = _correr(*orden)
@@ -50,7 +50,7 @@ def test_el_modo_seco_de_humo_024_da_el_conjunto_aprobado_y_las_cuentas_del_curs
     assert "ok migraciones" not in salida
 
 
-@pytest.mark.parametrize("argumentos", [(), ("--quimica",), ("--humo-022",)])
+@pytest.mark.parametrize("argumentos", [(), ("--quimica",), ("--humo-022",), ("--humo-025",)])
 def test_sin_humo_024_el_modo_seco_no_trae_las_cuentas_ni_el_conjunto_del_humo_024(argumentos: tuple[str, ...]) -> None:
     codigo, salida, _ = _correr(*argumentos, seco=True)
     assert codigo == 0 and "CONJUNTO=R-PRUEBA-022" not in salida and "profesor.903@example.invalid" not in salida
@@ -58,5 +58,5 @@ def test_sin_humo_024_el_modo_seco_no_trae_las_cuentas_ni_el_conjunto_del_humo_0
 
 def test_con_humo_024_el_guion_corre_su_siembra_y_la_opcion_desconocida_nombra_el_modo() -> None:
     assert "sembrar_humo_024.py" in API_LOCAL.read_text(encoding="utf-8")
-    codigo, _, error = _correr("--humo-025")
-    assert codigo == 2 and "Opción desconocida --humo-025" in error and "[--humo-024]" in error
+    codigo, _, error = _correr("--humo-026")
+    assert codigo == 2 and "Opción desconocida --humo-026" in error and "[--humo-024]" in error
