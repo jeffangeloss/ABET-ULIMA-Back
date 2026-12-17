@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-17
-- **Rama de trabajo**: `feat/025-mi-siguiente-paso`, desde `develop` 0ceaaaf
+- **Rama de trabajo**: `chore/025-version-0200`, desde `develop` 2784eca
 - **Versión publicada**: 0.19.0 del Back en Production desde el 2026-12-15 23:58 (eee119e, PR #177 develop→main fusionado a las 23:57, tag y Release `v0.19.0`), con el Front 0.19.0 (2908d0d, PR #163, Release `v0.19.0`) desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.18.0 (35870db, PR #173) desde el 2026-12-15 15:33
-- **Último cambio**: Back de la entrega 1 de la spec 025 (T630 a T635: `coordina_en_periodo_vigente` en las rutas 1, 2 y 27, `r17` y `cambios_sin_declarar` en la ruta 4 y `--humo-025`), entrada del 2026-12-17 02:39. Antes: spec 025 «Mi siguiente paso» para aprobación (entrada del 2026-12-17 01:01, aprobada con la fusión del PR #179 a las 01:45). Antes: cierre de la enmienda de J-196 y registro de la 0.19.0 en Production (entrada del 2026-12-16 00:00)
-- **En curso**: la entrega 1 de la spec 025, la llegada «Mi siguiente paso» (V7) que Jefferson eligió el 2026-12-16 a las 23:58 («Elijo la V7, pasemos a producción»). El Back va en este PR; el Front (T640 a T649) se construye en `feat/025-mi-siguiente-paso` del Front
-- **Siguiente paso**: el Front de la entrega 1 (T640 a T649), el humo `humo_025.spec.ts` (T700) y la medición de los cinco perfiles (T701) sobre `--humo-025`, y el cierre con `audit.md` y la versión 0.20.0 (T710 a T716), con el Back publicado antes que las pantallas del Front. Después, la entrega 2 (T720 a T750) con V1_22. D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
+- **Último cambio**: versión 0.20.0 del Back con su CHANGELOG (parte del Back de T712 de la spec 025), entrada del 2026-12-17 03:37. Antes: Back de la entrega 1 de la spec 025 (T630 a T635: `coordina_en_periodo_vigente` en las rutas 1, 2 y 27, `r17` y `cambios_sin_declarar` en la ruta 4 y `--humo-025`), entrada del 2026-12-17 02:39, fusionada con el PR #180 a las 03:05. Antes: spec 025 «Mi siguiente paso» para aprobación (entrada del 2026-12-17 01:01, aprobada con la fusión del PR #179 a las 01:45). Antes: cierre de la enmienda de J-196 y registro de la 0.19.0 en Production (entrada del 2026-12-16 00:00)
+- **En curso**: la entrega 1 de la spec 025, la llegada «Mi siguiente paso» (V7) que Jefferson eligió el 2026-12-16 a las 23:58 («Elijo la V7, pasemos a producción»). El Back está en `develop` desde el PR #180 y este PR le pone la versión 0.20.0; el Front (T640 a T649) se construye en `feat/025-mi-siguiente-paso` del Front
+- **Siguiente paso**: el Front de la entrega 1 (T640 a T649), el humo `humo_025.spec.ts` (T700) y la medición de los cinco perfiles (T701) sobre `--humo-025`, la versión 0.20.0 del Front y la publicación de los dos repos (T715 y T716), con el Back publicado antes que las pantallas del Front, y el cierre con `audit.md` (T710). Después, la entrega 2 (T720 a T750) con V1_22. D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.19.0 en `main` con el PR #163 y el Release `v0.19.0` sobre 2908d0d, en Production desde el 2026-12-15 23:58; contrato y MASTER.md de la spec 025 en el PR #165).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-17 03:37 (Lima) · chore/025-version-0200 · Versión 0.20.0 del Back (spec 025, entrega 1)
+- Quién: Claude (sesión lateral de la V7). Sin subagentes en este cambio.
+- Qué cambió: `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock` pasan de 0.19.0 a 0.20.0, y `CHANGELOG.md` suma la 0.20.0 con lo que entró en el PR #180 (`coordina_en_periodo_vigente` en POST y GET `/api/sesion` y en la ruta 27, `r17` y `cambios_sin_declarar` en la ruta 4 y `scripts/api_local.sh --humo-025`).
+- Por qué: T712 de la spec 025, la parte del Back. La entrega 1 se publica como 0.20.0, con el Back antes que el Front. El CHANGELOG se escribe al versionar y no en el PR del código.
+- Lo que debe hacer, cómo se probó: `grep` de `0.20.0` en los cuatro archivos de la versión y el check `pruebas` del PR, que corre la suite entera. El código no cambia respecto de `develop` 2784eca, cuya suite dio 5526 aprobadas y 20 omitidas (entrada del 2026-12-17 02:39).
+- Lo que no debe hacer, cómo se probó: ningún archivo de `app/`, `abet_carga/` (salvo `__version__`), `db/` ni `tests/` cambia, como muestra `git diff --stat` contra `origin/develop`, y ningún `0.19.0` queda en los cuatro archivos de la versión.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG y el PR a `develop`.
+- Pendiente y siguiente paso: el Front de la entrega 1, su humo (T700) y la medición (T701), la versión 0.20.0 del Front y la publicación con el Back primero (T715 y T716), y `audit.md` (T710).
 
 ### 2026-12-17 02:39 (Lima) · feat/025-mi-siguiente-paso · Back de la entrega 1 de la spec 025 (T630 a T633 y T635)
 - Quién: Claude (sesión lateral de la V7) escribió el código, la siembra y las pruebas del Back, con las pruebas vistas fallar antes del código. Codex (gpt-6.2-sol, solo lectura) revisó el diff: ningún hallazgo grave y dos menores, los dos atendidos en este mismo commit (ver Correcciones). El Front de la entrega 1 lo construye aparte un agente de la API (Opus) en `feat/025-mi-siguiente-paso` del Front, fuera de este PR.
