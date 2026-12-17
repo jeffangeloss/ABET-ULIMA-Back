@@ -2,6 +2,18 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.20.0] - 2026-12-17
+
+### Agregado
+
+- POST y GET `/api/sesion` y la ruta 27 (`POST /api/activacion`) suman `coordina_en_periodo_vigente`, la lista ordenada y sin repetidos de los códigos de asignatura que la cuenta coordina en el periodo vigente, para que el Front arme la llegada «Mi siguiente paso» de la coordinación del curso (spec 025, US-320, BR-ACCESO-29 y FR-276). Una cuenta PROFESOR, o COORDINADOR sin filas de asignatura en ese periodo, recibe la lista vacía.
+- La ruta 4 (`GET /api/secciones`) suma `r17` y `cambios_sin_declarar` en cada sección donde la cuenta sube (spec 025, US-321, BR-PERIODO-09, FR-273 a FR-275). `r17` tiene la forma y el valor del campo de la ruta 17 (`listo`, `motivo` y `provisional`), y `cambios_sin_declarar` es verdadero cuando la carga PUBLICADA de la sección tiene un borrador sin declarar o más nuevo que su declaración vigente, con la regla de `borrador_pendiente` de la ruta 14. En las secciones donde la cuenta no sube, los dos campos valen `null`, para no delatar un borrador que BR-MEJORA-05 oculta. La ruta lee todo en una sola transacción `REPEATABLE READ, READ ONLY`, como la 17, y su respuesta sigue sin cifras, textos del análisis, nombres, correos ni códigos de estudiante.
+- `scripts/api_local.sh --humo-025` arma la base desechable del humo y de la medición de la spec 025 con `db/datos/humo_022_inventado.sql` y `db/datos/humo_025_inventado.sql`, que deja los cinco perfiles de la maqueta V7 con datos inventados.
+
+### Sin cambios
+
+- Las claves que ya traían las rutas 1, 2, 4 y 27 no cambian, así que un Front 0.19.0 sigue funcionando con este Back. No hay migración y Neon sigue en Flyway 1.21.
+
 ## [0.19.0] - 2026-12-15
 
 ### Cambiado
