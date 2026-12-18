@@ -128,3 +128,91 @@ Las decisiones que el crítico dejó abiertas quedan así. El periodo de P13 es 
 | US-342 | La llegada del Director con sus tres papeles | C-33, C-34 | P1, entrega 2 | `llegada_del_director.feature` |
 
 Quedan para después C-02 (J-200), C-21 y el ajuste global de C-22.
+
+## Enmienda del 2026-12-18 (acceso al R-18)
+
+- **Fecha**: 2026-12-18
+- **Entrada**: los cuatro mensajes de Jefferson del 2026-12-18 (Clarifications de `spec.md`), seis candidatas (C-01 a C-06) y trece decisiones técnicas, escritas antes de la auditoría en `notas_r18_acceso/workflow_mapa_diseno.json` (clave `final`), fuera del repositorio
+- **Salida**: tres historias (US-381 a US-383), las tres de la entrega 1
+- **Fuentes**: `notas_r18_acceso/workflow_auditoria.json`, con las tres lentes, el crítico de arquitectura y el crítico de completitud, y `notas_r18_acceso/decisiones.md`, que manda donde difiera de ellos. El código es el de `origin/develop` del Back (07e0fb6) y del Front (0e239e7)
+
+### Método
+
+Las mismas tres lentes de la revisión del 2026-12-17 intentan refutar cada candidata, la de necesidad, la de solapamiento y tamaño y la de verificabilidad, y la lente de necesidad lee además la base principal en solo lectura. El crítico de arquitectura juzga las decisiones con SE_SOSTIENE, CAMBIAR o DUDOSA, y un crítico de completitud busca lo que ninguna candidata cubre. El líder decide los choques y deja la razón aquí.
+
+### Hechos que la auditoría corrigió
+
+- El estado de fin de P13 junta solo los R-17 en el paso 4 (`src/servicios/siguiente_paso.ts:364-366` del Front), y un R-18 en el paso 1 o en el paso 4 nunca es un pendiente (`esPendiente`, `:138`), así que ningún control de P13 lleva al R-18 declarado.
+- La lectura de la base principal del 2026-12-18 da cinco cuentas COORDINADOR activas, cada una con una sola fila de asignatura en 2026-2 y una sola sección por curso, y las cinco dictan. Ninguna coordina dos cursos y ninguna llega a P7 por omisión (`src/servicios/precarga.ts:285`).
+- El estado vacío de P13 con un R-18 declarado no se alcanza en la entrega 1, porque P13 es de quien dicta en el periodo vigente y cada sección propia da un documento o una espera.
+- El `detail` del rechazo `SIN_DECLARAR` dice «Declárelo en la página del R-18» (`app/rutas/resumen_curso.py:94`), un nombre que ningún botón lleva, y el de `DESACTUALIZADO` no nombra destino (`:95`).
+- Tras declarar el R-18 sin otro pendiente, P12 dice «Puede volver a descargarlo desde Mis secciones.» (`src/pantallas/AnalisisDelCurso.tsx:178`), aunque P2 no trae el R-18, y la descarga del R-18 va al pie de P12 (`:187`).
+- Con tres cursos sin control, «Ver también el R-18 del curso A» y «Ver también el R-18 del curso B» comparten las cuatro primeras palabras, contra FR-284, el mismo límite de `descargaConTambien` (`src/servicios/siguiente_paso.ts:215`).
+- La siembra de `--humo-025` da a `coordinacion.curso` los cursos 999001 y 999002 (`db/datos/humo_025_inventado.sql:5`), así que el humo de todo declarado muestra dos botones.
+
+### Veredictos por candidata
+
+| Candidata | Título | Necesidad | Solapamiento y tamaño | Verificabilidad | Historia final |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Botón al R-18 en P13 | SOBREVIVE, el caso real y los mensajes 1, 3 y 4 | SOBREVIVE, absorbe C-02, C-03 y C-05 | CORREGIR, el clic sobre `alVerR18` no es observable y se mide por la dirección | US-381 |
+| C-02 | El R-18 tapado por otro pendiente | CORREGIR, dos escenarios resuelven casos que los datos no tienen | FUSIONAR con C-01 | CORREGIR, el cuarto pendiente es otro curso y el R-18 en espera ya tiene botón | Escenarios de US-381 |
+| C-03 | Dos cursos, «también» | REFUTADA, ninguna cuenta real coordina dos cursos | FUSIONAR con C-01 | CORREGIR, el tercer curso rompe FR-284 | Escenario de US-381, porque la siembra de `--humo-025` da dos cursos a `coordinacion.curso`, y línea fechada de FR-284 |
+| C-04 | Botón fijo en P7 | MOVER_A_DESPUES, ninguna cuenta real llega a P7 por omisión | PARTIR, botón fijo y retiro del botón bajo el error | PARTIR, el retiro mueve muchas más pruebas que las listadas | US-382, más las líneas fechadas de US-318 y FR-269 de la spec 024 |
+| C-05 | Estado vacío | REFUTADA, inalcanzable en la entrega 1 | FUSIONAR con C-01 | MOVER_A_DESPUES | Sin historia. Rama de defensa con prueba unitaria y nota en US-339 (AD-482) |
+| C-06 | 375 px | FUSIONAR, criterio transversal sin persona propia | FUSIONAR, P13 a US-381 y P7 a US-382 | CORREGIR, P7 no tiene hoy una medida a lo ancho | Escenarios de US-381 y US-382 |
+
+### Choques entre lentes
+
+- C-03. La lente de necesidad la refuta porque ninguna cuenta real coordina dos cursos, y las otras dos la funden con C-01. El líder la deja como escenario de US-381, porque la siembra de `--humo-025` da dos cursos a `coordinacion.curso` y el humo de todo declarado los muestra, y limita el escenario a dos cursos, con el tercero como límite escrito (Edge Cases).
+- C-04. La lente de necesidad la mueve a después, y las de tamaño y de verificabilidad la parten. El crítico de arquitectura dice SE_SOSTIENE del botón fijo, porque es el único camino que cubre la coordinación que no dicta y la carrera sin tocar `src/App.tsx`. Con dos lentes y el crítico a favor, el líder la sostiene como US-382 y saca el retiro del botón bajo el error a AD-476 y a la enmienda de la spec 024.
+- C-05. Necesidad la refuta, tamaño la funde y verificabilidad la mueve a después. El crítico dice CAMBIAR en su decisión 12 por la misma razón, así que no hay historia y la rama queda como defensa (AD-482).
+
+### Faltantes y su destino
+
+| Faltante | Destino |
+| --- | --- |
+| La descarga a la vista al llegar a P12 desde el botón | US-383 y SC-176 |
+| Ida y vuelta P13, P12 y P13 tras declarar el R-18 | Escenario de US-381 y SC-175 |
+| Periodo de la cabecera distinto del vigente | Edge Cases y AD-481 |
+| La pregunta 2 de Jefferson sin escenario | J-216, que la responde con el texto de P12 |
+| El aviso de P12 que manda a «Mis secciones» | US-383, FR-349 y AD-479 |
+| El error del .zip sin botón contiguo y con «la página del R-18» | AD-476 y J-215, con *Error Recovery* escrito en el MASTER.md (T950) |
+| Documentos vivos del Front que describen el botón retirado | T950 |
+| La descarga del R-18 al pie de P12 | US-383, FR-348 y AD-478 |
+| El fin que nombra solo el R-17 junto al botón del R-18 | AD-480. El botón nombra el documento y el curso, y P12 dice el estado |
+| SC-158, SC-159, T700 y T701 desactualizados y el literal de Production | SC-175, T957 y T960 |
+| Lo que la entrega 2 debe ajustar | Nota de US-339 y riesgo fechado de `plan.md` |
+| Registro en `test_lectura_gherkin_es.py` sin romper el corte | T951 |
+| Teclado, foco y nombre accesible | Escenarios de US-382 y `aria-describedby` de FR-347 |
+| Sin peticiones nuevas hasta pulsar | Escenarios de US-381 y US-382 |
+| La carrera con la fila de un curso | Caso de unidad de US-381 |
+| P12 que rechaza un curso desde P7 | Sin cambio. P12 escribe el `detail` de un rechazo de la ruta 29 (`src/pantallas/AnalisisDelCurso.tsx:152`), y P7 no pide la ruta 29 antes del clic (FR-347) |
+| El filtro de P7 que oculta la tarjeta | Edge Cases, límite escrito |
+
+### Crítica de arquitectura
+
+| # | Decisión | Veredicto | Destino |
+| --- | --- | --- | --- |
+| 1 | P13 suma un Secondary button «Ver el R-18 del curso {curso}» por cada curso sin control en pantalla, con «Ver también…» desde el segundo | SE_SOSTIENE | FR-346 y AD-475 |
+| 2 | P7 suma un botón fijo en la cabecera de cada tarjeta, sin la ruta 29 | SE_SOSTIENE | FR-347. El crítico propone considerar el botón primero en el grupo, y el líder lo deja tercero, después de sus dos vecinos de hoy |
+| 3 | Retirar el botón bajo el error del .zip por SO y `codigosDelR18`, y enmendar FR-269 | DUDOSA | AD-476 y J-215, con la condición del crítico, *Error Recovery* escrito en el MASTER.md con el botón de la cabecera |
+| 4 | Sin descarga directa del R-18 desde P13 y sin frase nueva sobre cuándo se habilita | SE_SOSTIENE | J-216 y Fuera de alcance |
+| 5 | El filtro de P7 queda como está | SE_SOSTIENE | Edge Cases, con el caso exacto |
+| 6 | P8, P12, `src/App.tsx`, `src/pantallas/MisSecciones.tsx`, el Back, el contrato y la base no cambian | SE_SOSTIENE | AD-481 con el riesgo del periodo. P12 sí cambia después, por US-383, sin tocar la ruta 29 |
+| 7 | Función pura `cursosSinControl` | SE_SOSTIENE | AD-475 |
+| 8 | Constante `A_LA_VISTA` = 3 que comparten la regla y el corte | SE_SOSTIENE | AD-475 |
+| 9 | El cálculo en `cargarLaLlegada` después de la ruta 17 | SE_SOSTIENE | AD-475 |
+| 10 | El botón de P13 es un `<button>` `botonSecundarioLegible` que llama a `alVerR18`, solo con la llegada cargada | SE_SOSTIENE | FR-346 |
+| 11 | `botonSecundario` (14 px) para el botón de P7 | DUDOSA | AD-477. El crítico propone pasar los tres botones de la cabecera a `botonSecundarioLegible`, y el líder sigue con el tamaño de sus vecinos mientras C-22 no llegue |
+| 12 | El botón de P13 sale también en el estado vacío, con su decisión de la frase | CAMBIAR | AD-482, con la rama como defensa y la frase en la nota de US-339 |
+| 13 | Choque con la spec 027 en los archivos del Front | SE_SOSTIENE | Solo `Avance.tsx` se toca en las dos ramas, en trozos distintos, y la nota del MASTER.md va dentro de la sección de la spec 025 (T950) |
+
+### Lista que sale de la auditoría
+
+| Id | Historia | Candidatas | Prioridad | `.feature` |
+| --- | --- | --- | --- | --- |
+| US-381 | El R-18 de cada curso que coordina, desde «Mi siguiente paso» | C-01, C-02, C-03, C-05 y C-06 | P1, entrega 1 | `r18_desde_p13.feature` |
+| US-382 | Un botón fijo al R-18 en cada tarjeta de curso de «Avance del registro» | C-04 y C-06 | P1, entrega 1 | `r18_desde_p7.feature` |
+| US-383 | El R-18 declarado se descarga arriba en P12 | Faltante de completitud | P1, entrega 1 | `r18_declarado_en_p12.feature` |
+
+Quedan para después la descarga directa del R-18 desde P13, pasar el periodo a `verR18` (AD-481), el tercer curso sin control y P7 a 16 px (C-22).

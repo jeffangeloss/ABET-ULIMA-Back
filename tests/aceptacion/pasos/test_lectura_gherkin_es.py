@@ -153,8 +153,9 @@ HISTORIAS_DE_LA_SPEC_024 = {"parametro_so": (311,), "so_en_el_avance": (317,), "
                             "pantalla_zip_por_so_en_p7": (318,), "enlace_r17_por_so": (319,)}
 SPEC_024_DIR = "specs/024-entregables-por-so/aceptacion"
 SPEC_024 = tuple(f"{SPEC_024_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_024)
-# Los 23 archivos de la spec 025, con la historia que spec.md asigna a cada uno (T622 de su tasks.md). Los 15 primeros son de la
-# entrega 1 (@corte1) y los 8 últimos de la entrega 2 (@corte2).
+# Los 26 archivos de la spec 025, con la historia que spec.md asigna a cada uno (T622 de su tasks.md). Los 15 primeros son de la
+# entrega 1 (@corte1), los 8 siguientes de la entrega 2 (@corte2) y los 3 últimos de la enmienda del 2026-12-18 (T951), que van a la
+# entrega 1 (@corte1).
 HISTORIAS_DE_LA_SPEC_025 = {"ruta_4_con_r17": (320,), "ruta_2_cursos_que_coordina": (321,), "tarjeta_ahora": (322,),
                             "orden_de_los_pasos": (323,), "despues_le_toca": (324,), "estado_de_espera": (325,),
                             "estado_de_fin": (326,), "menu_con_mi_siguiente_paso": (327,), "conteo_del_menu": (328,),
@@ -162,7 +163,8 @@ HISTORIAS_DE_LA_SPEC_025 = {"ruta_4_con_r17": (320,), "ruta_2_cursos_que_coordin
                             "antes_de_declarar": (332,), "aviso_tras_declarar": (333,), "r18_paso_a_paso": (334,),
                             "registro_de_descargas_r17": (335,), "registro_de_descargas_r18": (336,), "lo_descargado": (337,),
                             "falta_descargarlo": (338,), "llegada_coordinacion_del_curso": (339,),
-                            "tarjeta_de_la_carrera": (340,), "la_carrera": (341,), "llegada_del_director": (342,)}
+                            "tarjeta_de_la_carrera": (340,), "la_carrera": (341,), "llegada_del_director": (342,),
+                            "r18_desde_p13": (381,), "r18_desde_p7": (382,), "r18_declarado_en_p12": (383,)}
 SPEC_025_DIR = "specs/025-mi-siguiente-paso/aceptacion"
 SPEC_025 = tuple(f"{SPEC_025_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_025)
 # Los 19 archivos de la spec 026, con la historia que spec.md asigna a cada uno (T772 de su tasks.md). Los dos primeros van a
@@ -1073,6 +1075,24 @@ class _EscenariosDeLlegadaDelDirector025:
     scenarios(f"{SPEC_025_DIR}/llegada_del_director.feature")
 
 
+class _EscenariosDeR18DesdeP13025:
+    """Funciones que scenarios() arma para r18_desde_p13.feature (spec 025, enmienda del 2026-12-18) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_025_DIR}/r18_desde_p13.feature")
+
+
+class _EscenariosDeR18DesdeP7025:
+    """Funciones que scenarios() arma para r18_desde_p7.feature (spec 025, enmienda del 2026-12-18) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_025_DIR}/r18_desde_p7.feature")
+
+
+class _EscenariosDeR18DeclaradoEnP12025:
+    """Funciones que scenarios() arma para r18_declarado_en_p12.feature (spec 025, enmienda del 2026-12-18) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_025_DIR}/r18_declarado_en_p12.feature")
+
+
 class _EscenariosDeRuta28DelProfesor026:
     """Funciones que scenarios() arma para ruta_28_del_profesor.feature (spec 026) con la ruta relativa a la raíz."""
 
@@ -1246,7 +1266,9 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeRegistroDeDescargasR17025, _EscenariosDeRegistroDeDescargasR18025,
                                   _EscenariosDeLoDescargado025, _EscenariosDeFaltaDescargarlo025,
                                   _EscenariosDeLlegadaCoordinacionDelCurso025, _EscenariosDeTarjetaDeLaCarrera025,
-                                  _EscenariosDeLaCarrera025, _EscenariosDeLlegadaDelDirector025), strict=True)),
+                                  _EscenariosDeLaCarrera025, _EscenariosDeLlegadaDelDirector025,
+                                  _EscenariosDeR18DesdeP13025, _EscenariosDeR18DesdeP7025,
+                                  _EscenariosDeR18DeclaradoEnP12025), strict=True)),
             **dict(zip(SPEC_026, (_EscenariosDeRuta28DelProfesor026, _EscenariosDeIndicadoresDeLaRuta28026,
                                   _EscenariosDeMenuDelTableroPorCuenta026, _EscenariosDeResumenDelProfesor026,
                                   _EscenariosDeHistoricoDeUnaLinea026, _EscenariosDeCursoConVariosProfesores026,
@@ -2189,19 +2211,22 @@ def test_la_spec_024_trae_sus_escenarios_con_su_historia_y_los_del_back_tienen_s
 
 def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
     # T622 de specs/025-mi-siguiente-paso/tasks.md. Cada escenario lleva @spec025, el corte de su entrega (@corte1 de US-320 a US-334 y
-    # @corte2 de US-335 a US-342) y la historia que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a Playwright, nunca a dos.
-    # Las 23 historias tienen al menos un escenario y ningún título se repite en el archivo de otra spec. Desde T635, cada escenario
-    # @corte1 que va a pytest-bdd (16, de US-320 y US-321) tiene su @scenario en un módulo de pasos; los @corte2 llegan con T735.
+    # de US-381 a US-383, y @corte2 de US-335 a US-342) y la historia que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a
+    # Playwright, nunca a dos. Las 26 historias tienen al menos un escenario y ningún título se repite en el archivo de otra spec.
+    # Desde T635, cada escenario @corte1 que va a pytest-bdd (16, de US-320 y US-321) tiene su @scenario en un módulo de pasos; los
+    # @corte2 llegan con T735.
+    # Cambio del 2026-12-18 (T951). La enmienda del acceso al R-18 suma US-381 a US-383, que van a la entrega 1 (@corte1) y solo a
+    # Vitest o a Playwright, así que el conteo de los escenarios @corte1 de pytest-bdd sigue en 16.
     historias = set()
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_025, SPEC_025, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_025[nombre]
-        corte = "corte1" if numero <= 334 else "corte2"
+        corte = "corte1" if numero <= 334 or numero >= 381 else "corte2"
         for escenario in _feature(ruta).scenarios.values():
             assert {"spec025", corte} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
             assert [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)] == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
             _destino_de_la_020(escenario)
             historias.add(numero)
-    assert historias == set(range(320, 343))
+    assert historias == set(range(320, 343)) | set(range(381, 384))
     propios = [e.name for ruta in SPEC_025 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_025 for e in _feature(ruta).scenarios.values()}
