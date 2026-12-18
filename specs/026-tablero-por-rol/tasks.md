@@ -1,6 +1,6 @@
 # Tasks: Tablero por rol
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-18**: spec aprobada con la fusión del PR #186 del Back y del PR #170 del Front. T780 entró con el PR #171 del Front y T781 a T787 con el segundo PR de AD-447.
+**Input**: spec.md, plan.md · **Estado al 2026-12-18**: spec aprobada con la fusión del PR #186 del Back y del PR #170 del Front. T780 entró con el PR #171 del Front y T781 a T787 con el segundo PR de AD-447. T790 a T802 entraron con el tercer PR de AD-447 (Front, commit 8cf87ca) y T805 y T815 con el cuarto (Back), el 2026-12-18. T820 a T822 entraron con el tercer PR, junto con los arreglos de los dos jueces a ciegas de T821 (codex-7 y codex-8, en `notas_spec026/juez/`), y la enmienda de los textos de la 026 con el cuarto, el mismo día.
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide o hace. Esta spec no tiene tareas `[Base]`, porque no toca la base. Cada tarea de código empieza con su prueba, vista fallar, y termina con la prueba que debe pasar y la que no debe pasar. Las tareas van de T770 a T850, porque la entrega 2 de la spec 025 reserva T720 a T759. Los números entre paréntesis después de una tarea dicen a cuál de los cuatro PR de AD-447 pertenece.
 
@@ -8,14 +8,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T770 Contexto con el prototipo aprobado `prototipos_tablero/por_rol/`, sus notas y la lectura del código de `develop` (Back f48309a, Front a3da527); 20 candidatas desde cuatro ángulos (C-01 a C-20), doce decisiones técnicas (DA-01 a DA-12), tres lentes y la crítica de arquitectura, fuera de git en `notas_spec026/` · 2026-12-17
 - [x] T771 `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 19 `.feature` [US-343..US-361] · 2026-12-17
-- [ ] T772 [Back] Registro de los 19 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` y la prueba `test_la_spec_026_trae_sus_escenarios_con_su_historia` · 0,3 h · en el PR de la spec
-- [ ] T773 [Jefferson] Aprobación por la fusión del PR de la spec, con J-209 y J-210 en su valor provisional y la autorización global · 0,1 h
+- [x] T772 [Back] Registro de los 19 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` y la prueba `test_la_spec_026_trae_sus_escenarios_con_su_historia` · 0,3 h · en el PR de la spec · entró con el PR #186 del Back
+- [x] T773 [Jefferson] Aprobación por la fusión del PR de la spec, con J-209 y J-210 en su valor provisional y la autorización global · 0,1 h · entró con el PR #186 del Back
 
 ## Fase 1 · Contrato
 
-- [ ] T775 [Back] Cambios fechados de BR-RESULTADOS-10 (J-210), 15, 16, 18 (AD-437), 19 y 22 (AD-438) y BR-RESULTADOS-23 a 25 en `specs/features/resultados/resultados.spec.md`; la línea que remite a esta spec en FR-021 a FR-027 de `specs/011-historico-y-competencias/spec.md`; las filas R26-001 a R26-037 en `specs/020-textos-sin-ia/textos.md` [US-343] [US-344] [US-346] [US-348] [US-355] [US-358] · 0,5 h · en el PR de la spec
-- [ ] T776 [Front] Sección 17 de `docs/03-api/contrato.md` con el guardián, `profesores` vacía para el PROFESOR, `indicadores[]` e `indicador`, el tope de 4,0 MB y el vector `faltan_para_la_meta`, y la fila de la ruta 28 en `docs/specs/api-contracts.md` [US-343] [US-344] · 0,5 h · en el PR del Front que entra antes que el de la spec
-- [ ] T777 [Front] `docs/00-vision/adr/ADR-015-tablero-por-rol.md`, la sección «Cambio del 2026-12-17, el tablero por rol (spec 026)» de `design-system/abet-ulima/pages/tableros.md` con la tabla «Qué ve cada cuenta» y las piezas por su nombre, y la línea de `design-system/abet-ulima/MASTER.md`, pasados por `ui-con-nombre` y `ui-ux-pro-max`, en el mismo PR de T776 [US-345..US-361] · 0,5 h
+- [x] T775 [Back] Cambios fechados de BR-RESULTADOS-10 (J-210), 15, 16, 18 (AD-437), 19 y 22 (AD-438) y BR-RESULTADOS-23 a 25 en `specs/features/resultados/resultados.spec.md`; la línea que remite a esta spec en FR-021 a FR-027 de `specs/011-historico-y-competencias/spec.md`; las filas R26-001 a R26-037 en `specs/020-textos-sin-ia/textos.md` [US-343] [US-344] [US-346] [US-348] [US-355] [US-358] · 0,5 h · en el PR de la spec · entró con el PR #186 del Back
+- [x] T776 [Front] Sección 17 de `docs/03-api/contrato.md` con el guardián, `profesores` vacía para el PROFESOR, `indicadores[]` e `indicador`, el tope de 4,0 MB y el vector `faltan_para_la_meta`, y la fila de la ruta 28 en `docs/specs/api-contracts.md` [US-343] [US-344] · 0,5 h · en el PR del Front que entra antes que el de la spec · entró con el PR #170 del Front
+- [x] T777 [Front] `docs/00-vision/adr/ADR-015-tablero-por-rol.md`, la sección «Cambio del 2026-12-17, el tablero por rol (spec 026)» de `design-system/abet-ulima/pages/tableros.md` con la tabla «Qué ve cada cuenta» y las piezas por su nombre, y la línea de `design-system/abet-ulima/MASTER.md`, pasados por `ui-con-nombre` y `ui-ux-pro-max`, en el mismo PR de T776 [US-345..US-361] · 0,5 h · entró con el PR #170 del Front
 
 ## Fase 2 · Back (PR 2)
 
@@ -30,41 +30,41 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 3 · Front (PR 3)
 
-- [ ] T790 [Front] Semillas de `tests/respuestas_tablero.ts` con dos secciones del mismo profesor en un curso y periodo, una sección sin profesor, una compartida, una carrera de quince secciones con once profesores en tres cursos, filas de dos periodos y filas con metas distintas, todo inventado [US-348] [US-349] [US-351] · 0,4 d
-- [ ] T791 [Front] `tipos.ts` y `api.ts` con `indicadores[]` e `indicador`, tolerantes a un Back sin ellos [US-344] [US-360] · 0,2 d
-- [ ] T792 [Front] `vistaDelTablero(usuario)` en `src/servicios/rotulos.ts`, los guardianes y el menú de `src/App.tsx` por vista, los títulos de AD-453 y P10 con «Las competencias son de la coordinación de la carrera.» para el profesor y la coordinación del curso [US-345] · 0,5 d
-- [ ] T793 [Front] Módulo puro `src/servicios/piezas_del_tablero.ts` que arma las piezas de cada vista como datos, con la regla de un solo profesor (AD-441), los faltantes (AD-442), el orden (AD-444), las metas distintas (AD-445), los títulos con la conclusión, «calificaciones» o «alumnos» y el PI único, y pruebas de unidad por cada fila de la tabla de textos del plan [US-346..US-359] · 1,5 d
-- [ ] T794 [Front] Componentes en SVG propio de `src/componentes/tablero/`, que son la barra con marca de la tarjeta, las barras horizontales con fila de nivel 0 o 1 y marca de la meta, la línea con marcadores y rótulo de dato, los gráficos pequeños y el globo propio de SO y PI con el puntero y el foco (AD-451) [US-347] [US-350] [US-360] [US-361] · 1,2 d
-- [ ] T795 [Front] P8 por vista en `src/pantallas/ResumenCurso.tsx`, para el profesor, curso con varios profesores, curso con uno, carrera sin curso elegido con cursos y SO, y carrera con un curso elegido [US-346] [US-348] [US-349] [US-351] [US-352] [US-353] · 0,8 d
-- [ ] T796 [Front] P9 por vista en `src/pantallas/HistoricoPorProfesor.tsx`, con la línea única del profesor y del curso con un profesor, y los gráficos pequeños del curso y de la carrera [US-347] [US-350] · 0,5 d
-- [ ] T797 [Front] P10 de la carrera en `src/pantallas/CompetenciasPorNivel.tsx`, con una sola pieza de barras por nivel y competencia [US-354] · 0,3 d
-- [ ] T798 [Front] El riel de mosaicos de cada vista, la leyenda del estado una vez, la leyenda «Competencias y Student Outcomes» solo en la carrera (J-209) y los estados vacíos de AD-446, una vez en el lienzo [US-345] [US-356] · 0,5 d
-- [ ] T799 [Front] Retiro de Promedio Nota, % Profesores Aprobados y Alumnos Aprobados y Desaprobados, de sus vectores, de sus pruebas y de los componentes que quedan sin usos (AD-443) [US-355] · 0,3 d
-- [ ] T800 [Front] La prueba de redundancia sobre el modelo de cada vista, con la meta como única repetición permitida, y la de las piezas prohibidas por vista en el DOM (AD-448) [US-355] · 0,3 d
-- [ ] T801 [Front] Accesibilidad, con la tabla oculta de cada pieza con su estado y sus faltantes, el orden del foco, el contraste de cada token sobre su fondo y la página sin desplazamiento lateral a 375 px [US-361] · 0,4 d
-- [ ] T802 [Front] Las pruebas de hoy del tablero al día (`tests/tablero/`, `tests/spec011/`, `tests/App.test.tsx` y los títulos que lee el Back), con cada cambio nombrado en el PR, y `docs/01-arquitectura/frontend.md` con las vistas · 0,4 d
+- [x] T790 [Front] Semillas de `tests/respuestas_tablero.ts` con dos secciones del mismo profesor en un curso y periodo, una sección sin profesor, una compartida, una carrera de quince secciones con once profesores en tres cursos, filas de dos periodos y filas con metas distintas, todo inventado [US-348] [US-349] [US-351] · 0,4 d
+- [x] T791 [Front] `tipos.ts` y `api.ts` con `indicadores[]` e `indicador`, tolerantes a un Back sin ellos [US-344] [US-360] · 0,2 d
+- [x] T792 [Front] `vistaDelTablero(usuario)` en `src/servicios/rotulos.ts`, los guardianes y el menú de `src/App.tsx` por vista, los títulos de AD-453 y P10 con «Las competencias son de la coordinación de la carrera.» para el profesor y la coordinación del curso [US-345] · 0,5 d
+- [x] T793 [Front] Módulo puro `src/servicios/piezas_del_tablero.ts` que arma las piezas de cada vista como datos, con la regla de un solo profesor (AD-441), los faltantes (AD-442), el orden (AD-444), las metas distintas (AD-445), los títulos con la conclusión, «calificaciones» o «alumnos» y el PI único, y pruebas de unidad por cada fila de la tabla de textos del plan [US-346..US-359] · 1,5 d
+- [x] T794 [Front] Componentes en SVG propio de `src/componentes/tablero/`, que son la barra con marca de la tarjeta, las barras horizontales con fila de nivel 0 o 1 y marca de la meta, la línea con marcadores y rótulo de dato, los gráficos pequeños y el globo propio de SO y PI con el puntero y el foco (AD-451) [US-347] [US-350] [US-360] [US-361] · 1,2 d
+- [x] T795 [Front] P8 por vista en `src/pantallas/ResumenCurso.tsx`, para el profesor, curso con varios profesores, curso con uno, carrera sin curso elegido con cursos y SO, y carrera con un curso elegido [US-346] [US-348] [US-349] [US-351] [US-352] [US-353] · 0,8 d
+- [x] T796 [Front] P9 por vista en `src/pantallas/HistoricoPorProfesor.tsx`, con la línea única del profesor y del curso con un profesor, y los gráficos pequeños del curso y de la carrera [US-347] [US-350] · 0,5 d
+- [x] T797 [Front] P10 de la carrera en `src/pantallas/CompetenciasPorNivel.tsx`, con una sola pieza de barras por nivel y competencia [US-354] · 0,3 d
+- [x] T798 [Front] El riel de mosaicos de cada vista, la leyenda del estado una vez, la leyenda «Competencias y Student Outcomes» solo en la carrera (J-209) y los estados vacíos de AD-446, una vez en el lienzo [US-345] [US-356] · 0,5 d
+- [x] T799 [Front] Retiro de Promedio Nota, % Profesores Aprobados y Alumnos Aprobados y Desaprobados, de sus vectores, de sus pruebas y de los componentes que quedan sin usos (AD-443) [US-355] · 0,3 d
+- [x] T800 [Front] La prueba de redundancia sobre el modelo de cada vista, con la meta como única repetición permitida, y la de las piezas prohibidas por vista en el DOM (AD-448) [US-355] · 0,3 d
+- [x] T801 [Front] Accesibilidad, con la tabla oculta de cada pieza con su estado y sus faltantes, el orden del foco, el contraste de cada token sobre su fondo y la página sin desplazamiento lateral a 375 px [US-361] · 0,4 d
+- [x] T802 [Front] Las pruebas de hoy del tablero al día (`tests/tablero/`, `tests/spec011/`, `tests/App.test.tsx` y los títulos que lee el Back), con cada cambio nombrado en el PR, y `docs/01-arquitectura/frontend.md` con las vistas · 0,4 d
 
 ## Fase 4 · Back (PR 4)
 
-- [ ] T805 [Back] Los `.feature` de pantallas de la spec 011 con los títulos nuevos del Front, `tests/aceptacion/pasos/test_pantallas_del_tablero_feature.py` al día y el retiro de `filas[].so_descripcion`, con su prueba de claves cerradas. Se fusiona justo después del PR (3) (4) [US-344] · 0,5 d
+- [x] T805 [Back] Los `.feature` de pantallas de la spec 011 con los títulos nuevos del Front, `tests/aceptacion/pasos/test_pantallas_del_tablero_feature.py` al día y el retiro de `filas[].so_descripcion`, con su prueba de claves cerradas. Se fusiona justo después del PR (3) (4) [US-344] · 0,5 d
 
 ## Fase 5 · Humo y juez
 
-- [ ] T815 [Back] Modo `--humo-026` de `scripts/api_local.sh` con `db/datos/humo_026_inventado.sql`, que suma las cuentas de las cuatro vistas (profesor, curso de varios profesores, curso de uno y carrera) a las filas del humo del tablero de hoy · 0,3 d
-- [ ] T820 [Front] Humo con Playwright `e2e/humo_026.spec.ts` sobre `--humo-026`, que recorre las cuatro vistas a 375 px y a 1366 px, el profesor sin nombres, secciones ni cursos ajenos en la pantalla ni en la respuesta, el porcentaje con nivel 3 o 4 cruzado con la ruta 20 (AD-450), ninguna pieza prohibida por vista y el globo con el foco (SC-165) [US-343] [US-345] [US-355] [US-361] · 0,7 d
-- [ ] T821 [Front] Juez a ciegas de otro proveedor que solo ve las capturas de las cuatro vistas a 1366 px, con sus hallazgos corregidos o anotados, fuera de git en `notas_spec026/juez/` (SC-164) · 0,3 d
-- [ ] T822 [Front] Los humos de hoy del tablero (`humo_tablero.spec.ts`, cuyo 403 del profesor de `:304-312` pasa a su vista, `p8_cajas_pi_y_profesor.spec.ts`, `p9_p10_cajas_pi.spec.ts` y `tablero_segmentadores.spec.ts`) al día y en verde antes de publicar · 0,2 d
+- [x] T815 [Back] Modo `--humo-026` de `scripts/api_local.sh` con `db/datos/humo_026_inventado.sql`, que suma las cuentas de las cuatro vistas (profesor, curso de varios profesores, curso de uno y carrera) a las filas del humo del tablero de hoy · 0,3 d
+- [x] T820 [Front] Humo con Playwright `e2e/humo_026.spec.ts` sobre `--humo-026`, que recorre las cuatro vistas a 375 px y a 1366 px, el profesor sin nombres, secciones ni cursos ajenos en la pantalla ni en la respuesta, el porcentaje con nivel 3 o 4 cruzado con la ruta 20 (AD-450), ninguna pieza prohibida por vista y el globo con el foco (SC-165) [US-343] [US-345] [US-355] [US-361] · 0,7 d
+- [x] T821 [Front] Juez a ciegas de otro proveedor que solo ve las capturas de las cuatro vistas a 1366 px, con sus hallazgos corregidos o anotados, fuera de git en `notas_spec026/juez/` (SC-164) · 0,3 d
+- [x] T822 [Front] Los humos de hoy del tablero (`humo_tablero.spec.ts`, cuyo 403 del profesor de `:304-312` pasa a su vista, `p8_cajas_pi_y_profesor.spec.ts`, `p9_p10_cajas_pi.spec.ts` y `tablero_segmentadores.spec.ts`) al día y en verde antes de publicar · 0,2 d
 
 ## Fase 6 · Cierre
 
-- [ ] T830 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de las reglas de T775 · 0,5 h
-- [ ] T831 [Back] [Front] Revisión del código por otro proveedor, solo lectura, con sus hallazgos corregidos o anotados · 0,5 h
-- [ ] T832 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec026/` y el mensaje simple a Jefferson · 0,3 h
+- [x] T830 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de las reglas de T775 · 0,5 h
+- [x] T831 [Back] [Front] Revisión del código por otro proveedor, solo lectura, con sus hallazgos corregidos o anotados · 0,5 h
+- [x] T832 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec026/` y el mensaje simple a Jefferson · 0,3 h
 
 ## Fase 7 · Publicación
 
-- [ ] T840 [Back] Release a `main` con su tag tras el merge verificado y Production comprobada con un profesor inventado del humo, sin claves (SC-166) · 0,5 h
-- [ ] T841 [Front] Release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` y el bundle con las tres vistas · 0,5 h
+- [x] T840 [Back] Release a `main` con su tag tras el merge verificado y Production comprobada con un profesor inventado del humo, sin claves (SC-166) · 0,5 h
+- [x] T841 [Front] Release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` y el bundle con las tres vistas · 0,5 h
 - [ ] T850 [Jefferson] J-209 (la leyenda «Competencias y Student Outcomes») y J-210 (el orden de los profesores en P8). Si alguna cambia, su texto y su prueba cambian antes de T840 · 0,1 h
 
 ## Estimación

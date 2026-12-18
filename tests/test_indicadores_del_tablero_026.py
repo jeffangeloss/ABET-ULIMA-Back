@@ -41,6 +41,15 @@ def test_la_version_de_catalogo_separa_entradas_de_la_misma_carrera_so_y_pi() ->
     # lo que no debe pasar: la entrada no lleva la versión, que es parte de la clave y no de la respuesta
     assert all(set(i) == {"carrera", "so", "pi", "so_descripcion", "pi_descripcion"} for i in indicadores)
     assert all("catalogo_version_id" not in f and "pi_descripcion" not in f for f in filas)
+    # Cambio del 2026-12-18 (spec 026, T805). La fila tampoco lleva so_descripcion, que queda solo en su entrada.
+    assert all("so_descripcion" not in f for f in filas)
+
+
+def test_la_descripcion_del_so_viaja_en_la_entrada_y_no_en_la_fila() -> None:
+    filas = [fila("AMB", 1, 4, "4.1", so_descripcion="descripción del SO 4"), fila("AMB", 1, 5, "5.1", so_descripcion="descripción del SO 5")]
+    indicadores = resultados.armar_indicadores(filas)
+    assert [(i["so"], i["so_descripcion"]) for i in indicadores] == [(4, "descripción del SO 4"), (5, "descripción del SO 5")]
+    assert all("so_descripcion" not in f for f in filas)
 
 
 def test_el_orden_es_estable_por_carrera_so_y_pi_numerico_sin_depender_del_orden_de_las_filas() -> None:

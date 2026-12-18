@@ -32,6 +32,41 @@ Característica: El menú del tablero según la cuenta
     Entonces el menú ofrece tres pantallas
     Y la tercera es «Competencias por nivel del curso en el plan»
 
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, AD-453 y R26-060). El menú de la coordinación de la carrera decía «Resumen del
+  # curso» e «Histórico por profesor», los rótulos de la coordinación del curso, mientras la página se titulaba «Resumen de la carrera» e
+  # «Histórico por curso». Ahora el botón dice lo mismo que el título sin curso elegido, y la coordinación del curso conserva los suyos.
+  @spec026 @corte1 @US-345 @delegado_a_vitest
+  Escenario: El menú de la coordinación de la carrera lleva los rótulos de la carrera
+    Dado coordinacion.industrial@example.invalid, que coordina la carrera Industrial
+    Cuando coordinacion.industrial@example.invalid ingresa
+    Entonces el menú ofrece «Resumen de la carrera» e «Histórico por curso»
+    Y el menú no ofrece «Resumen del curso» ni «Histórico por profesor»
+
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, AD-453 y R26-061). El título mientras la pantalla carga o falla era siempre
+  # «Resumen del curso» e «Histórico por profesor» para la carrera, con curso elegido o sin él, y la carrera sin curso cambiaba a «Resumen
+  # de la carrera» al terminar de cargar. Ahora sigue lo que la pantalla sabe al montarse, y una vez cargada lo fijan las filas.
+  @spec026 @corte1 @US-345 @delegado_a_vitest
+  Escenario: El título mientras carga sigue lo que la pantalla sabe al montarse
+    Dado coordinacion.industrial@example.invalid, que coordina la carrera Industrial, con la ruta 28 sin responder todavía
+    Cuando abre el resumen sin un curso elegido
+    Entonces el título mientras carga dice «Resumen de la carrera»
+    Cuando abre el histórico sin un curso elegido
+    Entonces el título mientras carga dice «Histórico por curso»
+    Cuando abre el resumen con el curso 999103 elegido en P2
+    Entonces el título mientras carga dice «Resumen del curso»
+    Cuando abre el histórico con el curso 999103 elegido en P2
+    Entonces el título mientras carga dice «Histórico por profesor»
+
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, AD-453 y R26-061). Lo que la memoria repone manda sobre el curso de P2, y un
+  # cambio manual de carrera vuelve al título de la carrera.
+  @spec026 @corte1 @US-345 @delegado_a_vitest
+  Escenario: La memoria manda sobre el curso de P2 y un cambio manual de carrera vuelve al título de la carrera
+    Dado coordinacion.industrial@example.invalid, que coordina la carrera Industrial, con la ruta 28 sin responder todavía
+    Cuando abre el resumen con el curso 999103 elegido en P2 y con la memoria que recuerda la carrera sin curso
+    Entonces el título mientras carga dice «Resumen de la carrera»
+    Cuando abre el resumen con el curso 999103 elegido en P2 y cambia de carrera a mano
+    Entonces el título mientras carga dice «Resumen de la carrera»
+
   @spec026 @corte1 @US-345 @delegado_a_vitest
   Escenario: La coordinación del curso que también dicta ve la vista de su alcance
     Dado coordinacion.quimica@example.invalid, que coordina 999101 y dicta la 999101/701 en 2026-1

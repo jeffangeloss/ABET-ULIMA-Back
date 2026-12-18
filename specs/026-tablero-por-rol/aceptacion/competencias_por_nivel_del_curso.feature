@@ -23,6 +23,7 @@ Característica: Competencias por nivel del curso en el plan
     Dado coordinacion.ambiental@example.invalid con resultados de Ambiental en 2026-1
     Cuando coordinacion.ambiental@example.invalid abre las competencias
     Entonces el subtítulo dice «Inicial, Refuerzo y Logrado son el nivel del curso en el plan de estudios, no el del alumno.»
+    Y el subtítulo empieza con «Calificaciones con nivel 3 (Satisfactorio) o 4 (Sobresaliente).», porque la vista junta varios PI
 
   @spec026 @corte1 @US-354 @delegado_a_vitest
   Escenario: Una combinación de nivel y competencia sin datos sale como fila y no se omite
@@ -30,6 +31,37 @@ Característica: Competencias por nivel del curso en el plan
     Cuando coordinacion.ambiental@example.invalid abre las competencias
     Entonces la fila de G3 en Refuerzo dice «Ningún curso de ese nivel midió esta competencia»
     Y esa fila no dibuja barra
+
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, F12, R26-042). El título de la combinación más lejana decía «Inicial, G3
+  # Comunicación efectiva es la combinación de nivel del curso en el plan y competencia más lejana de la meta», con el nombre largo que el
+  # subtítulo y el riel ya explican. Ahora dice «Inicial, G3 Comunicación efectiva es la más lejana de la meta».
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G3, R26-042). Ahora conserva el sustantivo corto y dice «Inicial, G3
+  # Comunicación efectiva es la combinación más lejana de la meta». El nombre largo sigue fuera, y la forma plural dice «son las
+  # combinaciones más lejanas de la meta».
+  @spec026 @corte1 @US-354 @delegado_a_vitest
+  Escenario: El título nombra la combinación más lejana sin repetir qué es una combinación
+    Dado coordinacion.ambiental@example.invalid con Ambiental de 2026-1, donde «Inicial, G3 Comunicación efectiva» es la fila con el porcentaje más bajo
+    Cuando coordinacion.ambiental@example.invalid abre las competencias
+    Entonces el título dice «Inicial, G3 Comunicación efectiva es la combinación más lejana de la meta»
+
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, F12 y F3, R26-041). Los títulos de cuenta decían «Las 4 combinaciones de nivel del
+  # curso en el plan y competencia están en la meta» y «Ningún combinación de nivel del curso en el plan y competencia tiene datos con
+  # estos filtros». Ahora dicen «Las 4 combinaciones llegaron a la meta» y «Ninguna combinación…», y la forma larga queda solo en el segundo.
+  @spec026 @corte1 @US-354 @delegado_a_vitest
+  Escenario: Los títulos de cuenta de las competencias usan el sustantivo corto y concuerdan en femenino
+    Dado coordinacion.ambiental@example.invalid con Ambiental de 2026-1 y cuatro combinaciones, todas con 80 % o más
+    Cuando coordinacion.ambiental@example.invalid abre las competencias
+    Entonces el título dice «Las 4 combinaciones llegaron a la meta»
+    Cuando elige un nivel y una competencia sin ningún dato
+    Entonces el título dice «Ninguna combinación de nivel del curso en el plan y competencia tiene datos con estos filtros»
+
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G3, R26-041). Si alguna combinación no tiene datos, los títulos de cuenta dicen
+  # que la cuenta es de las que tienen datos, porque la pieza dibuja más filas que las contadas. Sin filas vacías quedan como antes.
+  @spec026 @corte1 @US-354 @delegado_a_vitest
+  Escenario: Con una combinación sin datos los títulos de cuenta dicen «con datos»
+    Dado coordinacion.ambiental@example.invalid con Ambiental de 2026-1, con cuatro combinaciones con datos, todas con 80 % o más, y una sin datos
+    Cuando coordinacion.ambiental@example.invalid abre las competencias
+    Entonces el título dice «Las 4 combinaciones con datos llegaron a la meta»
 
   @spec026 @corte1 @US-354 @delegado_a_vitest
   Escenario: Una carrera sin competencias asociadas dice que todavía no las tiene

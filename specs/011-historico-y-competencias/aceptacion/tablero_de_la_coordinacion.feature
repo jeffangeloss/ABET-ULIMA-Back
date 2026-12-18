@@ -16,7 +16,8 @@
 # - «Las cargas del oráculo» son las de tests/datos_inventados/oraculo_011.md, publicadas con R-2026-BORRADOR, que es
 #   provisional.
 # - Las claves de la sección 17.2 del contrato del Front son una lista cerrada, que desde el cambio del 2026-12-10 (US-235) suma
-#   `so_descripcion` a la fila y `nombre` y `so` a cada competencia. La respuesta no trae correos, códigos ni
+#   `so_descripcion` a la fila y `nombre` y `so` a cada competencia. Cambio del 2026-12-18 (spec 026, T805). El campo `so_descripcion`
+#   sale de la fila y viaja solo en `indicadores[]`. La respuesta no trae correos, códigos ni
 #   nombres de estudiantes, seccion_id, carga_id ni sha256, y los nombres de los profesores viajan solo en `profesores`.
 # - El tope es TOPE_DE_BYTES de app/rutas/tablero.py, los 4 000 000 bytes del cuerpo serializado, que la prueba baja para no armar
 #   miles de filas (cambio del 2026-12-17, spec 026, AD-439). Antes era TOPE_DE_FILAS, de 10 000 filas.
@@ -83,12 +84,15 @@ Característica: Filas del tablero para la coordinación
     Entonces recibe 413 con «El tablero supera el tamaño que el servidor puede entregar.» y sin filas
     Y con el tope en el tamaño exacto de su respuesta recibe 200, y con un byte menos recibe 413
 
+  # Cambio del 2026-12-18 (spec 026, juez a ciegas T821, AD-443 y FR-312). Los pasos decían «cada promedio y cada porcentaje coinciden…» y
+  # «cada porcentaje de secciones y cada veredicto de la meta coinciden…», pero el promedio y el porcentaje de secciones salieron del
+  # tablero con sus vectores, y el Back solo compara el porcentaje, el veredicto de la meta y los faltantes. Los pasos dicen ahora solo eso.
   @spec011 @corte1 @US-188
   Escenario: Los vectores de redondeo dan lo mismo en Vitest y en PostgreSQL
     Dado `tests/tablero/vectores_redondeo.json` del Front
     Cuando el Back calcula cada vector con ROUND(numeric) en PostgreSQL
-    Entonces cada promedio y cada porcentaje coinciden con el esperado del archivo
-    Y cada porcentaje de secciones y cada veredicto de la meta coinciden con el esperado del archivo
+    Entonces cada porcentaje coincide con el esperado del archivo
+    Y cada veredicto de la meta coincide con el esperado del archivo
     Y cada faltante para la meta coincide con el que da el Back con alumnos_para_la_meta
 
   # Cambio del 2026-12-10 (US-235). Las listas de este paso suman `nombre` y `so`. Antes eran `[{"codigo": "G4", "estadio": "REFUERZO"}]` y

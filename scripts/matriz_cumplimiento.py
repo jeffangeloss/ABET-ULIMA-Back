@@ -192,7 +192,7 @@ def reglas_de(specs: Path, titulos: set[str], raiz: Path, front: Path) -> tuple[
         for i, marca in enumerate(marcas):
             bloque = texto[marca.start():marcas[i + 1].start() if i + 1 < len(marcas) else len(texto)]
             lineas = [linea for linea in bloque.splitlines() if "**Prueba**" in linea]
-            escenarios = {t for linea in lineas for t in re.findall(r"«([^»]+)»", linea) if t in titulos}
+            escenarios = {t for linea in lineas for t in titulos if f"«{t}»" in linea}
             nombradas: list[str] = []
             faltan: list[str] = []
             for linea in lineas:
