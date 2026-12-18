@@ -57,9 +57,9 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 6 · Cierre
 
-- [ ] T830 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de las reglas de T775 · 0,5 h
-- [ ] T831 [Back] [Front] Revisión del código por otro proveedor, solo lectura, con sus hallazgos corregidos o anotados · 0,5 h
-- [ ] T832 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec026/` y el mensaje simple a Jefferson · 0,3 h
+- [x] T830 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de las reglas de T775 · 0,5 h
+- [x] T831 [Back] [Front] Revisión del código por otro proveedor, solo lectura, con sus hallazgos corregidos o anotados · 0,5 h
+- [x] T832 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec026/` y el mensaje simple a Jefferson · 0,3 h
 
 ## Fase 7 · Publicación
 
