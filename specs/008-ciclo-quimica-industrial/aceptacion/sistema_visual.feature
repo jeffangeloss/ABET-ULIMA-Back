@@ -78,13 +78,16 @@ Característica: Sistema visual claro, accesible y usable en cualquier pantalla
 
   # Cambio del 2026-12-10 (spec 020, G2-051, J-158). El primer paso de la tarjeta dice «Subir el export de Blackboard». El título del
   # escenario no cambia. Su paso decía, hasta el 2026-12-09, «1. Subir el export».
+  # Cambio del 2026-12-17 (spec 025, US-330 y FR-293, enmendado). El camino pasa de dos pasos a cuatro, y su prueba del Front está al
+  # día desde el PR #166 del Front. El título no cambia. Su paso decía, hasta el 2026-12-16, «1. Subir el export de Blackboard» con la
+  # marca «<paso1>» y «2. Revisar el resultado y descargar el R-17» con la marca «<paso2>».
   @spec008 @corte1 @US-81 @delegado_a_vitest
   Esquema del escenario: La tarjeta de P2 muestra el camino de la sección y su paso actual
     Dado una sesión de "docente701@example.invalid" con rol "PROFESOR" y la sección 701 de "5643" en "2026-1"
     Y que la ruta 4 responde la 701 con tiene_plan true, estado "<estado>", filas_aceptadas <aceptadas> y filas_leidas <leidas>
     Y que la ruta 8 responde para la 701 las cargas en estado "<cargas>"
     Cuando el profesor abre P2
-    Entonces la tarjeta lista «1. Subir el export de Blackboard» con la marca «<paso1>» y «2. Revisar el resultado y descargar el R-17» con la marca «<paso2>» (propuesta)
+    Entonces la tarjeta lista «1. Subir el export» con la marca «<paso1>», «2. Escribir el análisis» con la marca «<paso2>», y «3. Declarar el R-17» y «4. Descargar el R-17» con la marca «Pendiente» (enmendado)
     Y el paso actual lleva aria-current="step"
     Y la tarjeta conserva el texto «<texto_actual>» y la línea «<lo_que_falta>» de US-59
 

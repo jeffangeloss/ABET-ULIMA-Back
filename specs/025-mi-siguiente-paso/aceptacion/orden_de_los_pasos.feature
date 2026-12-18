@@ -53,6 +53,7 @@ Característica: El orden de los pasos con varias secciones y papeles
 
   # Cambio del 2026-12-17 (J-207, valor provisional). Escenario nuevo. Con una sola sección, la razón del paso 2 del R-18 nombra la
   # sección en singular, porque R25-022 con {t} en 1 diría «Las 1 secciones tienen su R-17 listo.».
+  # Cambio del 2026-12-17 (J-207 cerrada por Jefferson, «Confirmo»). El escenario queda como está.
   @spec025 @corte1 @US-323 @delegado_a_vitest
   Escenario: La razón del paso 2 del R-18 de un curso de una sola sección va en singular
     Dado coordinacion.curso dicta la 999001/902 declarada y coordina 999002

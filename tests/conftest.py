@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import signal
+import subprocess
 import sys
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
@@ -57,6 +59,28 @@ def cargar_modulo(nombre: str, ruta: Path) -> ModuleType:
     sys.modules[especificacion.name] = modulo
     especificacion.loader.exec_module(modulo)
     return modulo
+
+
+def _correr_api_local(*argumentos: str, seco: bool = False) -> tuple[int, str, str]:
+    """Corre scripts/api_local.sh y devuelve su código de salida, su salida y su error. Con seco=True pone
+    ABET_API_LOCAL_SECO=1, que imprime el conjunto, las cuentas y las siembras y sale con 0 antes de armar el clúster."""
+    entorno = {**os.environ, **({"ABET_API_LOCAL_SECO": "1"} if seco else {})}
+    # Grupo propio: si el modo seco faltara, el guion armaría un clúster y una API, y el grupo entero se mata al vencer el plazo.
+    proceso = subprocess.Popen(["bash", str(RAIZ / "scripts" / "api_local.sh"), *argumentos], stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True, cwd=RAIZ, env=entorno, start_new_session=True)
+    try:
+        salida, error = proceso.communicate(timeout=20)
+    except subprocess.TimeoutExpired:
+        os.killpg(proceso.pid, signal.SIGTERM)
+        proceso.communicate()
+        pytest.fail("api_local.sh no salió: armó un clúster")
+    return proceso.returncode, salida, error
+
+
+@pytest.fixture(scope="session")
+def api_local() -> Callable[..., tuple[int, str, str]]:
+    """El guion de la API local de los humos 024, 025 y 026, una sola copia para los tres (spec 026, SonarCloud)."""
+    return _correr_api_local
 
 
 def cargar_generador() -> ModuleType:

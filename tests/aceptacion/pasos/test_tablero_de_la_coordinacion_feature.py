@@ -31,15 +31,19 @@ scenarios("specs/011-historico-y-competencias/aceptacion/tablero_de_la_coordinac
 RUTA = "/api/tablero"
 NO_COORDINACION = "Esta página es de la Coordinación."
 CARRERA_MAL_FORMADA = "La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas."
+TOPE_DEL_CONTRATO = 4_000_000  # 4,0 MB del cuerpo serializado, sección 17.5 del contrato del Front (AD-439)
 DEMASIADAS = "El tablero supera el tamaño que el servidor puede entregar."
 CLAVES = {
-    "": "carrera carreras secciones filas",
+    # Cambio del 2026-12-17 (spec 026, sección 17.5 del contrato). La respuesta suma `indicadores` y cada fila suma `indicador`.
+    "": "carrera carreras secciones indicadores filas",
+    "indicadores": "carrera so pi so_descripcion pi_descripcion",
     "carrera": "codigo nombre",
     "carreras": "codigo nombre",
     "secciones": "periodo asignatura asignatura_nombre numero profesores",
-    "filas": "seccion carrera so pi estudiantes_por_nivel logrados calificados sin_evidencia nivel_esperado meta_pct "
-             "provisional competencias so_descripcion",
-    # Cambio del 2026-12-10 (spec 011, US-235). Cada fila suma so_descripcion y cada competencia suma nombre y so.
+    # Cambio del 2026-12-18 (spec 026, T805 y AD-447). La fila deja de traer so_descripcion, que desde el 2026-12-17 viaja en `indicadores`.
+    "filas": "seccion indicador carrera so pi estudiantes_por_nivel logrados calificados sin_evidencia nivel_esperado meta_pct "
+             "provisional competencias",
+    # Cambio del 2026-12-10 (spec 011, US-235). Cada competencia suma nombre y so. La fila sumó so_descripcion hasta el 2026-12-18.
     "competencias": "codigo estadio nombre so",
 }
 PERIODOS_DE_QUIMICA = ("2025-1", "2025-2", "2026-1")
@@ -73,6 +77,13 @@ def pedir(caso, correo=_DEL_CASO, **parametros):
         cliente = caso["clientes"][correo] = caso["api"].sesion(correo) if correo else caso["api"].cliente()
     caso["respuesta"] = cliente.get(RUTA, params=parametros)
     return caso["respuesta"]
+
+
+def cuerpo_pedido(caso):
+    """La respuesta 200 de GET /api/tablero con la cuenta del caso, sin dejarla como la respuesta del escenario."""
+    respuesta = caso["api"].sesion(caso["correo"]).get(RUTA)
+    assert respuesta.status_code == 200, respuesta.text
+    return respuesta
 
 
 def cuerpo(respuesta):
@@ -119,10 +130,12 @@ def semilla_del_profesor(caso):
     cargar_la_semilla(caso)
 
 
-@given("coordinador.quimica@example.invalid con la semilla y el tope bajado a 2 filas en la prueba")
+@given("coordinador.quimica@example.invalid con la semilla y el tope bajado a la mitad del tamaño de su respuesta en la prueba")
 def tope_bajado(caso, monkeypatch):
     semilla_de_quimica(caso)
-    monkeypatch.setattr(tablero, "TOPE_DE_FILAS", 2)
+    tamano = len(cuerpo_pedido(caso).content)
+    assert tamano > 2
+    monkeypatch.setattr(tablero, "TOPE_DE_BYTES", tamano // 2)
 
 
 # Cuando
@@ -207,10 +220,17 @@ def sin_la_704(caso):
     assert {f["seccion"] for f in datos["filas"]} == set(range(len(datos["secciones"])))
 
 
-@then("recibe 403 con «Esta página es de la Coordinación.» y sin secciones ni filas")
-def profesor_403(caso):
-    assert caso["respuesta"].status_code == 403
-    assert caso["respuesta"].json() == {"detail": NO_COORDINACION}
+@then("recibe 200 solo con la 701 de 2025-1, de 2025-2 y de 2026-1, sin 403 y sin nombres de profesores")
+def profesor_200(caso):
+    # Cambio del 2026-12-17 (spec 026, US-343). El profesor dictaba una sola sección, la 701, en cada periodo de la semilla.
+    respuesta = caso["respuesta"]
+    assert respuesta.status_code != 403 and NO_COORDINACION not in respuesta.text
+    datos = cuerpo(respuesta)
+    assert [(s["periodo"], s["asignatura"], s["numero"]) for s in datos["secciones"]] == [
+        ("2025-1", "5643", "701"), ("2025-2", "5643", "701"), ("2026-1", "5643", "701")]
+    assert all(s["profesores"] == [] for s in datos["secciones"])
+    assert datos["filas"] and {f["seccion"] for f in datos["filas"]} == {0, 1, 2}
+    assert "Profesor Inventado" not in respuesta.text
 
 
 @then("alguien sin sesión que pide GET /api/tablero recibe 401 y sin secciones ni filas")
@@ -227,7 +247,8 @@ def claves_cerradas(caso):
     comprobar_claves(datos, CLAVES[""])
     comprobar_claves(datos["carrera"], CLAVES["carrera"])
     assert datos["carreras"] and datos["secciones"] and datos["filas"]
-    for clave in ("carreras", "secciones", "filas"):
+    assert datos["indicadores"]
+    for clave in ("carreras", "secciones", "indicadores", "filas"):
         for elemento in datos[clave]:
             comprobar_claves(elemento, CLAVES[clave])
     for fila in datos["filas"]:
@@ -242,6 +263,7 @@ def nombres_solo_en_profesores(caso):
     datos = cuerpo(caso["respuesta"])
     assert any(s["profesores"] for s in datos["secciones"])
     resto = {"carrera": datos["carrera"], "carreras": datos["carreras"], "filas": datos["filas"],
+             "indicadores": datos["indicadores"],
              "secciones": [{k: v for k, v in s.items() if k != "profesores"} for s in datos["secciones"]]}
     assert "Profesor Inventado" not in json.dumps(resto, ensure_ascii=False)
 
@@ -289,15 +311,25 @@ def tope_413(caso):
     assert caso["respuesta"].json() == {"detail": DEMASIADAS}
 
 
-@then("con el tope en 8 filas, que es el número de filas de su alcance, recibe 200")
+@then("con el tope en el tamaño exacto de su respuesta recibe 200, y con un byte menos recibe 413")
 def tope_justo(caso, monkeypatch):
-    monkeypatch.setattr(tablero, "TOPE_DE_FILAS", 8)
-    assert len(cuerpo(pedir(caso))["filas"]) == 8
-    monkeypatch.setattr(tablero, "TOPE_DE_FILAS", 7)
+    # El cuerpo de 200 es el mismo en cada pedido, así que su tamaño es el del tope justo. Sin el tope bajado, mide el tamaño real.
+    monkeypatch.setattr(tablero, "TOPE_DE_BYTES", TOPE_DEL_CONTRATO)
+    tamano = len(cuerpo_pedido(caso).content)
+    monkeypatch.setattr(tablero, "TOPE_DE_BYTES", tamano)
+    justo = pedir(caso)
+    assert justo.status_code == 200 and len(justo.content) == tamano and len(cuerpo(justo)["filas"]) == 8
+    monkeypatch.setattr(tablero, "TOPE_DE_BYTES", tamano - 1)
     assert pedir(caso).status_code == 413
 
 
 # US-188, vectores de redondeo
+
+# Cambio del 2026-12-18 (spec 026, T786, FR-312 y AD-443). El archivo del Front exige porcentaje, en_meta y faltan_para_la_meta.
+# Los vectores de promedio y de porcentaje_de_secciones se retiraron con sus funciones, y si el archivo todavía los trae, el Back
+# los ignora.
+CLAVES_EXIGIDAS = {"porcentaje", "en_meta", "faltan_para_la_meta"}
+
 
 @given("`tests/tablero/vectores_redondeo.json` del Front")
 def vectores_del_front(caso):
@@ -307,54 +339,67 @@ def vectores_del_front(caso):
     ruta = Path(raiz) / "tests" / "tablero" / "vectores_redondeo.json"
     assert ruta.is_file(), f"el Front no trae {ruta}"
     caso["vectores"] = json.loads(ruta.read_text(encoding="utf-8"))
-    assert {"promedio", "porcentaje", "porcentaje_de_secciones", "en_meta"} <= caso["vectores"].keys()
+    assert CLAVES_EXIGIDAS <= caso["vectores"].keys()
 
 
 def _texto(valor):
     return None if valor is None else str(valor)
 
 
-@when("el Back calcula cada vector con ROUND(numeric) en PostgreSQL")
-def calcular_vectores(caso):
-    dueno, vectores = caso["api"].dueno, caso["vectores"]
-    calculado = {"promedio": [], "porcentaje": [], "porcentaje_de_secciones": [], "en_meta": []}
-    for v in vectores["promedio"]:
-        n1, n2, n3, n4 = v["estudiantes_por_nivel"]
-        # La misma expresión de _CIFRAS_POR_SECCION de abet_carga/resultados.py, la de la ruta 20.
-        [valor] = dueno.execute(
-            "SELECT ROUND(CAST(%(a)s + 2 * %(b)s + 3 * %(c)s + 4 * %(d)s AS numeric)"
-            " / NULLIF(CAST(%(a)s AS integer) + %(b)s + %(c)s + %(d)s, 0), 2)",
-            {"a": n1, "b": n2, "c": n3, "d": n4}).fetchone()
-        calculado["promedio"].append(_texto(valor))
+def faltan_del_back(vector):
+    """Lo que el Back espera para un vector de faltan_para_la_meta, calculado con la regla de BR-RESULTADOS-20 y sin el esperado."""
+    meta = None if vector["meta"] is None else Decimal(vector["meta"])
+    if vector["calificados"] == 0 or meta is None:
+        return None
+    return max(0, resultados.alumnos_para_la_meta(vector["calificados"], meta) - vector["logrados"])
+
+
+def calcular_vectores(dueno, vectores):
+    """Cada vector exigido del archivo calculado por el Back, con ROUND(numeric) en PostgreSQL."""
+    calculado = {}
     for v in vectores["porcentaje"]:
         [valor] = dueno.execute("SELECT ROUND(100.0 * CAST(%s AS integer) / NULLIF(CAST(%s AS integer), 0), 1)",
                                 (v["logrados"], v["calificados"])).fetchone()
-        calculado["porcentaje"].append(_texto(valor))
-    for v in vectores["porcentaje_de_secciones"]:
-        [valor] = dueno.execute("SELECT ROUND(100.0 * CAST(%s AS integer) / NULLIF(CAST(%s AS integer), 0), 2)",
-                                (v["aprobadas"], v["con_veredicto"])).fetchone()
-        calculado["porcentaje_de_secciones"].append(_texto(valor))
+        calculado.setdefault("porcentaje", []).append(_texto(valor))
     for v in vectores["en_meta"]:
         porcentaje = None if v["porcentaje"] is None else Decimal(v["porcentaje"])
         meta = None if v["meta"] is None else Decimal(v["meta"])
-        calculado["en_meta"].append(resultados.en_meta(porcentaje, meta))
-    caso["calculado"] = calculado
+        calculado.setdefault("en_meta", []).append(resultados.en_meta(porcentaje, meta))
+    calculado["faltan_para_la_meta"] = [faltan_del_back(v) for v in vectores["faltan_para_la_meta"]]
+    return calculado
 
 
-@then("cada promedio y cada porcentaje coinciden con el esperado del archivo")
-def promedios_y_porcentajes(caso):
-    for clave in ("promedio", "porcentaje"):
-        assert len(caso["calculado"][clave]) == len(caso["vectores"][clave]) > 0
-        for v, obtenido in zip(caso["vectores"][clave], caso["calculado"][clave], strict=True):
-            assert obtenido == v["esperado"], f"{clave} {v}: PostgreSQL da {obtenido}"
-
-
-@then("cada porcentaje de secciones y cada veredicto de la meta coinciden con el esperado del archivo")
-def secciones_y_meta(caso):
-    for clave in ("porcentaje_de_secciones", "en_meta"):
-        assert len(caso["calculado"][clave]) == len(caso["vectores"][clave]) > 0
-        for v, obtenido in zip(caso["vectores"][clave], caso["calculado"][clave], strict=True):
+def comparar_vectores(vectores, calculado, claves):
+    """Compara cada clave pedida que el archivo trae con lo calculado, y nombra el vector que no coincide."""
+    for clave in claves:
+        if clave not in vectores:
+            continue
+        assert len(calculado[clave]) == len(vectores[clave]) > 0, clave
+        for v, obtenido in zip(vectores[clave], calculado[clave], strict=True):
             assert obtenido == v["esperado"], f"{clave} {v}: el Back da {obtenido}"
+
+
+@when("el Back calcula cada vector con ROUND(numeric) en PostgreSQL")
+def calcular(caso):
+    caso["calculado"] = calcular_vectores(caso["api"].dueno, caso["vectores"])
+
+
+# Cambio del 2026-12-18 (spec 026, T821, AD-443 y FR-312). Los pasos decían «cada promedio y cada porcentaje coinciden…» y «cada porcentaje de
+# secciones y cada veredicto de la meta coinciden…». Pasaban ("promedio", "porcentaje") y ("porcentaje_de_secciones", "en_meta"), pero en la
+# práctica solo corrían porcentaje y en_meta, porque el archivo del Front ya no traía las otras claves. Ahora dicen lo que comparan.
+@then("cada porcentaje coincide con el esperado del archivo")
+def porcentajes(caso):
+    comparar_vectores(caso["vectores"], caso["calculado"], ("porcentaje",))
+
+
+@then("cada veredicto de la meta coincide con el esperado del archivo")
+def veredictos_de_la_meta(caso):
+    comparar_vectores(caso["vectores"], caso["calculado"], ("en_meta",))
+
+
+@then("cada faltante para la meta coincide con el que da el Back con alumnos_para_la_meta")
+def faltantes_de_la_meta(caso):
+    comparar_vectores(caso["vectores"], caso["calculado"], ("faltan_para_la_meta",))
 
 
 # US-189, competencias y estadío

@@ -38,7 +38,8 @@ pantalla P6 y el R-17 de una carga deciden la meta con la misma regla.
    BR-RESULTADOS-18). Da una fila por carga PUBLICADA y PI de las secciones dadas, con los conteos de abet.v_r17_por_pi y la
    competencia y el estadío de la carrera de la carga, y no suma ni redondea nada: P8, P9 y P10 suman en el navegador con los
    redondeos de PostgreSQL que prueban los vectores compartidos del Front (AD-241). carreras_por_codigo() y
-   carreras_de_las_cargas() dan el código y el nombre de las carreras del selector.
+   carreras_de_las_cargas() dan el código y el nombre de las carreras del selector. armar_indicadores() (spec 026, AD-438) arma las
+   entradas de `indicadores` de la ruta, con la descripción de cada SO y de cada PI una sola vez, y da a cada fila su posición.
 """
 
 from __future__ import annotations
@@ -304,6 +305,11 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
 # cuyo SO incluye el del PI y que la asignatura tiene en abet.asignatura_competencia, en orden de código, y la lista queda
 # vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60). La meta y el nivel esperado son los de la vista, que solo
 # toma los parámetros DEFINIDO del conjunto de reglas de la carga, como las consultas de la ruta 20.
+# Cambio del 2026-12-17 (spec 026, T784 y AD-438). Cada fila suma la versión del catálogo vigente de la carrera de su carga en el periodo
+# de su sección y la descripción de su PI en esa versión, que armar_indicadores() lleva a `indicadores` y quita de la fila. so_descripcion
+# y pi_descripcion salen de los mismos LEFT JOIN, que dan a lo más una fila (clave de vigencia por periodo y carrera, y únicos de so y pi
+# por versión), y quedan en None si la carrera no tiene vigencia ese periodo.
+# Cambio del 2026-12-18 (spec 026, T805 y AD-447). so_descripcion también sale de la fila y queda solo en `indicadores`.
 # Cambio del 2026-12-10 (spec 011, US-235). Cada competencia suma su nombre y los números de todos los SO a los que aporta en
 # abet.competencia_so de esa versión de catálogo, ascendentes, y cada fila suma la descripción del SO de la fila en la misma
 # versión. Una competencia sin fila en competencia_so no entra a la lista, porque el filtro por el SO del PI la excluye, así
@@ -329,14 +335,14 @@ SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2,
                                                     AND ac.catalogo_version_id = vig.catalogo_version_id
                                                     AND ac.asignatura_id = s.asignatura_id
                  WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias,
-       (SELECT so_f.descripcion
-        FROM abet.catalogo_vigencia vig_f
-        JOIN abet.so so_f ON so_f.catalogo_version_id = vig_f.catalogo_version_id AND so_f.numero = v.so
-        WHERE vig_f.periodo_id = s.periodo_id AND vig_f.carrera_id = c.carrera_id) AS so_descripcion
+       vf.catalogo_version_id, sf.descripcion AS so_descripcion, pf.descripcion AS pi_descripcion
 FROM abet.carga c
 JOIN abet.seccion s    ON s.seccion_id = c.seccion_id
 JOIN abet.carrera ca   ON ca.carrera_id = c.carrera_id
 JOIN abet.v_r17_por_pi v ON v.carga_id = c.carga_id
+LEFT JOIN abet.catalogo_vigencia vf ON vf.periodo_id = s.periodo_id AND vf.carrera_id = c.carrera_id
+LEFT JOIN abet.so sf ON sf.catalogo_version_id = vf.catalogo_version_id AND sf.numero = v.so
+LEFT JOIN abet.pi pf ON pf.catalogo_version_id = vf.catalogo_version_id AND pf.codigo = v.pi
 WHERE c.seccion_id = ANY(CAST(%(secciones)s AS int[])) AND c.estado = 'PUBLICADA'
   AND (CAST(%(carrera)s AS text) IS NULL OR ca.codigo = %(carrera)s)
 LIMIT %(limite)s
@@ -358,8 +364,10 @@ def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carre
 
     Cada fila trae el seccion_id de la sección, que la ruta cambia por su posición en la lista de secciones, y no trae
     ningún otro identificador. Una carga que no está PUBLICADA no da fila. carrera, si viene, deja solo las cargas de esa
-    carrera. Cada competencia trae codigo, estadio, nombre y so, la lista ascendente de los SO a los que aporta, y cada fila
-    trae so_descripcion, la descripción de su SO en el catálogo vigente de su carrera (spec 011, US-235).
+    carrera. Cada competencia trae codigo, estadio, nombre y so, la lista ascendente de los SO a los que aporta. Cada fila trae
+    so_descripcion, la descripción de su SO en el catálogo vigente de su carrera (spec 011, US-235), además de catalogo_version_id y
+    pi_descripcion (spec 026), y la ruta pasa las tres por armar_indicadores() antes de responder: ninguna llega a la respuesta como
+    clave de la fila (spec 026, T805 y AD-447, que retiran filas[].so_descripcion).
     logrados es n_esperado_o_superior de la vista y queda en None sin nivel esperado, calificados es n_total menos
     n_sin_evidencia, y meta_pct sale con un decimal o en None si la meta no está DEFINIDO. El orden de las filas es de la
     ruta. Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, sin escribir.
@@ -376,7 +384,32 @@ def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carre
         "sin_evidencia": f["n_sin_evidencia"], "nivel_esperado": f["nivel_esperado"],
         "meta_pct": cifra(f["meta_logro_pct"]), "provisional": bool(f["provisional"]),
         "competencias": f["competencias"], "so_descripcion": f["so_descripcion"],
+        "catalogo_version_id": f["catalogo_version_id"], "pi_descripcion": f["pi_descripcion"],
     } for f in filas]
+
+
+def armar_indicadores(filas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Las entradas de `indicadores` de la ruta 28 y la posición de cada fila en ellas (spec 026, T784, AD-438 y FR-310).
+
+    Hay una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI de las filas, con la lista cerrada carrera, so,
+    pi, so_descripcion y pi_descripcion, en orden estable de carrera, SO y PI numérico y, a igual código, de versión (la más antigua
+    primero y la sin vigencia al final). Cambia cada fila en su lugar: le pone `indicador`, la posición de su entrada desde 0, y le quita
+    catalogo_version_id, so_descripcion y pi_descripcion, que no son claves de la fila (so_descripcion salió el 2026-12-18, cuarto PR de AD-447).
+    """
+    entradas: dict[tuple[str, int | None, int, str], dict[str, Any]] = {}
+    claves = []
+    for fila in filas:
+        clave = (fila["carrera"], fila.pop("catalogo_version_id"), fila["so"], fila["pi"])
+        descripcion_del_pi = fila.pop("pi_descripcion")
+        descripcion_del_so = fila.pop("so_descripcion")
+        claves.append(clave)
+        entradas.setdefault(clave, {"carrera": fila["carrera"], "so": fila["so"], "pi": fila["pi"],
+                                    "so_descripcion": descripcion_del_so, "pi_descripcion": descripcion_del_pi})
+    orden = sorted(entradas, key=lambda k: (k[0], k[2], orden_de_pi(k[3]), k[1] is None, k[1] or 0))
+    posicion = {clave: i for i, clave in enumerate(orden)}
+    for fila, clave in zip(filas, claves, strict=True):
+        fila["indicador"] = posicion[clave]
+    return [entradas[clave] for clave in orden]
 
 
 def carreras_por_codigo(conexion: Connection[Any], codigos: Sequence[str]) -> list[dict[str, str]]:

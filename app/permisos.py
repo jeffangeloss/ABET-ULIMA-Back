@@ -23,6 +23,10 @@ docente_seccion fuera del alcance no da escritura ni lectura. secciones_donde_su
 puede_ver_avance() deja leer la ruta 17 solo a una cuenta activa con rol COORDINADOR (BR-ACCESO-12) y no da secciones
 nuevas, porque las del avance son las de secciones_visibles() (BR-AVANCE-02).
 
+Desde la spec 026 (AD-436), puede_ver_tablero() deja leer la ruta 28 a una cuenta activa PROFESOR o COORDINADOR y la usa solo
+app/rutas/tablero.py. El PROFESOR recibe lo que alcanza _ALCANCE, sus secciones de acceso.docente_seccion, y puede_ver_avance() no
+cambia, así que las rutas 17, 19 a 22 y 29 siguen en 403 para él.
+
 Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cuyo R-18 escribe la cuenta en un periodo, con
 la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
 
@@ -144,6 +148,9 @@ ORDER BY a.codigo
 """
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
+# Spec 026 (AD-436). El guardián de la ruta 28 deja pasar también al PROFESOR activo.
+_TABLERO_ACTIVO = ("SELECT 1 FROM acceso.usuario_autorizado"
+                   " WHERE usuario_id = %s AND activo AND rol IN ('PROFESOR', 'COORDINADOR')")
 
 
 @dataclass(frozen=True)
@@ -201,6 +208,16 @@ def puede_ver_avance(conexion: Connection[Any], usuario_id: int) -> bool:
     """Si el usuario lee el avance de la ruta 17, solo una cuenta activa con rol COORDINADOR (BR-ACCESO-12)."""
     with conexion.transaction():
         return conexion.execute(_COORDINACION_ACTIVA, (usuario_id,)).fetchone() is not None
+
+
+def puede_ver_tablero(conexion: Connection[Any], usuario_id: int) -> bool:
+    """Si el usuario lee la ruta 28, una cuenta activa con rol PROFESOR o COORDINADOR (spec 026, AD-436 y FR-308).
+
+    La usa solo app/rutas/tablero.py. No amplía puede_ver_avance(), que sigue cerrado al PROFESOR en las rutas 17, 19 a 22 y 29, y no
+    da secciones: las del tablero son las de secciones_visibles_en_periodos(), que para el PROFESOR son las suyas.
+    """
+    with conexion.transaction():
+        return conexion.execute(_TABLERO_ACTIVO, (usuario_id,)).fetchone() is not None
 
 
 def puede_subir(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:

@@ -19,7 +19,7 @@ La enmienda del 2026-12-09 continúa la numeración. Las historias nuevas son US
 
 Siglas y términos. Las de las specs 001 a 010 valen aquí. El indicador de desempeño (performance indicator, PI) y el resultado del estudiante (student outcome, SO) conservan su sentido. «Nivel esperado o superior» nombra lo que el tablero llama «Aprobados» o «3-4». Una «medición» es el nivel de un estudiante en un PI de una carga PUBLICADA (`uq_medicion` sobre carga, PI y estudiante), y es la unidad de P10. El «estadío» es el nivel de la asignatura en la malla para una competencia (INICIAL, REFUERZO o LOGRADO de `abet.asignatura_competencia`), que el tablero llama «Nivel Asignatura».
 
-Los escenarios viven en `specs/011-historico-y-competencias/aceptacion/`, en español (`# language: es`), en tres archivos. `tablero_de_la_coordinacion.feature` contiene US-187, US-189 y el escenario de PostgreSQL de US-188, `pantallas_del_tablero.feature` US-180 a US-186 y los demás escenarios de US-188, y `datos_de_demostracion.feature` US-105 a US-108. Cambio del 2026-12-10: `leyenda_de_competencias.feature` suma US-235 con 6 escenarios, 5 en pytest-bdd y 1 en Vitest, y son cuatro archivos vigentes. Los cuatro archivos de la primera forma (`evolucion_del_curso.feature`, `pantalla_evolucion_del_curso.feature`, `competencias_por_estadio.feature` y `pantalla_competencias.feature`) se borran con US-100 a US-104. La revisión por refutación está en `revision-historias.md`.
+Los escenarios viven en `specs/011-historico-y-competencias/aceptacion/`, en español (`# language: es`), en tres archivos. `tablero_de_la_coordinacion.feature` contiene US-187, US-189 y el escenario de PostgreSQL de US-188, `pantallas_del_tablero.feature` US-180 a US-185 (y US-186 hasta su retiro del 2026-12-18, spec 026) y los demás escenarios de US-188, y `datos_de_demostracion.feature` US-105 a US-108. Cambio del 2026-12-10: `leyenda_de_competencias.feature` suma US-235 con 6 escenarios, 5 en pytest-bdd y 1 en Vitest, y son cuatro archivos vigentes. Los cuatro archivos de la primera forma (`evolucion_del_curso.feature`, `pantalla_evolucion_del_curso.feature`, `competencias_por_estadio.feature` y `pantalla_competencias.feature`) se borran con US-100 a US-104. La revisión por refutación está en `revision-historias.md`.
 
 ## Datos inventados de la demostración
 
@@ -440,9 +440,9 @@ La coordinación de Química General abre P8 y ve, con las cifras de su curso, l
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **P8 escribe las tarjetas, la torta y la barra al 100 % con las cifras del curso** (Vitest), con la semilla de 2026-1.
-2. **P8 conserva el R-18 y la franja provisional sobre el lienzo** (Vitest), con el botón «Descargar el R-18 del curso (propuesta)» y ningún visual que repita la franja.
-3. **P8 apila sus visuales a 375 px sin desplazar la página de lado** (Playwright).
+1. **dibuja la tarjeta, los PI y los profesores con sus secciones debajo, con los mosaicos de profesor y de sección** (Vitest), con la semilla de ocho secciones y cuatro profesores de la coordinación del curso. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «P8 escribe las tarjetas, la torta y la barra al 100 % con las cifras del curso», con la semilla de 2026-1. Salieron «Promedio Nota», «% Profesores Aprobados», la torta y la barra al 100 % (AD-443).)
+2. **conserva la entrada al R-18 y la franja provisional, una sola vez y fuera del lienzo** (Vitest), con el botón «Ver el R-18 del curso» y ninguna pieza que repita la franja. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo».)
+3. **P8 apila sus visuales a 375 px sin desplazar la página de lado** (Playwright). (Contenido enmendado el 2026-12-18 por la spec 026, T805. Antes: la tabla y el gráfico de columnas se desplazaban dentro de su región, y ahora salieron y el riel se cierra detrás del botón «Filtros». El humo de Playwright se pone al día en T822.)
 
 ---
 
@@ -459,10 +459,10 @@ La coordinación ve en P8 qué profesor dicta cada sección, con su promedio y s
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **La tabla de P8 ordena por profesor descendente y colorea el porcentaje con la meta** (Vitest), con «En la meta» o «Debajo de la meta» escrito en cada color.
-2. **El gráfico de columnas ordena a los profesores por su promedio** (Vitest), con «Promedio de CALIFICACIÓN» y el subtítulo «por PROFESOR y PI».
-3. **Una sección sin profesor y una con dos profesores se nombran como en el tablero** (Vitest), con «(En blanco)» y los dos nombres separados por coma.
-4. **Una sección sin meta definida va sin color** (Vitest), con el texto «Sin meta definida».
+1. ~~**La tabla de P8 ordena por profesor descendente y colorea el porcentaje con la meta**~~ (Retirado el 2026-12-18 por la spec 026, AD-443: la tabla con fila Total salió de P8. Lo reemplazan los escenarios de `specs/026-tablero-por-rol/aceptacion/curso_con_varios_profesores.feature`, US-348.)
+2. ~~**El gráfico de columnas ordena a los profesores por su promedio**~~ (Retirado el 2026-12-18 por la spec 026, AD-443: el gráfico de columnas y el promedio salieron de P8. Lo reemplaza «Por profesor y sección» de US-348.)
+3. **una sección sin profesor es el grupo «Sin profesor asignado» y la compartida cuenta con cada uno de sus dos profesores (AD-441)** (Vitest), con «(En blanco)» en el mosaico «PROFESOR» y la sección compartida debajo de cada uno de sus dos profesores. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Una sección sin profesor y una con dos profesores se nombran como en el tablero», con los dos nombres separados por coma.)
+4. ~~**Una sección sin meta definida va sin color**~~ (Retirado el 2026-12-18 por la spec 026, AD-443 y AD-445: el color de la celda salió con la tabla. Lo reemplaza «Con metas distintas la tarjeta lo dice y no dibuja marca ni estado» de `curso_con_varios_profesores.feature`.)
 
 ---
 
@@ -479,9 +479,9 @@ La coordinación abre P9 y ve el promedio de la calificación y los alumnos apro
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **El área del promedio y las líneas de aprobados recorren los periodos** (Vitest), sin elegir año ni ciclo.
-2. **Elegir un profesor deja solo sus secciones en los dos gráficos** (Vitest), con `aria-pressed` verdadero en su mosaico.
-3. **P9 muestra solo los segmentadores y los dos gráficos del tablero** (Vitest), sin tabla de secciones ni barras.
+1. **de la coordinación del curso dibuja un gráfico pequeño por profesor con la misma escala** (Vitest), sin elegir año ni ciclo. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «El área del promedio y las líneas de aprobados recorren los periodos». El área y las líneas salieron con AD-443.)
+2. **con un profesor elegido la pieza pasa de los gráficos pequeños a una línea del curso con su título** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Elegir un profesor deja solo sus secciones en los dos gráficos», con `aria-pressed` verdadero en su mosaico.)
+3. **sin ningún gráfico viejo: ni área, ni líneas de aprobados, ni tabla de secciones (lo que no debe pasar)** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «P9 muestra solo los segmentadores y los dos gráficos del tablero». Los mosaicos de P9 dependen ahora de la vista y ninguna trae «Competencia» (J-209).)
 
 ---
 
@@ -498,8 +498,8 @@ La coordinación de Ambiental abre P10 y ve, por competencia y nivel de la asign
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **La tabla de P10 ordena por porcentaje y colorea según el rango** (Vitest), con el corte en 84,0 y solo 90,0 % en el tramo alto.
-2. **Las barras de secciones ponen primero el periodo con más secciones aprobadas** (Vitest), con 2026-2 antes que 2024-2 en las barras de secciones y en la barra al 100 %.
+1. **elegir una competencia deja su fila, con el título de una sola fila, y el contexto cuenta lo elegido** (Vitest), con «Refuerzo, G4 Trabajo colaborativo» en 73,3 %. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «La tabla de P10 ordena por porcentaje y colorea según el rango», con el corte en 84,0. La tabla salió con AD-443.)
+2. **elegir un periodo deja solo lo medido en él: 2024-2 trae la 450002 con 9 de 15, que es 60,0 %** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Las barras de secciones ponen primero el periodo con más secciones aprobadas». Las barras por periodo salieron con AD-443.)
 
 ---
 
@@ -516,10 +516,10 @@ La coordinación acota P8, P9 y P10 con segmentadores como los de Power BI, y ca
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **Un segmentador muestra solo los valores que dejan los demás** (Vitest).
-2. **Lo elegido que deja de encajar sigue visible y deja los visuales sin datos** (Vitest), con «No hay datos para lo elegido.» en cada gráfico.
-3. **Ctrl con clic suma un mosaico y un clic en el único elegido vuelve a todos** (Vitest).
-4. **Un valor que falta se muestra (En blanco)** (Vitest), con 5643 de IND-2026 sin competencias (D-60).
+1. **un mosaico muestra solo los valores que dejan los demás, y el de profesor sale del riel cuando queda uno solo (AD-441)** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Un segmentador muestra solo los valores que dejan los demás».)
+2. **lo elegido que deja de encajar sigue visible y deja el vacío una sola vez** (Vitest), con «No hay datos para lo elegido.» una vez en el lienzo y ninguna pieza (AD-446). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Lo elegido que deja de encajar sigue visible y deja los visuales sin datos», con el texto en cada gráfico.)
+3. **Ctrl con clic suma un mosaico y un clic en el único elegido vuelve a todos, y la tarjeta sigue lo elegido** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Ctrl con clic suma un mosaico y un clic en el único elegido vuelve a todos».)
+4. **una fila sin competencias es una entrada con competencia y nivel «(En blanco)»** (Vitest), con 5643 de IND-2026 sin competencias (D-60). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Un valor que falta se muestra (En blanco)».)
 
 ---
 
@@ -536,12 +536,14 @@ La coordinación marca un año para elegir sus ciclos y desmarca un ciclo para d
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **Marcar un año elige sus ciclos y desmarcar un ciclo deja el otro** (Vitest), con el cuadrito del año en `mixed`.
+1. **marcar un año elige sus ciclos y desmarcar un ciclo deja el otro** (Vitest), con el cuadrito del año en `mixed`. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Marcar un año elige sus ciclos y desmarcar un ciclo deja el otro», con la inicial en mayúscula, como la prueba del Front.)
 2. **P8 nace con el periodo de la cabecera elegido** (Vitest).
 
 ---
 
 ### US-186: Segmentador de texto de competencia en P9 (Priority: P2)
+
+> **Retirada el 2026-12-18, spec 026 (T805, J-209 y AD-449).** Ninguna vista de P9 trae el mosaico «Competencia», según la tabla «Qué ve cada cuenta» de `design-system/abet-ulima/pages/tableros.md` del Front, así que no queda segmentador de texto en el tablero. El texto de abajo es el vigente hasta esa fecha y se conserva como registro, y su escenario sale de `pantallas_del_tablero.feature`.
 
 La coordinación escribe parte del código de una competencia y P9 suma solo las filas que la contienen.
 
@@ -554,7 +556,7 @@ La coordinación escribe parte del código de una competencia y P9 suma solo las
 
 **Acceptance Scenarios** (`specs/011-historico-y-competencias/aceptacion/pantallas_del_tablero.feature`):
 
-1. **El texto filtra por la competencia que contiene lo escrito** (Vitest), con la región `aria-live` que dice «1 fila».
+1. ~~**El texto filtra por la competencia que contiene lo escrito**~~ (Retirado el 2026-12-18 por la spec 026, J-209 y AD-449: ninguna vista de P9 trae el mosaico «Competencia», según la tabla «Qué ve cada cuenta» de `design-system/abet-ulima/pages/tableros.md` del Front. El Front retiró sus pruebas.)
 
 ---
 
@@ -574,9 +576,9 @@ Como coordinación, quiero que P8 diga el nombre de cada competencia y el Studen
 1. **Cada competencia de una fila trae su nombre y el SO al que aporta**, con G3 en el SO 3 y G4 en el SO 5.
 2. **Una competencia que aporta a dos SO trae los dos en orden ascendente**, con G4 en [3, 5].
 3. **Una competencia sin SO no sale en ninguna fila y ninguna lista de SO sale vacía**, con G2 asignada a 6511.
-4. **Cada fila trae la descripción del SO de su catálogo**, la del SO 3 y la del SO 5 de AMB-2026.
+4. **Cada indicador trae la descripción del SO de su catálogo**, la del SO 3 y la del SO 5 de AMB-2026. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «Cada fila trae la descripción del SO de su catálogo», cuando `so_descripcion` viajaba en cada fila.)
 5. **La descripción del SO es la de la versión de catálogo de la carrera de la carga**, la del SO 6 de IND-2026 y no la de AMB-2026.
-6. **P8 muestra una leyenda con el nombre y el SO de cada competencia fuera del lienzo** (Vitest).
+6. **escribe una definición por competencia del segmentador, con su SO y su descripción** (Vitest). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «P8 muestra una leyenda con el nombre y el SO de cada competencia fuera del lienzo».)
 
 ---
 
@@ -595,7 +597,7 @@ La coordinación recibe una fila por PI de cada carga publicada de su alcance, c
 
 1. **La coordinación recibe una fila por PI de cada carga publicada de su alcance**, con la 701 en [0, 0, 3, 2], 5 logrados, 5 calificados, nivel esperado 3, meta 80.0 y provisional.
 2. **Los periodos anteriores entran en la misma respuesta**, con 2025-1, 2025-2 y 2026-1 en `secciones`.
-3. **El profesor recibe 403 y sin sesión la ruta del tablero responde 401.**
+3. **El profesor recibe solo sus secciones y sin sesión la ruta del tablero responde 401.** (Título enmendado el 2026-12-18 por la spec 026, US-343. Antes: «El profesor recibe 403 y sin sesión la ruta del tablero responde 401».)
 4. **La respuesta del tablero trae solo las claves de su lista cerrada y no se guarda**, con `Cache-Control` en `no-store`.
 5. **Una carrera mal formada recibe 422 y una fuera del alcance recibe listas vacías.**
 6. **Más filas que el tope responden 413**, con el tope bajado a 2 filas en la prueba.
@@ -615,10 +617,10 @@ Las cifras que P8, P9 y P10 calculan en el navegador coinciden con las que Postg
 
 **Acceptance Scenarios**:
 
-1. **El promedio se redondea a dos decimales con la mitad hacia arriba** (Vitest, `pantallas_del_tablero.feature`).
-2. **El porcentaje sale de sumar logrados y calificados** (Vitest, `pantallas_del_tablero.feature`), con 80,6 % para 25 de 31 y 81,3 % para 13 de 16.
+1. **una sección con 13 de 16 sale con 81,3 %, la mitad hacia arriba, y no con 81,2 %** (Vitest, `pantallas_del_tablero.feature`). (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «El promedio se redondea a dos decimales con la mitad hacia arriba», con 199 estudiantes en el nivel 1 y 1 en el nivel 2 en «1,01». «Promedio Nota» salió de P8 (AD-443), y los vectores de promedio siguen en `tests/tablero/vectores_redondeo.json`.)
+2. **el porcentaje sale de sumar logrados y calificados, no de promediar los porcentajes de las secciones** (Vitest, `pantallas_del_tablero.feature`), con 80,6 % para 25 de 31 en la tarjeta. (Título enmendado el 2026-12-18 por la spec 026, T805. Antes: «El porcentaje sale de sumar logrados y calificados», con la fila Total y el 81,3 % de la 705, que ahora es el escenario 1.)
 3. **Los vectores de redondeo dan lo mismo en Vitest y en PostgreSQL** (pytest-bdd, `tablero_de_la_coordinacion.feature`).
-4. **Las cifras de P8 coinciden con la ruta 20 y el porcentaje de cada sección con su R-17** (Playwright, `pantallas_del_tablero.feature`), con 3.07 y 80.0 en el PI 6.1.
+4. **Las cifras de P8 coinciden con la ruta 20 y el porcentaje de cada sección con su R-17** (Playwright, `pantallas_del_tablero.feature`), con 80.0 en el PI 6.1. (Contenido enmendado el 2026-12-18 por la spec 026, T805. Antes: 3.07 y 80.0. El promedio salió de P8 y el humo se pone al día en T822.)
 
 ---
 
@@ -705,8 +707,9 @@ Casos límite de la enmienda del 2026-12-09.
 - **FR-025** P9 dibuja el gráfico de área del promedio y el de líneas de aprobados y desaprobados, con los periodos ordenados por su primera medida de mayor a menor y el desempate por año y ciclo. No trae tabla de secciones ni barras.
 - **FR-026** P10 dibuja el área, las barras de secciones aprobadas y no aprobadas, la barra al 100 % y la tabla de secciones con su fila Total. La tabla ordena por porcentaje descendente y colorea con el corte del mínimo más el 80 % de la diferencia, con todas las filas en el tramo alto si el rango es 0, sin color si el porcentaje es nulo, y escribe el veredicto de la meta aparte (AD-244). Solo la cuenta COORDINADOR con alcance CARRERA la ve.
 - **FR-027** P8, P9 y P10 usan todo el ancho del contenedor, que desde la enmienda del 2026-12-10 mide hasta 1920 px en todas las pantallas, con las demás en una columna de `max-w-3xl` alineada a la izquierda, centrada desde el cambio del 2026-12-10 de la spec 021 (J-162). Desde 1180 px de ancho el lienzo es una caja 16:9 con cada visual en porcentajes de su caja del `.pbix`, y por debajo es una columna, sin escalar el texto, que se fija en píxeles y no baja de 12 px (AD-243). Los colores son los tokens `tablero-*` con sus pares probados en `estilos.ts`, y la serie dos conserva su relleno #D2B04C con un borde de 1 px #8C6D1F. Los títulos son los de Power BI en español y el formato de cada medida sigue la tabla de la sección 5 de `tableros.md` (AD-246). Cada gráfico es un `svg` con `role="img"` y una tabla `sr-only` con sus cifras, ningún estado depende solo del color y nada se anima. Con un solo periodo, el área y las líneas dibujan solo sus marcadores. J-114 sigue vigente, con SVG dibujado en el Front sin dependencias nuevas.
+- **Cambio del 2026-12-17 (spec 026).** FR-024, FR-025 y FR-026 dejan de regir P8, P9 y P10, que arman las piezas de la vista de cada cuenta según `specs/026-tablero-por-rol/spec.md` (FR-313 a FR-322) y BR-RESULTADOS-23 a 25. FR-021, FR-022, FR-023 y FR-027 siguen, salvo el promedio y el porcentaje de secciones de FR-021, que salen con sus medidas (AD-443 de la spec 026).
 - **FR-028** La §17 del contrato del Front describe la ruta 28 con su lista cerrada y un ejemplo inventado, y su sección 17.3 describe cómo suma el Front. ADR-011 registra la decisión y reemplaza los diseños `p9-evolucion.md` y `p10-competencias.md` por `tableros.md`. Las rutas 23 a 25, `profesor_valido()` y sus pruebas se retiran antes de publicarse, `profesores_por_seccion()` de `app/evolucion.py` se conserva, y las rutas 20 y 21 siguen publicadas (AD-245).
-- **FR-109** Cambio del 2026-12-10 (US-235, AD-306). Cada elemento de `competencias` de una fila de la ruta 28 trae `codigo`, `estadio`, `nombre` (`abet.competencia.nombre`) y `so`, la lista de enteros de todos los SO de `abet.competencia_so` de esa competencia en la misma versión de catálogo, ascendentes y `[]` si no hubiera ninguno. Cada fila trae `so_descripcion`, la `abet.so.descripcion` del SO de la fila en la versión de catálogo vigente de la carrera de su carga. La lista cerrada de la fila pasa a 13 claves y la de la competencia a 4 (BR-RESULTADOS-22).
+- **FR-109** Cambio del 2026-12-10 (US-235, AD-306). Cada elemento de `competencias` de una fila de la ruta 28 trae `codigo`, `estadio`, `nombre` (`abet.competencia.nombre`) y `so`, la lista de enteros de todos los SO de `abet.competencia_so` de esa competencia en la misma versión de catálogo, ascendentes y `[]` si no hubiera ninguno. Cada fila trae `so_descripcion`, la `abet.so.descripcion` del SO de la fila en la versión de catálogo vigente de la carrera de su carga. La lista cerrada de la fila pasa a 13 claves y la de la competencia a 4 (BR-RESULTADOS-22). Cambio del 2026-12-18 (spec 026, T805 y AD-447). La fila deja de traer `so_descripcion`, que viaja solo en `indicadores[]`, y su lista cerrada pasa de 14 a 13 claves con `seccion` e `indicador`.
 - **FR-130** Cambio del 2026-12-10 (US-235, J-159). P8 muestra debajo del lienzo una leyenda de competencias con el código, el nombre y los SO de cada competencia que traen sus filas, sin cambiar ninguna tarjeta, gráfico ni tabla del lienzo, que sigue idéntico al .pbix (FR-024).
 
 ## Success Criteria *(mandatory)*

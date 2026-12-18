@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-17
-- **Rama de trabajo**: `docs/025-singular-de-seccion`, desde `develop` 9084e99
-- **Versión publicada**: 0.19.0 del Back en Production desde el 2026-12-15 23:58 (eee119e, PR #177 develop→main fusionado a las 23:57, tag y Release `v0.19.0`), con el Front 0.19.0 (2908d0d, PR #163, Release `v0.19.0`) desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.18.0 (35870db, PR #173) desde el 2026-12-15 15:33
-- **Último cambio**: J-206 y J-207 de la spec 025, «sección» en singular cuando un curso tiene una sola sección, con dos escenarios nuevos y T703, entrada del 2026-12-17 07:36. Antes: versión 0.20.0 del Back con su CHANGELOG (parte del Back de T712 de la spec 025), entrada del 2026-12-17 03:37, fusionada con el PR #181 a las 04:05. Antes: Back de la entrega 1 de la spec 025 (T630 a T635: `coordina_en_periodo_vigente` en las rutas 1, 2 y 27, `r17` y `cambios_sin_declarar` en la ruta 4 y `--humo-025`), entrada del 2026-12-17 02:39, fusionada con el PR #180 a las 03:05. Antes: spec 025 «Mi siguiente paso» para aprobación (entrada del 2026-12-17 01:01, aprobada con la fusión del PR #179 a las 01:45). Antes: cierre de la enmienda de J-196 y registro de la 0.19.0 en Production (entrada del 2026-12-16 00:00)
-- **En curso**: la entrega 1 de la spec 025, la llegada «Mi siguiente paso» (V7) que Jefferson eligió el 2026-12-16 a las 23:58 («Elijo la V7, pasemos a producción»). El Back está en `develop` desde el PR #180 y este PR le pone la versión 0.20.0; el Front (T640 a T649) se construye en `feat/025-mi-siguiente-paso` del Front
-- **Siguiente paso**: el Front de la entrega 1 (T640 a T649), el humo `humo_025.spec.ts` (T700) y la medición de los cinco perfiles (T701) sobre `--humo-025`, la versión 0.20.0 del Front y la publicación de los dos repos (T715 y T716), con el Back publicado antes que las pantallas del Front, y el cierre con `audit.md` (T710). Después, la entrega 2 (T720 a T750) con V1_22. D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
+- **Fecha**: 2026-12-18
+- **Rama de trabajo**: `chore/026-version-0210`, desde `develop` f55427b
+- **Versión publicada**: 0.20.0 del Back en Production desde el 2026-12-17 09:27 (b1ff244, PR #183 develop→main fusionado a las 09:26, tag y Release `v0.20.0`), con el Front 0.20.0 (e8cdb95, PR #167, Release `v0.20.0`) desde el 2026-12-17 09:28, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.19.0 (eee119e, PR #177) desde el 2026-12-15 23:58
+- **Último cambio**: audit.md de la spec 026, la Verification de las reglas de T775 y la versión 0.21.0, T830 a T832 (entrada del 2026-12-18 12:14). Antes: una sola copia del ayudante de api_local.sh en los humos, por la duplicación que vio SonarCloud en el PR #188 (entrada del 2026-12-18 11:38). Antes: el retiro de filas[].so_descripcion, el humo de la 026 y los textos de los dos jueces a ciegas, T805 y T815 de la spec 026 (entrada del 2026-12-18 11:33). Antes: la ruta 28 para el profesor, con indicadores y tope en bytes de la spec 026, T781 a T787 (entrada del 2026-12-18 06:37). Antes: la spec 026 «Tablero por rol» para aprobación, entrada del 2026-12-18 00:34. Antes: J-207 y J-208 de la spec 025 cerradas por Jefferson, entrada del 2026-12-17 15:26. Antes: cierre de la entrega 1 de la spec 025, con `audit.md`, J-208, las enmiendas de US-226 de la 020 y del camino de P2 de la 008, y la Verification de BR-ACCESO-29 y BR-PERIODO-09, entrada del 2026-12-17 09:28. Antes: J-206 y J-207 de la spec 025, entrada del 2026-12-17 07:36
+- **En curso**: la publicación de la 0.21.0 con la spec 026 «Tablero por rol» (T840 y T841), con este PR y el #173 del Front en develop antes de la fase main de publicar_0210.sh. J-209 y J-210 siguen provisionales, y la entrega 2 de la spec 025 va como otra línea de trabajo
+- **Siguiente paso**: la entrega 2 de la spec 025, que suma además el campo de la ruta 4 que dice si una carga SUPERA_PLANTILLA está declarada y la regla de FR-284 con tres descargas o más (revisión de opencode del Front). J-207 y J-208 quedan cerradas, D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.19.0 en `main` con el PR #163 y el Release `v0.19.0` sobre 2908d0d, en Production desde el 2026-12-15 23:58; contrato y MASTER.md de la spec 025 en el PR #165).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.20.0 en `main` con el PR #167 y el Release `v0.20.0` sobre e8cdb95, en Production desde el 2026-12-17 09:28; código de la entrega 1 en el PR #166 y su cierre en `docs/025-cierre-entrega1`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,78 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-18 12:14 (Lima) · chore/026-version-0210 · audit.md de la spec 026, la Verification de las reglas de T775 y la versión 0.21.0 (T830 a T832)
+- Quién: Claude Code (Opus) como líder. El cruce de escenario y prueba lo hizo el workflow wf_861c1b06-cfd, con ocho lectores (Claude Sonnet) que enlazaron cada escenario `@delegado_a_vitest` con sus pruebas del Front y un verificador (Claude Sonnet) que intentó refutar cada enlace y corrigió cinco. Los 14 escenarios que quedaron con cobertura parcial recibieron su prueba en el PR #173 del Front (workflow wf_e409efac-7ae, con su verificador adversarial). La revisión de código T831 la hizo opencode-3 (DeepSeek, solo lectura), con un hallazgo de severidad baja que el líder arregló en el Front. El líder escribió `notas_spec026/herramientas/audit_026.py`, fuera de git, que arma la tabla de `audit.md` desde corridas reales, y revisó a mano sus cifras contra los `.feature` (148 escenarios, 137 `@delegado_a_vitest`, 14 parciales).
+- Qué cambió: `specs/026-tablero-por-rol/audit.md` nuevo, con la tabla de corridas, los 148 escenarios (150 casos con las filas del esquema) con su prueba y su resultado, ninguno sin prueba, y lo que queda abierto. `specs/features/resultados/resultados.spec.md` suma su línea de Verification del 2026-12-18 para BR-RESULTADOS-23 a 25 y los cambios fechados de 10, 15, 16, 18, 19 y 22. `specs/026-tablero-por-rol/tasks.md` marca T830 a T832. La fila R26-043 de `specs/026-tablero-por-rol/plan.md` y de `specs/020-textos-sin-ia/textos.md` suma la nota fechada del arreglo de T831 (P9 sin ningún periodo con datos trae solo el título). `VERSION`, `abet_carga/__init__.py`, `pyproject.toml` y `uv.lock` pasan a 0.21.0, y `CHANGELOG.md` suma la 0.21.0, con la ruta 28 para el profesor, `indicadores`, el tope en bytes, el retiro de `filas[].so_descripcion` y ninguna migración.
+- Por qué: T830 a T832 de la spec 026, antes de la publicación de T840 y T841, y el pedido de Jefferson de publicar el tablero por rol sin errores.
+- Lo que debe hacer, cómo se probó: pytest-bdd de los dos `.feature` del Back con `--cucumberjson` dio 11 passed en 4,52 s, y los módulos del tablero (`test_tablero_casos_026.py`, `test_vectores_de_faltan_026.py`, `test_pantallas_del_tablero_feature.py` y `test_tablero_de_la_coordinacion_feature.py`) dieron 54 passed en 9,55 s, los dos con el Front de e10cfad. La suite entera sobre ced3cde dio 5708 passed y 20 skipped en 1317 s, y el check `pruebas` del PR #188 pasó. En el Front de e10cfad, Vitest dio 2104 aprobadas y 1 todo en 132 archivos, el humo de la 026 contra `scripts/api_local.sh --sin-https --humo-026` de f55427b dio 12 de 12 y Playwright con la API simulada dio 95 de 95. `scripts/matriz_cumplimiento.py --front ../front-026-cierre --comprobar` dio 32 historias, 242 escenarios, 174 reglas y 0 huecos, sin cambio en `cumplimiento.md`.
+- Lo que no debe hacer, cómo se probó: el guion de la tabla marca «sin prueba hallada» un escenario sin prueba y «falla» uno cuya prueba no figura como aprobada en el informe de la corrida, y su cuenta dio 0 en los dos casos, así que «Escenarios sin prueba hallada» dice ninguno. La matriz no deja huecos.
+- Correcciones: el guion de la tabla tuvo cinco fallos propios antes de dar la tabla, la ruta relativa de `relative_to`, `Examples.rows`, la anotación del cruce en los moldes de `it.each`, el punto de `$usuario.rol` escapado y el nombre del módulo de pytest-bdd, y los cinco se arreglaron en el guion. El primer borrador de `audit.md` decía que los 14 escenarios parciales recibían una prueba de Vitest, y uno la recibe de Playwright, así que se corrigió antes del commit.
+- Cómo se reporta: PR `chore/026-version-0210` a `develop`, hermano del PR #173 del Front, con `audit.md` y esta entrada. La CI no corre Playwright, así que el humo y las pruebas e2e se corrieron en la Mac.
+- Pendiente y siguiente paso: la fase `main` de `herramientas_neon/publicar_0210.sh` (el Back antes que el Front) y la comprobación de Production (T840 y T841). J-209 y J-210 siguen provisionales (T850).
+
+### 2026-12-18 11:38 (Lima) · feat/026-tablero-por-rol · Una sola copia del ayudante de api_local.sh en los humos (spec 026, SonarCloud del PR #188)
+- Quién: Claude Code (Opus), sin subagentes.
+- Qué cambió: `_correr`, que corre `scripts/api_local.sh` en modo seco o normal y estaba copiada en `tests/test_humo_024.py`, `tests/test_humo_025.py` y `tests/test_humo_026.py`, pasa al fixture `api_local` de `tests/conftest.py`. Las tres pruebas lo piden como argumento, y `os`, `signal` y `subprocess` salen de los tres archivos.
+- Por qué: la puerta de calidad de SonarCloud del PR #188 cayó por 4,3 % de líneas duplicadas en el código nuevo, con un tope de 3 %. Las 28 líneas eran las copias de `_correr` en `tests/test_humo_026.py`, que repetían las de los humos 024 y 025.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q -p no:cacheprovider tests/test_humo_022.py tests/test_humo_024.py tests/test_humo_025.py tests/test_humo_026.py` dio 118 aprobadas en 22,21 s.
+- Lo que no debe hacer, cómo se probó: los casos negativos de los tres humos siguen iguales y pasan. Un modo que excluye a otro sale con 2 sin armar nada, y una opción desconocida, como `--humo-099`, nombra el modo en su error.
+- Correcciones: ninguna más. `tests/test_humo_022.py` conserva su `_modo_seco`, que devuelve otra forma y que Sonar no cuenta como duplicada.
+- Cómo se reporta: PR #188 y esta entrada.
+- Pendiente y siguiente paso: la CI del PR #188 en verde, la fusión del PR #172 del Front y enseguida la del #188, y después T830 a T832.
+
+### 2026-12-18 11:33 (Lima) · feat/026-tablero-por-rol · Retiro de filas[].so_descripcion, humo de la 026 y textos de los dos jueces a ciegas (spec 026, T805 y T815)
+- Quién: Claude Code (Opus) como líder, que reparte, lee cada comprobación, acepta lo resuelto y devuelve lo pendiente. Un subagente hizo T805 y las filas R26-038 a R26-054, y el líder hizo T815. La revisión de ese trabajo la hizo el workflow wf_ccbc1481-777, que dio 24 hallazgos, 22 reales (`notas_spec026/revisiones/revision_pr4_workflow.json`), y además Copilot (copilot-6), que no encontró nada grave. Los arreglos los hizo el workflow wf_141afc24-641. En cada ronda de revisión del Front, un implementador (Sonnet) del Back registró los textos nuevos y un verificador adversarial lo comprobó: B1 a B6 (wf_57720abb-716), C1 a C7 (wf_4879f32f-2db), E1 a E5 (wf_23420fe9-4f6), H1 a H5 (wf_73358b36-139), L1 a L6 (wf_dc206020-fad) y N1 a N5 (wf_6e8ffc39-63b). Las comprobaciones están en `notas_spec026/revisiones/`, fuera de git. Tras la ronda 7, el líder corrigió las citas corridas y la regla de la línea de contexto del curso.
+- Qué cambió: `abet_carga/resultados.py` saca `so_descripcion` de cada fila de la ruta 28, y la descripción del SO queda solo en `indicadores` (T805). `scripts/api_local.sh --humo-026` carga `db/datos/humo_026_inventado.sql` con las cuentas inventadas de las cuatro vistas, y `tests/test_humo_026.py` lo prueba (T815). `scripts/matriz_cumplimiento.py` reconoce los títulos de escenario que llevan comillas angulares. Las tablas R26 de `specs/026-tablero-por-rol/plan.md` y `specs/020-textos-sin-ia/textos.md` siguen idénticas y suman R26-038 a R26-062, con los textos que cambió el Front y sus citas a `archivo:línea`. `spec.md` de la 026 suma sesiones de aclaración fechadas, FR-313, FR-316, FR-317, AD-442, AD-444, AD-453 y AD-455. Los `.feature` de la 026 y de la 011 y los pasos de `tests/aceptacion/pasos/` quedan con los títulos nuevos, y `resultados.spec.md` con BR-RESULTADOS-22 en presente y BR-RESULTADOS-24 y -25 fechadas. `cumplimiento.md` está regenerado y T820 a T822 están marcadas en `tasks.md`.
+- Por qué: T805 y T815 de la spec 026, el cuarto PR de AD-447 y el registro en la spec de cada texto que el Front cambió por los dos jueces a ciegas de T821, con lo que se cumple el pedido de Jefferson de un tablero que se entienda con solo verlo y sin cifras repetidas.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=…/wt/front-026-feat uv run pytest -q -p no:cacheprovider tests` dio 5708 aprobadas y 20 omitidas en 1317,22 s, de las 11:10 a las 11:32 (log en `notas_spec026/logs/suite_back_ronda7.log`). `uv run python -I scripts/matriz_cumplimiento.py --front …/wt/front-026-feat --comprobar` dio 32 historias, 242 escenarios, 174 reglas, 10 escenarios pendientes con su razón y 0 huecos.
+- Lo que no debe hacer, cómo se probó: una prueba comprueba que ninguna fila de la ruta 28 trae `so_descripcion` y que `indicadores` sí la trae. `test_humo_024.py` y `test_humo_025.py` prueban la opción desconocida con `--humo-099`, porque `--humo-026` ya existe. Los escenarios nuevos de la 026 cubren también el caso contrario de cada regla, por ejemplo la línea de la carrera que no cuenta un curso sin calificados frente a la del curso, que sí cuenta su sección vacía.
+- Correcciones: el implementador de la ronda 6 había reescrito notas fechadas (R26-029, R26-046, `spec.md:55` y `:189`). La ronda 7 las restauró con las citas literales de `comprobacion_ronda6.json`, porque el borrado de `/tmp/claude-501` se llevó las copias previas, así que el texto completo de las notas G4 de `spec.md` es una reconstrucción. Después de la ronda 7, el líder movió dos líneas las citas cortas de R26-038 a R26-042, que habían quedado atrás por el `enMeta` sumado en `piezas_del_tablero.ts:146-147`, y encadenó la leyenda de R26-029 a `piezas_del_tablero.ts:961`. También registró en R26-021, `spec.md`, `resultados.spec.md` y `curso_con_un_profesor.feature`, con nota fechada, que la regla de M1 vale solo para la carrera sin curso elegido.
+- Cómo se reporta: el PR del cuarto paso de AD-447 a `develop`, que se fusiona justo después del PR #172 del Front, y esta entrada.
+- Pendiente y siguiente paso: T830 (`audit.md`), T831 (revisión de otro proveedor), T832 (CHANGELOG y 0.21.0), y después T840 y T841. J-209 y J-210 siguen provisionales (T850). La entrega 2 de la spec 025 sigue como otra línea de trabajo.
+
+### 2026-12-18 06:37 (Lima) · feat/026-tablero-por-rol · La ruta 28 para el profesor, con indicadores y tope en bytes (spec 026, T781 a T787)
+- Quién: Claude Code (Opus) a pedido de Jefferson («empieza a construir el tablero por rol»). Un subagente Implementer (Claude Sonnet) escribió el código, la semilla y las pruebas, con los pasos vistos fallar antes del código y seis mutantes. El líder leyó el diff, anotó el 401 de la cuenta inactiva en su escenario, renombró el escenario de la 011 que ya no daba 403, corrió la suite entera y la matriz. Copilot (gpt-6-luna, solo lectura) revisó el diff contra la spec y no halló nada grave; su informe queda fuera de git en `notas_spec026/revisiones/informes_agentes/`.
+- Qué cambió: `app/permisos.py` suma `puede_ver_tablero()`, cuenta activa PROFESOR o COORDINADOR, que usa solo `app/rutas/tablero.py`; `puede_ver_avance()` no cambia. La ruta 28 deja `secciones[].profesores` vacía para el PROFESOR, suma `indicadores[]` (carrera, SO, PI y sus descripciones, uno por carrera de la carga, versión de catálogo, SO y PI) e `indicador` en cada fila, con `armar_indicadores()` y la versión de catálogo y `pi_descripcion` en la consulta de `abet_carga/resultados.py`, y cambia el tope de 10 000 filas por 4 000 000 bytes del cuerpo serializado (`TOPE_DE_BYTES`). `filas[].so_descripcion` sigue hasta el cuarto PR. Pasos nuevos de `ruta_28_del_profesor.feature` e `indicadores_de_la_ruta_28.feature` con su enlace en `test_la_spec_026_…`, `mundo_026()` en `tests/cargas_de_prueba.py`, y el paso de vectores corre `faltan_para_la_meta` sin exigir `promedio` ni `porcentaje_de_secciones`. El escenario de US-187 «El profesor recibe 403 y sin sesión la ruta del tablero responde 401» pasa a «El profesor recibe solo sus secciones y sin sesión la ruta del tablero responde 401», con la regla viva, la spec 011 y una sección fechada en su `audit.md`, y los pasos del tope de la 011 hablan de bytes. T780 a T787 quedan marcadas en `tasks.md`.
+- Por qué: US-343, US-344 y US-346 de la spec 026 (FR-308 a FR-312, AD-436 a AD-439 y AD-442), en el orden de AD-447, después del vector del PR #171 del Front.
+- Lo que debe hacer, cómo se probó: `ABET_FRONT_RAIZ=<develop del Front f044cb9> uv run --frozen --no-build pytest -q -p no:cacheprovider -rfE`, de las 06:19 a las 06:34, da 5672 aprobadas y 20 omitidas en 898,38 s, con salida 0; `pytest --collect-only` recoge 5642 en `develop` 1024336 y 5692 en esta rama, 50 nuevas. Después del cambio de título, los archivos del tablero, de la lectura de Gherkin, de la matriz y de los barridos dan 907 aprobadas, y `scripts/matriz_cumplimiento.py --front … --comprobar` no da huecos, con 174 reglas.
+- Lo que no debe hacer, cómo se probó: el PROFESOR sigue en 403 en las rutas 17, 20 y 29, no recibe secciones ajenas ni el nombre de quien comparte su sección, y sin cargas publicadas recibe listas vacías. Una cuenta inactiva recibe 401 de la capa de sesión y, con la identidad ya resuelta, 403 `SOLO_COORDINACION` del guardián. El mismo código de PI en dos carreras da dos entradas. Con el tope en el tamaño exacto de la respuesta hay 200 y con un byte menos 413. Mutantes vistos fallar: el guardián de vuelta a `puede_ver_avance` (8 pruebas), `profesores` sin vaciar (4), `indicador` corrido en uno (7), el tope ignorado (4), los faltantes con techo simple (3) y sumados por sección (4).
+- Correcciones: por HTTP la cuenta inactiva no llega al guardián, porque `_SESION_VIGENTE` de `app/sesion.py` exige `u.activo` y responde 401; el escenario de la 026 lo dice en un comentario fechado y su paso exige los dos códigos. El escenario de la 011 que ya daba 200 conservaba el título del 403 y se renombró. `abet.pi.descripcion` es NOT NULL, así que la prueba del PI sin descripción quita esa restricción solo en la base desechable.
+- Cómo se reporta: PR `feat/026-tablero-por-rol` a `develop` del Back.
+- Pendiente y siguiente paso: las pantallas por rol en el Front (T790 a T802, tercer PR) y, justo después, el cuarto PR en el Back (T805), con los `.feature` de pantallas de la 011, el retiro de `filas[].so_descripcion`, la forma larga del título de la tarjeta en R26-005 y los textos del prototipo que el Front usa fuera de R26-001 a R26-037.
+
+### 2026-12-18 00:34 (Lima) · docs/026-tablero-por-rol · Spec 026 «Tablero por rol» para aprobación
+
+- Quién: Claude Code (Opus) a pedido de Jefferson («escribe la especificación del tablero»), con agentes de orchestra. api-1 (Claude Sonnet por la API) hizo la lente de necesidad y de solapamiento y tamaño. opencode-2 (DeepSeek) se cortó sin informe por el cupo gratis agotado, y copilot-1 rehízo la lente de verificabilidad. api-2 (Claude Opus por la API) hizo la crítica de arquitectura de DA-01 a DA-12. api-3 (Claude Sonnet por la API) escribió los 19 `.feature` del Back y codex-5 los revisó. codex-6, que revisaba los documentos del Front, se trabó sin proceso y sin informe, y se detuvo. copilot-2 no pudo leer fuera de la copia del Back, y copilot-3, lanzado desde la carpeta raíz, cotejó `tableros.md` con el prototipo y la spec. El líder leyó cada informe contra el código y el prototipo antes de aceptarlo, y los informes quedan en `notas_spec026/revisiones/`, fuera de los repos.
+- Qué cambió: nace `specs/026-tablero-por-rol/` con `revision-historias.md`, `spec.md` (US-343 a US-361, FR-308 a FR-323, SC-162 a SC-167, J-209, J-210 y AD-436 a AD-454), `plan.md` con los textos R26-001 a R26-037, `tasks.md` (T770 a T850) y 19 `.feature` con 91 escenarios. `resultados.spec.md` suma cambios fechados a BR-RESULTADOS-10, 15, 16, 18, 19 y 22 y las reglas BR-RESULTADOS-23 a 25. La spec 011 remite a la 026 después de FR-027, `textos.md` de la 020 suma R26-001 a R26-037, `test_lectura_gherkin_es.py` registra la spec y suma `test_la_spec_026_trae_sus_escenarios_con_su_historia`, y `cumplimiento.md` de la 008 se regenera.
+- Por qué: las tres decisiones de Jefferson del 2026-12-17 (el profesor ve solo sus secciones, el curso de un solo profesor se ve como curso y la carrera ve cursos, SO y competencias) y su pedido de que ningún gráfico diga lo mismo que otro.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` da 842 passed. `pytest tests/test_barrido_017.py tests/test_barrido_018.py tests/test_frases_retiradas.py tests/test_matriz_cumplimiento_pendientes.py -q` con `ABET_FRONT_RAIZ=../front-026-docs` da 50 passed. `scripts/matriz_cumplimiento.py --front ../front-026-docs --comprobar` no da huecos, con 174 reglas, y BR-RESULTADOS-23 a 25 salen «Con escenario».
+- Lo que no debe hacer, cómo se probó: con la etiqueta de US-358 cambiada en un `.feature`, la prueba nueva falla, y pasa al restaurarlo. Sin `@corte1`, 19 pruebas de `test_cada_escenario_lleva_su_historia_y_su_corte` fallaban. No hay código de producto ni cambio de base.
+- Correcciones: el brief a api-3 omitía `@corte1`, que se sumó a los 91 escenarios. codex-5 vio que el escenario del profesor admitía filas vacías, que la cuenta de alcance CARRERA recibía una sola carrera, que faltaba la versión de catálogo en la clave, que la semilla del 413 no estaba garantizada, que los faltantes no separaban la suma por sección y que dos escenarios usaban 2026-2, y todo se corrigió. La leyenda R26-029 decía «Llegó a la meta» y pasó a «En la meta», como el prototipo. Los títulos en singular del prototipo entraron como AD-453, y la línea de contexto del profesor sin su nombre como AD-454.
+- Cómo se reporta: PR `docs/026-tablero-por-rol` a `develop`, después del PR hermano del Front con el contrato, ADR-015 y el diseño.
+- Pendiente y siguiente paso: J-209 y J-210 esperan a Jefferson con su valor provisional. La implementación empieza con T780 después de la aprobación, en los cuatro PR de AD-447. La entrega 2 de la spec 025 sigue como otra línea de trabajo.
+
+### 2026-12-17 15:26 (Lima) · docs/025-j207-j208 · J-207 y J-208 de la spec 025 cerradas por Jefferson
+
+- Quién: Claude Code (Opus) a pedido de Jefferson, sin subagentes.
+- Qué cambió: `spec.md` marca J-207 y J-208 como cerradas y suma a US-331 una nota fechada sobre P3 en el celular. `tarjeta_ahora.feature` cambia el último paso del escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular», que pasa a exigir a la vista la línea del paso de P3, con su comentario fechado y el título igual. `orden_de_los_pasos.feature` suma la nota de J-207, y `audit.md` una sección fechada.
+- Por qué: Jefferson confirma en el chat los dos valores provisionales («Confirmo»). Con J-208 manda US-60 de la spec 007, así que el control del archivo de P3 no se exige a la vista y el escenario pide lo que el humo ya comprueba.
+- Lo que debe hacer, cómo se probó: `uv run pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` lee todos los `.feature`, y `uv run python scripts/matriz_cumplimiento.py --front <Front> --comprobar` no da huecos. Resultados en el PR.
+- Lo que no debe hacer, cómo se probó: ningún título de escenario cambia, así que el cotejo con los `it()` y los `test()` del Front sigue igual (lo comprueba la matriz). No hay cambio de código ni de base.
+- Correcciones: ninguna.
+- Cómo se reporta: PR a `develop` con el PR hermano del Front, que actualiza el comentario del humo y su MEMORIA.
+- Pendiente y siguiente paso: la entrega 2 de la spec 025, con el brief `notas_spec025/brief_entrega2.md` fuera del repo.
+
+### 2026-12-17 09:28 (Lima) · docs/025-cierre-entrega1 · Cierre de la entrega 1 de la spec 025 y la 0.20.0 en Production
+- Quién: Claude (sesión lateral de la V7). Un Implementer (Sonnet) escribió `specs/025-mi-siguiente-paso/audit.md` con un guion propio fuera del repo, que lee los `.feature` y toma cada resultado de una corrida real; Claude revisó sus conteos y cotejó con el informe de Codex lo que la tabla dice de él. Claude escribió el resto y publicó la 0.20.0 con `herramientas_neon/publicar_0200.sh main`.
+- Qué cambió: `audit.md` de la entrega 1 (101 escenarios y 114 casos, cada uno con su prueba); J-208 en la tabla de decisiones de `spec.md` y su nota en `tarjeta_ahora.feature`; el último paso de «El primer paso de P2 nombra el export de Blackboard» (US-226 de la 020) y el paso del camino de P2 de `sistema_visual.feature` de la 008 («(enmendado)»), sin cambiar sus títulos, con notas fechadas en los `audit.md` de la 020 y de la 008; la línea de Verification y el «Estado al 2026-12-17» de BR-ACCESO-29 y BR-PERIODO-09; T640 a T649, T700 a T703 y T710 a T716 marcadas en `tasks.md`.
+- Por qué: T710 a T716 de la spec 025. El Front 0.20.0 cambió el primer paso del camino de P2 a «Subir el export» (FR-293), y el escenario de US-226 y el de la 008 seguían pidiendo el texto de antes. J-208 deja P3 como manda US-60 hasta que Jefferson decida.
+- Lo que debe hacer, cómo se probó: las dos suites pytest-bdd de la 025 dan 16 aprobadas en 5,83 s; `npx vitest run tests/spec025` del Front da 160 aprobadas; `test_lectura_gherkin_es.py` da 746 aprobadas tras las enmiendas; `scripts/matriz_cumplimiento.py --front <Front> --comprobar` da 0 huecos y `cumplimiento.md` no cambia. Production, con `comprobar_produccion_sin_claves.sh "Mi siguiente paso"`: los dos alias sirven main (b1ff244 y e8cdb95), el JS publicado trae «Mi siguiente paso», el Back responde 401 sin cookie, las rutas 26 y 27 dan 410 con `no-store` y el Front trae Referrer-Policy y frame-ancestors.
+- Lo que no debe hacer, cómo se probó: los títulos de los escenarios enmendados no cambian, así que el cotejo literal con los `it` del Front sigue igual (la matriz da 0 huecos con el Front de develop 891d496). El PR #183 de develop a main pasó `pruebas` en 9308132 antes de fusionar, y el guion no fusiona si alguna corrida falla.
+- Correcciones: una corrida de `pruebas` del PR #167 del Front falló por tiempo en `tests/spec005/declaracion.test.tsx:371` (la de push del mismo commit pasó); se relanzó y pasó, y la espera de esa prueba sube a 5 s en el PR de cierre del Front.
+- Cómo se reporta: el PR de esta rama, `audit.md`, los Release `v0.20.0` de los dos repos y `notas_spec025/ESTADO.md`.
+- Pendiente y siguiente paso: la entrega 2 (T720 a T759) con V1_22 desde el Windows. J-207 y J-208 esperan a Jefferson.
 
 ### 2026-12-17 07:36 (Lima) · docs/025-singular-de-seccion · J-206 y J-207, «sección» en singular con una sola sección (spec 025)
 - Quién: Claude (sesión lateral de la V7). Sin subagentes en este cambio. La decisión J-206 la tomó Jefferson y la trajo la sesión iniciadora.
@@ -417,7 +489,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro, el PR de esta rama y el aviso a la sesión que coordina el día.
 - Pendiente y siguiente paso: Jefferson reemplaza en Blackboard el R-17 y el R-18 de 450002 que llevan `_PROVISIONAL`. Con la 0.14.0 en Production, el R-18 de 450002 sale solo después de que la coordinación declare el análisis del curso en P12.
 
-
 ### 2026-12-14 12:24 (Lima) · docs/023-t493-reglas-aprobadas · T493 de la 023, reglas de Ambiental aprobadas en la rama principal
 - Quién: Claude Code (Opus 5.5), sin subagentes, desde el Windows con `herramientas_neon/aprobar_reglas_principal_2026_12_14.sh` (fuera de git) y el guion de 902fcea, el merge del PR #151.
 - Qué cambió: en la rama principal de Neon, a las 12:22, el R-2026-BORRADOR de AMB (conjunto 1) pasa a APROBADO con «Dirección de la carrera» y 2026-12-14, y su CORTE_ROJO a DEFINIDO en 0,601. En git, T493 queda marcada en `specs/023-notas-completas/tasks.md` y la línea del cambio del 2026-12-14 de `specs/features/r17/r17.spec.md` deja de decir «propuesta» y nombra la hora en que se aplicó.
@@ -488,7 +559,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR de esta rama.
 - Pendiente y siguiente paso: la fusión, T493 en la rama principal desde el Windows y T494 con el R-17 y el R-18 de 450002 que descargue Jefferson.
 
-
 ### 2026-12-14 11:10 (Lima) · feat/022-analisis-de-una-seccion · `origin/develop` b221fa7 fusionado en la rama de la 022
 - Quién: Claude Code (Opus 5.5), sin subagentes.
 - Qué cambió: la rama recibe `origin/develop` b221fa7, con el PR #149 (FR-014 de la 013). Solo MEMORIA.md chocó: el Punto actual queda con el de la 022 y el Registro conserva las entradas de las dos ramas, la de las 10:51 primero. `specs/008-ciclo-quimica-industrial/cumplimiento.md` se combinó sin choque.
@@ -554,7 +624,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Delegación: Codex (codex-3, gpt-6.2-sol, esfuerzo medio) escribió el cambio. OpenCode (opencode-2, deepseek-v4.1-flash, solo lectura) encontró que el aviso se calculaba con el grupo filtrado, que la ruta 27 no traía la asignación docente, que un `provisional` ausente ocultaba el aviso y que había documentos desfasados, y Codex (codex-5) lo arregló. OpenCode (opencode-4) pidió además poner al día 13 escenarios de la spec 018 y FR-068 con la clave nueva de la ruta 27 y devolver al ADR-012 del Front la razón de borrar el R-17 provisional, y Codex (codex-7) lo hizo antes de quedarse sin cupo. La sesión orquestadora (Claude Code, Opus 5.5) corrió las pruebas con PostgreSQL que el sandbox de Codex no deja correr: `ABET_FRONT_RAIZ=../f-llegada uv run --frozen --offline pytest -q -p no:cacheprovider` (suite completa) da 4879 aprobadas y 20 omitidas en 13 min, a las 12:03. Correr en una sola orden módulos de `tests/` antes que los de `tests/aceptacion/pasos/` da «fixture 'ctx' not found» en 22 escenarios de acceso, también en `develop` 35f5189, así que no es de esta rama.
 - Revisión de Llegada: la ruta 27 devuelve `dicta_en_periodo_vigente` en la misma transacción de activación. OpenAPI pasa la comprobación del campo. La prueba con PostgreSQL queda pendiente porque `initdb` falla en `shmget`.
 
-
 ### 2026-12-14 10:27 (Lima) · feat/013-plan-con-cargas · Revisión de Codex de FR-014
 - Quién: Claude Code (Opus 5.5) como líder. Codex (gpt-6.2-sol, esfuerzo medio, solo lectura, sin PostgreSQL) revisó 27691f3, y Claude Code decidió cada hallazgo. Su informe está en `notas_spec013/revisiones/codex_fr014_2026_12_14.md`, fuera de git.
 - Qué cambió: solo este registro y el Punto actual.
@@ -574,7 +643,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR.
 - Pendiente y siguiente paso: la revisión de Codex, el PR y T077 en la rama principal.
-
 
 ### 2026-12-14 09:53 (Lima) · feat/013-instrumento-del-silabo · Descripciones de Claudia sin el prefijo de la evaluación en la rama principal
 - Quién: Claude Code (Opus 5.5), sin subagentes. Jefferson preguntó si se respetó el formato de los R-17 de ejemplo.
@@ -865,7 +933,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR #137.
 - Pendiente y siguiente paso: el merge del PR #137 y V1_19_1 en la rama develop de Neon.
 
-
 ### 2026-12-11 11:30 (Lima) · feat/022-categorias-del-curso · develop con la enmienda J-183 fusionado en la rama de la enmienda de J-173
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
 - Qué cambió: `origin/develop` acfaabc (la enmienda J-183 de la spec 014, PR #135, solo documentación) entra en `feat/022-categorias-del-curso`. Solo chocó MEMORIA: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos. «Punto actual» anota además T345: los libros de 1 PI, de 6 PI, de 6 PI con 800 caracteres, PROVISIONAL y con las filas «Curso», generados con el código de a831ed5, abren en Excel de la Mac sin pedir reparación.
@@ -906,7 +973,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR a `develop`, que entra después del PR #135.
 - Pendiente y siguiente paso: el merge del PR #135 y después el de este PR, con `pruebas` en verde; el Front 0.12.3 a `main` y su comprobación en Production.
 
-
 ### 2026-12-11 10:58 (Lima) · docs/014-j183-nombre-abet-ulima · La enmienda J-183 de la spec 014, el nombre del sistema sin «carga del R-17»
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
 - Qué cambió: `specs/014-identidad-visual-ulima/spec.md` suma la «Enmienda del 2026-12-11, el nombre del sistema sin «carga del R-17»», con qué cambia y qué no, la fila J-183 y la nota de que las pantallas con sesión y P11 conservaban el nombre completo hasta esa fecha; `tasks.md` suma T029 [Front]; el paso de «P1 no muestra el encabezado común ni el borde de la página» de `tarjeta_de_ingreso.feature` y el de «Los rótulos fijados no cambian con el rediseño» de `sistema_visual.feature` (spec 008) piden «ABET ULIMA», cada uno con el comentario del paso anterior, y el vocabulario de `tarjeta_de_ingreso.feature` dice de dónde salen la sigla y la frase. Documentación solo; ningún título de escenario cambia.
@@ -926,7 +992,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: una clave de orden de `_hoja_resumen` para las filas «Curso» nunca se usaba, porque esas filas se agregan después de ordenar, y se quitó tras ver que el mutante equivalente sobrevivía.
 - Cómo se reporta: este commit en `feat/022-categorias-del-curso`, sin PR ni push; sin CHANGELOG (la versión es de K7).
 - Pendiente y siguiente paso: V1_19_1 no está aplicada en ninguna rama de Neon (desde el Windows, con respaldo y `crear_rol_app.sql` enseguida, antes de publicar el Back); el Front de P12 con las casillas de categoría (T357, K6); el `audit.md` T360 con los 270 escenarios; las versiones 0.12.0 y 0.13.0 (K7). El guardián de privacidad de `test_guia_y_privacidad_feature.py` corrió sin casos con el Front de apoyo, porque no traía `origin/develop` como rama; la CI lo corre con el Front real.
-
 
 ### 2026-12-11 10:24 (Lima) · docs/021-j182-subtitulo-del-pi · La enmienda J-182 y AD-327 de la spec 021, con el subtítulo de lo que mide el PI y el motivo de lo provisional
 - Quién: Claude Code (Opus 5.5), líder, sin subagentes en este repositorio. El código y sus pruebas viven en `hotfix/0.12.1` del Front, donde un agente Implementer (Sonnet) cambió el componente y las pruebas, como dice la MEMORIA del Front en la entrada del 2026-12-11 10:22. Una revisión externa de solo lectura con OpenCode (deepseek-v4.1-flash-free) leyó los diffs del Front y de este repositorio, cotejó cada escenario con su prueba y corrió `test_lectura_gherkin_es.py`, sin hallazgos en el código y con dos en estos documentos.
@@ -993,7 +1058,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro, `CHANGELOG.md` y el PR de `hotfix/0.11.1` a `main`.
 - Pendiente y siguiente paso: fusionar este PR cuando `main` del Front tenga la 0.12.0; después, el tag `v0.11.1`, la comprobación de Production y el PR de `main` a `develop`.
-
 
 ### 2026-12-11 03:04 (Lima) · test/022-humo-r18 · La API local del humo del R-18 oficial (T356, spec 022)
 - Quién: Claude (Opus 5.5) como líder, con dos workflows:
@@ -1170,7 +1234,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: `audit.md`, el PR #121 y el PR #103 del Front, con los informes de los agentes copiados a `notas_spec021/revisiones/`, fuera de git.
 - Pendiente y siguiente paso: el PR #121 no se fusiona antes de que la sesión de P8 publique la 0.11.0, que sale sin la 021; los humos con la API local corren en la publicación (T266).
 
-
 ### 2026-12-10 16:40 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
 - Qué cambió: `VERSION`, `pyproject.toml`, la línea de `abet-ulima-back` en `uv.lock` y `abet_carga/__init__.py` pasan a 0.11.0, y `CHANGELOG.md` abre «[0.11.0] - 2026-12-10» con la ruta 28 de la leyenda (PR #120). La frase «la versión del paquete sigue en 0.10.0» sale del CHANGELOG, porque deja de ser cierta. No cambia código. La spec 021 está en `develop` solo como documentación (PR #119); su código (PR #121) no entra.
@@ -1200,7 +1263,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la primera versión del cambio llevaba también P4 y usaba FR-111, FR-112 y J-160 a J-161, que la 021 ya ocupa; se quitó lo de P4 y los ID pasaron a FR-109, FR-130, J-159 y J-163. Un `pkill` mío de una suite vieja pudo cortar una corrida de pytest de otra copia con el mismo comando. El líder (Opus 5.5) rebasó la rama sobre la spec 021 (6798da0, PR #119), resolvió el choque de MEMORIA.md conservando las dos entradas y corrigió dos avisos del revisor opencode-1 (OpenCode DeepSeek, solo lectura; informe en `ABET_SIS_MED/notas_version_040/revision_so/informes/`): la fila de la ruta 28 pasa de 12 a 13 claves y no de 11 a 12, y la historia y el escenario de la leyenda decían «G4 · Trabajo colaborativo · SO 5» en una línea, cuando P8 escribe el nombre en el término y cada SO con su descripción debajo.
 - Cómo se reporta: este registro, `CHANGELOG.md` y el informe al líder.
 - Pendiente y siguiente paso: la leyenda de P8 (T216) en el Front de otra copia. Una competencia sin SO, como G2, no llega a la leyenda mientras el filtro de BR-RESULTADOS-17 siga igual (J-163).
-
 
 ### 2026-12-10 15:52 (Lima) · docs/021-p4-tabla-y-pestanas · Spec 021, P4 con la tabla de niveles sola, qué mide cada PI y una pestaña por PI
 - Quién: Claude Code (Opus 5.5), líder, en la sesión «Detalles del PI mostrado». Dos rondas de auditoría con la herramienta Workflow (`auditoria-spec-021` y `auditoria-spec-021-b`), cada una con tres lentes (necesidad, solapamiento y tamaño, verificabilidad) y un crítico de arquitectura, con el modelo de la sesión y esfuerzo alto, leyeron el código real del Back y del Front; sus veredictos quedan en `revision-historias.md`. Las enmiendas, las reglas y el registro de lectura salen de guiones del líder, que después se cotejaron con `git diff`.
@@ -1635,7 +1697,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: la rama `docs/017-clasificacion-y-sintesis`, sin empujar.
 - Pendiente y siguiente paso: auditoría con las tres lentes y el crítico, después `spec.md` y `aceptacion/*.feature`.
 
-
 ### 2026-12-08 11:29 (Lima) · feat/011-historico-y-competencias · P9 y P10 del Front hechas (T040 a T044 y la parte local de T045)
 - Quién: el orquestador. En el Front, un flujo de cinco agentes de Claude diseñó con las skills de UI, construyó P9 y P10 y revisó la interfaz; codex revisó después solo leyendo, y un implementador de Claude corrigió sus seis hallazgos y los tres bajos de la revisión de interfaz.
 - Qué cambió: `specs/011-historico-y-competencias/tasks.md` marca T040 a T044 como hechas y deja T045 abierta, con su parte local hecha y una nota de lo que falta.
@@ -1715,7 +1776,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: los escenarios de privacidad permiten nombres docentes solo en las claves de FR-010. Los de orden distinguen las listas por resultado del orden curricular de la matriz.
 - Cómo se reporta: `CHANGELOG.md` y un commit documental local en la rama de trabajo, sobre la copia aislada del mismo commit base.
 - Pendiente y siguiente paso: aplicar el commit al worktree del equipo, que el entorno deja en solo lectura. `uv run --offline pytest -q -x tests` queda pendiente de un entorno con memoria compartida para PostgreSQL. `initdb` devuelve «could not create shared memory segment: Operation not permitted» tanto en la base como con la enmienda. Siguen T011 y T012 en el Front.
-
 
 ### 2026-12-07 17:13 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
 - Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.
@@ -1832,7 +1892,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: no cambia ningún otro número de la 011 ni toca código, migraciones o Neon. El grep de las referencias C-22 y BR-RESULTADOS confirma que el guion no las tocó.
 - Correcciones: escribir la 017 sin revisar los PR abiertos fue un error de la sesión. La lección queda en la memoria del proyecto (antes de abrir una spec, listar los PR abiertos de specs con `gh pr list`).
 - Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR #64. Pendiente y siguiente paso: los `.feature` de la 011 se registran en `test_lectura_gherkin_es.py` al implementar, como dice su tasks.md; D-59 y D-60 siguen abiertas para la carrera.
-
 
 ### 2026-12-07 11:16 (Lima) · docs/016-r18-y-doble-rol · Spec 016 del R-18 propuesto y la coordinación que dicta
 - Quién: Claude Code (Opus), como subagente de un flujo de trabajo de la sesión principal, sin subagentes propios. Escribe la spec con los cinco mapas de lectura, las 18 candidatas y los informes de las tres lentes y del crítico que le entrega ese flujo. Antes de aceptarlos coteja con el código el rechazo CLAVES_DOMINIO de `asignar_claves.sql`, la marca preview de `plan_ambiental_2026_2.sql`, los PI de D-66 en la spec 013, Q20 y Q21 en `controles_neon.sql`, los topes de las reglas vivas y la estructura de `test_lectura_gherkin_es.py`.
@@ -2335,7 +2394,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de la rama a `develop`, que espera la aprobación de Jefferson.
 - Pendiente y siguiente paso: T002 a T005 de Jefferson, y después el contrato (T010 a T012) y la construcción en `feat/012-zip-r17-coordinacion`.
 
-
 ### 2026-11-25 12:40 (Lima) · docs/009-cierre-d56 · D-56 cerrada con las fórmulas del tablero
 - Quién: Jefferson pide en el chat sacar las fórmulas del archivo de Stefanny y aprueba cerrar D-56 («Sí, ciérrala»). Claude Code, en la sesión principal y sin subagentes, lee el modelo del `.pbix` con `pbixray` (`uv run --no-project --with pbixray`) en la carpeta temporal de la sesión, fuera del repositorio, e imprime solo las medidas, las columnas calculadas y el esquema, sin las filas.
 - Qué cambió: `specs/009-resumen-del-curso/spec.md` suma la sesión del 2026-11-25 en Clarifications con las nueve medidas DAX y las tres columnas calculadas en palabras, la razón del cierre y los dos casos en que el tablero puede diferir, y la fila de D-56 y SC-003 los citan. `tasks.md` anota T003, `revision-historias.md` anota el cierre, y `db/herramientas/conciliar_tabla_maestra.py` y `conciliacion_del_curso.feature` dejan de llamar provisional a la meta de 80 % en sus comentarios.
@@ -2506,7 +2564,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: Esta entrada, en un commit local de `feat/010-nombre-del-profesor` sin push.
 - Pendiente y siguiente paso: T020 a T023 de la base (V1_16, Q15, permisos, semillas y consulta informativa) y T030 a T036 del Back.
 
-
 ### 2026-11-25 01:20 (Lima) · docs/010-nombre-del-profesor · Revisión de la fase 1 de la spec 010 por el revisor Opus
 - Quién: revisor Opus independiente, delegado por la sesión principal, sin subagentes ni Codex.
 - Qué cambió: `tasks.md` marca T004 como hecha (PR #58 del Back, 0d92ad9, y PR #42 del Front, 3b0247e), y `plan.md`, `specs/README.md` y «Punto actual» dejan de decir que `fix/r17-recuadros-y-filas-de-pi` espera su fusión, porque ya es la base de esta rama. Los Ejemplos de `nombre_en_la_base.feature` escriben el espacio de ancho cero y la tilde combinante como `\u200b` y `\u0301`, como dice su vocabulario, en lugar de caracteres invisibles que un editor puede borrar.
@@ -2576,7 +2633,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: esta entrada, en un commit local sin push, para la aprobación de Jefferson.
 - Pendiente y siguiente paso: la aprobación de Jefferson, y después las reglas BR-ACCESO-15 y BR-R17-14, el plan y las tareas.
-
 
 ### 2026-11-24 22:55 (Lima) · fix/r17-recuadros-y-filas-de-pi · Recuadros del R-17 con el rótulo en su línea y filas de PI ocultas
 - Quién: Implementer (Sonnet) delegado por la sesión principal. La sesión principal revisa el diff y la corrida antes de aceptarlo.
@@ -3249,7 +3305,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada y el PR #34.
 - Pendiente y siguiente paso: la CI del PR #34 y su fusión.
 
-
 ### 2026-11-18 18:55 (Lima) · feat/004-reportes-docente · Rama actualizada con develop tras la spec 005 (PR #32)
 - Quién: Jefferson autoriza en el chat actualizar las dos ramas con `develop` y resolver sus choques («Sí, actualízalas»). Claude Code, sin subagentes, fusiona `origin/develop` (dd66cb6) en esta rama, resuelve los choques y escribe esta entrada. Antes, a pedido de Jefferson por la sesión de la spec 004, lee con su sesión de SonarCloud la causa de la falla del análisis del PR #31.
 - Qué cambió: la rama trae la spec 005 aprobada (`specs/005-oportunidades-de-mejora/`, con cuatro `.feature`) y sus líneas de `CHANGELOG.md` y de `specs/README.md`. Los choques de `CHANGELOG.md`, `specs/README.md` y esta memoria conservan los dos lados, con la línea de estado de la spec 004 de esta rama, y las entradas del «Registro» de las dos ramas quedan intactas y en orden de hora. «Punto actual» junta el estado de las dos specs.
@@ -3310,7 +3365,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada y los dos PR.
 - Pendiente y siguiente paso: la CI de los dos PR, su fusión por Jefferson con el Back primero, T071 después de las dos fusiones, T072 y T005.
 
-
 ### 2026-11-18 16:31 (Lima) · docs/005-oportunidades-de-mejora · Spec 005 aprobada por Jefferson
 - Quién: Jefferson aprueba la spec 005 en el chat de esta sesión. A la pregunta «¿Apruebas la spec 005 con J-29 a J-37 en el valor que propone?», que llega después de un resumen de lo que conviene mirar antes de aprobar (el ámbar sujeto a CORTE_ROJO, el R-17 solo desde P4, el 409 para el coordinador y las cargas ya publicadas, los nombres que no se detectan y las reglas aprobadas que cambian), responde «Sí, apruébala». Claude Code registra la aprobación sin subagentes.
 - Qué cambió: `spec.md` pasa a «Aprobada por Jefferson en el chat el 2026-11-18 («Sí, apruébala»), con J-29 a J-37 en el valor que propone la spec», `tasks.md` marca T004 con la cita y deja la fase 1 lista para empezar, y `specs/README.md` y `CHANGELOG.md` dejan de dar la spec 005 como borrador. D-34 a D-37 siguen con la Coordinación (T005).
@@ -3360,7 +3414,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el ejemplo de la sección 12 del contrato del Front ordenaba `parametros_pendientes` por orden alfabético, y la constancia, cuyo orden manda en la ruta 12 (BR-R17-10), los pone en TRATO_SIN_EVIDENCIA, CORTE_ROJO y CONVERSION_NIVEL_0_1. El contrato se corrige en T011.
 - Cómo se reporta: esta entrada, `CHANGELOG.md`, `tasks.md` y el PR de esta rama, que se abre con el permiso de Jefferson.
 - Pendiente y siguiente paso: las fases 2 y 3 en esta rama, T011 en el Front, T021 en Neon y el cierre con `audit.md`.
-
 
 ### 2026-11-18 14:20 (Lima) · docs/004-reportes-docente · Spec 004 aprobada por Jefferson
 - Quién: Jefferson aprueba la spec 004 en el chat de la sesión principal. A la pregunta «¿Apruebas la propuesta de los gráficos por profesor?», que llega después de un resumen de P6 que dice que la construcción empieza con la aprobación, responde «Sí, apruébala». La sesión principal transmite la cita, y Claude Code la comprueba en el registro de la sesión principal antes de escribir esta entrada, sin subagentes.
