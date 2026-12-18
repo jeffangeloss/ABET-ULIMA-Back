@@ -1,0 +1,437 @@
+# Feature Specification: Tablero por rol
+
+**Feature Branch**: `docs/026-tablero-por-rol` del Back (spec) y del Front (contrato, ADR-015 y diseño), con la implementación en `feat/026-tablero-por-rol` de los dos repos después de la aprobación, con el mismo nombre de rama porque la CI del Back clona la rama del Front que se llama igual (AD-447)
+**Created**: 2026-12-17
+**Status**: Borrador para aprobación. Se aprueba con la fusión del PR de esta spec hacia `develop`, con la autorización global de Jefferson para subir, fusionar y publicar sin pedirle el sí
+**Input**: Jefferson, el 2026-12-17, sobre el prototipo `prototipos_tablero/por_rol/` y su análisis `notas/analisis.md`. Primero, «Dale ese permiso al profesor, pero solamente sobre su seccion, otro tipo de graficos deberia ser para los que son coordinadores de curso y coordinadores de la carrera». Después, «lo prefiero asi» sobre un curso con un solo profesor que se ve como curso, y «me gusta, aplicalo» sobre la vista de la carrera. Al final, «antes de publicar, asegurate de que un agente con solo verlo lo pueda entender, que no tenga errores o ruido visual generado que no se vea muy saturado, conserva solo mencionar y decir lo preciso. Tambien evita la redundancia, que algun u otro grafico diga lo mismo», y «escribe la especificación del tablero».
+
+## Épica
+
+> **EP-26. Tablero por rol (propuesta).** P8, P9 y P10 replican hoy el tablero de Power BI de Stefanny para la coordinación (BR-RESULTADOS-15 y BR-RESULTADOS-19, «IDÉNTICO» del 2026-12-09), y el profesor recibe 403 (`app/rutas/tablero.py:62`). Esta épica da a cada cuenta solo lo que le corresponde. El profesor ve sus secciones, la coordinación del curso compara a sus profesores, un curso con un solo profesor se ve como curso y la coordinación de la carrera compara cursos, SO y competencias. Cada pantalla conserva el aspecto de Stefanny (fondo crema, verde azulado, menta, salmón, Verdana y mosaicos a la izquierda) y dice cada cifra una sola vez, con el título que da la conclusión, como el prototipo que pasó tres jueces a ciegas el 2026-12-17.
+
+Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid`, códigos de asignatura de seis cifras que empiezan en 999 y códigos de estudiante de 99000000 a 99999999. Los escenarios del Back usan los mundos de la spec 011 (`tests/aceptacion/pasos/escenarios_011.py`) y de `tests/cargas_de_prueba.py`, con un profesor nuevo que dicta dos secciones en 2026-1, comparte una de ellas y dicta otra en 2025-1. Las cifras de los escenarios del Front salen de las filas inventadas de `tests/tablero/` y no de una cuenta real.
+
+Prefijos e identificadores. La épica continúa la numeración (EP-26). Las historias son US-343 a US-361, porque `develop` llega a US-342. Las decisiones de Jefferson siguen desde J-209 y las del líder desde AD-436. Los requisitos son FR-308 en adelante y los criterios de éxito SC-162 en adelante. Las reglas nuevas son BR-RESULTADOS-23 en adelante. Las tareas empiezan en T770, porque la entrega 2 de la spec 025 reserva T720 a T759.
+
+Siglas y términos. Las de las specs 001 a 025 valen aquí. Un indicador es un PI (performance indicator). Una calificación es el nivel de un alumno en un PI, así que una cifra que suma varios PI cuenta calificaciones y no alumnos (cada alumno cuenta una vez por indicador). La meta es el 80 % de calificaciones con el nivel esperado o más, con la regla del R-17 (BR-RESULTADOS-06). La distancia a la meta es la meta menos el porcentaje, en puntos y en décimos. Una vista es lo que el tablero muestra a un tipo de cuenta (profesor, coordinación del curso o coordinación de la carrera). Una pieza es un gráfico o una tarjeta del lienzo con su título.
+
+Los escenarios viven en `specs/026-tablero-por-rol/aceptacion/`, en español (`# language: es`), un archivo por historia. El humo con Playwright es la tarea T820. La revisión por refutación está en `revision-historias.md`.
+
+## Qué cambia y qué no
+
+| Objeto | Cambia | No cambia |
+| --- | --- | --- |
+| `app/rutas/tablero.py` (ruta 28) | El guardián pasa a `permisos.puede_ver_tablero()`, que deja pasar a una cuenta activa PROFESOR o COORDINADOR. Para el PROFESOR, `secciones[].profesores` va vacía. La respuesta suma `indicadores[]` y cada fila su `indicador`. El tope pasa de 10 000 filas a 4,0 MB del cuerpo serializado | El alcance de `_ALCANCE` (`app/permisos.py:85-91`), la forma compacta, la transacción de solo lectura, el 422, la cabecera `no-store` y la línea `evento=consulta_tablero` |
+| `app/permisos.py` | Una función `puede_ver_tablero()` | `puede_ver_avance()` y las rutas 17, 19, 20, 21, 22 y 29 que la usan (AD-436) |
+| `abet_carga/resultados.py` | Las descripciones de SO y PI una sola vez por indicador | `alumnos_para_la_meta()` y BR-RESULTADOS-20 |
+| Base | Nada. Las descripciones ya están en `abet.so` y `abet.pi` (V1_03 y V1_12) | Tablas, vistas, permisos y migraciones |
+| Front | P8, P9 y P10 dejan de replicar el `.pbix` y arman sus piezas por vista, con tres componentes en SVG propio. El menú del profesor suma «Resumen de mis secciones» e «Histórico de mis secciones», y P10 pasa a «Competencias por nivel del curso en el plan». Salen las medidas Promedio Nota, % Profesores Aprobados y Alumnos Aprobados y Desaprobados | Las direcciones `#/resumen`, `#/historico` y `#/competencias`, la lectura única de la ruta 28, la suma en el navegador, los tokens `tablero-` que quedan, la entrada al R-18 y la franja provisional sobre el lienzo |
+| P1 a P7 y P11 a P13 | Nada | Todo |
+
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: ¿El profesor usa otra ruta? → A: No. Usa la ruta 28 con su alcance de secciones, que `_ALCANCE` ya calcula con la rama PROFESOR de `app/permisos.py:85-86`, también para todos sus periodos (`:109-110`). Solo cambia el guardián de `app/rutas/tablero.py:62`, con una función propia, porque `puede_ver_avance()` abre además las rutas 17, 19 a 22 y 29 (AD-436).
+- Q: ¿El profesor ve el nombre de quien comparte su sección? → A: No. Para el PROFESOR, `secciones[].profesores` llega vacía, porque su vista no nombra profesores y BR-RESULTADOS-18 exceptúa solo a la coordinación (AD-437).
+- Q: ¿Qué es «un solo profesor»? → A: Un solo nombre en las secciones del curso y del periodo que dejan los filtros, aunque dicte varias secciones. Una sección sin profesor forma el grupo «Sin profesor asignado» y cuenta como uno más, y la identidad es el nombre, como en `app/evolucion.py:10-15` (AD-441).
+- Q: ¿De dónde sale «faltan N alumnos»? → A: De la regla de BR-RESULTADOS-20 aplicada a los logrados y calificados sumados de las filas filtradas de ese PI, con un vector compartido que el Back corre contra `alumnos_para_la_meta()` (AD-442). Un techo ingenuo da otra cifra, porque 1599 de 2000 es 79,95 %, que se escribe 80,0 % y llega a la meta.
+- Q: ¿Qué pasa con la leyenda «Competencias y Student Outcomes» de P8? → A: Queda debajo del lienzo solo en las pantallas de la coordinación de la carrera que ofrecen el mosaico «Competencia», mientras Jefferson no diga otra cosa (J-209).
+- Q: ¿La coordinación del curso puede ver a sus profesores de más lejos a más cerca de la meta? → A: Sí, como el prototipo aprobado, lo que enmienda para P8 el orden sin resultado de BR-RESULTADOS-10 y J-28. Queda como J-210 con ese valor provisional, porque J-28 fue de Jefferson.
+- Q: ¿Entra P10? → A: Sí, solo para la coordinación de la carrera, con una pieza de barras (US-354).
+
+## User Scenarios & Testing *(mandatory)*
+
+### US-343: La ruta 28 atiende al profesor con sus secciones y sin nombres (Priority: P1)
+
+Como profesor, quiero que el tablero me traiga los resultados de mis secciones en todos mis periodos, sin los de otras secciones ni el nombre de nadie, para revisar mi avance sin pedírselo a la coordinación.
+
+**Why this priority**: Es la entrada de las vistas del profesor (US-345 a US-347) y el único cambio de permiso de la épica. Hoy el profesor recibe 403 `SOLO_COORDINACION` (`app/rutas/tablero.py:62`, `app/permisos.py:51`).
+
+**Independent Test**: con el profesor inventado de las secciones 701 y 702 de 2026-1, que comparte la 702, y de la 601 de 2025-1, y la 703 de otro profesor publicada en el mismo curso, `GET /api/tablero` responde 200, `secciones` trae solo 601, 701 y 702, toda lista `profesores` va vacía y el cuerpo serializado no contiene el nombre del otro docente de la 702 ni el de la 703. El mismo profesor sigue en 403 en las rutas 17, 20 y 29.
+
+**Base**: `permisos.puede_ver_tablero()` nueva, `_ALCANCE` (`app/permisos.py:85-91`), `secciones_visibles_en_periodos()` y `periodos_visibles()` (`:169-188`), `evolucion.profesores_por_seccion()` (`app/evolucion.py:10-25`), `acceso.docente_seccion` (V1_09) y las pruebas de `tests/test_rutas_protegidas.py` y `tests/aceptacion/pasos/test_tablero_de_la_coordinacion_feature.py`.
+
+**Pantalla**: ninguna. La ruta 28, que usan P8 y P9.
+
+**Acceptance Scenarios** (`ruta_28_del_profesor.feature`): el profesor recibe solo sus secciones en todos sus periodos; la sección que comparte no revela al otro docente; un profesor sin cargas publicadas recibe 200 con listas vacías; el profesor sigue en 403 en las rutas de la coordinación; la coordinación sigue recibiendo los nombres de su alcance; una cuenta inactiva recibe 403.
+
+---
+
+### US-344: La ruta 28 trae cada indicador una sola vez y un tope por tamaño (Priority: P1)
+
+Como coordinación, quiero que la respuesta del tablero traiga la descripción oficial de cada SO y de cada PI sin repetirla en cada fila, para que las pantallas las muestren y la respuesta no pase el límite de Vercel.
+
+**Why this priority**: La pantalla necesita la descripción del PI (US-360), que la ruta 28 no trae. Con las descripciones reales, la respuesta de 10 000 filas ya pesa unos 5,8 MB, por encima de los 4,5 MB de Vercel (revisión del crítico, hallazgo 3).
+
+**Independent Test**: con una sección de Ambiental y una de Industrial que miden el mismo código de PI, `indicadores[]` trae dos elementos con la descripción de su catálogo, cada fila nombra el suyo por posición y, con el tope bajado en la prueba, una respuesta que lo pasa responde 413.
+
+**Base**: `abet.so.descripcion` y `abet.pi.descripcion` del catálogo vigente de la carrera de la carga (`abet_carga/resultados.py:332-379`), BR-RESULTADOS-16 y BR-RESULTADOS-22.
+
+**Pantalla**: ninguna.
+
+**Acceptance Scenarios** (`indicadores_de_la_ruta_28.feature`): cada indicador trae su descripción una sola vez; el mismo código de PI en dos carreras trae dos descripciones; cada fila nombra su indicador por posición; una respuesta por encima del tope responde 413; la respuesta trae solo las claves de su lista cerrada.
+
+---
+
+### US-345: El menú y la entrada al tablero según la cuenta (Priority: P1)
+
+Como persona que usa el sistema, quiero que el menú me ofrezca solo las pantallas del tablero que me corresponden, con un nombre que diga qué voy a ver, para no abrir una pantalla vacía o ajena.
+
+**Why this priority**: Hoy el resumen y el histórico son solo de COORDINADOR (`src/App.tsx:110-113` y `:629-639`) y P10 solo de la carrera (`src/servicios/rotulos.ts:45-47`).
+
+**Independent Test**: con las cuentas inventadas de cada tipo, el menú del profesor trae «Resumen de mis secciones» e «Histórico de mis secciones», el de la coordinación del curso «Resumen del curso» e «Histórico por profesor», y el de la carrera los dos más «Competencias por nivel del curso en el plan». La coordinación que dicta ve la vista de su alcance.
+
+**Base**: `vistaDelTablero(usuario)`, exportada desde `src/servicios/rotulos.ts` sobre `cuentaDe` (`:9-12`), los guardianes de `src/App.tsx:105-115` y el menú de `:615-660`.
+
+**Pantalla**: el menú, P8, P9 y P10.
+
+**Acceptance Scenarios** (`menu_del_tablero_por_cuenta.feature`): el menú del profesor ofrece sus dos pantallas y no las competencias; la dirección de las competencias escribe al profesor y a la coordinación del curso «Las competencias son de la coordinación de la carrera.», como hoy hace con la del curso (`src/pantallas/CompetenciasPorNivel.tsx:177-192`); la carrera ve las tres; la coordinación que dicta ve la vista de su alcance; un profesor sin resultados publicados ve «Todavía no hay resultados publicados de sus secciones.»; un curso que no es suyo en la dirección deja el mismo texto; con una sola sección el título dice «Resumen de mi sección» y el menú no cambia (AD-453).
+
+---
+
+### US-346: El resumen del profesor (Priority: P1)
+
+Como profesor, quiero ver si mis secciones llegaron a la meta y, en cada indicador, cuántos alumnos me faltaron, para saber dónde reforzar.
+
+**Why this priority**: Es la pregunta principal del profesor (`prototipos_tablero/roles/notas/auditoria_profesor.md:41`) y la razón del permiso.
+
+**Independent Test**: con las filas inventadas de la sección 701, la tarjeta de la meta dice «Faltan 5,5 puntos para la meta», el PI 4.1 con 18 de 25 dice «faltan 2 alumnos», y con una sola sección no hay pieza por sección.
+
+**Base**: `src/servicios/tablero.ts` (medidas de la sección 17.3 del contrato), el vector `faltan_para_la_meta` de `tests/tablero/vectores_redondeo.json`, y `alumnos_para_la_meta()` del Back (`abet_carga/resultados.py:64`).
+
+**Pantalla**: P8, vista del profesor.
+
+**Acceptance Scenarios** (`resumen_del_profesor.feature`): la tarjeta dice la distancia en puntos, «Supera la meta por N puntos» o «Llega justo a la meta.»; el denominador dice calificaciones solo con más de un PI; con una sola sección no hay pieza por sección y con dos hay una barra por sección; cada PI bajo la meta dice cuántos alumnos faltaron con la regla del R-17; los faltantes de un PI salen de sus calificaciones sumadas y no de sumar los de cada sección; 79,95 % se escribe 80,0 % y llega a la meta; un PI sin calificaciones no dibuja barra ni faltantes; el riel ofrece solo periodo y PI; la línea de contexto dice el curso, el periodo y las secciones sin el nombre del profesor (AD-454).
+
+---
+
+### US-347: El histórico de una sola línea (Priority: P1)
+
+Como profesor, o como coordinación de un curso con un solo profesor, quiero ver cómo cambió el resultado de un periodo a otro frente a la meta, para saber si mejora.
+
+**Why this priority**: Es la segunda pantalla del profesor y reemplaza al gráfico de área del promedio, que no muestra la meta.
+
+**Independent Test**: con 76,3 % en 2024-1 y 80,0 % en 2026-1, el título dice «Su resultado subió 3,7 puntos entre 2024-1 y 2026-1» y la línea lleva la cifra en cada punto y la meta. Con un solo periodo, una frase reemplaza al gráfico.
+
+**Base**: `porPeriodo` y `ordenarPeriodos` (`src/servicios/tablero_vistas.ts:165-177`).
+
+**Pantalla**: P9, vistas del profesor y del curso con un solo profesor.
+
+**Acceptance Scenarios** (`historico_de_una_linea.feature`): el título dice cuánto cambió entre el primer y el último periodo; un resultado igual dice «se mantuvo»; con un solo periodo no se dibuja la evolución; un periodo sin resultados no aparece en el eje; el curso con un solo profesor dice «El curso».
+
+---
+
+### US-348: El resumen del curso con varios profesores (Priority: P1)
+
+Como coordinación del curso, quiero ver qué indicador y qué profesor y sección están más lejos de la meta, para saber a quién acompañar.
+
+**Why this priority**: Es la pregunta de la coordinación del curso (`prototipos_tablero/roles/notas/auditoria_coordinador_curso.md:65`). Reemplaza la tabla por sección, el gráfico de columnas y la torta de P8.
+
+**Independent Test**: con Química General inventada de 2026-1 y cuatro profesores, la tarjeta dice «3 de 8 secciones llegaron a la meta» y la primera barra de «Por profesor y sección» es la del profesor más lejos de la meta, con sus dos secciones debajo, con sangría.
+
+**Base**: `tablaDeSecciones` y `columnasPorProfesorYPi` (`src/servicios/tablero_vistas.ts:61` y `:105-108`), que se reemplazan, y `contarSecciones` (`:138`).
+
+**Pantalla**: P8, vista del curso.
+
+**Acceptance Scenarios** (`curso_con_varios_profesores.feature`): la tarjeta cuenta las secciones que llegaron a la meta; los profesores van de más lejos a más cerca de la meta y el empate va por nombre; las secciones de quien dicta varias van debajo de su barra y quien dicta una lleva «, sección 304» en su fila; ninguna fila de profesor dice «faltan»; una sección sin profesor sale bajo «Sin profesor asignado»; una sección con dos profesores sale bajo los dos; con metas distintas la tarjeta lo dice y no dibuja marca ni estado (AD-445).
+
+---
+
+### US-349: El curso con un solo profesor se ve como curso (Priority: P1)
+
+Como coordinación del curso, quiero que un curso dictado por un solo profesor no se presente como una comparación entre profesores, para no leer una comparación que no existe.
+
+**Why this priority**: Es la segunda decisión de Jefferson del 2026-12-17 («lo prefiero asi»). Hoy `columnasPorProfesorYPi` no mira cuántos profesores hay.
+
+**Independent Test**: con Química Orgánica inventada de 2026-1 y las secciones 801 y 802 del mismo profesor, la pantalla no trae «Por profesor y sección», trae una barra por sección y la línea de contexto dice «Química Orgánica, periodo 2026-1, 2 secciones, las dos de Profesor Inventado Uno».
+
+**Base**: la regla de AD-441, en un módulo puro de `src/servicios/`.
+
+**Pantalla**: P8 y P9, vista del curso.
+
+**Acceptance Scenarios** (`curso_con_un_profesor.feature`): dos secciones del mismo profesor se ven como curso; el filtro que deja un solo profesor cambia la vista; un periodo con un profesor y otro con tres cambian de vista al elegirlos; una sección sin profesor junto a la de un profesor da dos grupos; el histórico del curso con un solo profesor se titula «Histórico del curso» (AD-453).
+
+---
+
+### US-350: Los históricos en gráficos pequeños (Priority: P2)
+
+Como coordinación del curso o de la carrera, quiero ver la evolución de cada profesor o de cada curso en gráficos pequeños con la misma escala, para comparar sin mezclar líneas.
+
+**Why this priority**: Reemplaza las líneas de aprobados y desaprobados de P9, que cuentan alumnos y cambian con el tamaño de la sección.
+
+**Independent Test**: con Química General inventada en tres periodos, P9 trae un gráfico pequeño por profesor con el nombre como título, la misma escala y la meta, en dos columnas, y el último a todo el ancho si son impares.
+
+**Base**: `porPeriodo` (`src/servicios/tablero_vistas.ts:165`).
+
+**Pantalla**: P9, vistas del curso y de la carrera.
+
+**Acceptance Scenarios** (`historicos_en_graficos_pequenos.feature`): un gráfico pequeño por profesor con la misma escala; el último ocupa todo el ancho si son impares; el título cuenta cuántos subieron entre su primer y su último periodo; un profesor con un solo periodo trae una frase en su lugar; la carrera trae uno por curso.
+
+---
+
+### US-351: El resumen de la carrera por curso (Priority: P1)
+
+Como coordinación de la carrera, quiero ver qué cursos quedan bajo la meta, del más lejano al más cercano, para decidir dónde actuar.
+
+**Why this priority**: Es la tercera decisión de Jefferson del 2026-12-17 («me gusta, aplicalo») y la pregunta de la carrera (`auditoria_coordinador_carrera.md:69`).
+
+**Independent Test**: con Industrial inventada de 2026-1 y tres cursos, la tarjeta dice «1 de 3 cursos llegó a la meta» y «7 de 15 secciones llegaron a la meta», la primera barra es la del curso más lejano y la línea de contexto dice «Cubre los 3 cursos con resultados en este periodo, con 15 secciones y 11 profesores.».
+
+**Base**: el módulo de las vistas en `src/servicios/`, sobre las filas de la ruta 28.
+
+**Pantalla**: P8, vista de la carrera sin curso elegido.
+
+**Acceptance Scenarios** (`carrera_por_curso.feature`): los cursos van de más lejos a más cerca de la meta; la tarjeta cuenta cursos y secciones; la línea de contexto dice el alcance; con un solo curso la tarjeta habla en singular; sin curso elegido el riel no trae mosaicos de profesor ni de sección.
+
+---
+
+### US-352: SO y sus indicadores (Priority: P1)
+
+Como coordinación de la carrera, quiero ver cada SO con sus indicadores debajo, del más lejano al más cercano a la meta, para leer el resultado de la carrera por resultado de aprendizaje.
+
+**Why this priority**: Solo la carrera ve los SO (decisión del 2026-12-17). Reemplaza las barras por SO y por PI separadas, que repetían cifras.
+
+**Independent Test**: con Industrial inventada, la pieza trae una barra gruesa por SO y sus PI debajo con sangría y barra fina, y un SO con un solo PI es una sola fila «SO 4 (PI 4.1)».
+
+**Base**: el módulo de las vistas en `src/servicios/`.
+
+**Pantalla**: P8, vista de la carrera.
+
+**Acceptance Scenarios** (`so_y_sus_indicadores.feature`): los SO van de más lejos a más cerca de la meta con sus PI debajo; un SO con un solo PI es una sola fila; las filas de SO y de PI no llevan faltantes; la coordinación del curso no ve la pieza.
+
+---
+
+### US-353: La carrera con un curso elegido (Priority: P2)
+
+Como coordinación de la carrera, quiero elegir un curso y ver sus profesores y secciones, para pasar del resultado de la carrera al del curso sin cambiar de pantalla.
+
+**Why this priority**: Completa la vista de la carrera aprobada. Sin ella, la carrera no llega a las secciones.
+
+**Independent Test**: al elegir Química General inventada, la pantalla trae la tarjeta con la línea de secciones, «SO y sus indicadores» y «Por profesor y sección», y el riel suma los mosaicos de profesor y de sección de ese curso. Al volver a «sin curso», esos filtros se limpian.
+
+**Base**: el estado de los segmentadores en memoria (`src/componentes/tablero/Segmentadores.tsx`).
+
+**Pantalla**: P8, vista de la carrera.
+
+**Acceptance Scenarios** (`carrera_con_un_curso.feature`): elegir un curso trae sus profesores y secciones; volver a «sin curso» limpia los filtros de profesor y de sección.
+
+---
+
+### US-354: Competencias por nivel del curso en el plan (Priority: P2)
+
+Como coordinación de la carrera, quiero ver cada competencia por el nivel del curso en el plan, con su cifra frente a la meta, para saber en qué nivel del plan falla.
+
+**Why this priority**: Es la tercera pantalla de la carrera. Reemplaza el área, las barras apiladas, la barra al 100 % y la tabla de P10.
+
+**Independent Test**: con Ambiental inventada de 2026-1, P10 trae una sola pieza de barras con cifra y marca, el subtítulo dice «Inicial, Refuerzo y Logrado son el nivel del curso en el plan de estudios, no el del alumno.» y la combinación de G3 en Refuerzo sin datos dice «Ningún curso de ese nivel midió esta competencia».
+
+**Base**: `filas[].competencias` de la ruta 28 (BR-RESULTADOS-17 y 22), `src/pantallas/CompetenciasPorNivel.tsx`.
+
+**Pantalla**: P10.
+
+**Acceptance Scenarios** (`competencias_por_nivel_del_curso.feature`): una sola pieza de barras sin tabla; el subtítulo dice que el nivel es del curso; una combinación sin datos no se omite; una carrera sin competencias asociadas, como IND-2026 (D-60), dice «Esta carrera todavía no tiene competencias asociadas a sus cursos.»; la coordinación del curso no ve la pantalla.
+
+---
+
+### US-355: Una medida una sola vez por pantalla (Priority: P1)
+
+Como persona que lee el tablero, quiero que ninguna pieza repita lo que otra ya dice, para entenderlo con solo verlo.
+
+**Why this priority**: Es el pedido de Jefferson del 2026-12-17 («evita la redundancia») y lo que midieron los tres jueces a ciegas.
+
+**Independent Test**: en las cuatro vistas con las semillas inventadas no hay tarjeta de promedio, cuadros por sección, distribución por niveles, fila Total, tabla visible, torta ni área, y el modelo de cada vista no da la misma medida en dos piezas, salvo la meta.
+
+**Base**: el módulo de las vistas en `src/servicios/`, que devuelve las piezas de cada pantalla como datos (AD-448).
+
+**Pantalla**: P8, P9 y P10.
+
+**Acceptance Scenarios** (`una_medida_una_vez.feature`): las piezas retiradas no aparecen en ninguna vista; ninguna medida se repite en dos piezas de una pantalla, salvo la meta del 80 %; un filtro sin coincidencias lo dice una sola vez en el lienzo (AD-446).
+
+---
+
+### US-356: La leyenda del estado una sola vez (Priority: P2)
+
+Como persona que lee el tablero, quiero leer una sola vez qué significan los colores y las marcas, para no ver la misma leyenda en cada pieza.
+
+**Why this priority**: La leyenda repetida en cada pieza es ruido que el primer juez a ciegas señaló.
+
+**Independent Test**: la leyenda «✓ En la meta, 80 % o más» y «✕ Debajo de la meta» va una vez, bajo la línea de contexto, y ninguna pieza la repite. En el histórico usa los puntos de las líneas.
+
+**Base**: la línea de contexto de cada pantalla.
+
+**Pantalla**: P8, P9 y P10.
+
+**Acceptance Scenarios** (`leyenda_del_estado.feature`): la leyenda va una vez bajo la línea de contexto; en el histórico usa los puntos de las líneas.
+
+---
+
+### US-357: Títulos con la conclusión (Priority: P1)
+
+Como persona que lee el tablero, quiero que el título de cada pieza me diga la conclusión, para no tener que deducirla del gráfico.
+
+**Why this priority**: Es la regla de lectura del prototipo aprobado (ronda 3, punto 1) y lo que pidió Jefferson («con solo verlo»).
+
+**Independent Test**: con el PI 4.1 como el más bajo, el título de la pieza por indicador dice «El PI 4.1 es el más bajo» y no trae la cifra de su barra. Al cambiar un filtro, el título cambia.
+
+**Base**: el módulo de las vistas en `src/servicios/`.
+
+**Pantalla**: P8, P9 y P10.
+
+**Acceptance Scenarios** (`titulos_con_la_conclusion.feature`): el título dice cuál es el más bajo sin su cifra; un empate nombra a los dos; cuando todas llegan dice «Las N secciones llegaron a la meta»; cuando ninguna llega lo dice; con una sola fila dice si llegó o no; el título cambia con los filtros.
+
+---
+
+### US-358: Calificaciones, alumnos y puntos (Priority: P1)
+
+Como persona que lee el tablero, quiero que cada cifra diga qué cuenta, para no confundir calificaciones con alumnos.
+
+**Why this priority**: Los cuatro jueces a ciegas confundieron alumnos con calificaciones, y la memoria del proyecto registra el error de «921 alumnos» (2026-12-15).
+
+**Independent Test**: la tarjeta de la meta se titula «Calificaciones con nivel 3 (Satisfactorio) o 4 (Sobresaliente)», su denominador dice «261 de 306 calificaciones, cada alumno cuenta una vez por indicador», solo las filas de un PI dicen «faltan N alumnos», y el subtítulo de esa pieza define una vez qué cuenta.
+
+**Base**: los textos de las piezas.
+
+**Pantalla**: P8.
+
+**Acceptance Scenarios** (`calificaciones_y_alumnos.feature`): la tarjeta nombra la medida y los niveles una vez; un conteo que suma varios PI dice calificaciones; «faltan N alumnos» va solo en filas de un PI y su subtítulo lo define; la tarjeta da la distancia en puntos y no un conteo.
+
+---
+
+### US-359: Un solo indicador elegido (Priority: P2)
+
+Como persona que filtra el tablero por un indicador, quiero que la pantalla no repita en otra pieza la cifra de la tarjeta, para leer el indicador una sola vez.
+
+**Why this priority**: Con un solo PI elegido, la tarjeta y la pieza por indicador dan la misma cifra (`cambios_sin_redundancia.md`, «Decisiones donde el brief no alcanzaba»).
+
+**Independent Test**: al elegir el PI 4.1, no se dibujan la pieza por indicador ni la de SO, la tarjeta se titula «Alumnos con nivel 3 (Satisfactorio) o 4 (Sobresaliente)» y su línea dice «2 alumnos más con nivel 3 o 4.».
+
+**Base**: el módulo de las vistas en `src/servicios/`.
+
+**Pantalla**: P8.
+
+**Acceptance Scenarios** (`un_solo_indicador.feature`): con un solo PI no hay pieza por indicador ni por SO; la tarjeta habla de alumnos y dice cuántos más faltan.
+
+---
+
+### US-360: La descripción oficial de SO y PI en pantalla (Priority: P2)
+
+Como persona que lee el tablero, quiero ver qué mide cada SO y cada PI sin que su texto llene la pantalla, para entender las etiquetas cortas.
+
+**Why this priority**: El segundo juez a ciegas no entendía «SO 4» ni «PI 4.1». Las etiquetas cortas se quedan para no saturar.
+
+**Independent Test**: al pasar el puntero o el foco por «PI 4.1», el globo dice la descripción de `indicadores[]` sin cambios, y la tabla oculta la trae en su columna «Descripción». Una etiqueta sin descripción queda solo con su rótulo.
+
+**Base**: `indicadores[]` de la ruta 28 (US-344).
+
+**Pantalla**: P8, P9 y P10.
+
+**Acceptance Scenarios** (`descripcion_de_so_y_pi.feature`): el globo trae la descripción oficial al pasar el puntero y con el foco; la tabla oculta la trae; los mosaicos del PI la llevan; una etiqueta sin descripción queda con su rótulo y sin globo vacío.
+
+---
+
+### US-361: Accesibilidad de las piezas (Priority: P1)
+
+Como persona que usa un lector de pantalla, el teclado o colores forzados, quiero leer cada pieza del tablero, para no depender de la vista ni del color.
+
+**Why this priority**: Las reglas de accesibilidad de `pages/tableros.md` (sección 6) siguen vigentes, y las piezas nuevas deben cumplirlas.
+
+**Independent Test**: cada SVG tiene `role="img"` y `aria-labelledby` con su título, su tabla `sr-only` trae las mismas cifras, cada estado lleva ícono y palabra, la página no se desplaza de lado a ningún ancho, y en un contenedor angosto el riel se pliega detrás de un botón que dice los filtros elegidos.
+
+**Base**: `src/componentes/tablero/` y la sección 6 de `design-system/abet-ulima/pages/tableros.md`.
+
+**Pantalla**: P8, P9 y P10.
+
+**Acceptance Scenarios** (`accesibilidad_del_tablero.feature`): cada gráfico tiene nombre y tabla oculta; ningún estado depende solo del color; la página no se desplaza de lado; el riel se pliega en un contenedor angosto; con colores forzados las barras conservan su contorno.
+
+---
+
+### Edge Cases
+
+- Una sección del profesor sin carga PUBLICADA no trae fila (BR-RESULTADOS-16), así que no cuenta en «N secciones».
+- Las filas filtradas con metas distintas dan una meta nula (contrato 17.3). La tarjeta dice «Los resultados elegidos tienen metas distintas. Elija un curso o un periodo.» y no dibuja la marca ni el estado (AD-445).
+- La coordinación del curso con filas en varios periodos ve en el histórico los periodos de su alcance (BR-PERIODO-05).
+- La carrera con un curso sin resultados en el periodo no lo dibuja. La línea de contexto dice «Cubre los N cursos con resultados en este periodo».
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+Back.
+
+- **FR-308** La ruta 28 deja pasar a una cuenta activa PROFESOR o COORDINADOR con `permisos.puede_ver_tablero()`, y responde 403 `SOLO_COORDINACION` a una cuenta inactiva, como hoy. `puede_ver_avance()` no cambia.
+- **FR-309** Para el PROFESOR, la ruta 28 entrega las secciones de `acceso.docente_seccion` con carga PUBLICADA en todos sus periodos, con `carreras` de sus cargas y `carrera` en `null`, y cada `secciones[].profesores` vacía.
+- **FR-310** La ruta 28 suma `indicadores[]`, una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, con `carrera`, `so`, `pi`, `so_descripcion` y `pi_descripcion`, y cada fila suma `indicador`, su posición en esa lista. `filas[].so_descripcion` se retira en el cuarto PR (AD-447), cuando el Front ya lee `indicadores[]`.
+- **FR-311** La ruta 28 responde 413 con «El tablero supera el tamaño que el servidor puede entregar.» cuando el cuerpo serializado pasa de 4,0 MB, en lugar del tope de 10 000 filas. Las pruebas bajan el tope.
+- **FR-312** El vector `faltan_para_la_meta` de `tests/tablero/vectores_redondeo.json` del Front (calificados, logrados y meta, y el esperado) corre en el Back con `ABET_FRONT_RAIZ` contra `alumnos_para_la_meta()`, y el paso de los vectores deja de exigir `promedio` y `porcentaje_de_secciones` antes de que el Front los quite.
+
+Front.
+
+- **FR-313** `vistaDelTablero(usuario)` de `src/servicios/rotulos.ts` da PROFESOR, CURSO o CARRERA. Los guardianes y el menú de `src/App.tsx` la usan, con los rótulos «Resumen de mis secciones» e «Histórico de mis secciones» para el profesor, y «Competencias por nivel del curso en el plan» para P10. El título de la pantalla sigue la regla de AD-453.
+- **FR-314** Un módulo puro de `src/servicios/` arma las piezas de cada vista como datos (tipo de pieza, título, subtítulo, filas con cifra, estado y nivel), y P8, P9 y P10 solo las dibujan. Las pruebas de redundancia y de títulos corren sobre ese modelo.
+- **FR-315** Las piezas de cada vista son las de la tabla «Qué ve cada cuenta» de `pages/tableros.md` (sección «Cambio del 2026-12-17, el tablero por rol»). Salen las tarjetas «% Profesores Aprobados» y «Promedio Nota», el gráfico de columnas, la torta, la tabla con fila Total, la barra al 100 %, el área, las líneas de aprobados y las barras apiladas.
+- **FR-316** La tarjeta de la meta es una barra con marca (bullet chart) con el título que nombra la medida, la cifra una vez, el denominador, la marca de la meta, el estado y la distancia en puntos, más las líneas «N de M secciones llegaron a la meta» y «N de M cursos llegó a la meta» donde corresponden.
+- **FR-317** «faltan N alumnos» va solo en las filas de la pieza por indicador bajo la meta, con la regla de AD-442. Ninguna otra fila lleva faltantes.
+- **FR-318** La vista del curso usa la regla de AD-441 para decidir entre «Por profesor y sección» y las barras por sección.
+- **FR-319** Los títulos dicen la conclusión sin la cifra de su pieza y cambian con los filtros. Una cifra va en el título solo si no aparece en la pieza, como el cambio en puntos del histórico.
+- **FR-320** Cada etiqueta de SO y PI lleva su descripción de `indicadores[]` en un globo que aparece con el puntero y con el foco, en la tabla oculta y en el mosaico del PI. Sin descripción, la etiqueta queda sola.
+- **FR-321** La leyenda del estado va una vez bajo la línea de contexto. La leyenda «Competencias y Student Outcomes» queda debajo del lienzo solo en las pantallas de la carrera con el mosaico «Competencia» (J-209).
+- **FR-322** Las piezas son SVG propio, sin dependencias nuevas (J-24 y J-114), con tres componentes: barras horizontales con fila de nivel 0 o 1, línea con marcadores y rótulo de dato, y gráficos pequeños. Los componentes de hoy se borran cuando quedan sin usos.
+- **FR-323** El humo cruza el porcentaje con nivel 3 o 4 de la ruta 20 en vez de «Promedio Nota» (AD-450).
+
+## Success Criteria *(mandatory)*
+
+- **SC-162** Los escenarios de los `.feature` de esta spec tienen su prueba en pytest-bdd, en Vitest o en Playwright, y pasan.
+- **SC-163** La suite del Back, `npm run build`, `npm test` y `npx playwright test` del Front pasan con las cifras de partida de sus corridas de `develop` más las pruebas nuevas.
+- **SC-164** Un juez a ciegas de otro proveedor, que solo ve las capturas de las cuatro vistas a 1366 px con datos inventados, no encuentra dos piezas que digan lo mismo ni un término sin definir, como el tercer juez del prototipo.
+- **SC-165** El humo con Playwright recorre las cuatro vistas con las cuentas inventadas y comprueba que el profesor no ve nombres, secciones ni cursos ajenos.
+- **SC-166** Después de publicar, la versión nueva responde en Production, comprobada sin claves con `herramientas_neon/comprobar_produccion_sin_claves.sh`.
+- **SC-167** Ninguna respuesta, captura ni línea del registro trae un dato de personas que la ruta no entregue ya a esa cuenta, y ningún dato real entra al repositorio.
+
+## Decisiones abiertas
+
+De Jefferson (J). Mientras no se decidan, el sistema aplica el valor provisional.
+
+| ID | Decisión | Valor provisional | Quién decide |
+| --- | --- | --- | --- |
+| J-209 | Dónde queda la leyenda «Competencias y Student Outcomes» que pidió el 2026-12-10 («Especificar a los coordinadores tanto de los G4 y de los outcomes») | Debajo del lienzo solo en P8 y P10 de la coordinación de la carrera, que son las únicas con el mosaico «Competencia» | Jefferson |
+| J-210 | Si la coordinación del curso ve a sus profesores ordenados de más lejos a más cerca de la meta, lo que enmienda para P8 el orden sin resultado de J-28 y BR-RESULTADOS-10 | Sí, como el prototipo aprobado el 2026-12-17 | Jefferson |
+
+## Decisiones del líder
+
+| ID | Decisión | Razón |
+| --- | --- | --- |
+| AD-436 | Una función `permisos.puede_ver_tablero()` (cuenta activa, PROFESOR o COORDINADOR), usada solo en `app/rutas/tablero.py:62` | `puede_ver_avance()` abre además las rutas 17 (`app/rutas/avance.py:47`), 19 a 22 (`app/rutas/resumen_curso.py:117-293`) y 29 (`app/rutas/analisis_curso.py:228-378`) |
+| AD-437 | Para el PROFESOR, `secciones[].profesores` va vacía, sin cambiar la forma | `evolucion.profesores_por_seccion()` (`app/evolucion.py:10-25`) daría el nombre de quien comparte la sección, y la vista del profesor no nombra profesores |
+| AD-438 | `indicadores[]` con la carrera y la versión de catálogo en su clave | La descripción sale del catálogo vigente de la carrera de la carga (`abet_carga/resultados.py:332-335`), así que el mismo código de PI choca entre AMB e IND |
+| AD-439 | Tope de 4,0 MB del cuerpo serializado, no de filas | Con las descripciones reales, 10 000 filas pesan unos 5,8 MB, por encima de los 4,5 MB de Vercel |
+| AD-440 | `vistaDelTablero(usuario)` exportada desde `rotulos.ts` sobre `cuentaDe`, sin un campo nuevo en la ruta 28 | `cuentaDe` (`src/servicios/rotulos.ts:9-12`) ya separa PROFESOR, CURSO y CARRERA con la sesión |
+| AD-441 | «Un solo profesor» es un solo nombre en las secciones del curso y del periodo que dejan los filtros. Una sección sin profesor forma «Sin profesor asignado» y cuenta como uno más, y una con dos profesores va bajo los dos | Contar solo los nombres atribuía la sección vacía al único profesor. La identidad es el nombre (`app/evolucion.py:10-15`) |
+| AD-442 | «faltan N alumnos» aplica la regla de BR-RESULTADOS-20 a L y C sumados de las filas filtradas de un PI, con el vector compartido `faltan_para_la_meta`. La distancia en puntos es la meta menos el porcentaje, en décimos, sin redondeo nuevo | Un techo ingenuo da otra cifra en la frontera (79,95 %), y la suma de faltantes por sección no es la del PI |
+| AD-443 | Salen Promedio Nota, % Profesores Aprobados y Alumnos Aprobados y Desaprobados, con sus vectores y pruebas, en el orden de AD-447 | Ninguna vista aprobada los usa. El promedio mide otra escala sin meta y la torta repetía la tarjeta |
+| AD-444 | Ordenar de más lejos a más cerca de la meta, con empate por nombre | Lo que pide atención va primero, como un Pareto (`analisis.md`, sección 4.2, regla 7) |
+| AD-445 | Con metas distintas en las filas filtradas, la tarjeta lo dice y no dibuja marca ni estado | `metaDeFilas` da nulo (contrato 17.3), y un estado sin meta sería inventado |
+| AD-446 | La cuenta sin resultados ve «Todavía no hay resultados publicados de sus secciones.» (profesor) o «Todavía no hay resultados publicados en su alcance.» (coordinación), sin piezas vacías. Un filtro sin coincidencias escribe «No hay datos para lo elegido.» una sola vez en el lienzo, no en cada pieza como hoy (`src/componentes/tablero/Visual.tsx:37-45`) | Una pieza vacía no dice nada, el primer juez la leyó como error, y repetir el texto en cada pieza es la redundancia que la épica quita |
+| AD-447 | Cuatro PR con el mismo nombre de rama. (1) Front, contrato 17 y el vector `faltan_para_la_meta`, sin quitar nada. (2) Back, guardián, `profesores` vacía, `indicadores[]`, tope por tamaño, escenarios del profesor y paso de vectores tolerante. (3) Front, las pantallas, sin las medidas y pruebas viejas. (4) Back, los `.feature` de pantallas de la spec 011 con los títulos nuevos y sin `filas[].so_descripcion`. (3) y (4) se fusionan seguidos | La CI del Back clona la rama del Front con el mismo nombre o `develop` (`.github/workflows/ci.yml:93-98`) y exige títulos de pruebas del Front (`tests/aceptacion/pasos/test_pantallas_del_tablero_feature.py:1-10`) |
+| AD-448 | La prueba de redundancia corre sobre el modelo de la vista (FR-314), con la meta como única repetición permitida. En el DOM se prueban solo las piezas prohibidas por vista y la zona vacía | En el DOM la meta aparece a propósito en la tarjeta y en la marca de cada barra, y la prueba sería frágil |
+| AD-449 | ADR-015 del Front reemplaza en parte a ADR-011. `pages/tableros.md` suma la sección del tablero por rol, que manda sobre sus secciones 3 a 5, y conserva los tokens que se siguen usando | El «IDÉNTICO» del 2026-12-09 deja de regir para P8, P9 y P10 |
+| AD-450 | El humo cruza el porcentaje con nivel 3 o 4 de la ruta 20 en vez de «Promedio Nota» | Promedio Nota sale (AD-443) y el cruce con la ruta 20 sigue siendo la prueba de que el Front suma como el Back |
+| AD-451 | El globo de SO y PI es propio, aparece con el puntero y con el foco y no lleva cifras | El `title` nativo no aparece con el foco, y la sección 7 de `pages/tableros.md` prohíbe que un globo sea el único lugar de una cifra |
+| AD-452 | P10 entra a esta spec solo para la carrera, con una pieza | Jefferson aprobó la vista de la carrera con sus competencias, y P10 de hoy repite cifras en cuatro piezas |
+| AD-453 | El menú lleva los rótulos fijos de cada vista, y el título de la pantalla cambia con las filas filtradas. Con una sola sección, el profesor lee «Resumen de mi sección» e «Histórico de mi sección». Con un solo profesor, P9 del curso se titula «Histórico del curso». Sin curso elegido, P8 y P9 de la carrera se titulan «Resumen de la carrera» e «Histórico por curso» | El prototipo pone los rótulos en singular (`profesor.html:71`, `curso-un-profesor.html:71`) y titula la carrera sin curso (`por_rol.js:736-737`), pero el menú se dibuja antes de leer la ruta 28, así que solo el título puede saber cuántas secciones o profesores hay |
+| AD-454 | La línea de contexto del profesor no lleva su nombre y dice «{curso}, {periodo}, secciones {a} y {b}.» | El prototipo la abre con el nombre (`por_rol.js:621`), pero la sesión no trae el nombre (`src/servicios/tipos.ts:19-31` del Front) y la ruta 28 le manda `profesores` vacía (AD-437), y el profesor ya sabe quién es |
+
+## Decisiones que esta spec cierra o enmienda
+
+- El «IDÉNTICO» de la spec 011 (2026-12-09) deja de regir para el contenido del lienzo de P8, P9 y P10. BR-RESULTADOS-15 y BR-RESULTADOS-19 reciben su cambio fechado, y FR-021 a FR-027 de la spec 011 una línea que remite a esta spec.
+- BR-RESULTADOS-10 suma un cambio fechado para P8 (orden de los profesores, J-210) y BR-RESULTADOS-18 otro para el profesor (AD-437).
+- BR-RESULTADOS-16 cambia el guardián y el tope, y BR-RESULTADOS-22 lleva la descripción a `indicadores[]`.
+- La memoria `p9-p10-identicas-al-pbi` (2026-12-07) queda reemplazada por las tres decisiones de Jefferson del 2026-12-17.
+
+## Fuera de alcance
+
+- «Ver mis logros por SO» (ruta 1 y P6), que no cambia.
+- El clic en una barra no filtra las demás piezas (AD-252 de la spec 011 sigue).
+- La Dirección, que no existe como rol (`db/migration/V1_09__crear_acceso.sql:27`).
+- El nombre a la vista de cada SO y PI, la base de cada barra y el eje desde 0 % en el histórico, que el tercer juez pidió y no se tomaron para no saturar.
+- La coordinación que dicta fuera de su alcance (J-200 de la spec 025).

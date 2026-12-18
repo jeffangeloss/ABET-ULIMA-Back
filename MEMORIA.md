@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-17
-- **Rama de trabajo**: `docs/025-j207-j208`, desde `develop` 21a55af
+- **Fecha**: 2026-12-18
+- **Rama de trabajo**: `docs/026-tablero-por-rol`, desde `develop` f48309a
 - **Versión publicada**: 0.20.0 del Back en Production desde el 2026-12-17 09:27 (b1ff244, PR #183 develop→main fusionado a las 09:26, tag y Release `v0.20.0`), con el Front 0.20.0 (e8cdb95, PR #167, Release `v0.20.0`) desde el 2026-12-17 09:28, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.19.0 (eee119e, PR #177) desde el 2026-12-15 23:58
-- **Último cambio**: J-207 y J-208 de la spec 025 cerradas por Jefferson, entrada del 2026-12-17 15:26. Antes: cierre de la entrega 1 de la spec 025, con `audit.md`, J-208, las enmiendas de US-226 de la 020 y del camino de P2 de la 008, y la Verification de BR-ACCESO-29 y BR-PERIODO-09, entrada del 2026-12-17 09:28. Antes: J-206 y J-207 de la spec 025, entrada del 2026-12-17 07:36
-- **En curso**: la entrega 2 de la spec 025 (T720 a T759), con el registro de descargas, V1_22 corrida desde `ssh windows-worker`, las llegadas de la coordinación, de la carrera y del Director, y la versión 0.21.0
+- **Último cambio**: la spec 026 «Tablero por rol» para aprobación, entrada del 2026-12-18 00:34. Antes: J-207 y J-208 de la spec 025 cerradas por Jefferson, entrada del 2026-12-17 15:26. Antes: cierre de la entrega 1 de la spec 025, con `audit.md`, J-208, las enmiendas de US-226 de la 020 y del camino de P2 de la 008, y la Verification de BR-ACCESO-29 y BR-PERIODO-09, entrada del 2026-12-17 09:28. Antes: J-206 y J-207 de la spec 025, entrada del 2026-12-17 07:36
+- **En curso**: la aprobación de la spec 026 (P8, P9 y P10 por rol), con J-209 y J-210 provisionales, y la entrega 2 de la spec 025 (T720 a T759), con el registro de descargas, V1_22 corrida desde `ssh windows-worker`, las llegadas de la coordinación, de la carrera y del Director, y la versión 0.21.0
 - **Siguiente paso**: la entrega 2 de la spec 025, que suma además el campo de la ruta 4 que dice si una carga SUPERA_PLANTILLA está declarada y la regla de FR-284 con tres descargas o más (revisión de opencode del Front). J-207 y J-208 quedan cerradas, D-120 de la spec 024 sigue esperando a Claudia León, y el reemplazo en Blackboard del R-17 y el R-18 de 450002 con `_PROVISIONAL` lo hace Jefferson
 - **Bloqueos**: US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.20.0 en `main` con el PR #167 y el Release `v0.20.0` sobre e8cdb95, en Production desde el 2026-12-17 09:28; código de la entrega 1 en el PR #166 y su cierre en `docs/025-cierre-entrega1`).
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-18 00:34 (Lima) · docs/026-tablero-por-rol · Spec 026 «Tablero por rol» para aprobación
+
+- Quién: Claude Code (Opus) a pedido de Jefferson («escribe la especificación del tablero»), con agentes de orchestra. api-1 (Claude Sonnet por la API) hizo la lente de necesidad y de solapamiento y tamaño. opencode-2 (DeepSeek) se cortó sin informe por el cupo gratis agotado, y copilot-1 rehízo la lente de verificabilidad. api-2 (Claude Opus por la API) hizo la crítica de arquitectura de DA-01 a DA-12. api-3 (Claude Sonnet por la API) escribió los 19 `.feature` del Back y codex-5 los revisó. codex-6, que revisaba los documentos del Front, se trabó sin proceso y sin informe, y se detuvo. copilot-2 no pudo leer fuera de la copia del Back, y copilot-3, lanzado desde la carpeta raíz, cotejó `tableros.md` con el prototipo y la spec. El líder leyó cada informe contra el código y el prototipo antes de aceptarlo, y los informes quedan en `notas_spec026/revisiones/`, fuera de los repos.
+- Qué cambió: nace `specs/026-tablero-por-rol/` con `revision-historias.md`, `spec.md` (US-343 a US-361, FR-308 a FR-323, SC-162 a SC-167, J-209, J-210 y AD-436 a AD-454), `plan.md` con los textos R26-001 a R26-037, `tasks.md` (T770 a T850) y 19 `.feature` con 91 escenarios. `resultados.spec.md` suma cambios fechados a BR-RESULTADOS-10, 15, 16, 18, 19 y 22 y las reglas BR-RESULTADOS-23 a 25. La spec 011 remite a la 026 después de FR-027, `textos.md` de la 020 suma R26-001 a R26-037, `test_lectura_gherkin_es.py` registra la spec y suma `test_la_spec_026_trae_sus_escenarios_con_su_historia`, y `cumplimiento.md` de la 008 se regenera.
+- Por qué: las tres decisiones de Jefferson del 2026-12-17 (el profesor ve solo sus secciones, el curso de un solo profesor se ve como curso y la carrera ve cursos, SO y competencias) y su pedido de que ningún gráfico diga lo mismo que otro.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py -q` da 842 passed. `pytest tests/test_barrido_017.py tests/test_barrido_018.py tests/test_frases_retiradas.py tests/test_matriz_cumplimiento_pendientes.py -q` con `ABET_FRONT_RAIZ=../front-026-docs` da 50 passed. `scripts/matriz_cumplimiento.py --front ../front-026-docs --comprobar` no da huecos, con 174 reglas, y BR-RESULTADOS-23 a 25 salen «Con escenario».
+- Lo que no debe hacer, cómo se probó: con la etiqueta de US-358 cambiada en un `.feature`, la prueba nueva falla, y pasa al restaurarlo. Sin `@corte1`, 19 pruebas de `test_cada_escenario_lleva_su_historia_y_su_corte` fallaban. No hay código de producto ni cambio de base.
+- Correcciones: el brief a api-3 omitía `@corte1`, que se sumó a los 91 escenarios. codex-5 vio que el escenario del profesor admitía filas vacías, que la cuenta de alcance CARRERA recibía una sola carrera, que faltaba la versión de catálogo en la clave, que la semilla del 413 no estaba garantizada, que los faltantes no separaban la suma por sección y que dos escenarios usaban 2026-2, y todo se corrigió. La leyenda R26-029 decía «Llegó a la meta» y pasó a «En la meta», como el prototipo. Los títulos en singular del prototipo entraron como AD-453, y la línea de contexto del profesor sin su nombre como AD-454.
+- Cómo se reporta: PR `docs/026-tablero-por-rol` a `develop`, después del PR hermano del Front con el contrato, ADR-015 y el diseño.
+- Pendiente y siguiente paso: J-209 y J-210 esperan a Jefferson con su valor provisional. La implementación empieza con T780 después de la aprobación, en los cuatro PR de AD-447. La entrega 2 de la spec 025 sigue como otra línea de trabajo.
 
 ### 2026-12-17 15:26 (Lima) · docs/025-j207-j208 · J-207 y J-208 de la spec 025 cerradas por Jefferson
 
