@@ -1,6 +1,6 @@
 # Tasks: Tablero por rol
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-17**: spec escrita en `docs/026-tablero-por-rol`, a la espera de su aprobación por la fusión del PR. La implementación empieza en T780.
+**Input**: spec.md, plan.md · **Estado al 2026-12-18**: spec aprobada con la fusión del PR #186 del Back y del PR #170 del Front. T780 entró con el PR #171 del Front y T781 a T787 con el segundo PR de AD-447.
 
 Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front y `[Jefferson]` marca lo que solo él decide o hace. Esta spec no tiene tareas `[Base]`, porque no toca la base. Cada tarea de código empieza con su prueba, vista fallar, y termina con la prueba que debe pasar y la que no debe pasar. Las tareas van de T770 a T850, porque la entrega 2 de la spec 025 reserva T720 a T759. Los números entre paréntesis después de una tarea dicen a cuál de los cuatro PR de AD-447 pertenece.
 
@@ -19,14 +19,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 2 · Back (PR 2)
 
-- [ ] T780 [Front] El vector `faltan_para_la_meta` en `tests/tablero/vectores_redondeo.json` (calificados, logrados, meta y esperado), con la frontera 1599 de 2000 y casos de 1 y de 0 faltantes, y su prueba de Vitest contra la regla de AD-442. No quita ningún vector (1) [US-346] · 0,3 d
-- [ ] T781 [Back] Semilla del profesor nuevo en `tests/aceptacion/pasos/escenarios_011.py` y `tests/cargas_de_prueba.py`, con dos secciones en 2026-1, una de ellas compartida con otro profesor, y una en 2025-1, todo inventado (2) [US-343] · 0,5 d
-- [ ] T782 [Back] `permisos.puede_ver_tablero()` en `app/permisos.py`, usada solo en `app/rutas/tablero.py:62`, con pruebas de la cuenta PROFESOR activa (200), la inactiva (403) y las rutas 17, 20 y 29, que siguen en 403 para el profesor. El 403 del profesor de `tests/aceptacion/pasos/test_tablero_de_la_coordinacion_feature.py:210-214` pasa a 200 con sus secciones (2) [US-343] · 0,3 d
-- [ ] T783 [Back] `secciones[].profesores` vacía para el PROFESOR, con la sección compartida como prueba de que no aparece el otro nombre, y la coordinación con los dos nombres como hoy (2) [US-343] · 0,2 d
-- [ ] T784 [Back] `indicadores[]` con `carrera`, `so`, `pi`, `so_descripcion` y `pi_descripcion` por combinación de carrera de la carga, versión de catálogo, SO y PI, y `indicador` en cada fila, sin quitar `filas[].so_descripcion`. Pruebas de un mismo código de PI en AMB e IND, de un PI sin descripción y del orden estable (2) [US-344] · 0,5 d
-- [ ] T785 [Back] Tope de 4,0 MB del cuerpo serializado con el 413 y su texto, con la prueba que baja el tope, y la de un cuerpo justo debajo (2) [US-344] · 0,3 d
-- [ ] T786 [Back] El paso de los vectores de `test_tablero_de_la_coordinacion_feature.py:302-307` corre `faltan_para_la_meta` contra `alumnos_para_la_meta()` con `ABET_FRONT_RAIZ` y deja de exigir `promedio` y `porcentaje_de_secciones` (2) [US-346] · 0,2 d
-- [ ] T787 [Back] Pasos de pytest-bdd de `ruta_28_del_profesor.feature` e `indicadores_de_la_ruta_28.feature`, su enlace en `test_la_spec_026_…` y la suite entera, con las cifras de partida de `develop` más las nuevas (2) · 0,5 d
+- [x] T780 [Front] El vector `faltan_para_la_meta` en `tests/tablero/vectores_redondeo.json` (calificados, logrados, meta y esperado), con la frontera 1599 de 2000 y casos de 1 y de 0 faltantes, y su prueba de Vitest contra la regla de AD-442. No quita ningún vector (1) [US-346] · 0,3 d
+- [x] T781 [Back] Semilla del profesor nuevo en `tests/aceptacion/pasos/escenarios_011.py` y `tests/cargas_de_prueba.py`, con dos secciones en 2026-1, una de ellas compartida con otro profesor, y una en 2025-1, todo inventado (2) [US-343] · 0,5 d
+- [x] T782 [Back] `permisos.puede_ver_tablero()` en `app/permisos.py`, usada solo en `app/rutas/tablero.py:62`, con pruebas de la cuenta PROFESOR activa (200), la inactiva (403) y las rutas 17, 20 y 29, que siguen en 403 para el profesor. El 403 del profesor de `tests/aceptacion/pasos/test_tablero_de_la_coordinacion_feature.py:210-214` pasa a 200 con sus secciones (2) [US-343] · 0,3 d
+- [x] T783 [Back] `secciones[].profesores` vacía para el PROFESOR, con la sección compartida como prueba de que no aparece el otro nombre, y la coordinación con los dos nombres como hoy (2) [US-343] · 0,2 d
+- [x] T784 [Back] `indicadores[]` con `carrera`, `so`, `pi`, `so_descripcion` y `pi_descripcion` por combinación de carrera de la carga, versión de catálogo, SO y PI, y `indicador` en cada fila, sin quitar `filas[].so_descripcion`. Pruebas de un mismo código de PI en AMB e IND, de un PI sin descripción y del orden estable (2) [US-344] · 0,5 d
+- [x] T785 [Back] Tope de 4,0 MB del cuerpo serializado con el 413 y su texto, con la prueba que baja el tope, y la de un cuerpo justo debajo (2) [US-344] · 0,3 d
+- [x] T786 [Back] El paso de los vectores de `test_tablero_de_la_coordinacion_feature.py:302-307` corre `faltan_para_la_meta` contra `alumnos_para_la_meta()` con `ABET_FRONT_RAIZ` y deja de exigir `promedio` y `porcentaje_de_secciones` (2) [US-346] · 0,2 d
+- [x] T787 [Back] Pasos de pytest-bdd de `ruta_28_del_profesor.feature` e `indicadores_de_la_ruta_28.feature`, su enlace en `test_la_spec_026_…` y la suite entera, con las cifras de partida de `develop` más las nuevas (2) · 0,5 d
 
 ## Fase 3 · Front (PR 3)
 

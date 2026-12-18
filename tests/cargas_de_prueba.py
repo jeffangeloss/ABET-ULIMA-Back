@@ -1145,3 +1145,102 @@ def _declarar_analisis(conexion: psycopg.Connection, estado: Any, periodo_id: in
 
 
 # --- fin del bloque de la spec 024 ---
+
+
+# --- Spec 026 (T781, el tablero por rol). Los cursos 999101 de Ambiental y 999103 de Industrial en 2025-1 y 2026-1 ---
+
+CURSO_AMB_026 = "999101"
+CURSO_IND_026 = "999103"
+PERIODO_026 = "2026-1"
+PERIODO_ANTERIOR_026 = "2025-1"
+# Los profesores de ruta_28_del_profesor.feature, todos inventados y con correo de example.invalid. El 701 dicta la 701 y la 702 de
+# 2026-1 y la 601 de 2025-1, el 702 comparte la 702, el 703 dicta la 703 y el 704 dicta una 704 de 2026-1 sin carga publicada.
+PROFESORES_026 = {
+    "profesor.701@example.invalid": "Profesor Inventado Uno",
+    "profesor.702@example.invalid": "Profesor Inventado Dos",
+    "profesor.703@example.invalid": "Profesor Inventado Tres",
+    "profesor.704@example.invalid": "Profesor Inventado Cuatro",
+}
+# (asignatura, periodo, número) de cada sección con su carga PUBLICADA, los PI que mide y los profesores que la dictan.
+SECCIONES_026 = {
+    (CURSO_AMB_026, PERIODO_026, "701"): (("4.1", "4.2"), ("profesor.701@example.invalid",)),
+    (CURSO_AMB_026, PERIODO_026, "702"): (("4.1", "4.2"), ("profesor.701@example.invalid", "profesor.702@example.invalid")),
+    (CURSO_AMB_026, PERIODO_026, "703"): (("4.1", "4.2"), ("profesor.703@example.invalid",)),
+    (CURSO_AMB_026, PERIODO_ANTERIOR_026, "601"): (("4.1",), ("profesor.701@example.invalid",)),
+    (CURSO_IND_026, PERIODO_026, "801"): (("4.1",), ()),
+}
+
+
+def mundo_026(conexion: psycopg.Connection) -> dict[str, Any]:
+    """Los cursos 999101 (Ambiental) y 999103 (Industrial) con sus secciones, sus profesores y sus cargas PUBLICADA (T781).
+
+    Corre con la conexión del dueño sobre la base de la spec 011, que ya trae 2025-1 y 2026-1 y el conjunto R-2026-BORRADOR de cada
+    carrera. Le da a Ambiental la vigencia de AMB-2026 en esos dos periodos, para que 999101 tenga plan de medición, y mide el PI 4.1
+    en las dos carreras, que tienen descripciones distintas en su catálogo. Cada sección trae cuatro alumnos inventados que logran
+    el PI con el nivel 3 y no con el 2, así que sus cifras son 3 de 4 en cada una. Las cuentas del 701 al 704 son PROFESOR con nombre
+    inventado, y el 704 dicta una sección con una carga EN_CURSO, que no es publicada. Devuelve los seccion_id por
+    (asignatura, periodo, número) y los usuario_id por correo.
+    """
+    d = conexion
+    for codigo, nombre in ((CURSO_AMB_026, "Química General"), (CURSO_IND_026, "Física I")):
+        d.execute("INSERT INTO abet.asignatura (codigo, nombre) VALUES (%s, %s)", (codigo, nombre))
+    d.execute("INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id)"
+              " SELECT pe.periodo_id, cv.carrera_id, cv.catalogo_version_id FROM abet.periodo pe, abet.catalogo_version cv"
+              " WHERE pe.codigo IN (%s, %s) AND cv.codigo = 'AMB-2026' ON CONFLICT DO NOTHING", (PERIODO_ANTERIOR_026, PERIODO_026))
+    for asignatura, version in ((CURSO_AMB_026, "AMB-2026"), (CURSO_IND_026, "IND-2026")):
+        d.execute("INSERT INTO abet.plan_estudios (catalogo_version_id, asignatura_id, ciclo_malla)"
+                  " SELECT cv.catalogo_version_id, a.asignatura_id, 5 FROM abet.catalogo_version cv, abet.asignatura a"
+                  " WHERE cv.codigo = %s AND a.codigo = %s", (version, asignatura))
+        d.execute("INSERT INTO abet.asignatura_so (catalogo_version_id, asignatura_id, so_id)"
+                  " SELECT cv.catalogo_version_id, a.asignatura_id, s.so_id FROM abet.catalogo_version cv"
+                  " JOIN abet.so s ON s.catalogo_version_id = cv.catalogo_version_id AND s.numero = 4"
+                  " JOIN abet.asignatura a ON a.codigo = %s WHERE cv.codigo = %s", (asignatura, version))
+    pis_por_periodo: dict[tuple[str, str], set[str]] = {}
+    for (asignatura, periodo, _), (pis, _) in SECCIONES_026.items():
+        pis_por_periodo.setdefault((asignatura, periodo), set()).update(pis)
+    for (asignatura, periodo), pis in pis_por_periodo.items():
+        version = "AMB-2026" if asignatura == CURSO_AMB_026 else "IND-2026"
+        d.execute("INSERT INTO abet.plan_medicion (periodo_id, asignatura_id, carrera_id, catalogo_version_id, so_id, pi_id)"
+                  " SELECT pe.periodo_id, a.asignatura_id, cv.carrera_id, cv.catalogo_version_id, p.so_id, p.pi_id"
+                  " FROM abet.periodo pe JOIN abet.asignatura a ON a.codigo = %s"
+                  " JOIN abet.catalogo_version cv ON cv.codigo = %s"
+                  " JOIN abet.pi p ON p.catalogo_version_id = cv.catalogo_version_id AND p.codigo = ANY(%s)"
+                  " WHERE pe.codigo = %s", (asignatura, version, sorted(pis), periodo))
+    mundo: dict[str, Any] = {"seccion": {}, "usuario": {}, "siguiente_estudiante": 99600000}
+    for correo, nombre in PROFESORES_026.items():
+        mundo["usuario"][correo] = int(uno(d, "INSERT INTO acceso.usuario_autorizado (correo, nombre, rol)"
+                                              " VALUES (%s, %s, 'PROFESOR') RETURNING usuario_id", (correo, nombre)))
+    for (asignatura, periodo, numero), (pis, profesores) in SECCIONES_026.items():
+        carrera = "AMB" if asignatura == CURSO_AMB_026 else "IND"
+        desde = mundo["siguiente_estudiante"]
+        mundo["siguiente_estudiante"] += 4
+        filas = [Fila(2 + i, str(desde + i), tuple(3 if i < 3 else 2 for _ in pis)) for i in range(4)]
+        publicar(d, asignatura=asignatura, numero=numero, pis=pis, filas=filas, periodo=periodo, carrera=carrera,
+                 nombre_archivo=f"tablero_026_{asignatura}_{periodo}_{numero}.xlsx",
+                 subida_por=profesores[0] if profesores else None)
+        mundo["seccion"][(asignatura, periodo, numero)] = seccion(d, asignatura, numero, periodo)
+        for correo in profesores:
+            d.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                      (mundo["usuario"][correo], mundo["seccion"][(asignatura, periodo, numero)]))
+    # La 704 de 2026-1 tiene una carga que no llegó a publicarse, así que su profesor no recibe ninguna fila.
+    publicar(d, asignatura=CURSO_AMB_026, numero="704", pis=("4.1",), periodo=PERIODO_026, carrera="AMB",
+             filas=[Fila(2, str(mundo["siguiente_estudiante"]), (3,))], estado="EN_CURSO",
+             nombre_archivo="tablero_026_999101_2026-1_704.xlsx", subida_por="profesor.704@example.invalid")
+    mundo["seccion"][(CURSO_AMB_026, PERIODO_026, "704")] = seccion(d, CURSO_AMB_026, "704", PERIODO_026)
+    d.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+              (mundo["usuario"]["profesor.704@example.invalid"], mundo["seccion"][(CURSO_AMB_026, PERIODO_026, "704")]))
+    return mundo
+
+
+def coordinar_en_026(conexion: psycopg.Connection, correo: str, *asignaturas: str, periodo: str = PERIODO_026) -> int:
+    """Cuenta COORDINADOR activa e inventada con una fila de asignatura y periodo por curso, como la de la coordinación del curso."""
+    usuario_id = int(uno(conexion, "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR')"
+                                   " ON CONFLICT (correo) DO UPDATE SET activo = true RETURNING usuario_id", (correo,)))
+    for asignatura in asignaturas:
+        conexion.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)"
+                         " SELECT %s, a.asignatura_id, p.periodo_id FROM abet.asignatura a, abet.periodo p"
+                         " WHERE a.codigo = %s AND p.codigo = %s", (usuario_id, asignatura, periodo))
+    return usuario_id
+
+
+# --- fin del bloque de la spec 026 ---
