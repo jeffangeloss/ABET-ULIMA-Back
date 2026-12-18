@@ -63,8 +63,8 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Publicación
 
-- [ ] T840 [Back] Release a `main` con su tag tras el merge verificado y Production comprobada con un profesor inventado del humo, sin claves (SC-166) · 0,5 h
-- [ ] T841 [Front] Release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` y el bundle con las tres vistas · 0,5 h
+- [x] T840 [Back] Release a `main` con su tag tras el merge verificado y Production comprobada con un profesor inventado del humo, sin claves (SC-166) · 0,5 h
+- [x] T841 [Front] Release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` y el bundle con las tres vistas · 0,5 h
 - [ ] T850 [Jefferson] J-209 (la leyenda «Competencias y Student Outcomes») y J-210 (el orden de los profesores en P8). Si alguna cambia, su texto y su prueba cambian antes de T840 · 0,1 h
 
 ## Estimación
