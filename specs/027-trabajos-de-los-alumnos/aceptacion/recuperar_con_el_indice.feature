@@ -23,7 +23,7 @@ Característica: Recuperar la asignación con el índice
   Escenario: Un archivo cambiado queda sin asignar
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, los archivos de US-376 con un byte cambiado en uno y su indice.csv
     Cuando el profesor recupera con el índice
-    Entonces P14 escribe «Se recuperaron 2 archivos.» y «1 archivos no coinciden con el índice y quedan sin asignar.»
+    Entonces P14 escribe «Se recuperaron 2 archivos.» y «1 archivo no coincide con el índice y queda sin asignar.»
     Y el archivo cambiado queda sin códigos
 
   @spec027 @corte1 @US-377 @delegado_a_vitest

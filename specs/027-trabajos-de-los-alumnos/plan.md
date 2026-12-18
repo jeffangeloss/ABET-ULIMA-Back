@@ -84,18 +84,18 @@ Cada texto sale del Front de hoy, de la propuesta v4 o de una decisión de la sp
 | R27-014 | Botones | «Guardar el avance», «Descargar los trabajos ordenados» y «Recuperar con el índice» | Propuesta v4, sección 5, pasos 6 y 7 |
 | R27-015 | Avance guardado | «Avance guardado. La coordinación ve {l} de {e} evaluados con su trabajo.» | US-365 |
 | R27-016 | 409 de la ruta 33 | «El export de la sección cambió. Vuelva a abrir la pantalla.», «La plantilla del curso cambió. Vuelva a abrir la pantalla.» y «La sección no tiene alumnos evaluados.» | AD-460 |
-| R27-017 | Recuperar | «Se recuperaron {n} archivos.», «{m} archivos no coinciden con el índice y quedan sin asignar.», «El índice es de otra sección.» y «El índice es de un export anterior. Asigne los archivos de nuevo.» | US-377 |
+| R27-017 | Recuperar | «Se recuperaron {n} archivos.» o, con uno, «Se recuperó 1 archivo.», «{m} archivos no coinciden con el índice y quedan sin asignar.» o, con uno, «1 archivo no coincide con el índice y queda sin asignar.», «El índice es de otra sección.» y «El índice es de un export anterior. Asigne los archivos de nuevo.» | US-377 |
 | R27-018 | P7, COMPLETO | «Trabajos de los alumnos, {l} de {e} evaluados, completo.» | AD-465 |
 | R27-019 | P7, INCOMPLETO | «Trabajos de los alumnos, {l} de {e} evaluados.» | AD-465 |
 | R27-020 | P7, SIN_REVISAR | «Trabajos de los alumnos sin revisar.» | AD-465 |
 | R27-021 | P7, REVISAR_DE_NUEVO | «Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.» | AD-465 |
 | R27-022 | Aviso de salida, en la pantalla | «Lo asignado vive solo en esta pestaña. Si sale sin descargar los trabajos ordenados, se pierde.» | US-379 |
 | R27-023 | Sección sin evaluados | «La sección no tiene alumnos evaluados, así que no hay trabajos que juntar.» | US-363 y US-373 |
-| R27-024 | Evaluado con nivel en parte de sus PI | «{n} evaluados tienen nivel solo en algunos PI. El índice deja vacío el nivel que no tienen.» | AD-456 |
+| R27-024 | Evaluado con nivel en parte de sus PI | «{n} evaluados tienen nivel solo en algunos PI. El índice deja vacío el nivel que no tienen.» o, con uno, «1 evaluado tiene nivel solo en algunos PI. El índice deja vacío el nivel que no tiene.» | AD-456 |
 | R27-025 | Lectura de archivos | «Leyendo los archivos…» | `pages/trabajos.md` del Front, pieza «Lectura» |
 | R27-026 | Espera del paquete | «Preparando los trabajos ordenados…» | «Preparando el R-18…» de P8 y P12 |
 | R27-027 | Espera del guardado | «Guardando el avance…» | La misma regla de la espera de un botón |
-| R27-028 | Encabezados y rótulos de P14 | «Qué pide su curso», «Archivos», «Cómo va», «Pieza», «Evaluados de este archivo», «{n} marcados» y «Quitar archivo» | `pages/trabajos.md` del Front |
+| R27-028 | Encabezados y rótulos de P14 | «Qué pide su curso», «Archivos», «Cómo va», «Pieza», «Evaluados de este archivo», «{n} marcados» o, con uno, «1 marcado», y «Quitar archivo» | `pages/trabajos.md` del Front |
 | R27-029 | Piezas de la plantilla | «Obligatoria», «Opcional», «Un archivo por alumno», «Un archivo por grupo» y «Libre» | AD-457, sin los nombres internos ALUMNO, GRUPO y LIBRE |
 | R27-030 | Botones de los errores | «Ir a Mis secciones» y «Volver a abrir la pantalla» | R27-005 y R27-016 |
 | R27-031 | Rechazo de un archivo con el nombre de una rúbrica del sistema (enmienda del 2026-12-18) | «La arma el sistema al descargar.» | AD-471 |
