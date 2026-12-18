@@ -1,18 +1,26 @@
 """Escenarios de US-235 en leyenda_de_competencias.feature (spec 011, cambio del 2026-12-10): `nombre` y `so` de cada
-competencia y `so_descripcion` de cada fila de la ruta 28.
+competencia y `so_descripcion` de cada indicador de la ruta 28 (de cada fila hasta el 2026-12-18, T805 de la spec 026).
 
 El .feature manda. Cada «Entonces» se comprueba contra la respuesta de la API real, con la base desechable de la spec 011
 y las cargas del oráculo, sin dobles del sistema bajo prueba. Los nombres y las descripciones están escritos a mano desde
 los catálogos AMB-2026 (V1_03) e IND-2026 (V1_12). Los escenarios que cambian el catálogo lo hacen con la conexión del
-dueño de la copia propia de la base, que se borra al terminar. El escenario con @delegado_a_vitest lo prueba Vitest.
+dueño de la copia propia de la base, que se borra al terminar. El escenario con @delegado_a_vitest lo prueba Vitest, y aquí
+se exige, con ABET_FRONT_RAIZ y el mismo molde de test_pantallas_del_tablero_feature.py, que el Front tenga una prueba viva con
+su título exacto (cambio del 2026-12-18, spec 026, T805).
 """
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+from typing import Any
+
 import pytest
 from pytest_bdd import given, scenario, then, when
+from pytest_bdd.scenario import scenario_wrapper_template_registry
 
 from .escenarios_011 import COORDINACION, QUIMICA, api_011, base, oraculo, plantilla_011, seccion
+from .test_pantallas_del_tablero_feature import _generador
 from .test_tablero_de_la_coordinacion_feature import RUTA, cuerpo, la_fila, pedir
 
 pytestmark = pytest.mark.base
@@ -40,12 +48,76 @@ def test_dos_so() -> None: ...
 def test_sin_so() -> None: ...
 
 
-@scenario(FEATURE, "Cada fila trae la descripción del SO de su catálogo")
+@scenario(FEATURE, "Cada indicador trae la descripción del SO de su catálogo")
 def test_descripcion_del_so() -> None: ...
 
 
 @scenario(FEATURE, "La descripción del SO es la de la versión de catálogo de la carrera de la carga")
 def test_descripcion_de_su_version() -> None: ...
+
+
+@scenario(FEATURE, "escribe una definición por competencia del segmentador, con su SO y su descripción")
+def test_definicion_por_competencia_en_vitest() -> None: ...
+
+
+def exigir_prueba_de_vitest(titulo: str, pruebas: list[Any]) -> str:
+    """El archivo de la prueba viva de Vitest, en tests/, con el título exacto. Falla con el título que falta."""
+    del_titulo = [p for p in pruebas if p.tipo == "Vitest" and p.titulo == titulo]
+    assert del_titulo, f"el Front no tiene una prueba de Vitest con el título exacto «{titulo}»"
+    vivas = [p for p in del_titulo if not p.pendiente]
+    assert vivas, f"la prueba del Front «{titulo}» es un it.todo o un skip ({', '.join(p.archivo for p in del_titulo)})"
+    ajenas = [p.archivo for p in vivas if not p.archivo.startswith("tests/")]
+    assert not ajenas, f"«{titulo}» está en {', '.join(ajenas)} y debería estar en tests/"
+    return "; ".join(sorted({p.archivo for p in vivas}))
+
+
+@pytest.fixture(autouse=True)
+def prueba_delegada_a_vitest(request: pytest.FixtureRequest) -> None:
+    """Para el escenario @delegado_a_vitest, exige la prueba del Front y deja su archivo en la propiedad del escenario."""
+    plantilla = scenario_wrapper_template_registry.get(request.node.function)
+    if plantilla is None or "delegado_a_vitest" not in plantilla.tags:
+        return
+    raiz = os.environ.get("ABET_FRONT_RAIZ")
+    if not raiz:
+        pytest.skip("Sin ABET_FRONT_RAIZ no se busca la prueba de pantalla en el Front; la CI del Back la pasa.")
+    assert Path(raiz).is_dir(), f"ABET_FRONT_RAIZ no es una carpeta: {raiz}"
+    archivo = exigir_prueba_de_vitest(plantilla.name, _generador().pruebas_del_front(Path(raiz)))
+    request.node.user_properties.append(("delegado_a_vitest", f"{plantilla.name} → {archivo}"))
+
+
+@given("coordinacion@example.invalid en P8 con la respuesta simulada de la ruta 28 de Ambiental")
+def _p8_simulada() -> None:
+    """El paso lo comprueba el Front. Aquí solo cuenta la prueba que lo liga."""
+
+
+# Cambio del 2026-12-18 (spec 026, juez a ciegas T821, AD-453). El paso decía «abre «Resumen del curso»», y el botón de la coordinación de la
+# carrera dice ahora «Resumen de la carrera».
+@when("abre «Resumen de la carrera»")
+def _abre_resumen() -> None:
+    """El paso lo comprueba el Front."""
+
+
+@then("debajo del lienzo hay una leyenda con «G4 · Trabajo colaborativo» y su «SO 5», y «G8 · Comportamiento ético» y su «SO 4», cada SO con su descripción")
+def _leyenda_debajo() -> None:
+    """El paso lo comprueba el Front."""
+
+
+def test_una_prueba_ausente_o_saltada_del_front_hace_fallar_la_ligadura() -> None:
+    """Lo que no debe pasar. Un título que no existe, un it.skip y una prueba fuera de tests/ no cuentan como cobertura."""
+    class Prueba:
+        def __init__(self, titulo: str, archivo: str, pendiente: bool = False, tipo: str = "Vitest") -> None:
+            self.titulo, self.archivo, self.pendiente, self.tipo = titulo, archivo, pendiente, tipo
+
+    titulo = "escribe una definición por competencia del segmentador, con su SO y su descripción"
+    assert exigir_prueba_de_vitest(titulo, [Prueba(titulo, "tests/tablero/a.test.tsx")]) == "tests/tablero/a.test.tsx"
+    with pytest.raises(AssertionError, match="título exacto"):
+        exigir_prueba_de_vitest(titulo, [Prueba("otro título", "tests/tablero/a.test.tsx")])
+    with pytest.raises(AssertionError, match="título exacto"):
+        exigir_prueba_de_vitest(titulo, [Prueba(titulo, "e2e/a.spec.ts", tipo="Playwright")])
+    with pytest.raises(AssertionError, match="it.todo o un skip"):
+        exigir_prueba_de_vitest(titulo, [Prueba(titulo, "tests/tablero/a.test.tsx", pendiente=True)])
+    with pytest.raises(AssertionError, match="debería estar en tests/"):
+        exigir_prueba_de_vitest(titulo, [Prueba(titulo, "src/a.test.tsx")])
 
 
 @pytest.fixture
@@ -166,25 +238,37 @@ def so_no_vacio(caso):
         assert competencia["so"] != [] and so_de_la_fila in competencia["so"], competencia
 
 
-@then("la fila de 6511-401 en el PI 3.1 trae la descripción del SO 3 de AMB-2026 y la del PI 5.1 trae la del SO 5")
+def _indicador(caso, asignatura, numero, pi, periodo="2026-2"):
+    """La entrada de `indicadores` a la que apunta la fila de la sección y el PI (spec 026, T805: la fila ya no trae so_descripcion)."""
+    return caso["datos"]["indicadores"][la_fila(caso["datos"], periodo, asignatura, numero, pi)[1]["indicador"]]
+
+
+@then("el indicador de la fila de 6511-401 en el PI 3.1 trae la descripción del SO 3 de AMB-2026 y el del PI 5.1 trae la del SO 5")
 def descripciones_de_6511(caso):
-    assert la_fila(caso["datos"], "2026-2", "6511", "401", "3.1")[1]["so_descripcion"] == AMB_SO_3
-    assert la_fila(caso["datos"], "2026-2", "6511", "401", "5.1")[1]["so_descripcion"] == AMB_SO_5
+    assert _indicador(caso, "6511", "401", "3.1")["so_descripcion"] == AMB_SO_3
+    assert _indicador(caso, "6511", "401", "5.1")["so_descripcion"] == AMB_SO_5
 
 
-@then("la fila de 450002-413 en el PI 5.1 trae la misma descripción del SO 5 que la de 6511-401")
+@then("el indicador de la fila de 450002-413 en el PI 5.1 trae la misma descripción del SO 5 que el de 6511-401")
 def descripcion_de_450002(caso):
-    assert la_fila(caso["datos"], "2026-2", "450002", "413", "5.1")[1]["so_descripcion"] == AMB_SO_5
+    assert _indicador(caso, "450002", "413", "5.1")["so_descripcion"] == AMB_SO_5
 
 
-@then("cada fila de 5643, del SO 6, trae la descripción del SO 6 de IND-2026")
+@then("ninguna fila trae `so_descripcion`")
+def ninguna_fila_con_so_descripcion(caso):
+    assert caso["datos"]["filas"]
+    assert all("so_descripcion" not in f for f in caso["datos"]["filas"])
+
+
+@then("el indicador de cada fila de 5643, del SO 6, trae la descripción del SO 6 de IND-2026")
 def descripcion_industrial(caso):
     filas = caso["datos"]["filas"]
     assert len(filas) == 3 and {f["so"] for f in filas} == {6}
-    assert {f["so_descripcion"] for f in filas} == {IND_SO_6}
+    assert {caso["datos"]["indicadores"][f["indicador"]]["so_descripcion"] for f in filas} == {IND_SO_6}
+    assert all("so_descripcion" not in f for f in filas)
 
 
 @then("esa descripción no es la del SO 6 de AMB-2026")
 def no_es_la_de_ambiental(caso):
     assert IND_SO_6 != AMB_SO_6
-    assert all(f["so_descripcion"] != AMB_SO_6 for f in caso["datos"]["filas"])
+    assert all(i["so_descripcion"] != AMB_SO_6 for i in caso["datos"]["indicadores"])

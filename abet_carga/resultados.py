@@ -309,6 +309,7 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
 # de su sección y la descripción de su PI en esa versión, que armar_indicadores() lleva a `indicadores` y quita de la fila. so_descripcion
 # y pi_descripcion salen de los mismos LEFT JOIN, que dan a lo más una fila (clave de vigencia por periodo y carrera, y únicos de so y pi
 # por versión), y quedan en None si la carrera no tiene vigencia ese periodo.
+# Cambio del 2026-12-18 (spec 026, T805 y AD-447). so_descripcion también sale de la fila y queda solo en `indicadores`.
 # Cambio del 2026-12-10 (spec 011, US-235). Cada competencia suma su nombre y los números de todos los SO a los que aporta en
 # abet.competencia_so de esa versión de catálogo, ascendentes, y cada fila suma la descripción del SO de la fila en la misma
 # versión. Una competencia sin fila en competencia_so no entra a la lista, porque el filtro por el SO del PI la excluye, así
@@ -363,9 +364,10 @@ def filas_del_tablero(conexion: Connection[Any], secciones: Sequence[int], carre
 
     Cada fila trae el seccion_id de la sección, que la ruta cambia por su posición en la lista de secciones, y no trae
     ningún otro identificador. Una carga que no está PUBLICADA no da fila. carrera, si viene, deja solo las cargas de esa
-    carrera. Cada competencia trae codigo, estadio, nombre y so, la lista ascendente de los SO a los que aporta, y cada fila
-    trae so_descripcion, la descripción de su SO en el catálogo vigente de su carrera (spec 011, US-235). Desde la spec 026 cada fila
-    trae además catalogo_version_id y pi_descripcion, que la ruta pasa por armar_indicadores() antes de responder.
+    carrera. Cada competencia trae codigo, estadio, nombre y so, la lista ascendente de los SO a los que aporta. Cada fila trae
+    so_descripcion, la descripción de su SO en el catálogo vigente de su carrera (spec 011, US-235), además de catalogo_version_id y
+    pi_descripcion (spec 026), y la ruta pasa las tres por armar_indicadores() antes de responder: ninguna llega a la respuesta como
+    clave de la fila (spec 026, T805 y AD-447, que retiran filas[].so_descripcion).
     logrados es n_esperado_o_superior de la vista y queda en None sin nivel esperado, calificados es n_total menos
     n_sin_evidencia, y meta_pct sale con un decimal o en None si la meta no está DEFINIDO. El orden de las filas es de la
     ruta. Se llama dentro de la transacción READ ONLY y REPEATABLE READ de la ruta, sin escribir.
@@ -392,16 +394,17 @@ def armar_indicadores(filas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     Hay una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI de las filas, con la lista cerrada carrera, so,
     pi, so_descripcion y pi_descripcion, en orden estable de carrera, SO y PI numérico y, a igual código, de versión (la más antigua
     primero y la sin vigencia al final). Cambia cada fila en su lugar: le pone `indicador`, la posición de su entrada desde 0, y le quita
-    catalogo_version_id y pi_descripcion, que no son claves de la fila. so_descripcion se queda en la fila hasta el cuarto PR de AD-447.
+    catalogo_version_id, so_descripcion y pi_descripcion, que no son claves de la fila (so_descripcion salió el 2026-12-18, cuarto PR de AD-447).
     """
     entradas: dict[tuple[str, int | None, int, str], dict[str, Any]] = {}
     claves = []
     for fila in filas:
         clave = (fila["carrera"], fila.pop("catalogo_version_id"), fila["so"], fila["pi"])
         descripcion_del_pi = fila.pop("pi_descripcion")
+        descripcion_del_so = fila.pop("so_descripcion")
         claves.append(clave)
         entradas.setdefault(clave, {"carrera": fila["carrera"], "so": fila["so"], "pi": fila["pi"],
-                                    "so_descripcion": fila["so_descripcion"], "pi_descripcion": descripcion_del_pi})
+                                    "so_descripcion": descripcion_del_so, "pi_descripcion": descripcion_del_pi})
     orden = sorted(entradas, key=lambda k: (k[0], k[2], orden_de_pi(k[3]), k[1] is None, k[1] or 0))
     posicion = {clave: i for i, clave in enumerate(orden)}
     for fila, clave in zip(filas, claves, strict=True):

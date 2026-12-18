@@ -240,5 +240,5 @@ def test_con_humo_025_el_guion_siembra_solo_desde_el_arreglo_y_el_uso_nombra_el_
     # Las dos siembras pasan por el arreglo que imprime el modo seco, y ninguna línea las corre por su nombre.
     assert 'for siembra in "${SIEMBRAS[@]}"; do' in texto and 'psql_bd -f "$RAIZ/db/datos/$siembra"' in texto
     assert 'db/datos/humo_022_inventado.sql"' not in texto and 'db/datos/humo_025_inventado.sql"' not in texto
-    codigo, _, error = _correr("--humo-026")
-    assert codigo == 2 and "Opción desconocida --humo-026" in error and "[--humo-025]" in error
+    codigo, _, error = _correr("--humo-099")
+    assert codigo == 2 and "Opción desconocida --humo-099" in error and "[--humo-025]" in error

@@ -1,6 +1,9 @@
-"""Pasos de pantallas_del_tablero.feature de la spec 011 (US-180 a US-186 y las pantallas de US-188).
+"""Pasos de pantallas_del_tablero.feature de la spec 011 (US-180 a US-185 y las pantallas de US-188).
 
-Los 22 escenarios son de P8, P9 y P10, que prueban Vitest (@delegado_a_vitest) y Playwright (@playwright) en el Front.
+Los 18 escenarios son de P8, P9 y P10, que prueban Vitest (@delegado_a_vitest) y Playwright (@playwright) en el Front.
+Cambio del 2026-12-18 (spec 026, T805). Los títulos son los de las pruebas del PR 3 del Front, que en Vitest pueden empezar
+en minúscula, y quedan retirados los cuatro escenarios cuyas piezas salieron de P8 y P9 (la tabla, el gráfico de columnas, el
+color de una sección sin meta y el texto de competencia de US-186). Antes eran 22.
 Este módulo no repite sus pasos. Cada escenario comprueba, con ABET_FRONT_RAIZ, que el Front tiene una prueba con su
 título exacto, de Vitest en tests/ o de Playwright en e2e/ según su etiqueta, y que no es un it.todo ni un skip. Si el
 título no existe, el escenario falla con el título que falta, y la propiedad de la prueba nombra el archivo del Front que
@@ -52,6 +55,8 @@ def pruebas_del_front() -> list[Any]:
 @pytest.fixture(autouse=True)
 def pantalla_delegada(request: pytest.FixtureRequest, pruebas_del_front: list[Any]) -> None:
     """Exige la prueba del Front con el título exacto y deja su archivo en la propiedad del escenario."""
+    if request.node.function not in scenario_wrapper_template_registry:
+        return  # una prueba propia de este módulo, que no es un escenario
     plantilla = scenario_wrapper_template_registry[request.node.function]
     etiquetas = set(plantilla.tags)
     delegadas = sorted(etiquetas & TIPOS.keys())
@@ -82,3 +87,23 @@ def _cuando(texto: str) -> None:
 @then(parsers.re(r"(?P<texto>.+)"))
 def _entonces(texto: str) -> None:
     """El paso lo comprueba el Front."""
+
+
+RETIRADOS = (
+    "La tabla de P8 ordena por profesor descendente y colorea el porcentaje con la meta",
+    "El gráfico de columnas ordena a los profesores por su promedio",
+    "Una sección sin meta definida va sin color",
+    "El texto filtra por la competencia que contiene lo escrito",
+)
+
+
+def test_los_cuatro_escenarios_retirados_por_la_spec_026_no_vuelven() -> None:
+    """Lo que no debe pasar. US-186 y las piezas que salieron (AD-443, J-209) no tienen escenario en este archivo."""
+    texto = (RAIZ / FEATURE).read_text(encoding="utf-8")
+    titulos = [linea.split("Escenario:", 1)[1].strip() for linea in texto.splitlines() if "Escenario:" in linea]
+    assert len(titulos) == 18 and len(set(titulos)) == 18
+    seguido = " ".join(texto.replace("\n#", " ").split())
+    for retirado in RETIRADOS:
+        assert retirado not in titulos
+        assert f"«{retirado}»" in seguido, f"el encabezado debe decir por qué se retiró «{retirado}»"
+    assert "@US-186" not in texto

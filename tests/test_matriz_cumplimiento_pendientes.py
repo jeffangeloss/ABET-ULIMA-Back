@@ -121,3 +121,18 @@ def test_una_comilla_suelta_en_un_texto_no_rompe_el_resto_del_archivo(tmp_path: 
     it("viva", () => {});
     '''
     assert leer(tmp_path, fuente) == {"saltada": True, "viva": False}
+
+
+def test_un_titulo_con_comillas_adentro_cuenta_como_escenario_de_su_regla(tmp_path: Path) -> None:
+    # Un título como «una fila sin competencias es una entrada con nivel «(En blanco)»» lleva » adentro: cortarlo en el primer »
+    # lo deja fuera de los títulos conocidos y la regla pierde ese escenario sin avisar.
+    titulos = {"una fila sin nivel es una entrada con nivel «(En blanco)»", "un escenario sencillo"}
+    spec = tmp_path / "features" / "demo" / "demo.spec.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text(
+        "### BR-DEMO-01: Regla de prueba\n\n"
+        "- **Prueba**: «una fila sin nivel es una entrada con nivel «(En blanco)»» y «un escenario sencillo».\n",
+        encoding="utf-8")
+    reglas, errores = matriz.reglas_de(tmp_path, titulos, tmp_path, tmp_path)
+    assert errores == []
+    assert [(r.clave, r.escenarios) for r in reglas] == [("BR-DEMO-01", 2)]

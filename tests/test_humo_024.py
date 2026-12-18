@@ -58,5 +58,5 @@ def test_sin_humo_024_el_modo_seco_no_trae_las_cuentas_ni_el_conjunto_del_humo_0
 
 def test_con_humo_024_el_guion_corre_su_siembra_y_la_opcion_desconocida_nombra_el_modo() -> None:
     assert "sembrar_humo_024.py" in API_LOCAL.read_text(encoding="utf-8")
-    codigo, _, error = _correr("--humo-026")
-    assert codigo == 2 and "Opción desconocida --humo-026" in error and "[--humo-024]" in error
+    codigo, _, error = _correr("--humo-099")
+    assert codigo == 2 and "Opción desconocida --humo-099" in error and "[--humo-024]" in error
