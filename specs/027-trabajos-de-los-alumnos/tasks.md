@@ -44,8 +44,8 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 4 · Humo
 
-- [ ] T910 [Back] Modo `--humo-027` de `scripts/api_local.sh` con `db/datos/humo_027_inventado.sql`, que suma el profesor de la 410 con su carga publicada y la coordinación del curso · 0,2 d
-- [ ] T915 [Front] Humo con Playwright `e2e/humo_027.spec.ts` sobre `--humo-027`, que entra desde la tarjeta, suelta archivos inventados y un .zip, asigna con el teclado, guarda el avance, descarga el paquete y lo abre para comprobar sus nombres y su índice, comprueba que ninguna petición lleva un archivo (SC-170) y que la coordinación ve la línea en P7 [US-365] [US-368] [US-369] [US-375] [US-376] [US-367] · 0,5 d
+- [ ] T910 [Back] El humo de P14 usa el modo `--humo-024` de `scripts/api_local.sh`, que corre `scripts/sembrar_humo_024.py` y deja a profesor.901@ con la sección 901 de 999001 publicada y a coordinacion.curso@ con su fila de asignatura, las dos con contraseña. V1_23 entra con las demás migraciones del clúster desechable. Enmienda del 2026-12-18: sin modo `--humo-027` ni `db/datos/humo_027_inventado.sql`, porque esa siembra ya trae lo que pide el humo · 0 d
+- [ ] T915 [Front] Humo con Playwright `e2e/humo_027.spec.ts` sobre `--humo-024` (T910), que entra desde la tarjeta, suelta archivos inventados y un .zip, asigna con el teclado, guarda el avance, descarga el paquete y lo abre para comprobar sus nombres y su índice, comprueba que ninguna petición lleva un archivo (SC-170) y que la coordinación ve la línea en P7 [US-365] [US-368] [US-369] [US-375] [US-376] [US-367] · 0,5 d
 - [ ] T916 [Front] Las rúbricas del paquete del humo, con datos inventados, se abren sin aviso de reparación en LibreOffice Calc (conversión sin interfaz a CSV) y en Microsoft Excel de la Mac, con la captura de cada una fuera de git (SC-174) [US-380] · 0,1 d
 
 ## Fase 5 · Cierre
@@ -66,4 +66,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Estimación
 
-Back, 2,3 días entre T863 y T872. Front, 3,7 días entre T890 y T899. Humo, 0,8 días entre T910 y T916. Contrato y cierre, unas 2,5 h. La suma de las tareas da 6,8 días sin la integración ni la publicación. La enmienda del 2026-12-18 (US-380) suma 0,8 días a los 6 a 6,5 días del plan, dentro del medio día a un día que se le anunció a Claudia.
+Back, 2,3 días entre T863 y T872. Front, 3,7 días entre T890 y T899. Humo, 0,8 días entre T910 y T916. Contrato y cierre, unas 2,5 h. La suma de las tareas da 6,8 días sin la integración ni la publicación. La enmienda del 2026-12-18 (US-380) suma 0,8 días a los 6 a 6,5 días del plan, dentro del medio día a un día que se le anunció a Claudia. Con la enmienda de T910 del 2026-12-18, el humo baja a 0,6 días y la suma a 6,6 días.
