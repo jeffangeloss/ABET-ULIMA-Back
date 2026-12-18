@@ -2,6 +2,8 @@
 
 > **Cambio del 2026-12-15, por la noche (enmienda de J-196).** Seis filas de la matriz llevan la marca «título enmendado», porque su escenario cambió de título y de resultado esperado con la decisión de Jefferson «No, es necesario declarar». Sus filas quedan como registro de la corrida de entonces, y lo vigente está en la sección «Enmienda del 2026-12-15 de J-196».
 
+> Cambio del 2026-12-18 (spec 025, AD-476 y J-215). Tres filas de la matriz de la enmienda de J-196 llevan la marca «título enmendado el 2026-12-18», porque sus escenarios de `pantalla_zip_por_so_en_p7.feature` cambian de título y de resultado esperado al retirarse el botón bajo el error del .zip por SO. Sus filas quedan como registro de la corrida de entonces, y lo vigente está en la sección «Enmienda del 2026-12-18 de la spec 025».
+
 Este archivo cruza cada escenario de la spec 024 (US-311 a US-319) con su prueba y su resultado. Los nueve archivos `.feature` contienen 87 escenarios, que con las filas de sus esquemas suman 185 casos. El código del Back está en `feat/024-entregables-por-so` (de d096984 a acafa66, con `develop` integrado en 5f25f7e) y el del Front en la rama del mismo nombre (de 6a35b14 a 323f740), sobre el contrato del PR #155 del Front y la spec del PR #171 del Back. La tabla sale de un guion que lee los `.feature` y toma cada resultado de una corrida real, el informe `--cucumberjson` de pytest-bdd para el Back y el JSON de Vitest para el Front.
 
 ## Corridas del 2026-12-15
@@ -176,9 +178,9 @@ Ante la pregunta de si le servía un .zip por SO solo con los R-17 mientras no h
 | US-315 | `zip_por_so_r18.feature` · Una sección omitida por su R-17 pendiente detiene el .zip aunque las incluidas estén completas | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
 | US-315 | `zip_por_so_r18.feature` · El registro de un .zip entregado dice r18=INCLUIDO | `tests/aceptacion/pasos/test_zip_por_so_r18_feature.py` (pytest-bdd) | pasa |
 | US-315 | FR-263 con `MAS_DE_44`, `MAS_DE_SEIS_PI` y `VARIAS_CARRERAS` simulados, la precedencia de dos motivos y el borrador sin declarar, FR-264 a FR-268 | `tests/test_api_so_024.py` (`test_fr_263_*` a `test_fr_268_*`) | pasa |
-| US-318 | `pantalla_zip_por_so_en_p7.feature` · Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso (4 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa |
-| US-318 | `pantalla_zip_por_so_en_p7.feature` · «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa |
-| US-318 | `pantalla_zip_por_so_en_p7.feature` · Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO (3 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest), la fila INCLUIDO en «Un 200 con X-ABET-R18 en INCLUIDO se guarda sin error ni botón» | pasa |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso (4 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa · título enmendado el 2026-12-18, ver «Enmienda del 2026-12-18 de la spec 025» |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa · título enmendado el 2026-12-18, ver «Enmienda del 2026-12-18 de la spec 025» |
+| US-318 | `pantalla_zip_por_so_en_p7.feature` · Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO (3 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest), la fila INCLUIDO en «Un 200 con X-ABET-R18 en INCLUIDO se guarda sin error ni botón» | pasa · título enmendado el 2026-12-18, ver «Enmienda del 2026-12-18 de la spec 025» |
 | US-318 | `pantalla_zip_por_so_en_p7.feature` · El humo con el análisis sin declarar muestra el rechazo y lleva a P12 | `ABET-ULIMA-Front/e2e/humo_zip_sin_declarar.spec.ts` (Playwright) | pasa |
 
 Los escenarios de `zip_por_so.feature` y `rubricas_del_so.feature` que esperan un .zip conservan su título y suman el paso «que "<correo>" declaró el análisis de <asignatura> en <periodo>», y 5643 publica la 701 a la 704 para que su R-18 se pueda armar.
@@ -198,3 +200,22 @@ El Back entró a `develop` con el PR #176 (fccaabf, fusionado a las 23:39) y el 
 | --- | --- |
 | `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"` | Sale con 0. Los alias del Back y del Front sirven `main` (eee119e y 2908d0d), el JS publicado trae la frase de FR-271, las rutas 26 y 27 dan 410 sin cookies y con no-store, y las cabeceras del Front siguen. |
 | `GET /api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4` sin cookie | 401. El rechazo con una sesión real no se comprobó en Production, porque pide una contraseña que escribe Jefferson. Lo cubren el humo de SC-155 y `tests/test_api_so_024.py`. |
+
+## Enmienda del 2026-12-18 de la spec 025
+
+La enmienda del 2026-12-18 de la spec 025 (US-382, FR-347, AD-476 y J-215) suma un botón fijo «Ver el R-18 del curso» en la cabecera de cada tarjeta de curso de P7 y retira el que salía bajo el error del .zip por SO con `SIN_DECLARAR` o `DESACTUALIZADO`, para que la tarjeta no traiga dos botones al mismo destino. La salida del error es el botón de la cabecera de la misma tarjeta, y el `detail` del Back no cambia. La spec 024 recibe líneas fechadas en US-318, FR-269, FR-270 y SC-155, y AD-413 queda sustituida por AD-476 sin reescribir su fila.
+
+| Título anterior | Título vigente | Prueba | Resultado |
+| --- | --- | --- | --- |
+| Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso (4 filas) | Con so el rechazo del R-18 muestra su motivo y la tarjeta conserva un solo botón al R-18 del curso | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa el 2026-12-18 (13 de 13 del archivo) |
+| «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado | Tras un rechazo sin declarar la salida al R-18 es el botón de la cabecera de la tarjeta y se usa con el teclado | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa el 2026-12-18 (13 de 13 del archivo) |
+| Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO (3 filas) | Con so P7 guarda solo un 200 con INCLUIDO y no suma un segundo botón al R-18 del curso | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa el 2026-12-18 (13 de 13 del archivo) |
+
+El escenario de los errores de la ruta 22 y el humo «El humo con el análisis sin declarar muestra el rechazo y lleva a P12» conservan su título y cambian solo sus pasos. Sus resultados de la corrida de entonces siguen en la matriz, y la corrida de la enmienda la anota T959 de la spec 025 en esta sección.
+
+Corrida de la enmienda, el 2026-12-18 en la Mac, con las copias de trabajo `feat/025-acceso-al-r18` del Front y `docs/025-acceso-al-r18` del Back.
+
+- `npx vitest run tests/spec024/zip_exige_r18_en_p7.test.tsx` da 13 de 13, y `npm test` da 135 archivos y 2155 pruebas que pasan, con 1 todo.
+- `HUMO_024_SIN_DECLARAR=1 bash scripts/api_local.sh --sin-https --humo-024` y `npx playwright test e2e/humo_zip_sin_declarar.spec.ts --project=otros` dan 1 de 1. La tarjeta trae un solo «Ver el R-18 del curso», el de su cabecera, con la descripción del curso.
+- `bash scripts/api_local.sh --sin-https --humo-024` y `npx playwright test e2e/humo_zip_por_so.spec.ts --project=otros` dan 1 de 1, con los dos .zip de 7 entradas y la cabecera `X-ABET-R18` en `INCLUIDO`.
+- `bash scripts/api_local.sh --sin-https --quimica` y `npx playwright test e2e/humo_zip.spec.ts --project=otros` dan 5 de 5, con los exports de `scripts/generar_exports_desde_maestra.py` sobre una tabla inventada en una carpeta temporal fuera de git.

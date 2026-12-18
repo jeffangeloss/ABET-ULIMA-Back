@@ -4,6 +4,7 @@
 **Created**: 2026-12-17
 **Status**: Borrador para aprobación. Se aprueba con la fusión del PR de esta spec hacia `develop`, con la autorización global de Jefferson para subir, fusionar y publicar sin pedirle el sí
 **Input**: Jefferson, el 2026-12-16 a las 23:58, «Elijo la V7, pasemos a producción», sobre la maqueta V7 «Mi siguiente paso» de `prototipos_navegacion/` y su plan `prototipos_navegacion/notas/brief_produccion_v7.md`, que pide una spec con dos entregas. La entrega 1 lleva la llegada al profesor y al profesor que coordina, con el contador del menú sin quitar ninguna entrada de hoy y el camino de 4 pasos. La entrega 2 suma el registro de descargas y la llegada de la coordinación del curso, de la carrera y del Director. Del plan, «Si la spec encuentra un camino más corto, lo propone con su razón.»
+**Enmienda del 2026-12-18**: acceso al R-18 de cada curso desde la pantalla de llegada de cada perfil, por los cuatro mensajes de Jefferson del 2026-12-18 que copia literal la sesión «Session 2026-12-18 (acceso al R-18)» de Clarifications. Suma US-381 a US-383 a la entrega 1 y no reescribe la línea Input de arriba
 
 ## Épica
 
@@ -12,6 +13,8 @@
 Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid` y códigos de 99000000 a 99999999. Los escenarios del Back usan el mundo de `mundo_022()` (`tests/cargas_de_prueba.py:747-822`), con 999001 «Curso de prueba R-18» y sus secciones 901, 902 y 903, 999002 «Curso de prueba de una sección» con su 901, las cuentas PROFESOR `profesor.901`, `profesor.902`, `profesor.903` y `profesor.999002`, la cuenta COORDINADOR `coordinacion.curso` con la fila de asignatura 999001 y la cuenta COORDINADOR `direccion.amb` con la fila de carrera AMB. Cuando un escenario dice que `coordinacion.curso` dicta la 999001/902, esa sección tiene su fila en `acceso.docente_seccion` en lugar de la de `profesor.902`. Cuando dice que `profesor.901` dicta también la 999002/901, tiene la fila de esa sección en lugar de `profesor.999002`. Los escenarios del Front usan las mismas cuentas con la API simulada, y el humo usa la siembra de `--humo-025` (FR-298). El periodo vigente es 2026-2.
 
 Prefijos e identificadores. La épica continúa la numeración (EP-25). Las historias son US-320 a US-342, porque `develop` llega a US-319. Las decisiones de la carrera siguen desde D-122, las de Jefferson desde J-200 y las del líder desde AD-414. Los requisitos son FR-273 en adelante y los criterios de éxito SC-156 en adelante, después de FR-272 y SC-155. Las tareas empiezan en T620, porque `develop` llega a T615. La pantalla nueva es P13. La entrega 1 no toma migración. La entrega 2 toma V1_22 y la consulta de control que le toque.
+
+Enmienda del 2026-12-18. Las historias son US-381 a US-383, los requisitos FR-346 a FR-349, los criterios de éxito SC-175 y SC-176, las decisiones del líder AD-475 a AD-482, las de Jefferson J-214 a J-216, las tareas T950 a T960 y los textos R25-054 y R25-055. `develop` llega a US-361, FR-323, SC-167, AD-455, J-210 y T850, y la spec 027, sin fusionar, toma US-362 a US-380, FR-324 a FR-345, SC-168 a SC-174, AD-456 a AD-474, J-211 a J-213 y T851 a T941. La enmienda no toma migración ni regla BR nueva, y sus tres historias son de la entrega 1 (`@corte1`).
 
 Siglas y términos. Las de las specs 001 a 024 valen aquí. Un paso es una de las cuatro etapas del R-17 de una sección (subir el export, escribir el análisis, declarar el R-17 y descargar el R-17) o del R-18 de un curso (reunir los R-17, escribir el análisis del curso, declarar el R-18 y descargar el R-18). Un documento es el R-17 de una sección o el R-18 de un curso. Un pendiente es un documento con un paso 1, 2 o 3 que la cuenta puede hacer ahora. Un papel es profesor de una sección, coordinación de un curso o coordinación de la carrera, y el sombrero es el rótulo que dice con qué papel se hace un paso. La línea del documento es «R-17 de la sección 901 · Paso 1 de 4».
 
@@ -31,6 +34,8 @@ Los escenarios viven en `specs/025-mi-siguiente-paso/aceptacion/`, en español (
 | Base | Entrega 1, nada. Entrega 2, la tabla de descargas con V1_22, sus permisos y su consulta de control | Las tablas, vistas y permisos que existen |
 | Front | P13 nueva, la llegada (`pantallaInicial`, `recursosDeLlegada` y `recursosDelMenu`), el menú con su conteo, el Camino de 4 pasos en P2, la línea del documento en P3, P4 y P12, la línea antes de declarar y el aviso después de declarar en P4 y P12, un módulo puro con la regla de lo completo, el contrato y el MASTER.md | P1, P5 a P11, los rótulos del menú de hoy, «Guardar declaración» y las reglas de P12 de la spec 022 |
 
+Cambio del 2026-12-18 (acceso al R-18). El Front suma en P13 un botón al R-18 por cada curso que coordina la cuenta y que no tiene control en pantalla (FR-346), en P7 un botón fijo al R-18 en la cabecera de cada tarjeta de curso en lugar del botón bajo el error del .zip por SO (FR-347 y AD-476), y en P12 la descarga del R-18 antes del análisis por indicador (FR-348) con el aviso de FR-349. El MASTER.md del Front y sus documentos reciben su nota fechada (T950). El Back, las rutas 2, 17, 19 y 29, el contrato de la API, la base, P8, `src/App.tsx` y `src/pantallas/MisSecciones.tsx` del Front no cambian.
+
 ## Clarifications
 
 ### Session 2026-12-17
@@ -43,6 +48,26 @@ Los escenarios viven en `specs/025-mi-siguiente-paso/aceptacion/`, en español (
 - Q: ¿De qué cursos sale el R-18 de la coordinación en la entrega 1? → A: De `coordina_en_periodo_vigente`, un campo nuevo de la ruta 2 con las asignaturas cuyo R-18 escribe la cuenta en el periodo vigente. `alcance.asignaturas` no sirve, porque junta las filas de todos los periodos (`app/permisos.py:109-119`) y la ruta 29 de un curso de otro periodo responde 409 (AD-417).
 - Q: ¿Cómo dice la espera el conteo de un curso de una sola sección? → A: Con «sección» en singular cuando el total es 1, «0 de 1 sección con R-17 listo.», como `conteoR17()` de P7 y P12 (`ABET-ULIMA-Front/src/pantallas/Avance.tsx:107`). Lo decidió Jefferson el 2026-12-17 a las 07:33 («Aplica»), J-206.
 - Q: ¿De qué periodo son los pasos? → A: Siempre del periodo vigente de la ruta 18, aunque la cabecera muestre otro, porque P13 dice lo que toca en el ciclo en curso (AD-431).
+
+### Session 2026-12-18 (acceso al R-18)
+
+Jefferson abre el 2026-12-18 la cuenta de una coordinación que dicta la única sección de su curso y escribe cuatro mensajes, que esta enmienda copia literal salvo el usuario de esa cuenta y el código de su curso, que van entre corchetes porque el repositorio es público y no guarda datos reales (SC-161).
+
+1. «Abrí la cuenta de [una cuenta de coordinación] no veo dónde está el procedimiento para el R18. Como ella es única profesora de esa sección de ese curso, como quedamos ella tenía que declarar a nivel de curso ahora»
+2. «El procedimiento tiene que ser claro para el R18 Ósea es necesario completar el R17 antes de todos los cursos o solamente de ese curso para que se habilite el R18»
+3. «El detalle es que ahora mismo no estoy encontrando forma de acceder al R18»
+4. Con una captura de «Resumen de la carrera» de esa cuenta, con [su curso] elegido y el botón «Ver el R-18 del curso», «ya lo encontré, solamente lo veo cuando se selecciona, esto puede ser complicado para un docente por favor, considera mejorar esto.»
+
+Su regla general para las pantallas también vale aquí, «que un agente con solo verlo lo pueda entender, que no tenga errores o ruido visual … conserva solo mencionar y decir lo preciso. También evita la redundancia». El diseño sale de un panel con jueces y de una auditoría de tres lentes, un crítico de arquitectura y un crítico de completitud, fuera de git en `notas_r18_acceso/`, y la revisión queda en la sección «Enmienda del 2026-12-18» de `revision-historias.md`.
+
+- Q: ¿Qué le falta a esa cuenta? → A: Encontrar su R-18, no declararlo. La lectura de solo lectura de la base principal del 2026-12-18 da esa cuenta real de Ambiental como COORDINADOR con la fila de asignatura de un curso de una sola sección en 2026-2, del que es la única docente, con su R-17 y su R-18 declarados sobre el borrador vigente. P13 cae en el estado de fin, que junta solo los R-17 en el paso 4 (`src/servicios/siguiente_paso.ts:364-366` del Front), y ningún control de P13 lleva al R-18. En P7 «Ver el R-18 del curso» sale solo bajo el error de un .zip por SO (`src/pantallas/Avance.tsx:290-294`), y en P8 sale solo con un curso elegido (`src/pantallas/ResumenCurso.tsx:53-70`).
+- Q: ¿El R-18 de un curso espera los R-17 de todos los cursos o solo los de ese curso? → A: Solo los de las secciones de ese curso en ese periodo. `estado_del_curso()` arma el estado con las secciones del curso pedido (`abet_carga/analisis_curso.py:234`), y la ruta 29 lo dice con «Faltan R-17 del curso en el periodo (completos {listos} de {total}). El R-18 se arma cuando todos están completos.» (`app/rutas/analisis_curso.py:68`). P12 ya responde la pregunta con ese texto y con el paso «Reunir los R-17» de su Camino de 4 pasos, así que P13 no suma una frase nueva (J-216).
+- Q: ¿Cómo llega a su R-18 quien coordina y dicta? → A: P13 suma, debajo del estado y encima de «Ver todas mis secciones», un Secondary button «Ver el R-18 del curso {curso}» por cada curso que coordina en el periodo vigente y que no tiene ya un control en pantalla, sin marca «Ahora», sin Primary button y sin sumar al conteo del menú (US-381, FR-346 y AD-475).
+- Q: ¿Y la coordinación del curso que no dicta y la de la carrera? → A: P7 suma un botón fijo «Ver el R-18 del curso» en la cabecera de cada tarjeta de curso, en todos los estados del curso y sin pedir la ruta 29 (US-382 y FR-347). El botón que hoy sale bajo el error del .zip por SO se retira, porque la tarjeta tendría dos botones al mismo destino, y la salida del error pasa a ser el de la cabecera (AD-476 y J-215).
+- Q: ¿Qué cambia en P12, el destino de esos botones? → A: La descarga del R-18 declarado sube antes del análisis por indicador, y el aviso tras declarar sin otro pendiente deja de mandar a «Mis secciones», donde el R-18 no está (US-383, FR-348, FR-349, AD-478 y AD-479).
+- Q: ¿Con qué periodo abre P12 el botón de P13? → A: Con el de la cabecera, como el botón de la espera de hoy, aunque P13 calcule con el vigente. Pasar el periodo a `verR18` toca `src/App.tsx`, que cambia la spec 027, así que queda como límite escrito (AD-481).
+- Q: ¿El botón de P13 sale en el estado vacío? → A: La regla lo admite, pero el estado vacío no se alcanza en la entrega 1, porque P13 es de quien dicta en el periodo vigente y cada sección propia da un documento o una espera. `cursosSinControl` conserva esa rama con una prueba unitaria, y la frase del vacío pasa como nota a US-339 (AD-482).
+- Q: ¿Cambia el filtro «Mostrar solo las secciones que faltan» de P7? → A: No. Con el filtro marcado, la tarjeta del curso con todas sus secciones listas se oculta con su botón, y queda como límite escrito (Edge Cases).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -338,6 +363,8 @@ Como coordinación del curso que no dicta, quiero llegar a «Mi siguiente paso»
 
 **Acceptance Scenarios** (`llegada_coordinacion_del_curso.feature`): sin secciones propias y con todos los R-17 listos, ingresa y la tarjeta dice «Coordinación del curso» y «R-18 del curso 999001 · Paso 2 de 4»; mientras falten R-17, el estado de espera de US-325; P7 sigue en el menú.
 
+Nota del 2026-12-18 (AD-482). Cuando esta cuenta llegue a P13 con su R-18 declarado, P13 queda en el estado vacío, cuya frase «No tiene secciones asignadas en el periodo {periodo}.» (FR-292) no describe a una coordinación sin secciones propias. Esta historia decide esa frase y suma su escenario «sin R-17 propios y con el R-18 declarado», en el que el bloque de FR-346 trae el botón del R-18. Con FR-305, el paso 4 del R-18 pendiente de descargar es un control en pantalla, así que `cursosSinControl` lo deja fuera y lo devuelve cuando el curso pasa a «Hecho».
+
 ---
 
 ### US-340: La tarjeta de la coordinación de la carrera (Priority: P1, entrega 2)
@@ -374,6 +401,58 @@ Como Director que dicta, coordina un curso y coordina la carrera, quiero una sol
 
 **Acceptance Scenarios** (`llegada_del_director.feature`): con una sección sin declarar, la tarjeta es la de su sección con el sombrero «Profesor», y después van su curso y «La carrera»; un papel de carrera nunca reemplaza a los otros dos.
 
+---
+
+### US-381: El R-18 de cada curso que coordina, desde «Mi siguiente paso» (Priority: P1, enmienda del 2026-12-18)
+
+Como coordinación del curso que dicta, quiero que P13 me deje abrir el R-18 de cada curso que coordino en cualquier estado, para no buscarlo en «Resumen de la carrera».
+
+**Why this priority**: Es el caso que origina la enmienda. Con su R-17 y su R-18 declarados, P13 cae en el estado de fin, que junta solo los R-17 en el paso 4 (`src/servicios/siguiente_paso.ts:364-366` del Front), y un R-18 en el paso 1 o en el paso 4 nunca es un pendiente (`esPendiente`, `:138`), así que ningún control de P13 lleva a P12 en esos estados.
+
+**Independent Test**: con la API simulada, `coordinacion.curso` dicta la 999002/901 y coordina 999002 como única fila de asignatura, con su R-17 y su R-18 declarados sin cambios; P13 dice «Ya declaró el R-17 de su sección.» con su descarga y trae un solo Secondary button «Ver el R-18 del curso 999002», sin marca «Ahora» ni Primary button, y al pulsarlo la dirección termina en `#/r18?asignatura=999002`.
+
+**Base**: rutas 2 (`coordina_en_periodo_vigente`), 4, 17 y 29; `estadoDeLaLlegada` (`src/servicios/siguiente_paso.ts:349-366`), `cargarLaLlegada` y `cursosDe` (`src/servicios/pendientes.ts:26` y `:57`), que dejan fuera el curso con 409 o 403; el corte de tres pendientes de `Llegada` (`src/pantallas/MiSiguientePaso.tsx:101`); `alVerR18`; y la función pura nueva `cursosSinControl` con la constante `A_LA_VISTA` (AD-475).
+
+**Pantalla**: P13.
+
+**Acceptance Scenarios** (`r18_desde_p13.feature`): con su R-17 y su R-18 declarados, P13 conserva el fin y suma un solo «Ver el R-18 del curso 999002» que abre P12 de ese curso; ese estado no lleva marca «Ahora» ni Primary button, no dice «No le falta nada» ni «Todo listo» y el conteo del menú no sube; con su R-17 pendiente y el R-18 en el paso 1, la tarjeta «Ahora» es la del R-17 y el botón del R-18 va debajo, fuera de la tarjeta; un R-18 que ya está en la tarjeta, en «Después le toca» o en la espera no repite botón; con dos cursos sin control, el segundo dice «Ver también el R-18 del curso {curso}» y ningún par de botones de P13 empieza con las mismas cuatro palabras; tras declarar el R-18 en P12 y volver, el R-18 deja la tarjeta y aparece su botón, con una sola marca «Ahora» como máximo; un profesor no ve ningún botón que nombre el R-18; a 375x812 la tarjeta «Ahora» sigue a la vista sin desplazar con el bloque presente y la página no se desplaza a lo ancho.
+
+Vitest prueba como unidad, sin escenario Gherkin, cinco casos de `cursosSinControl` y `cargarLaLlegada`. El R-18 que queda cuarto en el orden de FR-280, fuera de los `A_LA_VISTA` primeros, recibe su botón; el paso 1 por bloqueo, sin frase de espera, recibe su botón; el estado vacío recibe el botón de cada curso (rama de defensa, AD-482); un curso que la ruta 29 rechaza con 409 o 403 no recibe botón; y la coordinación de la carrera con la fila de un curso recibe solo el botón de ese curso, porque `coordina_en_periodo_vigente` no trae los demás cursos de la carrera.
+
+---
+
+### US-382: Un botón fijo al R-18 en cada tarjeta de curso de «Avance del registro» (Priority: P1, enmienda del 2026-12-18)
+
+Como coordinación del curso o de la carrera, quiero un botón «Ver el R-18 del curso» en la tarjeta de cada curso de P7, para abrir el R-18 en cualquier estado sin descargar antes un .zip ni elegir el curso en el Resumen.
+
+**Why this priority**: P7 es la llegada de la coordinación que no dicta en la entrega 1 (FR-291) y la pantalla de trabajo de la carrera, y hoy «Ver el R-18 del curso» sale en P7 solo bajo el error de un .zip por SO con `SIN_DECLARAR` o `DESACTUALIZADO` (`src/pantallas/Avance.tsx:290-294`). La lente de necesidad la movía a después, porque las cinco cuentas COORDINADOR de Production dictan, y la sostienen las lentes de tamaño y de verificabilidad y el crítico de arquitectura.
+
+**Independent Test**: con la respuesta simulada de la ruta 17 con la 901, la 902 y la 903 de 999001, `coordinacion.curso` abre P7 en 2026-2 y la cabecera de la tarjeta de 999001 trae, en este orden, «Ver el resumen del curso», «Ver el histórico por profesor» y «Ver el R-18 del curso», cada uno con `aria-describedby` hacia el h2 del curso; ninguna petición de la ruta 29 sale antes de pulsar, y al pulsar la dirección termina en `#/r18?asignatura=999001`.
+
+**Base**: ruta 17; la cabecera de la tarjeta con sus dos botones y `aria-describedby={idTitulo}` (`src/pantallas/Avance.tsx:246-259`); el botón bajo el error y su estado `codigosDelR18` (`:290-294` y `:147`), que se retiran; `alVerR18`; y `botonSecundario` (`src/componentes/estilos.ts:13`).
+
+**Pantalla**: P7, y P12 como destino.
+
+**Acceptance Scenarios** (`r18_desde_p7.feature`): en espera, pendiente y declarado cada tarjeta trae exactamente un «Ver el R-18 del curso», después de «Ver el resumen del curso» y «Ver el histórico por profesor», con descripción hacia el h2 del curso; el botón no pide la ruta 29 hasta que se pulsa y abre P12 del curso con el periodo de la cabecera, con clic y con Tab y Enter; un rechazo `SIN_DECLARAR` o `DESACTUALIZADO` del .zip muestra su `detail` y no suma un segundo botón al mismo destino, y un 413 o un .zip con INCLUIDO no quitan ni duplican el de la cabecera; la coordinación de la carrera lo ve en cada tarjeta y P12 se abre en lectura y sin «Ahora»; P7 no muestra ninguna marca «Ahora»; a 375, 1100 y 1920 px la cabecera con tres botones se parte en líneas y la página no se desplaza a lo ancho.
+
+Límite escrito. Con «Mostrar solo las secciones que faltan» marcado, P7 oculta la tarjeta del curso con todas sus secciones listas y, con ella, su botón (Edge Cases).
+
+---
+
+### US-383: El R-18 declarado se descarga arriba en P12 (Priority: P1, enmienda del 2026-12-18)
+
+Como coordinación que vuelve a su R-18 declarado, quiero el botón «Descargar el R-18» antes del análisis por indicador, y que el aviso tras declarar no me mande a «Mis secciones», donde el R-18 no está.
+
+**Why this priority**: P12 es el destino de los botones de US-381 y US-382. Hoy la región de la descarga va al pie, después de `EstadoDelCurso` y de `AnalisisDelCursoPorIndicador` (`src/pantallas/AnalisisDelCurso.tsx:155-187`, y MASTER.md:270 «Va al final de la pantalla»), el mismo dolor que US-333 corrige en P4, y el aviso sin otro pendiente dice «Puede volver a descargarlo desde Mis secciones.» (`AnalisisDelCurso.tsx:178`), aunque P2 no trae el R-18.
+
+**Independent Test**: con la API simulada, `coordinacion.curso` abre P12 de 999001 con el R-18 declarado al día y «Descargar el R-18» va después del conteo y de la línea de lo declarado y antes del análisis por indicador en el orden del documento; tras declarar con un 201 y sin otro pendiente, el aviso dice «Declaró el R-18 del curso 999001. Ya puede descargarlo.» con la descarga y no trae «Puede volver a descargarlo desde Mis secciones.».
+
+**Base**: rutas 22 y 29; `AnalisisDelCurso.tsx` con `EstadoDelCurso` (`:155`), `AnalisisDelCursoPorIndicador` (`:157`), el aviso tras declarar (`:170-180`) y la región de la descarga (`:187`); y `VOLVER_A_DESCARGAR` (`src/servicios/siguiente_paso.ts:39`).
+
+**Pantalla**: P12. P4 no cambia.
+
+**Acceptance Scenarios** (`r18_declarado_en_p12.feature`): con el R-18 declarado al día, «Descargar el R-18» va después del conteo y de la línea de lo declarado y antes del análisis por indicador; en los pasos 1 a 3 no hay botón de descarga, y la región de estado de la descarga existe desde el primer dibujo en el mismo lugar, sin remontarse al llegar la ruta 29; tras declarar con un 201 sin otro pendiente, el aviso trae la descarga y no trae «Puede volver a descargarlo desde Mis secciones.»; tras declarar con otro pendiente, el aviso trae «Ir a Mi siguiente paso» como hoy; a 375x812 y a 1100 px, llegando desde el botón de P13, se mide y se anota la posición de «Descargar el R-18».
+
 ### Edge Cases
 
 - Una cuenta con dos secciones del mismo número en cursos distintos, como la 999001/901 y la 999002/901. La línea del documento y el botón suman «del curso 999002» cuando dos secciones de la cuenta comparten número (AD-422).
@@ -385,6 +464,9 @@ Como Director que dicta, coordina un curso y coordina la carrera, quiero una sol
 - Un Back anterior sin `coordina_en_periodo_vigente`. P13 no muestra pasos del R-18 (FR-279).
 - Una coordinación que dicta en un curso que no coordina. En la entrega 1 no ve esa sección, como hoy (J-200).
 - Una cuenta cuyo periodo vigente no tiene secciones y la cabecera abre otro periodo (`App.tsx:173-176`). P13 sigue con el vigente (AD-431).
+- Enmienda del 2026-12-18. Una cuenta cuya cabecera muestra un periodo distinto del vigente pulsa un botón de FR-346. P13 calcula con el vigente y P12 abre con el periodo de la cabecera (`src/App.tsx:461` y `:717-723`), como el botón de la espera de hoy, así que P12 puede mostrar el R-18 de otro periodo. Queda como límite escrito hasta después de la spec 027, que cambia `src/App.tsx` (AD-481).
+- Enmienda del 2026-12-18. Con «Mostrar solo las secciones que faltan» marcado, P7 oculta la tarjeta del curso con todas sus secciones listas (`src/pantallas/Avance.tsx:198`) y, con ella, el botón de FR-347, justo cuando el R-18 de ese curso puede estar pendiente. La casilla nace sin marcar y vive en el estado de la pantalla, y mostrar la cabecera según el estado del R-18 pediría la ruta 29 por curso en P7, así que queda como límite escrito.
+- Enmienda del 2026-12-18. Una cuenta que coordina tres cursos o más sin control en pantalla. El segundo y el tercer botón empezarían con «Ver también el R-18», contra FR-284, igual que `descargaConTambien` con tres descargas (`src/servicios/siguiente_paso.ts:215`). La lectura de la base principal del 2026-12-18 no da ninguna cuenta con dos cursos en 2026-2, así que la enmienda prueba uno y dos cursos y deja el tercero como límite escrito, que excepciona la regla de las cuatro palabras de FR-284 hasta que una decisión lo resuelva.
 
 ## Requirements *(mandatory)*
 
@@ -406,7 +488,7 @@ Entrega 1, Front.
 - **FR-281** La tarjeta «Ahora» lleva, en este orden, el sombrero, la marca «Ahora», la línea del documento, el título de la tarea, la razón y un solo botón principal con verbo y destino, que empieza con «Ir a».
 - **FR-282** Los títulos, razones y botones de P13 son los de la tabla «Textos de P13» de `plan.md`, cotejados con la V7 y con `specs/020-textos-sin-ia/textos.md`, sin dos puntos, sin fechas ni plazos, sin nombres de personas y de usted.
 - **FR-283** El botón de la tarjeta lleva a P3 de la sección en el paso 1 (`#/secciones/{id}/subir`), a P4 de su carga vigente en los pasos 2 y 3 con el fragmento `#/cargas/{id}?paso=2` o `?paso=3`, que deja a la vista y con el foco el panel del primer PI que falta o «Guardar declaración», y a P12 del curso en los pasos del R-18.
-- **FR-284** «Después le toca» aparece solo con dos pendientes o más y trae como mucho dos ítems, los que siguen al primero en el orden de FR-280, con su sombrero, su línea del documento y un botón secundario con verbo y destino. Ningún ítem lleva la marca «Ahora», y ningún botón visible de P13 empieza con las mismas cuatro palabras que otro. Cuando dos botones tienen el mismo verbo, el que sigue suma «también» después del verbo, como la V7 (`v7_siguiente_paso.html:1066-1080`), con «Ir a subir también el export de la sección 903» o «Descargar también el R-17 de la sección 903».
+- **FR-284** «Después le toca» aparece solo con dos pendientes o más y trae como mucho dos ítems, los que siguen al primero en el orden de FR-280, con su sombrero, su línea del documento y un botón secundario con verbo y destino. Ningún ítem lleva la marca «Ahora», y ningún botón visible de P13 empieza con las mismas cuatro palabras que otro. Cuando dos botones tienen el mismo verbo, el que sigue suma «también» después del verbo, como la V7 (`v7_siguiente_paso.html:1066-1080`), con «Ir a subir también el export de la sección 903» o «Descargar también el R-17 de la sección 903». Cambio del 2026-12-18 (FR-346). La regla de «también» vale para los botones al R-18 del bloque de FR-346, así que con dos cursos el segundo dice «Ver también el R-18 del curso {curso}». Con tres cursos sin control o más, el segundo y el tercer botón empiezan con las mismas cuatro palabras, y ese caso queda como excepción a la regla de las cuatro palabras, con el límite escrito de Edge Cases.
 - **FR-285** Sin pendientes y con un R-18 en paso 1, o con secciones sin plan, P13 muestra el estado de espera, «Por ahora no le toca nada.» y una oración por documento con lo que falta y a quién le toca, con los textos de `plan.md` según la etapa de la ruta 17 o el plan, y el botón secundario «Ir a {curso} para ver qué falta», que abre P12 del curso, como la V7 (`v7_siguiente_paso.html:1166`). Sin marca «Ahora» ni botón principal.
 - **FR-286** Sin pendientes ni espera, P13 muestra el estado de fin, «Ya declaró el R-17 de sus {n} secciones. Puede descargarlos aquí o en Mis secciones.» o, con una sección, «Ya declaró el R-17 de su sección. Puede descargarlo aquí o en Mis secciones.», con un `EnlaceR17` por sección, o por SO cuando la carga mide dos SO o más. Una sección con SUPERA_PLANTILLA no lleva enlace y repite el mensaje de P4.
 - **FR-287** Al pie de P13 va el enlace «Ver todas mis secciones», que abre P2.
@@ -418,7 +500,7 @@ Entrega 1, Front.
 - **FR-293** P2 dibuja el Camino de 4 pasos («Subir el export», «Escribir el análisis», «Declarar el R-17» y «Descargar el R-17») en cada sección con plan y `puede_subir` verdadero, o de toda sección con plan del PROFESOR si la ruta no trae el campo, con las marcas «Hecho», «Ahora», «Corregir» y «Pendiente». La marca «Ahora» va solo en la sección del primer pendiente de la cuenta, y las demás secciones con un paso por hacer marcan ese paso «Pendiente». Un R-17 declarado sin cambios marca los pasos 1 a 3 «Hecho» y su paso 4 dice «Puede descargarlo» sin marca de color. El lector oye «Paso {i} de 4, {marca}. {nombre}».
 - **FR-294** P3 y P4 de la carga vigente muestran bajo el título la línea «R-17 de la sección {n} · Paso {i} de 4, {nombre en minúscula}» y el Camino de 4 pasos. P4 de una carga REEMPLAZADA, RECHAZADA o EN_CURSO no los muestra.
 - **FR-295** Sobre «Guardar declaración» de P4 va «Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.», y sobre el de P12 «Al declarar, el R-18 queda listo para descargar. Si después cambia un texto, declare de nuevo.», cada uno enlazado al botón con `aria-describedby`.
-- **FR-296** Tras un 201 de la ruta 16, P4 muestra junto a «Guardar declaración» el aviso «Declaró el R-17 de la sección {n}. Ya puede descargarlo.» con la descarga del R-17 a su lado, un `EnlaceR17` o uno por SO, y, si la cuenta tiene otro pendiente, el botón secundario «Ir a Mi siguiente paso»; sin otro pendiente, el aviso suma «Puede volver a descargarlo desde Mis secciones.». Tras un 201 de la ruta 31, P12 hace lo mismo con «Declaró el R-18 del curso {curso}. Ya puede descargarlo.». El aviso usa `Mensaje` con `role="status"` y no mueve el foco.
+- **FR-296** Tras un 201 de la ruta 16, P4 muestra junto a «Guardar declaración» el aviso «Declaró el R-17 de la sección {n}. Ya puede descargarlo.» con la descarga del R-17 a su lado, un `EnlaceR17` o uno por SO, y, si la cuenta tiene otro pendiente, el botón secundario «Ir a Mi siguiente paso»; sin otro pendiente, el aviso suma «Puede volver a descargarlo desde Mis secciones.». Tras un 201 de la ruta 31, P12 hace lo mismo con «Declaró el R-18 del curso {curso}. Ya puede descargarlo.». El aviso usa `Mensaje` con `role="status"` y no mueve el foco. Cambio del 2026-12-18 (FR-349). En P12, el aviso sin otro pendiente ya no suma «Puede volver a descargarlo desde Mis secciones.», porque P2 no trae el R-18. P4 no cambia.
 - **FR-297** P12 muestra bajo el título la línea «R-18 del curso {curso} · Paso {i} de 4, {nombre}» con el Camino de 4 pasos del R-18 («Reunir los R-17», «Escribir el análisis del curso», «Declarar el R-18» y «Descargar el R-18»), con la marca «Ahora» solo para la coordinación del curso y solo si el paso es suyo. La coordinación de la carrera ve los pasos sin marca «Ahora».
 - **FR-298** `scripts/api_local.sh` suma el modo `--humo-025`, que aplica `db/datos/humo_022_inventado.sql` y después `db/datos/humo_025_inventado.sql` (nuevo), con la fila de `coordinacion.curso` en `acceso.docente_seccion` de una sección y las cuentas de los cinco perfiles de la medición, todo inventado.
 - **FR-299** Los textos nuevos de P13, del menú, de P2, P3, P4 y P12 entran a `specs/020-textos-sin-ia/textos.md` y pasan `tests/test_frases_retiradas.py`.
@@ -434,6 +516,13 @@ Entrega 2.
 - **FR-306** La coordinación del curso que no dicta llega a P13 con sus R-18, la coordinación de la carrera llega a P13 con los R-18 listos para descargar de los cursos de su carrera que no coordina y la sección «La carrera», y el Director suma sus tres papeles en ese orden (secciones, curso y carrera).
 - **FR-307** `migrar_022.sh` de `herramientas_neon/`, nuevo, corre V1_22 en Neon develop y después en la principal, desde el Windows de Jefferson, con respaldo previo y la consulta de control en 0 filas.
 
+Enmienda del 2026-12-18, Front.
+
+- **FR-346** P13 suma, debajo del estado (la tarjeta con «Después le toca», la espera, el fin o el vacío) y encima de «Ver todas mis secciones», un Secondary button `botonSecundarioLegible` por cada curso de `coordina_en_periodo_vigente` cuya ruta 29 respondió 200 y que no tiene control en pantalla, es decir, que no está entre los `A_LA_VISTA` (3) primeros pendientes ni tiene el botón de la espera. El botón dice «Ver el R-18 del curso {curso}», o «Ver también el R-18 del curso {curso}» desde el segundo botón al R-18 que sale en pantalla (FR-284), y llama a `alVerR18(curso)`. Un curso que ya tiene control en pantalla no cuenta, así que el primer botón del bloque nunca lleva «también». Con tres cursos sin control o más rige el límite escrito de Edge Cases. Va sin sombrero, sin marca «Ahora», sin título ni texto de estado y no suma al conteo del menú. Sale solo con la llegada cargada, ni en la espera de carga ni con error.
+- **FR-347** P7 suma «Ver el R-18 del curso» como tercer botón del grupo de la cabecera de cada tarjeta de curso, después de «Ver el resumen del curso» y «Ver el histórico por profesor», con la clase `botonSecundario` de sus dos vecinos y `aria-describedby` hacia el h2 del curso, en todos los estados del curso y sin pedir la ruta 29. La pantalla y su botón no piden la ruta 29; el conteo del menú de una cuenta que dicta y coordina la sigue pidiendo por FR-290, fuera de P7, y no cambia. P7 retira el botón «Ver el R-18 del curso» bajo el error del .zip por SO y el estado `codigosDelR18`, y el `detail` del rechazo sigue en su lugar sin reescribirse (AD-476).
+- **FR-348** En P12, la región de la descarga del R-18 va después de `EstadoDelCurso` y antes de `AnalisisDelCursoPorIndicador`, en el mismo lugar del árbol desde el primer dibujo, y el botón «Descargar el R-18» sale solo con el R-18 declarado al día. Tras declarar, la descarga sigue dentro del aviso (FR-296).
+- **FR-349** En P12, el aviso tras declarar el R-18 sin otro pendiente dice «Declaró el R-18 del curso {curso}. Ya puede descargarlo.» con la descarga y no trae «Puede volver a descargarlo desde Mis secciones.». Con otro pendiente trae «Ir a Mi siguiente paso», como hoy. P4 no cambia.
+
 ### Key Entities
 
 Entrega 1, ninguna nueva. La spec lee `abet.carga`, `abet.mejora_borrador`, `abet.mejora_declaracion`, `abet.v_r17_por_pi`, `acceso.coordinacion_alcance` y el análisis del curso con los permisos de hoy. Entrega 2, la tabla de descargas de FR-302.
@@ -446,6 +535,8 @@ Entrega 1, ninguna nueva. La spec lee `abet.carga`, `abet.mejora_borrador`, `abe
 - **SC-159** La medición de los cinco perfiles de la maqueta (`profesor`, `prof_coord`, `coord_curso`, `coord_carrera` y `dir_doble`) en el mismo clúster deja en `notas_spec025/medicion/` las capturas y la tabla de lo que ve cada perfil, sin datos reales.
 - **SC-160** Después de publicar, la versión nueva responde en Production, comprobada sin claves con `herramientas_neon/comprobar_produccion_sin_claves.sh`, y el bundle del Front en Production trae P13.
 - **SC-161** Ninguna respuesta, captura ni línea del registro de esta spec trae un dato de personas que la ruta no entregue ya a esa cuenta, y ningún dato real entra al repositorio.
+- **SC-175** Enmienda del 2026-12-18. En el clúster desechable de `scripts/api_local.sh --humo-025`, con los cinco perfiles de SC-159 y la cuenta que dicta con todo declarado, una tabla dice cuántos botones al R-18 ve cada perfil en P13 y en P7, al llegar y tras declarar en P12 y volver, con como máximo una marca «Ahora» y un Primary button por pantalla.
+- **SC-176** Enmienda del 2026-12-18. Llegando desde P13 con el R-18 declarado, «Descargar el R-18» queda antes del análisis por indicador, con su posición medida a 375x812 y a 1100 px y anotada junto a las capturas.
 
 ## Decisiones abiertas
 
@@ -468,6 +559,9 @@ De Jefferson (J).
 | J-206 | El conteo de la espera de un curso de una sola sección (R25-028) | Cerrada por Jefferson el 2026-12-17 a las 07:33 («Aplica»). «sección» en singular cuando el total es 1, «0 de 1 sección con R-17 listo.», con la misma regla de `conteoR17()` de P7 y P12 |
 | J-207 | La razón del paso 2 del R-18 de un curso de una sola sección (R25-022) | Cerrada por Jefferson el 2026-12-17 («Confirmo»). «La sección {n} tiene su R-17 listo. Ya puede escribir el análisis del curso.», porque «Las {t} secciones» con {t} en 1 diría «Las 1 secciones» |
 | J-208 | P3 en un celular de 375x812 al llegar desde la tarjeta «Ahora» (2026-12-17) | Cerrada por Jefferson el 2026-12-17 («Confirmo»). Manda US-60 de la spec 007 y P3 no cambia. La lista «Antes de subir» va antes del control del archivo (`antes_de_subir.feature` de la 007) y mide unos 554 px, así que el control queda cerca de y=1290 px y no se ve sin desplazar, como pedían el escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular» y US-331. El humo anota la posición y exige a la vista la línea del paso |
+| J-214 | Textos nuevos de la enmienda del 2026-12-18 | R25-054 «Ver el R-18 del curso {curso}» y R25-055 «Ver también el R-18 del curso {curso}» en P13. R24-017 pasa a «Retirado el 2026-12-18», y el botón fijo de P7 reutiliza la etiqueta «Ver el R-18 del curso» que ya existe en P8 (`src/pantallas/ResumenCurso.tsx:66`) |
+| J-215 | El botón «Ver el R-18 del curso» bajo el error del .zip por SO (FR-269 de la spec 024) | Se retira, y la salida del error es el botón de la cabecera de la misma tarjeta (AD-476). El crítico de arquitectura la marca DUDOSA, porque el MASTER.md registra ese botón como *Error Recovery* desde el 2026-12-15, así que vale con la autorización global de Jefferson y el informe del PR la nombra |
+| J-216 | La pregunta 2 de Jefferson, si el R-18 espera los R-17 de todos los cursos o solo los de ese curso | Solo los de las secciones de ese curso en ese periodo (`abet_carga/analisis_curso.py:234`). P12 la responde con «Faltan R-17 del curso en el periodo (completos {listos} de {total}).» (`app/rutas/analisis_curso.py:68`) y con el paso «Reunir los R-17», sin frase nueva en P13. El crítico anota que el texto dice «del curso» y no «solo de este curso», y si Jefferson quiere esa palabra explícita es un texto sin molde que vuelve como decisión |
 
 Con la autorización global de Jefferson, la fusión del PR de esta spec fija estos valores provisionales, y el informe del PR los nombra.
 
@@ -497,12 +591,24 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 | AD-433 | Una declaración sin clasificación no es un pendiente en P13 | Su R-17 sale (`listo` verdadero), y saberlo pediría la ruta 14 de cada sección declarada en cada llegada |
 | AD-434 | SUPERA_PLANTILLA se trata como DECLARACION_PENDIENTE para los pasos 2 y 3 y, declarada, no ofrece descarga | `disponibilidad()` revisa la plantilla antes que la declaración (`abet_carga/r17.py:311-314`), así que el motivo no dice si hay declaración |
 | AD-435 | La ruta 8 sigue en la precarga de la llegada | Dice si la última carga se rechazó, que es el paso «Corregir»; la ruta 4 no lo trae y la llegada de la coordinación que dicta ya la pide hoy |
+| AD-475 | La regla «un control por destino» de P13 (FR-346) vive en una función pura `cursosSinControl`, con la constante exportada `A_LA_VISTA` = 3 que también usa el corte de la tarjeta y de «Después le toca» (`src/pantallas/MiSiguientePaso.tsx:101`), y se calcula en `cargarLaLlegada` después de la ruta 17 | La regla depende del estado y de la lista de documentos, porque el fin y el vacío no llevan los R-18, y se prueba sin React, como `estadoDeLaLlegada`. Con la constante, el corte y la regla no se separan, y el cálculo después de la ruta 17 parte del estado final de la llegada (crítico, decisiones 7 a 9) |
+| AD-476 | Se retiran el botón bajo el error del .zip por SO y el estado `codigosDelR18` (`src/pantallas/Avance.tsx:147` y `:290-294`). La salida del error (*Error Recovery*) es el botón de la cabecera de la misma tarjeta, y la tarjeta no repite un nombre accesible al mismo destino. El `detail` del Back no cambia («Declárelo en la página del R-18», `app/rutas/resumen_curso.py:94`), y `e.r18` de `api.ts` queda sin lector hasta después de la spec 027 | Con dos SO rechazados ya salen hoy dos botones idénticos, y el botón fijo sumaría un tercero al mismo destino. El crítico la marca DUDOSA y pide escribir en el MASTER.md que *Error Recovery* se cumple con el botón de la cabecera (J-215 y T950) |
+| AD-477 | El botón de P7 usa `botonSecundario` (14 px), como sus dos vecinos | El MASTER.md deja `text-sm` en las pantallas que la spec 025 no rehízo, y mezclar tamaños en una fila es ruido visual. El crítico la marca DUDOSA, porque esta enmienda sí cambia P7, y propone pasar los tres botones a `botonSecundarioLegible`. Llevar P7 a 16 px sigue en C-22 |
+| AD-478 | La descarga del R-18 sube antes del análisis por indicador (FR-348) | Es el mismo dolor que US-333 corrige en P4, y los botones de P13 y de P7 llegan a P12 arriba (crítico de completitud) |
+| AD-479 | El aviso del R-18 sin otro pendiente va sin frase de vuelta (FR-349) | P2 no trae el R-18, y la vuelta depende del perfil, P13 para quien dicta y P7 para quien no dicta |
+| AD-480 | El bloque nuevo de P13 no lleva título, región ni texto de estado | Cada botón nombra el documento y el curso, y P12 dice el estado con su Camino de 4 pasos. Un texto de estado nuevo en P13 repetiría lo que P12 dice, contra la regla de Jefferson de evitar la redundancia |
+| AD-481 | P13 calcula con el periodo vigente (AD-431) y P12 abre con el de la cabecera, como el botón de la espera de hoy | Pasar el periodo a `verR18` toca `src/App.tsx` (`:461`), que la spec 027 cambia, así que queda como límite escrito (Edge Cases) |
+| AD-482 | El estado vacío no se alcanza en la entrega 1, y `cursosSinControl` conserva su rama con una prueba unitaria | P13 es de PROFESOR o de COORDINADOR con `dicta_en_periodo_vigente` verdadero (`src/servicios/precarga.ts:285`), y cada sección propia da un documento o una espera. El caso llega con US-339, que recibe la nota (crítico, decisión 12, CAMBIAR) |
 
 ## Decisiones que esta spec cierra o enmienda
 
 - J-46 de la spec 007 recibe la enmienda del 2026-12-17 (J-201), con una línea fechada en `specs/007-experiencia-por-cuenta/spec.md` que dice «Enmienda del 2026-12-17 (J-201 de la spec 025). P13 "Mi siguiente paso" para PROFESOR y para COORDINADOR que dicta al menos una sección del periodo vigente. P7 para COORDINADOR sin asignación docente válida en ese periodo hasta la entrega 2 de la spec 025.», sin reescribir su fila.
 - El Camino de dos pasos de la spec 008 (US-81) pasa a cuatro pasos, con una línea fechada en su spec.
 - BR-ACCESO-17 y 18 no cambian (J-200), y su spec viva suma una línea fechada que remite a J-200.
+- Enmienda del 2026-12-18. US-318, FR-269, FR-270 y SC-155 de la spec 024 reciben su línea «Cambio del 2026-12-18 (spec 025, AD-476)», sin reescribir sus filas, y en `specs/024-entregables-por-so/aceptacion/pantalla_zip_por_so_en_p7.feature` los escenarios que nombraban el botón bajo el error pasan a exigir que la tarjeta no traiga un segundo «Ver el R-18 del curso» y que la salida sea el de su cabecera, con títulos nuevos. AD-413 de la spec 024 queda sustituida por AD-476.
+- Enmienda del 2026-12-18. La respuesta de `specs/022-r18-oficial/spec.md:72`, que dejaba para después la entrada a P12 desde P7, recibe la línea fechada que la da por hecha con FR-347.
+- Enmienda del 2026-12-18. FR-284 y FR-296 de esta spec reciben su línea fechada (FR-346 y FR-349), y US-339 la nota de AD-482.
+- Enmienda del 2026-12-18. En el Front, el MASTER.md, `docs/03-api/contrato.md:2040`, `docs/01-arquitectura/frontend.md:672` y `:934-939` y `docs/capacitacion/guia_quimica.md:173` describen el botón bajo el error o la llegada sin el bloque nuevo, y cambian con T950.
 
 ## Fuera de alcance
 
@@ -513,3 +619,5 @@ Con la autorización global de Jefferson, la fusión del PR de esta spec fija es
 - El control «Rellenar con texto de ejemplo» de la maqueta, que el Front no tiene (memoria `controles-de-maqueta-copian-el-front`).
 - Fechas, plazos o avisos de vencimiento, porque el sistema no guarda fechas de entrega.
 - Sacar la ruta 8 de la llegada con un campo `con_rechazo` en la ruta 4 (AD-435).
+- Enmienda del 2026-12-18. Una descarga directa del R-18 desde P13, que pediría un título del fin que nombre el R-18 y chocaría con US-338 (crítico, decisión 4), y una frase nueva en P13 sobre cuándo se habilita el R-18 (J-216).
+- Enmienda del 2026-12-18. Pasar el periodo de P13 a `verR18` (AD-481), llevar los botones de P7 a 16 px (AD-477 y C-22) y mostrar la tarjeta de P7 con el filtro marcado según el estado del R-18.
