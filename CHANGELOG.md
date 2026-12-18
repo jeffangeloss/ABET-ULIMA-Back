@@ -2,6 +2,26 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.21.0] - 2026-12-18
+
+### Agregado
+
+- La ruta 28 (`GET /api/tablero`) deja leer también a la cuenta activa con rol PROFESOR (spec 026, AD-436 y FR-308), que recibe solo las filas de sus secciones de `acceso.docente_seccion`. Su `secciones[].profesores` llega vacía y la ruta ni siquiera lee el nombre de nadie (AD-437). Las rutas 17, 19 a 22 y 29 siguen en 403 para el profesor.
+- La ruta 28 suma `indicadores`, una entrada por carrera, versión de catálogo, SO y PI de las filas, con `so_descripcion` y `pi_descripcion` una sola vez, y cada fila nombra la suya por su posición en `indicador` (AD-438 y FR-310).
+- `scripts/api_local.sh --humo-026` arma la base desechable del humo del tablero por rol. Suma `db/datos/humo_026_inventado.sql` a la base del humo del tablero, con las cuentas inventadas del profesor, de la coordinación de un curso con varios profesores, de la de un curso con un solo profesor y de la carrera, sin cursos, secciones ni cargas nuevas.
+
+### Cambiado
+
+- El tope de la ruta 28 se mide en bytes del cuerpo serializado, 4 000 000, y ya no en 10 000 filas, porque con las descripciones reales 10 000 filas pesan unos 5,8 MB y Vercel entrega hasta 4,5 MB (AD-439). Un cuerpo más grande responde 413 «El tablero supera el tamaño que el servidor puede entregar.» y no deja línea `consulta_tablero` en el registro.
+
+### Retirado
+
+- `filas[].so_descripcion` de la ruta 28, porque la descripción del SO viaja ahora una sola vez en `indicadores` (AD-447).
+
+### Sin cambios
+
+- No hay migración y Neon sigue en Flyway 1.21. Un Front 0.20.0 sigue funcionando con este Back, y solo su leyenda de competencias de P8 queda sin la descripción de cada SO hasta que se publica el Front 0.21.0. El Back se publica primero, y una vuelta atrás del Back a la 0.20.0 va con la del Front a la 0.20.0.
+
 ## [0.20.0] - 2026-12-17
 
 ### Agregado

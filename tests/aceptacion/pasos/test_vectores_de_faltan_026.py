@@ -2,7 +2,7 @@
 
 Los vectores de esta prueba son los cinco de la tabla de 17.5 del contrato más uno sin meta, con el esperado escrito a mano. Prueban
 que el Back corre `faltan_para_la_meta` contra alumnos_para_la_meta(), que no suma los faltantes de cada sección, que no exige las claves
-`promedio` ni `porcentaje_de_secciones`, que las corre si el archivo las trae y que un esperado errado falla.
+`promedio` ni `porcentaje_de_secciones` (AD-443), que las ignora si el archivo todavía las trae y que un esperado errado falla.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import pytest
 
 from .escenarios_011 import api_011, base, plantilla_011  # noqa: F401  (fixtures)
 from .test_tablero_de_la_coordinacion_feature import (
-    CLAVES_EXIGIDAS, CLAVES_OPCIONALES, calcular_vectores, comparar_vectores, faltan_del_back,
+    CLAVES_EXIGIDAS, calcular_vectores, comparar_vectores, faltan_del_back,
 )
 
 pytestmark = pytest.mark.base
@@ -31,24 +31,23 @@ SIN_LAS_VIEJAS = {"porcentaje": [{"logrados": 18, "calificados": 25, "esperado":
 
 def test_el_archivo_sin_promedio_ni_porcentaje_de_secciones_se_corre_y_coincide(api_011) -> None:
     assert CLAVES_EXIGIDAS == {"porcentaje", "en_meta", "faltan_para_la_meta"}
-    assert not CLAVES_EXIGIDAS & set(CLAVES_OPCIONALES) and set(CLAVES_OPCIONALES) == {"promedio", "porcentaje_de_secciones"}
     calculado = calcular_vectores(api_011.dueno, SIN_LAS_VIEJAS)
     assert set(calculado) == {"porcentaje", "en_meta", "faltan_para_la_meta"}
-    comparar_vectores(SIN_LAS_VIEJAS, calculado, ("promedio", "porcentaje", "porcentaje_de_secciones", "en_meta", "faltan_para_la_meta"))
+    comparar_vectores(SIN_LAS_VIEJAS, calculado, ("porcentaje", "en_meta", "faltan_para_la_meta"))
     assert calculado["faltan_para_la_meta"] == [2, 1, 0, 1, None, None]
 
 
-def test_las_claves_viejas_se_siguen_corriendo_si_el_archivo_las_trae(api_011) -> None:
+def test_las_claves_viejas_del_archivo_se_ignoran_aunque_traigan_un_esperado_errado(api_011) -> None:
     con_ellas = {**SIN_LAS_VIEJAS,
-                 "promedio": [{"estudiantes_por_nivel": [0, 0, 3, 2], "esperado": "3.40"}],
-                 "porcentaje_de_secciones": [{"aprobadas": 1, "con_veredicto": 3, "esperado": "33.33"}]}
+                 "promedio": [{"estudiantes_por_nivel": [0, 0, 3, 2], "esperado": "9.99"}],
+                 "porcentaje_de_secciones": [{"aprobadas": 1, "con_veredicto": 3, "esperado": "0.01"}]}
     calculado = calcular_vectores(api_011.dueno, con_ellas)
-    assert calculado["promedio"] == ["3.40"] and calculado["porcentaje_de_secciones"] == ["33.33"]
-    comparar_vectores(con_ellas, calculado, ("promedio", "porcentaje_de_secciones"))
-    # lo que no debe pasar: un esperado errado de una clave vieja también falla
-    con_ellas["promedio"][0]["esperado"] = "3.41"
-    with pytest.raises(AssertionError, match="promedio"):
-        comparar_vectores(con_ellas, calculado, ("promedio",))
+    assert set(calculado) == {"porcentaje", "en_meta", "faltan_para_la_meta"}
+    comparar_vectores(con_ellas, calculado, ("porcentaje", "en_meta", "faltan_para_la_meta"))
+    # lo que no debe pasar: lo que el Back sí corre sigue fallando con un esperado errado
+    con_ellas["porcentaje"][0]["esperado"] = "72.1"
+    with pytest.raises(AssertionError, match="porcentaje"):
+        comparar_vectores(con_ellas, calculado, ("porcentaje",))
 
 
 @pytest.mark.parametrize("vector, errado", [

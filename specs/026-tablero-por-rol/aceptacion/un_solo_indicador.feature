@@ -18,10 +18,23 @@ Característica: Un solo indicador elegido
     Entonces la pantalla no dibuja la pieza por indicador
     Y la pantalla no dibuja «SO y sus indicadores»
 
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G1, R26-005 a R26-007). El escenario se llamaba «La tarjeta de un solo PI
+  # habla de alumnos y dice cuántos más faltan». Hablar de alumnos exige además un solo curso, porque un alumno de dos cursos cuenta una vez
+  # por curso. Con un solo PI y un solo curso la tarjeta no cambia.
   @spec026 @corte1 @US-359 @delegado_a_vitest
-  Escenario: La tarjeta de un solo PI habla de alumnos y dice cuántos más faltan
-    Dado coordinacion.industrial@example.invalid con el PI 4.1 en 18 de 25 alumnos
+  Escenario: La tarjeta de un solo PI y un solo curso habla de alumnos y dice cuántos más faltan
+    Dado coordinacion.industrial@example.invalid con el PI 4.1 en 18 de 25 alumnos, todos del curso 999103
     Cuando elige el mosaico del PI 4.1
     Entonces la tarjeta se titula «Alumnos con nivel 3 (Satisfactorio) o 4 (Sobresaliente)»
     Y el denominador dice «18 de 25 alumnos»
     Y la línea de la tarjeta dice «Faltan 8,0 puntos para la meta, 2 alumnos más con nivel 3 o 4.»
+
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G1, R26-005 a R26-007 y R26-062). Con un solo PI en dos cursos la
+  # tarjeta habla de calificaciones, y su línea dice solo la distancia en puntos, sin la cola de alumnos.
+  @spec026 @corte1 @US-359 @delegado_a_vitest
+  Escenario: Un solo PI en varios cursos habla de calificaciones y no dice cuántos alumnos más faltan
+    Dado coordinacion.industrial@example.invalid con el PI 4.1 en 18 de 25 calificaciones, repartidas entre los cursos 999103 y 999104
+    Cuando elige el mosaico del PI 4.1
+    Entonces la tarjeta se titula «Calificaciones con nivel 3 (Satisfactorio) o 4 (Sobresaliente)»
+    Y el denominador dice «18 de 25 calificaciones, cada alumno cuenta una vez por curso»
+    Y la línea de la tarjeta dice «Faltan 8,0 puntos para la meta.»
