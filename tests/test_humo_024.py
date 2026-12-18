@@ -7,10 +7,8 @@ nombre su siembra. Cada prueba cubre lo que debe pasar y lo que no debe pasar (A
 
 from __future__ import annotations
 
-import os
-import signal
-import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -21,29 +19,16 @@ CUENTAS_024 = ["docente410@example.invalid", "docente.varias@example.invalid", "
                "coordinacion.curso@example.invalid", "direccion.amb@example.invalid"]
 
 
-def _correr(*argumentos: str, seco: bool = False) -> tuple[int, str, str]:
-    entorno = {**os.environ, **({"ABET_API_LOCAL_SECO": "1"} if seco else {})}
-    proceso = subprocess.Popen(["bash", str(API_LOCAL), *argumentos], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               cwd=RAIZ, env=entorno, start_new_session=True)
-    try:
-        salida, error = proceso.communicate(timeout=20)
-    except subprocess.TimeoutExpired:
-        os.killpg(proceso.pid, signal.SIGTERM)
-        proceso.communicate()
-        pytest.fail("api_local.sh no salió: armó un clúster")
-    return proceso.returncode, salida, error
-
-
 @pytest.mark.parametrize("otro", ["--quimica", "--humo-022", "--humo-025"])
-def test_humo_024_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str) -> None:
+def test_humo_024_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str, api_local: Any) -> None:
     for orden in ((otro, "--humo-024"), ("--humo-024", otro)):
-        codigo, salida, error = _correr(*orden)
+        codigo, salida, error = api_local(*orden)
         assert codigo == 2 and "--humo-024" in error and "excluyen" in error
         assert "API en http" not in salida and "ok migraciones" not in salida
 
 
-def test_el_modo_seco_de_humo_024_da_el_conjunto_aprobado_y_las_cuentas_del_curso_de_dos_so() -> None:
-    codigo, salida, _ = _correr("--humo-024", "--sin-https", "--puerto", "8011", seco=True)
+def test_el_modo_seco_de_humo_024_da_el_conjunto_aprobado_y_las_cuentas_del_curso_de_dos_so(api_local: Any) -> None:
+    codigo, salida, _ = api_local("--humo-024", "--sin-https", "--puerto", "8011", seco=True)
     assert codigo == 0
     impreso = dict(linea.split("=", 1) for linea in salida.splitlines() if linea.startswith(("CONJUNTO=", "USUARIOS=")))
     assert impreso["CONJUNTO"] == "R-PRUEBA-022" and impreso["USUARIOS"].split() == CUENTAS_024
@@ -51,12 +36,12 @@ def test_el_modo_seco_de_humo_024_da_el_conjunto_aprobado_y_las_cuentas_del_curs
 
 
 @pytest.mark.parametrize("argumentos", [(), ("--quimica",), ("--humo-022",), ("--humo-025",)])
-def test_sin_humo_024_el_modo_seco_no_trae_las_cuentas_ni_el_conjunto_del_humo_024(argumentos: tuple[str, ...]) -> None:
-    codigo, salida, _ = _correr(*argumentos, seco=True)
+def test_sin_humo_024_el_modo_seco_no_trae_las_cuentas_ni_el_conjunto_del_humo_024(argumentos: tuple[str, ...], api_local: Any) -> None:
+    codigo, salida, _ = api_local(*argumentos, seco=True)
     assert codigo == 0 and "CONJUNTO=R-PRUEBA-022" not in salida and "profesor.903@example.invalid" not in salida
 
 
-def test_con_humo_024_el_guion_corre_su_siembra_y_la_opcion_desconocida_nombra_el_modo() -> None:
+def test_con_humo_024_el_guion_corre_su_siembra_y_la_opcion_desconocida_nombra_el_modo(api_local: Any) -> None:
     assert "sembrar_humo_024.py" in API_LOCAL.read_text(encoding="utf-8")
-    codigo, _, error = _correr("--humo-099")
+    codigo, _, error = api_local("--humo-099")
     assert codigo == 2 and "Opción desconocida --humo-099" in error and "[--humo-024]" in error

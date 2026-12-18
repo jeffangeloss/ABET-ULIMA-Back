@@ -14,10 +14,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import re
-import signal
-import subprocess
 import sys
 from collections.abc import Iterator
 from contextlib import ExitStack
@@ -270,27 +267,13 @@ def test_una_cuenta_nueva_desactivada_recibe_403_en_la_ruta_28(api: Any) -> None
 
 # api_local.sh
 
-def _correr(*argumentos: str, seco: bool = False) -> tuple[int, str, str]:
-    entorno = {**os.environ, **({"ABET_API_LOCAL_SECO": "1"} if seco else {})}
-    # Grupo propio: si el modo seco faltara, el guion armaría un clúster y una API, y el grupo entero se mata al vencer el plazo.
-    proceso = subprocess.Popen(["bash", str(API_LOCAL), *argumentos], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               cwd=RAIZ, env=entorno, start_new_session=True)
-    try:
-        salida, error = proceso.communicate(timeout=20)
-    except subprocess.TimeoutExpired:
-        os.killpg(proceso.pid, signal.SIGTERM)
-        proceso.communicate()
-        pytest.fail("api_local.sh no salió: armó un clúster")
-    return proceso.returncode, salida, error
-
-
 def _impreso(salida: str) -> dict[str, str]:
     return dict(linea.split("=", 1) for linea in salida.splitlines() if linea.startswith(("CONJUNTO=", "USUARIOS=", "SIEMBRAS=")))
 
 
 @pytest.mark.parametrize("argumentos", [("--humo-026",), ("--humo-026", "--sin-https", "--puerto", "8026")])
-def test_el_modo_seco_de_humo_026_da_las_cuentas_de_siempre_mas_las_tres_nuevas_y_su_siembra(argumentos: tuple[str, ...]) -> None:
-    codigo, salida, error = _correr(*argumentos, seco=True)
+def test_el_modo_seco_de_humo_026_da_las_cuentas_de_siempre_mas_las_tres_nuevas_y_su_siembra(argumentos: tuple[str, ...], api_local: Any) -> None:
+    codigo, salida, error = api_local(*argumentos, seco=True)
     assert codigo == 0, error
     impreso = _impreso(salida)
     assert impreso["CONJUNTO"] == "R-2026-BORRADOR"
@@ -300,8 +283,8 @@ def test_el_modo_seco_de_humo_026_da_las_cuentas_de_siempre_mas_las_tres_nuevas_
 
 
 @pytest.mark.parametrize("argumentos", [(), ("--quimica",), ("--humo-022",), ("--humo-024",), ("--humo-025",)])
-def test_sin_humo_026_el_modo_seco_no_trae_las_cuentas_nuevas_ni_su_siembra(argumentos: tuple[str, ...]) -> None:
-    codigo, salida, _ = _correr(*argumentos, seco=True)
+def test_sin_humo_026_el_modo_seco_no_trae_las_cuentas_nuevas_ni_su_siembra(argumentos: tuple[str, ...], api_local: Any) -> None:
+    codigo, salida, _ = api_local(*argumentos, seco=True)
     assert codigo == 0
     impreso = _impreso(salida)
     assert not set(CUENTAS_NUEVAS) & set(impreso["USUARIOS"].split())
@@ -309,9 +292,9 @@ def test_sin_humo_026_el_modo_seco_no_trae_las_cuentas_nuevas_ni_su_siembra(argu
 
 
 @pytest.mark.parametrize("otro", ["--quimica", "--humo-022", "--humo-024", "--humo-025"])
-def test_humo_026_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str) -> None:
+def test_humo_026_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str, api_local: Any) -> None:
     for orden in ((otro, "--humo-026"), ("--humo-026", otro)):
-        codigo, salida, error = _correr(*orden)
+        codigo, salida, error = api_local(*orden)
         assert codigo == 2 and "--humo-026" in error and "excluyen" in error
         assert "API en http" not in salida and "ok migraciones" not in salida
 

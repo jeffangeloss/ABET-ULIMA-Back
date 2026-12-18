@@ -9,10 +9,7 @@ mano desde la cabecera de la siembra y la convención de spec.md, y no sale de l
 
 from __future__ import annotations
 
-import os
 import re
-import signal
-import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -180,27 +177,13 @@ def test_las_cuentas_y_el_curso_de_la_coordinacion_que_no_dicta_son_los_de_mundo
 
 # api_local.sh
 
-def _correr(*argumentos: str, seco: bool = False) -> tuple[int, str, str]:
-    entorno = {**os.environ, **({"ABET_API_LOCAL_SECO": "1"} if seco else {})}
-    # Grupo propio: si el modo seco faltara, el guion armaría un clúster y una API, y el grupo entero se mata al vencer el plazo.
-    proceso = subprocess.Popen(["bash", str(API_LOCAL), *argumentos], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               cwd=RAIZ, env=entorno, start_new_session=True)
-    try:
-        salida, error = proceso.communicate(timeout=20)
-    except subprocess.TimeoutExpired:
-        os.killpg(proceso.pid, signal.SIGTERM)
-        proceso.communicate()
-        pytest.fail("api_local.sh no salió: armó un clúster")
-    return proceso.returncode, salida, error
-
-
 def _impreso(salida: str) -> dict[str, str]:
     return dict(linea.split("=", 1) for linea in salida.splitlines() if linea.startswith(("CONJUNTO=", "USUARIOS=")))
 
 
 @pytest.mark.parametrize("argumentos", [("--humo-025",), ("--humo-025", "--sin-https", "--puerto", "8011")])
-def test_el_modo_seco_de_humo_025_da_el_conjunto_del_humo_y_las_cuentas_de_los_cinco_perfiles(argumentos: tuple[str, ...]) -> None:
-    codigo, salida, error = _correr(*argumentos, seco=True)
+def test_el_modo_seco_de_humo_025_da_el_conjunto_del_humo_y_las_cuentas_de_los_cinco_perfiles(argumentos: tuple[str, ...], api_local: Any) -> None:
+    codigo, salida, error = api_local(*argumentos, seco=True)
     assert codigo == 0, error
     impreso = _impreso(salida)
     assert impreso["CONJUNTO"] == "R-HUMO-022" and impreso["USUARIOS"].split() == USUARIOS_DEL_HUMO_025
@@ -209,16 +192,16 @@ def test_el_modo_seco_de_humo_025_da_el_conjunto_del_humo_y_las_cuentas_de_los_c
 
 
 @pytest.mark.parametrize("argumentos", [(), ("--quimica",), ("--humo-022",), ("--humo-024",)])
-def test_sin_humo_025_el_modo_seco_no_trae_las_cuentas_nuevas(argumentos: tuple[str, ...]) -> None:
-    codigo, salida, _ = _correr(*argumentos, seco=True)
+def test_sin_humo_025_el_modo_seco_no_trae_las_cuentas_nuevas(argumentos: tuple[str, ...], api_local: Any) -> None:
+    codigo, salida, _ = api_local(*argumentos, seco=True)
     assert codigo == 0
     assert not set(CUENTAS_NUEVAS) & set(_impreso(salida)["USUARIOS"].split())
 
 
 @pytest.mark.parametrize("otro", ["--quimica", "--humo-022", "--humo-024"])
-def test_humo_025_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str) -> None:
+def test_humo_025_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(otro: str, api_local: Any) -> None:
     for orden in ((otro, "--humo-025"), ("--humo-025", otro)):
-        codigo, salida, error = _correr(*orden)
+        codigo, salida, error = api_local(*orden)
         assert codigo == 2 and "--humo-025" in error and "excluyen" in error
         assert "API en http" not in salida and "ok migraciones" not in salida
 
@@ -228,17 +211,17 @@ def test_humo_025_se_excluye_con_los_otros_modos_con_salida_2_y_sin_armar_nada(o
     (("--humo-022",), ["humo_022_inventado.sql"]),
     ((), []), (("--quimica",), []), (("--humo-024",), []),
 ])
-def test_el_modo_seco_imprime_las_siembras_en_el_orden_en_que_corren(argumentos: tuple[str, ...], siembras: list[str]) -> None:
-    codigo, salida, error = _correr(*argumentos, seco=True)
+def test_el_modo_seco_imprime_las_siembras_en_el_orden_en_que_corren(argumentos: tuple[str, ...], siembras: list[str], api_local: Any) -> None:
+    codigo, salida, error = api_local(*argumentos, seco=True)
     assert codigo == 0, error
     impresas = [linea.split("=", 1)[1].split() for linea in salida.splitlines() if linea.startswith("SIEMBRAS=")]
     assert impresas == [siembras]
 
 
-def test_con_humo_025_el_guion_siembra_solo_desde_el_arreglo_y_el_uso_nombra_el_modo() -> None:
+def test_con_humo_025_el_guion_siembra_solo_desde_el_arreglo_y_el_uso_nombra_el_modo(api_local: Any) -> None:
     texto = API_LOCAL.read_text(encoding="utf-8")
     # Las dos siembras pasan por el arreglo que imprime el modo seco, y ninguna línea las corre por su nombre.
     assert 'for siembra in "${SIEMBRAS[@]}"; do' in texto and 'psql_bd -f "$RAIZ/db/datos/$siembra"' in texto
     assert 'db/datos/humo_022_inventado.sql"' not in texto and 'db/datos/humo_025_inventado.sql"' not in texto
-    codigo, _, error = _correr("--humo-099")
+    codigo, _, error = api_local("--humo-099")
     assert codigo == 2 and "Opción desconocida --humo-099" in error and "[--humo-025]" in error
