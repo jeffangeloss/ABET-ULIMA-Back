@@ -23,7 +23,7 @@ Característica: El índice con el nivel del export publicado
   Escenario: Trae una fila por evaluado con sus columnas en orden
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y la asignación armada
     Cuando se genera indice.csv
-    Entonces el encabezado trae seccion, carga, codigo, grupo, archivos, nivel_PI_5.1, nivel_PI_5.2, nivel_PI_5.3, estado y huellas, en ese orden
+    Entonces el encabezado trae seccion, carga, codigo, grupo, archivos, nivel_PI_5.1, nivel_PI_5.2, nivel_PI_5.3, estado, huellas y rubricas, en ese orden
     Y trae 11 filas de datos, una por evaluado
 
   @spec027 @corte1 @US-375 @delegado_a_vitest
@@ -39,7 +39,7 @@ Característica: El índice con el nivel del export publicado
   Escenario: El evaluado sin archivo va como SIN_TRABAJO
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y 99000011 sin ningún archivo
     Cuando se genera indice.csv
-    Entonces la fila de 99000011 trae el estado SIN_TRABAJO con «archivos» y «huellas» vacías
+    Entonces la fila de 99000011 trae el estado SIN_TRABAJO con «archivos», «huellas» y «rubricas» vacías
     Y las filas de los 10 ligados traen el estado LIGADO
 
   @spec027 @corte1 @US-375 @delegado_a_vitest
@@ -58,8 +58,15 @@ Característica: El índice con el nivel del export publicado
 
   @spec027 @corte1 @US-375 @delegado_a_vitest
   Escenario: Después del BOM el índice trae solo caracteres ASCII
-    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general con el rótulo «Rúbrica» en su segunda pieza
-    Y un archivo de la pieza «Rúbrica» cuyo nombre original es «Evaluación_grupal.pdf»
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla de prueba de 450002 con el rótulo «Bitácora» en su segunda pieza
+    Y un archivo de la pieza «Bitácora» cuyo nombre original es «Evaluación_grupal.pdf»
     Cuando se genera indice.csv
     Entonces todos los bytes después de EF BB BF son ASCII
     Y la columna «archivos» nombra ese archivo por su nombre fijo del paquete, sin el nombre original ni el rótulo con tilde
+
+  @spec027 @corte1 @US-375 @delegado_a_vitest
+  Escenario: Cada fila nombra la rúbrica de medición de su trabajo, sin huella
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con G1 de 99000001 a 99000003, G2 de 99000004 a 99000006 y G3 de 99000007 a 99000010, y 99000011 sin trabajo
+    Cuando se genera indice.csv
+    Entonces la fila de 99000004 trae en «rubricas» 410/410_G2_Rubrica_de_medicion.xlsx
+    Y la columna «huellas» no trae la huella de ninguna rúbrica

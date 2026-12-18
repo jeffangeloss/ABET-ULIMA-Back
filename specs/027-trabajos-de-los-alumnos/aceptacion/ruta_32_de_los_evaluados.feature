@@ -65,7 +65,7 @@ Característica: La ruta 32 entrega al profesor sus evaluados con su nivel por P
     Cuando profesor.410@example.invalid pide la ruta 32 de la 410
     Entonces la respuesta trae solo las claves «seccion_id», «periodo», «asignatura», «numero», «carga_id», «pi», «evaluados», «plantilla» y «revision»
     Y «asignatura» trae solo «codigo» y «nombre» y cada evaluado trae solo «codigo» y «niveles»
-    Y cada elemento de «pi» trae solo «so» y «pi»
+    Y cada elemento de «pi» trae solo «so», «pi», «descripcion», «instrumento», «descripcion_instrumento» y «descriptores», y cada descriptor trae solo «nivel» y «descriptor»
     Y «plantilla» trae «plantilla_id», «version» y «piezas», y cada pieza trae «orden», «pieza», «rotulo», «tipos», «obligatoria», «modo» y «tope_bytes»
     Y «revision» va en null porque la 410 no tiene revisión
 
@@ -74,3 +74,14 @@ Característica: La ruta 32 entrega al profesor sus evaluados con su nivel por P
     Cuando profesor.410@example.invalid pide la ruta 32 de la 410
     Entonces el registro trae una línea con evento=lectura_evaluados, usuario_id, seccion_id, carga_id y la cuenta de 11 evaluados
     Y ninguna línea del registro contiene un código de 99000001 a 99000013
+
+  @spec027 @corte1 @US-362
+  Escenario: Cada PI trae su descripción, su instrumento y sus descriptores de la rúbrica general
+    Dado la rúbrica general con descriptores en los niveles 1 a 4 del PI 5.1 de Ambiental y ninguno en los PI 5.2 y 5.3 de Ambiental
+    Y descriptores inventados en el PI 5.2 de Industrial, que tiene el mismo código
+    Y el plan de 450002 en 2026-2 sin descripción del instrumento en el PI 5.3
+    Cuando profesor.410@example.invalid pide la ruta 32 de la 410
+    Entonces la descripción, el instrumento y la descripción del instrumento de cada PI son los del R-17 de la misma carga
+    Y el PI 5.1 trae 4 descriptores en el orden de los niveles 1, 2, 3 y 4
+    Y los PI 5.2 y 5.3 traen «descriptores» vacío
+    Y el PI 5.3 trae «descripcion_instrumento» en null

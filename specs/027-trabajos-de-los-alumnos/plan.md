@@ -98,6 +98,9 @@ Cada texto sale del Front de hoy, de la propuesta v4 o de una decisión de la sp
 | R27-028 | Encabezados y rótulos de P14 | «Qué pide su curso», «Archivos», «Cómo va», «Pieza», «Evaluados de este archivo», «{n} marcados» y «Quitar archivo» | `pages/trabajos.md` del Front |
 | R27-029 | Piezas de la plantilla | «Obligatoria», «Opcional», «Un archivo por alumno», «Un archivo por grupo» y «Libre» | AD-457, sin los nombres internos ALUMNO, GRUPO y LIBRE |
 | R27-030 | Botones de los errores | «Ir a Mis secciones» y «Volver a abrir la pantalla» | R27-005 y R27-016 |
+| R27-031 | Rechazo de un archivo con el nombre de una rúbrica del sistema (enmienda del 2026-12-18) | «La arma el sistema al descargar.» | AD-471 |
+| R27-032 | Hoja y rótulos de la rúbrica de medición (enmienda del 2026-12-18) | «Rúbrica de medición», «Asignatura», «Semestre», «Sección», «SO», «PI», «Descripción del PI», «Instrumento», «Descripción del instrumento», «Código» y «Nivel PI {pi}» | AD-470 y la cabecera que pidió Claudia, sin «Tipo» (D-129) |
+| R27-033 | Hoja y columnas de la rúbrica general del paquete (enmienda del 2026-12-18) | «Rúbrica general», «SO», «PI», «Descripción del PI», «Nivel», «Descriptor» y «Sin rúbrica en el sistema» | R24-008, de `abet_carga/rubrica.py` |
 
 ## Estimación y fecha
 

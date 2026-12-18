@@ -3,7 +3,7 @@
 - **Fecha**: 2026-12-18
 - **Spec**: `specs/027-trabajos-de-los-alumnos/spec.md`
 - **Entrada**: 18 candidatas (C-01 a C-18) y 14 decisiones técnicas (DA-01 a DA-14), escritas antes de la auditoría en `notas_spec027/candidatas.md` y `notas_spec027/decisiones_para_el_critico.md`, fuera del repositorio, con los hechos del código en `notas_spec027/hechos_codigo.md`
-- **Salida**: 18 historias (US-362 a US-379)
+- **Salida**: 18 historias (US-362 a US-379), y US-380 con la enmienda del 2026-12-18 (sección «Enmienda del 2026-12-18»)
 - **Fuentes**: los informes de las auditorías, copiados en `notas_spec027/revisiones/` (`lentes_necesidad_tamano.md`, `lente_verificabilidad.md`, `critico_arquitectura.md`, `prueba_paquete_api1.md` y `revision_prueba_paquete_opencode.md`), el código de `origin/develop` del Back (bf731ed) y del Front (f044cb9), la propuesta v4 (`notas_evidencias/propuesta.md`) y la prueba técnica `prueba_paquete_027/`
 
 ## Método
@@ -104,3 +104,20 @@ OpenCode revisó la prueba técnica y la dio por correcta, sin bloqueos, con dos
 
 - `prueba_paquete_027/pagina.js:25-42` no captura los errores de lectura ni de huella, y un DEFLATE dañado o la falta de `crypto.subtle` dejan la página en «Calculando huellas…». P14 los escribe con `Mensaje` y `role="alert"` (US-369 y US-370), y una prueba lo cubre.
 - `prueba_paquete_027/prueba_node.mjs:102-144` comprueba el CRC y el tamaño solo en parte, con una condición vacía en la línea 127. Las pruebas de Vitest del Front comprueban el CRC y el tamaño de cada entrada en todos los casos (T896).
+
+## Enmienda del 2026-12-18: la rúbrica que arma el sistema
+
+Claudia León escribió el 2026-12-18 09:46 «A pesar de esta duda, me inclino por la opción (b)», que es la rúbrica de medición armada por el sistema desde el export (D-123). La candidata C-19 y las decisiones DA-15 a DA-18 se escribieron antes de la auditoría en `notas_spec027/candidata_c19_rubrica.md`, fuera del repositorio, y Codex las auditó en solo lectura con las tres lentes y el crítico, con su informe copiado en `notas_spec027/revisiones/`.
+
+| Candidata | Necesidad | Solapamiento y tamaño | Verificabilidad | Resultado |
+| --- | --- | --- | --- | --- |
+| C-19 | SOBREVIVE, porque el índice ya une el código con su trabajo y su nivel y la rúbrica suma la constancia por trabajo sin transcribir la nota | PARTIR, porque la API va a US-362, la plantilla a US-364 y la integración con el índice, el paquete y la recuperación a US-375 a US-377 | CORREGIR, porque el instrumento y su descripción admiten `null` y los pesos, el tipo y la equivalencia de escalas no están en la base | US-380, con las partes en US-362, US-364 y US-375 a US-377, y las celdas vacías en lugar de `null` |
+
+| Decisión | Veredicto | Razón | Cómo quedó |
+| --- | --- | --- | --- |
+| DA-15 | CAMBIAR | Rompía la lista cerrada de `pi` y podía traer descriptores de un PI homónimo de otra carrera | AD-469, con la lista cerrada de seis claves, los descriptores solo del `pi_id` de la carga y el escenario «Cada PI trae su descripción, su instrumento y sus descriptores de la rúbrica general» |
+| DA-16 | CAMBIAR | La lista de partes del .xlsx omitía las relaciones, y zip.js solo escribe el ZIP | AD-470, con las cinco partes y sus relaciones, una sola rúbrica general por paquete y el escenario «Cada libro trae las partes y relaciones de un .xlsx y sus códigos como texto» |
+| DA-17 | CAMBIAR | Retirar la pieza «Rubrica» anticipaba el cierre de D-123 | AD-472. Claudia eligió la opción (b) como valor provisional y V1_23 no está aplicada en ninguna base, así que la siembra cambia sin dejar revisiones viejas. Si D-123 vuelve a la opción del profesor, la pieza vuelve como una versión 2 de la plantilla general |
+| DA-18 | CAMBIAR | Mezclar las rúbricas derivadas con los originales hacía que la recuperación intentara asignarlas, inflaba las cuentas y podía chocar con una pieza llamada «Rubrica» | AD-471, con la columna `rubricas`, el nombre reservado, el `CHECK` de V1_23 y el rechazo «La arma el sistema al descargar.». La alternativa de Codex emparejaba además la ruta con su SHA-256 en el índice. Se dejó sin huella, porque la recuperación rechaza la rúbrica por su nombre reservado y cada descarga la vuelve a armar desde la ruta 32 y la asignación, así que en el índice ninguna lectura compararía esa huella |
+
+Las decisiones que la base no sostiene quedan abiertas para Claudia como D-128 (criterios con peso), D-129 (tipo del instrumento) y D-130 (equivalencia del nivel 1 a 4 con los niveles -1 y 1 a 5), y la rúbrica no las anticipa.

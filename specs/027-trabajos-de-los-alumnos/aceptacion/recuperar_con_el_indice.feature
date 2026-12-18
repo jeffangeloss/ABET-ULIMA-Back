@@ -61,3 +61,11 @@ Característica: Recuperar la asignación con el índice
     Entonces esa fila se busca con su código completado con ceros a la izquierda hasta ocho cifras
     Y ningún archivo queda ligado a ese código, porque no es de ningún evaluado
     Y la cuenta dice «11 de 11 evaluados con su trabajo»
+
+  @spec027 @corte1 @US-377 @delegado_a_vitest
+  Escenario: Una rúbrica que arma el sistema no se recupera ni se cuenta
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, el contenido entero del paquete de US-376 y su indice.csv
+    Cuando el profesor suelta todo y recupera con el índice
+    Entonces las tres rúbricas de medición y 410_Rubrica_general.xlsx se rechazan con «La arma el sistema al descargar.»
+    Y P14 escribe «Se recuperaron 3 archivos.»
+    Y la cuenta dice «11 de 11 evaluados con su trabajo»

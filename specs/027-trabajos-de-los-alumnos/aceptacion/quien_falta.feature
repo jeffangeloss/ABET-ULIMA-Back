@@ -5,7 +5,8 @@
 # Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-334.
 #
 # Este archivo usa solo datos inventados, con los 11 evaluados de la sección 450002/410 de 2026-2, la plantilla general con
-# «Trabajo» obligatoria y «Rúbrica» no obligatoria, y archivos armados en memoria.
+# «Trabajo» obligatoria, una plantilla de prueba de 450002 con «Trabajo» obligatoria y «Bitácora» no obligatoria, y archivos
+# armados en memoria.
 # Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la API simulada.
 
 Característica: La pantalla cuenta y avisa a quién le falta su trabajo
@@ -36,17 +37,17 @@ Característica: La pantalla cuenta y avisa a quién le falta su trabajo
 
   @spec027 @corte1 @US-373 @delegado_a_vitest
   Escenario: Una pieza obligatoria sin cubrir deja Incompleto aunque todos estén ligados
-    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con 9 evaluados en la pieza «Trabajo» y los 11 en la pieza «Rúbrica»
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla de prueba de 450002, con 9 evaluados en la pieza «Trabajo» y los 11 en la pieza «Bitácora»
     Cuando el profesor mira la cuenta y el estado
     Entonces la cuenta dice «11 de 11 evaluados con su trabajo»
     Y el estado dice «Incompleto» y «Falta la pieza Trabajo de 2 evaluados.»
 
   @spec027 @corte1 @US-373 @delegado_a_vitest
   Escenario: La pieza no obligatoria no cambia el estado
-    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y los 11 evaluados en la pieza «Trabajo» y ninguno en la pieza «Rúbrica»
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla de prueba de 450002 y los 11 evaluados en la pieza «Trabajo» y ninguno en la pieza «Bitácora»
     Cuando el profesor mira el estado
     Entonces dice «Completo»
-    Y no dice nada de la pieza «Rúbrica»
+    Y no dice nada de la pieza «Bitácora»
 
   @spec027 @corte1 @US-373 @delegado_a_vitest
   Escenario: La pantalla nunca dice revisado

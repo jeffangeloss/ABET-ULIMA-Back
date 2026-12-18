@@ -4,7 +4,7 @@
 # revisión de solo cuentas, atada a la carga y a la plantilla, y nunca recibe ni guarda un código de alumno (AD-459 y AD-460).
 # Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-327.
 #
-# Este archivo usa solo datos inventados, con la sección 450002/410 de 11 evaluados, la plantilla general, la 414 sin evaluados,
+# Este archivo usa solo datos inventados, con la sección 450002/410 de 11 evaluados, una plantilla de prueba de 450002, la 414 sin evaluados,
 # correos del dominio reservado example.invalid y un clúster desechable. Lo prueba pytest-bdd con el cliente de prueba de FastAPI
 # y mira abet.revision_trabajos y abet.revision_trabajos_pieza con la conexión del dueño.
 
@@ -17,7 +17,7 @@ Característica: La ruta 33 guarda el avance como cuentas
     Y las aceptadas son 99000001 a 99000011, cada una con nivel en los PI 5.1, 5.2 y 5.3, y 99000012 y 99000013 fueron rechazadas
     Y 99000001 tiene los niveles 4, 3 y 3 y 99000004 tiene los niveles 2, 3 y 4
     Y profesor.410@example.invalid dicta la 410
-    Y la plantilla general, versión 1, vigente para 450002, con las piezas 1 «Trabajo» obligatoria y 2 «Rúbrica» no obligatoria
+    Y una plantilla de prueba de 450002 en 2026-2, versión 1, con las piezas 1 «Trabajo» obligatoria y 2 «Bitácora» no obligatoria
     Y coordinacion.ambiental@example.invalid coordina 450002 en 2026-2 sin fila en la 410
     Y la 414 de 450002 en 2026-2 con carga PUBLICADA y 4 filas todas SIN_EVIDENCIA, dictada por profesor.414@example.invalid
     Y ninguna revisión guardada
@@ -66,8 +66,8 @@ Característica: La ruta 33 guarda el avance como cuentas
 
   @spec027 @corte1 @US-365
   Escenario: Una plantilla cambiada da 409
-    Dado una plantilla propia de 450002 en 2026-2, versión 1, creada después de que el profesor abrió la pantalla
-    Cuando profesor.410@example.invalid envía POST /api/secciones/{seccion_id}/trabajos/revision de la 410 con el plantilla_id de la plantilla general, los ligados en 11, los trabajos en 3 y las piezas (1, 11) y (2, 0)
+    Dado la versión 2 de la plantilla de prueba de 450002 en 2026-2, creada después de que el profesor abrió la pantalla
+    Cuando profesor.410@example.invalid envía POST /api/secciones/{seccion_id}/trabajos/revision de la 410 con el plantilla_id de la versión 1, los ligados en 11, los trabajos en 3 y las piezas (1, 11) y (2, 0)
     Entonces la respuesta es 409 con el código PLANTILLA_CAMBIADA y el texto «La plantilla del curso cambió. Vuelva a abrir la pantalla.»
     Y abet.revision_trabajos no tiene ninguna fila nueva
 
