@@ -65,7 +65,7 @@ Característica: La ruta 32 entrega al profesor sus evaluados con su nivel por P
     Cuando profesor.410@example.invalid pide la ruta 32 de la 410
     Entonces la respuesta trae solo las claves «seccion_id», «periodo», «asignatura», «numero», «carga_id», «pi», «evaluados», «plantilla» y «revision»
     Y «asignatura» trae solo «codigo» y «nombre» y cada evaluado trae solo «codigo» y «niveles»
-    Y cada elemento de «pi» trae solo «so», «pi», «descripcion», «instrumento», «descripcion_instrumento» y «descriptores», y cada descriptor trae solo «nivel» y «descriptor»
+    Y cada elemento de «pi» trae solo «so», «pi», «descripcion», «instrumento», «descripcion_instrumento», «estadio» y «descriptores», y cada descriptor trae solo «nivel» y «descriptor»
     Y «plantilla» trae «plantilla_id», «version» y «piezas», y cada pieza trae «orden», «pieza», «rotulo», «tipos», «obligatoria», «modo» y «tope_bytes»
     Y «revision» va en null porque la 410 no tiene revisión
 
@@ -85,3 +85,10 @@ Característica: La ruta 32 entrega al profesor sus evaluados con su nivel por P
     Y el PI 5.1 trae 4 descriptores en el orden de los niveles 1, 2, 3 y 4
     Y los PI 5.2 y 5.3 traen «descriptores» vacío
     Y el PI 5.3 trae «descripcion_instrumento» en null
+    Y cada PI trae «estadio» REFUERZO, el de 450002 con el SO 5 en la malla de Ambiental
+
+  @spec027 @corte1 @US-362
+  Escenario: Un PI sin estadío en la malla trae estadio null
+    Dado una sección inventada de Industrial con su carga publicada, cuya carrera no tiene estadíos en la malla
+    Cuando su profesor pide la ruta 32 de esa sección
+    Entonces la respuesta es 200 y cada PI trae «estadio» en null

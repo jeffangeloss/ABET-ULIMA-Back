@@ -1,9 +1,9 @@
 # language: es
 #
 # Escenarios de aceptación de US-380 de la spec 027-trabajos-de-los-alumnos (épica EP-27, propuesta). El paquete trae la rúbrica de
-# medición de cada trabajo, armada en el navegador con el nivel del export publicado que trajo la ruta 32, y una sola rúbrica general
-# con los descriptores aparte (enmienda del 2026-12-18 por la decisión 6, D-123 provisional en la opción del sistema, AD-469 a AD-472).
-# Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-343 a FR-345.
+# medición de cada trabajo, armada en el navegador con el nivel del export publicado que trajo la ruta 32 y el descriptor de ese nivel en
+# la hoja del estadío del curso, y una sola rúbrica general con todos los descriptores (enmienda del 2026-12-18 por la decisión 6, D-123
+# provisional en la opción del sistema, AD-469 a AD-473). Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-343 a FR-345.
 #
 # Este archivo usa solo datos inventados, con la sección 450002/410 de 2026-2, de 11 evaluados con los PI 5.1, 5.2 y 5.3, la sección
 # 412, anterior a la regla 3, la sección 801 del curso inventado 999201 de Industrial, la ruta 32 simulada y archivos armados en memoria.
@@ -32,16 +32,41 @@ Característica: La rúbrica de medición de cada trabajo la arma el sistema
   Escenario: Un nivel sin CALIFICADO va vacío en la rúbrica
     Dado la sección 412 de 2026-2, anterior a la regla 3, con 99000006 en los «niveles» 3, 2 y null de la ruta 32 y ligado a un trabajo
     Cuando el profesor descarga los trabajos ordenados
-    Entonces la fila de 99000006 en su rúbrica de medición trae 3 y 2 y la celda del PI 5.3 vacía
+    Entonces la fila de 99000006 en su rúbrica de medición trae 3 y 2 y la celda del nivel del PI 5.3 vacía
+    Y la celda «Descriptor PI 5.3» de 99000006 queda vacía
 
   @spec027 @corte1 @US-380 @delegado_a_vitest
-  Escenario: La rúbrica de medición trae su cabecera y su tabla, sin nombres, tipo ni descriptores
+  Escenario: La rúbrica de medición trae su cabecera y su tabla, sin nombres ni tipo
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y un archivo «Alumno_Inventado_Uno_nota_18.pdf» ligado a 99000001
     Cuando se arma la rúbrica de medición de su trabajo
     Entonces su hoja «Rúbrica de medición» trae los rótulos «Asignatura», «Semestre» y «Sección»
-    Y una tabla de PI con «SO», «PI», «Descripción del PI», «Instrumento» y «Descripción del instrumento», una fila por PI en el orden del R-17
-    Y una tabla de alumnos con «Código», «Nivel PI 5.1», «Nivel PI 5.2» y «Nivel PI 5.3»
-    Y ninguna celda trae «Tipo», un descriptor de la rúbrica general, «Alumno_Inventado_Uno» ni «nota_18»
+    Y una tabla de PI con «SO», «PI», «Descripción del PI», «Estadío», «Instrumento» y «Descripción del instrumento», una fila por PI en el orden del R-17, con «Refuerzo» en «Estadío»
+    Y una tabla de alumnos con «Código», «Nivel PI 5.1», «Descriptor PI 5.1», «Nivel PI 5.2», «Descriptor PI 5.2», «Nivel PI 5.3» y «Descriptor PI 5.3»
+    Y ninguna celda trae «Tipo», «Alumno_Inventado_Uno» ni «nota_18»
+
+  @spec027 @corte1 @US-380 @delegado_a_vitest
+  Esquema del escenario: Cada nivel va con el descriptor de su estadío
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con el PI 5.1 en el estadío <estadio>, los descriptores inventados «Descriptor base -1», «Descriptor base 1», «Descriptor base 2», «Descriptor base 3», «Descriptor base 4» y «Descriptor base 5» en sus niveles -1 y 1 a 5, y 99000001 con nivel <nivel> en el PI 5.1
+    Cuando se arma la rúbrica de medición de su trabajo
+    Entonces la celda «Nivel PI 5.1» de 99000001 trae <nivel>
+    Y la celda «Descriptor PI 5.1» de 99000001 trae «<descriptor>»
+
+    Ejemplos:
+      | estadio  | nivel | descriptor         |
+      | INICIAL  | 1     | Descriptor base -1 |
+      | INICIAL  | 2     | Descriptor base 1  |
+      | INICIAL  | 4     | Descriptor base 3  |
+      | REFUERZO | 3     | Descriptor base 3  |
+      | LOGRADO  | 1     | Descriptor base 2  |
+      | LOGRADO  | 4     | Descriptor base 5  |
+
+  @spec027 @corte1 @US-380 @delegado_a_vitest
+  Escenario: Un PI sin estadío o sin descriptor de ese nivel deja vacío el descriptor
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con el PI 5.2 con «estadio» en null y descriptores en sus niveles 1 a 5, el PI 5.3 en REFUERZO y sin descriptores, y 99000001 con nivel 3 en los dos
+    Cuando se arma la rúbrica de medición de su trabajo
+    Entonces las celdas «Nivel PI 5.2» y «Nivel PI 5.3» de 99000001 traen 3
+    Y las celdas «Descriptor PI 5.2» y «Descriptor PI 5.3» de 99000001 quedan vacías
+    Y la celda «Estadío» del PI 5.2 queda vacía
 
   @spec027 @corte1 @US-380 @delegado_a_vitest
   Escenario: El paquete trae una sola rúbrica general con los descriptores aparte

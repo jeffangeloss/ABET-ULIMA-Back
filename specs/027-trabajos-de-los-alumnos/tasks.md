@@ -9,7 +9,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T860 Contexto con la propuesta v4 y la lectura del código de `develop` (Back bf731ed, Front f044cb9); 18 candidatas desde seis ángulos (C-01 a C-18), catorce decisiones técnicas (DA-01 a DA-14), tres lentes, la crítica de arquitectura y la prueba técnica del paquete, fuera de git en `notas_spec027/` y `prueba_paquete_027/` · 2026-12-18
 - [x] T861 `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 18 `.feature` [US-362..US-379] · 2026-12-18
 - [ ] T862 [Back] Registro de los 18 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` y la prueba `test_la_spec_027_trae_sus_escenarios_con_su_historia` · 0,3 h · en el commit de la spec
-- [ ] T864 [Jefferson] Aprobación por la fusión del PR de la spec, después de los PR de la spec 026, con D-123 a D-130 y J-211 a J-213 en su valor provisional · 0,1 h
+- [ ] T864 [Jefferson] Aprobación por la fusión del PR de la spec, después de los PR de la spec 026, con D-123 a D-129 y J-211 a J-213 en su valor provisional · 0,1 h
 
 ## Fase 1 · Contrato
 
@@ -25,7 +25,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T867 [Back] `permisos.puede_ver_evaluados()` y la ruta 32 en `app/rutas/trabajos.py`, con 401, 403, 409, la lista cerrada de claves, la transacción de solo lectura y la línea del registro sin códigos [US-362] · 0,3 d
 - [ ] T868 [Back] La ruta 33, con el cuerpo cerrado, los 422, los 409 de AD-460, `FOR SHARE`, el reintento del 40001 y la línea del registro sin códigos, con una prueba de la carrera entre guardar y reemplazar [US-365] · 0,4 d
 - [ ] T870 [Back] El campo `trabajos` de la ruta 17 con sus cuatro estados y la prueba de claves cerradas [US-366] · 0,2 d
-- [ ] T872 [Back] Enmienda del 2026-12-18 por US-380. Las claves `descripcion`, `instrumento`, `descripcion_instrumento` y `descriptores` de cada `pi` de la ruta 32, con los descriptores solo del `pi_id` de la carga (AD-469), el `CHECK` que rechaza una pieza que empieza con «Rubrica» y la siembra de una sola pieza (AD-471 y AD-472), con sus pruebas [US-362] [US-364] [US-380] · 0,2 d
+- [ ] T872 [Back] Enmienda del 2026-12-18 por US-380. Las claves `descripcion`, `instrumento`, `descripcion_instrumento`, `estadio` y `descriptores` de cada `pi` de la ruta 32, con los descriptores solo del `pi_id` de la carga (AD-469), el `CHECK` que rechaza una pieza que empieza con «Rubrica» y la siembra de una sola pieza (AD-471 y AD-472), con sus pruebas [US-362] [US-364] [US-380] · 0,2 d
 - [ ] T869 [Back] [Front] El preflight de los dos repos rechaza documentos fuera de las carpetas de pruebas, con sus excepciones (FR-329), probado con un archivo de cada extensión dentro y fuera · 0,1 d
 - [ ] T871 [Back] Semillas de `tests/cargas_de_prueba.py` (la 410 con 13 filas y 11 aceptadas, la 412 anterior a la regla 3 y la coordinación que dicta), pasos de pytest-bdd de los cinco `.feature` del Back, su enlace en `test_la_spec_027_…` y la suite entera, con las cifras de partida de `develop` más las nuevas · 0,4 d
 
@@ -39,7 +39,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [ ] T895 [Front] «Guardar el avance» con la ruta 33, «Descargar los trabajos ordenados» por URL de Blob, «Recuperar con el índice» y el aviso de salida con `beforeunload` [US-365] [US-376] [US-377] [US-379] · 0,4 d
 - [ ] T896 [Front] Pruebas de Vitest del CRC, el tamaño y el método de cada entrada del paquete en todos los casos de los `.zip` inventados, y de los errores de lectura y de `crypto.subtle` escritos con `role="alert"` (revisión de OpenCode de la prueba técnica) [US-369] [US-370] [US-376] · 0,2 d
 - [ ] T897 [Front] La línea de trabajos de P7 en `src/pantallas/Avance.tsx` con R27-018 a R27-021 y tolerante a un Back sin el campo [US-367] · 0,2 d
-- [ ] T899 [Front] Enmienda del 2026-12-18 por US-380. `src/servicios/rubricas_trabajos.ts` escribe con zip.js la rúbrica de medición de cada trabajo y la rúbrica general del paquete como .xlsx mínimos (AD-470), `indice.csv` suma la columna `rubricas` y la lectura rechaza un archivo con el nombre de una rúbrica del sistema con R27-031 (AD-471) [US-375] [US-376] [US-377] [US-380] · 0,5 d
+- [ ] T899 [Front] Enmienda del 2026-12-18 por US-380. `src/servicios/rubricas_trabajos.ts` escribe con zip.js la rúbrica de medición de cada trabajo y la rúbrica general del paquete como .xlsx mínimos (AD-470), con el descriptor de cada nivel según el estadío y su función de equivalencia (AD-473), `indice.csv` suma la columna `rubricas` y la lectura rechaza un archivo con el nombre de una rúbrica del sistema con R27-031 (AD-471) [US-375] [US-376] [US-377] [US-380] · 0,5 d
 - [ ] T898 [Front] Las pruebas de los escenarios delegados a Vitest en `tests/spec027/`, con el mismo título del escenario, y `docs/01-arquitectura/frontend.md` con P14 · 0,3 d
 
 ## Fase 4 · Humo
@@ -61,7 +61,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Publicación
 
-- [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-130 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h
+- [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-129 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h
 - [ ] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d
 
 ## Estimación

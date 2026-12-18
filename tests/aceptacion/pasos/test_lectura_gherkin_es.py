@@ -2424,8 +2424,8 @@ def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
     assert historias == set(range(362, 381))
     assert sorted(set(destinos["pytest-bdd"])) == sorted(["ruta_32_de_los_evaluados", "quien_cuenta_como_evaluado", "plantilla_del_curso",
                                                           "ruta_33_guardar_el_avance", "trabajos_en_la_ruta_17"])
-    assert len(destinos["pytest-bdd"]) == 37
-    assert len(destinos["vitest"]) == 89
+    assert len(destinos["pytest-bdd"]) == 38
+    assert len(destinos["vitest"]) == 91
     assert destinos["playwright"] == []
     propios = [e.name for ruta in SPEC_027 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
