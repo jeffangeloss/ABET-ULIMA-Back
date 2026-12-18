@@ -40,9 +40,10 @@ CLAVES = {
     "carrera": "codigo nombre",
     "carreras": "codigo nombre",
     "secciones": "periodo asignatura asignatura_nombre numero profesores",
+    # Cambio del 2026-12-18 (spec 026, T805 y AD-447). La fila deja de traer so_descripcion, que desde el 2026-12-17 viaja en `indicadores`.
     "filas": "seccion indicador carrera so pi estudiantes_por_nivel logrados calificados sin_evidencia nivel_esperado meta_pct "
-             "provisional competencias so_descripcion",
-    # Cambio del 2026-12-10 (spec 011, US-235). Cada fila suma so_descripcion y cada competencia suma nombre y so.
+             "provisional competencias",
+    # Cambio del 2026-12-10 (spec 011, US-235). Cada competencia suma nombre y so. La fila sumó so_descripcion hasta el 2026-12-18.
     "competencias": "codigo estadio nombre so",
 }
 PERIODOS_DE_QUIMICA = ("2025-1", "2025-2", "2026-1")
@@ -324,10 +325,10 @@ def tope_justo(caso, monkeypatch):
 
 # US-188, vectores de redondeo
 
-# Cambio del 2026-12-17 (spec 026, T786 y FR-312). El archivo del Front exige porcentaje, en_meta y faltan_para_la_meta. Promedio y
-# porcentaje_de_secciones salen del Front en el tercer PR de AD-447, así que el Back los corre si el archivo los trae y no los exige.
+# Cambio del 2026-12-18 (spec 026, T786, FR-312 y AD-443). El archivo del Front exige porcentaje, en_meta y faltan_para_la_meta.
+# Los vectores de promedio y de porcentaje_de_secciones se retiraron con sus funciones, y si el archivo todavía los trae, el Back
+# los ignora.
 CLAVES_EXIGIDAS = {"porcentaje", "en_meta", "faltan_para_la_meta"}
-CLAVES_OPCIONALES = ("promedio", "porcentaje_de_secciones")
 
 
 @given("`tests/tablero/vectores_redondeo.json` del Front")
@@ -354,24 +355,12 @@ def faltan_del_back(vector):
 
 
 def calcular_vectores(dueno, vectores):
-    """Cada vector del archivo calculado por el Back, con ROUND(numeric) en PostgreSQL. Solo corre las claves que el archivo trae."""
+    """Cada vector exigido del archivo calculado por el Back, con ROUND(numeric) en PostgreSQL."""
     calculado = {}
-    for v in vectores.get("promedio", ()):
-        n1, n2, n3, n4 = v["estudiantes_por_nivel"]
-        # La misma expresión de _CIFRAS_POR_SECCION de abet_carga/resultados.py, la de la ruta 20.
-        [valor] = dueno.execute(
-            "SELECT ROUND(CAST(%(a)s + 2 * %(b)s + 3 * %(c)s + 4 * %(d)s AS numeric)"
-            " / NULLIF(CAST(%(a)s AS integer) + %(b)s + %(c)s + %(d)s, 0), 2)",
-            {"a": n1, "b": n2, "c": n3, "d": n4}).fetchone()
-        calculado.setdefault("promedio", []).append(_texto(valor))
     for v in vectores["porcentaje"]:
         [valor] = dueno.execute("SELECT ROUND(100.0 * CAST(%s AS integer) / NULLIF(CAST(%s AS integer), 0), 1)",
                                 (v["logrados"], v["calificados"])).fetchone()
         calculado.setdefault("porcentaje", []).append(_texto(valor))
-    for v in vectores.get("porcentaje_de_secciones", ()):
-        [valor] = dueno.execute("SELECT ROUND(100.0 * CAST(%s AS integer) / NULLIF(CAST(%s AS integer), 0), 2)",
-                                (v["aprobadas"], v["con_veredicto"])).fetchone()
-        calculado.setdefault("porcentaje_de_secciones", []).append(_texto(valor))
     for v in vectores["en_meta"]:
         porcentaje = None if v["porcentaje"] is None else Decimal(v["porcentaje"])
         meta = None if v["meta"] is None else Decimal(v["meta"])
@@ -395,14 +384,17 @@ def calcular(caso):
     caso["calculado"] = calcular_vectores(caso["api"].dueno, caso["vectores"])
 
 
-@then("cada promedio y cada porcentaje coinciden con el esperado del archivo")
-def promedios_y_porcentajes(caso):
-    comparar_vectores(caso["vectores"], caso["calculado"], ("promedio", "porcentaje"))
+# Cambio del 2026-12-18 (spec 026, T821, AD-443 y FR-312). Los pasos decían «cada promedio y cada porcentaje coinciden…» y «cada porcentaje de
+# secciones y cada veredicto de la meta coinciden…». Pasaban ("promedio", "porcentaje") y ("porcentaje_de_secciones", "en_meta"), pero en la
+# práctica solo corrían porcentaje y en_meta, porque el archivo del Front ya no traía las otras claves. Ahora dicen lo que comparan.
+@then("cada porcentaje coincide con el esperado del archivo")
+def porcentajes(caso):
+    comparar_vectores(caso["vectores"], caso["calculado"], ("porcentaje",))
 
 
-@then("cada porcentaje de secciones y cada veredicto de la meta coinciden con el esperado del archivo")
-def secciones_y_meta(caso):
-    comparar_vectores(caso["vectores"], caso["calculado"], ("porcentaje_de_secciones", "en_meta"))
+@then("cada veredicto de la meta coincide con el esperado del archivo")
+def veredictos_de_la_meta(caso):
+    comparar_vectores(caso["vectores"], caso["calculado"], ("en_meta",))
 
 
 @then("cada faltante para la meta coincide con el que da el Back con alumnos_para_la_meta")

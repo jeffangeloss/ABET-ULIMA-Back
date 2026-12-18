@@ -30,7 +30,7 @@ Característica: El resumen del profesor
     Cuando profesor.701@example.invalid abre el resumen
     Entonces el denominador de la tarjeta dice «149 de 200 calificaciones, cada alumno cuenta una vez por indicador»
     Cuando elige el PI 4.1, con 18 de 25
-    Entonces el denominador dice «18 de 25 alumnos»
+    Entonces el denominador dice «18 de 25 alumnos», porque la vista tiene un solo PI y un solo curso
 
   @spec026 @corte1 @US-346 @delegado_a_vitest
   Escenario: Con una sola sección no hay pieza por sección y con dos hay una barra por sección
@@ -40,19 +40,21 @@ Característica: El resumen del profesor
     Cuando elige también 2025-1
     Entonces la pantalla trae una pieza con una barra por la sección 701 y otra por la 702
 
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G2, R26-033). La fila decía «faltan 2 alumnos», y ahora dice su nivel.
   @spec026 @corte1 @US-346 @delegado_a_vitest
   Escenario: Cada indicador bajo la meta dice cuántos alumnos faltaron con la regla del R-17
     Dado profesor.701@example.invalid con el PI 4.1 con 18 de 25 alumnos con nivel 3 o 4 y el PI 4.3 con 24 de 25
     Cuando profesor.701@example.invalid abre el resumen
-    Entonces la fila del PI 4.1 dice «faltan 2 alumnos»
+    Entonces la fila del PI 4.1 dice «faltan 2 alumnos con nivel 3 o 4»
     Y la fila del PI 4.3 no dice cuántos faltan
 
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, G2, R26-033). La fila decía «falta 1 alumno», y ahora dice su nivel.
   @spec026 @corte1 @US-346 @delegado_a_vitest
   Escenario: Los faltantes de un PI salen de sus calificaciones sumadas y no de sumar los de cada sección
     Dado profesor.701@example.invalid con el PI 4.1 con 6 de 10 alumnos con nivel 3 o 4 en la 701 y 9 de 10 en la 702, las dos de 2026-1
     Cuando profesor.701@example.invalid abre el resumen
-    Entonces la fila del PI 4.1 dice «75,0 %» y «falta 1 alumno»
-    Y no dice «faltan 2 alumnos», que sería la suma de los faltantes de cada sección
+    Entonces la fila del PI 4.1 dice «75,0 %» y «falta 1 alumno con nivel 3 o 4»
+    Y no dice «faltan 2 alumnos con nivel 3 o 4», que sería la suma de los faltantes de cada sección
 
   @spec026 @corte1 @US-346 @delegado_a_vitest
   Escenario: Un 79,95 % se escribe 80,0 % y llega a la meta

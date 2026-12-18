@@ -135,19 +135,19 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-13 | mejora | 6 | Ninguna | Con escenario |
 | BR-MEJORA-14 | mejora | 9 | Ninguna | Con escenario |
 | BR-MEJORA-15 | mejora | 6 | Ninguna | Con escenario |
-| BR-MEJORA-16 | mejora | 6 | Ninguna | Con escenario |
+| BR-MEJORA-16 | mejora | 7 | Ninguna | Con escenario |
 | BR-MEJORA-17 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-18 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-19 | mejora | 9 | test_br_mejora_19_y_20_violacion_lleva_cada_check_de_las_listas_a_su_422, test_br_mejora_19_y_20_violacion_no_traga_un_check_ajeno, test_br_mejora_19_un_pi_repetido_manda_sobre_una_categoria_ajena, test_br_mejora_19_una_categoria_ajena_manda_sobre_una_repetida_en_otra_lista, test_br_mejora_19_el_esquema_openapi_de_la_ruta_15_nombra_las_dos_listas_de_categorias, tests/test_api_mejora.py | Con escenario |
-| BR-MEJORA-20 | mejora | 8 | test_br_mejora_20_el_check_de_las_categorias_de_la_declaracion_sale_como_422_y_el_registro_no_repite_nada, test_br_mejora_20_con_la_exigencia_una_version_vieja_sin_categorias_responde_el_409_y_no_el_422_de_clasificar, test_br_mejora_20_con_la_exigencia_un_texto_que_normalizar_rechaza_responde_clasifique, test_br_mejora_20_con_la_exigencia_un_pi_sin_calificados_queda_exento_de_clasificar, test_br_mejora_20_la_ruta_20_sale_igual_con_una_carga_declarada_con_categorias_y_otra_sin_ellas, test_orden_de_los_422, test_front_anterior, tests/test_api_mejora.py, tests/aceptacion/pasos/test_clasificacion_feature.py, tests/cargas_de_prueba.py | Con escenario |
+| BR-MEJORA-20 | mejora | 9 | test_br_mejora_20_el_check_de_las_categorias_de_la_declaracion_sale_como_422_y_el_registro_no_repite_nada, test_br_mejora_20_con_la_exigencia_una_version_vieja_sin_categorias_responde_el_409_y_no_el_422_de_clasificar, test_br_mejora_20_con_la_exigencia_un_texto_que_normalizar_rechaza_responde_clasifique, test_br_mejora_20_con_la_exigencia_un_pi_sin_calificados_queda_exento_de_clasificar, test_br_mejora_20_la_ruta_20_sale_igual_con_una_carga_declarada_con_categorias_y_otra_sin_ellas, test_orden_de_los_422, test_front_anterior, tests/test_api_mejora.py, tests/aceptacion/pasos/test_clasificacion_feature.py, tests/cargas_de_prueba.py | Con escenario |
 | BR-MEJORA-21 | mejora | 6 | Ninguna | Con escenario |
-| BR-MEJORA-22 | mejora | 14 | tests/spec017/p4_clasifica.test.tsx, tests/spec017/p4_revision.test.tsx, e2e/clasificacion_p4.spec.ts | Con escenario |
+| BR-MEJORA-22 | mejora | 16 | tests/spec017/p4_clasifica.test.tsx, tests/spec017/p4_revision.test.tsx, e2e/clasificacion_p4.spec.ts | Con escenario |
 | BR-MEJORA-23 | mejora | 2 | Ninguna | Con escenario |
 | BR-MEJORA-24 | mejora | 4 | test_crear_rol_app_antes_de_v1_17, test_us143_el_bloque_do_final_de_v1_17_da_execute_al_rol_que_existe, test_us143_el_bloque_do_final_de_v1_17_no_falla_ni_concede_si_el_rol_no_existe, tests/test_mejora_base.py | Con escenario |
 | BR-MEJORA-25 | mejora | 5 | Ninguna | Con escenario |
 | BR-MEJORA-26 | mejora | 4 | Ninguna | Con escenario |
-| BR-MEJORA-27 | mejora | 17 | Ninguna | Con escenario |
-| BR-MEJORA-28 | mejora | 3 | Ninguna | Con escenario |
+| BR-MEJORA-27 | mejora | 20 | Ninguna | Con escenario |
+| BR-MEJORA-28 | mejora | 7 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
@@ -171,7 +171,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-12 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-13 | r17 | 8 | Ninguna | Con escenario |
 | BR-R17-14 | r17 | 15 | Ninguna | Con escenario |
-| BR-R17-15 | r17 | 48 | Ninguna | Con escenario |
+| BR-R17-15 | r17 | 50 | Ninguna | Con escenario |
 | BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
 | BR-R17-17 | r17 | 3 | test_us_301_un_fragmento_sin_id_hace_fallar_la_generacion_y_no_deja_libro, test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version, tests/test_r17.py, tests/test_plantilla_r18.py | Con escenario |
 | BR-R17-18 | r17 | 10 | Ninguna | Con escenario |
@@ -204,12 +204,12 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-27 | r18 | 11 | Ninguna | Con escenario |
 | BR-R18-28 | r18 | 5 | Ninguna | Con escenario |
 | BR-R18-29 | r18 | 5 | Ninguna | Con escenario |
-| BR-R18-30 | r18 | 15 | Ninguna | Con escenario |
+| BR-R18-30 | r18 | 18 | Ninguna | Con escenario |
 | BR-R18-31 | r18 | 8 | Ninguna | Con escenario |
 | BR-R18-32 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-33 | r18 | 3 | Ninguna | Con escenario |
 | BR-R18-34 | r18 | 17 | Ninguna | Con escenario |
-| BR-R18-35 | r18 | 28 | Ninguna | Con escenario |
+| BR-R18-35 | r18 | 29 | Ninguna | Con escenario |
 | BR-R18-36 | r18 | 7 | Ninguna | Con escenario |
 | BR-R18-37 | r18 | 9 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
@@ -221,22 +221,22 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-07 | resultados | 6 | Ninguna | Con escenario |
 | BR-RESULTADOS-08 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-09 | resultados | 4 | Ninguna | Con escenario |
-| BR-RESULTADOS-10 | resultados | 7 | Ninguna | Con escenario |
+| BR-RESULTADOS-10 | resultados | 6 | Ninguna | Con escenario |
 | BR-RESULTADOS-11 | resultados | 0 | tests/pantallas/MisLogros.test.tsx, tests/App.test.tsx, e2e/humo.spec.ts | Con prueba nombrada |
 | BR-RESULTADOS-12 | resultados | 3 | Ninguna | Con escenario |
 | BR-RESULTADOS-13 | resultados | 5 | Ninguna | Con escenario |
-| BR-RESULTADOS-14 | resultados | 6 | Ninguna | Con escenario |
-| BR-RESULTADOS-15 | resultados | 9 | Ninguna | Con escenario |
+| BR-RESULTADOS-14 | resultados | 5 | Ninguna | Con escenario |
+| BR-RESULTADOS-15 | resultados | 7 | Ninguna | Con escenario |
 | BR-RESULTADOS-16 | resultados | 9 | Ninguna | Con escenario |
 | BR-RESULTADOS-17 | resultados | 2 | Ninguna | Con escenario |
 | BR-RESULTADOS-18 | resultados | 5 | Ninguna | Con escenario |
-| BR-RESULTADOS-19 | resultados | 18 | Ninguna | Con escenario |
+| BR-RESULTADOS-19 | resultados | 17 | Ninguna | Con escenario |
 | BR-RESULTADOS-20 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-21 | resultados | 5 | Ninguna | Con escenario |
 | BR-RESULTADOS-22 | resultados | 10 | Ninguna | Con escenario |
 | BR-RESULTADOS-23 | resultados | 8 | Ninguna | Con escenario |
-| BR-RESULTADOS-24 | resultados | 5 | Ninguna | Con escenario |
-| BR-RESULTADOS-25 | resultados | 5 | Ninguna | Con escenario |
+| BR-RESULTADOS-24 | resultados | 8 | Ninguna | Con escenario |
+| BR-RESULTADOS-25 | resultados | 18 | Ninguna | Con escenario |
 
 ## Escenarios
 

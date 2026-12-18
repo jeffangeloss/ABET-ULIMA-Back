@@ -47,3 +47,20 @@ Característica: El curso con un solo profesor
     Cuando coordinacion.quimica@example.invalid abre el histórico
     Entonces el título de la pantalla dice «Histórico del curso»
     Y el menú sigue diciendo «Histórico por profesor»
+
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, M1, R26-021, y revisión de la ronda 7). La línea de contexto del curso
+  # cuenta todas las secciones de la vista, también la que no tiene calificados, como la pieza por sección, que la muestra con «Sin datos».
+  # Solo la línea de la carrera sin curso elegido, que dice «con resultados», deja fuera las filas sin calificados.
+  @spec026 @corte1 @US-349 @delegado_a_vitest
+  Escenario: La línea de contexto del curso cuenta también la sección sin calificados y a su profesor
+    Dado coordinacion.quimica@example.invalid con 999101 de 2026-1, con las secciones 701 de Profesor Inventado Uno, 702 de Profesor Inventado Dos y 703 de Profesor Inventado Tres sin ninguna calificación
+    Cuando coordinacion.quimica@example.invalid abre el resumen
+    Entonces la línea de contexto dice «Química General, periodo 2026-1, con 3 secciones y 3 profesores.»
+
+  # Cambio del 2026-12-18 (spec 026, segundo juez a ciegas, T821, M1, R26-021, y revisión de la ronda 7). Con dos secciones de un solo
+  # profesor y una sin calificados, la línea cuenta las dos y nombra a su profesor.
+  @spec026 @corte1 @US-349 @delegado_a_vitest
+  Escenario: La línea de contexto del curso con un solo profesor cuenta también su sección sin calificados
+    Dado coordinacion.quimica@example.invalid con 999101 de 2026-1, con las secciones 701 y 702 de Profesor Inventado Uno y la 702 sin ninguna calificación
+    Cuando coordinacion.quimica@example.invalid abre el resumen
+    Entonces la línea de contexto dice «Química General, periodo 2026-1, 2 secciones, las dos de Profesor Inventado Uno.»
