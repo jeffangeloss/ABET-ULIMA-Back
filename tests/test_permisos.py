@@ -344,3 +344,27 @@ def test_br_acceso_17_una_cuenta_coordinadora_dada_de_baja_no_sube_aunque_conser
     dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = %s", (dicta[DIRECCION],))
     assert not permisos.puede_subir(conexion, dicta[DIRECCION], propia)
     assert not permisos.puede_declarar(conexion, dicta[DIRECCION], propia)
+
+
+# Spec 026 (T782, AD-436). puede_ver_tablero() es el guardián de la ruta 28 y puede_ver_avance() no cambia.
+
+def test_spec_026_puede_ver_tablero_deja_pasar_a_una_cuenta_activa_profesor_o_coordinador(conexion: psycopg.Connection) -> None:
+    for correo in (DOCENTE_410, COORDINACION):
+        assert permisos.puede_ver_tablero(conexion, _usuario(conexion, correo)), correo
+
+
+@pytest.mark.usefixtures("inactivo")
+def test_spec_026_puede_ver_tablero_no_deja_pasar_a_una_cuenta_inactiva_ni_a_una_que_no_existe(
+    conexion: psycopg.Connection,
+) -> None:
+    assert not permisos.puede_ver_tablero(conexion, _usuario(conexion, DOCENTE_410))
+    assert not permisos.puede_ver_tablero(conexion, _usuario(conexion, COORDINACION))
+    assert not permisos.puede_ver_tablero(conexion, 2_000_000_000)
+    # lo que no cambia: la cuenta activa sigue entrando
+    assert permisos.puede_ver_tablero(conexion, _usuario(conexion, DOCENTE_411))
+
+
+def test_spec_026_puede_ver_avance_sigue_cerrado_al_profesor(conexion: psycopg.Connection) -> None:
+    profesor, coordinacion = _usuario(conexion, DOCENTE_410), _usuario(conexion, COORDINACION)
+    assert not permisos.puede_ver_avance(conexion, profesor)
+    assert permisos.puede_ver_avance(conexion, coordinacion)

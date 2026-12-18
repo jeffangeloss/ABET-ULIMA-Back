@@ -2218,7 +2218,8 @@ def test_la_spec_026_trae_sus_escenarios_con_su_historia() -> None:
     # la historia que spec.md asigna a su archivo, y va a pytest-bdd o a Vitest, nunca a los dos ni a Playwright, que llega
     # con el humo de T820. Las 19 historias, de US-343 a US-361, tienen al menos un escenario y ningún título se repite en
     # el archivo de otra spec. Solo los 11 escenarios de ruta_28_del_profesor.feature e indicadores_de_la_ruta_28.feature
-    # van a pytest-bdd, y su @scenario en un módulo de pasos llega con T787.
+    # van a pytest-bdd, y desde T787 cada uno tiene su @scenario en un módulo de pasos (test_ruta_28_del_profesor_feature.py y
+    # test_indicadores_de_la_ruta_28_feature.py).
     historias, destinos = set(), {"pytest-bdd": [], "vitest": [], "playwright": []}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_026, SPEC_026, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_026[nombre]
@@ -2236,3 +2237,8 @@ def test_la_spec_026_trae_sus_escenarios_con_su_historia() -> None:
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_026 for e in _feature(ruta).scenarios.values()}
     assert sorted(set(propios) & otros) == []
+    enlazados = _titulos_enlazados()
+    del_back = [(ruta, e) for ruta in SPEC_026 for e in _feature(ruta).scenarios.values()
+                if _destino_de_la_020(e) == "pytest-bdd"]
+    assert len(del_back) == 11
+    assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []

@@ -18,7 +18,8 @@
 # - Las claves de la sección 17.2 del contrato del Front son una lista cerrada, que desde el cambio del 2026-12-10 (US-235) suma
 #   `so_descripcion` a la fila y `nombre` y `so` a cada competencia. La respuesta no trae correos, códigos ni
 #   nombres de estudiantes, seccion_id, carga_id ni sha256, y los nombres de los profesores viajan solo en `profesores`.
-# - El tope de filas es TOPE_DE_FILAS de app/rutas/tablero.py, que la prueba baja para no armar 10 000 filas.
+# - El tope es TOPE_DE_BYTES de app/rutas/tablero.py, los 4 000 000 bytes del cuerpo serializado, que la prueba baja para no armar
+#   miles de filas (cambio del 2026-12-17, spec 026, AD-439). Antes era TOPE_DE_FILAS, de 10 000 filas.
 # - El vector de redondeo es tests/tablero/vectores_redondeo.json del Front, que el Back lee con ABET_FRONT_RAIZ y
 #   nunca edita. Sin esa variable el escenario termina en skip con su razón.
 
@@ -46,11 +47,14 @@ Característica: Filas del tablero para la coordinación
     Y `secciones` trae la 701 y la 702 de 2025-1, la 701, la 702 y la 703 de 2025-2 y la 701, la 702 y la 703 de 2026-1, en ese orden
     Y `secciones` no trae la 704 de 2026-1, que no tiene carga publicada
 
+  # Cambio del 2026-12-17 (spec 026, US-343 y AD-436). El profesor deja de recibir 403 en la ruta 28 y recibe sus secciones sin
+  # nombres de otros docentes, y el título cambia el 2026-12-18. Antes: «El profesor recibe 403 y sin sesión la ruta del tablero
+  # responde 401». El 403 de la cuenta inactiva y el de las rutas 17, 20 y 29 están en ruta_28_del_profesor.feature.
   @spec011 @corte1 @US-187
-  Escenario: El profesor recibe 403 y sin sesión la ruta del tablero responde 401
+  Escenario: El profesor recibe solo sus secciones y sin sesión la ruta del tablero responde 401
     Dado docente701@example.invalid con sesión y la semilla
     Cuando pide GET /api/tablero
-    Entonces recibe 403 con «Esta página es de la Coordinación.» y sin secciones ni filas
+    Entonces recibe 200 solo con la 701 de 2025-1, de 2025-2 y de 2026-1, sin 403 y sin nombres de profesores
     Y alguien sin sesión que pide GET /api/tablero recibe 401 y sin secciones ni filas
 
   @spec011 @corte1 @US-187
@@ -69,12 +73,15 @@ Característica: Filas del tablero para la coordinación
     Y GET /api/tablero sin carrera recibe las filas de AMB, la primera carrera de su alcance
     Y coordinador.quimica@example.invalid con GET /api/tablero?carrera=AMB recibe 200 con `carreras` con IND, `secciones` vacía y `filas` vacía
 
+  # Cambio del 2026-12-17 (spec 026, US-344 y AD-439). El tope es del tamaño del cuerpo serializado y no del número de filas, y el
+  # título se conserva porque BR-RESULTADOS-16 lo cita. Antes: «el tope bajado a 2 filas» y «con el tope en 8 filas, que es el número
+  # de filas de su alcance, recibe 200».
   @spec011 @corte1 @US-187
   Escenario: Más filas que el tope responden 413
-    Dado coordinador.quimica@example.invalid con la semilla y el tope bajado a 2 filas en la prueba
+    Dado coordinador.quimica@example.invalid con la semilla y el tope bajado a la mitad del tamaño de su respuesta en la prueba
     Cuando pide GET /api/tablero
     Entonces recibe 413 con «El tablero supera el tamaño que el servidor puede entregar.» y sin filas
-    Y con el tope en 8 filas, que es el número de filas de su alcance, recibe 200
+    Y con el tope en el tamaño exacto de su respuesta recibe 200, y con un byte menos recibe 413
 
   @spec011 @corte1 @US-188
   Escenario: Los vectores de redondeo dan lo mismo en Vitest y en PostgreSQL
@@ -82,6 +89,7 @@ Característica: Filas del tablero para la coordinación
     Cuando el Back calcula cada vector con ROUND(numeric) en PostgreSQL
     Entonces cada promedio y cada porcentaje coinciden con el esperado del archivo
     Y cada porcentaje de secciones y cada veredicto de la meta coinciden con el esperado del archivo
+    Y cada faltante para la meta coincide con el que da el Back con alumnos_para_la_meta
 
   # Cambio del 2026-12-10 (US-235). Las listas de este paso suman `nombre` y `so`. Antes eran `[{"codigo": "G4", "estadio": "REFUERZO"}]` y
   # `[{"codigo": "G3", "estadio": "INICIAL"}]`.

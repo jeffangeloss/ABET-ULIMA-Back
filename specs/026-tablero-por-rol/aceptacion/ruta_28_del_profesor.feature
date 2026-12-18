@@ -51,6 +51,9 @@ Característica: La ruta 28 atiende al profesor
     Y la lista «profesores» de la 702 trae «Profesor Inventado Uno» y «Profesor Inventado Dos»
     Y «secciones» trae también la 703
 
+  # Cambio del 2026-12-18 (T787). Por HTTP, la capa de sesión (app/sesion.py, `_SESION_VIGENTE` con `u.activo`) responde 401 a una
+  # cuenta dada de baja antes de llegar al guardián, y el paso lo exige. El 403 SOLO_COORDINACION es del guardián, que protege la
+  # petición cuya sesión pasó esa capa un instante antes de la baja, y el paso lo prueba con la identidad ya resuelta.
   @spec026 @corte1 @US-343
   Escenario: Una cuenta inactiva recibe 403 aunque dicte secciones
     Dado profesor.701@example.invalid con su cuenta inactiva

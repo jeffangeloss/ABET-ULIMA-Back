@@ -595,7 +595,7 @@ La coordinación recibe una fila por PI de cada carga publicada de su alcance, c
 
 1. **La coordinación recibe una fila por PI de cada carga publicada de su alcance**, con la 701 en [0, 0, 3, 2], 5 logrados, 5 calificados, nivel esperado 3, meta 80.0 y provisional.
 2. **Los periodos anteriores entran en la misma respuesta**, con 2025-1, 2025-2 y 2026-1 en `secciones`.
-3. **El profesor recibe 403 y sin sesión la ruta del tablero responde 401.**
+3. **El profesor recibe solo sus secciones y sin sesión la ruta del tablero responde 401.** (Título enmendado el 2026-12-18 por la spec 026, US-343. Antes: «El profesor recibe 403 y sin sesión la ruta del tablero responde 401».)
 4. **La respuesta del tablero trae solo las claves de su lista cerrada y no se guarda**, con `Cache-Control` en `no-store`.
 5. **Una carrera mal formada recibe 422 y una fuera del alcance recibe listas vacías.**
 6. **Más filas que el tope responden 413**, con el tope bajado a 2 filas en la prueba.

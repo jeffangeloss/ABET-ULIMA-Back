@@ -143,15 +143,23 @@ def test_una_carrera_mal_formada_es_422_aunque_exista_alcance(api_011, carrera):
     assert respuesta.json() == {"detail": "La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas."}
 
 
-def test_el_profesor_recibe_403_antes_que_el_422(quimica):
-    respuesta = pedir(quimica, "docente701@example.invalid", carrera="amb")
+def test_una_cuenta_inactiva_recibe_403_antes_que_el_422(quimica):
+    # Cambio del 2026-12-17 (spec 026, AD-436). El profesor activo ya entra a la ruta 28 y recibe el 422 de la carrera mal formada. El 403
+    # es del guardián, y la capa de sesión responde 401 a quien ya está dado de baja, así que el 403 se prueba con la identidad resuelta.
+    from app import sesion
+    usuario = quimica.uno("SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'docente701@example.invalid'")
+    cliente = quimica.sesion("docente701@example.invalid")
+    assert cliente.get(RUTA, params={"carrera": "amb"}).status_code == 422
+    quimica.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = %s", (usuario,))
+    cliente.app.dependency_overrides[sesion.usuario_actual] = lambda: sesion.Usuario(usuario, "docente701@example.invalid", "PROFESOR")
+    respuesta = cliente.get(RUTA, params={"carrera": "amb"})
     assert (respuesta.status_code, respuesta.json()) == (403, {"detail": "Esta página es de la Coordinación."})
 
 
 def test_una_cuenta_sin_filas_de_alcance_recibe_listas_vacias(api_011):
     api_011.dueno.execute("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('sin.alcance@example.invalid', 'COORDINADOR')")
     datos = pedir(api_011, "sin.alcance@example.invalid").json()
-    assert datos == {"carrera": {"codigo": None, "nombre": None}, "carreras": [], "secciones": [], "filas": []}
+    assert datos == {"carrera": {"codigo": None, "nombre": None}, "carreras": [], "secciones": [], "indicadores": [], "filas": []}
 
 
 LECTURAS_DE_LA_RUTA = (
@@ -213,7 +221,7 @@ def test_el_registro_deja_una_linea_warning_sin_nombres_ni_correos(quimica, capl
 def test_una_respuesta_413_o_un_422_no_dejan_la_linea_de_consulta(quimica, caplog, monkeypatch):
     from app.rutas import tablero
     caplog.set_level(logging.DEBUG, logger="abet.api")  # ve cualquier línea, de cualquier nivel
-    monkeypatch.setattr(tablero, "TOPE_DE_FILAS", 1)
+    monkeypatch.setattr(tablero, "TOPE_DE_BYTES", 1)  # spec 026 (AD-439): el tope es de bytes del cuerpo
     assert pedir(quimica).status_code == 413
     assert pedir(quimica, carrera="x").status_code == 422
     assert not [r for r in caplog.records if "consulta_tablero" in r.getMessage()]
