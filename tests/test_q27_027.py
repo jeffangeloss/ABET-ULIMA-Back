@@ -157,6 +157,13 @@ def test_q27_ve_una_columna_de_alumno_de_grupo_de_nombre_o_de_correo_en_las_cuat
         filas = _correr(dueno)
         assert [(t, m) for t, _, m in filas] == [(tabla, "COLUMNA_DE_ALUMNO")], (tabla, columna)
         dueno.rollback()
+    # Las palabras que suma la corrección de la revisión: alumno, archivo y huella, también en las cuatro tablas.
+    for tabla, columna in (("plantilla_trabajos", "alumno"), ("pieza_plantilla", "archivo"),
+                           ("revision_trabajos", "huella"), ("revision_trabajos_pieza", "huella_archivo")):
+        dueno.execute(f"ALTER TABLE abet.{tabla} ADD COLUMN {columna} text")
+        filas = _correr(dueno)
+        assert [(t, m) for t, _, m in filas] == [(tabla, "COLUMNA_DE_ALUMNO")], (tabla, columna)
+        dueno.rollback()
     # Lo que debe pasar: una columna con otro nombre no es de alumno.
     dueno.execute("ALTER TABLE abet.revision_trabajos ADD COLUMN observaciones_internas text")
     assert _correr(dueno) == []

@@ -85,7 +85,7 @@ CREATE TABLE abet.revision_trabajos (
 CREATE INDEX ix_revision_trabajos_carga ON abet.revision_trabajos (carga_id, revision_id DESC);
 COMMENT ON TABLE abet.revision_trabajos IS 'Avance que deja «Guardar el avance», de solo INSERT y solo con cuentas: la vigente de una carga es la de mayor revision_id (spec 027, US-365, AD-458 y AD-459).';
 COMMENT ON COLUMN abet.revision_trabajos.evaluados IS 'Evaluados de la carga que contó el servidor al guardar, nunca los que dice el navegador (AD-456).';
-COMMENT ON COLUMN abet.revision_trabajos.completa IS 'Verdadera si toda pieza obligatoria de la plantilla cubre a todos los evaluados. La deriva el servidor.';
+COMMENT ON COLUMN abet.revision_trabajos.completa IS 'Verdadera si todos los evaluados están ligados y toda pieza obligatoria de la plantilla los cubre a todos. La deriva el servidor.';
 
 CREATE TABLE abet.revision_trabajos_pieza (
     revision_id   integer  NOT NULL,

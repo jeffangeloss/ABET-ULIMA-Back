@@ -1559,7 +1559,7 @@ $q$),
  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE n.nspname = 'abet'
    AND c.relname IN ('plantilla_trabajos', 'pieza_plantilla', 'revision_trabajos', 'revision_trabajos_pieza')
-   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|codigo|grupo|nombre|correo)'
+   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|alumno|codigo|grupo|nombre|correo|archivo|huella)'
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no

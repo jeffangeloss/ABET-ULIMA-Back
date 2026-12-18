@@ -261,7 +261,7 @@ SELECT to_regclass('abet.revision_trabajos') IS NOT NULL AS con_v1_23 \gset
  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE n.nspname = 'abet'
    AND c.relname IN ('plantilla_trabajos', 'pieza_plantilla', 'revision_trabajos', 'revision_trabajos_pieza')
-   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|codigo|grupo|nombre|correo)';
+   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|alumno|codigo|grupo|nombre|correo|archivo|huella)';
 \set q27 :ROW_COUNT
 \else
 \echo 'Q27 espera a V1_23 (spec 027), que esta base todavía no tiene.'
