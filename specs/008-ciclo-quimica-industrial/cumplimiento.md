@@ -95,7 +95,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-AVANCE-01 | avance | 3 | Ninguna | Con escenario |
 | BR-AVANCE-02 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-03 | avance | 2 | Ninguna | Con escenario |
-| BR-AVANCE-04 | avance | 3 | Ninguna | Con escenario |
+| BR-AVANCE-04 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-05 | avance | 1 | Ninguna | Con escenario |
 | BR-AVANCE-06 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-07 | avance | 8 | Ninguna | Con escenario |
@@ -237,6 +237,14 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-23 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-24 | resultados | 5 | Ninguna | Con escenario |
 | BR-RESULTADOS-25 | resultados | 5 | Ninguna | Con escenario |
+| BR-TRABAJOS-01 | trabajos | 3 | Ninguna | Con escenario |
+| BR-TRABAJOS-02 | trabajos | 5 | Ninguna | Con escenario |
+| BR-TRABAJOS-03 | trabajos | 7 | Ninguna | Con escenario |
+| BR-TRABAJOS-04 | trabajos | 4 | Ninguna | Con escenario |
+| BR-TRABAJOS-05 | trabajos | 4 | Ninguna | Con escenario |
+| BR-TRABAJOS-06 | trabajos | 3 | Ninguna | Con escenario |
+| BR-TRABAJOS-07 | trabajos | 7 | Ninguna | Con escenario |
+| BR-TRABAJOS-08 | trabajos | 3 | Ninguna | Con escenario |
 
 ## Escenarios
 
