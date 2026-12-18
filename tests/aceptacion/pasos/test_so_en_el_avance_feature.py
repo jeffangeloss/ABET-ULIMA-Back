@@ -21,7 +21,7 @@ from .pasos_so_024 import (C, CORREO, COORD, OCHO_CIFRAS, Escenario, cuerpo_del_
 
 FEATURE = "specs/024-entregables-por-so/aceptacion/so_en_el_avance.feature"
 COORDINACION = "coordinacion@example.invalid"
-CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so"}
+CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so", "trabajos"}
 
 
 @scenario(FEATURE, "Cada sección trae los SO del plan de su asignatura en orden ascendente")

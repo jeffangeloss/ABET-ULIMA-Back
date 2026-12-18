@@ -24,9 +24,9 @@ Característica: La plantilla del curso
   @spec027 @corte1 @US-364
   Escenario: Un curso sin plantilla usa la general
     Cuando profesor.410@example.invalid pide la ruta 32 de la 410
-    Entonces «plantilla» trae la versión 1 con 2 piezas
+    Entonces «plantilla» trae la versión 1 con 1 pieza
     Y la pieza 1 es «Trabajo», obligatoria, de modo LIBRE y con los tipos pdf, doc y docx
-    Y la pieza 2 es «Rúbrica», con pieza «Rubrica», no obligatoria, de modo LIBRE y con los tipos pdf, doc, docx y xlsx
+    Y ninguna pieza se llama «Rubrica», porque la rúbrica de medición la arma el sistema
 
   @spec027 @corte1 @US-364
   Escenario: Un curso con plantilla propia en el periodo usa la suya en su orden
@@ -59,6 +59,12 @@ Característica: La plantilla del curso
     Cuando el dueño inserta una pieza de plantilla con el nombre «99000001»
     Entonces la base rechaza la fila por la restricción CHECK del nombre
     Y la plantilla no queda con esa pieza
+
+  @spec027 @corte1 @US-364
+  Escenario: Una pieza cuyo nombre empieza con Rubrica se rechaza
+    Cuando el dueño inserta una pieza de plantilla con el nombre «Rubrica» y otra con el nombre «Rubrica_general»
+    Entonces la base rechaza las dos filas por la restricción CHECK del nombre
+    Y la plantilla no queda con esas piezas
 
   @spec027 @corte1 @US-364
   Escenario: El rol de la aplicación no escribe plantillas

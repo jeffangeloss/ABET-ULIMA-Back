@@ -178,7 +178,8 @@ HISTORIAS_DE_LA_SPEC_026 = {"ruta_28_del_profesor": (343,), "indicadores_de_la_r
                             "accesibilidad_del_tablero": (361,)}
 SPEC_026_DIR = "specs/026-tablero-por-rol/aceptacion"
 SPEC_026 = tuple(f"{SPEC_026_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_026)
-# Los 18 archivos de la spec 027, con la historia que spec.md asigna a cada uno (T862 de su tasks.md). Los cinco primeros van a
+# Los 19 archivos de la spec 027, con la historia que spec.md asigna a cada uno (T862 de su tasks.md, y rubrica_de_medicion de la
+# enmienda del 2026-12-18). Los cinco primeros van a
 # pytest-bdd en el Back y los trece restantes a Vitest (@delegado_a_vitest).
 HISTORIAS_DE_LA_SPEC_027 = {"ruta_32_de_los_evaluados": (362,),
                             "quien_cuenta_como_evaluado": (363,),
@@ -197,7 +198,8 @@ HISTORIAS_DE_LA_SPEC_027 = {"ruta_32_de_los_evaluados": (362,),
                             "paquete_ordenado": (376,),
                             "recuperar_con_el_indice": (377,),
                             "teclado_y_avisos": (378,),
-                            "aviso_antes_de_salir": (379,)}
+                            "aviso_antes_de_salir": (379,),
+                            "rubrica_de_medicion": (380,)}
 SPEC_027_DIR = "specs/027-trabajos-de-los-alumnos/aceptacion"
 SPEC_027 = tuple(f"{SPEC_027_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_027)
 # Escenarios de la 017 que cubren una tarea sin historia (T041): llevan su @SC y ningún @US-NN.
@@ -248,7 +250,7 @@ SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_0
                      | {f"{SPEC_026_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_026
                         if nombre not in ("ruta_28_del_profesor", "indicadores_de_la_ruta_28", "curso_con_varios_profesores",
                                           "carrera_por_curso", "so_y_sus_indicadores", "descripcion_de_so_y_pi")}
-                     # Spec 027. Los cinco archivos del Back traen Antecedentes con la sección 410 y sus variantes. Los trece delegados a
+                     # Spec 027. Los cinco archivos del Back traen Antecedentes con la sección 410 y sus variantes. Los catorce delegados a
                      # Vitest no, porque cada escenario arma su propia pantalla y su respuesta simulada.
                      | {f"{SPEC_027_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_027
                         if HISTORIAS_DE_LA_SPEC_027[nombre][0] > 366})
@@ -1321,6 +1323,12 @@ class _EscenariosDeAvisoAntesDeSalir027:
     scenarios(f"{SPEC_027_DIR}/aviso_antes_de_salir.feature")
 
 
+class _EscenariosDeRubricaDeMedicion027:
+    """Funciones que scenarios() arma para rubrica_de_medicion.feature (spec 027) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_027_DIR}/rubrica_de_medicion.feature")
+
+
 _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _EscenariosDeExports,
             RESULTADOS: _EscenariosDeResultados, ALCANCE: _EscenariosDeAlcance,
             **dict(zip(SPEC_005, (_EscenariosDelSemaforo, _EscenariosDeLaDeclaracion, _EscenariosDelR17DesdeLaBase,
@@ -1408,7 +1416,8 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDePaqueteOrdenado027,
                                   _EscenariosDeRecuperarConElIndice027,
                                   _EscenariosDeTecladoYAvisos027,
-                                  _EscenariosDeAvisoAntesDeSalir027), strict=True))}
+                                  _EscenariosDeAvisoAntesDeSalir027,
+                                  _EscenariosDeRubricaDeMedicion027), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                        ids=["carga", "r17_constancia", "exports_blackboard", "resultados",
                                             "alcance_y_privacidad", *HISTORIAS_DE_LA_SPEC_005, "programacion_docente", "secciones_sin_docente",
@@ -2400,9 +2409,9 @@ def test_la_spec_026_trae_sus_escenarios_con_su_historia() -> None:
 def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
     # T862 de specs/027-trabajos-de-los-alumnos/tasks.md. Cada escenario lleva @spec027, @corte1 (la spec tiene una sola entrega) y
     # la historia que spec.md asigna a su archivo, y va a pytest-bdd o a Vitest, nunca a los dos ni a Playwright, que llega con el
-    # humo de T915. Las 18 historias, de US-362 a US-379, tienen al menos un escenario y ningún título se repite en el archivo de
-    # otra spec. Solo los 35 escenarios de los cinco archivos del Back van a pytest-bdd, y su @scenario en un módulo de pasos
-    # llega con T871.
+    # humo de T915. Las 19 historias, de US-362 a US-380 (esta por la enmienda del 2026-12-18), tienen al menos un escenario y
+    # ningún título se repite en el archivo de otra spec. Solo los 37 escenarios de los cinco archivos del Back van a pytest-bdd, y
+    # su @scenario en un módulo de pasos llega con T871.
     historias, destinos = set(), {"pytest-bdd": [], "vitest": [], "playwright": []}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_027, SPEC_027, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_027[nombre]
@@ -2412,11 +2421,11 @@ def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
             assert propia == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
             destinos[_destino_de_la_020(escenario)].append(nombre)
             historias.add(numero)
-    assert historias == set(range(362, 380))
+    assert historias == set(range(362, 381))
     assert sorted(set(destinos["pytest-bdd"])) == sorted(["ruta_32_de_los_evaluados", "quien_cuenta_como_evaluado", "plantilla_del_curso",
                                                           "ruta_33_guardar_el_avance", "trabajos_en_la_ruta_17"])
-    assert len(destinos["pytest-bdd"]) == 35
-    assert len(destinos["vitest"]) == 78
+    assert len(destinos["pytest-bdd"]) == 38
+    assert len(destinos["vitest"]) == 91
     assert destinos["playwright"] == []
     propios = [e.name for ruta in SPEC_027 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []

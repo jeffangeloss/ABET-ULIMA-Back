@@ -17,7 +17,7 @@ Característica: El paquete ordenado
   Escenario: El paquete trae un archivo por pieza y trabajo con su nombre fijo y el índice
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y tres grupos con los archivos G1 en PDF, G2 en PDF y G3 en DOCX de la pieza «Trabajo»
     Cuando el profesor pulsa «Descargar los trabajos ordenados»
-    Entonces el paquete trae 410/410_G1_Trabajo.pdf, 410/410_G2_Trabajo.pdf, 410/410_G3_Trabajo.docx e indice.csv
+    Entonces el paquete trae 410/410_G1_Trabajo.pdf, 410/410_G2_Trabajo.pdf, 410/410_G3_Trabajo.docx, las rúbricas 410/410_G1_Rubrica_de_medicion.xlsx, 410/410_G2_Rubrica_de_medicion.xlsx y 410/410_G3_Rubrica_de_medicion.xlsx, 410/410_Rubrica_general.xlsx e indice.csv
     Y no trae ninguna otra entrada
 
   @spec027 @corte1 @US-376 @delegado_a_vitest

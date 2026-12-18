@@ -234,7 +234,7 @@ def test_el_conjunto_de_reglas_esta_aprobado_con_meta_0_80_y_todo_definido(base:
 
 def test_las_consultas_de_control_siguen_en_cero_con_la_siembra(base_desechable: ModuleType, base: Any) -> None:
     salida = base_desechable._psql(base.nombre, "-f", str(CONTROLES))
-    assert "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas." in salida.splitlines()
+    assert "RESULTADO: Q01 a Q14, Q16 a Q24, Q26 y Q27 devuelven 0 filas." in salida.splitlines()
 
 
 def test_la_siembra_se_puede_repetir_sin_duplicar_nada(base_desechable: ModuleType, base: Any) -> None:

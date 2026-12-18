@@ -16,7 +16,8 @@ y la forma de la respuesta en las secciones 14 y 15.5 de docs/03-api/contrato.md
 4. Cada sección se arma con la lista cerrada de claves de BR-AVANCE-04 más el campo aditivo r17 de BR-AVANCE-06, que trae
    listo y motivo de r17.disponibilidad() y la marca provisional de los R-17 listos (spec 012), en orden de asignatura y número, sin
    porcentajes, niveles, datos de estudiantes ni de profesores. El campo profesores de US-66 espera a D-47 y a
-   D-51 (BR-AVANCE-05) y no existe.
+   D-51 (BR-AVANCE-05) y no existe. Desde la spec 027 (AD-465) suma el campo aditivo trabajos, con el estado de los trabajos de los
+   alumnos, los evaluados de la carga PUBLICADA y los ligados de la última revisión, solo cuentas y nunca códigos de estudiante.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from abet_carga import avance, r17
+from abet_carga import avance, r17, trabajos
 from app import permisos, sesion
 from app.configuracion import PERIODO, PERIODO_MAL_FORMADO, ajustes_de, conexion, error
 
@@ -60,8 +61,11 @@ def leer(
         ]
         provisionales = avance.cargas_provisionales(abierta, cargas_listas)
         sos = avance.sos_por_asignatura(abierta, periodo, sorted({visible.asignatura for visible in visibles}))
+        # Spec 027 (AD-465): el campo trabajos sale de las mismas cuentas de la ruta 32 y en la misma instantánea.
+        estados_de_trabajos = trabajos.estado_de_trabajos(abierta, {seccion_id: etapa.carga_id for seccion_id, etapa in etapas.items()})
     secciones = [
-        _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales, sos[visible.asignatura])
+        _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales, sos[visible.asignatura],
+                 estados_de_trabajos[visible.seccion_id])
         for visible in visibles
     ]
     return JSONResponse({"periodo": periodo,
@@ -70,7 +74,8 @@ def leer(
 
 
 def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad,
-             provisionales: set[int], so: list[int] | None = None) -> dict[str, Any]:
+             provisionales: set[int], so: list[int] | None = None,
+             trabajos_de_la_seccion: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
         "seccion_id": visible.seccion_id,
         "asignatura": {"codigo": visible.asignatura, "nombre": visible.asignatura_nombre},
@@ -80,4 +85,6 @@ def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: 
         "r17": avance.campo_r17(etapa, disponible, provisionales),
         # Los SO del plan de la asignatura en el periodo, unidos entre carreras y en orden ascendente (FR-252, BR-AVANCE-07).
         "so": [] if so is None else so,
+        # Spec 027 (AD-465, BR-AVANCE-04): estado, evaluados y ligados de los trabajos de los alumnos, o None sin carga PUBLICADA.
+        "trabajos": trabajos_de_la_seccion,
     }

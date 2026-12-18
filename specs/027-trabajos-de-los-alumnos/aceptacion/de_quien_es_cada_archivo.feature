@@ -27,10 +27,10 @@ Característica: Indicar de quién es cada archivo
 
   @spec027 @corte1 @US-371 @delegado_a_vitest
   Escenario: Cada archivo elige una pieza de la plantilla
-    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general y el archivo A listado
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, la plantilla de prueba de 450002 con «Trabajo» y «Bitácora» y el archivo A listado
     Cuando el profesor abre la lista de piezas del archivo A
-    Entonces la lista ofrece solo «Trabajo» y «Rúbrica»
-    Y al elegir «Rúbrica» el archivo A queda en esa pieza
+    Entonces la lista ofrece solo «Trabajo» y «Bitácora»
+    Y al elegir «Bitácora» el archivo A queda en esa pieza
 
   @spec027 @corte1 @US-371 @delegado_a_vitest
   Escenario: Un no evaluado no aparece para elegir
