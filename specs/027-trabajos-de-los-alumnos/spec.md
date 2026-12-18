@@ -414,7 +414,7 @@ De la coordinación (D) y de Jefferson (J). Mientras no se decidan, el sistema a
 | D-130 | A qué nivel de la rúbrica general (-1 y 1 a 5) corresponde el nivel 1 a 4 del profesor (enmienda del 2026-12-18) | Cerrada el 2026-12-18 a las 10:42 sin preguntarle a Claudia, porque la responden las rúbricas oficiales por estadío (SO1 a SO7, hojas Base, Inicial, Refuerzo y Logrado, que Jefferson compartió el 2026-12-02, fuera de git) y la guía de Ambiental (`ABET-ULIMA-Front/docs/capacitacion/guia_ambiental.md:119`, en `main`). La equivalencia es INICIAL 1→-1, 2→1, 3→2 y 4→3, REFUERZO n→n y LOGRADO n→n+1 (AD-473) | Cerrada |
 | J-211 | El modelo de la propuesta, decisiones 1 a 4 (los trabajos quedan en Blackboard, el profesor ve los códigos de sus evaluados, los grupos no se guardan y «completo» quiere decir que el archivo está) | Lo recomendado, sin objeción de Jefferson el 2026-12-18 | Jefferson |
 | J-212 | Tope por archivo en el navegador | 100 MB, porque la huella sin streaming sube la memoria unas tres veces el tamaño del archivo (`prueba_paquete_027/RESULTADOS.md`) | Jefferson |
-| J-213 | Separador de `indice.csv` | Coma, hasta abrir `indice_coma.csv` e `indice_puntoycoma.csv` en Excel para Mac con la región de Perú | Jefferson |
+| J-213 | Separador de `indice.csv` | Punto y coma desde el 2026-12-18. Excel para Mac con la región es_PE deja cada línea de `indice_coma.csv` en la columna A y separa en columnas la de `tildes_puntoycoma.csv`, y en Windows la región es-PE usa «;» como separador de listas (`notas_evidencias/prueba_excel_y_staging_2026-12-18.md`, fuera de git). Jefferson lo confirma en T940 | Jefferson |
 
 ## Decisiones del líder
 

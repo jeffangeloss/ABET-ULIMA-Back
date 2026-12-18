@@ -111,5 +111,5 @@ Back, unos 2 días entre T863 y T871. Front, de 3 a 3,5 días entre T890 y T898,
 - El PR #172 del Front y el cuarto PR del Back de la spec 026 tocan `docs/03-api/contrato.md`, `src/App.tsx`, `tests/pantallas/Avance.test.tsx` y MEMORIA. Los choques se resuelven al traer `develop`, sin cambiar nada del tablero (AD-468).
 - La entrega 2 de la spec 025 suma `descargado` a la ruta 17 (`app/rutas/avance.py:72-82`) y V1_22. Si entra antes, la ruta 17 lleva las dos claves y la prueba de claves cerradas suma las dos. Si entra después, toma V1_22 antes que V1_23, como manda `outOfOrder = false`.
 - Safari y la memoria real por pestaña no se midieron, y la descarga por Blob URL se probó solo en Chromium. El humo corre en Chromium.
-- El separador del índice espera la prueba en Excel para Mac con la región de Perú (J-213). La recuperación tolera los dos.
+- El separador del índice es el punto y coma desde la prueba del 2026-12-18 en Excel para Mac con la región de Perú (J-213), que Jefferson confirma en T940. Quien use la región de Estados Unidos o de México ve una sola columna, y la recuperación tolera los dos separadores.
 - Ninguna cuenta PROFESOR existe en Production (lectura del 2026-12-17 de la spec 025), y la coordinación que dicta sí. La pantalla se comprueba en Preview con cuentas inventadas.
