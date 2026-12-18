@@ -245,7 +245,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-TRABAJOS-06 | trabajos | 3 | Ninguna | Con escenario |
 | BR-TRABAJOS-07 | trabajos | 7 | Ninguna | Con escenario |
 | BR-TRABAJOS-08 | trabajos | 3 | Ninguna | Con escenario |
-| BR-TRABAJOS-09 | trabajos | 8 | Ninguna | Con escenario |
+| BR-TRABAJOS-09 | trabajos | 10 | Ninguna | Con escenario |
 
 ## Escenarios
 

@@ -100,7 +100,7 @@ Cada texto sale del Front de hoy, de la propuesta v4 o de una decisión de la sp
 | R27-030 | Botones de los errores | «Ir a Mis secciones» y «Volver a abrir la pantalla» | R27-005 y R27-016 |
 | R27-031 | Rechazo de un archivo con el nombre de una rúbrica del sistema (enmienda del 2026-12-18) | «La arma el sistema al descargar.» | AD-471 |
 | R27-032 | Hoja y rótulos de la rúbrica de medición (enmienda del 2026-12-18) | «Rúbrica de medición», «Asignatura», «Semestre», «Sección», «SO», «PI», «Descripción del PI», «Instrumento», «Descripción del instrumento», «Estadío», «Inicial», «Refuerzo», «Logrado», «Código», «Nivel PI {pi}» y «Descriptor PI {pi}» | AD-470 y la cabecera que pidió Claudia, sin «Tipo» (D-129) |
-| R27-033 | Hoja y columnas de la rúbrica general del paquete (enmienda del 2026-12-18) | «Rúbrica general», «SO», «PI», «Descripción del PI», «Nivel», «Descriptor» y «Sin rúbrica en el sistema» | R24-008, de `abet_carga/rubrica.py` |
+| R27-033 | Hoja y columnas de la rúbrica general del paquete (enmienda del 2026-12-18) | «Rúbrica general», «SO», «PI», «Descripción del PI», «Estadío», «Nivel», «Descriptor» y «Sin rúbrica en el sistema» | R24-008, de `abet_carga/rubrica.py` |
 
 ## Estimación y fecha
 

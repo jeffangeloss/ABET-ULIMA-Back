@@ -2,8 +2,8 @@
 #
 # Escenarios de aceptación de US-380 de la spec 027-trabajos-de-los-alumnos (épica EP-27, propuesta). El paquete trae la rúbrica de
 # medición de cada trabajo, armada en el navegador con el nivel del export publicado que trajo la ruta 32 y el descriptor de ese nivel en
-# la hoja del estadío del curso, y una sola rúbrica general con todos los descriptores (enmienda del 2026-12-18 por la decisión 6, D-123
-# provisional en la opción del sistema, AD-469 a AD-473). Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-343 a FR-345.
+# la hoja del estadío del curso, y una sola rúbrica general con la hoja del estadío de cada PI (enmienda del 2026-12-18 por la decisión 6,
+# D-123 provisional en la opción del sistema, AD-469 a AD-474, con D-128 cerrada). Spec en specs/027-trabajos-de-los-alumnos/spec.md, FR-343 a FR-345.
 #
 # Este archivo usa solo datos inventados, con la sección 450002/410 de 2026-2, de 11 evaluados con los PI 5.1, 5.2 y 5.3, la sección
 # 412, anterior a la regla 3, la sección 801 del curso inventado 999201 de Industrial, la ruta 32 simulada y archivos armados en memoria.
@@ -73,8 +73,28 @@ Característica: La rúbrica de medición de cada trabajo la arma el sistema
     Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, tres grupos y los descriptores de los niveles 1 a 4 del PI 5.1
     Cuando el profesor descarga los trabajos ordenados
     Entonces el paquete trae una sola 410/410_Rubrica_general.xlsx
-    Y su hoja «Rúbrica general» trae las columnas «SO», «PI», «Descripción del PI», «Nivel» y «Descriptor», con una fila por nivel del PI 5.1 en orden de nivel
+    Y su hoja «Rúbrica general» trae las columnas «SO», «PI», «Descripción del PI», «Estadío», «Nivel» y «Descriptor», con los niveles 1 a 4 del PI 5.1 en orden y «Refuerzo» en «Estadío»
     Y los PI 5.2 y 5.3, sin descriptores, traen una sola fila con el nivel vacío y «Sin rúbrica en el sistema»
+
+  @spec027 @corte1 @US-380 @delegado_a_vitest
+  Esquema del escenario: La rúbrica general trae los cuatro niveles del estadío de cada PI
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con el PI 5.1 en el estadío <estadio> y los descriptores inventados «Descriptor base -1», «Descriptor base 1», «Descriptor base 2», «Descriptor base 3», «Descriptor base 4» y «Descriptor base 5» en sus niveles -1 y 1 a 5
+    Cuando el profesor descarga los trabajos ordenados
+    Entonces la rúbrica general trae para el PI 5.1 los niveles 1, 2, 3 y 4, con «<d1>», «<d2>», «<d3>» y «<d4>»
+    Y la celda «Estadío» del PI 5.1 trae «<texto>»
+
+    Ejemplos:
+      | estadio  | texto    | d1                 | d2                | d3                | d4                |
+      | INICIAL  | Inicial  | Descriptor base -1 | Descriptor base 1 | Descriptor base 2 | Descriptor base 3 |
+      | REFUERZO | Refuerzo | Descriptor base 1  | Descriptor base 2 | Descriptor base 3 | Descriptor base 4 |
+      | LOGRADO  | Logrado  | Descriptor base 2  | Descriptor base 3 | Descriptor base 4 | Descriptor base 5 |
+
+  @spec027 @corte1 @US-380 @delegado_a_vitest
+  Escenario: Un PI sin estadío trae en la rúbrica general los niveles de la Base
+    Dado la sección 450002/410 de 2026-2 con 11 evaluados, de 99000001 a 99000011, y la plantilla general, con el PI 5.2 con «estadio» en null y descriptores en sus niveles -1 y 1 a 5
+    Cuando el profesor descarga los trabajos ordenados
+    Entonces la rúbrica general trae para el PI 5.2 los niveles -1, 1, 2, 3, 4 y 5 en ese orden, cada uno con su descriptor
+    Y la celda «Estadío» del PI 5.2 queda vacía
 
   @spec027 @corte1 @US-380 @delegado_a_vitest
   Escenario: Un curso sin rúbrica general lo dice en todos sus PI
