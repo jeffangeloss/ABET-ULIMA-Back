@@ -2410,7 +2410,7 @@ def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
     # T862 de specs/027-trabajos-de-los-alumnos/tasks.md. Cada escenario lleva @spec027, @corte1 (la spec tiene una sola entrega) y
     # la historia que spec.md asigna a su archivo, y va a pytest-bdd o a Vitest, nunca a los dos ni a Playwright, que llega con el
     # humo de T915. Las 19 historias, de US-362 a US-380 (esta por la enmienda del 2026-12-18), tienen al menos un escenario y
-    # ningún título se repite en el archivo de otra spec. Solo los 37 escenarios de los cinco archivos del Back van a pytest-bdd, y
+    # ningún título se repite en el archivo de otra spec. Solo los 38 escenarios de los cinco archivos del Back van a pytest-bdd, y
     # su @scenario en un módulo de pasos llega con T871.
     historias, destinos = set(), {"pytest-bdd": [], "vitest": [], "playwright": []}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_027, SPEC_027, strict=True):
@@ -2425,7 +2425,7 @@ def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
     assert sorted(set(destinos["pytest-bdd"])) == sorted(["ruta_32_de_los_evaluados", "quien_cuenta_como_evaluado", "plantilla_del_curso",
                                                           "ruta_33_guardar_el_avance", "trabajos_en_la_ruta_17"])
     assert len(destinos["pytest-bdd"]) == 38
-    assert len(destinos["vitest"]) == 91
+    assert len(destinos["vitest"]) == 93
     assert destinos["playwright"] == []
     propios = [e.name for ruta in SPEC_027 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []

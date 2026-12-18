@@ -239,12 +239,13 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-25 | resultados | 5 | Ninguna | Con escenario |
 | BR-TRABAJOS-01 | trabajos | 3 | Ninguna | Con escenario |
 | BR-TRABAJOS-02 | trabajos | 5 | Ninguna | Con escenario |
-| BR-TRABAJOS-03 | trabajos | 7 | Ninguna | Con escenario |
-| BR-TRABAJOS-04 | trabajos | 4 | Ninguna | Con escenario |
+| BR-TRABAJOS-03 | trabajos | 8 | Ninguna | Con escenario |
+| BR-TRABAJOS-04 | trabajos | 6 | Ninguna | Con escenario |
 | BR-TRABAJOS-05 | trabajos | 4 | Ninguna | Con escenario |
 | BR-TRABAJOS-06 | trabajos | 3 | Ninguna | Con escenario |
 | BR-TRABAJOS-07 | trabajos | 7 | Ninguna | Con escenario |
 | BR-TRABAJOS-08 | trabajos | 3 | Ninguna | Con escenario |
+| BR-TRABAJOS-09 | trabajos | 10 | Ninguna | Con escenario |
 
 ## Escenarios
 

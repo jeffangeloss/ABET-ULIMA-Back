@@ -84,20 +84,23 @@ Cada texto sale del Front de hoy, de la propuesta v4 o de una decisión de la sp
 | R27-014 | Botones | «Guardar el avance», «Descargar los trabajos ordenados» y «Recuperar con el índice» | Propuesta v4, sección 5, pasos 6 y 7 |
 | R27-015 | Avance guardado | «Avance guardado. La coordinación ve {l} de {e} evaluados con su trabajo.» | US-365 |
 | R27-016 | 409 de la ruta 33 | «El export de la sección cambió. Vuelva a abrir la pantalla.», «La plantilla del curso cambió. Vuelva a abrir la pantalla.» y «La sección no tiene alumnos evaluados.» | AD-460 |
-| R27-017 | Recuperar | «Se recuperaron {n} archivos.», «{m} archivos no coinciden con el índice y quedan sin asignar.», «El índice es de otra sección.» y «El índice es de un export anterior. Asigne los archivos de nuevo.» | US-377 |
+| R27-017 | Recuperar | «Se recuperaron {n} archivos.» o, con uno, «Se recuperó 1 archivo.», «{m} archivos no coinciden con el índice y quedan sin asignar.» o, con uno, «1 archivo no coincide con el índice y queda sin asignar.», «El índice es de otra sección.» y «El índice es de un export anterior. Asigne los archivos de nuevo.» | US-377 |
 | R27-018 | P7, COMPLETO | «Trabajos de los alumnos, {l} de {e} evaluados, completo.» | AD-465 |
 | R27-019 | P7, INCOMPLETO | «Trabajos de los alumnos, {l} de {e} evaluados.» | AD-465 |
 | R27-020 | P7, SIN_REVISAR | «Trabajos de los alumnos sin revisar.» | AD-465 |
 | R27-021 | P7, REVISAR_DE_NUEVO | «Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.» | AD-465 |
 | R27-022 | Aviso de salida, en la pantalla | «Lo asignado vive solo en esta pestaña. Si sale sin descargar los trabajos ordenados, se pierde.» | US-379 |
 | R27-023 | Sección sin evaluados | «La sección no tiene alumnos evaluados, así que no hay trabajos que juntar.» | US-363 y US-373 |
-| R27-024 | Evaluado con nivel en parte de sus PI | «{n} evaluados tienen nivel solo en algunos PI. El índice deja vacío el nivel que no tienen.» | AD-456 |
+| R27-024 | Evaluado con nivel en parte de sus PI | «{n} evaluados tienen nivel solo en algunos PI. El índice deja vacío el nivel que no tienen.» o, con uno, «1 evaluado tiene nivel solo en algunos PI. El índice deja vacío el nivel que no tiene.» | AD-456 |
 | R27-025 | Lectura de archivos | «Leyendo los archivos…» | `pages/trabajos.md` del Front, pieza «Lectura» |
 | R27-026 | Espera del paquete | «Preparando los trabajos ordenados…» | «Preparando el R-18…» de P8 y P12 |
 | R27-027 | Espera del guardado | «Guardando el avance…» | La misma regla de la espera de un botón |
-| R27-028 | Encabezados y rótulos de P14 | «Qué pide su curso», «Archivos», «Cómo va», «Pieza», «Evaluados de este archivo», «{n} marcados» y «Quitar archivo» | `pages/trabajos.md` del Front |
+| R27-028 | Encabezados y rótulos de P14 | «Qué pide su curso», «Archivos», «Cómo va», «Pieza», «Evaluados de este archivo», «{n} marcados» o, con uno, «1 marcado», y «Quitar archivo» | `pages/trabajos.md` del Front |
 | R27-029 | Piezas de la plantilla | «Obligatoria», «Opcional», «Un archivo por alumno», «Un archivo por grupo» y «Libre» | AD-457, sin los nombres internos ALUMNO, GRUPO y LIBRE |
 | R27-030 | Botones de los errores | «Ir a Mis secciones» y «Volver a abrir la pantalla» | R27-005 y R27-016 |
+| R27-031 | Rechazo de un archivo con el nombre de una rúbrica del sistema (enmienda del 2026-12-18) | «La arma el sistema al descargar.» | AD-471 |
+| R27-032 | Hoja y rótulos de la rúbrica de medición (enmienda del 2026-12-18) | «Rúbrica de medición», «Asignatura», «Semestre», «Sección», «SO», «PI», «Descripción del PI», «Instrumento», «Descripción del instrumento», «Estadío», «Inicial», «Refuerzo», «Logrado», «Código», «Nivel PI {pi}» y «Descriptor PI {pi}» | AD-470 y la cabecera que pidió Claudia, sin «Tipo» (D-129) |
+| R27-033 | Hoja y columnas de la rúbrica general del paquete (enmienda del 2026-12-18) | «Rúbrica general», «SO», «PI», «Descripción del PI», «Estadío», «Nivel», «Descriptor» y «Sin rúbrica en el sistema» | R24-008, de `abet_carga/rubrica.py` |
 
 ## Estimación y fecha
 
@@ -108,5 +111,5 @@ Back, unos 2 días entre T863 y T871. Front, de 3 a 3,5 días entre T890 y T898,
 - El PR #172 del Front y el cuarto PR del Back de la spec 026 tocan `docs/03-api/contrato.md`, `src/App.tsx`, `tests/pantallas/Avance.test.tsx` y MEMORIA. Los choques se resuelven al traer `develop`, sin cambiar nada del tablero (AD-468).
 - La entrega 2 de la spec 025 suma `descargado` a la ruta 17 (`app/rutas/avance.py:72-82`) y V1_22. Si entra antes, la ruta 17 lleva las dos claves y la prueba de claves cerradas suma las dos. Si entra después, toma V1_22 antes que V1_23, como manda `outOfOrder = false`.
 - Safari y la memoria real por pestaña no se midieron, y la descarga por Blob URL se probó solo en Chromium. El humo corre en Chromium.
-- El separador del índice espera la prueba en Excel para Mac con la región de Perú (J-213). La recuperación tolera los dos.
+- El separador del índice es el punto y coma desde la prueba del 2026-12-18 en Excel para Mac con la región de Perú (J-213), que Jefferson confirma en T940. Quien use la región de Estados Unidos o de México ve una sola columna, y la recuperación tolera los dos separadores.
 - Ninguna cuenta PROFESOR existe en Production (lectura del 2026-12-17 de la spec 025), y la coordinación que dicta sí. La pantalla se comprueba en Preview con cuentas inventadas.
