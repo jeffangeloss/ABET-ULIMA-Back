@@ -10,6 +10,8 @@ en el clúster de tests/cluster_desechable.py, nunca en localhost:5432. Todos lo
 
 from __future__ import annotations
 
+import threading
+import time
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -30,6 +32,21 @@ PLANTILLAS_450046 = (
     " LEFT JOIN abet.pieza_plantilla x ON x.plantilla_id = p.plantilla_id"
     " GROUP BY p.plantilla_id, p.version, pe.codigo ORDER BY p.plantilla_id"
 )
+# Cada fila con su xmin, que cambia con cualquier UPDATE aunque deje el mismo valor, así que una segunda corrida que reescriba
+# algo deja de dar lo mismo.
+FILAS_450046 = (
+    "SELECT p.xmin::text, x.xmin::text, p.plantilla_id, p.version, x.orden, x.pieza, x.rotulo, x.tipos, x.obligatoria, x.modo,"
+    " x.tope_bytes FROM abet.plantilla_trabajos p"
+    " JOIN abet.asignatura a ON a.asignatura_id = p.asignatura_id AND a.codigo = '450046'"
+    " LEFT JOIN abet.pieza_plantilla x ON x.plantilla_id = p.plantilla_id ORDER BY p.plantilla_id, x.orden"
+)
+NUEVA_PLANTILLA = (
+    "INSERT INTO abet.plantilla_trabajos (asignatura_id, periodo_id, version)"
+    " SELECT a.asignatura_id, pe.periodo_id, %s FROM abet.asignatura a, abet.periodo pe"
+    " WHERE a.codigo = '450046' AND pe.codigo = '2026-2' RETURNING plantilla_id"
+)
+PIEZA_PAPER = ("INSERT INTO abet.pieza_plantilla (plantilla_id, orden, pieza, rotulo, tipos, obligatoria, modo)"
+               " VALUES (%s, 1, 'Paper', 'Paper', ARRAY['pdf', 'doc', 'docx'], true, 'ALUMNO')")
 
 
 def _psql(base_desechable: ModuleType, base: Any) -> str:
@@ -69,6 +86,9 @@ def test_br_trabajos_03_el_guion_da_paper_en_450046_2026_2_la_general_en_lo_dema
     _psql(base_desechable, base)
     with psycopg.connect(base.conexion) as conexion:
         primera = conexion.execute(PLANTILLAS_450046).fetchall()
+        filas = conexion.execute(FILAS_450046).fetchall()
+        # La primera corrida ya deja cada campo de la pieza como dice AD-475, no solo una pieza.
+        assert [(f[3],) + f[4:] for f in filas] == [(1,) + PAPER[0]]
     _psql(base_desechable, base)
 
     with psycopg.connect(base.conexion_app) as app:
@@ -79,6 +99,7 @@ def test_br_trabajos_03_el_guion_da_paper_en_450046_2026_2_la_general_en_lo_dema
     with psycopg.connect(base.conexion) as conexion:
         # La segunda corrida deja la misma plantilla, con el mismo id, y una sola pieza.
         assert conexion.execute(PLANTILLAS_450046).fetchall() == primera
+        assert conexion.execute(FILAS_450046).fetchall() == filas
         assert [fila[1:] for fila in primera] == [(1, "2026-2", 1)]
         assert conexion.execute("SELECT count(*) FROM abet.plantilla_trabajos").fetchone() == (2,)
 
@@ -88,10 +109,7 @@ def test_br_trabajos_03_el_guion_no_mezcla_paper_con_una_version_1_que_ya_tenia_
 ) -> None:
     base = crear_base_demo()
     with psycopg.connect(base.conexion) as conexion:
-        plantilla_id = conexion.execute(
-            "INSERT INTO abet.plantilla_trabajos (asignatura_id, periodo_id, version)"
-            " SELECT a.asignatura_id, pe.periodo_id, 1 FROM abet.asignatura a, abet.periodo pe"
-            " WHERE a.codigo = '450046' AND pe.codigo = '2026-2' RETURNING plantilla_id").fetchone()[0]
+        plantilla_id = conexion.execute(NUEVA_PLANTILLA, (1,)).fetchone()[0]
         conexion.execute("INSERT INTO abet.pieza_plantilla (plantilla_id, orden, pieza, rotulo, tipos, obligatoria, modo)"
                          " VALUES (%s, 1, 'Informe', 'Informe', ARRAY['pdf'], true, 'GRUPO')", (plantilla_id,))
         conexion.commit()
@@ -107,17 +125,70 @@ def test_br_trabajos_03_el_guion_no_escribe_nada_si_una_version_mayor_del_par_ya
 ) -> None:
     base = crear_base_demo()
     with psycopg.connect(base.conexion) as conexion:
-        plantilla_id = conexion.execute(
-            "INSERT INTO abet.plantilla_trabajos (asignatura_id, periodo_id, version)"
-            " SELECT a.asignatura_id, pe.periodo_id, 2 FROM abet.asignatura a, abet.periodo pe"
-            " WHERE a.codigo = '450046' AND pe.codigo = '2026-2' RETURNING plantilla_id").fetchone()[0]
-        conexion.execute("INSERT INTO abet.pieza_plantilla (plantilla_id, orden, pieza, rotulo, tipos, obligatoria, modo)"
-                         " VALUES (%s, 1, 'Paper', 'Paper', ARRAY['pdf'], true, 'ALUMNO')", (plantilla_id,))
+        # La versión 2 trae la misma pieza que el guion, así que solo la versión la distingue.
+        plantilla_id = conexion.execute(NUEVA_PLANTILLA, (2,)).fetchone()[0]
+        conexion.execute(PIEZA_PAPER, (plantilla_id,))
         conexion.commit()
-    with pytest.raises(base_desechable.ErrorDeBase, match=r"\(del par true, versión 2, piezas 1\|Paper\|Paper\|pdf\|"):
+    with pytest.raises(base_desechable.ErrorDeBase,
+                       match=r"\(del par true, versión 2, piezas 1\|Paper\|Paper\|\{pdf,doc,docx\}\|true\|ALUMNO\|\)"):
         _psql(base_desechable, base)
     with psycopg.connect(base.conexion) as conexion:
         # La versión 1 que el guion alcanzó a insertar se deshizo con el resto.
+        assert conexion.execute(PLANTILLAS_450046).fetchall() == [(plantilla_id, 2, "2026-2", 1)]
+
+
+def test_br_trabajos_03_el_guion_no_acepta_una_version_1_con_los_tipos_en_un_arreglo_anidado(
+    base_desechable: ModuleType, crear_base_demo: Any,
+) -> None:
+    base = crear_base_demo()
+    with psycopg.connect(base.conexion) as conexion:
+        plantilla_id = conexion.execute(NUEVA_PLANTILLA, (1,)).fetchone()[0]
+        # ARRAY[['pdf', 'doc', 'docx']] pasa ck_pieza_plantilla_tipos, porque cardinality y <@ no miran las dimensiones, pero la
+        # aplicación lo leería como una lista dentro de otra.
+        conexion.execute("INSERT INTO abet.pieza_plantilla (plantilla_id, orden, pieza, rotulo, tipos, obligatoria, modo)"
+                         " VALUES (%s, 1, 'Paper', 'Paper', ARRAY[['pdf', 'doc', 'docx']], true, 'ALUMNO')", (plantilla_id,))
+        conexion.commit()
+        antes = conexion.execute(FILAS_450046).fetchall()
+    with pytest.raises(base_desechable.ErrorDeBase, match=r"piezas 1\|Paper\|Paper\|\{\{pdf,doc,docx\}\}\|"):
+        _psql(base_desechable, base)
+    with psycopg.connect(base.conexion) as conexion:
+        assert conexion.execute(FILAS_450046).fetchall() == antes
+
+
+def test_br_trabajos_03_el_guion_espera_a_quien_escribe_plantillas_y_no_confirma_si_al_final_manda_otra_version(
+    base_desechable: ModuleType, crear_base_demo: Any,
+) -> None:
+    base = crear_base_demo()
+    resultado: dict[str, BaseException | None] = {}
+
+    def correr() -> None:
+        try:
+            _psql(base_desechable, base)
+            resultado["error"] = None
+        except BaseException as error:  # noqa: BLE001 - la prueba revisa el error en el hilo principal
+            resultado["error"] = error
+
+    with psycopg.connect(base.conexion) as otra, psycopg.connect(base.conexion, autocommit=True) as mirador:
+        # Otra sesión escribe una versión 2 y todavía no confirma.
+        plantilla_id = otra.execute(NUEVA_PLANTILLA, (2,)).fetchone()[0]
+        otra.execute(PIEZA_PAPER, (plantilla_id,))
+        hilo = threading.Thread(target=correr)
+        hilo.start()
+        esperando = False
+        limite = time.monotonic() + 20
+        while hilo.is_alive() and time.monotonic() < limite and not esperando:
+            esperando = mirador.execute(
+                "SELECT count(*) > 0 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+            ).fetchone()[0]
+            time.sleep(0.05)
+        otra.commit()
+    hilo.join(30)
+    assert not hilo.is_alive()
+    # Lo que debe pasar: el guion espera a la otra sesión y, cuando ella confirma, ve que manda la versión 2 y no escribe nada.
+    assert esperando, "el guion terminó sin esperar a la sesión que escribía la versión 2"
+    assert isinstance(resultado["error"], base_desechable.ErrorDeBase)
+    assert "versión 2" in str(resultado["error"])
+    with psycopg.connect(base.conexion) as conexion:
         assert conexion.execute(PLANTILLAS_450046).fetchall() == [(plantilla_id, 2, "2026-2", 1)]
 
 

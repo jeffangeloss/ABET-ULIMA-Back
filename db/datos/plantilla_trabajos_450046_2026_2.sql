@@ -8,8 +8,10 @@
 -- (db/plataforma/neon/crear_rol_app.sql). En Neon lo corre Jefferson desde el Windows (ssh windows-worker), en la rama
 -- develop (T933) y en la principal con la publicación (T941), nunca desde la Mac. Se puede repetir, porque cada INSERT
 -- escribe solo lo que falta, y el bloque final detiene el script, y deshace todo, si la plantilla vigente de 450046 en
--- 2026-2 no es la versión 1 de ese par con la sola pieza «Paper». Una sección de 450046 en 2026-2 con una revisión guardada
--- con la plantilla general pasa a «Revisar de nuevo» (AD-458), y el script informa cuántas hay.
+-- 2026-2 no es la versión 1 de ese par con la sola pieza «Paper». Las dos tablas de plantillas quedan bloqueadas hasta el COMMIT,
+-- así que otra sesión que escribe plantillas espera, y lo que el bloque comprueba sigue valiendo al confirmar. Una sección de
+-- 450046 en 2026-2 con una revisión guardada con la plantilla general pasa a «Revisar de nuevo» (AD-458), y el script informa
+-- cuántas hay.
 --
 --   psql "host=$NEON_HOST dbname=$NEON_DB user=$NEON_DB_USER sslmode=verify-full sslrootcert=system" \
 --        -X -v ON_ERROR_STOP=1 -f db/datos/plantilla_trabajos_450046_2026_2.sql
@@ -17,6 +19,9 @@
 \set ON_ERROR_STOP 1
 
 BEGIN;
+
+-- SHARE ROW EXCLUSIVE choca con los INSERT, UPDATE y DELETE de otras sesiones y consigo mismo, y deja leer a abet_app.
+LOCK TABLE abet.plantilla_trabajos, abet.pieza_plantilla IN SHARE ROW EXCLUSIVE MODE;
 
 INSERT INTO abet.plantilla_trabajos (asignatura_id, periodo_id, version)
 SELECT a.asignatura_id, pe.periodo_id, 1
@@ -36,7 +41,8 @@ WHERE p.version = 1
   AND NOT EXISTS (SELECT 1 FROM abet.pieza_plantilla x WHERE x.plantilla_id = p.plantilla_id);
 
 -- La vigente sale con el mismo orden de abet_carga/trabajos.py (_ORDEN_DE_LA_PLANTILLA), del par más específico al más
--- general y, dentro de cada par, la versión más alta.
+-- general y, dentro de cada par, la versión más alta. Los tipos se comparan con tipos::text, que conserva las dimensiones,
+-- porque ck_pieza_plantilla_tipos acepta ARRAY[['pdf', 'doc', 'docx']] y array_to_string lo dejaría pasar.
 DO $$
 DECLARE
     v_asignatura  integer;
@@ -60,14 +66,14 @@ BEGIN
     ORDER BY (p.asignatura_id IS NULL), (p.periodo_id IS NULL), p.version DESC
     LIMIT 1;
 
-    SELECT string_agg(format('%s|%s|%s|%s|%s|%s|%s', orden, pieza, rotulo, array_to_string(tipos, ','), obligatoria::text,
+    SELECT string_agg(format('%s|%s|%s|%s|%s|%s|%s', orden, pieza, rotulo, tipos::text, obligatoria::text,
                              modo, coalesce(tope_bytes::text, '')), ' ; ' ORDER BY orden)
     INTO v_piezas
     FROM abet.pieza_plantilla
     WHERE plantilla_id = v_plantilla;
 
     IF NOT coalesce(v_del_par, false) OR v_version <> 1
-       OR v_piezas IS DISTINCT FROM '1|Paper|Paper|pdf,doc,docx|true|ALUMNO|' THEN
+       OR v_piezas IS DISTINCT FROM '1|Paper|Paper|{pdf,doc,docx}|true|ALUMNO|' THEN
         RAISE EXCEPTION 'La plantilla vigente de 450046 en 2026-2 no es la versión 1 del par con la sola pieza «Paper» '
                         '(del par %, versión %, piezas %).', coalesce(v_del_par, false)::text, v_version, coalesce(v_piezas, 'ninguna');
     END IF;
