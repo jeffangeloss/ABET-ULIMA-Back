@@ -60,12 +60,15 @@ Característica: Avance y cumplimiento del curso para su coordinación
     Cuando pide GET /api/avance?periodo=2026-1
     Entonces recibe 200 con secciones vacías
 
+  # Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491). Toda cuenta COORDINADOR llega a P13 «Mi siguiente paso», así que
+  # P7 deja de ser la llegada y la coordinación la abre desde el menú. El título decía «P7 lleva el título del curso y es la llegada de su
+  # coordinación», y los pasos decían «Cuando ingresa» y «Entonces llega a «Avance del registro del curso» (propuesta)».
   @spec008 @corte1 @US-79 @delegado_a_vitest
-  Escenario: P7 lleva el título del curso y es la llegada de su coordinación
+  Escenario: P7 lleva el título del curso y se abre desde el menú de su coordinación
     Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" y alcance "CURSO"
     Y que la ruta 17 responde la 701 PUBLICADA, la 702 CON_RECHAZO, la 703 SIN_CARGA y la 704 SIN_PROFESOR de "5643" en "2026-1"
-    Cuando ingresa
-    Entonces llega a «Avance del registro del curso» (propuesta)
+    Cuando ingresa, llega a «Mi siguiente paso» y abre «Avance del registro del curso» desde el menú
+    Entonces P7 lleva el título «Avance del registro del curso» (propuesta)
     Y P7 dice con role="status" «1 de 4 secciones con carga publicada.»
     Y muestra «701 · Publicada», «702 · La última carga se rechazó», «703 · Sin carga» y «704 · Sin profesor asignado» bajo «5643 Química General»
 

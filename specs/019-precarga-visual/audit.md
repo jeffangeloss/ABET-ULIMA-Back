@@ -101,3 +101,12 @@ Los siete `.feature` llevan `@delegado_a_vitest`, y el Back no tiene una guarda 
 - T153, la revisión del diff por otro proveedor con los mutantes de FR-095. La revisión adversarial usó dos escépticos por hallazgo y un revisor aparte, todos de Claude.
 - T162 y la parte de T164 con sesión, la recarga de `#/secciones` con una cuenta en la vista previa y en Production, que piden la contraseña de una cuenta de prueba y Jefferson la escribe.
 - Los humos con la API real de `scripts/api_local.sh`.
+
+## Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491)
+
+Desde la entrega 2 de la spec 025, la llegada de toda cuenta COORDINADOR es P13 «Mi siguiente paso», que pide la ruta 4 y la 8 sin esperar a la ruta 17. El escenario de US-194 que decía la llegada a P7 cambia de título y de pasos, y el de US-190 cambia su último paso sin cambiar su título. Las dos filas de la matriz quedan como historia de su corrida, y las reemplaza esta tabla. La cabecera de `precarga_del_menu.feature` suma una nota con la llegada de cada rol.
+
+| Título anterior | Título vigente | Prueba | Resultado |
+| --- | --- | --- | --- |
+| La coordinación precarga P2, P5 y P6 tras su llegada a P7 | La coordinación precarga P2, P5 y P6 tras su llegada a P13 | Front `tests/spec019/precarga_del_menu.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
+| La coordinación que ingresa pide la ruta 17 junto con la ruta 18 | Sin cambio | Front `tests/spec019/arranque_y_llegada.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
