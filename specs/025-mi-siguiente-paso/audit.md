@@ -146,3 +146,46 @@ BR-ACCESO-29 en `specs/features/acceso/acceso.spec.md` y BR-PERIODO-09 en `specs
 
 - Jefferson confirma en el chat los dos valores provisionales («Confirmo»). J-207 deja la razón del paso 2 del R-18 en singular con una sola sección, y J-208 deja P3 como está, con «Antes de subir» de US-60 antes del control del archivo.
 - El último paso del escenario «El botón de la tarjeta abre la pantalla con la acción a la vista en el celular» (`tarjeta_ahora.feature`) pasa a exigir a la vista la línea del paso de P3, que es lo que `e2e/humo_025.spec.ts` ya comprobaba. Su fila de la matriz no cambia, y el título tampoco.
+
+## Enmienda del 2026-12-18 (acceso al R-18)
+
+La enmienda suma US-381 a US-383 (FR-346 a FR-349, SC-175 y SC-176) y sale en el Front 0.21.1. Sus 21 escenarios están en `r18_desde_p13.feature`, `r18_desde_p7.feature` y `r18_declarado_en_p12.feature`. Los de `@delegado_a_vitest` se cotejan de forma literal con el título de un `it` del Front, y una fila de un esquema lleva el título del esquema con un sufijo entre paréntesis. Los de `@playwright` se cotejan con el título de un `test` de `e2e/`.
+
+Corridas del 2026-12-18 en la Mac, con las copias de trabajo `feat/025-acceso-al-r18` del Front y `docs/025-acceso-al-r18` del Back.
+
+- `npm test` da 135 archivos y 2156 pruebas que pasan, con 1 todo. `npx tsc --noEmit` y `npm run build` terminan sin errores, y `bash scripts/preflight.sh` dice «Revisión previa sin fallas (todo)».
+- `bash scripts/api_local.sh --sin-https --humo-025` recién armada y `HUMO_025=1 npx playwright test e2e/humo_025.spec.ts --grep "SC-158"` dan 15 de 16. La que falla es «La cabecera de direccion.doble a 375 px no se desplaza a lo ancho y deja anotado su alto», porque el Primary button de P13 termina en 812,3 px contra una ventana de 812. La misma prueba falla igual sobre `origin/develop` (0e239e7, Front 0.21.0), con la cabecera en 465 px frente a los 457 px de la medición de esta spec, así que no la causa la enmienda y queda como seguimiento.
+- `npx playwright test e2e/ancho_estable.spec.ts --grep "tres botones"` da 3 de 3, y los humos del .zip dan 5 de 5 (`humo_zip.spec.ts`), 1 de 1 (`humo_zip_por_so.spec.ts`) y 1 de 1 (`humo_zip_sin_declarar.spec.ts`), anotados en `specs/024-entregables-por-so/audit.md`.
+- Los mutantes de las pruebas nuevas (el segundo botón sin «también», los dos botones hacia el primer curso, el orden por código, el 403 fuera de `fueraDelCurso`, la ruta 29 pedida para el profesor y un botón de P7 fuera del orden de Tab) dejan al menos una prueba en rojo.
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-381 | `r18_desde_p13.feature` · Con el R-17 y el R-18 declarados el fin suma un solo botón al R-18 del curso | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · El botón al R-18 declarado no trae marca ni botón principal y no suma al conteo | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · Con el R-17 propio pendiente y el R-18 en el paso 1 el botón al R-18 va fuera de la tarjeta | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · Un R-18 que ya tiene control en P13 no repite su botón (3 filas) | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · Con dos cursos sin control el segundo botón al R-18 dice también | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · Tras declarar el R-18 en P12 y volver a P13 el R-18 pasa de la tarjeta a su botón | `ABET-ULIMA-Front/e2e/humo_025.spec.ts` (Playwright) | pasa |
+| US-381 | `r18_desde_p13.feature` · Un profesor no ve ningún botón que nombre el R-18 en Mi siguiente paso | `ABET-ULIMA-Front/tests/spec025/r18_desde_p13.test.tsx` (Vitest) | pasa |
+| US-381 | `r18_desde_p13.feature` · En el celular la tarjeta sigue a la vista con el botón al R-18 presente | `ABET-ULIMA-Front/e2e/humo_025.spec.ts` (Playwright) | pasa |
+| US-382 | `r18_desde_p7.feature` · La cabecera de cada tarjeta de P7 trae un solo botón al R-18 en cualquier estado del curso (3 filas) | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · El botón fijo de P7 no pide la ruta 29 hasta que se pulsa y abre P12 del curso | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · El botón fijo de P7 se alcanza con Tab y se pulsa con Enter | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · Un rechazo del R-18 del .zip deja un solo botón al R-18 en la tarjeta (2 filas) | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · Un 413 o un .zip con INCLUIDO conservan el botón fijo de la cabecera sin duplicarlo (2 filas) | `ABET-ULIMA-Front/tests/spec024/zip_exige_r18_en_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · La coordinación de la carrera ve el botón fijo y abre P12 en lectura | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · Avance del registro no muestra ninguna marca Ahora con el botón fijo | `ABET-ULIMA-Front/tests/spec025/r18_desde_p7.test.tsx` (Vitest) | pasa |
+| US-382 | `r18_desde_p7.feature` · La cabecera de la tarjeta con tres botones se parte en líneas sin desplazar a lo ancho (3 filas) | `ABET-ULIMA-Front/e2e/ancho_estable.spec.ts` (Playwright) | pasa |
+| US-383 | `r18_declarado_en_p12.feature` · Con el R-18 al día la descarga va antes del análisis por indicador | `ABET-ULIMA-Front/tests/spec025/r18_declarado_en_p12.test.tsx` (Vitest) | pasa |
+| US-383 | `r18_declarado_en_p12.feature` · Sin el R-18 al día P12 no trae la descarga y su región no se mueve (3 filas) | `ABET-ULIMA-Front/tests/spec025/r18_declarado_en_p12.test.tsx` (Vitest) | pasa |
+| US-383 | `r18_declarado_en_p12.feature` · Sin otro pendiente el aviso del R-18 declarado trae la descarga y no manda a Mis secciones | `ABET-ULIMA-Front/tests/spec025/r18_declarado_en_p12.test.tsx` (Vitest) | pasa |
+| US-383 | `r18_declarado_en_p12.feature` · Con otro pendiente el aviso del R-18 declarado sigue llevando a Mi siguiente paso | `ABET-ULIMA-Front/tests/spec025/r18_declarado_en_p12.test.tsx` (Vitest) | pasa |
+| US-383 | `r18_declarado_en_p12.feature` · Llegando desde Mi siguiente paso se mide dónde queda la descarga del R-18 (2 filas) | `ABET-ULIMA-Front/e2e/humo_025.spec.ts` (Playwright) | pasa |
+
+SC-175 y SC-176 se midieron con capturas fuera de git. Ninguna pantalla de los cinco perfiles pasa de una marca «Ahora» ni de un Primary button. P13 de la cuenta que dicta y coordina, con todo declarado, trae «Ver el R-18 del curso 999001» y «Ver también el R-18 del curso 999002», y P7 trae un botón por tarjeta. «Descargar el R-18» queda 24 px antes del análisis por indicador, en y 574 a 1100x900 y en y 818 a 375x812, donde pide desplazar.
+
+La revisión de solo lectura de Codex (T958) dejó dos cambios, el test del celular de `humo_025.spec.ts` y la precisión de FR-347 sobre el conteo del menú, y tres pruebas más (el 403, la ruta 29 del profesor y el orden de Tab en P7). Su hallazgo de que P12 ofrece la descarga con un borrador cambiado sobre una declaración previa se sostiene sin cambio, porque por AD-341 un borrador no desactualiza el R-18 declarado y la ruta 22 entrega la declaración vigente. El juez a ciegas de siete capturas encontró los botones al R-18 sin buscar, y sus tres problemas principales (las tablas del R-18 a 375 px, la altura del menú en el celular y los textos repetidos de P7 y P12) vienen de antes de la enmienda.
+
+## Publicación del 2026-12-18 (0.21.1)
+
+La enmienda entra a `develop` con el PR #179 del Front (c8f2649), fusionado a las 18:14, y el PR #194 del Back (0c7da9e), fusionado a las 18:29, en ese orden y con `pruebas` en verde, por `herramientas_neon/publicar_0211.sh develop`. La fase `main` del mismo guion fusiona el PR #180 del Front a las 18:33 (0f966fb, tag y Release `v0.21.1` de las 18:33), y el alias de Production del Front sirve ese commit desde las 18:33. El Back sigue en la 0.21.0 (79f1ee6), porque la enmienda no cambia la API. `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"` no deja nada faltante. Los dos alias sirven `main`, `/api/cargas` responde 401 sin cookie, directo y por el Front, y el JavaScript publicado del Front trae el texto de R25-055 escrito entero (T960). La comprobación no entra con ninguna cuenta, porque Production no tiene las cuentas inventadas del humo, así que los botones al R-18 con datos se probaron solo con el humo de la 025 en la Mac.

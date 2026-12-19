@@ -6,6 +6,8 @@
 
 La entrega 1 lleva al profesor y a la coordinación que dicta a P13 «Mi siguiente paso» (`#/siguiente`), una pantalla con una sola tarjeta «Ahora», hasta dos ítems de «Después le toca», el estado de espera o el de fin. El menú suma «Mi siguiente paso» primera, con su conteo, sin quitar ninguna entrada. P2 dibuja el Camino de 4 pasos, y P3, P4 y P12 muestran la línea del documento con su paso. El Back suma `r17` y `cambios_sin_declarar` a la ruta 4 y `coordina_en_periodo_vigente` a la ruta 2, sin migración. La entrega 2 suma el registro de descargas (V1_22), el paso 4 pendiente hasta descargar y las llegadas de la coordinación del curso, de la carrera y del Director.
 
+Enmienda del 2026-12-18 (acceso al R-18). P13 suma un botón al R-18 por cada curso que la cuenta coordina en el periodo vigente y que no tiene control en pantalla (US-381), P7 suma un botón fijo al R-18 en la cabecera de cada tarjeta de curso y retira el que salía bajo el error del .zip por SO (US-382), y P12 sube la descarga del R-18 antes del análisis por indicador y quita del aviso la vuelta a «Mis secciones» (US-383). Es trabajo solo del Front, que sale como 0.21.1, y el Back recibe solo documentos (T950 a T960).
+
 ## Technical Context
 
 - **Back**: Python 3.12, FastAPI, psycopg 3, pytest y pytest-bdd, con el clúster desechable de PostgreSQL de las pruebas. La entrega 1 no toca la base, y la entrega 2 suma V1_22.
@@ -121,6 +123,8 @@ Cada texto sale de la V7 (`prototipos_navegacion/v7_siguiente_paso.html` y `prot
 | R25-051 | Paso 4 pendiente (entrega 2) | Razón «Declarado. Falta descargarlo.» y botón «Descargar el R-17 de la sección {n}» o «Descargar el R-18 del curso {curso}» | V7 `:470`, `:476`, `:513` y `:520`, con D-122 |
 | R25-052 | Motivo de un curso en «La carrera» (entrega 2) | «{curso} no puede cerrar su R-18. Falta el R-17 de la sección {n}, {causa}.», con «sin export», «con la carga rechazada», «sin el análisis», «sin declarar» o «sin profesor asignado» | V7 `:525` y `:552-569` |
 | R25-053 | Marca de la tarjeta de la carrera (entrega 2) | «Ver y descargar» | V7 `:392` |
+| R25-054 | Botón al R-18 de un curso sin control en P13 (enmienda del 2026-12-18) | «Ver el R-18 del curso {curso}» | «Ver el R-18 del curso» de P8 (`src/pantallas/ResumenCurso.tsx:66`) con el código del curso (FR-346, J-214) |
+| R25-055 | Segundo botón al R-18 en P13 (enmienda del 2026-12-18) | «Ver también el R-18 del curso {curso}» | R25-054 con «también» después del verbo, como R25-016 (FR-284 y FR-346) |
 
 ## Estimación y fecha
 
@@ -133,3 +137,4 @@ Entrega 1. Back, unas 3 h de un agente con pruebas primero; Front, unas 12 h, de
 - El conteo del menú depende de la memoria de la precarga (spec 019). Si el olvido de la ruta 4 tras el primer guardado no ocurre, el conteo quedaría viejo hasta la siguiente época. El escenario «El conteo baja al declarar» y su par del guardado lo cubren.
 - PERIODO_VIGENTE de Production no se leyó para esta spec. La medición usa el del clúster desechable, y la comprobación de Production de SC-160 lo lee sin claves.
 - Production tiene cinco cuentas COORDINADOR que dictan dentro de su alcance y ninguna PROFESOR (lectura del 2026-12-17). La prueba con profesores reales de J-203 la coordina Jefferson.
+- Cambio del 2026-12-18 (acceso al R-18). El retiro del botón bajo el error del .zip por SO (AD-476) mueve las pruebas de `tests/spec024/zip_exige_r18_en_p7.test.tsx` y los humos `e2e/humo_zip.spec.ts`, `e2e/humo_zip_por_so.spec.ts` y `e2e/humo_zip_sin_declarar.spec.ts` del Front, y la guía `docs/capacitacion/guia_quimica.md:173` lo describe. `tests/spec020/documentos.test.ts` solo coteja que cada cita de la guía exista en el código, y «Ver el R-18 del curso» sigue existiendo en la cabecera, así que una guía vieja pasaría en verde y T950 la revisa a mano. P13 calcula con el periodo vigente y P12 abre con el de la cabecera (AD-481). La comprobación de Production de T960 busca con `grep -F` un literal propio de la 0.21.1 en el JS del Front, y «Ver el R-18 del curso» ya está en el de la 0.21.0, así que «Ver también el R-18 del curso» tiene que quedar escrito entero en el código y no armado con un reemplazo. En la entrega 2, FR-305 vuelve el paso 4 del R-18 un control en pantalla, así que `cursosSinControl` lo deja fuera mientras falte descargarlo y lo devuelve tras «Hecho»; US-340 trae tarjetas de cursos de la carrera que `coordina_en_periodo_vigente` no lista y que no reciben el botón; y el fin de US-338 con «No le falta nada» convive con el bloque de FR-346 solo si el R-18 ya se descargó (nota de US-339).

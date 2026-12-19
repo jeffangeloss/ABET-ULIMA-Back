@@ -16,6 +16,12 @@
 # (FR-270), y la ayuda avisa antes de pulsar (FR-271). Los escenarios del aviso de FR-255, que se retira, se enmiendan en sitio con su
 # título nuevo, y la ayuda y los errores suman lo nuevo. Spec: FR-269 a FR-271 y SC-155.
 #
+# Enmienda del 2026-12-18 (spec 025, US-382, AD-476 y J-215). P7 suma un botón fijo «Ver el R-18 del curso» en la cabecera de cada tarjeta
+# de curso (FR-347 de la spec 025) y retira el que salía bajo el error con SIN_DECLARAR o DESACTUALIZADO, para que la tarjeta no traiga
+# dos botones al mismo destino. La salida del error (Error Recovery) es el botón de la cabecera de la misma tarjeta. Los escenarios que
+# nombraban el botón bajo el error pasan a exigir que no haya un segundo botón y que la salida sea el de la cabecera, con título nuevo, y
+# el título anterior queda en un comentario. El detail del Back no cambia. Spec: líneas fechadas de US-318, FR-269 y FR-270.
+#
 # Este archivo usa solo datos inventados, con correos del dominio reservado example.invalid.
 # - 450010 «Gestión Sostenible de Residuos», periodo 2026-2, secciones 410 y 412 con r17 listo, `so` [2, 5], cuenta
 #   coord.450010@example.invalid (fila de asignatura 450010).
@@ -130,37 +136,46 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
 
   # Antes «Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón», con un .zip guardado. Ahora la ruta
   # 19 rechaza el .zip, y el botón hacia P12 sale solo con los dos códigos que se resuelven declarando el análisis.
+  # Cambio del 2026-12-18 (spec 025, AD-476). Antes «Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del
+  # curso», con el botón bajo el error en SIN_DECLARAR y DESACTUALIZADO. Ahora ningún código suma un botón bajo el error, y la tarjeta
+  # conserva un solo «Ver el R-18 del curso», el de su cabecera.
   @spec024 @corte1 @US-318 @delegado_a_vitest
-  Esquema del escenario: Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso
+  Esquema del escenario: Con so el rechazo del R-18 muestra su motivo y la tarjeta conserva un solo botón al R-18 del curso
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     # (paso nuevo)
     Y la respuesta <estado> de la ruta 19 con so=<so>, la cabecera X-ABET-R18 <cabecera> y «<detalle>»
     Cuando la coordinación pulsa «Descargar el .zip del SO <so>»
     Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
-    # (paso nuevo)
-    Y bajo el error <boton> el botón secundario «Ver el R-18 del curso»
+    # (paso de la enmienda del 2026-12-18)
+    Y bajo el error no aparece el botón secundario «Ver el R-18 del curso»
+    # (paso de la enmienda del 2026-12-18)
+    Y la tarjeta de 450010 trae exactamente un botón «Ver el R-18 del curso», el de su cabecera
 
     Ejemplos:
-      | so | estado | cabecera       | detalle                                                                                                                                     | boton     |
-      | 2  | 409    | SIN_DECLARAR   | El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.       | aparece   |
-      | 5  | 409    | DESACTUALIZADO | El .zip del SO 5 necesita el R-18 del curso. El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.      | aparece   |
-      | 2  | 409    | R17_PENDIENTES | El .zip del SO 2 necesita el R-18 del curso. Faltan R-17 del curso en el periodo (completos 1 de 2). El R-18 se arma cuando todos están completos. | no aparece |
-      | 2  | 422    | MAS_DE_SEIS_PI | El .zip del SO 2 necesita el R-18 del curso. El curso mide 7 PI y el R-18 admite hasta 6.                                                   | no aparece |
+      | so | estado | cabecera       | detalle                                                                                                                                     |
+      | 2  | 409    | SIN_DECLARAR   | El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.       |
+      | 5  | 409    | DESACTUALIZADO | El .zip del SO 5 necesita el R-18 del curso. El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.      |
+      | 2  | 409    | R17_PENDIENTES | El .zip del SO 2 necesita el R-18 del curso. Faltan R-17 del curso en el periodo (completos 1 de 2). El R-18 se arma cuando todos están completos. |
+      | 2  | 422    | MAS_DE_SEIS_PI | El .zip del SO 2 necesita el R-18 del curso. El curso mide 7 PI y el R-18 admite hasta 6.                                                   |
 
+  # Cambio del 2026-12-18 (spec 025, AD-476). Antes «"Ver el R-18 del curso" abre P12 del curso con el periodo de P7 y se usa con el
+  # teclado», con el botón bajo el error. Ahora la salida del error es el botón de la cabecera de la misma tarjeta.
   @spec024 @corte1 @US-318 @delegado_a_vitest
-  Escenario: «Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado
+  Escenario: Tras un rechazo sin declarar la salida al R-18 es el botón de la cabecera de la tarjeta y se usa con el teclado
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta 409 de la ruta 19 con so=2, la cabecera X-ABET-R18 SIN_DECLARAR y «El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.»
-    Cuando la coordinación pulsa «Descargar el .zip del SO 2» y después, con el teclado, «Ver el R-18 del curso»
+    Cuando la coordinación pulsa «Descargar el .zip del SO 2» y después, con el teclado, el «Ver el R-18 del curso» de la cabecera de la tarjeta de 450010
     # (paso nuevo)
     Entonces P7 pide abrir P12 de la asignatura 450010, que usa el mismo periodo de la cabecera que P7
-    # (paso nuevo)
-    Y el error y el botón son del SO 2, y el botón del SO 5 no muestra nada
+    # (paso de la enmienda del 2026-12-18)
+    Y el error es del SO 2, el botón del SO 5 no muestra nada y la tarjeta no trae otro «Ver el R-18 del curso»
 
   # Antes «Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18». Un 200 sin INCLUIDO solo llega de un Back 0.18.x en
   # una vuelta atrás, y el Front nuevo no guarda ese .zip (AD-412).
+  # Cambio del 2026-12-18 (spec 025, AD-476). Antes «Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO», con la fila
+  # SIN_DECLARAR que ofrecía «Ver el R-18 del curso» bajo el error. Ahora ninguna fila suma un segundo botón al R-18.
   @spec024 @corte1 @US-318 @delegado_a_vitest
-  Esquema del escenario: Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO
+  Esquema del escenario: Con so P7 guarda solo un 200 con INCLUIDO y no suma un segundo botón al R-18 del curso
     Dado la respuesta de la ruta 17 con la 410 y la 412 de 450010 con r17 listo y so [2, 5] en las dos
     Y la respuesta de la ruta 19 con so=2, un .zip y la cabecera X-ABET-R18 <cabecera>
     Cuando la coordinación pulsa «Descargar el .zip del SO 2»
@@ -170,8 +185,8 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Ejemplos:
       | cabecera     | resultado                                                                                                                                                                                             |
       | INCLUIDO     | guarda el .zip y no muestra ningún error junto al botón                                                                                                                                               |
-      | SIN_DECLARAR | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y ofrece «Ver el R-18 del curso»              |
-      | (ausente)    | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y no ofrece «Ver el R-18 del curso»           |
+      | SIN_DECLARAR | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y la tarjeta trae un solo «Ver el R-18 del curso», el de su cabecera |
+      | (ausente)    | no guarda ningún archivo, muestra «El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y la tarjeta trae un solo «Ver el R-18 del curso», el de su cabecera |
 
   # ---------------------------------------------------------------------------------------------------------------
   # Los errores (FR-254)
@@ -185,7 +200,8 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     Entonces P7 muestra ese detalle junto al botón y no guarda ningún archivo
     # (paso nuevo)
     Y el botón «Descargar el .zip del SO 2» vuelve a habilitarse con su texto
-    # (paso de la enmienda del 2026-12-15, FR-269) sin X-ABET-R18 no hay botón hacia P12
+    # (paso de la enmienda del 2026-12-15, FR-269) sin X-ABET-R18 no hay botón hacia P12. Desde la enmienda del 2026-12-18 ningún código
+    # suma ese botón bajo el error, y el de la cabecera de la tarjeta sigue en su lugar.
     Y bajo el error no aparece el botón secundario «Ver el R-18 del curso»
 
     Ejemplos:
@@ -258,4 +274,5 @@ Característica: P7 ofrece un .zip por SO y dice dónde subirlo
     # (paso nuevo)
     Entonces P7 muestra «El .zip del SO 4 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» y el navegador no guarda ningún archivo
     # (paso nuevo)
-    Y «Ver el R-18 del curso» abre P12 con el título «R-18 del curso»
+    # (paso de la enmienda del 2026-12-18) el botón es el de la cabecera de la tarjeta, el único de la tarjeta
+    Y el «Ver el R-18 del curso» de la cabecera de la tarjeta de 999001 abre P12 con el título «R-18 del curso»
