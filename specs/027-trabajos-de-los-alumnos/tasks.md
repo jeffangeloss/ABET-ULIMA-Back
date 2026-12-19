@@ -58,8 +58,8 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T930 [Back] [Front] Después de los PR de la spec 026, merge de `develop` en cada rama sin cambiar nada del tablero, suites completas y PR en el orden de AD-468 · 0,5 d
 - [x] T931 [Base] V1_23 en la rama develop de Neon desde `ssh windows-worker`, con `herramientas_neon/migrar_023.sh` fuera del repo, y Q27 en 0 · 0,2 d
-- [x] T932 [Back] Guion `db/datos/plantilla_trabajos_450046_2026_2.sql` de AD-475 y su prueba en el clúster desechable, vista fallar antes del guion. La plantilla vigente de una sección de 450046 en 2026-2 trae solo «Paper», la de 450046 en otro periodo sigue siendo la general, y el guion corrido dos veces deja una sola plantilla con una sola pieza. Otras dos corridas parten de una versión 1 del par con otra pieza y de una versión 2 que ya manda, y exigen el error y ningún cambio. Suma la Verification fechada de BR-TRABAJOS-03 · 0,2 d · 2026-12-18 00:11
-- [ ] T933 [Base] El guion de T932 en la rama develop de Neon desde `ssh windows-worker`, con la marca `abet.entorno=preview` comprobada antes y después, 0 secciones de 450046 en 2026-2 con una revisión en la lectura previa (AD-475) y la lectura de la plantilla vigente de 450046 en 2026-2 · 0,1 d
+- [x] T932 [Back] Guion `db/datos/plantilla_trabajos_450046_2026_2.sql` de AD-475 y su prueba en el clúster desechable, vista fallar antes del guion. La plantilla vigente de una sección de 450046 en 2026-2 trae solo «Paper», la de 450046 en otro periodo sigue siendo la general, y el guion corrido dos veces deja una sola plantilla con una sola pieza. Otras dos corridas parten de una versión 1 del par con otra pieza y de una versión 2 que ya manda, y exigen el error y ningún cambio. Suma la Verification fechada de BR-TRABAJOS-03 · 0,2 d · 2026-12-19 00:11
+- [x] T933 [Base] El guion de T932 en la rama develop de Neon desde `ssh windows-worker`, con la marca `abet.entorno=preview` comprobada antes y después, 0 secciones de 450046 en 2026-2 con una revisión en la lectura previa (AD-475) y la lectura de la plantilla vigente de 450046 en 2026-2 · 0,1 d · 2026-12-19 00:43
 
 ## Fase 7 · Publicación
 
