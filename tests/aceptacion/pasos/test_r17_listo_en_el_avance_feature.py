@@ -247,8 +247,8 @@ def _claves_cerradas(ctx: Escenario) -> None:
     secciones = _cuerpo(ctx)["secciones"]
     assert len(secciones) == 4
     for seccion in secciones:
-        # Spec 024 (BR-AVANCE-07, FR-252): la clave aditiva `so` suma a las de BR-AVANCE-04 y r17.
-        assert set(seccion) == CLAVES_DE_SECCION | {"so"}, sorted(seccion)
+        # Spec 024 (BR-AVANCE-07, FR-252) suma `so` y la spec 027 (AD-465) suma `trabajos` a las de BR-AVANCE-04 y r17.
+        assert set(seccion) == CLAVES_DE_SECCION | {"so", "trabajos"}, sorted(seccion)
         assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
         assert isinstance(seccion["r17"]["listo"], bool)
     assert set(_cuerpo(ctx)) == {"periodo", "conteo", "secciones"}

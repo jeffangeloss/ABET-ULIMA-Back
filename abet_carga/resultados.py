@@ -300,6 +300,17 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
 
 # Filas del tablero, ruta 28 (spec 011, US-187 y US-189, BR-RESULTADOS-16 a BR-RESULTADOS-18)
 
+# La unión de un PI con las competencias de su SO que la asignatura de la sección tiene en abet.asignatura_competencia, en el catálogo vigente
+# de la carrera de la carga. La comparten el tablero (ruta 28) y los estadíos de la ruta 32 (spec 027, AD-469), que esperan en el FROM los alias
+# vig (catalogo_vigencia), p (pi de esa versión) y s (seccion), y exponen cs, co y ac.
+_COMPETENCIAS_DEL_PI = """                 JOIN abet.competencia_so cs ON cs.so_id = p.so_id
+                 JOIN abet.competencia co ON co.competencia_id = cs.competencia_id
+                                         AND co.catalogo_version_id = vig.catalogo_version_id
+                 JOIN abet.asignatura_competencia ac ON ac.competencia_id = co.competencia_id
+                                                    AND ac.catalogo_version_id = vig.catalogo_version_id
+                                                    AND ac.asignatura_id = s.asignatura_id
+"""
+
 # Una fila por carga PUBLICADA y PI de las secciones dadas, de la vista del R-17, con la competencia y el estadío de la
 # carrera de la carga. Las competencias de la fila son las del catálogo vigente de esa carrera en el periodo de la sección
 # cuyo SO incluye el del PI y que la asignatura tiene en abet.asignatura_competencia, en orden de código, y la lista queda
@@ -314,7 +325,7 @@ def cursos_con_plan(conexion: Connection[Any], secciones: Sequence[int]) -> list
 # abet.competencia_so de esa versión de catálogo, ascendentes, y cada fila suma la descripción del SO de la fila en la misma
 # versión. Una competencia sin fila en competencia_so no entra a la lista, porque el filtro por el SO del PI la excluye, así
 # que `so` nunca sale vacío con esta consulta, y el COALESCE solo guarda el contrato si el filtro cambia.
-_FILAS_DEL_TABLERO = """
+_FILAS_DEL_TABLERO = f"""
 SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2, v.n_nivel_3, v.n_nivel_4,
        v.n_esperado_o_superior, v.n_sin_evidencia, v.n_total, v.meta_logro_pct, v.nivel_esperado, v.provisional,
        COALESCE((SELECT json_agg(json_build_object(
@@ -328,13 +339,7 @@ SELECT c.seccion_id, ca.codigo AS carrera, v.so, v.pi, v.n_nivel_1, v.n_nivel_2,
                               ORDER BY co.codigo)
                  FROM abet.catalogo_vigencia vig
                  JOIN abet.pi p ON p.catalogo_version_id = vig.catalogo_version_id AND p.codigo = v.pi
-                 JOIN abet.competencia_so cs ON cs.so_id = p.so_id
-                 JOIN abet.competencia co ON co.competencia_id = cs.competencia_id
-                                         AND co.catalogo_version_id = vig.catalogo_version_id
-                 JOIN abet.asignatura_competencia ac ON ac.competencia_id = co.competencia_id
-                                                    AND ac.catalogo_version_id = vig.catalogo_version_id
-                                                    AND ac.asignatura_id = s.asignatura_id
-                 WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias,
+{_COMPETENCIAS_DEL_PI}                 WHERE vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id), '[]'::json) AS competencias,
        vf.catalogo_version_id, sf.descripcion AS so_descripcion, pf.descripcion AS pi_descripcion
 FROM abet.carga c
 JOIN abet.seccion s    ON s.seccion_id = c.seccion_id
@@ -346,6 +351,16 @@ LEFT JOIN abet.pi pf ON pf.catalogo_version_id = vf.catalogo_version_id AND pf.c
 WHERE c.seccion_id = ANY(CAST(%(secciones)s AS int[])) AND c.estado = 'PUBLICADA'
   AND (CAST(%(carrera)s AS text) IS NULL OR ca.codigo = %(carrera)s)
 LIMIT %(limite)s
+"""
+# Los estadíos distintos de cada PI de la carga (spec 027, AD-469). Mismo catálogo vigente y misma unión que el tablero.
+_ESTADIOS_DE_LA_CARGA = f"""
+SELECT p.codigo AS pi, array_agg(DISTINCT ac.estadio ORDER BY ac.estadio) AS estadios
+FROM abet.carga c
+JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+JOIN abet.catalogo_vigencia vig ON vig.periodo_id = s.periodo_id AND vig.carrera_id = c.carrera_id
+JOIN abet.pi p ON p.catalogo_version_id = vig.catalogo_version_id
+{_COMPETENCIAS_DEL_PI}WHERE c.carga_id = %s
+GROUP BY p.codigo
 """
 _CARRERAS_POR_CODIGO = """
 SELECT codigo, nombre FROM abet.carrera WHERE codigo = ANY(CAST(%(codigos)s AS text[])) ORDER BY codigo
@@ -431,3 +446,16 @@ def carreras_de_las_cargas(conexion: Connection[Any], secciones: Sequence[int]) 
 def orden_de_pi(codigo: str) -> tuple[int, int]:
     so, numero = codigo.split(".")
     return int(so), int(numero)
+
+
+def estadios_de_la_carga(conexion: Connection[Any], carga_id: int) -> dict[str, str]:
+    """El estadío de cada PI de la carga en la malla, con la misma unión del tablero, y solo para el PI que tiene uno claro.
+
+    Un PI sale con INICIAL, REFUERZO o LOGRADO cuando todas las competencias de su SO que la asignatura de la sección tiene en
+    abet.asignatura_competencia, en el catálogo vigente de la carrera de la carga en el periodo, coinciden en un estadío. Un PI sin
+    ninguna fila (la carrera sin mapeo, como IND-2026, D-60) o con más de un estadío distinto no sale en el resultado, y quien llama
+    lo lee como None. Se llama dentro de la transacción de la ruta 32 y no escribe.
+    """
+    with conexion.cursor(row_factory=dict_row) as cursor:
+        filas = cursor.execute(_ESTADIOS_DE_LA_CARGA, (carga_id,)).fetchall()
+    return {str(f["pi"]): str(f["estadios"][0]) for f in filas if len(f["estadios"]) == 1}

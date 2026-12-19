@@ -1244,3 +1244,90 @@ def coordinar_en_026(conexion: psycopg.Connection, correo: str, *asignaturas: st
 
 
 # --- fin del bloque de la spec 026 ---
+
+
+# --- Spec 027 (T871, «Trabajos de los alumnos»). La 410 con 13 filas y 11 aceptadas, la 412 anterior a la regla 3 y la coordinación que dicta ---
+
+PIS_027 = ("5.1", "5.2", "5.3")
+CORREO_VARIAS_027 = "docente.varias@example.invalid"
+# Una cuenta COORDINADOR del alcance de la carrera AMB con fila en acceso.docente_seccion de la 410, y otra que lee la misma carrera sin
+# esa fila (la de los datos de 2026-2, COORDINACION). La primera es como un profesor en esa sola sección (BR-ACCESO-17).
+COORDINACION_QUE_DICTA_027 = "coordinacion.dicta.027@example.invalid"
+
+
+def niveles_027(posicion: int) -> tuple[int, int, int]:
+    """Niveles de la alumna número `posicion` (desde 0) en 5.1, 5.2 y 5.3, distintos por celda para que ninguna columna se confunda."""
+    return tuple((posicion + 2 * pi) % 4 + 1 for pi in range(3))  # type: ignore[return-value]
+
+
+def codigos_410_027() -> list[str]:
+    """Los 11 códigos aceptados de la 410, de 99000001 a 99000011, en el orden de sus filas."""
+    return [str(99000001 + i) for i in range(11)]
+
+
+def publicar_410_de_13_filas_027(conexion: psycopg.Connection) -> int:
+    """Reemplaza la carga de la 410 por una de 13 filas de datos, 11 aceptadas y 2 rechazadas, y devuelve su carga_id.
+
+    Las aceptadas son 99000001 a 99000011 con los niveles de niveles_027(), en las filas 2 a 12. Las rechazadas son la fila 13, con un
+    nivel fuera de escala en 5.1, y la fila 14, con un código inválido, que no dejan ningún alumno ni medición (FR-325 y US-362).
+    La carga anterior, si la sección la tiene (la de los datos sintéticos), pasa a REEMPLAZADA, como en un reemplazo real.
+    """
+    fila = conexion.execute(
+        "SELECT c.carga_id FROM abet.carga c WHERE c.seccion_id = %s AND c.estado = 'PUBLICADA'", (seccion(conexion, "450002", "410"),)
+    ).fetchone()
+    anterior = None if fila is None else int(fila[0])
+    filas = [Fila(2 + i, codigo, niveles_027(i)) for i, codigo in enumerate(codigos_410_027())]
+    return publicar(
+        conexion, asignatura="450002", numero="410", pis=PIS_027, filas=filas, nombre_archivo="trabajos_027_410.xlsx",
+        hoja=HOJA_410, reemplaza=anterior, rechazos_de_fila=[(13, "5.1", "NIVEL_FUERA_DE_ESCALA"), (14, None, "CODIGO_INVALIDO")])
+
+
+def publicar_412_anterior_a_la_regla_3_027(conexion: psycopg.Connection) -> int:
+    """Carga PUBLICADA de la 412 de 450002 con celdas vacías, como las anteriores a la regla 3 (US-363).
+
+    99000005 tiene los tres niveles, 99000006 tiene nivel en 5.1 y 5.2 y SIN_EVIDENCIA en 5.3, y 99000007 tiene SIN_EVIDENCIA en los tres.
+    Solo los dos primeros son evaluados. La sube la cuenta que dicta la 412 en los datos de varias secciones.
+    """
+    filas = [Fila(2, "99000005", (2, 3, 4)), Fila(3, "99000006", (3, 4, None)), Fila(4, "99000007", (None, None, None))]
+    return publicar(conexion, asignatura="450002", numero="412", pis=PIS_027, filas=filas,
+                    nombre_archivo="trabajos_027_412.xlsx", subida_por=CORREO_VARIAS_027)
+
+
+def coordinacion_que_dicta_027(conexion: psycopg.Connection) -> int:
+    """Cuenta COORDINADOR inventada con el alcance de la carrera AMB y fila en docente_seccion de la 410, y devuelve su usuario_id."""
+    usuario_id = int(uno(conexion, "INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, 'COORDINADOR') RETURNING usuario_id",
+                         (COORDINACION_QUE_DICTA_027,)))
+    conexion.execute("INSERT INTO acceso.coordinacion_alcance (usuario_id, carrera_id) SELECT %s, carrera_id FROM abet.carrera"
+                     " WHERE codigo = 'AMB'", (usuario_id,))
+    conexion.execute("INSERT INTO acceso.docente_seccion (usuario_id, seccion_id) VALUES (%s, %s)",
+                     (usuario_id, seccion(conexion, "450002", "410")))
+    return usuario_id
+
+
+def plantilla_de_prueba_027(conexion: psycopg.Connection, *, version: int = 1, asignatura: str = "450002", periodo: str | None = PERIODO) -> int:
+    """Plantilla de prueba del curso en el periodo (o sin periodo, con None): 1 «Trabajo» obligatoria y 2 «Bitácora» no obligatoria.
+
+    La plantilla general trae una sola pieza desde la enmienda del 2026-12-18 (AD-471), así que las pruebas que necesitan dos piezas
+    arman esta, que es más específica y pasa a ser la vigente del curso. Devuelve su plantilla_id.
+    """
+    plantilla_id = int(uno(conexion, "INSERT INTO abet.plantilla_trabajos (asignatura_id, periodo_id, version)"
+                                     " SELECT a.asignatura_id, p.periodo_id, %s FROM abet.asignatura a"
+                                     " LEFT JOIN abet.periodo p ON p.codigo = %s WHERE a.codigo = %s RETURNING plantilla_id",
+                           (version, periodo, asignatura)))
+    conexion.execute("INSERT INTO abet.pieza_plantilla (plantilla_id, orden, pieza, rotulo, tipos, obligatoria, modo) VALUES"
+                     " (%s, 1, 'Trabajo', 'Trabajo', ARRAY['pdf', 'doc', 'docx'], true, 'LIBRE'),"
+                     " (%s, 2, 'Bitacora', 'Bitácora', ARRAY['pdf'], false, 'LIBRE')", (plantilla_id, plantilla_id))
+    return plantilla_id
+
+
+def sembrar_trabajos_027(conexion: psycopg.Connection) -> dict[str, int]:
+    """La 410 de 13 filas, la 412 anterior a la regla 3 y la coordinación que dicta, sobre la base de los datos de 2026-2 y de varias secciones.
+
+    Devuelve los carga_id de la 410 y la 412 y el usuario_id de la coordinación que dicta. La 410 ya trae su carga de los datos
+    sintéticos, que esta función reemplaza, así que se corre una sola vez por base.
+    """
+    return {"410": publicar_410_de_13_filas_027(conexion), "412": publicar_412_anterior_a_la_regla_3_027(conexion),
+            "coordinacion": coordinacion_que_dicta_027(conexion)}
+
+
+# --- fin del bloque de la spec 027 ---

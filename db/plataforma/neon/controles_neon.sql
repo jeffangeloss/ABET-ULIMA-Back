@@ -1,4 +1,4 @@
--- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017, Q24 desde la spec 018 y Q26 desde la spec 022 para la base de
+-- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017, Q24 desde la spec 018 y Q26 desde la spec 022 y Q27 desde la spec 027 para la base de
 -- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008, FR-018 y FR-023 de la spec 016, FR-057 de la spec 017, FR-077 de la spec 018 y FR-158 de la spec 022). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
 -- db/pruebas/correr_pruebas.sh comprueba que no se aparten de ellas. Cada consulta debe devolver 0 filas.
 -- Se corre con el usuario abet_respaldo, de solo lectura, y la conexión directa, en cada rama de Neon.
@@ -16,8 +16,10 @@
 -- o anterior se omite sin error. Q24 devuelve el usuario_id y el motivo, nunca un correo ni un hash. Q25 es informativa, como Q15 de pruebas.sql: cuenta
 -- las contraseñas de personas reales que ningún enlace reemplazó, no entra en la suma de ceros y corre con Q24. Q26 lee las cinco tablas del análisis del curso de V1_19 y corre solo si la base
 -- ya las tiene, así que en una base de V1_18 o anterior se omite sin error («Q26 espera a V1_19»). Q26 devuelve la tabla, el periodo_id, el asignatura_id y un motivo (R18_DECLARACION_SIN_FOTO,
--- R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Al final informa si las veinticuatro consultas
--- de ceros devuelven 0 filas, con Q22, Q23, Q24 y Q26 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
+-- R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Q27 lee las cuatro tablas de los trabajos de los alumnos de V1_23 y corre solo si la base ya las tiene, así que en una base de V1_22 o anterior se omite sin error
+-- («Q27 espera a V1_23»). Q27 devuelve la tabla, un identificador interno y un motivo (REVISION_EVALUADOS_DISTINTOS, REVISION_DE_CARGA_NO_PUBLICADA, REVISION_SIN_CUENTA_DE_PIEZA,
+-- COLUMNA_DE_ALUMNO), nunca un código de alumno. Al final informa si las veinticinco consultas
+-- de ceros devuelven 0 filas, con Q22, Q23, Q24, Q26 y Q27 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24, Q26 y Q27 desde V1_23, Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
 -- Q01 a Q14 y Q16 a Q23 con V1_17 pero sin V1_18, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
 -- si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra
@@ -239,10 +241,39 @@ SELECT to_regclass('abet.r18_declaracion') IS NOT NULL AS con_v1_19 \gset
 \set q26 0
 \endif
 
-SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26) = 0
+SELECT to_regclass('abet.revision_trabajos') IS NOT NULL AS con_v1_23 \gset
+\if :con_v1_23
+\echo 'Q27. Revisión de trabajos de los alumnos imposible: evaluados que no son los de su carga, carga que no está publicada ni reemplazada, pieza sin su cuenta, o columna de alumno, de grupo, de nombre o de correo en las cuatro tablas (spec 027).'
+ SELECT 'revision_trabajos' AS tabla, r.revision_id AS id, 'REVISION_EVALUADOS_DISTINTOS' AS motivo
+ FROM abet.revision_trabajos r
+ WHERE r.evaluados <> (SELECT count(DISTINCT m.estudiante_id) FROM abet.medicion m
+                       WHERE m.carga_id = r.carga_id AND m.estado_evidencia = 'CALIFICADO')
+ UNION ALL
+ SELECT 'revision_trabajos', r.revision_id, 'REVISION_DE_CARGA_NO_PUBLICADA'
+ FROM abet.revision_trabajos r JOIN abet.carga c ON c.carga_id = r.carga_id
+ WHERE c.estado NOT IN ('PUBLICADA', 'REEMPLAZADA')
+ UNION ALL
+ SELECT 'revision_trabajos', r.revision_id, 'REVISION_SIN_CUENTA_DE_PIEZA'
+ FROM abet.revision_trabajos r JOIN abet.pieza_plantilla pp ON pp.plantilla_id = r.plantilla_id
+ WHERE NOT EXISTS (SELECT 1 FROM abet.revision_trabajos_pieza rp WHERE rp.revision_id = r.revision_id AND rp.orden = pp.orden)
+ UNION ALL
+ SELECT c.relname::text, a.attnum::integer, 'COLUMNA_DE_ALUMNO'
+ FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE n.nspname = 'abet'
+   AND c.relname IN ('plantilla_trabajos', 'pieza_plantilla', 'revision_trabajos', 'revision_trabajos_pieza')
+   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|alumno|codigo|grupo|nombre|correo|archivo|huella)';
+\set q27 :ROW_COUNT
+\else
+\echo 'Q27 espera a V1_23 (spec 027), que esta base todavía no tiene.'
+\set q27 0
+\endif
+
+SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26 + :q27) = 0
        AS controles_en_cero \gset
 \if :controles_en_cero
-    \if :con_v1_19
+    \if :con_v1_23
+        \echo 'RESULTADO: Q01 a Q14, Q16 a Q24, Q26 y Q27 devuelven 0 filas.'
+    \elif :con_v1_19
         \echo 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 devuelven 0 filas.'
     \elif :con_v1_18
         \echo 'RESULTADO: Q01 a Q14 y Q16 a Q24 devuelven 0 filas.'

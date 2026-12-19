@@ -40,6 +40,26 @@ ORDER BY p.numero, p.codigo, p.pi_id, r.nivel
 """
 
 
+_DESCRIPTORES = """
+SELECT pi_id, nivel, descriptor
+FROM abet.rubrica_nivel
+WHERE pi_id = ANY(%s)
+ORDER BY pi_id, nivel
+"""
+
+
+def descriptores_de(conexion: psycopg.Connection[Any], pi_ids: list[int]) -> dict[int, list[tuple[int, str]]]:
+    """Los descriptores de la rúbrica general de cada pi_id, como (nivel, descriptor) en orden de nivel, y [] para el que no tiene filas.
+
+    La ruta 32 de la spec 027 pasa los pi_id del plan de la carga (abet_carga/r17.plan_de_la_carga), así que un PI homónimo de otra
+    carrera, que tiene otro pi_id, no aporta nada. Lee con la conexión y la transacción de quien llama y no escribe.
+    """
+    por_pi: dict[int, list[tuple[int, str]]] = {pi_id: [] for pi_id in pi_ids}
+    for pi_id, nivel, descriptor in conexion.execute(_DESCRIPTORES, (list(pi_ids),)).fetchall():
+        por_pi[int(pi_id)].append((int(nivel), str(descriptor)))
+    return por_pi
+
+
 def nombre_del_archivo(asignatura: str, periodo: str, so: int) -> str:
     """RUBRICA_{asignatura}_{periodo}_SO{n}.xlsx. ck_asignatura_codigo y ck_periodo_codigo dejan solo cifras y guiones."""
     return f"RUBRICA_{asignatura}_{periodo}_SO{so}.xlsx"

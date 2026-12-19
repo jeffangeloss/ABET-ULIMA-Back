@@ -166,7 +166,7 @@ ORDER BY so, CAST(split_part(pi, '.', 2) AS smallint)
 """
 
 _PLAN = """
-SELECT p.codigo, p.descripcion, i.nombre AS instrumento, pm.descripcion_instrumento
+SELECT p.pi_id, p.codigo, p.descripcion, i.nombre AS instrumento, pm.descripcion_instrumento
 FROM abet.carga c
 JOIN abet.seccion s        ON s.seccion_id = c.seccion_id
 JOIN abet.plan_medicion pm ON pm.periodo_id = s.periodo_id AND pm.asignatura_id = s.asignatura_id
@@ -348,7 +348,7 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
         raise SoNoMedido(so)
     mediciones = _leer(conexion, _MEDICIONES, carga_id, so, so)
     recuadros = _recuadros(conexion, carga_id, so) if exigir_declaracion else None
-    plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
+    plan = {detalle["codigo"]: detalle for detalle in plan_de_la_carga(conexion, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
     [carrera] = _leer(conexion, _CARRERA, carga_id)
     profesores = _profesores(conexion, carga_id)
@@ -360,6 +360,14 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
     contenido = forma_r18.reinyectar_forma(salida.getvalue(), fragmento=forma_r18.FRAGMENTO_R17, hoja=forma_r18.HOJA_R17)
     ruta.write_bytes(contenido)
     return ruta
+
+
+def plan_de_la_carga(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]]:
+    """Los PI del plan de la carga, de su carrera y su periodo, con pi_id, codigo, descripcion, instrumento y descripcion_instrumento.
+
+    Es la consulta del bloque I del R-17, que la ruta 32 de la spec 027 reusa para que sus PI digan lo mismo que el R-17 de la misma carga.
+    """
+    return _leer(conexion, _PLAN, carga_id)
 
 
 def _leer(conexion: psycopg.Connection, consulta: str, *parametros: object) -> list[dict[str, Any]]:

@@ -48,6 +48,9 @@
 #   capturas          Ninguna captura, video, traza ni informe de Playwright.
 #   tabla maestra     Ningún archivo tabular (.csv, .tsv, .txt, .dat, .psv, .tab, .xlsx, .xlsm) cuyo encabezado
 #                     traiga «CÓDIGO DEL ESTUDIANTE» y «CALIFICACIÓN», con cualquier nombre y en cualquier carpeta.
+#   documentos        Ningún .pdf, .doc, .docx, .zip, .jpg, .png, .mp4 ni .mov fuera de tests/ y de e2e/, con la sola excepción de
+#                     plantillas/R017_logotipo.png en su ruta exacta (spec 027, FR-329), porque los trabajos de los alumnos son
+#                     archivos de personas y no entran a git. Los .xlsx fuera de tests/datos_inventados/ los sigue rechazando la regla 1.
 #   tarjetas          Ninguna tarjeta de profesor (un archivo tarjeta_*, tarjetas.* o dentro de tarjetas/), que
 #                     vive fuera de los repositorios.
 #
@@ -246,6 +249,19 @@ while IFS= read -r f; do
 done <<EOF
 $(printf '%s\n' "$ARCHIVOS" | grep -Ei '(^|/)tarjetas?([_ .-][^/]*)?$|(^|/)tarjetas/' \
   | grep -Evi '\.(ts|tsx|js|jsx|mjs|cjs|py|sh|css|sql|feature)$' || true)
+EOF
+
+# Documentos de la spec 027 (FR-329). Fuera de tests/ y e2e/, ningún documento, video ni imagen, salvo el logotipo del R-17 en su
+# ruta exacta. La extensión se reconoce con cualquier mayúscula, y el mensaje nombra el archivo y la regla, nunca su contenido.
+LOGOTIPO_R17="plantillas/R017_logotipo.png"
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  case "$f" in
+    tests/* | e2e/* | "$LOGOTIPO_R17") ;;
+    *) falla "$f: documento fuera de tests/ y e2e/ (regla de los documentos)" ;;
+  esac
+done <<EOF
+$(printf '%s\n' "$ARCHIVOS" | grep -Ei '\.(pdf|doc|docx|zip|jpg|png|mp4|mov)$' || true)
 EOF
 
 # 1. Planillas, exports y respaldos fuera de la carpeta de datos inventados. Las plantillas del R-17

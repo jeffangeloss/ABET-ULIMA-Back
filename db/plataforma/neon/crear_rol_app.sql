@@ -37,12 +37,15 @@
 --            version, actualizado_en y actualizado_por en r18_borrador; INSERT de periodo_id, asignatura_id, pi_id, causa y accion y
 --            UPDATE de causa y accion en r18_borrador_pi; INSERT de tabla completa en las tres tablas de la declaración, que el rol no
 --            corrige ni borra. La identidad de r18_declaracion no pide permiso sobre su secuencia, como la de mejora_declaracion.
+--   trabajos de los alumnos  desde V1_23 (spec 027, US-364 y US-365, FR-324), SELECT de plantilla_trabajos, pieza_plantilla,
+--            revision_trabajos y revision_trabajos_pieza; INSERT por columnas, sin guardada_en ni los identificadores, solo en las dos
+--            tablas de revisión. La aplicación no escribe plantillas, ni actualiza, ni borra, ni vacía ninguna de las cuatro.
 --   activación  desde V1_18 (spec 018, US-160), EXECUTE de acceso.consultar_enlace(text) y acceso.activar_cuenta(text, text),
 --            dos funciones SECURITY DEFINER del dueño que leen acceso.enlace_activacion y escriben acceso.credencial, que el rol
 --            no lee ni escribe por su cuenta: sin SELECT, INSERT ni UPDATE sobre la tabla de enlaces y sin INSERT ni UPDATE sobre
 --            la credencial. Son las únicas funciones del esquema acceso que el rol ejecuta, y PUBLIC no ejecuta ninguna función
 --            SECURITY DEFINER de abet ni de acceso (V1_18 revoca ese EXECUTE y la comprobación final lo exige).
--- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15 ni en las cinco de V1_19, no escribe conjunto_reglas, parametro_valor, catalogo_*,
+-- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19 ni las cuatro de V1_23, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Tampoco toca acceso.codigo_acceso, que
 -- llega con el corte 2, cuando T083 le suma SELECT, INSERT y el UPDATE de intentos y usado_en.
@@ -175,6 +178,18 @@ SELECT format('GRANT INSERT (categorias_causa, categorias_accion), UPDATE (categ
 WHERE EXISTS (SELECT 1 FROM pg_attribute
               WHERE attrelid = to_regclass('abet.r18_borrador_pi') AND attname = 'categorias_causa' AND NOT attisdropped) \gexec
 
+-- Desde V1_23 (spec 027, US-364 y US-365), la aplicación lee las plantillas de trabajos y sus piezas, que solo carga el dueño, e inserta
+-- las revisiones por columnas exactas, sin DELETE ni UPDATE. guardada_en toma now() por defecto, y revision_id es una identidad. En una
+-- base anterior a V1_23 las tablas no existen y las órdenes no corren.
+SELECT orden FROM (VALUES
+    (format('GRANT SELECT ON abet.plantilla_trabajos, abet.pieza_plantilla, abet.revision_trabajos, '
+            'abet.revision_trabajos_pieza TO %I', :'rol_app')),
+    (format('GRANT INSERT (carga_id, plantilla_id, evaluados, ligados, trabajos, completa, guardada_por) '
+            'ON abet.revision_trabajos TO %I', :'rol_app')),
+    (format('GRANT INSERT (revision_id, plantilla_id, orden, cuenta) ON abet.revision_trabajos_pieza TO %I', :'rol_app'))
+) AS t (orden)
+WHERE to_regclass('abet.revision_trabajos') IS NOT NULL \gexec
+
 -- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
 -- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
 SELECT format('GRANT EXECUTE ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) TO %I', :'rol_app')
@@ -196,6 +211,8 @@ DECLARE
     -- Desde V1_19_1, el borrador del curso suma las dos listas de categorías a las listas exactas.
     v_r18c   boolean := EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('abet.r18_borrador_pi')
                                 AND attname = 'categorias_causa' AND NOT attisdropped);
+    -- Desde V1_23, las cuatro tablas de trabajos suman SELECT y las dos de revisión suman INSERT por columnas, solo en una base que las tiene.
+    v_trab   boolean := to_regclass('abet.revision_trabajos') IS NOT NULL;
     -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
     v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
@@ -264,8 +281,14 @@ BEGIN
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
                                 || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
                                         || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
+                                || (CASE WHEN v_trab THEN 'abet.revision_trabajos.carga_id,abet.revision_trabajos.plantilla_id,'
+                                        || 'abet.revision_trabajos.evaluados,abet.revision_trabajos.ligados,'
+                                        || 'abet.revision_trabajos.trabajos,abet.revision_trabajos.completa,'
+                                        || 'abet.revision_trabajos.guardada_por,abet.revision_trabajos_pieza.revision_id,'
+                                        || 'abet.revision_trabajos_pieza.plantilla_id,abet.revision_trabajos_pieza.orden,'
+                                        || 'abet.revision_trabajos_pieza.cuenta,' ELSE '' END)
                                 || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
-        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
+        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido y las de los borradores de V1_15 y V1_19 y de las revisiones de V1_23 (%)', v_rol, v_texto;
     END IF;
     SELECT string_agg(n.nspname || '.' || c.relname || '.' || a.attname, ',' ORDER BY n.nspname, c.relname, a.attnum)
       INTO v_texto
@@ -331,6 +354,12 @@ BEGIN
                   OR NOT has_table_privilege(v_rol, 'abet.r18_declaracion_pi', 'SELECT')
                   OR NOT has_table_privilege(v_rol, 'abet.r18_declaracion_seccion', 'SELECT')) THEN
         RAISE EXCEPTION 'El rol % no lee las cinco tablas del análisis del curso (V1_19)', v_rol;
+    END IF;
+    IF v_trab AND (NOT has_table_privilege(v_rol, 'abet.plantilla_trabajos', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'abet.pieza_plantilla', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'abet.revision_trabajos', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'abet.revision_trabajos_pieza', 'SELECT')) THEN
+        RAISE EXCEPTION 'El rol % no lee las cuatro tablas de los trabajos de los alumnos (V1_23)', v_rol;
     END IF;
     IF NOT has_table_privilege(v_rol, 'abet.v_r17_por_pi', 'SELECT')
        OR NOT has_table_privilege(v_rol, 'abet.v_tabla_maestra_pi', 'SELECT')

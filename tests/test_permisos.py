@@ -368,3 +368,35 @@ def test_spec_026_puede_ver_avance_sigue_cerrado_al_profesor(conexion: psycopg.C
     profesor, coordinacion = _usuario(conexion, DOCENTE_410), _usuario(conexion, COORDINACION)
     assert not permisos.puede_ver_avance(conexion, profesor)
     assert permisos.puede_ver_avance(conexion, coordinacion)
+
+
+# Spec 027 (T867, AD-455). puede_ver_evaluados() tiene el alcance de puede_subir() y no el de puede_leer().
+
+def test_spec_027_puede_ver_evaluados_es_del_profesor_asignado_y_de_la_coordinacion_que_dicta(
+    conexion: psycopg.Connection, dicta: dict[str, int]
+) -> None:
+    ids = _secciones(conexion)
+    propia, ajena = ids[("450002", "410")], ids[("450002", "411")]
+    docente_410 = _usuario(conexion, DOCENTE_410)
+    assert permisos.puede_ver_evaluados(conexion, docente_410, propia)
+    assert not permisos.puede_ver_evaluados(conexion, docente_410, ajena)
+    # La coordinación con fila en la sección y dentro de su alcance los ve, y en la otra sección de su alcance no.
+    assert permisos.puede_ver_evaluados(conexion, dicta[DIRECCION], propia)
+    assert not permisos.puede_ver_evaluados(conexion, dicta[DIRECCION], ajena)
+    # Una fila de docente_seccion fuera del alcance de coordinación no da nada.
+    assert not permisos.puede_ver_evaluados(conexion, dicta[COORD_450010], propia)
+
+
+def test_spec_027_la_coordinacion_sin_fila_en_la_seccion_lee_pero_no_ve_los_evaluados(conexion: psycopg.Connection) -> None:
+    coordinacion = _usuario(conexion, COORDINACION)
+    for seccion_id in _secciones(conexion).values():
+        assert permisos.puede_leer(conexion, coordinacion, seccion_id)
+        assert not permisos.puede_ver_evaluados(conexion, coordinacion, seccion_id)
+
+
+@pytest.mark.usefixtures("inactivo")
+def test_spec_027_una_cuenta_inactiva_o_que_no_existe_no_ve_los_evaluados(conexion: psycopg.Connection) -> None:
+    propia = _secciones(conexion)[("450002", "410")]
+    assert not permisos.puede_ver_evaluados(conexion, _usuario(conexion, DOCENTE_410), propia)
+    assert not permisos.puede_ver_evaluados(conexion, 2_000_000_000, propia)
+    assert not permisos.puede_ver_evaluados(conexion, _usuario(conexion, VARIAS_CORREO), 2_000_000_000)
