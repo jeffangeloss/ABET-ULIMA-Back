@@ -7,6 +7,9 @@
 # Este archivo usa solo datos inventados, con el mundo de mundo_022() de tests/cargas_de_prueba.py, correos del dominio reservado
 # example.invalid y el periodo vigente 2026-2. Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la API
 # simulada, y los que llevan @playwright los prueba el humo de --humo-025 en un clúster desechable.
+#
+# Cambio del 2026-12-19 (AD-492). Los escenarios de la entrega 1 de este archivo rigen cuando la ruta 4 no trae r17.descargado ni la ruta 29
+# trae descargado, como un Back anterior a la 0.23.0. Con esas claves rigen falta_descargarlo.feature y llegada_coordinacion_del_curso.feature.
 
 Característica: El estado de fin de la entrega 1
   Como profesor que ya declaró todo, quiero que la llegada me diga que declaré y dónde descargar mis R-17, para no quedarme con un

@@ -36,3 +36,12 @@ Característica: La tarjeta de la coordinación de la carrera
     Dado el R-18 de 999003 de otra carrera declarado
     Cuando direccion.amb ingresa
     Entonces P13 no nombra el curso 999003
+
+  # Cambio del 2026-12-19 (FR-352, de la auditoría de la enmienda). Escenario nuevo. Sin nada que descargar ni cursos en «La carrera», la
+  # carrera no cae en la frase del estado vacío (FR-292), que habla de secciones asignadas.
+  @spec025 @corte2 @US-340 @delegado_a_vitest
+  Escenario: Con todos los R-18 descargados y ningún R-17 que falte la carrera no lee la frase del vacío
+    Dado los R-18 de la carrera AMB declarados y descargados por direccion.amb y todos sus R-17 listos
+    Cuando direccion.amb ingresa
+    Entonces P13 dice «Por ahora no le toca nada.»
+    Y P13 no dice «No tiene secciones asignadas en el periodo 2026-2.»

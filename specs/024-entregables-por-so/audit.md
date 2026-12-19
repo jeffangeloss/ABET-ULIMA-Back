@@ -219,3 +219,11 @@ Corrida de la enmienda, el 2026-12-18 en la Mac, con las copias de trabajo `feat
 - `HUMO_024_SIN_DECLARAR=1 bash scripts/api_local.sh --sin-https --humo-024` y `npx playwright test e2e/humo_zip_sin_declarar.spec.ts --project=otros` dan 1 de 1. La tarjeta trae un solo «Ver el R-18 del curso», el de su cabecera, con la descripción del curso.
 - `bash scripts/api_local.sh --sin-https --humo-024` y `npx playwright test e2e/humo_zip_por_so.spec.ts --project=otros` dan 1 de 1, con los dos .zip de 7 entradas y la cabecera `X-ABET-R18` en `INCLUIDO`.
 - `bash scripts/api_local.sh --sin-https --quimica` y `npx playwright test e2e/humo_zip.spec.ts --project=otros` dan 5 de 5, con los exports de `scripts/generar_exports_desde_maestra.py` sobre una tabla inventada en una carpeta temporal fuera de git.
+
+## Enmienda del 2026-12-19 de la spec 025
+
+La entrega 2 de la spec 025 (FR-302, AD-483 y la tabla `abet.descarga` de V1_24) anota cada descarga del R-18 en la misma transacción de la ruta 22, que pasa de REPEATABLE READ y READ ONLY a REPEATABLE READ de lectura y escritura. El estado del curso, la vigencia del análisis y el libro siguen saliendo de una sola instantánea, y las cinco tablas de V1_19 y `abet.mejora_declaracion` siguen sin cambios. El escenario de US-314 que exigía solo lectura cambia de título y de paso, así que su fila de la matriz queda como historia de su corrida y la reemplaza la de esta tabla. El .zip de la ruta 19 no anota descargas y sigue de solo lectura.
+
+| Título anterior | Título vigente | Prueba | Resultado |
+| --- | --- | --- | --- |
+| La ruta 22 con so es de solo lectura | La ruta 22 con so no cambia el análisis del curso | `tests/aceptacion/pasos/test_r18_por_so_feature.py` (pytest-bdd) | PENDIENTE_CORRIDA_025E2 |

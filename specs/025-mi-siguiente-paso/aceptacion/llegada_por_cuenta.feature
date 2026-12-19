@@ -24,10 +24,12 @@ Característica: La llegada por cuenta
     Cuando coordinacion.curso ingresa
     Entonces la dirección termina en «#/siguiente»
 
-  @spec025 @corte1 @US-329 @delegado_a_vitest
-  Escenario: La coordinación que no dicta sigue llegando al avance del registro
+  # Cambio del 2026-12-19 (J-201, entrega 2, y AD-491). Toda cuenta COORDINADOR llega a P13. Título enmendado; el anterior decía «La
+  # coordinación que no dicta sigue llegando al avance del registro», con la dirección en «#/avance».
+  @spec025 @corte2 @US-329 @delegado_a_vitest
+  Escenario: La coordinación que no dicta llega a Mi siguiente paso desde la entrega 2
     Cuando direccion.amb ingresa
-    Entonces la dirección termina en «#/avance»
+    Entonces la dirección termina en «#/siguiente»
 
   @spec025 @corte1 @US-329 @delegado_a_vitest
   Escenario: Activar la cuenta lleva a la llegada del profesor

@@ -24,11 +24,13 @@ Característica: «Declarado. Falta descargarlo.» y el paso 4
     Cuando profesor.901 ingresa
     Entonces la tarjeta es la del R-17 de la sección 901 del curso 999002 en el paso 1
 
+  # Cambio del 2026-12-19 (FR-350). El segundo enlace suma «también», como el estado de fin desde la revisión del 2026-12-17 (FR-284).
+  # El título no cambia.
   @spec025 @corte2 @US-338 @delegado_a_vitest
   Escenario: Con dos SO el paso 4 trae un enlace por SO
     Dado profesor.901 con la 999001/901 declarada sin descargar y los indicadores 1.1 y 2.1
     Cuando profesor.901 ingresa
-    Entonces la tarjeta trae «Descargar el R-17 del SO 1» y «Descargar el R-17 del SO 2»
+    Entonces la tarjeta trae «Descargar el R-17 del SO 1» y «Descargar también el R-17 del SO 2»
 
   @spec025 @corte2 @US-338 @delegado_a_vitest
   Escenario: Tras descargar la sección dice «Hecho» y el conteo baja
@@ -48,8 +50,48 @@ Característica: «Declarado. Falta descargarlo.» y el paso 4
       | 409 |
       | 422 |
 
+  # Cambio del 2026-12-19 (AD-486). El último paso es nuevo. El título no cambia.
   @spec025 @corte2 @US-338 @delegado_a_vitest
   Escenario: Con todo declarado y descargado el fin dice que no falta nada
     Dado profesor.901 con la 999001/901 y la 999002/901 declaradas y descargadas
     Cuando profesor.901 ingresa
     Entonces P13 dice «Ya declaró y descargó sus 2 R-17. No le falta nada.»
+    Y P13 no trae ningún control de descarga
+
+  # Cambio del 2026-12-19 (FR-350). Escenarios nuevos.
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Escenario: Con tres SO el tercer enlace suma «además»
+    Dado profesor.901 con la 999001/901 declarada sin descargar y los indicadores 1.1, 2.1 y 3.1
+    Cuando profesor.901 ingresa
+    Entonces la tarjeta trae «Descargar el R-17 del SO 1», «Descargar también el R-17 del SO 2» y «Descargar además el R-17 del SO 3»
+    Y ningún par de botones visibles de P13 empieza con las mismas cuatro palabras
+
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Escenario: Un paso 4 de «Después le toca» lleva a la descarga de su pantalla
+    Dado profesor.901 con la 999001/901, la 999001/902 y la 999001/903 declaradas sin descargar
+    Cuando profesor.901 ingresa
+    Entonces el botón principal es «Descargar el R-17 de la sección 901»
+    Y «Después le toca» trae «Ir a descargar el R-17 de la sección 902» y «Ir a descargar también el R-17 de la sección 903»
+    Y el botón «Ir a descargar el R-17 de la sección 902» abre P4 de su carga con la descarga a la vista
+
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Escenario: Una carga con más PI que la plantilla y declarada no es un pendiente
+    Dado profesor.999002 con la 999002/901 declarada, siete PI, r17.declarada verdadero y sin cambios sin declarar
+    Cuando profesor.999002 ingresa
+    Entonces P13 no trae la marca «Ahora» ni un botón de descarga de esa sección
+    Y el botón «Mi siguiente paso» no muestra número
+
+  # Cambio del 2026-12-19 (FR-352, de la auditoría de la enmienda). Escenarios nuevos del fin con documentos de dos clases.
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Escenario: Una sección que supera la plantilla no entra en la cuenta del fin y conserva el mensaje de P4
+    Dado profesor.901 con la 999001/901 declarada y descargada y la 999002/901 declarada con siete PI y sin cambios sin declarar
+    Cuando profesor.901 ingresa
+    Entonces P13 dice «Ya declaró y descargó su R-17. No le falta nada.»
+    Y P13 repite el mensaje de P4 para una carga con más PI que la plantilla en la 999002/901
+
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Escenario: Con su R-17 y el R-18 de su curso descargados el fin habla del R-17 y suma el botón al R-18
+    Dado coordinacion.curso dicta la 999002/901 y coordina 999002, con el R-17 y el R-18 declarados y descargados
+    Cuando coordinacion.curso ingresa
+    Entonces P13 dice «Ya declaró y descargó su R-17. No le falta nada.»
+    Y debajo del fin P13 trae un solo botón secundario «Ver el R-18 del curso 999002»

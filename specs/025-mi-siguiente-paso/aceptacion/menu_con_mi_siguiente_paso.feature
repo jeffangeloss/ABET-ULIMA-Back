@@ -35,7 +35,9 @@ Característica: «Mi siguiente paso» en el menú, sin quitar ninguna entrada
     Cuando profesor.901 ingresa
     Entonces «Mi siguiente paso» lleva aria-current con el valor «page»
 
-  @spec025 @corte1 @US-327 @delegado_a_vitest
-  Escenario: La coordinación que no dicta no ve la entrada en la entrega 1
+  # Cambio del 2026-12-19 (J-201, entrega 2, y AD-491). El menú suma «Mi siguiente paso» para toda cuenta COORDINADOR. Título enmendado; el
+  # anterior decía «La coordinación que no dicta no ve la entrada en la entrega 1».
+  @spec025 @corte2 @US-327 @delegado_a_vitest
+  Escenario: La coordinación que no dicta ve la entrada desde la entrega 2
     Cuando direccion.amb ingresa
-    Entonces el menú no trae «Mi siguiente paso»
+    Entonces el menú trae «Mi siguiente paso» primera y la entrada del avance del registro de hoy
