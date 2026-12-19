@@ -18,10 +18,12 @@ Característica: El registro de las descargas del R-18
     Cuando coordinacion.curso descarga el R-18 de 999001 con respuesta 200
     Entonces el registro de descargas suma una fila con su cuenta, el documento R18 y esa declaración
 
+  # Cambio del 2026-12-19 (AD-483). La ruta 22 rechaza un R-18 sin declarar con 409 SIN_DECLARAR y sin la cabecera X-ABET-R18, que solo
+  # pone la ruta 19 (app/rutas/resumen_curso.py:237 y :318-319). El título no cambia.
   @spec025 @corte2 @US-336
   Escenario: Un R-18 rechazado no deja fila
     Dado el R-18 de 999001 sin declarar
-    Cuando coordinacion.curso pide el R-18 de 999001 y la respuesta trae la cabecera X-ABET-R18
+    Cuando coordinacion.curso pide el R-18 de 999001 y la respuesta es 409
     Entonces el registro de descargas no suma filas
 
   @spec025 @corte2 @US-336

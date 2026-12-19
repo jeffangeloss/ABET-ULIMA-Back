@@ -156,10 +156,13 @@ Característica: Cada cuenta elige el periodo que trabaja
     Entonces ve «No tiene secciones asignadas en este periodo.»
     Y debajo ve «Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.» (propuesta)
 
+  # Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491). La llegada de la coordinación es P13, que pide sus rutas con el
+  # periodo vigente, y el recorrido abre P7 desde el menú. El último paso es nuevo. El título no cambia.
   @spec008 @corte1 @US-73 @delegado_a_vitest
   Escenario: La coordinación del curso trabaja 2026-1 en P2, P5, P6 y P7
     Dado una sesión de "coordinador.quimica@example.invalid" con rol "COORDINADOR" y alcance "CURSO"
     Y que la ruta 18 responde vigente "2026-2" y periodos ["2026-1"]
     Cuando ingresa y recorre P7, P2, P5 y P6
     Entonces la ruta 17, la ruta 4, la ruta 8 y la ruta 12 se piden con periodo=2026-1
+    Y solo P13, la llegada, pide sus rutas con el periodo vigente 2026-2
     Y el navegador no guarda el periodo elegido

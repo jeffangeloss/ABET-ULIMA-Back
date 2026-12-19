@@ -216,3 +216,64 @@ Las mismas tres lentes de la revisión del 2026-12-17 intentan refutar cada cand
 | US-383 | El R-18 declarado se descarga arriba en P12 | Faltante de completitud | P1, entrega 1 | `r18_declarado_en_p12.feature` |
 
 Quedan para después la descarga directa del R-18 desde P13, pasar el periodo a `verR18` (AD-481), el tercer curso sin control y P7 a 16 px (C-22).
+
+## Enmienda del 2026-12-19 (entrega 2)
+
+- **Fecha**: 2026-12-19
+- **Entrada**: ocho candidatas (C-01 a C-08), siete hechos leídos en el código (H1 a H7) y seis decisiones técnicas (DT-1 a DT-6), escritas por el líder antes de la auditoría en `notas_spec025/entrega2/candidatas.md`, fuera del repositorio
+- **Salida**: ninguna historia nueva. Cuatro requisitos (FR-350 a FR-353), once decisiones del líder (AD-483 a AD-493), J-217 y escenarios nuevos o enmendados en los `.feature` de US-327, US-328, US-329, US-335 a US-341 y en dos de las specs 022 y 024
+- **Fuentes**: `notas_spec025/revisiones/entrega2_auditoria_api-1.md`, la auditoría de solo lectura de un agente Sonnet por la API, con las tres lentes, el crítico de arquitectura y el crítico de completitud. El código es el de `origin/develop` del Back (caed1de) y del Front (22049b7)
+
+### Método
+
+Las tres lentes de la revisión del 2026-12-17 intentan refutar cada candidata, la de necesidad, la de solapamiento y tamaño y la de verificabilidad, con archivo y línea. El crítico de arquitectura juzga las seis decisiones con SE_SOSTIENE, CAMBIAR o DUDOSA, y el crítico de completitud lista lo que la entrega 2 necesita y ninguna candidata cubre. El líder decide cada veredicto y lo escribe en `spec.md`.
+
+### Hechos que la auditoría confirmó o corrigió
+
+- Confirma H1 a H7. La ruta 22 no pone `X-ABET-R18` (`app/rutas/resumen_curso.py:104` y `:237`), la ruta 7 no le da 403 a profesor.903 sobre su propia sección y `disponibilidad()` revisa la plantilla antes que la declaración (`abet_carga/r17.py:311-314`).
+- Corrige la carpeta de las migraciones, que es `db/migration/` y no `db/migraciones/` (`plan.md`).
+- Encuentra una contradicción previa de la spec, FR-289 decía «sin los pasos 4» y FR-305 decía que el conteo baja tras descargar.
+- `pasoDeLaSeccion` (`src/servicios/siguiente_paso.ts:119` del Front) devuelve el paso 4 sin la marca de SUPERA_PLANTILLA cuando la carga no necesita análisis, así que P13 ofrecería una descarga que responde 422.
+
+### Veredictos por candidata
+
+| Candidata | Necesidad | Solapamiento y tamaño | Verificabilidad | Decisión del líder |
+| --- | --- | --- | --- | --- |
+| C-01 `r17.declarada` | SOBREVIVE | SOBREVIVE | CORREGIR, la ruta 17 no tiene lector de `declarada` y `pasoDeLaSeccion` debe copiar la marca | FR-351 y AD-484. Se conserva en las dos rutas por la forma común de FR-273, y el Front copia la marca en el paso 4 |
+| C-02 «además» e «Ir a descargar» | SOBREVIVE | PARTIR, la regla del verbo y los ítems con `?paso=4` | CORREGIR, `?paso=4` toca `src/App.tsx:72` y `:93` y `ResultadoCarga.tsx:49`, y los textos nuevos piden registro | FR-350 y AD-490, con las dos partes en el mismo requisito y J-217 para los textos. El cuarto control queda como límite escrito |
+| C-03 fin sin descargas | REFUTADA en parte, nada exige quitar la descarga del fin | FUSIONAR con C-04 | CORREGIR, el fin con una sección SUPERA_PLANTILLA queda sin texto | FR-352 y AD-486. Se conserva el fin sin descargas por la regla de Jefferson contra la redundancia, y FR-352 escribe el caso de las dos clases de documentos |
+| C-04 frases del fin y de la carrera | SOBREVIVE | PARTIR, curso y carrera | CORREGIR, la carrera sin nada caía en la frase del vacío y faltaba el plural | FR-352 y AD-487, con escenarios del plural y de la carrera sin nada |
+| C-05 conteo | SOBREVIVE | FUSIONAR con C-01 | CORREGIR, citar US-340 y no AD-429 | AD-488, con la línea fechada de FR-289 |
+| C-06 «La carrera» | SOBREVIVE | SOBREVIVE | SOBREVIVE, falta el escenario del límite | FR-353 y AD-489, con el escenario del curso en el paso 2 o 3 |
+| C-07 orden de los bloques | REFUTADA en parte, FR-346 ya fija estado, botones y pie | FUSIONAR con C-06 | SOBREVIVE fusionada | Dentro de FR-353 |
+| C-08 P13 para toda cuenta COORDINADOR | SOBREVIVE | SOBREVIVE | CORREGIR, arrastra `recursosDeLlegada` y `recursosDelMenu`, y la carrera necesita la ruta 17 | FR-353 y AD-491. US-327 y US-329 cambian el título de su escenario de la coordinación que no dicta |
+
+### Crítica de arquitectura
+
+| Decisión | Veredicto | Razón | Decisión del líder |
+| --- | --- | --- | --- |
+| DT-1 dos columnas de declaración con clave foránea y CHECK | SE_SOSTIENE | Las dos cabeceras tienen clave primaria de una columna (V1_15 y V1_19) | AD-485 |
+| DT-2 INSERT por columnas | SE_SOSTIENE | El patrón existe en `crear_rol_app.sql:141-145`. Falta decir el SELECT, y Q28 comparte párrafo con Q27 de la spec 027 en `controles_neon.sql:19-22` | AD-485, con SELECT, y la línea RESULTADO que nombra Q28 |
+| DT-3 transacción de lectura y escritura en el handler | SE_SOSTIENE con tres precisiones | `generar` no devuelve el id de la declaración, la conexión es `autocommit` y un Back sin la tabla da 500 a toda descarga | AD-493. La declaración sale de la misma instantánea y el orden de FR-307 reemplaza una guardia con `to_regclass` |
+| DT-4 `descargado` con el mayor `declaracion_id`, con o sin SO | DUDOSA | Descargar solo un SO deja la sección en «Hecho» | Se conserva J-205, que es la decisión provisional de Jefferson, y Edge Cases lo escribe |
+| DT-5 `declarada` en `campo_r17` compartido | SE_SOSTIENE | Obliga a pasar `usuario_id` a `r17_de_las_secciones` y a las rutas 4 y 17, y la spec 027 también toca la ruta 17 | AD-484 |
+| DT-6 V1_24 en develop antes del Back y la principal tras T941 | SE_SOSTIENE | Con `outOfOrder = false`, V1_24 antes de V1_23 bloquearía V1_23 | FR-307 y AD-493 |
+
+### Faltantes y su destino
+
+| Faltante | Destino |
+| --- | --- |
+| Texto de FR-350, FR-351 y AD-483 en adelante, que los `.feature` ya citaban | `spec.md`, esta enmienda |
+| V1_22 y `migrar_022.sh` | FR-302 y FR-307 con su línea fechada, `plan.md` y `tasks.md` |
+| `esPendiente`, `ordenar`, el sombrero y la insignia «Ver y descargar» no admiten el paso 4 pendiente ni la carrera | T730 a T733 del Front |
+| Fin con R-17 y R-18 en la misma cuenta | FR-352 y un escenario de `falta_descargarlo.feature` |
+| La descarga debe olvidar la ruta 4 y la 29 de la memoria | FR-290 con su línea fechada |
+| Un Front nuevo frente a un Back sin las claves | AD-492 y la nota de los escenarios de la entrega 1 |
+| El .zip de la ruta 19 no anota descargas | Edge Cases, como límite escrito |
+| La línea `evento=descarga_r18` junto al INSERT | FR-303 con su línea fechada |
+| Q28 en `controles_neon.sql` y en `pruebas.sql` | T721 y `migrar_024.sh` |
+| Privacidad, retención y doble descarga | AD-485 y Edge Cases |
+
+### Lista que sale de la auditoría
+
+No cambia la lista de historias de la entrega 2 (US-335 a US-342). Cambian sus requisitos, sus escenarios y sus textos, con la tabla de veredictos de arriba.

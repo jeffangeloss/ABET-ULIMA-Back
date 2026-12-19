@@ -24,17 +24,19 @@ Característica: El registro de las descargas del R-17 de una sección
     Cuando profesor.901 descarga el R-17 de la carga 501 con so 2 y respuesta 200
     Entonces la fila nueva trae el SO 2
 
+  # Cambio del 2026-12-19 (AD-483). La cuenta y el pedido pasan a los ejemplos, porque profesor.903 no recibe un 403 de su propia
+  # sección ni un 422 sin un so mal formado (app/rutas/cargas.py:248-252). El título no cambia.
   @spec025 @corte2 @US-335
   Esquema del escenario: Una descarga rechazada no deja fila
     Dado la carga 503 PUBLICADA de la 999001/903 sin declaración
-    Cuando profesor.903 pide el R-17 de la carga 503 y la respuesta es <codigo>
+    Cuando <cuenta> pide el R-17 de la carga 503 <pedido> y la respuesta es <codigo>
     Entonces el registro de descargas no suma filas
 
     Ejemplos:
-      | codigo |
-      | 403 |
-      | 409 |
-      | 422 |
+      | cuenta | pedido | codigo |
+      | profesor.901 | sin so | 403 |
+      | profesor.903 | sin so | 409 |
+      | profesor.903 | con so 0 | 422 |
 
   @spec025 @corte2 @US-335
   Escenario: Si la fila no se puede escribir la descarga responde 500 sin archivo

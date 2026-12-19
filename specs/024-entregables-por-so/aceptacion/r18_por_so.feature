@@ -199,8 +199,10 @@ Característica: El R-18 de un SO trae solo sus PI
     # (paso nuevo)
     Y la línea no trae la clave so
 
+  # Cambio del 2026-12-19 (spec 025, AD-483). La descarga anota su fila en abet.descarga dentro de la misma transacción, que deja de
+  # ser READ ONLY. Título enmendado; el anterior decía «La ruta 22 con so es de solo lectura».
   @spec024 @corte1 @US-314
-  Escenario: La ruta 22 con so es de solo lectura
+  Escenario: La ruta 22 con so no cambia el análisis del curso
     Cuando "coordinacion.curso@example.invalid" pide la ruta 22 con periodo "2026-2", asignatura "999001" y so "4"
-    Entonces la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY
+    Entonces la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ de lectura y escritura
     Y las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas con el mismo contenido

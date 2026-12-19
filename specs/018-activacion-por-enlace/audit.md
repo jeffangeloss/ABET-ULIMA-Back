@@ -259,3 +259,7 @@ Un primer intento del mutante de O1 dejó colgada la corrida, porque el paso nue
 - El aviso «fixture 'ctx' not found» que el agente B informó en una corrida suya, que no aparece en la suite completa ni en la corrida aislada.
 - `ruff` y `mypy`, que el entorno local no instala.
 - Una lectura de P11 con un lector de pantalla real.
+
+## Cambio del 2026-12-19 (spec 025, FR-291, FR-353 y AD-491)
+
+La columna «pantalla» de los ejemplos de «Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol» pasa a «Mi siguiente paso» en las dos filas, porque P13 es la llegada del PROFESOR desde la entrega 1 de la spec 025 y la de toda cuenta COORDINADOR desde la entrega 2. La fila del PROFESOR seguía con «Mis secciones» desde la entrega 1, aunque su prueba ya esperaba P13. El título no cambia, y la prueba es la misma de la fila de US-163 de la matriz, `tests/spec018/activar_y_entrar.test.tsx`, con resultado PENDIENTE_CORRIDA_025E2.

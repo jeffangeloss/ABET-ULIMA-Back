@@ -246,10 +246,12 @@ Característica: El profesor escribe su contraseña, activa la cuenta y entra
     Y fija el usuario de la ruta 2 y navega con reemplazo a la pantalla "<pantalla>"
     Y el botón Atrás no vuelve a P11
 
+    # Cambio del 2026-12-19 (spec 025). La llegada del PROFESOR es P13 desde la entrega 1 (FR-291), y la de toda cuenta COORDINADOR desde
+    # la entrega 2 (FR-353 y AD-491). La columna decía «Mis secciones» y «Avance».
     Ejemplos:
-      | correo                         | rol          | pantalla         |
-      | docente410@example.invalid     | PROFESOR     | Mis secciones    |
-      | coordinacion@example.invalid   | COORDINADOR  | Avance           |
+      | correo                         | rol          | pantalla          |
+      | docente410@example.invalid     | PROFESOR     | Mi siguiente paso |
+      | coordinacion@example.invalid   | COORDINADOR  | Mi siguiente paso |
 
   @spec018 @corte1 @US-163 @SC-041 @delegado_a_vitest
   Escenario: Si la ruta 2 falla después de activar, el Front usa el usuario de la ruta 27
