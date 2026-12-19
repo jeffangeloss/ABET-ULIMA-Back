@@ -123,3 +123,18 @@ Claudia León escribió el 2026-12-18 09:46 «A pesar de esta duda, me inclino p
 Las decisiones que la base no sostiene quedan abiertas para Claudia como D-128 (criterios con peso) y D-129 (tipo del instrumento), y la rúbrica no las anticipa. D-130 (equivalencia del nivel 1 a 4 con los niveles -1 y 1 a 5) se abrió con la enmienda y se cerró el mismo día a las 10:42, sin preguntarle a Claudia, porque las rúbricas oficiales por estadío SO1 a SO7 y la guía de Ambiental de `main` la fijan. AD-473 une cada nivel con su descriptor, y la auditoría externa del código la coteja con esas fuentes.
 
 D-128 se cerró el mismo 2026-12-18. Claudia León respondió que bastan las rúbricas de cada SO según el estadío asignado, sin criterios ni pesos, así que la rúbrica general del paquete pasa a mostrar la hoja del estadío de cada PI, con sus cuatro niveles, y la Base solo para el PI sin estadío (AD-474). D-129 sigue abierta.
+
+## Enmienda del 2026-12-18 23:37: la plantilla de Cálculo III
+
+Claudia León escribió el 2026-12-18 a las 09:49 «En Cálculo III de Ambiental la evidencia es un paper, y es individual». D-124 ya traía ese dato y «Fuera de alcance» seguía esperando a la coordinación, así que la enmienda no suma historias y resuelve la contradicción con AD-475, una plantilla propia de 450046 en 2026-2 que entra como dato. Codex criticó AD-475 en solo lectura, con su informe copiado en `notas_spec027/revisiones/critico_ad475_codex_2026-12-18.md`.
+
+| Decisión | Veredicto | Razón | Cómo quedó |
+| --- | --- | --- | --- |
+| AD-475 | SE_SOSTIENE | La pieza cumple los `CHECK` de V1_23 y la ruta 32 ya devuelve la plantilla vigente | AD-475, con la versión 1 y la sola pieza «Paper» |
+| Por periodo | SE_SOSTIENE | La respuesta cubre 2026-2, y el par más específico manda sobre la versión (`abet_carga/trabajos.py`, `_ORDEN_DE_LA_PLANTILLA`) | Otro periodo de 450046 vuelve a la general mientras no tenga plantilla propia |
+| Guion de datos y no migración | SE_SOSTIENE | V1_23 siembra solo la general, BR-TRABAJOS-03 prevé las propias como datos y `abet_app` solo lee las plantillas | `db/datos/plantilla_trabajos_450046_2026_2.sql`, que corre el dueño desde el Windows |
+| Idempotencia | CAMBIAR | Las claves únicas evitan duplicados, pero una versión 1 con otra pieza o una versión 2 frustran el resultado sin aviso | El guion comprueba en la misma transacción la versión, el par y todos los atributos de la única pieza, y lo deshace todo ante cualquier diferencia (T932) |
+| Efecto sobre las revisiones (AD-458) | CAMBIAR | La razón dependía de la lectura de las 23:40, y una revisión guardada después con la general pasaría a «Revisar de nuevo» | El guion informa la cuenta, y T933 y T941 exigen 0 en la lectura previa de cada base |
+| Modo `ALUMNO`, ruta 33 y «completa» | SE_SOSTIENE | P14 avisa si un archivo individual se liga a varios alumnos, y la ruta 33 deriva «completa» de la cobertura de la pieza obligatoria | Sin cambio |
+
+Codex señaló además tres textos que se contradecían, D-124 con «para todos los cursos», `plan.md` con V1_22 para la entrega 2 de la spec 025 y `plan.md` con Safari sin medir. Los tres quedan con su precisión fechada.
