@@ -45,8 +45,9 @@ distinto revelaría qué identificadores existen (sección 9 del contrato, propu
 con el código y el mensaje de cada abet_carga.r17.R17NoDisponible: 409 para una carga que no está PUBLICADA, que
 manda, 409 «Complete la causa y la acción de cada indicador en la página de la carga antes de descargar el R-17.»
 para una carga PUBLICADA sin su declaración vigente completa, también para el coordinador (DeclaracionPendiente,
-BR-R17-12, sección 13.6 del contrato), y 422 para una sección que no cabe en la plantilla. r17.generar() lee la
-constancia, las cifras y la declaración en una sola transacción READ ONLY y REPEATABLE READ.
+BR-R17-12, sección 13.6 del contrato), y 422 para una sección que no cabe en la plantilla. Desde la spec 025 (FR-303)
+la ruta lee la constancia, las cifras y la declaración con r17.generar() y escribe la fila de abet.descarga en una sola transacción
+REPEATABLE READ de lectura y escritura, antes de responder 200, y responde 500 sin libro si el INSERT falla.
 
 GET /api/cargas/{carga_id}/indicadores (ruta 13 de la spec 005, T031, BR-MEJORA-01 a BR-MEJORA-05) responde las
 cifras de cada PI de una carga PUBLICADA con su semáforo, su hallazgo y su tipo de registro, armadas por
@@ -70,7 +71,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from starlette.datastructures import UploadFile
 
-from abet_carga import constancia, r17
+from abet_carga import constancia, descargas, r17
 from abet_carga.carga import Resultado, ResultadoCarga, cargar
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
@@ -97,6 +98,7 @@ _ENTERO_POSITIVO = re.compile(r"[1-9][0-9]{0,17}")
 _ENTERO = re.compile(r"[+-]?[0-9]{1,18}")
 SIN_SEMAFORO = "La carga no está publicada y no tiene semáforo."
 _SECCION_DE_LA_CARGA = "SELECT seccion_id FROM abet.carga WHERE carga_id = %s"
+_ESCRITURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
 # reemplaza y seccion_id se declaran solo en el esquema OpenAPI. Las rutas los leen después de comprobar el alcance,
 # como pide el orden de BR-CARGA-03, y no con la conversión de FastAPI, que respondería su 422 antes que el 403.
 _REEMPLAZA = {"name": "reemplaza", "in": "query", "required": False,
@@ -245,17 +247,24 @@ def descargar_r17(
     abierta: psycopg.Connection[Any] = Depends(conexion),
     so: str | None = None,
 ) -> Response:
-    if not _seccion_legible(abierta, usuario, carga_id):
-        return _ajena()
-    # La forma del SO se valida después del 403, así que una sección ajena sigue con el suyo (FR-226, AD-394).
-    if so is not None and not SO.fullmatch(so):
-        return error(422, SO_MAL_FORMADO)
-    with tempfile.TemporaryDirectory(prefix="abet_r17_") as carpeta:
-        try:
-            ruta = r17.generar(abierta, carga_id, Path(carpeta), so=None if so is None else int(so))
-        except r17.R17NoDisponible as motivo:
-            return error(motivo.codigo_http, motivo.mensaje)
-        contenido = ruta.read_bytes()
+    # Una sola transacción REPEATABLE READ de lectura y escritura (spec 025, FR-303 y AD-483): el libro y la fila de abet.descarga salen de la
+    # misma instantánea, y la fila se confirma con la transacción antes de responder 200. Si el INSERT falla la excepción llega al 500 de la
+    # casa y el libro no sale. El 403, el 409 y el 422 vuelven antes del INSERT, así que no dejan fila.
+    with abierta.transaction():
+        abierta.execute(_ESCRITURA)
+        if not _seccion_legible(abierta, usuario, carga_id):
+            return _ajena()
+        # La forma del SO se valida después del 403, así que una sección ajena sigue con el suyo (FR-226, AD-394).
+        if so is not None and not SO.fullmatch(so):
+            return error(422, SO_MAL_FORMADO)
+        numero_so = None if so is None else int(so)
+        with tempfile.TemporaryDirectory(prefix="abet_r17_") as carpeta:
+            try:
+                ruta = r17.generar(abierta, carga_id, Path(carpeta), so=numero_so)
+            except r17.R17NoDisponible as motivo:
+                return error(motivo.codigo_http, motivo.mensaje)
+            contenido = ruta.read_bytes()
+        descargas.registrar_r17(abierta, usuario.usuario_id, carga_id, numero_so)
     cabeceras = {
         "Content-Disposition": f'attachment; filename="{ruta.name}"',
         "Cache-Control": "no-store",

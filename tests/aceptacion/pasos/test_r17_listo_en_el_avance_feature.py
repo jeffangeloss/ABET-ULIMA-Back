@@ -170,11 +170,20 @@ def _pide_las_tres_rutas(ctx: Escenario) -> None:
 
 # Entonces
 
+def _con_lo_descargado(ctx: Escenario, numero: str, r17_base: dict[str, Any]) -> dict[str, Any]:
+    """El r17 esperado de una sección: las tres claves de siempre más, desde la spec 025, declarada (leída de la base con su propia consulta,
+    sin pasar por el código que se prueba) y descargado, que aquí es falso porque ningún escenario de este archivo descarga nada."""
+    carga = ctx.extras["cargas"].get(numero)
+    declarada = carga is not None and ctx.uno("SELECT count(*) FROM abet.mejora_declaracion WHERE carga_id = %s", carga) > 0
+    return {**r17_base, "declarada": declarada, "descargado": False}
+
+
 @then(parsers.re(r'la (?P<numero>70[1-4]) trae r17 con listo (?P<listo>verdadero|falso) y motivo (?P<motivo>[A-Z_]+|null)'))
 def _trae_r17(ctx: Escenario, numero: str, listo: str, motivo: str) -> None:
     seccion = _seccion(ctx, numero)
-    assert seccion["r17"] == {"listo": listo == "verdadero", "motivo": None if motivo == "null" else motivo,
-                              "provisional": True if listo == "verdadero" else None}
+    assert seccion["r17"] == _con_lo_descargado(ctx, numero, {
+        "listo": listo == "verdadero", "motivo": None if motivo == "null" else motivo,
+        "provisional": True if listo == "verdadero" else None})
     # Un motivo conocido nunca llega con listo verdadero, y listo falso nunca llega sin motivo.
     assert seccion["r17"]["motivo"] in {None, *r17.RAZONES}
     # Las demás secciones no cambian con la del ejemplo.
@@ -183,7 +192,8 @@ def _trae_r17(ctx: Escenario, numero: str, listo: str, motivo: str) -> None:
 
 @then("la 701 trae r17 con listo falso y motivo SUPERA_PLANTILLA")
 def _701_supera(ctx: Escenario, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert _seccion(ctx, "701")["r17"] == {"listo": False, "motivo": "SUPERA_PLANTILLA", "provisional": None}
+    assert _seccion(ctx, "701")["r17"] == _con_lo_descargado(
+        ctx, "701", {"listo": False, "motivo": "SUPERA_PLANTILLA", "provisional": None})
     # La ruta 7 dice lo mismo, con el 422 de siempre.
     carga = ctx.extras["cargas"]["701"]
     respuesta = ctx.sesion(COORDINACION).get(f"/api/cargas/{carga}/r17.xlsx")
@@ -191,7 +201,7 @@ def _701_supera(ctx: Escenario, monkeypatch: pytest.MonkeyPatch) -> None:
     # Con el tope de PI de la plantilla la misma carga está lista, así que el motivo salía del tope y de nada más.
     monkeypatch.setattr(r17, "TOPE_DE_PI", ctx.extras["tope_de_pi"])
     _pide_el_avance(ctx)
-    assert _seccion(ctx, "701")["r17"] == {"listo": True, "motivo": None, "provisional": True}
+    assert _seccion(ctx, "701")["r17"] == _con_lo_descargado(ctx, "701", {"listo": True, "motivo": None, "provisional": True})
 
 
 @then("las secciones con listo verdadero son exactamente las del .zip")
@@ -221,7 +231,8 @@ def _la_ruta_7_dice_lo_mismo(ctx: Escenario) -> None:
         assert (respuesta.status_code, respuesta.json()) == (razon.codigo_http, {"detail": razon.mensaje}), numero
         comprobadas += 1
     assert comprobadas == 1, "la 702 es la única con listo falso y una carga PUBLICADA"
-    assert secciones["702"]["r17"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
+    assert secciones["702"]["r17"] == _con_lo_descargado(
+        ctx, "702", {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None})
 
 
 @then("la ruta no carga la plantilla del R-17 ni escribe ningún archivo")
@@ -237,19 +248,20 @@ def _sin_libros(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, tmp_path: Any) 
     monkeypatch.setattr(r17, "PLANTILLA", tmp_path / "no_existe.xlsx")
     antes = ctx.conteos()
     _pide_el_avance(ctx)
-    assert _seccion(ctx, "701")["r17"] == {"listo": True, "motivo": None, "provisional": True}
+    assert _seccion(ctx, "701")["r17"] == _con_lo_descargado(ctx, "701", {"listo": True, "motivo": None, "provisional": True})
     assert ctx.conteos() == antes, "la lectura escribió en la base"
     assert list(tmp_path.iterdir()) == []
 
 
-@then("cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo y provisional")
+@then("cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo, provisional, declarada y descargado")
 def _claves_cerradas(ctx: Escenario) -> None:
     secciones = _cuerpo(ctx)["secciones"]
     assert len(secciones) == 4
     for seccion in secciones:
         # Spec 024 (BR-AVANCE-07, FR-252) suma `so` y la spec 027 (AD-465) suma `trabajos` a las de BR-AVANCE-04 y r17.
         assert set(seccion) == CLAVES_DE_SECCION | {"so", "trabajos"}, sorted(seccion)
-        assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
+        # Spec 025 (FR-304 y FR-351) suma declarada y descargado al final de r17.
+        assert list(seccion["r17"]) == ["listo", "motivo", "provisional", "declarada", "descargado"]
         assert isinstance(seccion["r17"]["listo"], bool)
     assert set(_cuerpo(ctx)) == {"periodo", "conteo", "secciones"}
 

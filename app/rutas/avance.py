@@ -61,11 +61,13 @@ def leer(
         ]
         provisionales = avance.cargas_provisionales(abierta, cargas_listas)
         sos = avance.sos_por_asignatura(abierta, periodo, sorted({visible.asignatura for visible in visibles}))
+        # Spec 025 (FR-304 y FR-351): declarada y descargado de la cuenta de la sesión, con una consulta para todas las cargas.
+        de_las_cargas = avance.descargas_del_r17(abierta, usuario.usuario_id, etapas)
         # Spec 027 (AD-465): el campo trabajos sale de las mismas cuentas de la ruta 32 y en la misma instantánea.
         estados_de_trabajos = trabajos.estado_de_trabajos(abierta, {seccion_id: etapa.carga_id for seccion_id, etapa in etapas.items()})
     secciones = [
         _seccion(visible, etapas[visible.seccion_id], disponibles[visible.seccion_id], provisionales, sos[visible.asignatura],
-                 estados_de_trabajos[visible.seccion_id])
+                 estados_de_trabajos[visible.seccion_id], de_las_cargas)
         for visible in visibles
     ]
     return JSONResponse({"periodo": periodo,
@@ -75,14 +77,15 @@ def leer(
 
 def _seccion(visible: permisos.SeccionVisible, etapa: avance.Etapa, disponible: r17.Disponibilidad,
              provisionales: set[int], so: list[int] | None = None,
-             trabajos_de_la_seccion: dict[str, Any] | None = None) -> dict[str, Any]:
+             trabajos_de_la_seccion: dict[str, Any] | None = None,
+             de_las_cargas: dict[int, tuple[bool, bool]] | None = None) -> dict[str, Any]:
     return {
         "seccion_id": visible.seccion_id,
         "asignatura": {"codigo": visible.asignatura, "nombre": visible.asignatura_nombre},
         "numero": visible.numero,
         "etapa": etapa.etapa,
         "carga_id": etapa.carga_id,
-        "r17": avance.campo_r17(etapa, disponible, provisionales),
+        "r17": avance.campo_r17(etapa, disponible, provisionales, (de_las_cargas or {}).get(etapa.carga_id, (False, False))),
         # Los SO del plan de la asignatura en el periodo, unidos entre carreras y en orden ascendente (FR-252, BR-AVANCE-07).
         "so": [] if so is None else so,
         # Spec 027 (AD-465, BR-AVANCE-04): estado, evaluados y ligados de los trabajos de los alumnos, o None sin carga PUBLICADA.

@@ -58,19 +58,20 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Entrega 2
 
-- [ ] T720 [Back] V1_22 con la tabla de descargas (FR-302), el rol de la aplicación con INSERT y SELECT y la consulta de control nueva de `db/pruebas/pruebas.sql` con su aviso «ok QNN», con pruebas antes de la migración [US-335] [US-336] · 1,5 h
-- [ ] T721 [Base] `herramientas_neon/migrar_022.sh`, fuera del repo, que corre V1_22 en Neon develop y después en la principal desde el Windows de Jefferson (`ssh windows-worker`), con respaldo previo y la consulta de control en 0 filas (FR-307) · 1 h
-- [ ] T722 [Back] Las rutas 7 y 22 escriben la fila en la misma transacción del archivo y responden 500 sin archivo si el INSERT falla; la ruta 19 no escribe (FR-303) [US-335] [US-336] · 1 h
-- [ ] T723 [Back] `descargado` en `r17` de las rutas 4 y 17 y en la ruta 29 (FR-304) [US-337] · 1 h
-- [ ] T724 [Front] Contrato §24 al día con la entrega 2, en un PR que entra antes que el del Back · 0,3 h
-- [ ] T730 [Front] El paso 4 pendiente «Declarado. Falta descargarlo.», su descarga en un clic, «Hecho» y el conteo (FR-305) [US-338] · 1,5 h
-- [ ] T731 [Front] La llegada de la coordinación del curso que no dicta (enmienda de J-201) [US-339] · 1 h
-- [ ] T732 [Front] La tarjeta de la coordinación de la carrera y la sección «La carrera» [US-340] [US-341] · 2 h
-- [ ] T733 [Front] La llegada del Director con sus tres papeles [US-342] · 1 h
-- [ ] T735 [Back] Pasos de pytest-bdd de `registro_de_descargas_r17.feature`, `registro_de_descargas_r18.feature` y `lo_descargado.feature`, su enlace en `test_la_spec_025_…` y la suite entera · 1 h
-- [ ] T740 [Front] Humo con Playwright de la entrega 2: descarga desde P13 y P4, el paso 4 que pasa a «Hecho», la llegada de la carrera y la del Director [US-338..US-342] · 1,5 h
-- [ ] T745 [Back] [Front] `audit.md` de la entrega 2, Verification fechada, revisión por otro proveedor, MEMORIA, CHANGELOG, versión 0.21.0 y mensaje a Jefferson · 1 h
-- [ ] T750 [Front] [Back] Publicación de la entrega 2 en el orden de la fase 6, después de T721 en las dos ramas de Neon · 1 h
+- [x] T720 [Back] V1_22 con la tabla de descargas (FR-302), el rol de la aplicación con INSERT y SELECT y la consulta de control nueva de `db/pruebas/pruebas.sql` con su aviso «ok QNN», con pruebas antes de la migración [US-335] [US-336] · 1,5 h Cambio del 2026-12-19. La migración es V1_24 (AD-485), con SELECT e INSERT por columnas y Q28, y la línea RESULTADO de `controles_neon.sql` nombra Q28.
+- [ ] T721 [Base] `herramientas_neon/migrar_022.sh`, fuera del repo, que corre V1_22 en Neon develop y después en la principal desde el Windows de Jefferson (`ssh windows-worker`), con respaldo previo y la consulta de control en 0 filas (FR-307) · 1 h Cambio del 2026-12-19. El guion es `herramientas_neon/migrar_024.sh` y en esta entrega corre solo en la rama develop de Neon, antes de fusionar el Back que escribe. La principal espera a T941 de la spec 027 y va con T750. La rama develop recibe V1_24 el 2026-12-19 a las 11:36 desde e8042ca, con su respaldo cifrado previo y Q01 a Q28 en 0 filas, así que la tarea queda abierta solo por la principal.
+- [x] T722 [Back] Las rutas 7 y 22 escriben la fila en la misma transacción del archivo y responden 500 sin archivo si el INSERT falla; la ruta 19 no escribe (FR-303) [US-335] [US-336] · 1 h Cambio del 2026-12-19. La transacción de las dos rutas es REPEATABLE READ de lectura y escritura (AD-493), y los escenarios de solo lectura de las specs 022 y 024 cambian de título (AD-483).
+- [x] T723 [Back] `descargado` en `r17` de las rutas 4 y 17 y en la ruta 29 (FR-304) [US-337] · 1 h Cambio del 2026-12-19. Suma `declarada` en `r17` de las rutas 4 y 17 (FR-351), con BR-R17-19, BR-R18-38 y los cambios fechados de BR-R17-12, BR-R17-16, BR-R18-22 y BR-PERIODO-09.
+- [x] T724 [Front] Contrato §24 al día con la entrega 2, en un PR que entra antes que el del Back · 0,3 h Cambio del 2026-12-19. Suma las filas del MASTER.md del paso 4 pendiente, la tarjeta de la carrera, «La carrera», el fin de la entrega 2 y «además».
+- [x] T730 [Front] El paso 4 pendiente «Declarado. Falta descargarlo.», su descarga en un clic, «Hecho» y el conteo (FR-305) [US-338] · 1,5 h Cambio del 2026-12-19. Suma FR-350, FR-351 y FR-352, `?paso=4` en P4 (`src/App.tsx:72` y `:93`), el foco tras descargar, el olvido de la ruta 4 y de la 29 en la memoria tras una descarga (FR-290) y la regla de la entrega 1 sin `descargado` (AD-492).
+- [x] T731 [Front] La llegada de la coordinación del curso que no dicta (enmienda de J-201) [US-339] · 1 h Cambio del 2026-12-19. P13 es la llegada de toda cuenta COORDINADOR (FR-353), con `pantallaInicial`, `recursosDeLlegada` y `recursosDelMenu`.
+- [x] T732 [Front] La tarjeta de la coordinación de la carrera y la sección «La carrera» [US-340] [US-341] · 2 h Cambio del 2026-12-19. «La carrera» sale de la ruta 17 y la ruta 29 se pide solo de los cursos con todos sus R-17 listos que la cuenta no coordina (FR-353 y AD-489).
+- [x] T733 [Front] La llegada del Director con sus tres papeles [US-342] · 1 h
+- [x] T735 [Back] Pasos de pytest-bdd de `registro_de_descargas_r17.feature`, `registro_de_descargas_r18.feature` y `lo_descargado.feature`, su enlace en `test_la_spec_025_…` y la suite entera · 1 h
+- [x] T736 [Back] La enmienda del 2026-12-19 en `spec.md`, `revision-historias.md`, `plan.md`, este archivo, los `.feature` de la entrega 2 y de las specs 022 y 024, sus `audit.md`, las reglas vivas y R25-056 a R25-059 en `specs/020-textos-sin-ia/textos.md` (AD-483 a AD-493) · 1,5 h
+- [x] T740 [Front] Humo con Playwright de la entrega 2: descarga desde P13 y P4, el paso 4 que pasa a «Hecho», la llegada de la carrera y la del Director [US-338..US-342] · 1,5 h
+- [x] T745 [Back] [Front] `audit.md` de la entrega 2, Verification fechada, revisión por otro proveedor, MEMORIA, CHANGELOG, versión 0.21.0 y mensaje a Jefferson · 1 h Cambio del 2026-12-19. La versión es la 0.23.0, y la revisión del otro proveedor es de Codex `gpt-6.3-astra` en solo lectura, con su informe en `notas_spec025/revisiones/`.
+- [ ] T750 [Front] [Back] Publicación de la entrega 2 en el orden de la fase 6, después de T721 en las dos ramas de Neon · 1 h Cambio del 2026-12-19. Espera a T941 de la spec 027 y a V1_24 en la principal, porque el Back 0.23.0 responde 500 a toda descarga sin la tabla (AD-493).
 
 ## Fase 8 · Enmienda del 2026-12-18 (acceso al R-18)
 

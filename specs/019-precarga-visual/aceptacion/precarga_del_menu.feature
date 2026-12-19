@@ -17,6 +17,9 @@
 #   cola de tareas, que alcanzan al setTimeout de la precarga del menú, en lugar de esperar un tiempo fijo. El temporizador
 #   precarga el menú solo si la sesión sigue con llegada y con la época de los datos anotada antes de precargar.
 # - Los escenarios los prueba Vitest en el Front (@delegado_a_vitest) con la API simulada.
+# - Cambio del 2026-12-19 (spec 025). La llegada del PROFESOR es P13 desde la entrega 1 (FR-291), y la de toda cuenta COORDINADOR desde
+#   la entrega 2 (FR-353 y AD-491). P13 pide la ruta 4 y la 8 sin periodo, con la 17 si la cuenta tiene la carrera, y la precarga del
+#   menú de la coordinación sigue pidiendo la 4 y la 8 con el periodo de la cabecera y la 12.
 
 Característica: Tras la llegada, las otras pantallas de lista del menú se precargan
   Como profesor o coordinación que abre la aplicación, quiero que las otras pantallas de lista de mi menú se pidan en
@@ -29,11 +32,14 @@ Característica: Tras la llegada, las otras pantallas de lista del menú se prec
     Entonces la ruta 12 se pidió una sola vez
     Y al abrir «Ver mis logros por SO» con la ruta 12 sostenida, P6 dibuja sus logros en el primer render
 
+  # Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491). La llegada de la coordinación es P13. El título decía «La
+  # coordinación precarga P2, P5 y P6 tras su llegada a P7», y los pasos decían «Cuando vuelven la ruta 18 y la 17 y P7 dibuja su
+  # avance» y «Entonces la ruta 4, la 8 y la 12 se pidieron una sola vez cada una».
   @spec019 @corte2 @US-194 @SC-060 @delegado_a_vitest
-  Escenario: La coordinación precarga P2, P5 y P6 tras su llegada a P7
+  Escenario: La coordinación precarga P2, P5 y P6 tras su llegada a P13
     Dado "coordinacion@example.invalid" con rol "COORDINADOR" que acaba de ingresar
-    Cuando vuelven la ruta 18 y la 17 y P7 dibuja su avance
-    Entonces la ruta 4, la 8 y la 12 se pidieron una sola vez cada una
+    Cuando vuelven la ruta 18 y la 17 y P13 dibuja su estado
+    Entonces la ruta 4 y la 8 con el periodo y la 12 se pidieron una sola vez cada una
     Y al abrir P2 con la ruta 4 sostenida, la sección 410 está en el primer render
 
   @spec019 @corte2 @US-194 @SC-060 @delegado_a_vitest

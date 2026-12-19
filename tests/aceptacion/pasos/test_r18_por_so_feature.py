@@ -87,8 +87,8 @@ def test_la_descarga_sin_so_deja_la_linea_de_registro_de_hoy_sin_la_clave_so() -
     """US-314."""
 
 
-@scenario(FEATURE, "La ruta 22 con so es de solo lectura")
-def test_la_ruta_22_con_so_es_de_solo_lectura() -> None:
+@scenario(FEATURE, "La ruta 22 con so no cambia el análisis del curso")
+def test_la_ruta_22_con_so_no_cambia_el_analisis_del_curso() -> None:
     """US-314."""
 
 

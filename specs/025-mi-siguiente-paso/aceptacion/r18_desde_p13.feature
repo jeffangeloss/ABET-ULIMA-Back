@@ -21,6 +21,8 @@ Característica: El R-18 de cada curso que coordina, desde Mi siguiente paso
   Como coordinación del curso que dicta, quiero que P13 me deje abrir el R-18 de cada curso que coordino en cualquier estado, para no
   buscarlo en «Resumen de la carrera».
 
+  # Cambio del 2026-12-19 (AD-492). Este escenario y el siguiente rigen cuando la ruta 4 no trae r17.descargado ni la ruta 29
+  # trae descargado, como un Back anterior a la 0.23.0. Con esas claves rigen falta_descargarlo.feature y llegada_coordinacion_del_curso.feature.
   @spec025 @corte1 @US-381 @delegado_a_vitest
   Escenario: Con el R-17 y el R-18 declarados el fin suma un solo botón al R-18 del curso
     Dado coordinacion.curso dicta la 999002/901 y coordina 999002

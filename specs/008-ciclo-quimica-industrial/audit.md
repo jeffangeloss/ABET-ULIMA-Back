@@ -197,3 +197,14 @@ Nota del 2026-11-24. El PR del Front se empuja y se fusiona en develop antes que
 ## Cambio del 2026-12-17 (spec 025, US-330)
 
 El escenario «La tarjeta de P2 muestra el camino de la sección y su paso actual» de `sistema_visual.feature` pasa del camino de dos pasos al de cuatro, como fecha `spec.md` («Cambio del 2026-12-17 (spec 025, US-330)»), y lleva la marca «(enmendado)» en su paso. El título no cambia. Su prueba del Front, `tests/spec008/sistema_visual.test.tsx`, cambió en el PR #166 del Front y pasa en `npx vitest run` de 8f28e44, con 129 archivos, 1768 aprobadas y 1 pendiente.
+
+## Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491)
+
+Desde la entrega 2 de la spec 025, toda cuenta COORDINADOR llega a P13 «Mi siguiente paso», y P7 se abre desde el menú. El escenario de `avance_del_curso.feature` que decía que P7 es la llegada cambia de título y de pasos, y el de `periodo_elegido.feature` suma un paso que dice que solo P13 pide sus rutas con el periodo vigente, sin cambiar su título. La fila de FR-014 de la matriz queda como historia de su corrida, y la reemplaza esta tabla.
+
+| Título anterior | Título vigente | Prueba | Resultado |
+| --- | --- | --- | --- |
+| P7 lleva el título del curso y es la llegada de su coordinación | P7 lleva el título del curso y se abre desde el menú de su coordinación | Front `tests/spec008/avance_del_curso.test.tsx` (Vitest) | pasa |
+| La coordinación del curso trabaja 2026-1 en P2, P5, P6 y P7 | Sin cambio | Front `tests/spec008/periodo_elegido.test.tsx` (Vitest) | pasa |
+
+Corrida del 2026-12-19. El resultado sale de `npx vitest run` del Front (157 archivos y 2354 aprobadas, 57aa93e de `feat/025-entrega2`) y la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

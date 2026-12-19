@@ -10,17 +10,17 @@ Enmienda del 2026-12-18 (acceso al R-18). P13 suma un botón al R-18 por cada cu
 
 ## Technical Context
 
-- **Back**: Python 3.12, FastAPI, psycopg 3, pytest y pytest-bdd, con el clúster desechable de PostgreSQL de las pruebas. La entrega 1 no toca la base, y la entrega 2 suma V1_22.
+- **Back**: Python 3.12, FastAPI, psycopg 3, pytest y pytest-bdd, con el clúster desechable de PostgreSQL de las pruebas. La entrega 1 no toca la base, y la entrega 2 suma V1_22. Cambio del 2026-12-19. La migración es V1_24, porque V1_23 ya existe y Flyway corre con `outOfOrder = false`.
 - **Front**: React con Vite y TypeScript, Tailwind v4, Vitest y Playwright.
 - **Archivos del Back, entrega 1**: `app/rutas/secciones.py` (ruta 4), `app/rutas/sesion.py` (ruta 2), `app/permisos.py` (cursos que la cuenta coordina en un periodo), `abet_carga/avance.py` (`disponibilidades()` y `cargas_provisionales()`, que la ruta 4 reusa), `scripts/api_local.sh` (modo `--humo-025`), `db/datos/humo_025_inventado.sql` (nuevo), `tests/test_api_secciones.py`, `tests/test_api_sesion.py`, los pasos de `ruta_4_con_r17.feature` y `ruta_2_cursos_que_coordina.feature` y `tests/test_humo_022.py` si cambia la lista de cuentas.
 - **Archivos del Front, entrega 1**: `src/pantallas/MiSiguientePaso.tsx` (P13, nuevo), `src/servicios/siguiente_paso.ts` (pasos, orden, textos y conteo, nuevo y puro), `src/servicios/lo_completo.ts` (la regla de lo completo de P4, nuevo y puro, AD-415), `src/componentes/CaminoDePasos.tsx` (nuevo), `src/App.tsx` (fragmento, menú, conteo y llegada), `src/servicios/precarga.ts` (`pantallaInicial`, `recursosDeLlegada`, `recursosDelMenu` y el olvido de la ruta 4), `src/servicios/api.ts`, `src/servicios/r18.ts`, `src/servicios/tipos.ts`, `src/servicios/mejora.ts`, `src/pantallas/MisSecciones.tsx` (P2), `src/pantallas/SubirExport.tsx` (P3), `src/pantallas/ResultadoCarga.tsx` y `src/componentes/AnalisisPorIndicador.tsx` (P4), `src/pantallas/AnalisisDelCurso.tsx` y `src/componentes/AnalisisDelCursoPorIndicador.tsx` (P12), `design-system/abet-ulima/MASTER.md`, `docs/03-api/contrato.md`, `docs/specs/api-contracts.md`, `docs/01-arquitectura/frontend.md`, `tests/spec025/`, las pruebas de FR-301 y `e2e/humo_025.spec.ts` (nuevo).
-- **Archivos de la entrega 2**: `db/migraciones/V1_22__descargas.sql` (propuesta), `db/pruebas/pruebas.sql` (consulta de control nueva), `app/rutas/cargas.py` (ruta 7), `app/rutas/resumen_curso.py` (ruta 22), `app/rutas/avance.py` (ruta 17), `app/rutas/analisis_curso.py` (ruta 29), `herramientas_neon/migrar_022.sh` (nuevo, fuera del repo) y, en el Front, P13 con las llegadas de la coordinación del curso, de la carrera y del Director.
+- **Archivos de la entrega 2**: `db/migraciones/V1_22__descargas.sql` (propuesta), `db/pruebas/pruebas.sql` (consulta de control nueva), `app/rutas/cargas.py` (ruta 7), `app/rutas/resumen_curso.py` (ruta 22), `app/rutas/avance.py` (ruta 17), `app/rutas/analisis_curso.py` (ruta 29), `herramientas_neon/migrar_022.sh` (nuevo, fuera del repo) y, en el Front, P13 con las llegadas de la coordinación del curso, de la carrera y del Director. Cambio del 2026-12-19. La migración es `db/migration/V1_24__registro_de_descargas.sql`, la carpeta es `db/migration/` y suman `db/plataforma/neon/crear_rol_app.sql`, `db/plataforma/neon/controles_neon.sql` (Q28), `app/rutas/secciones.py`, `app/rutas/avance.py`, `abet_carga/avance.py` y `herramientas_neon/migrar_024.sh`.
 - **Rendimiento**: la ruta 4 suma una consulta para `cambios_sin_declarar` y reusa las de la ruta 17 sobre las secciones donde la cuenta sube. P13 pide las rutas 13 y 14 solo de las cargas en paso 2 o 3. El humo mide la llegada a 375x812 (SC-158).
 
 ## Constitution Check
 
 - Datos inventados en git, con códigos de 99000000 a 99999999 y correos `@example.invalid` (Principio II). La medición de los cinco perfiles corre en el clúster desechable con datos inventados (AD-426).
-- Ninguna escritura de base desde la Mac. La entrega 1 no escribe ninguna base, y V1_22 corre en Neon solo desde el Windows de Jefferson con `migrar_022.sh`.
+- Ninguna escritura de base desde la Mac. La entrega 1 no escribe ninguna base, y V1_22 corre en Neon solo desde el Windows de Jefferson con `migrar_022.sh`. Cambio del 2026-12-19. V1_24 corre con `migrar_024.sh`, primero en la rama develop de Neon y en la principal después de T941 de la spec 027.
 - Pruebas primero, con un escenario por cada ítem de la spec y el caso que no debe pasar.
 - MEMORIA.md en cada commit, en los dos repos.
 - Commits solo a nombre de Jefferson, sin firmas de herramientas.
@@ -54,7 +54,7 @@ ABET-ULIMA-Front/
 | 4 | Humo `--humo-025` con Playwright y medición de los cinco perfiles en el clúster desechable | Back y Front |
 | 5 | Cierre de la entrega 1: `audit.md`, Verification de las specs vivas, MEMORIA y CHANGELOG | Back y Front |
 | 6 | Publicación de la entrega 1: contrato del Front, Back, código del Front, comprobación en Production | Back, Front y Vercel |
-| 7 | Entrega 2: V1_22 y `migrar_022.sh` desde el Windows, `descargado` en las rutas 4, 17 y 29, registro en las rutas 7 y 22, llegadas de la coordinación del curso, de la carrera y del Director, su humo, su cierre y su publicación | Back, Front, Base y Vercel |
+| 7 | Entrega 2: V1_24 y `migrar_024.sh` desde el Windows (cambio del 2026-12-19, antes V1_22 y `migrar_022.sh`), `descargado` en las rutas 4, 17 y 29, registro en las rutas 7 y 22, llegadas de la coordinación del curso, de la carrera y del Director, su humo, su cierre y su publicación | Back, Front, Base y Vercel |
 
 ## Restricciones y orden de publicación
 
@@ -125,6 +125,10 @@ Cada texto sale de la V7 (`prototipos_navegacion/v7_siguiente_paso.html` y `prot
 | R25-053 | Marca de la tarjeta de la carrera (entrega 2) | «Ver y descargar» | V7 `:392` |
 | R25-054 | Botón al R-18 de un curso sin control en P13 (enmienda del 2026-12-18) | «Ver el R-18 del curso {curso}» | «Ver el R-18 del curso» de P8 (`src/pantallas/ResumenCurso.tsx:66`) con el código del curso (FR-346, J-214) |
 | R25-055 | Segundo botón al R-18 en P13 (enmienda del 2026-12-18) | «Ver también el R-18 del curso {curso}» | R25-054 con «también» después del verbo, como R25-016 (FR-284 y FR-346) |
+| R25-056 | Fin de la entrega 2 con R-17 propios (enmienda del 2026-12-19) | «Ya declaró y descargó sus {n} R-17. No le falta nada.» y, con uno, «Ya declaró y descargó su R-17. No le falta nada.» | R25-035 y US-338, con «No le falta nada.» que AD-418 reservaba para cuando el sistema supiera si se descargó (FR-352) |
+| R25-057 | Fin de la entrega 2 sin R-17 propios (enmienda del 2026-12-19) | «Ya declaró y descargó el R-18 de su curso. No le falta nada.» y, con varios, «Ya declaró y descargó el R-18 de sus {n} cursos. No le falta nada.» | R25-056 con el R-18 y «curso» (FR-352 y la nota de US-339) |
+| R25-058 | Paso 4 en «Después le toca» (enmienda del 2026-12-19) | «Ir a descargar el R-17 de la sección {n}» e «Ir a descargar el R-18 del curso {curso}», y con «también» desde el segundo | Los botones «Ir a» de R25-016 con el verbo de R25-051 (FR-350) |
+| R25-059 | Tercer control del mismo verbo (enmienda del 2026-12-19) | «además» después del verbo, como «Ir a subir además el export de la sección {n}», «Descargar además el R-17 del SO {so}» o «Ver además el R-18 del curso {curso}» | La regla de «también» de FR-284 con un tercer adverbio (FR-350) |
 
 ## Estimación y fecha
 

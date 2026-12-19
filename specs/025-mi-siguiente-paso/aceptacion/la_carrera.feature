@@ -23,3 +23,11 @@ Característica: La sección «La carrera»
     Dado la 999001/903 sin profesor asignado
     Cuando direccion.amb ingresa
     Entonces «La carrera» dice «999001 no puede cerrar su R-18. Falta el R-17 de la sección 903, sin profesor asignado.»
+
+  # Cambio del 2026-12-19 (FR-353 y AD-489, de la auditoría de la enmienda). Escenario nuevo del límite escrito. «La carrera» lista solo
+  # los cursos con un R-17 que falta, y un curso en el paso 2 o 3 del R-18 es de su coordinación del curso.
+  @spec025 @corte2 @US-341 @delegado_a_vitest
+  Escenario: Un curso con sus R-17 listos y el R-18 sin declarar no aparece en «La carrera»
+    Dado la 999001/901, la 999001/902 y la 999001/903 con su R-17 listo y el R-18 de 999001 sin declarar
+    Cuando direccion.amb ingresa
+    Entonces «La carrera» no nombra el curso 999001

@@ -30,7 +30,7 @@ from typing import Any
 
 from psycopg import Connection
 
-from abet_carga import r17
+from abet_carga import descargas, r17
 
 # Las etapas en el orden del conteo de la respuesta (contrato del Front, sección 14.2).
 ETAPAS = ("PUBLICADA", "CON_RECHAZO", "SIN_CARGA", "SIN_PROFESOR", "SIN_PLAN")
@@ -140,24 +140,43 @@ def cargas_provisionales(conexion: Connection[Any], cargas_listas: list[int]) ->
     return {carga_id for (carga_id,) in filas}
 
 
-def campo_r17(etapa: Etapa, disponible: r17.Disponibilidad, provisionales: set[int]) -> dict[str, Any]:
-    """El campo r17 de una sección, con listo, motivo y la marca provisional de un R-17 listo (BR-AVANCE-06, spec 012).
+def descargas_del_r17(conexion: Connection[Any], usuario_id: int,
+                      etapas_de_las_secciones: dict[int, Etapa]) -> dict[int, tuple[bool, bool]]:
+    """(declarada, descargado) de la carga PUBLICADA de cada sección, por carga_id, con una sola consulta (FR-304 y FR-351 de la spec 025).
 
-    Lo arman la ruta 17 y, desde la spec 025, la ruta 4 en las secciones donde la cuenta sube (FR-273), así que las dos dicen lo
-    mismo de la misma sección.
+    Una sección sin carga PUBLICADA no trae carga_id y campo_r17() la deja en falso, falso. Lee con la transacción de quien llama.
     """
+    return descargas.del_r17(conexion, usuario_id, [etapa.carga_id for etapa in etapas_de_las_secciones.values()
+                                                    if etapa.carga_id is not None])
+
+
+def campo_r17(etapa: Etapa, disponible: r17.Disponibilidad, provisionales: set[int],
+              de_la_carga: tuple[bool, bool] = (False, False)) -> dict[str, Any]:
+    """El campo r17 de una sección: listo, motivo, la marca provisional de un R-17 listo y, desde la spec 025, declarada y descargado.
+
+    declarada es verdadera si la carga tiene al menos una declaración del R-17 (FR-351), y descargado si la cuenta de la sesión descargó la
+    vigente (FR-304). de_la_carga es el par (declarada, descargado) de abet_carga.descargas.del_r17() para la carga de la sección.
+    Lo arman la ruta 17 y, desde la spec 025, la ruta 4 en las secciones donde la cuenta sube (FR-273), así que las dos dicen lo mismo de
+    la misma sección.
+    """
+    declarada, descargado = de_la_carga
     return {"listo": disponible.listo, "motivo": disponible.motivo,
-            "provisional": etapa.carga_id in provisionales if disponible.listo else None}
+            "provisional": etapa.carga_id in provisionales if disponible.listo else None,
+            "declarada": declarada, "descargado": descargado}
 
 
-def r17_de_las_secciones(conexion: Connection[Any], secciones: list[int]) -> dict[int, dict[str, Any]]:
-    """El campo r17 de cada sección dada, por seccion_id, con la transacción de quien llama (FR-273 de la spec 025)."""
+def r17_de_las_secciones(conexion: Connection[Any], secciones: list[int], usuario_id: int) -> dict[int, dict[str, Any]]:
+    """El campo r17 de cada sección dada, por seccion_id, con la transacción de quien llama (FR-273 de la spec 025).
+
+    usuario_id es la cuenta de la sesión, de quien sale descargado (FR-304).
+    """
     etapas_de_las_secciones = etapas(conexion, secciones)
     disponibles = disponibilidades(conexion, etapas_de_las_secciones)
     listas = [etapa.carga_id for seccion_id, etapa in etapas_de_las_secciones.items()
               if etapa.carga_id is not None and disponibles[seccion_id].listo]
     provisionales = cargas_provisionales(conexion, listas)
-    return {seccion_id: campo_r17(etapa, disponibles[seccion_id], provisionales)
+    de_las_cargas = descargas_del_r17(conexion, usuario_id, etapas_de_las_secciones)
+    return {seccion_id: campo_r17(etapa, disponibles[seccion_id], provisionales, de_las_cargas.get(etapa.carga_id, (False, False)))
             for seccion_id, etapa in etapas_de_las_secciones.items()}
 
 

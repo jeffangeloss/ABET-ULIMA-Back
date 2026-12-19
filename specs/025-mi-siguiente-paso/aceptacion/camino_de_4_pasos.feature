@@ -23,6 +23,8 @@ Característica: El camino de 4 pasos en «Mis secciones»
     Cuando profesor.999002 abre P2
     Entonces el camino de la 999002/901 trae «Subir el export» Corregir
 
+  # Cambio del 2026-12-19 (AD-492). Este escenario rige cuando la ruta 4 no trae r17.descargado,
+  # como un Back anterior a la 0.23.0. Con esa clave rige falta_descargarlo.feature.
   @spec025 @corte1 @US-330 @delegado_a_vitest
   Escenario: Un R-17 declarado marca tres pasos hechos y ofrece la descarga sin marca de color
     Dado profesor.999002 con la 999002/901 declarada sin cambios

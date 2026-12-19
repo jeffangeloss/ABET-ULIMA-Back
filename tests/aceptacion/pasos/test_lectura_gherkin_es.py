@@ -2375,8 +2375,12 @@ def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
     # T622 de specs/025-mi-siguiente-paso/tasks.md. Cada escenario lleva @spec025, el corte de su entrega (@corte1 de US-320 a US-334 y
     # de US-381 a US-383, y @corte2 de US-335 a US-342) y la historia que spec.md asigna a su archivo, y va a pytest-bdd, a Vitest o a
     # Playwright, nunca a dos. Las 26 historias tienen al menos un escenario y ningún título se repite en el archivo de otra spec.
-    # Desde T635, cada escenario @corte1 que va a pytest-bdd (16, de US-320 y US-321) tiene su @scenario en un módulo de pasos; los
-    # @corte2 llegan con T735.
+    # Desde T635, cada escenario @corte1 que va a pytest-bdd (16, de US-320 y US-321) tiene su @scenario en un módulo de pasos, y desde
+    # T735 también cada escenario @corte2 que va a pytest-bdd (17, de US-335 a US-337: 6 de registro_de_descargas_r17, 3 de
+    # registro_de_descargas_r18 y 8 de lo_descargado).
+    # Cambio del 2026-12-19 (FR-350). Cuatro escenarios de Vitest de historias del corte 1 (US-324, US-327, US-328 y US-329) pasaron a
+    # @corte2 porque dependen de lo descargado, que llega con la entrega 2. Un escenario de una historia del corte 1 puede ser @corte2
+    # solo si va a Vitest o a Playwright, así que el conteo de pytest-bdd de cada corte no cambia.
     # Cambio del 2026-12-18 (T951). La enmienda del acceso al R-18 suma US-381 a US-383, que van a la entrega 1 (@corte1) y solo a
     # Vitest o a Playwright, así que el conteo de los escenarios @corte1 de pytest-bdd sigue en 16.
     historias = set()
@@ -2384,9 +2388,14 @@ def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
         [numero] = HISTORIAS_DE_LA_SPEC_025[nombre]
         corte = "corte1" if numero <= 334 or numero >= 381 else "corte2"
         for escenario in _feature(ruta).scenarios.values():
-            assert {"spec025", corte} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
+            destino = _destino_de_la_020(escenario)
+            if corte == "corte1" and "corte2" in escenario.tags:
+                assert destino != "pytest-bdd" and "corte1" not in escenario.tags, f"{escenario.name}: {sorted(escenario.tags)}"
+                escenario_corte = "corte2"
+            else:
+                escenario_corte = corte
+            assert {"spec025", escenario_corte} <= set(escenario.tags), f"{escenario.name}: {sorted(escenario.tags)}"
             assert [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)] == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
-            _destino_de_la_020(escenario)
             historias.add(numero)
     assert historias == set(range(320, 343)) | set(range(381, 384))
     propios = [e.name for ruta in SPEC_025 for e in _feature(ruta).scenarios.values()]
@@ -2398,6 +2407,12 @@ def test_la_spec_025_trae_sus_escenarios_con_su_historia_y_su_corte() -> None:
                 if "corte1" in e.tags and not {"delegado_a_vitest", "playwright"} & set(e.tags)]
     assert len(del_back) == 16
     assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back if e.name not in enlazados] == []
+    del_back_2 = [(ruta, e) for ruta in SPEC_025 for e in _feature(ruta).scenarios.values()
+                  if "corte2" in e.tags and _destino_de_la_020(e) == "pytest-bdd"]
+    assert len(del_back_2) == 17
+    assert sorted({ruta.rsplit("/", 1)[1] for ruta, _ in del_back_2}) == [
+        "lo_descargado.feature", "registro_de_descargas_r17.feature", "registro_de_descargas_r18.feature"]
+    assert [f"{ruta.rsplit('/', 1)[1]}: {e.name}" for ruta, e in del_back_2 if e.name not in enlazados] == []
 
 
 def test_la_spec_026_trae_sus_escenarios_con_su_historia() -> None:
