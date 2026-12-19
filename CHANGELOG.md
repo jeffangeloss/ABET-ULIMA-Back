@@ -15,6 +15,10 @@ Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production has
 - `db/datos/plantilla_trabajos_450046_2026_2.sql` carga la plantilla de Cálculo III (450046) en 2026-2, con la sola pieza «Paper» por alumno, en Word o PDF (spec 027, AD-475). La corre el dueño desde el Windows, y se detiene sin escribir nada si la plantilla vigente de ese curso en ese periodo no queda así. Otro periodo de 450046 sigue con la plantilla general.
 - Cada PI de la ruta 32 trae su descripción, su instrumento, su `estadio` en la malla y los descriptores de la rúbrica general, para que P14 arme en el navegador la rúbrica de medición de cada trabajo y la general del paquete (US-380, BR-TRABAJOS-09 y AD-469).
 
+### Seguridad
+
+- certifi 2026.11.20 cierra el aviso crítico GHSA-6q48-6c7w-9gw2 de certifi 2026.7.22, que trae raíces emSign con claves de CA intermedias comprometidas, y entra solo en el grupo dev, por httpx. Con él suben fastapi 0.162.2, psycopg y psycopg-binary 3.3.8, click 8.5.1, pydantic 2.14.3 con pydantic-core 2.50.4 y pytest 9.2.0 con pytest-bdd 9.0.1, que pytest 9.2.0 exige, todos con al menos 14 días publicados, en un solo cambio que reemplaza los PR de Dependabot #48 a #52.
+
 ### Sin cambios
 
 - Los archivos de los alumnos nunca llegan al servidor. P14 los lee, los ordena y los empaqueta en el navegador.
