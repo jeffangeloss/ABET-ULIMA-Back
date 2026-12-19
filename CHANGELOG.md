@@ -2,6 +2,23 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.22.0] - 2026-12-18
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027.
+
+### Agregado
+
+- La ruta 32 (`GET /api/secciones/{seccion_id}/trabajos`) entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA en el orden del R-17, con su nivel por PI, y la plantilla vigente del curso (spec 027, US-362 a US-364, BR-TRABAJOS-01 a BR-TRABAJOS-04). Un evaluado es un alumno aceptado con al menos una medición CALIFICADO. Es la única respuesta con códigos de estudiante (BR-TRABAJOS-08 y AD-467), responde 403 sin la sección a cargo y 409 sin carga publicada, y su línea de registro no trae ningún código.
+- La ruta 33 (`POST /api/secciones/{seccion_id}/trabajos/revision`) guarda el avance de los trabajos como cuentas, atado a la carga y a la plantilla del día (US-365, BR-TRABAJOS-05 y BR-TRABAJOS-06). El servidor cuenta los evaluados con la consulta de la ruta 32 y responde 409 si la carga o la plantilla cambiaron.
+- La ruta 17 suma en cada sección el campo aditivo `trabajos`, con `estado`, `evaluados` y `ligados`, o `null` sin carga PUBLICADA (US-366, BR-TRABAJOS-07 y el cambio del 2026-12-18 de BR-AVANCE-04).
+- V1_23 crea `abet.plantilla_trabajos`, `abet.pieza_plantilla`, `abet.revision_trabajos` y `abet.revision_trabajos_pieza`, sin ninguna columna de estudiante, código ni grupo, con la plantilla general de una sola pieza «Trabajo» y el prefijo «Rubrica» reservado. `abet_app` lee las cuatro tablas e inserta solo en las dos de revisión, y Q27 de `controles_neon.sql` vigila que ninguna tabla de trabajos tenga una columna de estudiante.
+- Cada PI de la ruta 32 trae su descripción, su instrumento, su `estadio` en la malla y los descriptores de la rúbrica general, para que P14 arme en el navegador la rúbrica de medición de cada trabajo y la general del paquete (US-380, BR-TRABAJOS-09 y AD-469).
+
+### Sin cambios
+
+- Los archivos de los alumnos nunca llegan al servidor. P14 los lee, los ordena y los empaqueta en el navegador.
+- La rama develop de Neon está en Flyway 1.23 desde el 2026-12-18 a las 20:36, y la principal sigue en 1.21. Un Front 0.21.1 sigue funcionando con este Back, porque el campo `trabajos` es aditivo y las rutas 32 y 33 son nuevas.
+
 ## [0.21.0] - 2026-12-18
 
 ### Agregado

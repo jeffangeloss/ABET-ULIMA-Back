@@ -12,7 +12,7 @@ targets:
 
 # Trabajos de los alumnos
 
-> **Estado al 2026-12-18.** Las reglas llegan con la fase 1 de la spec 027 (T874), escritas antes de su código y sin Verification todavía. Todas son propuestas hasta que la spec se apruebe y su código pase las pruebas.
+> **Estado al 2026-12-18, 20:45.** El código de las nueve reglas está en `develop` (Back e2ee6bf y Front 9fc0010) y pasa sus pruebas, como dice la Verification. Siguen como propuestas porque D-123 a D-129 esperan la respuesta de Claudia León (T940), y ninguna está en Production. Antes, las reglas llegaron con la fase 1 de la spec 027 (T874), escritas antes de su código.
 
 Esta spec viva fija qué entregan la ruta 32 `GET /api/secciones/{seccion_id}/trabajos` y la ruta 33 `POST /api/secciones/{seccion_id}/trabajos/revision` de `docs/03-api/contrato.md` del Front (sección 25), y qué suma la ruta 17 a cada sección. La pantalla P14 «Trabajos de los alumnos» lee la ruta 32, arma en el navegador el paquete de los trabajos con su índice y manda a la ruta 33 solo cuentas (ADR-016 del Front). Un evaluado es un alumno aceptado en la carga PUBLICADA de la sección con al menos una medición CALIFICADO en sus PI.
 
@@ -87,3 +87,11 @@ Esta spec viva fija qué entregan la ruta 32 `GET /api/secciones/{seccion_id}/tr
 - Las rúbricas son derivadas. `indice.csv` las nombra en su columna `rubricas`, sin huella, no cuentan en la ruta 33 ni en «completa», y la lectura rechaza un archivo con su nombre con «La arma el sistema al descargar.» (AD-471).
 - **Fuente**: US-380, FR-344, FR-345, AD-470, AD-471, AD-473 y AD-474 de la spec 027, D-128 cerrada, y D-123 con el valor provisional que Claudia eligió el 2026-12-18 09:46.
 - **Prueba** (`rubrica_de_medicion.feature`, `indice_csv.feature` y `recuperar_con_el_indice.feature`): «Cada trabajo de grupo trae su rúbrica con el nivel del export», «La rúbrica de medición trae su cabecera y su tabla, sin nombres ni tipo», «Cada nivel va con el descriptor de su estadío», «Un PI sin estadío o sin descriptor de ese nivel deja vacío el descriptor», «El paquete trae una sola rúbrica general con los descriptores aparte», «La rúbrica general trae los cuatro niveles del estadío de cada PI», «Un PI sin estadío trae en la rúbrica general los niveles de la Base», «Cada libro trae las partes y relaciones de un .xlsx y sus códigos como texto», «Cada fila nombra la rúbrica de medición de su trabajo, sin huella» y «Una rúbrica que arma el sistema no se recupera ni se cuenta».
+
+## Verification
+
+La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre.
+
+```text
+- 2026-12-18 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_trabajos_027_feature.py --cucumberjson=<informe> sobre 24caf55, el árbol de develop e2ee6bf (44 passed en 21,93 s), el check `pruebas` en verde de los PR #193 del Back y #177 del Front, npx vitest run del Front sobre 70114b2, el árbol de develop 9fc0010 (2299 aprobadas y 1 todo en 152 archivos), el humo e2e/humo_027.spec.ts contra scripts/api_local.sh --sin-https --humo-024 (1 passed, T915) y herramientas_neon/migrar_023.sh develop 24caf55 desde el Windows (Flyway 1.23 y Q27 en 0, T931) · test_trabajos_027_feature.py, front/tests/spec027/ y front/e2e/humo_027.spec.ts → BR-TRABAJOS-01 a BR-TRABAJOS-09 (spec 027, T920, audit.md)
+```

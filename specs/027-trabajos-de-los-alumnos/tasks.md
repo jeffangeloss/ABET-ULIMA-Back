@@ -50,14 +50,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 5 · Cierre
 
-- [ ] T920 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de BR-TRABAJOS y BR-AVANCE-04 · 0,5 h
+- [x] T920 [Back] `audit.md` con historia, escenario, prueba y resultado, y la Verification fechada de BR-TRABAJOS y BR-AVANCE-04 · 0,5 h
 - [x] T921 [Back] [Front] Revisión del código por otro proveedor, solo lectura, con sus hallazgos corregidos o anotados · 0,5 h
-- [ ] T922 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec027/` y el mensaje simple a Jefferson · 0,3 h
+- [x] T922 [Back] [Front] MEMORIA.md, CHANGELOG y la versión siguiente en los dos repos, notas en `notas_spec027/` y el mensaje simple a Jefferson · 0,3 h
 
 ## Fase 6 · Integración a develop
 
-- [ ] T930 [Back] [Front] Después de los PR de la spec 026, merge de `develop` en cada rama sin cambiar nada del tablero, suites completas y PR en el orden de AD-468 · 0,5 d
-- [ ] T931 [Base] V1_23 en la rama develop de Neon desde `ssh windows-worker`, con `herramientas_neon/migrar_023.sh` fuera del repo, y Q27 en 0 · 0,2 d
+- [x] T930 [Back] [Front] Después de los PR de la spec 026, merge de `develop` en cada rama sin cambiar nada del tablero, suites completas y PR en el orden de AD-468 · 0,5 d
+- [x] T931 [Base] V1_23 en la rama develop de Neon desde `ssh windows-worker`, con `herramientas_neon/migrar_023.sh` fuera del repo, y Q27 en 0 · 0,2 d
 
 ## Fase 7 · Publicación
 
