@@ -253,7 +253,7 @@ def _sin_libros(ctx: Escenario, monkeypatch: pytest.MonkeyPatch, tmp_path: Any) 
     assert list(tmp_path.iterdir()) == []
 
 
-@then("cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo y provisional")
+@then("cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo, provisional, declarada y descargado")
 def _claves_cerradas(ctx: Escenario) -> None:
     secciones = _cuerpo(ctx)["secciones"]
     assert len(secciones) == 4

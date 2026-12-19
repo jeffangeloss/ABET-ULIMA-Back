@@ -366,4 +366,6 @@ La entrega 2 de la spec 025 (FR-302, AD-483 y la tabla `abet.descarga` de V1_24)
 
 | Título anterior | Título vigente | Prueba | Resultado |
 | --- | --- | --- | --- |
-| La descarga es de solo lectura y deja una línea de registro sin textos ni personas | La descarga no cambia el análisis del curso y deja una línea de registro sin textos ni personas | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | PENDIENTE_CORRIDA_025E2 |
+| La descarga es de solo lectura y deja una línea de registro sin textos ni personas | La descarga no cambia el análisis del curso y deja una línea de registro sin textos ni personas | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
+
+Corrida del 2026-12-19. El resultado sale de la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

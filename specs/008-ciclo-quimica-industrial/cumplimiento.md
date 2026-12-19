@@ -156,7 +156,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-PERIODO-06 | periodo | 7 | Ninguna | Con escenario |
 | BR-PERIODO-07 | periodo | 5 | Ninguna | Con escenario |
 | BR-PERIODO-08 | periodo | 18 | Ninguna | Con escenario |
-| BR-PERIODO-09 | periodo | 10 | Ninguna | Con escenario |
+| BR-PERIODO-09 | periodo | 12 | Ninguna | Con escenario |
 | BR-R17-01 | r17 | 3 | Ninguna | Con escenario |
 | BR-R17-02 | r17 | 5 | test_br_r17_02_m24_a_m26_siguen_el_corte_fijo_con_reglas_aprobadas, tests/test_r17.py, test_br_r17_02_con_un_solo_pi_se_ocultan_las_filas_de_pi_que_sobran_del_bloque_i, test_br_r17_02_con_tres_pi_ninguna_fila_de_los_bloques_queda_oculta, test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve | Con escenario |
 | BR-R17-03 | r17 | 3 | Ninguna | Con escenario |
@@ -175,6 +175,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R17-16 | r17 | 4 | Ninguna | Con escenario |
 | BR-R17-17 | r17 | 3 | test_us_301_un_fragmento_sin_id_hace_fallar_la_generacion_y_no_deja_libro, test_us_301_los_fragmentos_del_r17_y_del_r18_dicen_la_misma_fecha_y_version, tests/test_r17.py, tests/test_plantilla_r18.py | Con escenario |
 | BR-R17-18 | r17 | 10 | Ninguna | Con escenario |
+| BR-R17-19 | r17 | 13 | Ninguna | Con escenario |
 | BR-R18-01 | r18 | 2 | tests/rutas_registradas.py, tests/test_rutas_protegidas.py | Con escenario |
 | BR-R18-02 | r18 | 2 | Ninguna | Con escenario |
 | BR-R18-03 | r18 | 3 | Ninguna | Con escenario |
@@ -212,6 +213,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-R18-35 | r18 | 29 | Ninguna | Con escenario |
 | BR-R18-36 | r18 | 7 | Ninguna | Con escenario |
 | BR-R18-37 | r18 | 9 | Ninguna | Con escenario |
+| BR-R18-38 | r18 | 4 | Ninguna | Con escenario |
 | BR-RESULTADOS-01 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-02 | resultados | 4 | tests/test_api_resultados.py | Con escenario |
 | BR-RESULTADOS-03 | resultados | 5 | tests/test_api_resultados.py | Con escenario |
@@ -406,7 +408,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-79 | avance_del_curso.feature | Un periodo sin secciones del curso responde vacío | pytest-bdd tests/aceptacion/pasos/test_avance_feature.py::test_un_periodo_sin_secciones_del_curso_responde_vacio | Con prueba |
 | US-79 | avance_del_curso.feature | El profesor del curso no lee el avance | pytest-bdd tests/aceptacion/pasos/test_avance_feature.py::test_el_profesor_del_curso_no_lee_el_avance | Con prueba |
 | US-79 | avance_del_curso.feature | La coordinación de Ambiental no ve el avance de Química | pytest-bdd tests/aceptacion/pasos/test_avance_feature.py::test_la_coordinacion_de_ambiental_no_ve_el_avance_de_quimica | Con prueba |
-| US-79 | avance_del_curso.feature | P7 lleva el título del curso y es la llegada de su coordinación | Vitest tests/spec008/avance_del_curso.test.tsx | Con prueba |
+| US-79 | avance_del_curso.feature | P7 lleva el título del curso y se abre desde el menú de su coordinación | Vitest tests/spec008/avance_del_curso.test.tsx | Con prueba |
 | US-79 | avance_del_curso.feature | Desde P7 la coordinación abre la carga publicada de una sección | Vitest tests/spec008/avance_del_curso.test.tsx | Con prueba |
 | US-79 | avance_del_curso.feature | Sin la etapa B, la coordinación del curso sigue el avance en P2 | Vitest tests/spec008/avance_del_curso.test.tsx | Con prueba |
 | US-80 | avance_del_curso.feature | Cada sección trae su porcentaje como en su R-17 | Ninguna | Pendiente por decisión |

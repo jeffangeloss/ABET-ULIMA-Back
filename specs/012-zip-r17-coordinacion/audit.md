@@ -148,3 +148,9 @@ T080 se hizo el 2026-12-15 a las 12:20 y a las 12:21, con la sesión de Jefferso
 | SC-004 | Cumplido | T080 en Staging, con Learn 4001.9 y «Cargar y descomprimir» |
 
 Pendientes. T085 sigue con Jefferson. D-116 y D-117 pasan a la spec 024, que trata el R-17, el R-18 y el .zip por SO. La misma tarde, en Staging, «Cargar y descomprimir» no crea las carpetas vacías de un .zip y responde «Correcto» igual, y crea una carpeta solo si trae un archivo dentro (`Entregables/prueba_zip_staging/carpetas_por_so/`).
+
+## Cambio del 2026-12-19 (spec 025, FR-304 y FR-351)
+
+La entrega 2 de la spec 025 suma `declarada` y `descargado` al final de `r17` en la ruta 4. El paso «Y cada sección trae solo las claves de BR-AVANCE-04 más r17…» de «La comprobación no arma libros ni suma datos de personas» (US-111) cierra ahora con «y r17 trae solo listo, motivo, provisional, declarada y descargado», y el `.feature` guarda el texto anterior en un comentario fechado. El título no cambia, la prueba sigue en `tests/aceptacion/pasos/test_r17_listo_en_el_avance_feature.py` y el resultado con el paso nuevo es «pasa». El .zip de la ruta 19 no anota descargas, así que «La descarga es de solo lectura y deja una línea en el registro sin datos de personas» sigue cierto.
+
+Corrida del 2026-12-19. El resultado sale de la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

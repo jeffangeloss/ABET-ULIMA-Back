@@ -204,5 +204,7 @@ Desde la entrega 2 de la spec 025, toda cuenta COORDINADOR llega a P13 «Mi sigu
 
 | Título anterior | Título vigente | Prueba | Resultado |
 | --- | --- | --- | --- |
-| P7 lleva el título del curso y es la llegada de su coordinación | P7 lleva el título del curso y se abre desde el menú de su coordinación | Front `tests/spec008/avance_del_curso.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
-| La coordinación del curso trabaja 2026-1 en P2, P5, P6 y P7 | Sin cambio | Front `tests/spec008/periodo_elegido.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
+| P7 lleva el título del curso y es la llegada de su coordinación | P7 lleva el título del curso y se abre desde el menú de su coordinación | Front `tests/spec008/avance_del_curso.test.tsx` (Vitest) | pasa |
+| La coordinación del curso trabaja 2026-1 en P2, P5, P6 y P7 | Sin cambio | Front `tests/spec008/periodo_elegido.test.tsx` (Vitest) | pasa |
+
+Corrida del 2026-12-19. El resultado sale de `npx vitest run` del Front (157 archivos y 2354 aprobadas, 57aa93e de `feat/025-entrega2`) y la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

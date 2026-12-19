@@ -52,5 +52,6 @@ Característica: El avance del registro dice si el R-17 de cada sección está l
     Dado la 701 de 5643 en 2026-1 con su R-17 listo
     Cuando coordinador.quimica@example.invalid pide el avance de 2026-1
     Entonces la ruta no carga la plantilla del R-17 ni escribe ningún archivo
-    Y cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo y provisional
+    # Cambio del 2026-12-19 (spec 025, FR-304 y FR-351). r17 suma declarada y descargado al final. El paso decía «y r17 trae solo listo, motivo y provisional».
+    Y cada sección trae solo las claves de BR-AVANCE-04 más r17, y r17 trae solo listo, motivo, provisional, declarada y descargado
     Y la respuesta no trae porcentajes, niveles, correos, nombres de personas ni números de ocho cifras

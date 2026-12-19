@@ -133,6 +133,8 @@ Ninguno. El guion encontró prueba y resultado para los 101 escenarios de la ent
 
 Los 8 archivos `.feature` de US-335 a US-342 contienen 31 escenarios, que con las filas de sus esquemas suman 34 casos. Quedan sin fila porque su código (V1_22, las rutas 7, 22, 4, 17 y 29, y la pantalla de la carrera, T720 a T759) no está escrito. Son `falta_descargarlo.feature`, `la_carrera.feature`, `llegada_coordinacion_del_curso.feature`, `llegada_del_director.feature`, `lo_descargado.feature`, `registro_de_descargas_r17.feature`, `registro_de_descargas_r18.feature`, `tarjeta_de_la_carrera.feature`.
 
+Cambio del 2026-12-19. Los 8 archivos tienen prueba y resultado en la sección «Entrega 2 (2026-12-19)», junto con los escenarios `@corte2` que la enmienda suma a otros cuatro archivos.
+
 ## Verificación de las specs vivas
 
 BR-ACCESO-29 en `specs/features/acceso/acceso.spec.md` y BR-PERIODO-09 en `specs/features/periodo/periodo.spec.md` reciben su línea de Verification del 2026-12-17, con la suite entera sobre 09f553c y el check `pruebas` del PR #180, y su «Estado al 2026-12-17».
@@ -189,3 +191,85 @@ La revisión de solo lectura de Codex (T958) dejó dos cambios, el test del celu
 ## Publicación del 2026-12-18 (0.21.1)
 
 La enmienda entra a `develop` con el PR #179 del Front (c8f2649), fusionado a las 18:14, y el PR #194 del Back (0c7da9e), fusionado a las 18:29, en ese orden y con `pruebas` en verde, por `herramientas_neon/publicar_0211.sh develop`. La fase `main` del mismo guion fusiona el PR #180 del Front a las 18:33 (0f966fb, tag y Release `v0.21.1` de las 18:33), y el alias de Production del Front sirve ese commit desde las 18:33. El Back sigue en la 0.21.0 (79f1ee6), porque la enmienda no cambia la API. `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"` no deja nada faltante. Los dos alias sirven `main`, `/api/cargas` responde 401 sin cookie, directo y por el Front, y el JavaScript publicado del Front trae el texto de R25-055 escrito entero (T960). La comprobación no entra con ninguna cuenta, porque Production no tiene las cuentas inventadas del humo, así que los botones al R-18 con datos se probaron solo con el humo de la 025 en la Mac.
+
+## Entrega 2 (2026-12-19)
+
+La entrega 2 cubre US-335 a US-342 y los escenarios `@corte2` que la enmienda del 2026-12-19 suma a archivos de la entrega 1. Son 48 escenarios en 12 archivos `.feature`, que con las filas de sus 2 esquemas suman 51 casos. De ellos, 17 corren en el Back con pytest-bdd y 31 llevan `@delegado_a_vitest` y se cotejan de forma literal con el título de un `it` de `tests/spec025/` del Front. Ninguno lleva `@playwright`, así que el humo T740 cubre el texto de su tarea y SC-177. Un guion fuera de git cruza cada escenario con su prueba, con el informe JSON de Vitest y el JUnit de pytest, y no deja ningún escenario sin prueba ni sin resultado.
+
+### Corridas del 2026-12-19
+
+| Comando | Resultado |
+| --- | --- |
+| `ABET_FRONT_RAIZ=<Front> .venv/bin/python -m pytest -q -p no:cacheprovider`, suite entera del Back sobre e8042ca con los pasos de 012 y 024 y la matriz al día, y el Front en 57aa93e | 6119 aprobadas y 20 omitidas en 1894,32 s, sin fallas. |
+| `.venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=<informe>` de `test_lo_descargado_feature.py`, `test_registro_de_descargas_r17_feature.py` y `test_registro_de_descargas_r18_feature.py` (e8042ca) | 19 aprobadas en 13,72 s, una por escenario y tres por las filas del esquema de la descarga rechazada. |
+| `bash db/pruebas/correr_pruebas.sh` (e8042ca) | «RESULTADO: todo pasó», con Q28 en las bases de prueba y `controles_neon.sql` igual a `pruebas.sql`. |
+| `npx vitest run tests/spec025 --reporter=json --outputFile=<informe>` del Front (5ab12e8) | 264 aprobadas en 22 archivos, 0 fallidas y 0 pendientes. |
+| `npx vitest run`, `npx tsc --noEmit` y `npm run build` del Front (57aa93e) | 157 archivos y 2354 aprobadas, y la compilación sin errores. |
+| `npx playwright test --project=otros` del Front con la API simulada (57aa93e) | 154 aprobadas. Las 12 fallas también ocurren en `develop` (f95c4ea), seis humos que piden la API local y 7 pruebas de `precarga.spec.ts`. |
+| `scripts/matriz_cumplimiento.py --front <Front> --comprobar` (Front en 57aa93e) | 32 historias, 242 escenarios, 185 reglas, 10 escenarios pendientes con su razón y 0 huecos. |
+| CI del PR #186 del Front (5ab12e8) | `pruebas`, SonarCloud y GitGuardian en verde. El PR se fusiona en `develop` a las 11:40 (11a40c3). |
+| `herramientas_neon/migrar_024.sh develop e8042ca`, desde el Windows de Jefferson | Respaldo cifrado previo, V1_24 a las 11:36, `abet_app` con SELECT e INSERT solo en las cinco columnas, las siete restricciones, 0 descargas y Q01 a Q14, Q16 a Q24 y Q26 a Q28 en 0 filas. La primera corrida se detiene en su paso 4 con V1_24 ya aplicada, porque PostgreSQL 18 guarda los NOT NULL en `pg_constraint` y la lista esperada no los trae. El ayudante pasa a excluirlos y `DESDE_PASO=3` termina sin volver a migrar. |
+| `HUMO_025=1 npx playwright test --project=otros e2e/humo_025.spec.ts` contra `scripts/api_local.sh --sin-https --humo-025` del Back en e8042ca, dos corridas completas, cada una en base nueva (T740) | 22 aprobadas en cada corrida. Las descargas desde P13 del profesor, desde P4 y desde P13 de la carrera suman una fila cada una a `abet.descarga` (R17 de 0 a 1 y de 1 a 2, R18 de 0 a 1), y leer P13, P4 y P12 no suma ninguna. El humo entra en `develop` con el PR #187 del Front. |
+| Revisión de Codex `gpt-6.3-astra`, solo lectura, de los diffs de código del Back y del Front (informe en `notas_spec025/revisiones/entrega2_revision_codex-1.md`, fuera de git) | Sin defectos en las transacciones, las consultas ni los permisos del Back. De tres hallazgos del Front, dos se arreglan en el PR #187 con pruebas vistas fallar antes, P13 que abría P12 con el periodo de la cabecera y no con el vigente (de la entrega 1, con caminos nuevos en la 2) y la declaración nueva del R-18 que conservaba `descargado`. El tercero queda abierto, abajo. |
+
+### Escenario, prueba y resultado de la entrega 2
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-324 | `despues_le_toca.feature` · Con tres botones del mismo verbo el tercero suma «además» | `ABET-ULIMA-Front/tests/spec025/despues_le_toca.test.tsx` (Vitest) | pasa |
+| US-327 | `menu_con_mi_siguiente_paso.feature` · La coordinación que no dicta ve la entrada desde la entrega 2 | `ABET-ULIMA-Front/tests/spec025/menu_con_mi_siguiente_paso.test.tsx` (Vitest) | pasa |
+| US-328 | `conteo_del_menu.feature` · Un R-18 que la carrera solo ve y descarga no suma al conteo | `ABET-ULIMA-Front/tests/spec025/conteo_del_menu.test.tsx` (Vitest) | pasa |
+| US-329 | `llegada_por_cuenta.feature` · La coordinación que no dicta llega a Mi siguiente paso desde la entrega 2 | `ABET-ULIMA-Front/tests/spec025/llegada_por_cuenta.test.tsx` (Vitest) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · Una descarga entregada del R-17 deja una fila con la declaración vigente | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · Una descarga por SO deja el SO en la fila | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · Una descarga rechazada no deja fila (3 filas) | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · Si la fila no se puede escribir la descarga responde 500 sin archivo | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · El registro no guarda datos de estudiantes ni el archivo | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-335 | `registro_de_descargas_r17.feature` · El rol de la aplicación solo inserta y lee descargas | `tests/aceptacion/pasos/test_registro_de_descargas_r17_feature.py` (pytest-bdd) | pasa |
+| US-336 | `registro_de_descargas_r18.feature` · Una descarga entregada del R-18 deja una fila con la declaración vigente del análisis | `tests/aceptacion/pasos/test_registro_de_descargas_r18_feature.py` (pytest-bdd) | pasa |
+| US-336 | `registro_de_descargas_r18.feature` · Un R-18 rechazado no deja fila | `tests/aceptacion/pasos/test_registro_de_descargas_r18_feature.py` (pytest-bdd) | pasa |
+| US-336 | `registro_de_descargas_r18.feature` · El .zip de la ruta 19 no deja fila | `tests/aceptacion/pasos/test_registro_de_descargas_r18_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · Descargar la declaración vigente enciende descargado | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · Declarar otra vez apaga descargado | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · La descarga de otra cuenta no cuenta | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · La ruta 29 dice si la cuenta descargó el R-18 vigente | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · Un R-17 sin declarar no está descargado | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · La ruta 4 dice si una carga con más PI que la plantilla está declarada | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · Una carga con más PI que la plantilla y sin declarar trae declarada falso | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-337 | `lo_descargado.feature` · La ruta 17 dice lo descargado por la cuenta de la sesión | `tests/aceptacion/pasos/test_lo_descargado_feature.py` (pytest-bdd) | pasa |
+| US-338 | `falta_descargarlo.feature` · Un R-17 declarado y sin descargar es el paso 4 de la llegada | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · El paso 4 va después de los pasos 1 a 3 | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Con dos SO el paso 4 trae un enlace por SO | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Tras descargar la sección dice «Hecho» y el conteo baja | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Una descarga que falla no deja «Hecho» (2 filas) | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Con todo declarado y descargado el fin dice que no falta nada | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Con tres SO el tercer enlace suma «además» | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Un paso 4 de «Después le toca» lleva a la descarga de su pantalla | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Una carga con más PI que la plantilla y declarada no es un pendiente | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Una sección que supera la plantilla no entra en la cuenta del fin y conserva el mensaje de P4 | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-338 | `falta_descargarlo.feature` · Con su R-17 y el R-18 de su curso descargados el fin habla del R-17 y suma el botón al R-18 | `ABET-ULIMA-Front/tests/spec025/falta_descargarlo.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · Con todos los R-17 listos la tarjeta es el R-18 del curso | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · Mientras falten R-17 la coordinación del curso ve la espera | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · El avance del registro sigue en el menú de la coordinación del curso | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · Con el R-18 declarado y sin descargar la tarjeta es su descarga | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · Sin R-17 propios y con el R-18 declarado | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-339 | `llegada_coordinacion_del_curso.feature` · Con dos cursos declarados y descargados el fin habla en plural | `ABET-ULIMA-Front/tests/spec025/llegada_coordinacion_del_curso.test.tsx` (Vitest) | pasa |
+| US-340 | `tarjeta_de_la_carrera.feature` · Un R-18 declarado y no descargado es la tarjeta de la carrera | `ABET-ULIMA-Front/tests/spec025/tarjeta_de_la_carrera.test.tsx` (Vitest) | pasa |
+| US-340 | `tarjeta_de_la_carrera.feature` · La carrera nunca lee una orden de escribir o declarar un R-18 | `ABET-ULIMA-Front/tests/spec025/tarjeta_de_la_carrera.test.tsx` (Vitest) | pasa |
+| US-340 | `tarjeta_de_la_carrera.feature` · Sin R-18 listos la carrera ve la espera | `ABET-ULIMA-Front/tests/spec025/tarjeta_de_la_carrera.test.tsx` (Vitest) | pasa |
+| US-340 | `tarjeta_de_la_carrera.feature` · Un curso de otra carrera no aparece en la llegada de la carrera | `ABET-ULIMA-Front/tests/spec025/tarjeta_de_la_carrera.test.tsx` (Vitest) | pasa |
+| US-340 | `tarjeta_de_la_carrera.feature` · Con todos los R-18 descargados y ningún R-17 que falte la carrera no lee la frase del vacío | `ABET-ULIMA-Front/tests/spec025/tarjeta_de_la_carrera.test.tsx` (Vitest) | pasa |
+| US-341 | `la_carrera.feature` · Un curso sin un export trae su motivo y su botón | `ABET-ULIMA-Front/tests/spec025/la_carrera.test.tsx` (Vitest) | pasa |
+| US-341 | `la_carrera.feature` · Una sección sin profesor se dice como tal | `ABET-ULIMA-Front/tests/spec025/la_carrera.test.tsx` (Vitest) | pasa |
+| US-341 | `la_carrera.feature` · Un curso con sus R-17 listos y el R-18 sin declarar no aparece en «La carrera» | `ABET-ULIMA-Front/tests/spec025/la_carrera.test.tsx` (Vitest) | pasa |
+| US-342 | `llegada_del_director.feature` · La sección propia va primero y la carrera al final | `ABET-ULIMA-Front/tests/spec025/llegada_del_director.test.tsx` (Vitest) | pasa |
+| US-342 | `llegada_del_director.feature` · Tener la carrera nunca reemplaza los pasos propios | `ABET-ULIMA-Front/tests/spec025/llegada_del_director.test.tsx` (Vitest) | pasa |
+
+### Lo que queda abierto en la entrega 2
+
+- D-122 sigue en su valor provisional «Declarado. Falta descargarlo.» y espera a Jefferson.
+- V1_24 en la rama principal de Neon y T750 esperan a T941 de la spec 027, porque el Back 0.23.0 responde 500 a toda descarga sin la tabla (AD-493).
+- «La carrera» dice «sin declarar» también cuando falta el análisis y para una sección SUPERA_PLANTILLA ya declarada, porque la ruta 17 da DECLARACION_PENDIENTE en los dos casos.
+- La llegada de la coordinación pide las rutas 4 y 8 dos veces, sin periodo y con periodo, y P4 y P12 no se refrescan tras descargar. Ningún escenario lo exige.
+- P2 y P4 dibujan «Puede descargarlo» en el paso 4 de una carga que supera la plantilla, y P4 muestra su mensaje solo tras el 422 (`ResultadoCarga.tsx:253` y `EnlaceR17.tsx:83` del Front, desde la entrega 1). Es el tercer hallazgo de Codex, y el texto del paso para ese caso espera a Jefferson.
+- El humo anota, sin escenario que lo exija, el botón principal de la carrera 14 px bajo el pliegue a 375x812 y P4 con «Guardar declaración» y «Descargar R-17» como botones principales desde antes de esta entrega.

@@ -2,6 +2,24 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.23.0] - 2026-12-19
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025, porque la base principal todavía no tiene V1_24.
+
+### Agregado
+
+- V1_24 crea `abet.descarga`, de solo INSERT, con una fila por cada descarga entregada del R-17 (ruta 7) o del R-18 (ruta 22). La fila guarda la cuenta, el documento, la declaración vigente y el SO, sin datos de estudiantes ni el archivo (spec 025, US-335 y US-336, FR-302, BR-R17-19 y BR-R18-38). `abet_app` lee la tabla e inserta solo sus cinco columnas, y la consulta de control Q28 entra en `pruebas.sql` y en `controles_neon.sql`.
+- El campo `r17` de las rutas 4 y 17 suma `declarada` y `descargado`, y la ruta 29 suma `descargado` del R-18. `descargado` es verdadero solo con una fila de la cuenta de la sesión para la declaración vigente, así que declarar otra vez lo apaga (US-337, FR-304 y FR-351).
+
+### Cambiado
+
+- Las rutas 7 y 22 corren en una transacción REPEATABLE READ de lectura y escritura y anotan la descarga en la misma transacción del libro. Si la fila no se puede escribir, responden 500 sin archivo (FR-303 y AD-493). El .zip de la ruta 19 no anota descargas y sigue de solo lectura.
+
+### Sin cambios
+
+- La rama develop de Neon está en Flyway 1.24 desde el 2026-12-19 a las 11:36, con respaldo cifrado previo. La principal no recibe V1_24 hasta T941 de la spec 027.
+- Un Front sin la entrega 2 sigue funcionando con este Back, porque `declarada` y `descargado` son claves nuevas. El Front de la entrega 2 funciona con un Back anterior por AD-492.
+
 ## [0.22.0] - 2026-12-18
 
 Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027.

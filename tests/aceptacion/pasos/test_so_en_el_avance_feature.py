@@ -159,7 +159,7 @@ def entonces_la_lista_y_la_ruta(ctx: Escenario, modo: str, so: str, resto: str) 
         assert "content-disposition" not in {k.lower() for k in ctx.respuesta.headers}
 
 
-@then("cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo y provisional")
+@then("cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo, provisional, declarada y descargado")
 def entonces_claves_cerradas(ctx: Escenario) -> None:
     cuerpo = cuerpo_del_avance(ctx)
     assert len(cuerpo["secciones"]) == 3

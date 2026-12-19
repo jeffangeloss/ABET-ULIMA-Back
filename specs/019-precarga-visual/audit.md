@@ -108,5 +108,7 @@ Desde la entrega 2 de la spec 025, la llegada de toda cuenta COORDINADOR es P13 
 
 | Título anterior | Título vigente | Prueba | Resultado |
 | --- | --- | --- | --- |
-| La coordinación precarga P2, P5 y P6 tras su llegada a P7 | La coordinación precarga P2, P5 y P6 tras su llegada a P13 | Front `tests/spec019/precarga_del_menu.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
-| La coordinación que ingresa pide la ruta 17 junto con la ruta 18 | Sin cambio | Front `tests/spec019/arranque_y_llegada.test.tsx` (Vitest) | PENDIENTE_CORRIDA_025E2 |
+| La coordinación precarga P2, P5 y P6 tras su llegada a P7 | La coordinación precarga P2, P5 y P6 tras su llegada a P13 | Front `tests/spec019/precarga_del_menu.test.tsx` (Vitest) | pasa |
+| La coordinación que ingresa pide la ruta 17 junto con la ruta 18 | Sin cambio | Front `tests/spec019/arranque_y_llegada.test.tsx` (Vitest) | pasa |
+
+Corrida del 2026-12-19. El resultado sale de `npx vitest run` del Front (157 archivos y 2354 aprobadas, 57aa93e de `feat/025-entrega2`) y la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

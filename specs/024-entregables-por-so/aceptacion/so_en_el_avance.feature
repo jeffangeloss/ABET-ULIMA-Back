@@ -109,7 +109,8 @@ Característica: La ruta 17 dice qué SO mide cada sección
     Y que las secciones 901, 902 y 903 de 999001 tienen el R-17 completo en 2026-2
     Cuando coordinacion.curso@example.invalid pide el avance de 2026-2
     # (paso ampliado) el paso de la 012 comprueba las claves de BR-AVANCE-04, r17 y ahora so
-    Entonces cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo y provisional
+    # Cambio del 2026-12-19 (spec 025, FR-304 y FR-351). r17 suma declarada y descargado al final. El paso decía «y r17 trae solo listo, motivo y provisional».
+    Entonces cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo, provisional, declarada y descargado
     # (paso nuevo)
     Y so es una lista de números enteros y no de textos
     Y la respuesta no trae porcentajes, niveles, correos, nombres de personas ni números de ocho cifras
