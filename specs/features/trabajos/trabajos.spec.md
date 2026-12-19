@@ -45,8 +45,9 @@ Esta spec viva fija qué entregan la ruta 32 `GET /api/secciones/{seccion_id}/tr
 ### BR-TRABAJOS-03: La plantilla vigente de una sección (propuesta)
 - `abet.plantilla_trabajos` y `abet.pieza_plantilla` (V1_23) guardan las piezas que pide cada curso. La plantilla vigente de una sección es, por orden, la del curso en el periodo, la del curso sin periodo y la general, y dentro de cada una la de versión más alta.
 - V1_23 siembra la plantilla general, versión 1, con una sola pieza, «Trabajo» (pdf, doc y docx, obligatoria, LIBRE). Hasta la enmienda del 2026-12-18 sembraba además «Rubrica», que ahora arma el sistema (BR-TRABAJOS-09). Las plantillas de cada curso entran después como datos, desde el Windows.
+- Desde la enmienda del 2026-12-18 23:37, Cálculo III (450046) tiene en 2026-2 su plantilla propia, versión 1, con la sola pieza «Paper» (pdf, doc y docx, obligatoria, ALUMNO), que carga `db/datos/plantilla_trabajos_450046_2026_2.sql` (AD-475). El guion se detiene, y no escribe nada, si la plantilla vigente de 450046 en 2026-2 no queda así, y otro periodo de 450046 sigue con la general. Lo prueba `tests/test_plantilla_450046.py` (T932).
 - Las restricciones `CHECK` rechazan un tipo fuera de la lista cerrada de diez extensiones, un modo distinto de ALUMNO, GRUPO o LIBRE un nombre de pieza con ocho cifras seguidas y un nombre de pieza que empieza con «Rubrica», reservado para las rúbricas del sistema. El rol `abet_app` solo lee las plantillas.
-- **Fuente**: US-364, FR-324, AD-457, AD-471 y AD-472 de la spec 027.
+- **Fuente**: US-364, FR-324, AD-457, AD-471, AD-472 y AD-475 de la spec 027.
 - **Prueba** (`plantilla_del_curso.feature`): «Un curso sin plantilla usa la general», «Un curso con plantilla propia en el periodo usa la suya en su orden», «La plantilla del curso sin periodo vale para todos sus periodos», «La versión más alta de la plantilla manda», «Una pieza con un tipo fuera de la lista se rechaza al cargarla», «Una pieza con un nombre de ocho cifras se rechaza», «Una pieza cuyo nombre empieza con Rubrica se rechaza» y «El rol de la aplicación no escribe plantillas».
 
 ### BR-TRABAJOS-04: Respuesta de la ruta 32 (propuesta)
@@ -93,5 +94,6 @@ Esta spec viva fija qué entregan la ruta 32 `GET /api/secciones/{seccion_id}/tr
 La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre.
 
 ```text
+- 2026-12-18 · uv run --frozen pytest -q -p no:cacheprovider tests/test_plantilla_450046.py sobre 54c5079 con el guion y la prueba de esta rama (4 passed en 6,30 s), vista fallar antes con un guion vacío (4 failed) y con un guion sin su bloque de control y con la plantilla atada al curso sin periodo (4 failed) · test_plantilla_450046.py · BR-TRABAJOS-03 (AD-475, T932)
 - 2026-12-18 · ABET_FRONT_RAIZ=<Front> uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_trabajos_027_feature.py --cucumberjson=<informe> sobre 24caf55, el árbol de develop e2ee6bf (44 passed en 21,93 s), el check `pruebas` en verde de los PR #193 del Back y #177 del Front, npx vitest run del Front sobre 70114b2, el árbol de develop 9fc0010 (2299 aprobadas y 1 todo en 152 archivos), el humo e2e/humo_027.spec.ts contra scripts/api_local.sh --sin-https --humo-024 (1 passed, T915) y herramientas_neon/migrar_023.sh develop 24caf55 desde el Windows (Flyway 1.23 y Q27 en 0, T931) · test_trabajos_027_feature.py, front/tests/spec027/ y front/e2e/humo_027.spec.ts → BR-TRABAJOS-01 a BR-TRABAJOS-09 (spec 027, T920, audit.md)
 ```

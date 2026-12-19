@@ -58,12 +58,13 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T930 [Back] [Front] Después de los PR de la spec 026, merge de `develop` en cada rama sin cambiar nada del tablero, suites completas y PR en el orden de AD-468 · 0,5 d
 - [x] T931 [Base] V1_23 en la rama develop de Neon desde `ssh windows-worker`, con `herramientas_neon/migrar_023.sh` fuera del repo, y Q27 en 0 · 0,2 d
-- [ ] T932 [Back] Guion `db/datos/plantilla_trabajos_450046_2026_2.sql` de AD-475 y su prueba en el clúster desechable, vista fallar antes del guion. La plantilla vigente de una sección de 450046 en 2026-2 trae solo «Paper», la de 450046 en otro periodo sigue siendo la general, y el guion corrido dos veces deja una sola plantilla con una sola pieza. Otras dos corridas parten de una versión 1 del par con otra pieza y de una versión 2 que ya manda, y exigen el error y ningún cambio. Suma la Verification fechada de BR-TRABAJOS-03 · 0,2 d
+- [x] T932 [Back] Guion `db/datos/plantilla_trabajos_450046_2026_2.sql` de AD-475 y su prueba en el clúster desechable, vista fallar antes del guion. La plantilla vigente de una sección de 450046 en 2026-2 trae solo «Paper», la de 450046 en otro periodo sigue siendo la general, y el guion corrido dos veces deja una sola plantilla con una sola pieza. Otras dos corridas parten de una versión 1 del par con otra pieza y de una versión 2 que ya manda, y exigen el error y ningún cambio. Suma la Verification fechada de BR-TRABAJOS-03 · 0,2 d · 2026-12-18 00:11
 - [ ] T933 [Base] El guion de T932 en la rama develop de Neon desde `ssh windows-worker`, con la marca `abet.entorno=preview` comprobada antes y después, 0 secciones de 450046 en 2026-2 con una revisión en la lectura previa (AD-475) y la lectura de la plantilla vigente de 450046 en 2026-2 · 0,1 d
 
 ## Fase 7 · Publicación
 
 - [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-129 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h
+- [ ] T942 [Front] La guía del profesor de Ambiental (`docs/capacitacion/guia_ambiental.md`, versión 0.4.4) suma P14 «Trabajos de los alumnos» y la parte de la coordinación del curso, con cada texto entre comillas latinas cotejado con `src/` por la prueba de la guía, después de T940 y antes de T941, porque la guía describe Production y D-123 a D-129 pueden cambiar los textos · 0,3 d
 - [ ] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 y el guion de AD-475 (T932), con la misma condición de T933, en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d
 
 ## Estimación
