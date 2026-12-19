@@ -165,7 +165,8 @@ def entonces_claves_cerradas(ctx: Escenario) -> None:
     assert len(cuerpo["secciones"]) == 3
     for seccion in cuerpo["secciones"]:
         assert set(seccion) == CLAVES_DE_SECCION, sorted(seccion)
-        assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
+        # Spec 025 (FR-304 y FR-351) suma declarada y descargado al final de r17.
+        assert list(seccion["r17"]) == ["listo", "motivo", "provisional", "declarada", "descargado"]
         assert isinstance(seccion["r17"]["listo"], bool)
     assert set(cuerpo) == {"periodo", "conteo", "secciones"}
 

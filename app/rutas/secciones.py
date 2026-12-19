@@ -81,7 +81,7 @@ def listar(
         detalle = {fila["seccion_id"]: fila for fila in filas}
         # puede_subir sale de la misma regla que la ruta 5 (BR-ACCESO-17), con una sola consulta para todas las secciones.
         suben = permisos.secciones_donde_sube(abierta, usuario.usuario_id, [s.seccion_id for s in visibles])
-        r17 = avance.r17_de_las_secciones(abierta, sorted(suben))
+        r17 = avance.r17_de_las_secciones(abierta, sorted(suben), usuario.usuario_id)
         con_cambios = {fila[0] for fila in abierta.execute(_CON_CAMBIOS_SIN_DECLARAR, (sorted(suben),)).fetchall()}
     return JSONResponse([_seccion(visible, detalle[visible.seccion_id], visible.seccion_id in suben,
                                   r17.get(visible.seccion_id), visible.seccion_id in con_cambios)

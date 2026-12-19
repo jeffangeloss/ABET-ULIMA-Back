@@ -43,7 +43,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from psycopg.rows import dict_row
 
-from abet_carga import analisis_curso, categorias, r17, r18, resultados
+from abet_carga import analisis_curso, categorias, descargas, r17, r18, resultados
 from abet_carga.analisis_curso import EstadoDelCurso
 from app import permisos, sesion
 from app.configuracion import (
@@ -241,6 +241,8 @@ def leer_r18(
         declarado = analisis_curso.declarado_por_seccion(abierta, estado)
         analisis = analisis_curso.analisis_vigente(abierta, estado)
         borrador = _borrador(abierta, estado) if puede_escribir else None
+        # Spec 025 (FR-304): si la cuenta de la sesión descargó el R-18 con la declaración vigente del curso, falso sin declaración.
+        descargado = descargas.r18_descargado(abierta, usuario.usuario_id, analisis.declaracion_id if analisis is not None else None)
     return JSONResponse({
         "periodo": periodo, "asignatura": asignatura, "listo": estado.listo, "faltan": estado.faltan, "total": estado.total,
         "una_seccion": estado.total == 1, "bloqueo": estado.bloqueo,
@@ -248,6 +250,7 @@ def leer_r18(
         "indicadores": [_indicador_de_la_respuesta(i, declarado.get((i.so, i.pi), [])) for i in estado.indicadores],
         "categorias": categorias.como_json(), "borrador": borrador, "declaracion": _declaracion_de_la_respuesta(analisis),
         "desactualizada": analisis.desactualizada if analisis is not None else False,
+        "descargado": descargado,
         "puede_editar": puede_escribir and estado.listo,
         "tope_por_campo": mejora.TOPE_DE_CARACTERES})
 

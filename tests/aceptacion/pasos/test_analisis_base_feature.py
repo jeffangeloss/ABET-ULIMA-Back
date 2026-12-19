@@ -431,7 +431,7 @@ def _pruebas_define_q26(ctx: Escenario) -> None:
     pruebas = PRUEBAS_SQL.read_text(encoding="utf-8")
     lista = pruebas.split("CREATE TEMP TABLE control_cero", 1)[1].split("CREATE TEMP TABLE control_informativo", 1)[0]
     ids = re.findall(r"^\('(Q[0-9]{2})', '", lista, flags=re.M)
-    assert ids == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27)], ids
+    assert ids == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27, 28)], ids
     ctx.extras["pruebas"] = pruebas
 
 
@@ -956,6 +956,9 @@ def _el_resultado_dice(ctx: Escenario, texto: str) -> None:
     # Desde V1_23 (spec 027, T866) una base que la trae corre también Q27 y su cierre la nombra después de Q26.
     if any(linea.startswith("Q27.") for linea in salida):
         texto = texto.replace("Q16 a Q24 y Q26", "Q16 a Q24, Q26 y Q27")
+    # Desde V1_24 (spec 025, T720) una base que la trae corre también Q28 y su cierre nombra «Q26 a Q28».
+    if any(linea.startswith("Q28.") for linea in salida):
+        texto = texto.replace("Q16 a Q24, Q26 y Q27", "Q16 a Q24 y Q26 a Q28")
     assert resultados == [f"RESULTADO: {texto}"], (resultados, ctx.extras["corrida"].stderr[-500:])
 
 
@@ -1005,7 +1008,7 @@ def _los_bloques_son_iguales(ctx: Escenario) -> None:
 def _la_suma_trae_q26(ctx: Escenario) -> None:
     plano = re.sub(r"\s+", " ", ctx.extras["controles"])
     suma = ("SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16"
-            " + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26 + :q27) = 0 AS controles_en_cero \\gset")
+            " + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26 + :q27 + :q28) = 0 AS controles_en_cero \\gset")
     assert suma in plano
 
 

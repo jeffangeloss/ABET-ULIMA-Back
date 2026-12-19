@@ -45,7 +45,9 @@ la forma de las respuestas en las secciones 16 y 18 de docs/03-api/contrato.md d
    asignatura, y el estado, la vigencia y el análisis salen de abet_carga/analisis_curso.py, la misma función que la ruta 29. Después
    van los 409 de un curso sin secciones a su cargo, de varias carreras, de reglas distintas, de R-17 pendientes, de análisis sin
    declarar y de análisis desactualizado, y los 422 de más de 44 secciones y de más de seis PI. Nunca entrega un libro incompleto.
-   abet_carga.r18.armar() arma el libro en una sola transacción READ ONLY con REPEATABLE READ, sin escribir. Cada descarga entregada
+   abet_carga.r18.armar() arma el libro en una sola transacción REPEATABLE READ de lectura y escritura, y desde la spec 025 (FR-303) la
+   ruta escribe en ella la fila de abet.descarga con la declaración vigente del análisis y el SO pedido, antes de responder 200, y responde
+   500 sin libro si el INSERT falla. Un 409 o un 422 no dejan fila. La ruta 19 sigue en READ ONLY y no escribe. Cada descarga entregada
    deja una línea WARNING con evento=descarga_r18, el usuario_id, el periodo, la asignatura, las secciones incluidas y omitidas y
    analisis=curso, sin correos, nombres ni textos.
 """
@@ -62,7 +64,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 
-from abet_carga import analisis_curso, avance, r17, r17_zip, r18, resultados, rubrica
+from abet_carga import analisis_curso, avance, descargas, r17, r17_zip, r18, resultados, rubrica
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.configuracion import (
@@ -83,6 +85,8 @@ from app.rutas import analisis_curso as analisis_del_curso
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
 _SOLO_LECTURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+# La ruta 22 anota su fila en abet.descarga en la misma transacción (spec 025, FR-303 y AD-483), así que no es de solo lectura.
+_ESCRITURA = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
 # Ruta 19 (spec 012). El tope de FR-006 va por debajo de los 4,5 MB que Vercel admite como cuerpo de una respuesta, y las
 # pruebas lo bajan para no armar 130 secciones. Los dos mensajes son propuestas de la sección 18.2 del contrato.
 ZIP = "application/zip"
@@ -302,7 +306,7 @@ def r18_del_curso(
     except ValueError:
         return error(422, SO_MAL_FORMADO)
     with abierta.transaction():
-        abierta.execute(_SOLO_LECTURA)
+        abierta.execute(_ESCRITURA)
         visibles = [(v.seccion_id, v.numero) for v in permisos.secciones_visibles(abierta, usuario.usuario_id, periodo)
                     if v.asignatura == asignatura]
         # El mismo texto para un curso fuera del alcance y para uno sin secciones (J-106).
@@ -326,6 +330,8 @@ def r18_del_curso(
             if not estado.cifras.plan:
                 return error(422, SO_NO_MEDIDO.format(so=numero_so))
         libro = r18.armar(abierta, estado, analisis, so=numero_so)
+        # La declaración vigente que usó el libro, en la misma instantánea, y la fila antes de responder (FR-303).
+        descargas.registrar_r18(abierta, usuario.usuario_id, analisis.declaracion_id, numero_so)
     _registrar_r18(usuario.usuario_id, periodo, asignatura, libro.incluidas, libro.omitidas, numero_so)
     cabeceras = {
         "Content-Disposition": f'attachment; filename="{libro.nombre}"',

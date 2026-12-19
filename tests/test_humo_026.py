@@ -167,7 +167,7 @@ def test_la_siembra_no_agrega_cursos_secciones_ni_cargas(base_desechable: Module
 
 def test_las_consultas_de_control_siguen_en_cero_con_la_siembra(base_desechable: ModuleType, base: Any) -> None:
     salida = base_desechable._psql(base.nombre, "-f", str(RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"))
-    assert "RESULTADO: Q01 a Q14, Q16 a Q24, Q26 y Q27 devuelven 0 filas." in salida.splitlines()
+    assert "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 a Q28 devuelven 0 filas." in salida.splitlines()
 
 
 @pytest.mark.parametrize(("cambio", "mensaje"), [
