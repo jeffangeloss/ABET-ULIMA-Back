@@ -171,3 +171,11 @@ BR-TRABAJOS-01 a BR-TRABAJOS-09 en `specs/features/trabajos/trabajos.spec.md` y 
 - La entrega 2 de la spec 025 toma V1_24, porque `db/flyway.toml` tiene `outOfOrder = false` y `develop` ya tiene V1_23. Su V1_22 existe solo en sus documentos.
 - La subida del paquete con «Cargar y descomprimir» en la Colección de contenido de Staging no se hizo, porque la sesión del navegador integrado venció a las 10:55. Los dos .zip de prueba esperan en `Entregables/prueba_zip_staging/trabajos_027/`.
 - El humo del Preview es de solo lectura y no recorre P14 con una cuenta. Ese recorrido corre en local, contra el clúster desechable (T915).
+
+## Nota del 2026-12-18 23:37: Staging, WebKit y la plantilla de Cálculo III
+
+Esta sección no cambia las filas anteriores y actualiza lo que quedó abierto.
+
+- La subida a Staging que la lista anterior daba por pendiente se hizo a las 21:15 del mismo día, cuando Jefferson volvió a iniciar la sesión del navegador integrado. «Cargar y descomprimir» armó en la Colección de contenido de Staging (Learn 4001.9) las subcarpetas de los dos .zip de prueba, el D de un nivel y el E de dos niveles con tildes y paréntesis, con nombres y tamaños iguales a los del .zip (`notas_evidencias/prueba_excel_y_staging_2026-12-18.md`, fuera de git). El servidor oficial de la universidad (Learn 4001.7), con su «Cargar paquete ZIP», no se probó.
+- El humo de P14 pasa también con el WebKit de Playwright 1.64.1 en el Windows, y la memoria de la pestaña con un archivo de 99 MiB queda anotada en `plan.md`, en los riesgos. Safari de macOS sigue sin probarse.
+- AD-475 carga la plantilla de Cálculo III (450046) en 2026-2, que Claudia León confirmó a las 09:49. Su guion y su prueba (T932) y su carga en la rama develop de Neon (T933) quedan pendientes en esta nota, y sus resultados entran en una nota posterior con la Verification de BR-TRABAJOS-03. D-124 queda abierta para PINS, Química Ambiental y los exámenes escaneados de Industrial, y cerrada para Cálculo III de Ambiental en 2026-2.

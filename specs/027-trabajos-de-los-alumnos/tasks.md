@@ -58,12 +58,14 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 - [x] T930 [Back] [Front] Después de los PR de la spec 026, merge de `develop` en cada rama sin cambiar nada del tablero, suites completas y PR en el orden de AD-468 · 0,5 d
 - [x] T931 [Base] V1_23 en la rama develop de Neon desde `ssh windows-worker`, con `herramientas_neon/migrar_023.sh` fuera del repo, y Q27 en 0 · 0,2 d
+- [ ] T932 [Back] Guion `db/datos/plantilla_trabajos_450046_2026_2.sql` de AD-475 y su prueba en el clúster desechable, vista fallar antes del guion. La plantilla vigente de una sección de 450046 en 2026-2 trae solo «Paper», la de 450046 en otro periodo sigue siendo la general, y el guion corrido dos veces deja una sola plantilla con una sola pieza. Otras dos corridas parten de una versión 1 del par con otra pieza y de una versión 2 que ya manda, y exigen el error y ningún cambio. Suma la Verification fechada de BR-TRABAJOS-03 · 0,2 d
+- [ ] T933 [Base] El guion de T932 en la rama develop de Neon desde `ssh windows-worker`, con la marca `abet.entorno=preview` comprobada antes y después, 0 secciones de 450046 en 2026-2 con una revisión en la lectura previa (AD-475) y la lectura de la plantilla vigente de 450046 en 2026-2 · 0,1 d
 
 ## Fase 7 · Publicación
 
 - [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-129 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h
-- [ ] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d
+- [ ] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 y el guion de AD-475 (T932), con la misma condición de T933, en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d
 
 ## Estimación
 
-Back, 2,3 días entre T863 y T872. Front, 3,7 días entre T890 y T899. Humo, 0,8 días entre T910 y T916. Contrato y cierre, unas 2,5 h. La suma de las tareas da 6,8 días sin la integración ni la publicación. La enmienda del 2026-12-18 (US-380) suma 0,8 días a los 6 a 6,5 días del plan, dentro del medio día a un día que se le anunció a Claudia. Con la enmienda de T910 del 2026-12-18, el humo baja a 0,6 días y la suma a 6,6 días.
+Back, 2,3 días entre T863 y T872. Front, 3,7 días entre T890 y T899. Humo, 0,8 días entre T910 y T916. Contrato y cierre, unas 2,5 h. La suma de las tareas da 6,8 días sin la integración ni la publicación. La enmienda del 2026-12-18 (US-380) suma 0,8 días a los 6 a 6,5 días del plan, dentro del medio día a un día que se le anunció a Claudia. Con la enmienda de T910 del 2026-12-18, el humo baja a 0,6 días y la suma a 6,6 días. La enmienda del 2026-12-18 23:37 (AD-475) suma 0,3 días con T932 y T933.
