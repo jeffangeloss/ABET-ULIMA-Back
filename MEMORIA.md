@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `fix/025-p2-supera-plantilla`, desde `origin/develop` 1385ec7 (merge del PR #202, la entrega 2 de la spec 025)
+- **Rama de trabajo**: `fix/025-p2-supera-plantilla`, desde `origin/develop` 1385ec7 (merge del PR #202, la entrega 2 de la spec 025), con `origin/develop` 732e8c9 (merge del PR #203) unida después
 - **Versión publicada**: 0.21.0 del Back en Production desde el 2026-12-18 13:10 (79f1ee6, PR #190 develop→main fusionado a las 13:09, tag y Release `v0.21.0`), con el Front 0.21.0 (5507669, PR #174, Release `v0.21.0`) desde la misma hora, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Resumen de mis secciones"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.20.0 (b1ff244, PR #183) desde el 2026-12-17 09:27
-- **Último cambio**: la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
+- **Último cambio**: la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
 - **En curso**: la spec 027 «Trabajos de los alumnos» está en `develop` desde el 2026-12-18 a las 20:38 (PR #192 y #193 del Back, #176 y #177 del Front), con V1_23 en la rama develop de Neon desde las 20:36, la plantilla de Cálculo III de AD-475 en esa rama desde el 2026-12-19 a las 00:43 y la versión 0.22.0 sin tag. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850)
 - **Siguiente paso**: fusionar en `develop` el PR de esta rama. El cambio del Front ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
@@ -45,6 +45,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: en el Front, una sección que cabe en la plantilla sigue con «Puede descargarlo» o con su marca; antes del cambio fallaban 4 de las 6 pruebas y dos mutantes hacen fallar 2 de 6 cada uno.
 - Correcciones: la primera versión del esquema decía la 999002/901 también para la coordinación que dicta, que en los datos inventados dicta la 999001/902, y pasa a una columna `seccion` antes del commit. Una columna `papel` sin uso en los pasos falló en `test_lectura_gherkin_es.py` y pasó a `caso`.
 - Cómo se reporta y pendiente: el PR de esta rama a `develop` y el `audit.md` de la spec 025. P4 sigue con «Puede descargarlo» en ese caso hasta el primer 422, como límite escrito en FR-351. T750 y V1_24 en la principal siguen esperando a T941 de la spec 027.
+
+### 2026-12-20 13:58 (Lima) · chore/setup-uv-10-4-0 · Actualización de setup-uv en la CI
+- Quién: Codex, por encargo de Backend ABET.
+- Qué cambió: `.github/workflows/ci.yml` fija `astral-sh/setup-uv` v10.4.0 por el SHA de su tag oficial, con uv 0.12.8 y Python 3.12. El cambio se registra en `CHANGELOG.md` y `MEMORIA.md`.
+- Por qué: el PR de mantenimiento toma la actualización de Dependabot #80. `gh api repos/astral-sh/setup-uv/releases/tags/v10.4.0` confirma la publicación el 2026-11-20 a las 14:06:19 UTC, hace 30 días al comprobarla. Los avisos del repositorio y el catálogo global de GitHub Actions devuelven cero coincidencias para `astral-sh/setup-uv`.
+- Lo que debe hacer, cómo se probó: `bash scripts/probar_preflight.sh` da 96 casos correctos y 0 fallos en la base. `python3 /tmp/abet-setup-uv.enBFqNNL` valida el YAML tras el cambio y confirma que el único dato del workflow que cambia es el SHA de `setup-uv`. `bash scripts/preflight.sh --staged` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: el mismo validador rechaza el workflow anterior con v10.3.3. La revisión del diff comprueba que los tres archivos del encargo son los únicos modificados.
+- Correcciones: se actualiza también la versión y la fecha del comentario del workflow.
+- Cómo se reporta: PR a `develop` y entrada en «Sin publicar» del CHANGELOG.
+- Pendiente y siguiente paso: comprobar el check `pruebas` del PR para pasar a revisión.
 
 ### 2026-12-19 12:12 (Lima) · feat/025-entrega2 · El cierre de la entrega 2 de la spec 025, con su `audit.md`, la Verification de sus reglas y la versión 0.23.0 (T736, T740 y T745)
 - Quién: Claude (Opus) enmendó los pasos de 012 y 024, regeneró la matriz, corrió la suite, cruzó los escenarios con un guion fuera de git y escribió los documentos; Codex (`gpt-6.3-astra`, solo lectura) revisó los diffs de código del Back y del Front; el Implementer (Sonnet) escribió el humo T740 y los dos arreglos del Front de la revisión, que van en el PR #187 del Front.
