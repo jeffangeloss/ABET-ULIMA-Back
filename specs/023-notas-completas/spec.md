@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/023-notas-completas` del Back (spec, desde `origin/develop` 593d7f7), con la implementación en `feat/023-notas-completas` del Back y del Front después de la aprobación (AD-370)
 **Created**: 2026-12-10
-**Status**: Borrador para aprobación. Se aprueba con la fusión del PR de esta spec hacia `develop`, con la autorización global de Jefferson para subir, fusionar y publicar sin pedirle el sí. `develop` sigue congelada hasta el 2026-12-12 por J-56, y el informe del PR dice qué cambia para Química (J-180)
+**Status**: Aprobada el 2026-12-11 con la fusión del [PR #127](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/127) hacia `develop`.
 **Input**: Jefferson, el 2026-12-10, después de leer por qué el R-17 sale con «R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas.» y qué es la regla 3, que decide cómo cuenta en el porcentaje una celda de PI vacía, sin evidencia. «Por lo que entiendo, siempre deben estar calificados, así que esa regla debe estar por favor.»
 
 ## Épica
