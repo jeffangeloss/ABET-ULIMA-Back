@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `chore/setup-uv-10-4-0`, desde `origin/develop` 1385ec7 (fusión del PR #202)
-- **Versión publicada**: 0.21.0 del Back en Production desde el 2026-12-18 13:10 (79f1ee6, PR #190 develop→main fusionado a las 13:09, tag y Release `v0.21.0`), con el Front 0.21.0 (5507669, PR #174, Release `v0.21.0`) desde la misma hora, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Resumen de mis secciones"`. Sin migración: Neon principal sigue en Flyway 1.21. Antes, la 0.20.0 (b1ff244, PR #183) desde el 2026-12-17 09:27
-- **Último cambio**: la CI de esta rama usa `astral-sh/setup-uv` v10.4.0 fijada por SHA. El último cambio de `develop` es el cierre de la entrega 2 de la spec 025 con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
-- **En curso**: la spec 027 «Trabajos de los alumnos» está en `develop` desde el 2026-12-18 a las 20:38 (PR #192 y #193 del Back, #176 y #177 del Front), con V1_23 en la rama develop de Neon desde las 20:36, la plantilla de Cálculo III de AD-475 en esa rama desde el 2026-12-19 a las 00:43 y la versión 0.22.0 sin tag. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850)
-- **Siguiente paso**: revisar el PR de `chore/setup-uv-10-4-0` hacia `develop` con el resultado de `pruebas`. La publicación de la entrega 2 de la spec 025 (T750) y V1_24 en la principal esperan a T941 de la spec 027. V1_24 está en la rama develop de Neon desde el 2026-12-19 a las 11:36.
-- **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (T083 y T086 de la spec 001) espera a T018, el dominio y la cuenta de Resend de Jefferson
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` (versión 0.21.1 en `main` con el PR #180 y el Release `v0.21.1` sobre 0f966fb, en Production desde el 2026-12-18 18:33; código de la enmienda del acceso al R-18 en el PR #179. Antes, la 0.21.0 con el PR #174 sobre 5507669).
+- **Rama de trabajo**: `docs/readme-y-status-specs`, desde `origin/develop` 732e8c9 (PR #203).
+- **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
+- **Último cambio**: el README documenta Production y `develop` por separado. Las specs 001 y 020 a 027 registran su aprobación. El PR #203 de `develop` actualiza `setup-uv` en la CI.
+- **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: pasar el PR de documentación a revisión después de `pruebas`. La publicación de la entrega 2 de la spec 025 (T750) y V1_24 en la principal esperan a T941 de la spec 027.
+- **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 14:31 (Lima) · docs/readme-y-status-specs · Versiones del Back y aprobación de nueve specs
+
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `README.md` indica el estado de Production y `develop` en español e inglés. Las specs 001 y 020 a 027 dicen «Aprobada» en la línea `Status`. El cambio queda en «Sin publicar» de `CHANGELOG.md`.
+- Por qué: tareas 2 y 3 de la sección 3 del BACKLOG del Gerente ABET. `VERSION`, `CHANGELOG.md` y `MEMORIA.md` de ambas ramas respaldan el README. El estado de Vercel confirma el despliegue de 79f1ee6 el 2026-12-18 a las 13:10 (Lima), de acuerdo con el registro de T840 y T841 y el Release `v0.21.0`.
+- Lo que debe hacer, cómo se probó: `gh pr list --state merged --base develop` y `gh pr view` confirman las fechas de fusión en horario de Lima. La spec 001 registra la aprobación del chat del 2026-10-28 y la fusión del PR #2 del 2026-10-30. `bash scripts/probar_preflight.sh` da 96 casos correctos y 0 fallas.
+- Lo que no debe hacer, cómo se probó: la comparación de los nueve archivos con `git show origin/develop:<ruta>` confirma que cada cambio se limita a la línea `Status`. El verificador por alcance rechaza un cambio fuera de esa línea y una fecha distinta a la de fusión. `git diff --check` y `bash scripts/preflight.sh --staged` terminan sin fallas. El preflight local avisa que no dispone de las huellas de correos prohibidos.
+- Correcciones: la 001 ya tenía aprobación en el chat antes de su PR. La fusión de la 027 en Lima cae el 2026-12-18 y la publicación sigue pendiente de D-129.
+- Cómo se reporta: PR de documentación hacia `develop`, con el cotejo de fusiones, versiones y pruebas.
+- Pendiente y siguiente paso: completar `pruebas` en el PR y pasar el cambio a revisión.
 
 ### 2026-12-20 13:58 (Lima) · chore/setup-uv-10-4-0 · Actualización de setup-uv en la CI
 - Quién: Codex, por encargo de Backend ABET.

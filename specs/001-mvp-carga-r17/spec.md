@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/plan-mvp` (PR a `develop`)
 **Created**: 2026-10-28
-**Status**: Borrador, pendiente de aprobación de Jefferson
+**Status**: Aprobada por Jefferson en el chat el 2026-10-28, según [MEMORIA.md](../../MEMORIA.md#2026-10-28-1440-lima--feat001-mvp-carga-r17--aprobación-de-la-spec-001-en-el-chat). La spec entra en `develop` el 2026-10-30 con el [PR #2](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/2). Production incluye la carga y el R-17 desde la [versión 0.1.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.1.0) del 2026-11-17.
 **Input**: «Debemos desarrollar un sistema completo para poder subir el export de blackboard y este mismo que permita generar el excel (R17) para el profesor como evidencia de que se subió correctamente el export con sus datos. Y así mismo de que se pudo subir a la base de datos. La base de datos ya es manejada por los entes superiores, es decir los coordinadores de la carrera. En este caso ambiental que probaremos un primer lanzamiento.» (Jefferson, 2026-10-28). Y después «este será algo rápido, es un MVP, quiero que el sistema sea capaz de tener una base de datos en la nube, que se pueda subir el export, que se genere el r17 y que esos datos se carguen en la base de datos».
 
 ## Épica

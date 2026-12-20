@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/021-p4-tabla-y-pestanas` del Back (spec), con la implementación en `feat/021-p4-tabla-y-pestanas` del Back y del Front después de la aprobación
 **Created**: 2026-12-10
-**Status**: Propuesta. Se aprueba con el merge del PR de esta rama hacia `develop`, que Jefferson autoriza sin pedir el sí desde el 2026-12-06
+**Status**: Aprobada el 2026-12-10 con la fusión del [PR #119](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/119) hacia `develop`.
 **Input**: Jefferson, el 2026-12-10, primero con cuatro capturas de P4 de una sección de Ambiental con los PI 4.1 a 5.3. Sobre el bloque «4.1 · Buena práctica», «Claudia solicita detallar lo que trata el PI que se muestra». Sobre «Cómo va su sección», «quitar todo esto». Sobre la tabla de niveles, «solo dejar esta tabla». Sobre los bloques del análisis, «Cuando muestres para escribir quisiera que estos se muestren como en viñetas, esto mejoraría la experiencia del profesor para que no esté scrolleando mucho si te parece correcto por favor». A las 15:10, con una captura de P4 en Production, «colocarlo todo a la izquierda no ayuda, necesito que esté centrado, o de la forma que permita reportar mejor una escritura contrastada por los indicadores otorgados».
 
 
