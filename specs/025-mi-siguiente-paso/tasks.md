@@ -69,8 +69,10 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T733 [Front] La llegada del Director con sus tres papeles [US-342] · 1 h
 - [x] T735 [Back] Pasos de pytest-bdd de `registro_de_descargas_r17.feature`, `registro_de_descargas_r18.feature` y `lo_descargado.feature`, su enlace en `test_la_spec_025_…` y la suite entera · 1 h
 - [x] T736 [Back] La enmienda del 2026-12-19 en `spec.md`, `revision-historias.md`, `plan.md`, este archivo, los `.feature` de la entrega 2 y de las specs 022 y 024, sus `audit.md`, las reglas vivas y R25-056 a R25-059 en `specs/020-textos-sin-ia/textos.md` (AD-483 a AD-493) · 1,5 h
+- [x] T737 [Back] La enmienda del 2026-12-20 en `spec.md`, `plan.md`, este archivo, `falta_descargarlo.feature` y `audit.md`, con D-122 cerrada por delegación de Jefferson y el hallazgo 3 de la revisión de T745 (FR-351 y R25-060) · 0,3 h
 - [x] T740 [Front] Humo con Playwright de la entrega 2: descarga desde P13 y P4, el paso 4 que pasa a «Hecho», la llegada de la carrera y la del Director [US-338..US-342] · 1,5 h
 - [x] T745 [Back] [Front] `audit.md` de la entrega 2, Verification fechada, revisión por otro proveedor, MEMORIA, CHANGELOG, versión 0.21.0 y mensaje a Jefferson · 1 h Cambio del 2026-12-19. La versión es la 0.23.0, y la revisión del otro proveedor es de Codex `gpt-6.3-astra` en solo lectura, con su informe en `notas_spec025/revisiones/`.
+- [x] T746 [Front] P2 deja de ofrecer «Puede descargarlo» en una carga con más PI que la plantilla, declarada y sin cambios, con «No disponible» y el mensaje de P4 (FR-351 y R25-060) [US-338] · 0,5 h
 - [ ] T750 [Front] [Back] Publicación de la entrega 2 en el orden de la fase 6, después de T721 en las dos ramas de Neon · 1 h Cambio del 2026-12-19. Espera a T941 de la spec 027 y a V1_24 en la principal, porque el Back 0.23.0 responde 500 a toda descarga sin la tabla (AD-493).
 
 ## Fase 8 · Enmienda del 2026-12-18 (acceso al R-18)

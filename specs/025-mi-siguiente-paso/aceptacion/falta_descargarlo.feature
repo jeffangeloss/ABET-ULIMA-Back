@@ -95,3 +95,18 @@ Característica: «Declarado. Falta descargarlo.» y el paso 4
     Cuando coordinacion.curso ingresa
     Entonces P13 dice «Ya declaró y descargó su R-17. No le falta nada.»
     Y debajo del fin P13 trae un solo botón secundario «Ver el R-18 del curso 999002»
+
+  # Cambio del 2026-12-20 (FR-351 y R25-060, hallazgo 3 de la revisión de T745). P2 no ofrece la descarga de una carga con más PI
+  # que la plantilla, declarada y sin cambios, y repite el mensaje de P4.
+  @spec025 @corte2 @US-338 @delegado_a_vitest
+  Esquema del escenario: En P2 una carga con más PI que la plantilla y declarada no ofrece la descarga
+    Dado <cuenta> con la <seccion> declarada, siete PI, r17.declarada verdadero y sin cambios sin declarar
+    Cuando <cuenta> abre Mis secciones
+    Entonces el paso 4 de la <seccion> dice «No disponible» sin marca de color
+    Y la tarjeta de la <seccion> dice «<mensaje>»
+    Y ningún texto de la tarjeta dice «Puede descargarlo»
+
+    Ejemplos:
+      | caso                   | cuenta             | seccion    | mensaje                                                                                    |
+      | profesor               | profesor.999002    | 999002/901 | El R-17 de esta sección no cabe en la plantilla. Escriba a la coordinación de su carrera. |
+      | coordinación que dicta | coordinacion.curso | 999001/902 | El R-17 de esta sección no cabe en la plantilla.                                           |

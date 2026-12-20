@@ -120,7 +120,7 @@ Cada texto sale de la V7 (`prototipos_navegacion/v7_siguiente_paso.html` y `prot
 | R25-048 | Aviso tras declarar el R-17 | «Declaró el R-17 de la sección {n}. Ya puede descargarlo.» y, sin otro pendiente, «Puede volver a descargarlo desde Mis secciones.» | FR-296 |
 | R25-049 | Aviso tras declarar el R-18 | «Declaró el R-18 del curso {curso}. Ya puede descargarlo.» | FR-296 |
 | R25-050 | Botón del aviso con otro pendiente | «Ir a Mi siguiente paso» | FR-296 |
-| R25-051 | Paso 4 pendiente (entrega 2) | Razón «Declarado. Falta descargarlo.» y botón «Descargar el R-17 de la sección {n}» o «Descargar el R-18 del curso {curso}» | V7 `:470`, `:476`, `:513` y `:520`, con D-122 |
+| R25-051 | Paso 4 pendiente (entrega 2) | Razón «Declarado. Falta descargarlo.» y botón «Descargar el R-17 de la sección {n}» o «Descargar el R-18 del curso {curso}» | V7 `:470`, `:476`, `:513` y `:520`, con D-122, cerrada el 2026-12-20 con este texto |
 | R25-052 | Motivo de un curso en «La carrera» (entrega 2) | «{curso} no puede cerrar su R-18. Falta el R-17 de la sección {n}, {causa}.», con «sin export», «con la carga rechazada», «sin el análisis», «sin declarar» o «sin profesor asignado» | V7 `:525` y `:552-569` |
 | R25-053 | Marca de la tarjeta de la carrera (entrega 2) | «Ver y descargar» | V7 `:392` |
 | R25-054 | Botón al R-18 de un curso sin control en P13 (enmienda del 2026-12-18) | «Ver el R-18 del curso {curso}» | «Ver el R-18 del curso» de P8 (`src/pantallas/ResumenCurso.tsx:66`) con el código del curso (FR-346, J-214) |
@@ -129,6 +129,7 @@ Cada texto sale de la V7 (`prototipos_navegacion/v7_siguiente_paso.html` y `prot
 | R25-057 | Fin de la entrega 2 sin R-17 propios (enmienda del 2026-12-19) | «Ya declaró y descargó el R-18 de su curso. No le falta nada.» y, con varios, «Ya declaró y descargó el R-18 de sus {n} cursos. No le falta nada.» | R25-056 con el R-18 y «curso» (FR-352 y la nota de US-339) |
 | R25-058 | Paso 4 en «Después le toca» (enmienda del 2026-12-19) | «Ir a descargar el R-17 de la sección {n}» e «Ir a descargar el R-18 del curso {curso}», y con «también» desde el segundo | Los botones «Ir a» de R25-016 con el verbo de R25-051 (FR-350) |
 | R25-059 | Tercer control del mismo verbo (enmienda del 2026-12-19) | «además» después del verbo, como «Ir a subir además el export de la sección {n}», «Descargar además el R-17 del SO {so}» o «Ver además el R-18 del curso {curso}» | La regla de «también» de FR-284 con un tercer adverbio (FR-350) |
+| R25-060 | Paso 4 de P2 de una carga con más PI que la plantilla, declarada y sin cambios (enmienda del 2026-12-20) | «No disponible», sin etiqueta de color, y el mensaje de P4, «El R-17 de esta sección no cabe en la plantilla.», que al profesor suma «Escriba a la coordinación de su carrera.» | FR-351 y `R17_SUPERA_PLANTILLA` de `src/servicios/ayudas.ts:148-149` del Front, el mismo texto de P13 y de P4 |
 
 ## Estimación y fecha
 
