@@ -85,6 +85,13 @@ La entrega 2 se construye el 2026-12-19 sobre `develop`, con el Back en caed1de 
 - Q: ¿Qué hace un Front nuevo frente a un Back sin las claves nuevas? → A: Sin `r17.descargado` en la ruta 4, o sin `descargado` en la ruta 29, ese documento sigue la regla de la entrega 1 (AD-418), así que los escenarios de la entrega 1 siguen ciertos para ese Back (AD-492).
 - Q: ¿La ruta 22 sigue siendo de solo lectura? → A: No. Anota la descarga en la misma transacción, que pasa a REPEATABLE READ de lectura y escritura, y dos escenarios de las specs 022 y 024 cambian de título sin cambiar lo que comparan de las tablas de V1_19 (AD-483 y AD-493).
 
+### Session 2026-12-20 (D-122 y el paso 4 de P2)
+
+Jefferson delega el 2026-12-20 las dos decisiones que la entrega 2 deja abiertas («decide tú, usa el texto que recomiendas y sigue con el trabajo»), sin fusionar a `main` ni publicar en Production.
+
+- Q: ¿Qué ve en la entrega 2 un R-17 o un R-18 declarado antes del registro de descargas (D-122)? → A: «Declarado. Falta descargarlo.», el valor provisional, que queda como decisión. El sistema conoce las descargas solo por `abet.descarga`, así que la persona que descargó antes de V1_24 descarga una vez más y recibe el documento vigente. Distinguir esas declaraciones pediría que el Back comparara cada declaración con la fecha de V1_24 y que P13 sumara un segundo texto, para un caso que desaparece con una descarga o con una declaración nueva (AD-425).
+- Q: ¿Qué dice P2 en el paso 4 de una carga con más PI que la plantilla, declarada y sin cambios? → A: «No disponible», con el punto hueco y sin etiqueta de color, y la tarjeta repite el mensaje de P4 en lugar de la línea que invita a descargar el R-17 (FR-351 y R25-060). La revisión de Codex de T745 encuentra que P2 dice «Puede descargarlo» en esa sección y ofrece un documento que la ruta 7 rechaza con 422.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### US-320: La ruta 4 dice el estado del R-17 de cada sección propia (Priority: P1)
@@ -385,6 +392,8 @@ Como profesor, quiero que el paso 4 quede pendiente hasta que descargue el R-17 
 
 Cambio del 2026-12-19 (FR-350, FR-351, FR-352 y AD-486). El segundo enlace por SO suma «también» y el tercero «además», el fin no trae controles de descarga, y escenarios nuevos cubren tres SO, el paso 4 de «Después le toca» con «Ir a descargar…», la carga SUPERA_PLANTILLA declarada que no es un pendiente y el fin con documentos de dos clases.
 
+Cambio del 2026-12-20 (FR-351 y R25-060). Un esquema nuevo de `falta_descargarlo.feature` comprueba que P2 no ofrece la descarga de una carga con más PI que la plantilla, declarada y sin cambios, al profesor ni a la coordinación que dicta la sección.
+
 ---
 
 ### US-339: La llegada de la coordinación del curso que no dicta (Priority: P1, entrega 2)
@@ -575,7 +584,7 @@ Enmienda del 2026-12-18, Front.
 Enmienda del 2026-12-19, entrega 2.
 
 - **FR-350** En P13, cuando dos o más controles visibles empiezan con el mismo verbo, contando «Ir a» con su infinitivo, el segundo suma «también» después del verbo y el tercero «además», en el orden del documento en pantalla, como «Ir a subir además el export de la sección 903», «Descargar además el R-17 del SO 3» o «Ver además el R-18 del curso {curso}». Un paso 4 de «Después le toca» lleva «Ir a descargar el R-17 de la sección {n}», que abre P4 de su carga con `#/cargas/{id}?paso=4` y deja la descarga a la vista y con el foco, o «Ir a descargar el R-18 del curso {curso}», que abre P12, donde la descarga ya va arriba (FR-348). Con dos SO o más, todos los enlaces por SO de la tarjeta son Secondary button. Un cuarto control del mismo verbo queda como límite escrito.
-- **FR-351** El campo `r17` de las rutas 4 y 17 suma `declarada`, verdadero si la carga PUBLICADA tiene al menos una declaración en `abet.mejora_declaracion` y falso sin carga PUBLICADA (BR-R17-19). P13, P2 y el menú tratan una carga con `r17.motivo` SUPERA_PLANTILLA, `declarada` verdadero y `cambios_sin_declarar` falso como un paso 4 sin descarga, que no es un pendiente, no suma al conteo y repite el mensaje de P4. Sin `declarada`, como con un Back anterior, siguen con la regla de AD-434.
+- **FR-351** El campo `r17` de las rutas 4 y 17 suma `declarada`, verdadero si la carga PUBLICADA tiene al menos una declaración en `abet.mejora_declaracion` y falso sin carga PUBLICADA (BR-R17-19). P13, P2 y el menú tratan una carga con `r17.motivo` SUPERA_PLANTILLA, `declarada` verdadero y `cambios_sin_declarar` falso como un paso 4 sin descarga, que no es un pendiente, no suma al conteo y repite el mensaje de P4. Sin `declarada`, como con un Back anterior, siguen con la regla de AD-434. Cambio del 2026-12-20 (hallazgo 3 de la revisión de T745). En P2, el paso 4 de esa sección dice «No disponible» con el punto hueco y sin etiqueta de color, y la línea de lo que falta del profesor, o un párrafo en el mismo lugar para la coordinación que dicta la sección, repite el mensaje de P4 (R25-060). La regla vale también con un Back sin `declarada`, cuando las rutas 13 y 14 dicen que la carga está declarada sin cambios (AD-434). P4 no sabe que la carga supera la plantilla hasta que la ruta 7 responde 422, así que su Camino sigue con «Puede descargarlo» y su `EnlaceR17` muestra el mensaje tras el clic (`src/componentes/EnlaceR17.tsx:83` del Front), que queda como límite escrito.
 - **FR-352** El fin de la entrega 2 sale cuando no queda ningún pendiente ni espera. Con R-17 propios dice «Ya declaró y descargó sus {n} R-17. No le falta nada.», o «Ya declaró y descargó su R-17. No le falta nada.» con uno, donde {n} cuenta los R-17 que se pueden descargar. Una sección SUPERA_PLANTILLA declarada no entra en {n} y repite el mensaje de P4, y con solo secciones de ese tipo el fin dice la primera oración del fin de la entrega 1, «Ya declaró el R-17 de su sección.» o «Ya declaró el R-17 de sus {n} secciones.», con el mensaje de P4. Sin R-17 propios y con sus R-18 declarados y descargados dice «Ya declaró y descargó el R-18 de su curso. No le falta nada.» o «Ya declaró y descargó el R-18 de sus {n} cursos. No le falta nada.». El fin no trae controles de descarga, y los botones de FR-346 siguen debajo. Una cuenta COORDINADOR sin documentos propios ni cursos en «La carrera» dice «Por ahora no le toca nada.» en lugar de la frase de FR-292.
 - **FR-353** P13 es la llegada de toda cuenta COORDINADOR (J-201 de la entrega 2), con `pantallaInicial`, `recursosDeLlegada` y `recursosDelMenu`, y el menú suma «Mi siguiente paso» para toda cuenta COORDINADOR, con «Avance del registro» en su lugar. Con la carrera, P13 pide la ruta 17 del periodo vigente y arma «La carrera» con los cursos que tienen un R-17 que falta, con el texto de R25-052, y pide la ruta 29 solo de los cursos con todos sus R-17 listos que la cuenta no coordina, para la tarjeta de US-340. Un curso con todos sus R-17 listos en el paso 2 o 3 del R-18, o con bloqueo, no aparece en «La carrera». Los bloques van en este orden, el estado (la tarjeta con «Después le toca», la espera, el fin o el vacío), los botones de FR-346, «La carrera» y el pie.
 
@@ -601,7 +610,7 @@ De la carrera (D). Mientras no se decidan, el sistema aplica el valor provisiona
 
 | ID | Decisión | Valor provisional | Quién decide |
 | --- | --- | --- | --- |
-| D-122 | Qué ve en la entrega 2 un R-17 o un R-18 declarado antes del registro de descargas | «Declarado. Falta descargarlo.», porque el sistema no sabe si se descargó | Claudia León |
+| D-122 | Qué ve en la entrega 2 un R-17 o un R-18 declarado antes del registro de descargas | «Declarado. Falta descargarlo.», porque el sistema no sabe si se descargó. Cerrada el 2026-12-20 con este mismo texto, porque Jefferson delega la decisión («decide tú, usa el texto que recomiendas y sigue con el trabajo») (Session 2026-12-20) | Claudia León, delegada por Jefferson el 2026-12-20 |
 
 De Jefferson (J).
 

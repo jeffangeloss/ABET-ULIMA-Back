@@ -273,3 +273,30 @@ La entrega 2 cubre US-335 a US-342 y los escenarios `@corte2` que la enmienda de
 - La llegada de la coordinación pide las rutas 4 y 8 dos veces, sin periodo y con periodo, y P4 y P12 no se refrescan tras descargar. Ningún escenario lo exige.
 - P2 y P4 dibujan «Puede descargarlo» en el paso 4 de una carga que supera la plantilla, y P4 muestra su mensaje solo tras el 422 (`ResultadoCarga.tsx:253` y `EnlaceR17.tsx:83` del Front, desde la entrega 1). Es el tercer hallazgo de Codex, y el texto del paso para ese caso espera a Jefferson.
 - El humo anota, sin escenario que lo exija, el botón principal de la carrera 14 px bajo el pliegue a 375x812 y P4 con «Guardar declaración» y «Descargar R-17» como botones principales desde antes de esta entrega.
+
+## Cambio del 2026-12-20 (D-122 cerrada y el paso 4 de P2)
+
+Jefferson delega el 2026-12-20 las dos decisiones que la entrega 2 deja abiertas («decide tú, usa el texto que recomiendas y sigue con el trabajo»), sin pasar a `main` ni a Production. D-122 se cierra con su mismo texto, «Declarado. Falta descargarlo.», porque el sistema conoce las descargas solo por `abet.descarga` y distinguir lo declarado antes de V1_24 pediría fechas en el Back y un segundo texto para un caso que una sola descarga borra (AD-425). El hallazgo 3 de la revisión de T745 se arregla en P2, porque FR-351 manda repetir el mensaje de P4. En P4 el paso sigue diciendo «Puede descargarlo», ya que la pantalla no lee la ruta 4 y recibe el 422 solo al descargar, y FR-351 lo deja como límite escrito.
+
+### Corridas del 2026-12-20
+
+| Comando | Resultado |
+| --- | --- |
+| `.venv/bin/python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` (rama `fix/025-p2-supera-plantilla`) | 953 aprobadas, con el esquema nuevo de `falta_descargarlo.feature` y sus dos filas. |
+| `npx vitest run tests/spec025/p2_supera_plantilla.test.tsx` del Front, antes del cambio de `src/` | 4 de 6 fallan. |
+| La misma prueba con el cambio, y con dos mutantes (el texto con fondo de color y sin `aria-hidden`, y la tarjeta del profesor sin el mensaje de P4) | 6 aprobadas con el cambio, y 2 de 6 fallan con cada mutante. |
+| `npm run build` y `npx vitest run` del Front (788a309) | 159 archivos, 2366 aprobadas y 1 pendiente, y la compilación sin errores. |
+| `npx vitest run tests/spec025` y `npx tsc --noEmit` del Front | 24 archivos y 276 aprobadas, y la compilación sin errores. |
+| Revisión de Codex `gpt-6.2-sol`, solo lectura, del diff del Front (informe en `notas_spec025/revisiones/p2_supera_revision_codex-1.md`, fuera de git) | Sin defectos de lógica. Dos hallazgos P3 de cobertura, el estilo y el `aria-hidden` del texto sin comprobar y la prueba sin `declarada` sin el mensaje, que se cierran en el mismo PR con las aserciones que los mutantes hacen fallar. |
+| CI del PR #189 del Front (788a309) | `pruebas`, SonarCloud, GitGuardian y `secretos` en verde. El PR se fusiona en `develop` a las 14:16 (732658e). |
+
+### Escenario, prueba y resultado del cambio
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-338 | `falta_descargarlo.feature` · En P2 una carga con más PI que la plantilla y declarada no ofrece la descarga (2 filas) | `ABET-ULIMA-Front/tests/spec025/p2_supera_plantilla.test.tsx` (Vitest) | pasa |
+
+### Lo que queda abierto tras el cambio
+
+- De lo abierto en la entrega 2, D-122 queda cerrada y el paso 4 de P2 queda arreglado. P4 sigue con «Puede descargarlo» en una carga que supera la plantilla hasta el primer 422 (`ResultadoCarga.tsx:253` y `EnlaceR17.tsx:83` del Front).
+- V1_24 en la rama principal de Neon y T750 siguen esperando a T941 de la spec 027.

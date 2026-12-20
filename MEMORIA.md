@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `docs/readme-y-status-specs`, desde `origin/develop` 732e8c9 (PR #203).
+- **Rama de trabajo**: `fix/025-p2-supera-plantilla`, desde `origin/develop` 1385ec7 (merge del PR #202, la entrega 2 de la spec 025), con `origin/develop` 732e8c9 (merge del PR #203) unida después y `origin/develop` 57df80a (merge del PR #205) también
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el README documenta Production y `develop` por separado. Las specs 001 y 020 a 027 registran su aprobación. El PR #203 de `develop` actualiza `setup-uv` en la CI.
+- **Último cambio**: la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
 - **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: pasar el PR de documentación a revisión después de `pruebas`. La publicación de la entrega 2 de la spec 025 (T750) y V1_24 en la principal esperan a T941 de la spec 027.
+- **Siguiente paso**: fusionar en `develop` el PR de esta rama. El cambio del Front ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -47,6 +47,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la 001 ya tenía aprobación en el chat antes de su PR. La fusión de la 027 en Lima cae el 2026-12-18 y la publicación sigue pendiente de D-129.
 - Cómo se reporta: PR de documentación hacia `develop`, con el cotejo de fusiones, versiones y pruebas.
 - Pendiente y siguiente paso: completar `pruebas` en el PR y pasar el cambio a revisión.
+
+### 2026-12-20 14:17 (Lima) · fix/025-p2-supera-plantilla · D-122 cerrada y el paso 4 de P2 para una carga que supera la plantilla, enmienda de la spec 025 (T737 y T746)
+- Quién: Jefferson delega las dos decisiones el 2026-12-20 («Sobre D-122 (el texto «Declarado. Falta descargarlo.») y el hallazgo P2 «Puede descargarlo»: decide tú, usa el texto que recomiendas y sigue con el trabajo. No fusiones a main ni publiques en producción.»). Claude (Opus) escribe la enmienda y el `audit.md`; el Implementer (Sonnet) escribe el cambio del Front con su prueba, que Claude revisa en su diff; Codex (`gpt-6.2-sol`, solo lectura) revisa el diff del Front sin defectos de lógica y con dos hallazgos P3 de cobertura, cerrados en el mismo PR del Front.
+- Qué cambió: en `specs/025-mi-siguiente-paso/`, `spec.md` suma la Session 2026-12-20, cierra D-122 con su texto y suma el cambio de FR-351 y de US-338; `plan.md` cambia R25-060 a «No disponible» con el mensaje de P4 y cierra R25-051; `tasks.md` suma T737 y T746, hechas; `aceptacion/falta_descargarlo.feature` suma el esquema «En P2 una carga con más PI que la plantilla y declarada no ofrece la descarga», con dos filas; `audit.md` suma la sección «Cambio del 2026-12-20».
+- Por qué: D-122 esperaba a Jefferson desde el 2026-12-19, y el hallazgo 3 de la revisión de T745 mostraba que P2 ofrecía «Puede descargarlo» en un R-17 que la ruta 7 rechaza con 422, contra FR-351. D-122 queda con su texto porque el sistema conoce las descargas solo por `abet.descarga` (AD-425).
+- Lo que debe hacer, cómo se probó: `.venv/bin/python -m pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 953 aprobadas con el esquema nuevo, y `scripts/matriz_cumplimiento.py --front <Front> --comprobar` da 32 historias, 242 escenarios, 185 reglas y 0 huecos. En el Front, PR #189, fusionado a las 14:16 (732658e), `npx vitest run` da 159 archivos con 2366 aprobadas y 1 pendiente, y la prueba del escenario pasa en sus dos filas.
+- Lo que no debe hacer, cómo se probó: en el Front, una sección que cabe en la plantilla sigue con «Puede descargarlo» o con su marca; antes del cambio fallaban 4 de las 6 pruebas y dos mutantes hacen fallar 2 de 6 cada uno.
+- Correcciones: la primera versión del esquema decía la 999002/901 también para la coordinación que dicta, que en los datos inventados dicta la 999001/902, y pasa a una columna `seccion` antes del commit. Una columna `papel` sin uso en los pasos falló en `test_lectura_gherkin_es.py` y pasó a `caso`.
+- Cómo se reporta y pendiente: el PR de esta rama a `develop` y el `audit.md` de la spec 025. P4 sigue con «Puede descargarlo» en ese caso hasta el primer 422, como límite escrito en FR-351. T750 y V1_24 en la principal siguen esperando a T941 de la spec 027.
 
 ### 2026-12-20 13:58 (Lima) · chore/setup-uv-10-4-0 · Actualización de setup-uv en la CI
 - Quién: Codex, por encargo de Backend ABET.
