@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## Sin publicar
+
+### Cambiado
+
+- La integración continua usa `astral-sh/setup-uv` v10.4.0 fijada por SHA en el paso que instala uv 0.12.8 para Python 3.12 (Dependabot #80).
+
 ## [0.23.0] - 2026-12-19
 
 Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025, porque la base principal todavía no tiene V1_24.
