@@ -2,14 +2,18 @@
 
 Backend del sistema de medición ABET de la Carrera de Ingeniería Ambiental de la Universidad de Lima. Recibe el export de Blackboard de una sección, lo valida, guarda sus datos en PostgreSQL 18 (Neon, us-east-1) en una sola transacción y genera el Excel del R-17 con la constancia de la carga, que el profesor conserva como evidencia.
 
-**Estado al 2026-12-09.** La versión 0.6.0 está en Production desde el 2026-12-09. Los profesores suben el export de Blackboard de su sección, descargan el R-17 y declaran las causas y acciones de mejora de cada PI, y la coordinación descarga los R-17 de un curso en un .zip y el R-18 propuesto del curso. La rama `develop` trae además la spec 018, la activación de la cuenta por enlace personal, que llega a Production con la versión siguiente. La historia de cada versión está en `CHANGELOG.md`.
+## Estado del Back al 2026-12-20
+
+- **Production (`main`)**. La versión 0.21.0 está en servicio desde el 2026-12-18. Los profesores cargan el archivo de calificaciones de Blackboard, declaran las causas y acciones de mejora por indicador de desempeño (PI) y descargan el R-17 de su sección. La coordinación descarga el R-18 oficial y el paquete de documentos por resultado de aprendizaje (SO). El tablero muestra los resultados que corresponden a cada rol. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0), [cambios de Production](https://github.com/jeffangeloss/ABET-ULIMA-Back/blob/v0.21.0/CHANGELOG.md).
+- **Desarrollo (`develop`)**. La versión 0.23.0 incorpora la organización de trabajos de los alumnos en el navegador (spec 027) y el registro de descargas del R-17 y del R-18 (entrega 2 de la spec 025). La publicación espera la respuesta a D-129 de la spec 027. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
 
 ## About (English)
 
-ABET-ULIMA-Back is the backend of the system that the Environmental Engineering program at Universidad de Lima (Peru) uses to measure ABET Performance Indicators (PI) and Student Outcomes for its accreditation. A professor uploads the Blackboard grade export of a section, and the API validates it, stores it in PostgreSQL in a single transaction and generates the R-17 section report in Excel, with an upload receipt the professor keeps as evidence. Professors also record the causes and improvement actions for each PI, and the program coordination downloads the R-17 reports of a course in one .zip file and a proposed R-18 course report.
+ABET-ULIMA-Back supports ABET assessment for the Environmental Engineering program at Universidad de Lima (Peru). Professors upload Blackboard grade exports. The API validates each export, saves its data in a single PostgreSQL transaction and generates the R-17 section report in Excel. Professors record the causes and improvement actions for each performance indicator (PI). Course coordinators can download the official R-18 course report and an evidence package for each student outcome (SO).
 
 - Stack: Python with FastAPI, PostgreSQL 18 on Neon with Flyway migrations, deployed on Vercel. The web client is [ABET-ULIMA-Front](https://github.com/jeffangeloss/ABET-ULIMA-Front) (React and TypeScript).
-- Status: version 0.6.0 has been in production since December 9, 2026, and the full test suite ran 3,660 passing tests on that day.
+- Production (`main`) runs version 0.21.0 with dashboards scoped to each role. Vercel deployed this version on December 18, 2026. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0).
+- Development (`develop`) is at version 0.23.0, with in-browser organization of student work (spec 027) and tracking of R-17 and R-18 downloads (spec 025, delivery 2). The Production release awaits decision D-129. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
 - Method: each feature starts as a spec with user stories and Gherkin acceptance criteria in `specs/`, and every change goes through a pull request and is logged in `MEMORIA.md`.
 - Privacy: the repository holds only made-up data (student codes that start with 99), and no student name is stored or shown.
 - License: MIT, see `LICENSE`.

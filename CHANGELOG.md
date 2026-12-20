@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- El README distingue la versión 0.21.0 de Production de la 0.23.0 de `develop`. El estado de las specs 001 y 020 a 027 cita la aprobación registrada o la fusión de su PR en `develop`.
 - La integración continua usa `astral-sh/setup-uv` v10.4.0 fijada por SHA en el paso que instala uv 0.12.8 para Python 3.12 (Dependabot #80).
 
 ## [0.23.0] - 2026-12-19

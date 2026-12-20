@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/024-entregables-por-so` del Back (spec), con la implementación en `feat/024-entregables-por-so` del Back y del Front después de la aprobación (AD-403)
 **Created**: 2026-12-15
-**Status**: Borrador para aprobación. Se aprueba con la fusión del PR de esta spec hacia `develop`, con la autorización global de Jefferson para subir, fusionar y publicar sin pedirle el sí
+**Status**: Aprobada el 2026-12-15 con la fusión del [PR #171](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/171) hacia `develop`.
 **Input**: Claudia León, por Jefferson, el 2026-12-15, con la estructura nueva del Portafolio de Medición en Blackboard (Ciclo / SO# / Curso, sin carpeta por PI). «Las viñetas resaltadas son las carpetas que tendrán algo dentro, como vimos ya podemos general el R17 y R18.» «Las que no están resaltadas deben tener solo la carpeta creada.» «Si digamos un curso tiene involucrado dos SO y dentro los PI respectivos, tenemos que generar dos versiones del R17 y R18. Donde se segrege o solamente se conserve lo correspondiente a dicho SO.» Jefferson aceptó con «empieza» el orden de trabajo de la sesión, que nombra R-17, R-18 y rúbricas por SO, un .zip por SO con sus carpetas, un botón por SO en P7, la ayuda, la guía, el humo, la prueba en Staging y la publicación.
 
 ## Épica

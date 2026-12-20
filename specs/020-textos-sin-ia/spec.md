@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/020-textos-sin-ia` del Back (spec), con la implementación en `feat/020-textos-sin-ia` del Back y del Front después de la aprobación
 **Created**: 2026-12-10
-**Status**: Propuesta. Se aprueba con el merge del PR de esta rama hacia `develop`, que Jefferson autoriza sin pedir el sí desde el 2026-12-06
+**Status**: Aprobada el 2026-12-10 con la fusión del [PR #111](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/111) hacia `develop`.
 **Input**: Jefferson, el 2026-12-10, con una captura de P4 «Cómo va su sección». «ese cuadro amarillo saldrá en el sistema? Insisto, borremos toda señal de IA. Creo que tengo skill que tienen redacción alineada a maestros y ya no son palabras generadas que hacen que se pierda la idea.»
 
 ## Épica

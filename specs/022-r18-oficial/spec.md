@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/022-r18-oficial` del Back (spec), nacida de `develop` en 52eb9b5, con su par `docs/022-r18-oficial` del Front desde d591e32 y la implementación en `feat/022-r18-oficial` de los dos repositorios después de la aprobación
 **Created**: 2026-12-10
-**Status**: Propuesta; la aprobación es el merge del PR de la spec
+**Status**: Aprobada el 2026-12-10 con la fusión del [PR #123](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/123) hacia `develop`.
 **Input**: Jefferson, el 2026-12-10. «a claudia le gusta el trabajo hecho para el R17, ahora tenemos que hacerlo para el R18 que es el análisis respectivo luego de que se han completado todos los R17 de un curso. Si en caso es uno solo, pues prácticamente queda en ese curso como completado» (el pedido cierra con un emoji de sonrisa que no se copia). Adjunta el R-18 oficial de Industrial «REPORTE DE MEDICIÓN DE LOS INDICADORES DE DESEMPEÑO (PI) DE LA ASIGNATURA ÉTICA Y GESTIÓN HUMANA (R18).xlsx», que vive fuera de git. Ante las preguntas responde «Coordinación del curso» para quién escribe el análisis y firma como «Coordinador» en un curso de varias secciones, y «Reemplazarlo (Recomendado)» para el R-18 propuesto de las specs 016 y 017
 
 ## Épica

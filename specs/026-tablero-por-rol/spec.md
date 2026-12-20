@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/026-tablero-por-rol` del Back (spec) y del Front (contrato, ADR-015 y diseño), con la implementación en `feat/026-tablero-por-rol` de los dos repos después de la aprobación, con el mismo nombre de rama porque la CI del Back clona la rama del Front que se llama igual (AD-447)
 **Created**: 2026-12-17
-**Status**: Borrador para aprobación. Se aprueba con la fusión del PR de esta spec hacia `develop`, con la autorización global de Jefferson para subir, fusionar y publicar sin pedirle el sí
+**Status**: Aprobada el 2026-12-18 con la fusión del [PR #186](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/186) hacia `develop`.
 **Input**: Jefferson, el 2026-12-17, sobre el prototipo `prototipos_tablero/por_rol/` y su análisis `notas/analisis.md`. Primero, «Dale ese permiso al profesor, pero solamente sobre su seccion, otro tipo de graficos deberia ser para los que son coordinadores de curso y coordinadores de la carrera». Después, «lo prefiero asi» sobre un curso con un solo profesor que se ve como curso, y «me gusta, aplicalo» sobre la vista de la carrera. Al final, «antes de publicar, asegurate de que un agente con solo verlo lo pueda entender, que no tenga errores o ruido visual generado que no se vea muy saturado, conserva solo mencionar y decir lo preciso. Tambien evita la redundancia, que algun u otro grafico diga lo mismo», y «escribe la especificación del tablero».
 
 ## Épica
