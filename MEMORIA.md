@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `fix/formato-excel-r17-r18`, desde `origin/develop` 823dab9
+- **Rama de trabajo**: `fix/separador-resumen-r18`, desde `origin/develop` 4fedf8a
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: la hoja «Constancia» del R-17 centra las celdas con contenido en ambos ejes y conserva el ajuste de texto (PR #206). El mismo PR ajusta el encabezado del PI del R-17 a dos líneas e incluye el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
+- **Último cambio**: el «Resumen por categorías» del R-18 usa dos puntos entre el tipo y el campo en las cuatro filas de conteo. En `develop`, el PR #206 centra la Constancia del R-17, ajusta el encabezado del PI a dos líneas y aplica el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17), el README y la línea `Status` de nueve specs (PR #205), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202).
 - **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar el check `pruebas` del PR de formato a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **Siguiente paso**: verificar el check `pruebas` del PR del separador a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 21:30 (Lima) · fix/separador-resumen-r18 · Dos puntos en el Resumen por categorías del R-18
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `abet_carga/r18.py` escribe las cuatro etiquetas con dos puntos. `tests/test_r18_de_una_seccion.py` lee los rótulos del Excel guardado. Los pasos de `test_r18_resumen_por_categorias_feature.py` interpretan el separador de las frases Gherkin y comparan las celdas con los rótulos nuevos.
+- Por qué: el encargo `msg_b0c7b68f8145` ajusta el rótulo del cuadro de la spec 022 (US-275, FR-170).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/test_r18_de_una_seccion.py` dio 4 aprobadas con datos inventados.
+- Lo que no debe hacer, cómo se probó: la comparación exacta de las cuatro filas rechaza el punto medio y cambios en los conteos esperados. La búsqueda de «·» en código de aplicación y plantillas no encontró otro rótulo de tipo y campo. La grafía anterior aparece en las specs 017 y 022, en `specs/features/r18/r18.spec.md` y en los pasos de sus pruebas.
+- Correcciones: la prueba escrita primero falló con «Oportunidad de mejora · Causas». El cambio del separador hizo pasar la prueba con los mismos conteos.
+- Cómo se reporta: PR a `develop` y entrada en «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: verificar `pruebas` en GitHub Actions, donde `uv run --frozen --no-build pytest -q` incluye PostgreSQL 18 desechable.
 
 ### 2026-12-20 20:58 (Lima) · fix/formato-excel-r17-r18 · Centrado de la Constancia del R-17
 - Quién: Codex, por encargo del Gerente ABET.

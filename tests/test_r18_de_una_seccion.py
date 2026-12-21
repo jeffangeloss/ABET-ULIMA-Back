@@ -144,4 +144,10 @@ def test_libro_usa_los_textos_de_la_coordinacion(monkeypatch, estado, conexion):
         assert (alineacion.horizontal, alineacion.vertical) == ("left", "top")
     assert any(fila[:2] == ("Análisis del curso", "Declaración 12 del R-18") for fila in libro["Constancia"].values)
     resumen = list(libro["Resumen por categorías"].values)
+    assert [fila[:7] for fila in resumen[1:5]] == [
+        ("Oportunidad de mejora: Causas", 0, 0, 0, 0, 0, 0),
+        ("Oportunidad de mejora: Acciones", 0, 0, 0, 0, 0, 0),
+        ("Buena práctica: Causas", 0, 0, 0, 0, 1, 1),
+        ("Buena práctica: Acciones", 0, 0, 0, 0, 1, 1),
+    ]
     assert [fila[0] for fila in resumen if fila[0] in {"901", "Curso"}] == ["901", "901", "Curso", "Curso"]
