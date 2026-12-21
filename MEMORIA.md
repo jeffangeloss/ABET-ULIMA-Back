@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `fix/025-p2-supera-plantilla`, desde `origin/develop` 1385ec7 (merge del PR #202, la entrega 2 de la spec 025), con `origin/develop` 732e8c9 (merge del PR #203) unida después y `origin/develop` 57df80a (merge del PR #205) también
+- **Rama de trabajo**: `fix/formato-excel-r17-r18`, desde `origin/develop` 823dab9
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
+- **Último cambio**: la hoja «Constancia» del R-17 centra las celdas con contenido en ambos ejes y conserva el ajuste de texto (PR #206). El mismo PR ajusta el encabezado del PI del R-17 a dos líneas e incluye el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
 - **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: fusionar en `develop` el PR de esta rama. El cambio del Front ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **Siguiente paso**: verificar el check `pruebas` del PR de formato a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 20:58 (Lima) · fix/formato-excel-r17-r18 · Centrado de la Constancia del R-17
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `abet_carga/r17.py` reutiliza el centrado de las tablas del R-18 en las celdas con contenido de «Constancia». `tests/test_r17.py` verifica el formato del libro guardado con openpyxl y datos inventados.
+- Por qué: el pedido de formato del PR #206 extiende el centrado a la Constancia de la spec 001 (US-16, BR-R17-09).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/test_r17.py -k 'la_constancia_centra_sus_celdas or ninguna_fila_oculta_lleva_valores_en_k_a_q'` dio 7 aprobadas. La prueba nueva también verifica el ajuste de texto y la combinación del título. En el PDF de LibreOffice se leen completas las dos líneas del aviso inventado, la huella y el motivo de rechazo.
+- Lo que no debe hacer, cómo se probó: la misma prueba comprueba que los recuadros de causas y acciones conservan la alineación a la izquierda y arriba con ajuste de texto, y que la huella completa sigue en su celda.
+- Correcciones: la prueba nueva fallaba antes del cambio porque el título quedaba a la izquierda y arriba.
+- Cómo se reporta: PR #206 y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: verificar `pruebas` en GitHub Actions, donde `uv run --frozen --no-build pytest -q` incluye las pruebas con PostgreSQL desechable.
+
+### 2026-12-20 19:05 (Lima) · fix/formato-excel-r17-r18 · El encabezado del PI cabe al centrarlo
+- Quién: Codex a pedido de Jefferson.
+- Qué cambió: `abet_carga/r17.py` ajusta el encabezado del PI de la tabla II en dos líneas y da espacio para ambas. `tests/test_r17.py` verifica el ajuste y el alto.
+- Por qué: al centrar el encabezado con una sola línea, LibreOffice recortaba los extremos del rótulo.
+- Lo que debe hacer, cómo se probó: el R-17 inventado renderizado en LibreOffice muestra «Indicador de Desempeño» y «(PI)» completos. La corrida de regresión con `uv run --frozen --no-build pytest -q` del conteo del R-17 y el R-18 de una sección dio 10 aprobadas.
+- Lo que no debe hacer, cómo se probó: los casos con uno, dos y tres PI conservan los datos y los bordes de las filas usadas y dejan visibles los totales de K:M.
+- Correcciones: se ajustó el alto del encabezado sin modificar el ancho de la columna.
+- Cómo se reporta: PR #206 a `develop`.
+- Pendiente y siguiente paso: verificar `pruebas` sobre el último commit del PR.
+
+### 2026-12-20 19:00 (Lima) · fix/formato-excel-r17-r18 · Formato de los Excel R-17 y R-18
+- Quién: Codex a pedido de Jefferson.
+- Qué cambió: `abet_carga/celdas.py`, `r17.py` y `r18.py` centran el contenido de las tablas. Los recuadros A y B conservan su alineación y llevan dos puntos después del PI. El punto medio permanece entre el tipo y el campo en el resumen por categorías, como en «Oportunidad de mejora · Causas».
+- Por qué: el pedido del 2026-12-20 mostró alineaciones dispares, una fila de PI sobrante y filas sin sección antes del total.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q` sobre los casos de formato de `test_r17.py`, `test_r18_de_una_seccion.py` y `test_r18_hojas_oficiales_feature.py` dio 50 aprobadas. Los tres casos de recuadros por SO de `test_r17_por_so_feature.py` también pasaron. `bash db/pruebas/correr_pruebas.sh` dio «RESULTADO: todo pasó».
+- Lo que no debe hacer, cómo se probó: con uno, dos y tres PI, las pruebas verifican que el R-17 conserva el total en M26 y que las filas que comparten K:M siguen visibles. En R-18 comprueban la combinación del total, el porcentaje, el formato numérico y la ausencia de fórmulas y nombres definidos ajenos al área de impresión.
+- Correcciones: la tabla II del R-17 pierde los bordes y el relleno sobrantes de B:I. Ocultar toda la fila escondería los totales de frecuencia. El R-18 oculta las filas sin sección para conservar las posiciones del total y el área de impresión de la spec 022.
+- Cómo se reporta: CHANGELOG y PR a `develop`.
+- Pendiente y siguiente paso: verificar el check `pruebas` antes de entregar el PR para fusión.
 
 ### 2026-12-20 14:31 (Lima) · docs/readme-y-status-specs · Versiones del Back y aprobación de nueve specs
 

@@ -110,7 +110,7 @@ def test_fr_233_los_recuadros_a_y_b_nombran_solo_los_pi_del_so(api: Any, mundo: 
         assert f"PI {pi}" in texto and causa in texto and accion in texto
     for pi in ausentes:
         causa, accion = C.TEXTOS_410_024[pi]
-        assert f"PI {pi} ·" not in texto and causa not in texto and accion not in texto
+        assert f"PI {pi}:" not in texto and causa not in texto and accion not in texto
 
 
 def test_fr_233_un_estudiante_sin_mediciones_del_so_no_suma_fila_a_la_matriz(api: Any, tmp_path: Path) -> None:

@@ -15,6 +15,7 @@ conoce FastAPI ni la base.
 from __future__ import annotations
 
 import re
+from copy import copy
 
 from openpyxl.worksheet.worksheet import Worksheet
 
@@ -37,3 +38,14 @@ def escribir(hoja: Worksheet, referencia: str, valor: object, formato: str | Non
         celda.value = valor
     if formato is not None:
         celda.number_format = formato
+
+
+def centrar_tabla(hoja: Worksheet, rango: str) -> None:
+    """Centra las celdas con contenido y conserva sus demás opciones de alineación."""
+    for fila in hoja[rango]:
+        for celda in fila:
+            if celda.value is not None:
+                alineacion = copy(celda.alignment)
+                alineacion.horizontal = "center"
+                alineacion.vertical = "center"
+                celda.alignment = alineacion
