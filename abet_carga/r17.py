@@ -834,6 +834,7 @@ def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool,
     # El título, el autor y la frase final son oraciones que ocupan las dos columnas.
     for numero in oraciones:
         hoja.merge_cells(start_row=numero, start_column=1, end_row=numero, end_column=2)
+    celdas.centrar_tabla(hoja, f"A1:B{len(filas)}")
     hoja[f"A{desplazamiento + 1}"].font = Font(name=FUENTE, size=14, bold=True)
     hoja.column_dimensions["A"].width = 48
     hoja.column_dimensions["B"].width = 75

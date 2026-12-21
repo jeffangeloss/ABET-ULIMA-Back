@@ -1406,6 +1406,26 @@ def _libro_inventado(cantidad_de_pi: int, mediciones: int, *, descripcion_pi: st
     return r17._libro(filas, plan, medidas, cuerpo, False, "Ingeniería Ambiental", recuadros, None)
 
 
+def test_la_constancia_centra_sus_celdas_y_los_recuadros_conservan_su_alineacion(tmp_path: Path) -> None:
+    ruta = tmp_path / "r17.xlsx"
+    _libro_inventado(3, 12).save(ruta)
+    libro = _libro(ruta)
+    hoja = libro["Constancia"]
+    assert hoja["A1"].value == "Constancia de la carga"
+    assert "A1:B1" in hoja.merged_cells
+    assert _pares(hoja)[HUELLA] == "ab" * 32
+    for fila in hoja.iter_rows():
+        for celda in fila:
+            if celda.value is not None:
+                alineacion = celda.alignment
+                assert (alineacion.horizontal, alineacion.vertical, alineacion.wrap_text) == (
+                    "center", "center", True,
+                ), celda.coordinate
+    for referencia in ("B29", "B34"):
+        alineacion = libro[HOJA][referencia].alignment
+        assert (alineacion.horizontal, alineacion.vertical, alineacion.wrap_text) == ("left", "top", True), referencia
+
+
 @pytest.mark.parametrize("mediciones", [40, 300])
 @pytest.mark.parametrize("cantidad_de_pi", [1, 2, 3])
 def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(

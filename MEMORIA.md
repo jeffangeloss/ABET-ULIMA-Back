@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-20
 - **Rama de trabajo**: `fix/formato-excel-r17-r18`, desde `origin/develop` 823dab9
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el encabezado del PI del R-17 se ajusta a dos líneas, tras revisar el PR #206 en LibreOffice. El mismo PR incluye el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
+- **Último cambio**: la hoja «Constancia» del R-17 centra las celdas con contenido en ambos ejes y conserva el ajuste de texto (PR #206). El mismo PR ajusta el encabezado del PI del R-17 a dos líneas e incluye el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
 - **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: verificar el check `pruebas` del PR de formato a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 20:58 (Lima) · fix/formato-excel-r17-r18 · Centrado de la Constancia del R-17
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `abet_carga/r17.py` reutiliza el centrado de las tablas del R-18 en las celdas con contenido de «Constancia». `tests/test_r17.py` verifica el formato del libro guardado con openpyxl y datos inventados.
+- Por qué: el pedido de formato del PR #206 extiende el centrado a la Constancia de la spec 001 (US-16, BR-R17-09).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/test_r17.py -k 'la_constancia_centra_sus_celdas or ninguna_fila_oculta_lleva_valores_en_k_a_q'` dio 7 aprobadas. La prueba nueva también verifica el ajuste de texto y la combinación del título. En el PDF de LibreOffice se leen completas las dos líneas del aviso inventado, la huella y el motivo de rechazo.
+- Lo que no debe hacer, cómo se probó: la misma prueba comprueba que los recuadros de causas y acciones conservan la alineación a la izquierda y arriba con ajuste de texto, y que la huella completa sigue en su celda.
+- Correcciones: la prueba nueva fallaba antes del cambio porque el título quedaba a la izquierda y arriba.
+- Cómo se reporta: PR #206 y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: verificar `pruebas` en GitHub Actions, donde `uv run --frozen --no-build pytest -q` incluye las pruebas con PostgreSQL desechable.
 
 ### 2026-12-20 19:05 (Lima) · fix/formato-excel-r17-r18 · El encabezado del PI cabe al centrarlo
 - Quién: Codex a pedido de Jefferson.
