@@ -1434,6 +1434,7 @@ def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(
     for referencia in ("C17", "E17", "B42", "C43"):
         alineacion = hoja[referencia].alignment
         assert (alineacion.horizontal, alineacion.vertical) == ("center", "center"), referencia
+    assert hoja["B23"].alignment.wrap_text and hoja.row_dimensions[23].height >= 30
     assert hoja["B29"].value.startswith("PI 5.1: Oportunidad de mejora\n")
     # Lo que no debe pasar: las filas de PI sin uso del bloque I siguen ocultas, y nada más.
     assert ocultas == [17 + i for i in range(cantidad_de_pi, 3)]

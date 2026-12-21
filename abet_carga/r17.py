@@ -486,6 +486,13 @@ def _libro(
     for rango in (f"B15:I{19 + filas_extra}", f"B{23 + filas_extra}:I{26 + 2 * filas_extra}",
                   f"K{23 + filas_extra}:M{26 + filas_extra}", f"K{28 + filas_extra}:Q{28 + filas_extra + len(filas)}"):
         celdas.centrar_tabla(hoja, rango)
+    encabezado_ii = FILAS_DEL_BLOQUE_II[0] + filas_extra - 1
+    rotulo_pi = hoja[f"B{encabezado_ii}"]
+    alineacion = copy(rotulo_pi.alignment)
+    alineacion.wrap_text = True
+    rotulo_pi.alignment = alineacion
+    dimension = hoja.row_dimensions[encabezado_ii]
+    dimension.height = max(dimension.height or 0.0, 2 * ALTO_DE_LINEA)
     if recuadros is not None:
         aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
     _matriz(hoja, mediciones)

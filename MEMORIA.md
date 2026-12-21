@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-20
 - **Rama de trabajo**: `fix/formato-excel-r17-r18`, desde `origin/develop` 823dab9
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el formato de las tablas y de los rótulos de análisis de los Excel R-17 y R-18, pedido el 2026-12-20. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
+- **Último cambio**: el encabezado del PI del R-17 se ajusta a dos líneas, tras revisar el PR #206 en LibreOffice. El mismo PR incluye el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada por delegación de Jefferson y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17). Antes, el README y la línea `Status` de nueve specs (PR #205, entrada del 2026-12-20 14:31), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203, entrada del 2026-12-20 13:58) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202, entrada del 2026-12-19 12:12).
 - **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: verificar el check `pruebas` del PR de formato a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 19:05 (Lima) · fix/formato-excel-r17-r18 · El encabezado del PI cabe al centrarlo
+- Quién: Codex a pedido de Jefferson.
+- Qué cambió: `abet_carga/r17.py` ajusta el encabezado del PI de la tabla II en dos líneas y da espacio para ambas. `tests/test_r17.py` verifica el ajuste y el alto.
+- Por qué: al centrar el encabezado con una sola línea, LibreOffice recortaba los extremos del rótulo.
+- Lo que debe hacer, cómo se probó: el R-17 inventado renderizado en LibreOffice muestra «Indicador de Desempeño» y «(PI)» completos. La corrida de regresión con `uv run --frozen --no-build pytest -q` del conteo del R-17 y el R-18 de una sección dio 10 aprobadas.
+- Lo que no debe hacer, cómo se probó: los casos con uno, dos y tres PI conservan los datos y los bordes de las filas usadas y dejan visibles los totales de K:M.
+- Correcciones: se ajustó el alto del encabezado sin modificar el ancho de la columna.
+- Cómo se reporta: PR #206 a `develop`.
+- Pendiente y siguiente paso: verificar `pruebas` sobre el último commit del PR.
 
 ### 2026-12-20 19:00 (Lima) · fix/formato-excel-r17-r18 · Formato de los Excel R-17 y R-18
 - Quién: Codex a pedido de Jefferson.
