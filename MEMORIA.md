@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-20
-- **Rama de trabajo**: `fix/separador-resumen-r18`, desde `origin/develop` 4fedf8a
+- **Fecha**: 2026-12-21
+- **Rama de trabajo**: `chore/version-0.23.1`, desde `origin/develop` 0a48050
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
 - **Último cambio**: el «Resumen por categorías» del R-18 usa dos puntos entre el tipo y el campo en las cuatro filas de conteo. En `develop`, el PR #206 centra la Constancia del R-17, ajusta el encabezado del PI a dos líneas y aplica el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17), el README y la línea `Status` de nueve specs (PR #205), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202).
-- **En curso**: Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar el check `pruebas` del PR del separador a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **En curso**: PR de versión 0.23.1 a `develop`. Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: verificar el check `pruebas` del PR de versión a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-21 00:43 (Lima) · chore/version-0.23.1 · Versión 0.23.1
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `VERSION` pasa a 0.23.1. `CHANGELOG.md` conserva los cambios de «Sin publicar» en la sección de la versión y resume lo incluido de 0.22.0 y 0.23.0. Se actualiza el Punto actual.
+- Por qué: paso 1.1 del guion de publicación. El Release toma una sola sección del registro de cambios.
+- Lo que debe hacer, cómo se probó: el `awk` de `release.yml` extrae las notas de 0.23.1 con «Trabajos de los alumnos», el registro de descargas y el nuevo formato de los Excel R-17 y R-18. `bash scripts/probar_preflight.sh` dio 96 casos correctos y 0 fallidos.
+- Lo que no debe hacer, cómo se probó: el mismo extractor devuelve una sección vacía en la base para 0.23.1 y excluye las secciones previas en la rama de versión. `git diff --cached --name-only` devuelve solo los tres archivos de versión.
+- Correcciones: se incorporó el resumen de ambas versiones al bloque que extrae el flujo de publicación.
+- Cómo se reporta: PR de versión a `develop` y notas en `CHANGELOG.md`.
+- Pendiente y siguiente paso: comprobar `pruebas` en CI, con las pruebas de base en PostgreSQL desechable.
 
 ### 2026-12-20 21:30 (Lima) · fix/separador-resumen-r18 · Dos puntos en el Resumen por categorías del R-18
 - Quién: Codex, por encargo del Gerente ABET.
