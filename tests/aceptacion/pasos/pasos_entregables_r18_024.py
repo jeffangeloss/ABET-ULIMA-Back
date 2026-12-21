@@ -475,9 +475,9 @@ def celdas_de_los_pi_en_i(hoja: Any, pi: str) -> list[list[Any]]:
 
 
 def celdas_de_los_pi_en_iii(hoja: Any, pi: str) -> list[Any]:
-    """Las filas de la sección III cuyo PI es el dado (columna B) y los renglones de los cuadros A y B que empiezan con «PI x · »."""
+    """Las filas de la sección III cuyo PI es el dado (columna B) y los renglones de los cuadros A y B que empiezan con «PI x: »."""
     de_iii = [[c.value for c in fila[:10]] for fila in hoja.iter_rows() if fila[1].value == pi]
-    de_los_cuadros = [c.value for fila in hoja.iter_rows() for c in fila if isinstance(c.value, str) and c.value.startswith(f"PI {pi} · ")]
+    de_los_cuadros = [c.value for fila in hoja.iter_rows() for c in fila if isinstance(c.value, str) and c.value.startswith(f"PI {pi}: ")]
     assert de_iii and de_los_cuadros, (pi, de_iii, de_los_cuadros)
     return [de_iii, de_los_cuadros]
 

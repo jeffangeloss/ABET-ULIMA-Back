@@ -548,8 +548,8 @@ def test_br_r17_04_ninguna_celda_del_libro_es_una_formula_ni_trae_ref_y_los_recu
     assert not [texto for texto in _textos(libro) if "#REF!" in texto]
     assert not [nombre for nombre, datos in _partes(r17_correcto).items() if b"<f>" in datos or b"#REF!" in datos]
     hoja = libro[HOJA]
-    assert hoja["B29"].value.split("\n\n") == [f"PI {pi} · Oportunidad de mejora\nCausa de prueba del PI {pi}." for pi in PIS_410]
-    assert hoja["B34"].value.split("\n\n") == [f"PI {pi} · Oportunidad de mejora\nAcción de prueba del PI {pi}." for pi in PIS_410]
+    assert hoja["B29"].value.split("\n\n") == [f"PI {pi}: Oportunidad de mejora\nCausa de prueba del PI {pi}." for pi in PIS_410]
+    assert hoja["B34"].value.split("\n\n") == [f"PI {pi}: Oportunidad de mejora\nAcción de prueba del PI {pi}." for pi in PIS_410]
     for rango in ("B29:I31", "B34:I36"):
         assert all(celda.value is None for fila in hoja[rango] for celda in fila if celda.coordinate not in ("B29", "B34"))
 
@@ -979,7 +979,7 @@ def test_br_r17_08_seis_pi_con_40_estudiantes_amplian_bloques_frecuencias_y_dan_
     _vacio_fuera_de_la_matriz(hoja, "B48:H88", hasta=195)
     assert hoja.row_dimensions[48].height == 30
     # Los recuadros de causas y de acciones bajan seis filas y siguen alineados con las frecuencias, que acaban en la 37.
-    assert str(hoja["B35"].value).startswith("PI 2.1 ·") and str(hoja["B40"].value).startswith("PI 2.1 ·")
+    assert str(hoja["B35"].value).startswith("PI 2.1:") and str(hoja["B40"].value).startswith("PI 2.1:")
     libro.save(tmp_path / "otra_vez.xlsx")
     assert openpyxl.load_workbook(tmp_path / "otra_vez.xlsx")[HOJA].tables["Tabla26"].ref == "B48:H88"
     assert libro.sheetnames[-1] == "Constancia"
@@ -1284,7 +1284,7 @@ def test_br_r17_12_una_carga_sin_ningun_pi_calificado_sale_con_la_declaracion_si
     assert _consulta(base, "SELECT count(*) FROM abet.mejora_declaracion_pi WHERE carga_id = %s",
                      (ids["sin_calificados"],)) == [(0,)]
     hoja = _libro(_generar(base, ids["sin_calificados"], tmp_path))[HOJA]
-    assert (hoja["B29"].value, hoja["B34"].value) == ("PI 1.1 · Sin calificaciones en esta carga.",) * 2
+    assert (hoja["B29"].value, hoja["B34"].value) == ("PI 1.1: Sin calificaciones en esta carga.",) * 2
 
 
 def test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto(
@@ -1293,14 +1293,14 @@ def test_br_r17_04_los_recuadros_traen_un_parrafo_por_pi_con_el_tipo_de_la_foto(
     base, ids = base_pendiente
     hoja = _libro(_generar(base, ids["completa"], tmp_path))[HOJA]
     assert hoja["B29"].value.split("\n\n") == [
-        "PI 5.1 · Oportunidad de mejora\nLa entrega coincidió con la semana de parciales.",
-        "PI 5.2 · Oportunidad de mejora\n=SUMA(1;2)",
-        "PI 5.3 · Buena práctica\nEl trabajo en equipo se evaluó solo al final.",
+        "PI 5.1: Oportunidad de mejora\nLa entrega coincidió con la semana de parciales.",
+        "PI 5.2: Oportunidad de mejora\n=SUMA(1;2)",
+        "PI 5.3: Buena práctica\nEl trabajo en equipo se evaluó solo al final.",
     ]
     assert hoja["B34"].value.split("\n\n") == [
-        "PI 5.1 · Oportunidad de mejora\nMover la entrega a la semana 10.",
-        "PI 5.2 · Oportunidad de mejora\nPublicar la rúbrica en la semana 8.",
-        "PI 5.3 · Buena práctica\nRevisar el trabajo en equipo en dos avances.",
+        "PI 5.1: Oportunidad de mejora\nMover la entrega a la semana 10.",
+        "PI 5.2: Oportunidad de mejora\nPublicar la rúbrica en la semana 8.",
+        "PI 5.3: Buena práctica\nRevisar el trabajo en equipo en dos avances.",
     ]
     # Las cifras siguen saliendo de la vista, que da 5.3 en 0 %, y el prefijo no las repite (J-40).
     assert hoja["E26"].value == 0 and hoja["H26"].value == NO_LOGRADO
@@ -1318,7 +1318,7 @@ def test_br_r17_04_un_pi_sin_calificaciones_se_nombra_sin_analisis(
     base, ids = base_pendiente
     hoja = _libro(_generar(base, ids["sin_notas_en_5_3"], tmp_path))[HOJA]
     for celda in ("B29", "B34"):
-        assert hoja[celda].value.split("\n\n")[-1] == "PI 5.3 · Sin calificaciones en esta carga."
+        assert hoja[celda].value.split("\n\n")[-1] == "PI 5.3: Sin calificaciones en esta carga."
         assert "del PI 5.3" not in hoja[celda].value
 
 
@@ -1421,6 +1421,20 @@ def test_br_r17_02_ninguna_fila_oculta_lleva_valores_en_k_a_q_y_el_conteo_se_ve(
     assert hoja["K26"].value == "Porcentaje de cumplimiento del PI"
     assert hoja["M25"].value == mediciones // 2 and hoja["M26"].value == 0.5
     assert _ocultas(hoja, (24, 25, 26)) == []
+    for fila in range(24, 24 + cantidad_de_pi):
+        for columna in "BCEGH":
+            celda = hoja[f"{columna}{fila}"]
+            assert (celda.alignment.horizontal, celda.alignment.vertical) == ("center", "center"), celda.coordinate
+            assert celda.border.bottom.style == "thin", celda.coordinate
+    for fila in hoja.iter_rows(min_row=24 + cantidad_de_pi, max_row=26, min_col=2, max_col=9):
+        for celda in fila:
+            assert celda.value is None
+            assert all(getattr(celda.border, lado) is None or getattr(celda.border, lado).style is None
+                       for lado in ("top", "bottom", "left", "right")), celda.coordinate
+    for referencia in ("C17", "E17", "B42", "C43"):
+        alineacion = hoja[referencia].alignment
+        assert (alineacion.horizontal, alineacion.vertical) == ("center", "center"), referencia
+    assert hoja["B29"].value.startswith("PI 5.1: Oportunidad de mejora\n")
     # Lo que no debe pasar: las filas de PI sin uso del bloque I siguen ocultas, y nada más.
     assert ocultas == [17 + i for i in range(cantidad_de_pi, 3)]
 
@@ -1466,8 +1480,7 @@ def test_br_r17_11_cada_descripcion_del_instrumento_ajusta_su_texto_como_g17_y_s
         assert celda.value == INSTRUMENTO_MAS_LARGO
         # Hasta la 0.6.0 solo G17 ajustaba el texto, y de G18 en adelante la descripción salía en una línea, cortada.
         assert celda.alignment.wrap_text is True
-        assert (celda.alignment.horizontal, celda.alignment.vertical) == (modelo.alignment.horizontal,
-                                                                          modelo.alignment.vertical)
+        assert (celda.alignment.horizontal, celda.alignment.vertical) == ("center", "center")
         assert _letra(celda) == _letra(modelo)
         # Premisa y no parte del arreglo: la plantilla ya ajusta el texto en C, así que el PI solo necesita el alto.
         assert hoja[f"C{fila}"].alignment.wrap_text is True
@@ -1528,10 +1541,10 @@ def test_br_r17_11_con_textos_que_caben_ninguna_fila_cambia_de_alto(tmp_path: Pa
 def test_br_r17_04_los_bloques_se_separan_con_una_linea_vacia_y_un_solo_pi_no_la_lleva() -> None:
     a, b = r17.componer_recuadros([("5.1", "OPORTUNIDAD_MEJORA", "c1", "a1"), ("5.2", None, "", ""),
                                    ("5.3", "BUENA_PRACTICA", "c3", "a3")])
-    assert a == "PI 5.1 · Oportunidad de mejora\nc1\n\nPI 5.2 · Sin calificaciones en esta carga.\n\nPI 5.3 · Buena práctica\nc3"
+    assert a == "PI 5.1: Oportunidad de mejora\nc1\n\nPI 5.2: Sin calificaciones en esta carga.\n\nPI 5.3: Buena práctica\nc3"
     assert b == a.replace("c1", "a1").replace("c3", "a3")
     assert r17.componer_recuadros([("6.1", "OPORTUNIDAD_MEJORA", "=x", "y")]) == (
-        "PI 6.1 · Oportunidad de mejora\n=x", "PI 6.1 · Oportunidad de mejora\ny")
+        "PI 6.1: Oportunidad de mejora\n=x", "PI 6.1: Oportunidad de mejora\ny")
     assert "\n\n" not in r17.componer_recuadros([("6.1", None, "", "")])[0]
     with pytest.raises(ValueError):
         r17.componer_recuadros([("6.1", "OTRO", "c", "a")])

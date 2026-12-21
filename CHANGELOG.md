@@ -9,6 +9,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - El README distingue la versión 0.21.0 de Production de la 0.23.0 de `develop`. El estado de las specs 001 y 020 a 027 cita la aprobación registrada o la fusión de su PR en `develop`.
 - La integración continua usa `astral-sh/setup-uv` v10.4.0 fijada por SHA en el paso que instala uv 0.12.8 para Python 3.12 (Dependabot #80).
 
+### Corregido
+
+- Los Excel R-17 y R-18 centran el contenido de las tablas en ambos ejes y usan «PI 6.1: Oportunidad de mejora» como rótulo de los recuadros de análisis. El R-17 deja de dibujar filas sin PI en la tabla II y el R-18 oculta las filas sin sección antes del porcentaje de cumplimiento.
+
 ## [0.23.0] - 2026-12-19
 
 Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025, porque la base principal todavía no tiene V1_24.

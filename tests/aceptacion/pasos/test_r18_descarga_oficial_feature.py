@@ -480,8 +480,8 @@ def _cuadros_de_la_801(ctx: Escenario) -> None:
     # Con dos PI la hoja es la de la plantilla: el cuadro A trae sus renglones en B13 y B14 y el B en B17 y B18.
     assert hoja["B16"].value.startswith("B. Proponga acciones concretas")
     for fila_causa, fila_accion, (pi, tipo, causa, accion) in zip((13, 14), (17, 18), filas, strict=True):
-        assert hoja[f"B{fila_causa}"].value == f"PI {pi} · {ROTULOS[tipo]}\n{causa}"
-        assert hoja[f"B{fila_accion}"].value == f"PI {pi} · {ROTULOS[tipo]}\n{accion}"
+        assert hoja[f"B{fila_causa}"].value == f"PI {pi}: {ROTULOS[tipo]}\n{causa}"
+        assert hoja[f"B{fila_accion}"].value == f"PI {pi}: {ROTULOS[tipo]}\n{accion}"
 
 
 @then("abet.r18_declaracion sigue sin filas de 999002")
