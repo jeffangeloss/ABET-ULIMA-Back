@@ -102,8 +102,8 @@ def test_sin_sesion_la_ruta_22_responde_401_y_no_entrega_ningun_libro() -> None:
     """US-267."""
 
 
-@scenario(FEATURE, "La descarga es de solo lectura y deja una línea de registro sin textos ni personas")
-def test_la_descarga_es_de_solo_lectura_y_deja_una_linea_de_registro_sin_textos_ni_person() -> None:
+@scenario(FEATURE, "La descarga no cambia el análisis del curso y deja una línea de registro sin textos ni personas")
+def test_la_descarga_no_cambia_el_analisis_y_deja_una_linea_de_registro_sin_textos_ni_personas() -> None:
     """US-267."""
 
 
@@ -480,8 +480,8 @@ def _cuadros_de_la_801(ctx: Escenario) -> None:
     # Con dos PI la hoja es la de la plantilla: el cuadro A trae sus renglones en B13 y B14 y el B en B17 y B18.
     assert hoja["B16"].value.startswith("B. Proponga acciones concretas")
     for fila_causa, fila_accion, (pi, tipo, causa, accion) in zip((13, 14), (17, 18), filas, strict=True):
-        assert hoja[f"B{fila_causa}"].value == f"PI {pi} · {ROTULOS[tipo]}\n{causa}"
-        assert hoja[f"B{fila_accion}"].value == f"PI {pi} · {ROTULOS[tipo]}\n{accion}"
+        assert hoja[f"B{fila_causa}"].value == f"PI {pi}: {ROTULOS[tipo]}\n{causa}"
+        assert hoja[f"B{fila_accion}"].value == f"PI {pi}: {ROTULOS[tipo]}\n{accion}"
 
 
 @then("abet.r18_declaracion sigue sin filas de 999002")
@@ -490,9 +490,9 @@ def _sin_filas_de_999002(ctx: Escenario) -> None:
     assert [ctx.uno(f"SELECT count(*) FROM abet.{t} WHERE asignatura_id = %s", asignatura) for t in TABLAS_DEL_ANALISIS] == [0] * 5
 
 
-@then("la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY")
+@then("la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ de lectura y escritura")
 def _una_sola_transaccion(ctx: Escenario, monkeypatch: Any) -> None:
-    """D12. Las tres lecturas de la ruta comparten conexión e inicio de transacción, y cada una la ve REPEATABLE READ y READ ONLY.
+    """D12. Las tres lecturas de la ruta comparten conexión e inicio de transacción, y cada una la ve REPEATABLE READ y de lectura y escritura (spec 025, AD-483: la ruta anota su fila en abet.descarga en la misma transacción).
 
     now() es la hora de inicio de la transacción, igual en todas sus sentencias, y en una conexión sin transacción abierta cada
     sentencia es la suya. Dos transacciones seguidas, aunque usen la misma conexión, no comparten ese instante.
@@ -520,7 +520,7 @@ def _una_sola_transaccion(ctx: Escenario, monkeypatch: Any) -> None:
     assert A.pedir_r18(ctx.sesion(ctx.extras["con_sesion"]), "GET", RUTA_22, periodo=periodo, asignatura=asignatura).status_code == 200
     assert [nombre for nombre, _ in visto] == ["estado_del_curso", "analisis_vigente", "armar"], visto
     assert len({(ahora, pid) for _, (ahora, pid, _, _) in visto}) == 1, visto
-    assert {(solo_lectura, aislamiento) for _, (_, _, solo_lectura, aislamiento) in visto} == {("on", "repeatable read")}, visto
+    assert {(solo_lectura, aislamiento) for _, (_, _, solo_lectura, aislamiento) in visto} == {("off", "repeatable read")}, visto
 
 
 @then("las cinco tablas de V1_19 y abet.mejora_declaracion conservan las mismas filas con el mismo contenido")

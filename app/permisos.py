@@ -27,6 +27,9 @@ Desde la spec 026 (AD-436), puede_ver_tablero() deja leer la ruta 28 a una cuent
 app/rutas/tablero.py. El PROFESOR recibe lo que alcanza _ALCANCE, sus secciones de acceso.docente_seccion, y puede_ver_avance() no
 cambia, así que las rutas 17, 19 a 22 y 29 siguen en 403 para él.
 
+Desde la spec 027 (AD-455), puede_ver_evaluados() deja ver los códigos de los evaluados de las rutas 32 y 33 con el alcance de
+puede_subir(), y la coordinación sin fila en la sección sigue en 403.
+
 Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cuyo R-18 escribe la cuenta en un periodo, con
 la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
 
@@ -269,6 +272,16 @@ def puede_declarar(conexion: Connection[Any], usuario_id: int, seccion_id: int) 
     COORDINADOR en la sección donde tiene esa fila dentro de su alcance. El resto de la coordinación lee con puede_leer() sin
     escribir (J-33 y AD-09). Vive aparte de puede_subir(), aunque hoy tenga su mismo alcance, porque la escritura del
     coordinador de curso o de área queda para el R-18 (D-42).
+    """
+    return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False, docente_alcanza=True)
+
+
+def puede_ver_evaluados(conexion: Connection[Any], usuario_id: int, seccion_id: int) -> bool:
+    """Si el usuario ve los códigos de los evaluados de la sección y guarda la revisión de sus trabajos (spec 027, AD-455).
+
+    Tiene el alcance de puede_subir(): el profesor asignado y una cuenta COORDINADOR con fila en acceso.docente_seccion dentro de
+    su alcance. La coordinación sin esa fila lee la sección con puede_leer() y recibe solo cuentas en la ruta 17, nunca los códigos.
+    Vive aparte de puede_subir() para que cambiar quién sube no cambie quién ve códigos de estudiantes.
     """
     return _alcanza(conexion, usuario_id, seccion_id, coordinador_alcanza=False, docente_alcanza=True)
 

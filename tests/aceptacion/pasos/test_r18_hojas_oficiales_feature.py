@@ -443,7 +443,6 @@ def entonces_solo_los_pi_de_la_carrera(ctx: Escenario) -> None:
     hoja_ = hoja(ctx, HOJA_I)
     assert [hoja_[f"B{fila}"].value for fila in (19, 20)] == ["5.1", "5.2"]
     assert hoja_["F24"].value == "5.1" and hoja_["F73"].value == "5.2"
-    assert not [fila for fila, dimension in hoja_.row_dimensions.items() if dimension.hidden]
     assert ultima_fila_del_area(hoja_) == 119
 
 
@@ -499,6 +498,7 @@ def entonces_filas_ocultas_vacias(ctx: Escenario) -> None:
 def entonces_filas_libres_con_formato(ctx: Escenario) -> None:
     propia, de_plantilla = hoja(ctx, HOJA_I), plantilla()[HOJA_I]
     for fila in range(29, 70):
+        assert propia.row_dimensions[fila].hidden, fila
         for columna in "BCDEFGHI":
             celda, modelo = propia[f"{columna}{fila}"], de_plantilla[f"{columna}{fila}"]
             assert vacia(celda), f"{columna}{fila} trae {celda.value!r}"
@@ -506,9 +506,13 @@ def entonces_filas_libres_con_formato(ctx: Escenario) -> None:
 
 
 @then(parsers.re(r'ninguna fila de "I_y_II" ni de "III_y_IV" está oculta'))
-def entonces_ninguna_oculta(ctx: Escenario) -> None:
-    for nombre in (HOJA_I, HOJA_III):
-        assert not [f for f, d in R.libro(ctx)[nombre].row_dimensions.items() if d.hidden], nombre
+def entonces_solo_se_ocultan_las_filas_sin_seccion(ctx: Escenario) -> None:
+    # El paso histórico conserva la geometría, con la visibilidad revisada por el pedido del 2026-12-20.
+    hoja_ = hoja(ctx, HOJA_I)
+    for inicio in (24, 73):
+        filas_de_seccion = range(inicio + 2, inicio + 46)
+        assert [f for f in filas_de_seccion if not hoja_.row_dimensions[f].hidden] == list(range(inicio + 2, inicio + 5))
+    assert not [f for f, d in hoja(ctx, HOJA_III).row_dimensions.items() if d.hidden]
 
 
 @then(parsers.re(r"el título II sigue en B22 y los bloques empiezan en las filas 24 y 73, con totales en F70 y F119"))
@@ -558,7 +562,7 @@ def renglon(ctx: Escenario, referencia: str, esperado_: str, nombre: str = HOJA_
 
 @manejador(r'(?P<ref>B[0-9]+)(?: de "III_y_IV")?(?:, combinada de B a J,)? dice "(?P<rotulo>PI [0-9.]+ · [^"]+)" y debajo "(?P<texto>[^"]+)"')
 def manejador_renglon_con_texto(ctx: Escenario, ref: str, rotulo: str, texto: str) -> None:
-    renglon(ctx, ref, f"{rotulo}\n{texto}")
+    renglon(ctx, ref, rotulo.replace(" · ", ": ", 1) + "\n" + texto)
 
 
 @manejador(r'B16 es el rótulo del cuadro B, y B17 y B18, combinadas de B a J, dicen "(?P<uno>[^"]+)" y "(?P<otro>[^"]+)", cada una con su acción debajo')
@@ -567,7 +571,7 @@ def manejador_cuadro_b_de_dos(ctx: Escenario, uno: str, otro: str) -> None:
     assert texto_de(hoja_["B16"]).startswith("B. Proponga acciones concretas")
     for referencia, rotulo, accion in (("B17", uno, "Agregar dos sesiones de práctica guiada antes del informe."),
                                        ("B18", otro, "Mantener las rúbricas publicadas desde la primera semana.")):
-        renglon(ctx, referencia, f"{rotulo}\n{accion}")
+        renglon(ctx, referencia, rotulo.replace(" · ", ": ", 1) + "\n" + accion)
 
 
 @then("las cuatro celdas tienen ajuste de texto y alineación arriba")
@@ -609,7 +613,7 @@ def entonces_renglones_de_800(ctx: Escenario) -> None:
         for pi, fila in zip(pis, filas, strict=True):
             texto = texto_de(hoja_[f"B{fila}"])
             rotulo, cuerpo = texto.split("\n", 1)
-            assert rotulo.startswith(f"PI {pi} · "), (fila, rotulo)
+            assert rotulo.startswith(f"PI {pi}: "), (fila, rotulo)
             assert len(cuerpo) == 800 and cuerpo.startswith("Causa " if cuadro == "causa" else "Acción "), (fila, len(cuerpo))
 
 
@@ -629,7 +633,7 @@ def entonces_alto_maximo(ctx: Escenario) -> None:
 @then("el cuadro A trae un solo renglón, el del PI 5.1, y el cuadro B trae un solo renglón, el del PI 5.1")
 def entonces_un_solo_renglon(ctx: Escenario) -> None:
     hoja_ = hoja(ctx, HOJA_III)
-    assert texto_de(hoja_["B13"]).startswith("PI 5.1 · ") and texto_de(hoja_["B16"]).startswith("PI 5.1 · ")
+    assert texto_de(hoja_["B13"]).startswith("PI 5.1: ") and texto_de(hoja_["B16"]).startswith("PI 5.1: ")
     assert texto_de(hoja_["B14"]) == "" and texto_de(hoja_["B17"]) == ""
 
 
@@ -669,6 +673,7 @@ def entonces_sin_rotulo_de_borrador(ctx: Escenario) -> None:
 @then(parsers.re(r'el renglón del PI 5\.1 en el cuadro A y en el cuadro B empieza con "(?P<rotulo>[^"]+)"'))
 def entonces_renglon_empieza_con(ctx: Escenario, rotulo: str) -> None:
     hoja_ = hoja(ctx, HOJA_III)
+    rotulo = rotulo.replace(" · ", ": ", 1)
     assert texto_de(hoja_["B13"]).startswith(rotulo + "\n") and texto_de(hoja_["B16"]).startswith(rotulo + "\n")
 
 

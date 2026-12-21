@@ -26,12 +26,12 @@ def test_ejemplo_410_con_tres_oportunidades():
     ]
 
     assert r17.componer_recuadros(pis) == (
-        "PI 5.1 · Oportunidad de mejora\nFalta justificar el método.\n\n"
-        "PI 5.2 · Oportunidad de mejora\nFalta contrastar los resultados.\n\n"
-        "PI 5.3 · Oportunidad de mejora\nFalta sustentar la conclusión.",
-        "PI 5.1 · Oportunidad de mejora\nSolicitar la justificación.\n\n"
-        "PI 5.2 · Oportunidad de mejora\nIncluir una comparación.\n\n"
-        "PI 5.3 · Oportunidad de mejora\nVincularla con la evidencia.",
+        "PI 5.1: Oportunidad de mejora\nFalta justificar el método.\n\n"
+        "PI 5.2: Oportunidad de mejora\nFalta contrastar los resultados.\n\n"
+        "PI 5.3: Oportunidad de mejora\nFalta sustentar la conclusión.",
+        "PI 5.1: Oportunidad de mejora\nSolicitar la justificación.\n\n"
+        "PI 5.2: Oportunidad de mejora\nIncluir una comparación.\n\n"
+        "PI 5.3: Oportunidad de mejora\nVincularla con la evidencia.",
     )
 
 
@@ -42,10 +42,10 @@ def test_buena_practica_y_pi_sin_calificaciones():
     ]
 
     assert r17.componer_recuadros(pis) == (
-        "PI 5.1 · Buena práctica\nSe justificó el método.\n\n"
-        "PI 5.3 · Sin calificaciones en esta carga.",
-        "PI 5.1 · Buena práctica\nCompartir el ejemplo.\n\n"
-        "PI 5.3 · Sin calificaciones en esta carga.",
+        "PI 5.1: Buena práctica\nSe justificó el método.\n\n"
+        "PI 5.3: Sin calificaciones en esta carga.",
+        "PI 5.1: Buena práctica\nCompartir el ejemplo.\n\n"
+        "PI 5.3: Sin calificaciones en esta carga.",
     )
 
 
@@ -60,10 +60,10 @@ def test_acepta_el_tipo_que_da_tipo_de_registro(semaforo, rotulo):
     tipo = resultados.tipo_de_registro(semaforo)
     causa, accion = r17.componer_recuadros([("5.1", tipo, "La causa.", "La acción.")])
     if rotulo is None:
-        assert causa == accion == "PI 5.1 · Sin calificaciones en esta carga."
+        assert causa == accion == "PI 5.1: Sin calificaciones en esta carga."
     else:
-        assert causa == f"PI 5.1 · {rotulo}\nLa causa."
-        assert accion == f"PI 5.1 · {rotulo}\nLa acción."
+        assert causa == f"PI 5.1: {rotulo}\nLa causa."
+        assert accion == f"PI 5.1: {rotulo}\nLa acción."
 
 
 def test_tipo_fuera_del_vocabulario_se_rechaza():
@@ -133,7 +133,7 @@ def test_textos_largos_conservan_la_plantilla(hoja):
     for referencia, letra, fila_final in [("B29", "c", 31), ("B34", "a", 36)]:
         celda = hoja[referencia]
         assert celda.value == "\n\n".join(
-            f"PI {pi} · Oportunidad de mejora\n" + letra * 800 for pi, *_ in pis
+            f"PI {pi}: Oportunidad de mejora\n" + letra * 800 for pi, *_ in pis
         )
         assert celda.alignment.horizontal == "left"
         assert celda.alignment.vertical == "top"

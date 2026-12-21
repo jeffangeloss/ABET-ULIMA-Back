@@ -218,7 +218,9 @@ def _r17_igual(ctx: Escenario, clave: str) -> None:
     asignatura, numero = clave.split("/")
     [en_17] = [s for s in ctx.extras["ruta_17"].json()["secciones"]
                if (s["asignatura"]["codigo"], s["numero"]) == (asignatura, numero)]
-    assert _seccion(ctx, clave)["r17"] == en_17["r17"] == {"listo": True, "motivo": None, "provisional": False}
+    # La carga 502 está PUBLICADA con su declaración vigente (declarada, spec 025 FR-351) y la cuenta no descargó nada (descargado).
+    assert _seccion(ctx, clave)["r17"] == en_17["r17"] == {"listo": True, "motivo": None, "provisional": False,
+                                                           "declarada": True, "descargado": False}
 
 
 @then(parsers.re(r"la (?P<clave>\d{6}/\d{3}) trae puede_subir verdadero en la ruta 4"))
@@ -245,7 +247,7 @@ def _es_401(ctx: Escenario) -> None:
 def _claves_cerradas(ctx: Escenario) -> None:
     secciones = ctx.extras["ruta_4"].json()
     assert secciones and all(set(s) == CLAVES_DE_LA_SECCION_5 | CLAVES_DE_LA_SECCION_24_2 for s in secciones)
-    assert all(set(s["r17"]) == {"listo", "motivo", "provisional"} for s in secciones)
+    assert all(set(s["r17"]) == {"listo", "motivo", "provisional", "declarada", "descargado"} for s in secciones)
 
 
 @then("la respuesta no trae causa, acción, nombre, correo ni código de estudiante")

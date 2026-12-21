@@ -359,3 +359,13 @@ La revisión de Codex (gpt-6.2-sol, solo lectura) dejó dos bloqueantes y cuatro
 ## Escenarios sin prueba hallada
 
 Ninguno. La primera pasada del cotejo encuentra trece escenarios con `@delegado_a_vitest` sin una coincidencia literal. En nueve, la prueba usa `it.each` y su título lleva el sufijo de parametrización «($…)» después del título del escenario. En los otros cuatro faltan el título exacto o un paso, y el PR #126 del Front los agrega en `tests/spec022/categorias_del_curso.test.tsx` y `tests/spec022/formulario_del_curso.test.tsx`. La tabla de arriba enlaza los trece con su archivo.
+
+## Enmienda del 2026-12-19 de la spec 025
+
+La entrega 2 de la spec 025 (FR-302, AD-483 y la tabla `abet.descarga` de V1_24) anota cada descarga del R-18 en la misma transacción de la ruta 22, que pasa de REPEATABLE READ y READ ONLY a REPEATABLE READ de lectura y escritura. El estado del curso, la vigencia del análisis y el libro siguen saliendo de una sola instantánea, y las cinco tablas de V1_19 y `abet.mejora_declaracion` siguen sin cambios. El escenario de US-267 que exigía solo lectura cambia de título y de paso, así que su fila de la matriz queda como historia de su corrida y la reemplaza la de esta tabla. El .zip de la ruta 19 no anota descargas y sigue de solo lectura.
+
+| Título anterior | Título vigente | Prueba | Resultado |
+| --- | --- | --- | --- |
+| La descarga es de solo lectura y deja una línea de registro sin textos ni personas | La descarga no cambia el análisis del curso y deja una línea de registro sin textos ni personas | `tests/aceptacion/pasos/test_r18_descarga_oficial_feature.py` (pytest-bdd) | pasa |
+
+Corrida del 2026-12-19. El resultado sale de la suite entera del Back con `ABET_FRONT_RAIZ=<Front>` (6119 aprobadas y 20 omitidas en 1894,32 s, sobre e8042ca de `feat/025-entrega2` con este cambio), las dos sin fallas.

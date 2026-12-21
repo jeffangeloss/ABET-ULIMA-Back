@@ -143,7 +143,9 @@ Característica: Al abrir la aplicación o al ingresar, los datos de la primera 
     Y las rutas 18 y 17 sostenidas
     Cuando "coordinacion@example.invalid" con rol "COORDINADOR" ingresa con su contraseña
     Entonces la ruta 18 y la 17 salen antes de que vuelva cualquiera de ellas
-    Y no sale la ruta 4 ni la 8 antes de que vuelva la ruta 17
+    # Cambio del 2026-12-19 (entrega 2 de la spec 025, FR-353 y AD-491). La llegada de la coordinación es P13, que pide la ruta 4 y la 8
+    # junto con la 17 de la carrera. El paso decía «Y no sale la ruta 4 ni la 8 antes de que vuelva la ruta 17». El título no cambia.
+    Y la ruta 4 y la 8 salen sin esperar a que vuelva la ruta 17
 
   @spec019 @corte1 @US-190 @SC-055 @delegado_a_vitest
   Escenario: La cuenta que se activa pide su llegada junto con la ruta 18

@@ -537,9 +537,10 @@ def test_fr_252_cada_seccion_de_la_ruta_17_trae_los_so_de_su_asignatura_y_las_cl
     assert por_curso[("999001", "901")]["so"] == [4, 5] and por_curso[("450010", "410")]["so"] == [2, 5]
     assert por_curso[("450002", "410")]["so"] == [5] and por_curso[("450010", "412")]["so"] == [2, 5]
     for seccion in cuerpo["secciones"]:
-        assert sorted(seccion) == ["asignatura", "carga_id", "etapa", "numero", "r17", "seccion_id", "so"]
+        assert sorted(seccion) == ["asignatura", "carga_id", "etapa", "numero", "r17", "seccion_id", "so", "trabajos"]
         assert all(isinstance(n, int) and not isinstance(n, bool) for n in seccion["so"])
-        assert sorted(seccion["r17"]) == ["listo", "motivo", "provisional"]
+        # Spec 025 (FR-304 y FR-351) suma declarada y descargado a r17.
+        assert sorted(seccion["r17"]) == sorted(["listo", "motivo", "provisional", "declarada", "descargado"])
 
 
 def test_fr_227_la_lista_de_la_ruta_17_coincide_con_los_so_que_las_rutas_19_y_22_aceptan(api: Any, declarado: dict[str, Any]) -> None:

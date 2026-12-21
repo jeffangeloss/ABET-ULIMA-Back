@@ -1540,6 +1540,33 @@ $q$),
  FROM abet.r18_declaracion_pi p
  WHERE p.causa ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
     OR p.accion ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+$q$),
+('Q27', 'revisión de trabajos de los alumnos imposible: evaluados que no son los de su carga, carga que no está publicada ni reemplazada, pieza sin su cuenta, o columna de alumno, de grupo, de nombre o de correo en las cuatro tablas (spec 027)', $q$
+ SELECT 'revision_trabajos' AS tabla, r.revision_id AS id, 'REVISION_EVALUADOS_DISTINTOS' AS motivo
+ FROM abet.revision_trabajos r
+ WHERE r.evaluados <> (SELECT count(DISTINCT m.estudiante_id) FROM abet.medicion m
+                       WHERE m.carga_id = r.carga_id AND m.estado_evidencia = 'CALIFICADO')
+ UNION ALL
+ SELECT 'revision_trabajos', r.revision_id, 'REVISION_DE_CARGA_NO_PUBLICADA'
+ FROM abet.revision_trabajos r JOIN abet.carga c ON c.carga_id = r.carga_id
+ WHERE c.estado NOT IN ('PUBLICADA', 'REEMPLAZADA')
+ UNION ALL
+ SELECT 'revision_trabajos', r.revision_id, 'REVISION_SIN_CUENTA_DE_PIEZA'
+ FROM abet.revision_trabajos r JOIN abet.pieza_plantilla pp ON pp.plantilla_id = r.plantilla_id
+ WHERE NOT EXISTS (SELECT 1 FROM abet.revision_trabajos_pieza rp WHERE rp.revision_id = r.revision_id AND rp.orden = pp.orden)
+ UNION ALL
+ SELECT c.relname::text, a.attnum::integer, 'COLUMNA_DE_ALUMNO'
+ FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE n.nspname = 'abet'
+   AND c.relname IN ('plantilla_trabajos', 'pieza_plantilla', 'revision_trabajos', 'revision_trabajos_pieza')
+   AND a.attnum > 0 AND NOT a.attisdropped AND a.attname ~ '(estudiante|alumno|codigo|grupo|nombre|correo|archivo|huella)'
+$q$),
+('Q28', 'descarga cuyo documento no apunta a una sola declaración de su tipo: un R17 sin declaración del R-17 o con una del R-18, un R18 sin declaración del R-18 o con una del R-17, o un documento que no es R17 ni R18 (spec 025)', $q$
+ SELECT 'descarga' AS tabla, d.descarga_id AS id, 'DESCARGA_SIN_SU_DECLARACION' AS motivo
+ FROM abet.descarga d
+ WHERE d.documento NOT IN ('R17', 'R18')
+    OR (d.documento = 'R17' AND (d.declaracion_r17_id IS NULL OR d.declaracion_r18_id IS NOT NULL))
+    OR (d.documento = 'R18' AND (d.declaracion_r18_id IS NULL OR d.declaracion_r17_id IS NOT NULL))
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no
@@ -2071,11 +2098,120 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veinticuatro (T025 y FR-021 de la spec 008, T039 de la
--- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018 y T323 de la spec 022). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- Q27 (spec 027, US-363). Con la base sembrada Q27 da 0 filas, porque ninguna de las cuatro tablas de V1_23 trae revisiones. Después, en una
+-- transacción que se deshace, la 410 de 450002 guarda una revisión con los evaluados que cuenta su carga y con la cuenta de cada pieza de la
+-- plantilla general, y Q27 da 0 filas. Cada dato imposible suma una fila con la tabla, un identificador interno y su motivo.
+-- La revisión de la 410 usa los alumnos distintos con una medición CALIFICADO, igual que abet_carga/trabajos.py.
+BEGIN;
+INSERT INTO abet.revision_trabajos (carga_id, plantilla_id, evaluados, ligados, trabajos, completa, guardada_por)
+SELECT c.carga_id, p.plantilla_id,
+       (SELECT count(DISTINCT m.estudiante_id) FROM abet.medicion m WHERE m.carga_id = c.carga_id AND m.estado_evidencia = 'CALIFICADO'),
+       0, 0, false, u.usuario_id
+FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002',
+     abet.plantilla_trabajos p, acceso.usuario_autorizado u
+WHERE s.numero = '410' AND c.estado = 'PUBLICADA' AND p.asignatura_id IS NULL AND p.periodo_id IS NULL
+  AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.revision_trabajos_pieza (revision_id, plantilla_id, orden, cuenta)
+SELECT r.revision_id, r.plantilla_id, pp.orden, 0
+FROM abet.revision_trabajos r JOIN abet.pieza_plantilla pp ON pp.plantilla_id = r.plantilla_id;
+DO $$
+DECLARE
+    q27     text := (SELECT consulta FROM control_cero WHERE id = 'Q27');
+    v_n     bigint;
+    v_filas text;
+BEGIN
+    IF (SELECT count(*) FROM abet.revision_trabajos) <> 1 OR (SELECT evaluados FROM abet.revision_trabajos) < 1 THEN
+        RAISE EXCEPTION 'FALLA Q27: la base de prueba debía traer una revisión de la 410 con evaluados';
+    END IF;
+    EXECUTE 'SELECT count(*) FROM (' || q27 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q27: con la revisión sana de la 410 devuelve % filas', v_n;
+    END IF;
+    -- Evaluados que no son los de la carga.
+    UPDATE abet.revision_trabajos SET evaluados = evaluados + 1;
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q27 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'revision_trabajos:REVISION_EVALUADOS_DISTINTOS' THEN
+        RAISE EXCEPTION 'FALLA Q27: unos evaluados que no son los de la carga debían dar su motivo y dieron %', v_filas;
+    END IF;
+    UPDATE abet.revision_trabajos SET evaluados = evaluados - 1;
+    -- Una pieza de la plantilla sin su cuenta.
+    DELETE FROM abet.revision_trabajos_pieza WHERE orden = 1;
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','' ORDER BY t.motivo) FROM (' || q27 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM 'revision_trabajos:REVISION_SIN_CUENTA_DE_PIEZA' THEN
+        RAISE EXCEPTION 'FALLA Q27: una pieza sin su cuenta debía dar su motivo y dio %', v_filas;
+    END IF;
+    -- Una carga que no está publicada ni reemplazada.
+    UPDATE abet.carga SET estado = 'RECHAZADA' WHERE carga_id = (SELECT carga_id FROM abet.revision_trabajos);
+    EXECUTE 'SELECT string_agg(t.motivo, '','' ORDER BY t.motivo) FROM (' || q27 || ') AS t' INTO v_filas;
+    IF v_filas IS NULL OR v_filas NOT LIKE '%REVISION_DE_CARGA_NO_PUBLICADA%' THEN
+        RAISE EXCEPTION 'FALLA Q27: la revisión de una carga rechazada debía dar su motivo y dio %', v_filas;
+    END IF;
+    -- Una columna de alumno, de grupo, de nombre o de correo en una de las cuatro tablas.
+    ALTER TABLE abet.revision_trabajos_pieza ADD COLUMN correo_del_alumno text;
+    EXECUTE 'SELECT count(*) FROM (' || q27 || ') AS t WHERE t.tabla = ''revision_trabajos_pieza'' AND t.motivo = ''COLUMNA_DE_ALUMNO''' INTO v_n;
+    IF v_n <> 1 THEN
+        RAISE EXCEPTION 'FALLA Q27: una columna con correo en revision_trabajos_pieza debía dar una fila y dio %', v_n;
+    END IF;
+    RAISE NOTICE 'ok Q27 en 0 filas con la revisión sana de la 410, y una fila por evaluados distintos, pieza sin cuenta, carga no publicada o columna de alumno';
+END $$;
+ROLLBACK;
+
+-- Q28 (spec 025, US-335). Con la base sembrada Q28 da 0 filas, porque V1_24 no trae descargas. Después, en una transacción que se deshace, la 410
+-- de 450002 declara su R-17 y la cuenta del docente descarga un R17 con esa declaración y un R18 con una declaración del análisis del curso, y Q28 da
+-- 0 filas. Luego se quitan los dos CHECK de la tabla, que impiden estos datos, y cada descarga cuyo documento no apunta a una sola declaración de su tipo
+-- suma una fila con la tabla, el identificador interno y su motivo.
+BEGIN;
+INSERT INTO abet.mejora_borrador (carga_id, version, actualizado_por)
+SELECT c.carga_id, 1, u.usuario_id
+FROM abet.carga c JOIN abet.seccion s ON s.seccion_id = c.seccion_id
+JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id AND a.codigo = '450002', acceso.usuario_autorizado u
+WHERE s.numero = '410' AND c.estado = 'PUBLICADA' AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.mejora_declaracion (carga_id, version_borrador, declarada_por)
+SELECT b.carga_id, 1, b.actualizado_por FROM abet.mejora_borrador b;
+INSERT INTO abet.r18_declaracion (periodo_id, asignatura_id, version_borrador, declarada_por)
+SELECT pe.periodo_id, a.asignatura_id, 1, u.usuario_id
+FROM abet.periodo pe, abet.asignatura a, acceso.usuario_autorizado u
+WHERE pe.codigo = '2026-2' AND a.codigo = '450002' AND u.correo = 'docente410@example.invalid';
+INSERT INTO abet.descarga (usuario_id, documento, declaracion_r17_id, so)
+SELECT d.declarada_por, 'R17', d.declaracion_id, 2 FROM abet.mejora_declaracion d;
+INSERT INTO abet.descarga (usuario_id, documento, declaracion_r18_id)
+SELECT d.declarada_por, 'R18', d.declaracion_id FROM abet.r18_declaracion d;
+DO $$
+DECLARE
+    q28     text := (SELECT consulta FROM control_cero WHERE id = 'Q28');
+    v_n     bigint;
+    v_filas text;
+    v_u     integer := (SELECT usuario_id FROM abet.descarga LIMIT 1);
+    v_17    integer := (SELECT declaracion_id FROM abet.mejora_declaracion);
+    v_18    integer := (SELECT declaracion_id FROM abet.r18_declaracion);
+BEGIN
+    IF (SELECT count(*) FROM abet.descarga) <> 2 THEN
+        RAISE EXCEPTION 'FALLA Q28: la base de prueba debía traer dos descargas sanas';
+    END IF;
+    EXECUTE 'SELECT count(*) FROM (' || q28 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q28: con las dos descargas sanas devuelve % filas', v_n;
+    END IF;
+    -- Lo que los CHECK de V1_24 impiden: cada caso suma una fila, y las descargas sanas no.
+    ALTER TABLE abet.descarga DROP CONSTRAINT ck_descarga_una_declaracion;
+    ALTER TABLE abet.descarga DROP CONSTRAINT ck_descarga_documento;
+    INSERT INTO abet.descarga (usuario_id, documento, declaracion_r17_id, declaracion_r18_id)
+    VALUES (v_u, 'R17', NULL, v_18), (v_u, 'R17', v_17, v_18), (v_u, 'R17', NULL, NULL),
+           (v_u, 'R18', v_17, NULL), (v_u, 'R18', v_17, v_18), (v_u, 'R18', NULL, NULL), (v_u, 'R19', v_17, NULL);
+    EXECUTE 'SELECT string_agg(t.tabla || '':'' || t.motivo, '','') FROM (' || q28 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM repeat('descarga:DESCARGA_SIN_SU_DECLARACION,', 6) || 'descarga:DESCARGA_SIN_SU_DECLARACION' THEN
+        RAISE EXCEPTION 'FALLA Q28: las siete descargas rotas debían dar una fila cada una y dieron %', v_filas;
+    END IF;
+    RAISE NOTICE 'ok Q28 en 0 filas con un R17 y un R18 sanos, y una fila por cada descarga cuyo documento no apunta a una sola declaración de su tipo';
+END $$;
+ROLLBACK;
+
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 a Q28 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintiséis (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018, T323 de la spec 022 y T720 de la spec 025). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
 -- \set q17 0 en el \else, Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, Q24 va con Q25 dentro de otro \if con V1_18, con su \gset y un
--- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
+-- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, Q27 va con V1_23 y Q28 con V1_24 del mismo modo, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
 -- a una consulta o una consulta comentada rompen la prueba. correr_pruebas.sh pasa la ruta del archivo en la variable
@@ -2106,11 +2242,15 @@ BEGIN
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
         UNION ALL SELECT '\set q23 0'
         UNION ALL SELECT '\set q24 0'
         UNION ALL SELECT '\set q26 0'
+        UNION ALL SELECT '\set q27 0'
+        UNION ALL SELECT '\set q28 0'
     )
     SELECT (SELECT string_agg(orden, ' | ' ORDER BY orden COLLATE "C")
               FROM (SELECT orden FROM archivo EXCEPT ALL SELECT orden FROM esperado) AS s),
@@ -2136,9 +2276,9 @@ BEGIN
     END IF;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veinticuatro consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintiséis consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 a Q28 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'

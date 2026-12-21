@@ -40,7 +40,8 @@ R = _modulo("rutas_registradas")
 plantilla, base, api = A.plantilla, A.base, A.api
 SIN_ALCANCE = "coordinacion.sin.alcance@example.invalid"
 SOLO_COORDINACION = {"detail": "Esta página es de la Coordinación."}
-SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None}
+# Spec 025 (FR-304 y FR-351): r17 suma declarada (la carga tiene al menos una declaración) y descargado (la cuenta descargó la vigente).
+SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None, "declarada": False, "descargado": False}
 VACIO = {"secciones": 0, "PUBLICADA": 0, "CON_RECHAZO": 0, "SIN_CARGA": 0, "SIN_PROFESOR": 0, "SIN_PLAN": 0}
 
 
@@ -149,9 +150,10 @@ def test_br_avance_06_cada_seccion_trae_r17_con_listo_motivo_y_provisional(api: 
     cuerpo = _avance(api.sesion(A.COORDINACION))
     assert len(cuerpo["secciones"]) == 5
     for seccion in cuerpo["secciones"]:
-        # Spec 024 (FR-252, BR-AVANCE-07): la clave aditiva `so` va al final y es la única que cambia la lista cerrada.
-        assert list(seccion) == ["seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so"]
-        assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
+        # Spec 024 (FR-252, BR-AVANCE-07) suma `so` y la spec 027 (AD-465) suma `trabajos`, las dos al final de la lista cerrada.
+        assert list(seccion) == ["seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so", "trabajos"]
+        # Spec 025 (FR-304 y FR-351) suma declarada y descargado al final de r17.
+        assert list(seccion["r17"]) == ["listo", "motivo", "provisional", "declarada", "descargado"]
     # Ninguna sección tiene carga PUBLICADA, y ninguna trae un R-17 listo.
     assert all(seccion["r17"] == SIN_CARGA for seccion in cuerpo["secciones"])
 
@@ -170,11 +172,11 @@ def test_br_avance_06_la_seccion_publicada_pasa_de_declaracion_pendiente_a_lista
     antes = _avance(cliente)
     # La etapa sigue en PUBLICADA (BR-AVANCE-03), aunque su R-17 todavía no salga.
     assert {f"{s['asignatura']['codigo']}-{s['numero']}": s["etapa"] for s in antes["secciones"]}["450002-410"] == "PUBLICADA"
-    assert _r17_de(antes)["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
+    assert _r17_de(antes)["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None, "declarada": False, "descargado": False}
     assert [r for numero, r in _r17_de(antes).items() if numero != "450002-410"] == [SIN_CARGA] * 4
     C.declarar(api.dueno, carga)
     despues = _avance(cliente)
-    assert _r17_de(despues)["450002-410"] == {"listo": True, "motivo": None, "provisional": provisional}
+    assert _r17_de(despues)["450002-410"] == {"listo": True, "motivo": None, "provisional": provisional, "declarada": True, "descargado": False}
     assert [r for numero, r in _r17_de(despues).items() if numero != "450002-410"] == [SIN_CARGA] * 4
     # El conteo y las demás claves no cambian por el campo nuevo.
     assert despues["conteo"] == antes["conteo"]
@@ -186,11 +188,12 @@ def test_br_avance_06_una_carga_rechazada_o_reemplazada_no_deja_el_r17_listo(api
                           filas=C.filas_inventadas(3, desde=99000301, niveles=(3, 3, 3)),
                           nombre_archivo="avance_r17_410.xlsx")
     C.declarar(api.dueno, anterior)
-    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": True, "motivo": None, "provisional": True}
+    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": True, "motivo": None, "provisional": True,
+                                                         "declarada": True, "descargado": False}
     # La sucesora PUBLICADA, todavía sin declaración, deja la sección en DECLARACION_PENDIENTE: lo declarado de la
     # carga REEMPLAZADA no cuenta para ella.
     C.reemplazar(api.dueno, anterior)
-    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
+    assert _r17_de(_avance(cliente))["450002-410"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None, "declarada": False, "descargado": False}
     # Una sección con solo una carga RECHAZADA no trae R-17 listo.
     C.rechazar(api.dueno, motivo="SECCION_NO_COINCIDE", asignatura="450002", numero="411",
                nombre_archivo="avance_r17_rechazada_411.xlsx")
@@ -214,7 +217,7 @@ def test_br_avance_06_la_ruta_17_dice_lo_mismo_que_la_ruta_7(api: Any) -> None:
     respuesta = cliente.get(f"/api/cargas/{pendiente}/r17.xlsx")
     razon = r17.RAZONES[r17_de["450002-411"]["motivo"]]
     assert (respuesta.status_code, respuesta.json()) == (razon.codigo_http, {"detail": razon.mensaje})
-    assert r17_de["450002-411"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
+    assert r17_de["450002-411"] == {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None, "declarada": False, "descargado": False}
 
 
 def test_br_avance_06_la_lectura_con_r17_no_escribe_y_el_profesor_sigue_sin_leerla(api: Any) -> None:

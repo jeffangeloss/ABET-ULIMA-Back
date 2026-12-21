@@ -378,7 +378,7 @@ def _recuadro_a(ctx: Escenario, presentes: str) -> None:
     a, _ = _recuadros(ctx)
     for pi in _pis(presentes):
         causa, _accion = ctx.extras["declarado"][pi]
-        assert f"PI {pi} " in a and causa in a, (pi, a)
+        assert f"PI {pi}: " in a and causa in a, (pi, a)
 
 
 @then(parsers.re(r"el recuadro B de «Cursos de Carrera» trae los bloques de los PI (?P<presentes>[0-9. y]+) con su acción"))
@@ -386,7 +386,7 @@ def _recuadro_b(ctx: Escenario, presentes: str) -> None:
     _, b = _recuadros(ctx)
     for pi in _pis(presentes):
         _causa, accion = ctx.extras["declarado"][pi]
-        assert f"PI {pi} " in b and accion in b, (pi, b)
+        assert f"PI {pi}: " in b and accion in b, (pi, b)
 
 
 @then(parsers.re(r"ningún recuadro trae el texto «PI (?P<ausente>[0-9]\.[0-9])» ni la causa o la acción de ese PI"))

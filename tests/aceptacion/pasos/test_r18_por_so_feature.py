@@ -87,8 +87,8 @@ def test_la_descarga_sin_so_deja_la_linea_de_registro_de_hoy_sin_la_clave_so() -
     """US-314."""
 
 
-@scenario(FEATURE, "La ruta 22 con so es de solo lectura")
-def test_la_ruta_22_con_so_es_de_solo_lectura() -> None:
+@scenario(FEATURE, "La ruta 22 con so no cambia el análisis del curso")
+def test_la_ruta_22_con_so_no_cambia_el_analisis_del_curso() -> None:
     """US-314."""
 
 
@@ -133,9 +133,9 @@ def entonces_causas_y_acciones(ctx: Escenario, texto: str) -> None:
     pares = re.findall(r"la causa «([^»]+)» y la acción «([^»]+)» del PI ([0-9.]+)", texto)
     assert [p[2] for p in pares] == ["4.1", "4.2"]
     for causa, accion, pi in pares:
-        # Cada texto va en el renglón de su PI («PI 4.1 · <tipo>» y el texto en la línea siguiente).
-        assert [c for c in celdas if c.startswith(f"PI {pi} · ") and c.endswith(f"\n{causa}")], (pi, causa)
-        assert [c for c in celdas if c.startswith(f"PI {pi} · ") and c.endswith(f"\n{accion}")], (pi, accion)
+        # Cada texto va en el renglón de su PI («PI 4.1: <tipo>» y el texto en la línea siguiente).
+        assert [c for c in celdas if c.startswith(f"PI {pi}: ") and c.endswith(f"\n{causa}")], (pi, causa)
+        assert [c for c in celdas if c.startswith(f"PI {pi}: ") and c.endswith(f"\n{accion}")], (pi, accion)
 
 
 @then(parsers.re(r"ninguna celda del libro dice (?P<texto>«[^»]+» ni «[^»]+»)"))
@@ -169,8 +169,8 @@ def entonces_textos_de_la_declaracion(ctx: Escenario) -> None:
     celdas = [str(c.value) for fila in hoja.iter_rows() for c in fila if c.value is not None]
     for pi in ("4.1", "4.2"):
         _, causa, accion = next(f for f in filas if f[0] == pi)
-        assert [c for c in celdas if c.startswith(f"PI {pi} · ") and c.endswith(f"\n{causa}")]
-        assert [c for c in celdas if c.startswith(f"PI {pi} · ") and c.endswith(f"\n{accion}")]
+        assert [c for c in celdas if c.startswith(f"PI {pi}: ") and c.endswith(f"\n{causa}")]
+        assert [c for c in celdas if c.startswith(f"PI {pi}: ") and c.endswith(f"\n{accion}")]
 
 
 @then(parsers.re(r"el libro trae (?P<n>[0-9]+) cuadros de conteo, uno por PI del SO, y ninguno de los PI (?P<ausentes>[0-9.]+ y [0-9.]+)"))

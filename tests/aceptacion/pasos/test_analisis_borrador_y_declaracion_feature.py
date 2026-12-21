@@ -1142,9 +1142,9 @@ def _el_libro_con_los_renglones_de_27_lineas(ctx: Escenario) -> None:
     renglones = {fila: hoja.cell(fila, 2).value for fila in range(1, hoja.max_row + 1)
                  if isinstance(hoja.cell(fila, 2).value, str) and hoja.cell(fila, 2).value.startswith("PI ")}
     largos = {fila: texto for fila, texto in renglones.items() if texto.count("\n") == 26}
-    assert sorted(texto.split("\n")[0] for texto in largos.values()) == ["PI 1.1 · Buena práctica", "PI 2.1 · Oportunidad de mejora"], renglones
+    assert sorted(texto.split("\n")[0] for texto in largos.values()) == ["PI 1.1: Buena práctica", "PI 2.1: Oportunidad de mejora"], renglones
     assert len(renglones) == 4, renglones
-    esperados = {"PI 1.1 · Buena práctica": _vinietas(26, "Punto"), "PI 2.1 · Oportunidad de mejora": _vinietas(26, "Paso")}
+    esperados = {"PI 1.1: Buena práctica": _vinietas(26, "Punto"), "PI 2.1: Oportunidad de mejora": _vinietas(26, "Paso")}
     for fila, texto in largos.items():
         rotulo, cuerpo = texto.split("\n", 1)
         assert cuerpo == esperados[rotulo], (fila, texto)

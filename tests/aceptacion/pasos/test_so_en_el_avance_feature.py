@@ -21,7 +21,7 @@ from .pasos_so_024 import (C, CORREO, COORD, OCHO_CIFRAS, Escenario, cuerpo_del_
 
 FEATURE = "specs/024-entregables-por-so/aceptacion/so_en_el_avance.feature"
 COORDINACION = "coordinacion@example.invalid"
-CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so"}
+CLAVES_DE_SECCION = {"seccion_id", "asignatura", "numero", "etapa", "carga_id", "r17", "so", "trabajos"}
 
 
 @scenario(FEATURE, "Cada sección trae los SO del plan de su asignatura en orden ascendente")
@@ -159,13 +159,14 @@ def entonces_la_lista_y_la_ruta(ctx: Escenario, modo: str, so: str, resto: str) 
         assert "content-disposition" not in {k.lower() for k in ctx.respuesta.headers}
 
 
-@then("cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo y provisional")
+@then("cada sección trae solo las claves seccion_id, asignatura, numero, etapa, carga_id, r17 y so, y r17 trae solo listo, motivo, provisional, declarada y descargado")
 def entonces_claves_cerradas(ctx: Escenario) -> None:
     cuerpo = cuerpo_del_avance(ctx)
     assert len(cuerpo["secciones"]) == 3
     for seccion in cuerpo["secciones"]:
         assert set(seccion) == CLAVES_DE_SECCION, sorted(seccion)
-        assert list(seccion["r17"]) == ["listo", "motivo", "provisional"]
+        # Spec 025 (FR-304 y FR-351) suma declarada y descargado al final de r17.
+        assert list(seccion["r17"]) == ["listo", "motivo", "provisional", "declarada", "descargado"]
         assert isinstance(seccion["r17"]["listo"], bool)
     assert set(cuerpo) == {"periodo", "conteo", "secciones"}
 

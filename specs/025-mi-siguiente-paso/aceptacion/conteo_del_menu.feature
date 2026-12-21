@@ -25,6 +25,8 @@ Característica: El conteo del menú
     Cuando profesor.999002 ingresa
     Entonces su nombre accesible es «Mi siguiente paso, 1 pendiente»
 
+  # Cambio del 2026-12-19 (AD-492). Este escenario rige cuando la ruta 4 no trae r17.descargado, como un Back anterior a la 0.23.0. Con esa
+  # clave, un R-17 declarado y sin descargar es un paso 4 pendiente que suma (FR-289 y FR-305).
   @spec025 @corte1 @US-328 @delegado_a_vitest
   Escenario: Un R-17 declarado sin cambios y un R-18 que espera no suman
     Dado coordinacion.curso dicta la 999001/902 declarada sin cambios y coordina 999001
@@ -57,3 +59,11 @@ Característica: El conteo del menú
     Dado profesor.901 con 1 pendiente y después con 12 pendientes, en una ventana de 375x812
     Cuando profesor.901 ingresa cada vez
     Entonces el ancho del botón «Mi siguiente paso» es el mismo en las dos
+
+  # Cambio del 2026-12-19 (AD-488). Escenario nuevo. Los R-18 que la carrera solo ve y descarga no son órdenes (AD-429) y no suman.
+  @spec025 @corte2 @US-328 @delegado_a_vitest
+  Escenario: Un R-18 que la carrera solo ve y descarga no suma al conteo
+    Dado el R-18 de 999001 declarado y no descargado por direccion.amb
+    Cuando direccion.amb ingresa
+    Entonces el botón «Mi siguiente paso» no muestra número
+    Y su nombre accesible es «Mi siguiente paso»

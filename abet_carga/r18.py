@@ -120,7 +120,6 @@ NORMAL = Font(name=FUENTE)
 GRIS = PatternFill("solid", fgColor="D9D9D9")
 LINEA = Side(style="thin", color="808080")
 BORDE = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
-ENVOLVER = Alignment(wrap_text=True, vertical="top")
 ANCHO_DE_LOS_TEXTOS = 70
 ANCHO_DE_LAS_CATEGORIAS = 28
 # Las líneas que caben en una fila sin pasar de los 409 puntos de Excel, 27 a 15 puntos.
@@ -361,6 +360,7 @@ def _hoja_i_y_ii(hoja: Worksheet, conexion: psycopg.Connection, estado: EstadoDe
         hoja.row_dimensions[fila].height = _alto(_lineas_maximas(list(zip((descripcion, instrumento, de_instrumento),
                                                                            ANCHOS_DE_LA_SECCION_I, strict=True))))
         _bloque_de_la_seccion_ii(hoja, primera + FILAS_DEL_BLOQUE * indice, estado, secciones, elemento)
+    celdas.centrar_tabla(hoja, f"B18:I{PRIMERA_FILA_DE_PI + cantidad - 1}")
     if cantidad == 1:
         # La plantilla trae dos PI, así que con uno se ocultan la segunda fila de la sección I y el segundo bloque entero.
         for fila in [20, *range(primera + FILAS_DEL_BLOQUE, primera + FILAS_DEL_BLOQUE + 47)]:
@@ -431,9 +431,14 @@ def _bloque_de_la_seccion_ii(hoja: Worksheet, inicio: int, estado: EstadoDelCurs
         if calificados:
             celdas.escribir(hoja, f"H{fila}", calificados)
             celdas.escribir(hoja, f"I{fila}", _fraccion(cifras["pct_logro_sobre_calificados"]), "0.0%")
+    fin = inicio + 2 + SECCIONES_DEL_BLOQUE
+    for fila in range(inicio + 2 + len(secciones), fin):
+        _ocultar(hoja, fila)
     del_curso = estado.cifras.del_curso.get((so, pi))
     if del_curso is not None and int(del_curso["calificados"]):
-        celdas.escribir(hoja, f"F{inicio + 46}", _fraccion(del_curso["pct_sobre_calificados"]), "0.00%")
+        celdas.escribir(hoja, f"F{fin}", _fraccion(del_curso["pct_sobre_calificados"]), "0.00%")
+    celdas.centrar_tabla(hoja, f"B{inicio}:I{inicio + 1 + len(secciones)}")
+    celdas.centrar_tabla(hoja, f"B{fin}:I{fin}")
 
 
 # III_y_IV
@@ -474,6 +479,7 @@ def _hoja_iii_y_iv(hoja: Worksheet, estado: EstadoDelCurso, analisis: AnalisisVi
         textos = [detalle.get("descripcion"), detalle.get("instrumento"), detalle.get("descripcion_instrumento"), plan_de_accion]
         anchos = [ANCHOS_DE_III["C"], ANCHOS_DE_III["D"], ANCHOS_DE_III["E"], ANCHOS_DE_III["H"]]
         hoja.row_dimensions[fila].height = _alto(_lineas_maximas(list(zip(textos, anchos, strict=True))), 30)
+    celdas.centrar_tabla(hoja, f"B4:J{FILA_DE_LOS_PI_DE_III + cantidad - 1}")
     for indice, clave in enumerate(renglones):
         elemento = declarados.get(clave)
         indicador = con_calificados.get(clave)
@@ -513,7 +519,8 @@ def _texto(hoja: Worksheet, fila: int, columna: int, valor: object, negrita: boo
         celda.fill = relleno
     if borde:
         celda.border = BORDE
-    celda.alignment = ENVOLVER if envolver else Alignment(vertical="top")
+    celda.alignment = Alignment(horizontal="center" if borde else None, vertical="center" if borde else "top",
+                                wrap_text=envolver)
 
 
 def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[str, str], list[int]]) -> int:
@@ -522,7 +529,7 @@ def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[
     for k, nombre in enumerate(COLUMNAS_DE_CONTEO, start=2):
         _texto(hoja, fila, k, nombre, negrita=True, relleno=GRIS, borde=True, envolver=True)
     for numero, clave in enumerate(FILAS_DE_CONTEO, start=fila + 1):
-        _texto(hoja, numero, 1, f"{TIPOS[clave[0]]} · {CAMPOS[clave[1]]}", borde=True)
+        _texto(hoja, numero, 1, f"{TIPOS[clave[0]]}: {CAMPOS[clave[1]]}", borde=True)
         for k, valor in enumerate(filas[clave], start=2):
             _texto(hoja, numero, k, valor, borde=True)
     return fila + 1 + len(FILAS_DE_CONTEO)
@@ -624,7 +631,7 @@ def _hoja_constancia(hoja: Worksheet, estado: EstadoDelCurso, analisis: Analisis
                                             f"{carga['conjunto']} ({carga['conjunto_estado']})", seccion.declaracion_r17),
                                   strict=True):
             celdas.escribir(hoja, f"{columna}{fila}", valor)
-            hoja[f"{columna}{fila}"].alignment = Alignment(horizontal="left", vertical="top")
+            hoja[f"{columna}{fila}"].alignment = Alignment(horizontal="center", vertical="center")
     fila += 2
     celdas.escribir(hoja, f"A{fila}", FRASE_FINAL)
     for columna, ancho in zip("ABCDE", (34, 60, 12, 30, 22), strict=True):
@@ -640,7 +647,7 @@ def _encabezado(hoja: Worksheet, fila: int, nombres: Sequence[str]) -> None:
     for columna, nombre in enumerate(nombres, start=1):
         celdas.escribir(hoja, f"{get_column_letter(columna)}{fila}", nombre)
         hoja.cell(row=fila, column=columna).font = NEGRITA
-        hoja.cell(row=fila, column=columna).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
+        hoja.cell(row=fila, column=columna).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 
 # Libro entero

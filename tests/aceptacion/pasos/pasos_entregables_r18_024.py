@@ -351,7 +351,7 @@ def entonces_linea_del_zip_sin_personas(ctx: Escenario) -> None:
     sin_personas(ctx, ctx.extras["linea"])
 
 
-def vigilar_la_transaccion(ctx: Escenario, funciones: list[tuple[Any, str]]) -> list[tuple[str, tuple[Any, ...]]]:
+def vigilar_la_transaccion(ctx: Escenario, funciones: list[tuple[Any, str]], solo_lectura: str = "on") -> list[tuple[str, tuple[Any, ...]]]:
     """Vuelve a pedir lo mismo con espías que anotan, en cada llamada de la ruta a la base, la hora de inicio de su transacción, la
     conexión, si es de solo lectura y su aislamiento. now() es igual en todas las sentencias de una transacción."""
     monkeypatch = ctx.request.getfixturevalue("monkeypatch")
@@ -373,15 +373,17 @@ def vigilar_la_transaccion(ctx: Escenario, funciones: list[tuple[Any, str]]) -> 
     ruta, parametros = ctx.extras["pedido"]
     assert ctx.sesion(ctx.extras["con_sesion"]).get(ruta, params=parametros).status_code == 200
     assert len({(ahora, pid) for _, (ahora, pid, _, _) in visto}) == 1, visto
-    assert {(solo_lectura, aislamiento) for _, (_, _, solo_lectura, aislamiento) in visto} == {("on", "repeatable read")}, visto
+    assert {(solo_lectura, aislamiento) for _, (_, _, solo_lectura, aislamiento) in visto} == {(solo_lectura, "repeatable read")}, visto
     return visto
 
 
-@then("la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ y READ ONLY")
+@then("la ruta lee el estado del curso, la vigencia del análisis y el libro en una sola transacción REPEATABLE READ de lectura y escritura")
 def entonces_una_transaccion_de_la_ruta_22(ctx: Escenario) -> None:
     from abet_carga import analisis_curso, r18
 
-    visto = vigilar_la_transaccion(ctx, [(analisis_curso, "estado_del_curso"), (analisis_curso, "analisis_vigente"), (r18, "armar")])
+    # La ruta 22 anota su fila en abet.descarga en la misma transacción, que es de lectura y escritura (spec 025, AD-483).
+    visto = vigilar_la_transaccion(ctx, [(analisis_curso, "estado_del_curso"), (analisis_curso, "analisis_vigente"), (r18, "armar")],
+                                   solo_lectura="off")
     assert [nombre for nombre, _ in visto] == ["estado_del_curso", "analisis_vigente", "armar"], visto
 
 
@@ -473,9 +475,9 @@ def celdas_de_los_pi_en_i(hoja: Any, pi: str) -> list[list[Any]]:
 
 
 def celdas_de_los_pi_en_iii(hoja: Any, pi: str) -> list[Any]:
-    """Las filas de la sección III cuyo PI es el dado (columna B) y los renglones de los cuadros A y B que empiezan con «PI x · »."""
+    """Las filas de la sección III cuyo PI es el dado (columna B) y los renglones de los cuadros A y B que empiezan con «PI x: »."""
     de_iii = [[c.value for c in fila[:10]] for fila in hoja.iter_rows() if fila[1].value == pi]
-    de_los_cuadros = [c.value for fila in hoja.iter_rows() for c in fila if isinstance(c.value, str) and c.value.startswith(f"PI {pi} · ")]
+    de_los_cuadros = [c.value for fila in hoja.iter_rows() for c in fila if isinstance(c.value, str) and c.value.startswith(f"PI {pi}: ")]
     assert de_iii and de_los_cuadros, (pi, de_iii, de_los_cuadros)
     return [de_iii, de_los_cuadros]
 

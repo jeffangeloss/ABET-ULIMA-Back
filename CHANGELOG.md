@@ -2,6 +2,61 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.23.1] - 2026-12-21
+
+Esta versión incluye los cambios de 0.22.0 y 0.23.0, que nunca tuvieron tag. Incorpora «Trabajos de los alumnos», el registro de descargas y el nuevo formato de los Excel R-17 y R-18.
+
+### Cambiado
+
+- El README distingue la versión 0.21.0 de Production de la 0.23.0 de `develop`. El estado de las specs 001 y 020 a 027 cita la aprobación registrada o la fusión de su PR en `develop`.
+- La integración continua usa `astral-sh/setup-uv` v10.4.0 fijada por SHA en el paso que instala uv 0.12.8 para Python 3.12 (Dependabot #80).
+
+### Corregido
+
+- Los Excel R-17 y R-18 centran el contenido de las tablas en ambos ejes y usan «PI 6.1: Oportunidad de mejora» como rótulo de los recuadros de análisis. El R-17 deja de dibujar filas sin PI en la tabla II y el R-18 oculta las filas sin sección antes del porcentaje de cumplimiento.
+- La hoja «Constancia» del R-17 centra las celdas con contenido en ambos ejes y conserva el ajuste de texto.
+- El «Resumen por categorías» del R-18 separa el tipo y el campo con dos puntos en las cuatro filas de conteo, como en «Oportunidad de mejora: Causas».
+
+## [0.23.0] - 2026-12-19
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025, porque la base principal todavía no tiene V1_24.
+
+### Agregado
+
+- V1_24 crea `abet.descarga`, de solo INSERT, con una fila por cada descarga entregada del R-17 (ruta 7) o del R-18 (ruta 22). La fila guarda la cuenta, el documento, la declaración vigente y el SO, sin datos de estudiantes ni el archivo (spec 025, US-335 y US-336, FR-302, BR-R17-19 y BR-R18-38). `abet_app` lee la tabla e inserta solo sus cinco columnas, y la consulta de control Q28 entra en `pruebas.sql` y en `controles_neon.sql`.
+- El campo `r17` de las rutas 4 y 17 suma `declarada` y `descargado`, y la ruta 29 suma `descargado` del R-18. `descargado` es verdadero solo con una fila de la cuenta de la sesión para la declaración vigente, así que declarar otra vez lo apaga (US-337, FR-304 y FR-351).
+
+### Cambiado
+
+- Las rutas 7 y 22 corren en una transacción REPEATABLE READ de lectura y escritura y anotan la descarga en la misma transacción del libro. Si la fila no se puede escribir, responden 500 sin archivo (FR-303 y AD-493). El .zip de la ruta 19 no anota descargas y sigue de solo lectura.
+
+### Sin cambios
+
+- La rama develop de Neon está en Flyway 1.24 desde el 2026-12-19 a las 11:36, con respaldo cifrado previo. La principal no recibe V1_24 hasta T941 de la spec 027.
+- Un Front sin la entrega 2 sigue funcionando con este Back, porque `declarada` y `descargado` son claves nuevas. El Front de la entrega 2 funciona con un Back anterior por AD-492.
+
+## [0.22.0] - 2026-12-18
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027.
+
+### Agregado
+
+- La ruta 32 (`GET /api/secciones/{seccion_id}/trabajos`) entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA en el orden del R-17, con su nivel por PI, y la plantilla vigente del curso (spec 027, US-362 a US-364, BR-TRABAJOS-01 a BR-TRABAJOS-04). Un evaluado es un alumno aceptado con al menos una medición CALIFICADO. Es la única respuesta con códigos de estudiante (BR-TRABAJOS-08 y AD-467), responde 403 sin la sección a cargo y 409 sin carga publicada, y su línea de registro no trae ningún código.
+- La ruta 33 (`POST /api/secciones/{seccion_id}/trabajos/revision`) guarda el avance de los trabajos como cuentas, atado a la carga y a la plantilla del día (US-365, BR-TRABAJOS-05 y BR-TRABAJOS-06). El servidor cuenta los evaluados con la consulta de la ruta 32 y responde 409 si la carga o la plantilla cambiaron.
+- La ruta 17 suma en cada sección el campo aditivo `trabajos`, con `estado`, `evaluados` y `ligados`, o `null` sin carga PUBLICADA (US-366, BR-TRABAJOS-07 y el cambio del 2026-12-18 de BR-AVANCE-04).
+- V1_23 crea `abet.plantilla_trabajos`, `abet.pieza_plantilla`, `abet.revision_trabajos` y `abet.revision_trabajos_pieza`, sin ninguna columna de estudiante, código ni grupo, con la plantilla general de una sola pieza «Trabajo» y el prefijo «Rubrica» reservado. `abet_app` lee las cuatro tablas e inserta solo en las dos de revisión, y Q27 de `controles_neon.sql` vigila que ninguna tabla de trabajos tenga una columna de estudiante.
+- `db/datos/plantilla_trabajos_450046_2026_2.sql` carga la plantilla de Cálculo III (450046) en 2026-2, con la sola pieza «Paper» por alumno, en Word o PDF (spec 027, AD-475). La corre el dueño desde el Windows, y se detiene sin escribir nada si la plantilla vigente de ese curso en ese periodo no queda así. Otro periodo de 450046 sigue con la plantilla general. Bloquea las dos tablas de plantillas hasta el COMMIT, así que otra sesión que escribe plantillas espera, y compara los tipos con sus dimensiones, así que una pieza con `ARRAY[['pdf', 'doc', 'docx']]` no pasa.
+- Cada PI de la ruta 32 trae su descripción, su instrumento, su `estadio` en la malla y los descriptores de la rúbrica general, para que P14 arme en el navegador la rúbrica de medición de cada trabajo y la general del paquete (US-380, BR-TRABAJOS-09 y AD-469).
+
+### Seguridad
+
+- certifi 2026.11.20 cierra el aviso crítico GHSA-6q48-6c7w-9gw2 de certifi 2026.7.22, que trae raíces emSign con claves de CA intermedias comprometidas, y entra solo en el grupo dev, por httpx. Con él suben fastapi 0.162.2, psycopg y psycopg-binary 3.3.8, click 8.5.1, pydantic 2.14.3 con pydantic-core 2.50.4 y pytest 9.2.0 con pytest-bdd 9.0.1, que pytest 9.2.0 exige, todos con al menos 14 días publicados, en un solo cambio que reemplaza los PR de Dependabot #48 a #52.
+
+### Sin cambios
+
+- Los archivos de los alumnos nunca llegan al servidor. P14 los lee, los ordena y los empaqueta en el navegador.
+- La rama develop de Neon está en Flyway 1.23 desde el 2026-12-18 a las 20:36, y la principal sigue en 1.21. Un Front 0.21.1 sigue funcionando con este Back, porque el campo `trabajos` es aditivo y las rutas 32 y 33 son nuevas.
+
 ## [0.21.0] - 2026-12-18
 
 ### Agregado

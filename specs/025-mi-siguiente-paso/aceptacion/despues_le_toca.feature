@@ -44,3 +44,13 @@ Característica: «Después le toca» y la vista completa
     Dado profesor.999002 con la 999002/901 sin ninguna carga
     Cuando profesor.999002 ingresa y pulsa «Ver todas mis secciones»
     Entonces se abre P2 «Mis secciones»
+
+  # Cambio del 2026-12-19 (FR-350). Escenario nuevo. El tercer botón con el mismo verbo suma «además», y la regla de las cuatro
+  # palabras de FR-284 vale con tres botones.
+  @spec025 @corte2 @US-324 @delegado_a_vitest
+  Escenario: Con tres botones del mismo verbo el tercero suma «además»
+    Dado profesor.901 con la 999001/901, la 999001/902 y la 999001/903 sin export
+    Cuando profesor.901 ingresa
+    Entonces el botón principal es «Ir a subir el export de la sección 901»
+    Y «Después le toca» trae «Ir a subir también el export de la sección 902» y «Ir a subir además el export de la sección 903»
+    Y ningún par de botones visibles de P13 empieza con las mismas cuatro palabras

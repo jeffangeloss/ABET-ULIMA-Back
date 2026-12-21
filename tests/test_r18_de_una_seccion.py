@@ -93,7 +93,9 @@ def test_libro_usa_los_textos_de_la_coordinacion(monkeypatch, estado, conexion):
         frozenset({(1, 601, 801)}), (declaracion_pi,),
     )
     cifras = CifrasDelCurso(
-        [{"so": 5, "pi": "5.1"}], {},
+        [{"so": 5, "pi": "5.1"}],
+        {(1, 5, "5.1"): {"n_total": 12, "n_sin_evidencia": 0, "n_esperado_o_superior": 10,
+                         "pct_logro_sobre_calificados": logro}},
         {(5, "5.1"): {"meta_logro_pct": meta, "calificados": 12, "pct_sobre_calificados": logro,
                      "provisional": False, "nivel_esperado": 3}},
     )
@@ -109,7 +111,10 @@ def test_libro_usa_los_textos_de_la_coordinacion(monkeypatch, estado, conexion):
         601: {"carrera_id": 1, "carrera_nombre": "Ingeniería Ambiental", "carrera": "AMB",
               "conjunto": "R-PRUEBA", "conjunto_estado": "APROBADO"},
     })
-    monkeypatch.setattr(r18, "_plan", lambda *_: {})
+    monkeypatch.setattr(r18, "_plan", lambda *_: {
+        (5, "5.1"): {"descripcion": "Indicador inventado", "instrumento": "Examen",
+                     "descripcion_instrumento": "Descripción inventada"},
+    })
     monkeypatch.setattr(r18, "_asignatura", lambda *_: "Curso de prueba")
     analisis = curso.analisis_vigente(conexion, estado)
 
@@ -117,8 +122,32 @@ def test_libro_usa_los_textos_de_la_coordinacion(monkeypatch, estado, conexion):
     libro = openpyxl.load_workbook(BytesIO(archivo.contenido))
 
     assert libro["I_y_II"]["D13"].value == "Coordinación Prueba"
-    assert libro["III_y_IV"]["B13"].value.endswith("Causa de todo el curso.")
-    assert libro["III_y_IV"]["B16"].value.endswith("Acción de todo el curso.")
+    hoja_i, hoja_iii = libro["I_y_II"], libro["III_y_IV"]
+    for hoja, referencias in ((hoja_i, ("C19", "E19", "G19", "B25", "B26", "F26", "I26", "F70")),
+                              (hoja_iii, ("B4", "B7", "C7", "D7", "E7", "H7"))):
+        for referencia in referencias:
+            celda = hoja[referencia]
+            assert celda.value is not None, referencia
+            assert (celda.alignment.horizontal, celda.alignment.vertical) == ("center", "center"), referencia
+    visibles = [f for f in range(26, 71) if not hoja_i.row_dimensions[f].hidden]
+    assert visibles == [26, 70]
+    assert hoja_i["B26"].value == "901" and hoja_i["I26"].value == 0.833
+    assert hoja_i["F70"].value == 0.833 and hoja_i["F70"].number_format == "0.00%"
+    assert hoja_i["I26"].border.bottom.style == hoja_i["I70"].border.bottom.style == "thin"
+    assert "B26:E26" in hoja_i.merged_cells and "F70:I70" in hoja_i.merged_cells
+    assert not libro.defined_names and not hoja_i.defined_names
+    assert all(c.data_type != "f" for hoja in libro for fila in hoja.iter_rows() for c in fila)
+    assert hoja_iii["B13"].value == "PI 5.1: Buena práctica\nCausa de todo el curso."
+    assert hoja_iii["B16"].value == "PI 5.1: Buena práctica\nAcción de todo el curso."
+    for referencia in ("B13", "B16"):
+        alineacion = hoja_iii[referencia].alignment
+        assert (alineacion.horizontal, alineacion.vertical) == ("left", "top")
     assert any(fila[:2] == ("Análisis del curso", "Declaración 12 del R-18") for fila in libro["Constancia"].values)
     resumen = list(libro["Resumen por categorías"].values)
+    assert [fila[:7] for fila in resumen[1:5]] == [
+        ("Oportunidad de mejora: Causas", 0, 0, 0, 0, 0, 0),
+        ("Oportunidad de mejora: Acciones", 0, 0, 0, 0, 0, 0),
+        ("Buena práctica: Causas", 0, 0, 0, 0, 1, 1),
+        ("Buena práctica: Acciones", 0, 0, 0, 0, 1, 1),
+    ]
     assert [fila[0] for fila in resumen if fila[0] in {"901", "Curso"}] == ["901", "901", "Curso", "Curso"]

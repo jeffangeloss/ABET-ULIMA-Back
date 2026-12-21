@@ -19,7 +19,7 @@ from .pasos_r18_oficial import HOJA_RESUMEN, R, VOCABULARIO_5_1, declarar_vocabu
 Escenario = Any
 FEATURE = "specs/022-r18-oficial/aceptacion/r18_resumen_por_categorias.feature"
 COLUMNAS = ["Contenido", "Metodología", "Alumnos", "Articulación curricular", "Sin clasificar", "Textos"]
-FILAS = ["Oportunidad de mejora · Causas", "Oportunidad de mejora · Acciones", "Buena práctica · Causas", "Buena práctica · Acciones"]
+FILAS = ["Oportunidad de mejora: Causas", "Oportunidad de mejora: Acciones", "Buena práctica: Causas", "Buena práctica: Acciones"]
 NOTA = ("Un texto con varias categorías cuenta una vez en cada una de ellas y una sola vez en «Textos», así que la suma por categoría "
         "puede superar el número de textos.")
 SIN_TEXTOS = "Sin textos declarados en este indicador."
@@ -254,6 +254,8 @@ def pi_actual(ctx: Escenario, pi: str | None = None) -> str:
 def conteo(ctx: Escenario, pi: str, fila: str) -> list[Any]:
     inicio = fila_del_cuadro(ctx, pi)
     hoja_ = filas_de(ctx)
+    # Los escenarios aprobados conservan el separador anterior en el texto del paso.
+    fila = fila.replace(" · ", ": ", 1)
     assert fila in FILAS, fila
     cuadro = {f[0]: f[1:7] for f in hoja_[inicio:inicio + 4]}
     return cuadro[fila]

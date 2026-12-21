@@ -56,7 +56,7 @@ def test_br_acceso_07_el_profesor_ve_unicamente_su_seccion_sin_carga(api: object
         "filas_aceptadas": None,
         "puede_subir": True,
         # Spec 025 (FR-273 y FR-274): una sección propia sin carga publicada.
-        "r17": {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None},
+        "r17": {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None, "declarada": False, "descargado": False},
         "cambios_sin_declarar": False,
     }]
 
@@ -162,9 +162,10 @@ PROFESOR_901 = C.PROFESORES_022[("999001", "901")]
 PROFESOR_902 = C.PROFESORES_022[("999001", "902")]
 PROFESOR_903 = C.PROFESORES_022[("999001", "903")]
 PROFESOR_999002 = C.PROFESORES_022[("999002", "901")]
-LISTO = {"listo": True, "motivo": None, "provisional": False}
-PENDIENTE = {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None}
-SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None}
+# Spec 025 (FR-304 y FR-351): r17 suma declarada y descargado, que aquí es falso porque ninguna prueba descarga.
+LISTO = {"listo": True, "motivo": None, "provisional": False, "declarada": True, "descargado": False}
+PENDIENTE = {"listo": False, "motivo": "DECLARACION_PENDIENTE", "provisional": None, "declarada": False, "descargado": False}
+SIN_CARGA = {"listo": False, "motivo": "SIN_CARGA_PUBLICADA", "provisional": None, "declarada": False, "descargado": False}
 
 
 def _de(secciones: list[dict], asignatura: str, numero: str) -> dict:
@@ -263,14 +264,14 @@ def test_br_periodo_09_el_r17_listo_lleva_la_marca_provisional_de_la_ruta_17(api
                   for s in coordinacion.get("/api/avance", params={"periodo": A.PERIODO}).json()["secciones"]}
         return _de(_secciones(profesor), "999001", "901")["r17"], avance[("999001", "901")]["r17"]
 
-    assert r17_de_las_dos_rutas() == ({"listo": True, "motivo": None, "provisional": False},) * 2
+    assert r17_de_las_dos_rutas() == ({"listo": True, "motivo": None, "provisional": False, "declarada": True, "descargado": False},) * 2
     # Con TRATO_SIN_EVIDENCIA en PENDIENTE el conjunto ya no está completo y la vista marca el R-17 como provisional.
     cambiadas = api.dueno.execute(
         "UPDATE abet.parametro_valor pv SET estado = 'PENDIENTE', valor_texto = NULL FROM abet.conjunto_reglas cr"
         " JOIN abet.carrera c USING (carrera_id) WHERE pv.conjunto_reglas_id = cr.conjunto_reglas_id AND cr.version = %s"
         " AND c.codigo = 'AMB' AND pv.clave = 'TRATO_SIN_EVIDENCIA'", (C.CONJUNTO_022,)).rowcount
     assert cambiadas == 1
-    assert r17_de_las_dos_rutas() == ({"listo": True, "motivo": None, "provisional": True},) * 2
+    assert r17_de_las_dos_rutas() == ({"listo": True, "motivo": None, "provisional": True, "declarada": True, "descargado": False},) * 2
 
 
 def test_br_periodo_09_la_ruta_4_lee_en_una_instantanea_de_solo_lectura(api: object, monkeypatch: pytest.MonkeyPatch) -> None:

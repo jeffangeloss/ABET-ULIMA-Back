@@ -61,14 +61,13 @@ conexión que recibe, sin escribir en la base ni confirmar o deshacer su transac
    generar() lee la constancia, las cifras y la declaración en una sola transacción READ ONLY y REPEATABLE READ,
    así que el libro y su análisis salen de la misma instantánea. Si la conexión ya está dentro de una transacción,
    lee en esa, que es la de quien llama.
-10. Los recuadros B29:I31 y B34:I36 los arman componer_recuadros() (un bloque por PI, con «PI 5.2 · Oportunidad de
+10. Los recuadros B29:I31 y B34:I36 los arman componer_recuadros() (un bloque por PI, con «PI 5.2: Oportunidad de
    mejora» en su propia línea y el texto debajo, sin cifras, BR-R17-04, US-50, y una línea vacía entre bloques),
    lineas_del_recuadro() y alto_de_fila_final() (cabida determinista, tope de 409 puntos) y aplicar_recuadros(). El
    tipo de cada bloque sale de la foto de la declaración y no del semáforo de hoy, y un PI sin calificaciones lleva
-   la línea «PI 5.3 · Sin calificaciones en esta carga.» (J-40, D-40).
-11. Con menos de 3 PI, las filas de PI sin uso del bloque I (18 y 19 con un PI) quedan ocultas, sin borrarlas. Las del
-   bloque II se ven, porque las filas 25 y 26 llevan el conteo de K25:M26, y las filas 29 a 31 de las frecuencias nunca
-   se ocultan (BR-R17-02, cambio del 2026-12-07).
+   la línea «PI 5.3: Sin calificaciones en esta carga.» (J-40, D-40).
+11. Con menos de 3 PI, se ocultan las filas sin uso del bloque I. En el bloque II se retira el recuadro de B:I de
+   cada fila sin PI, ya que K25:M26 comparte esas filas y contiene los totales del conteo (BR-R17-02).
 
 12. D10, el valor de «Profesor:», lleva los nombres de los profesores asignados a la sección en acceso.docente_seccion
    (BR-R17-14, spec 010). Son las cuentas con nombre, sea cual sea su rol, activas o dadas de baja y sin corte temporal (J-67 y, desde la spec 016,
@@ -104,7 +103,7 @@ import psycopg
 from openpyxl import Workbook, load_workbook
 from openpyxl.drawing.image import Image
 from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill
 from openpyxl.styles.cell_style import StyleArray
 from openpyxl.utils import get_column_letter, range_boundaries
 from openpyxl.worksheet.cell_range import CellRange
@@ -166,7 +165,7 @@ ORDER BY so, CAST(split_part(pi, '.', 2) AS smallint)
 """
 
 _PLAN = """
-SELECT p.codigo, p.descripcion, i.nombre AS instrumento, pm.descripcion_instrumento
+SELECT p.pi_id, p.codigo, p.descripcion, i.nombre AS instrumento, pm.descripcion_instrumento
 FROM abet.carga c
 JOIN abet.seccion s        ON s.seccion_id = c.seccion_id
 JOIN abet.plan_medicion pm ON pm.periodo_id = s.periodo_id AND pm.asignatura_id = s.asignatura_id
@@ -348,7 +347,7 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
         raise SoNoMedido(so)
     mediciones = _leer(conexion, _MEDICIONES, carga_id, so, so)
     recuadros = _recuadros(conexion, carga_id, so) if exigir_declaracion else None
-    plan = {detalle["codigo"]: detalle for detalle in _leer(conexion, _PLAN, carga_id)}
+    plan = {detalle["codigo"]: detalle for detalle in plan_de_la_carga(conexion, carga_id)}
     provisional = any(fila["provisional"] for fila in filas)
     [carrera] = _leer(conexion, _CARRERA, carga_id)
     profesores = _profesores(conexion, carga_id)
@@ -360,6 +359,14 @@ def _generar(conexion: psycopg.Connection, carga_id: int, carpeta: Path, exigir_
     contenido = forma_r18.reinyectar_forma(salida.getvalue(), fragmento=forma_r18.FRAGMENTO_R17, hoja=forma_r18.HOJA_R17)
     ruta.write_bytes(contenido)
     return ruta
+
+
+def plan_de_la_carga(conexion: psycopg.Connection, carga_id: int) -> list[dict[str, Any]]:
+    """Los PI del plan de la carga, de su carrera y su periodo, con pi_id, codigo, descripcion, instrumento y descripcion_instrumento.
+
+    Es la consulta del bloque I del R-17, que la ruta 32 de la spec 027 reusa para que sus PI digan lo mismo que el R-17 de la misma carga.
+    """
+    return _leer(conexion, _PLAN, carga_id)
 
 
 def _leer(conexion: psycopg.Connection, consulta: str, *parametros: object) -> list[dict[str, Any]]:
@@ -476,6 +483,16 @@ def _libro(
         _franja(hoja, cuerpo)
     _bloques(hoja, filas, plan, filas_extra)
     _frecuencias(hoja, filas, filas_extra)
+    for rango in (f"B15:I{19 + filas_extra}", f"B{23 + filas_extra}:I{26 + 2 * filas_extra}",
+                  f"K{23 + filas_extra}:M{26 + filas_extra}", f"K{28 + filas_extra}:Q{28 + filas_extra + len(filas)}"):
+        celdas.centrar_tabla(hoja, rango)
+    encabezado_ii = FILAS_DEL_BLOQUE_II[0] + filas_extra - 1
+    rotulo_pi = hoja[f"B{encabezado_ii}"]
+    alineacion = copy(rotulo_pi.alignment)
+    alineacion.wrap_text = True
+    rotulo_pi.alignment = alineacion
+    dimension = hoja.row_dimensions[encabezado_ii]
+    dimension.height = max(dimension.height or 0.0, 2 * ALTO_DE_LINEA)
     if recuadros is not None:
         aplicar_recuadros(hoja, *recuadros, desplazamiento=2 * filas_extra)
     _matriz(hoja, mediciones)
@@ -581,7 +598,7 @@ def _matriz(hoja: Worksheet, mediciones: list[dict[str, Any]]) -> None:
         for columna in range(2, ultima_columna + 1):
             celda = hoja.cell(fila, columna)
             celda._style = copy(estilo_del_dato_b if columna == 2 else estilo_del_dato_pi)
-            celda.alignment = Alignment(horizontal="center")
+            celda.alignment = Alignment(horizontal="center", vertical="center")
     for estudiante, fila in fila_de.items():
         _escribir(hoja, f"B{fila}", estudiante)
     for medicion in mediciones:
@@ -655,7 +672,7 @@ def _profesores_en_d10(hoja: Worksheet, profesores: str | None) -> None:
 def componer_recuadros(pis: list[tuple[str, str | None, str, str]]) -> tuple[str, str]:
     """Compone un bloque por PI para el recuadro de causas y el de acciones.
 
-    Un PI con tipo lleva «PI 5.2 · Oportunidad de mejora», el rótulo en su propia línea y el texto debajo. Uno sin
+    Un PI con tipo lleva «PI 5.2: Oportunidad de mejora», el rótulo en su propia línea y el texto debajo. Uno sin
     calificaciones lleva una sola línea. Una línea vacía separa los bloques.
     """
     causas = []
@@ -664,13 +681,13 @@ def componer_recuadros(pis: list[tuple[str, str | None, str, str]]) -> tuple[str
     rotulos = {"OPORTUNIDAD_MEJORA": "Oportunidad de mejora", "BUENA_PRACTICA": "Buena práctica"}
     for pi, tipo, causa, accion in pis:
         if tipo is None:
-            bloque = f"PI {pi} · Sin calificaciones en esta carga."
+            bloque = f"PI {pi}: Sin calificaciones en esta carga."
             causas.append(bloque)
             acciones.append(bloque)
         else:
             if tipo not in rotulos:
                 raise ValueError(f"Tipo de registro desconocido para el PI {pi}: {tipo!r}.")
-            encabezado = f"PI {pi} · {rotulos[tipo]}\n"
+            encabezado = f"PI {pi}: {rotulos[tipo]}\n"
             causas.append(encabezado + causa)
             acciones.append(encabezado + accion)
     return "\n\n".join(causas), "\n\n".join(acciones)
@@ -740,10 +757,12 @@ def _bloques(hoja: Worksheet, filas: list[dict[str, Any]], plan: dict[str, dict[
         _escribir(hoja, f"E{bloque_ii}", _fraccion(fila["pct_logro_sobre_calificados"]), "0.0%")
         _escribir(hoja, f"G{bloque_ii}", _fraccion(fila["meta_logro_pct"]))
         _escribir(hoja, f"H{bloque_ii}", _plan_de_accion(fila))
-    # Las filas de PI que la carga no usa en el bloque I se ocultan, sin borrarlas ni tocar las combinadas (BR-R17-02,
-    # 2026-11-24). Las del bloque II no, porque las filas 25 y 26 llevan el conteo de K25:M26 (2026-12-07).
-    for indice in range(len(filas), len(FILAS_DEL_BLOQUE_I)):
-        hoja.row_dimensions[FILAS_DEL_BLOQUE_I[indice]].hidden = True
+    for fila_i, fila_ii in zip(FILAS_DEL_BLOQUE_I[len(filas):], FILAS_DEL_BLOQUE_II[len(filas):], strict=True):
+        hoja.row_dimensions[fila_i].hidden = True
+        # K:M comparte las filas del bloque II. Se retira solo el recuadro vacío de B:I para mantener visibles los totales.
+        for celda in hoja[f"B{fila_ii}:I{fila_ii}"][0]:
+            celda.border = Border()
+            celda.fill = PatternFill()
 
 
 def _plan_de_accion(fila: dict[str, Any]) -> str | None:
@@ -778,7 +797,6 @@ def _frecuencias(hoja: Worksheet, filas: list[dict[str, Any]], filas_extra: int)
                    _logran(fila), None if sin_calificar else _fraccion(fila["pct_logro_sobre_total_con_sin_evidencia"]))
         for columna, valor in zip("KLMNOPQ", valores, strict=True):
             _escribir(hoja, f"{columna}{numero}", valor)
-            hoja[f"{columna}{numero}"].alignment = Alignment(horizontal="center", vertical="top" if filas_extra else None)
         hoja[f"Q{numero}"].number_format = "0.0%"
     bajos = sum(fila["n_nivel_1"] + fila["n_nivel_2"] for fila in filas)
     altos = sum(fila["n_nivel_3"] + fila["n_nivel_4"] for fila in filas)
@@ -816,6 +834,7 @@ def _hoja_constancia(hoja: Worksheet, cuerpo: dict[str, Any], provisional: bool,
     # El título, el autor y la frase final son oraciones que ocupan las dos columnas.
     for numero in oraciones:
         hoja.merge_cells(start_row=numero, start_column=1, end_row=numero, end_column=2)
+    celdas.centrar_tabla(hoja, f"A1:B{len(filas)}")
     hoja[f"A{desplazamiento + 1}"].font = Font(name=FUENTE, size=14, bold=True)
     hoja.column_dimensions["A"].width = 48
     hoja.column_dimensions["B"].width = 75
