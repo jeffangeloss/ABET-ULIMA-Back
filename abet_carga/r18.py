@@ -529,7 +529,7 @@ def _tabla_de_conteo(hoja: Worksheet, fila: int, titulo: str, filas: dict[tuple[
     for k, nombre in enumerate(COLUMNAS_DE_CONTEO, start=2):
         _texto(hoja, fila, k, nombre, negrita=True, relleno=GRIS, borde=True, envolver=True)
     for numero, clave in enumerate(FILAS_DE_CONTEO, start=fila + 1):
-        _texto(hoja, numero, 1, f"{TIPOS[clave[0]]} · {CAMPOS[clave[1]]}", borde=True)
+        _texto(hoja, numero, 1, f"{TIPOS[clave[0]]}: {CAMPOS[clave[1]]}", borde=True)
         for k, valor in enumerate(filas[clave], start=2):
             _texto(hoja, numero, k, valor, borde=True)
     return fila + 1 + len(FILAS_DE_CONTEO)

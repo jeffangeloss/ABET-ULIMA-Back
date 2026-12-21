@@ -13,6 +13,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - Los Excel R-17 y R-18 centran el contenido de las tablas en ambos ejes y usan «PI 6.1: Oportunidad de mejora» como rótulo de los recuadros de análisis. El R-17 deja de dibujar filas sin PI en la tabla II y el R-18 oculta las filas sin sección antes del porcentaje de cumplimiento.
 - La hoja «Constancia» del R-17 centra las celdas con contenido en ambos ejes y conserva el ajuste de texto.
+- El «Resumen por categorías» del R-18 separa el tipo y el campo con dos puntos en las cuatro filas de conteo, como en «Oportunidad de mejora: Causas».
 
 ## [0.23.0] - 2026-12-19
 
