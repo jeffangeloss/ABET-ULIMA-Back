@@ -463,9 +463,9 @@ BEGIN
                    SELECT usuario_id, hash_clave FROM acceso.credencial$q$, 'credencial'),
         ('P32', $q$UPDATE acceso.sesion SET usuario_id = usuario_id$q$, 'sesion'),
         ('P33', 'TRUNCATE acceso.sesion', 'sesion'),
-        ('P34', $q$INSERT INTO acceso.codigo_acceso (usuario_id, hash_codigo)
-                   SELECT usuario_id, repeat('a', 64) FROM acceso.usuario_autorizado$q$, 'codigo_acceso'),
-        ('P35', 'SELECT count(*) FROM acceso.codigo_acceso', 'codigo_acceso'),
+        ('P34', $q$INSERT INTO acceso.codigo_acceso (usuario_id, hash_codigo, creado_en)
+                   SELECT usuario_id, repeat('a', 64), now() FROM acceso.usuario_autorizado$q$, 'codigo_acceso'),
+        ('P35', 'UPDATE acceso.codigo_acceso SET expira_en = now()', 'codigo_acceso'),
         ('P36', 'CREATE TABLE abet.tabla_del_rol (x integer)', 'abet'),
         ('P37', 'CREATE TABLE acceso.tabla_del_rol (x integer)', 'acceso'),
         ('P38', $q$INSERT INTO acceso.sesion (usuario_id, hash_token, creada_en, expira_en)

@@ -8,7 +8,7 @@ Los pasos que nombran la pantalla P2 o P3 los comprueban las pruebas de Vitest d
 encabezado de los .feature. Aquí quedan registrados con la propiedad «delegado_a_vitest» y no comprueban nada,
 así que el informe de cada escenario separa lo que verifica este módulo de lo que verifica el Front.
 
-Los dos escenarios de US-06 de varias_secciones.feature los ejecuta test_varias_secciones_feature.py. Los escenarios de US-20 llevan la etiqueta @corte2 y el conftest.py los omite con su razón.
+Los dos escenarios de US-06 de varias_secciones.feature los ejecuta test_varias_secciones_feature.py. Los escenarios de US-20 usan un buzón simulado, sin red.
 """
 
 from __future__ import annotations
@@ -578,3 +578,156 @@ def _abrir_p2(ctx: Escenario) -> None:
                  r'|el botón "Subir export" de esa fila está desactivado)'))
 def _pantalla(ctx: Escenario, texto: str) -> None:
     _delegar(ctx, texto)
+
+
+# US-20. Solo se simula Resend. La API y sus transacciones usan el rol de la aplicación.
+_RESPUESTA_PEDIDO = {"detail": "Si el correo está autorizado, recibirá un código en unos minutos."}
+
+
+@pytest.fixture
+def buzon(monkeypatch):
+    from app import codigo_acceso
+
+    mensajes = []
+    monkeypatch.setenv("RESEND_API_KEY", "simulada")
+    monkeypatch.setenv("RESEND_FROM_EMAIL", "abet@example.invalid")
+    monkeypatch.setattr(codigo_acceso, "enviar_codigo",
+                        lambda clave, remitente, correo, codigo: mensajes.append((correo, codigo)))
+    return mensajes
+
+
+def _pedir(ctx: Escenario, correo: str) -> None:
+    ctx.extras["correo_codigo"] = correo
+    ctx.extras["codigos_antes"] = ctx.uno("SELECT count(*) FROM acceso.codigo_acceso")
+    ctx.respuesta = ctx.api.cliente().post("/api/sesion/codigo", json={"correo": correo})
+
+
+def _canjear(ctx: Escenario, correo: str, codigo: str) -> None:
+    ctx.respuesta = ctx.api.cliente().post("/api/sesion", json={"correo": correo, "codigo": codigo})
+
+
+@given(parsers.re(r'que "(?P<correo>[^"]+)" (?P<situacion>no figura en acceso.usuario_autorizado|figura con activo falso|no tiene la forma de un correo)'))
+def _situacion_del_correo(ctx: Escenario, correo: str, situacion: str) -> None:
+    if situacion == "figura con activo falso":
+        ctx.api.dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (correo,))
+    elif situacion == "no figura en acceso.usuario_autorizado":
+        assert not ctx.uno("SELECT count(*) FROM acceso.usuario_autorizado WHERE correo = %s", correo)
+    else:
+        assert "@" not in correo
+
+
+@when(parsers.parse('se envía POST /api/sesion/codigo con el correo "{correo}"'))
+def _pedido_con_correo(ctx: Escenario, correo: str, buzon) -> None:
+    _pedir(ctx, correo)
+
+
+@then(parsers.parse('el buzón de prueba tiene 1 mensaje para "{correo}" con un código de 6 dígitos'))
+def _llega_el_codigo(correo: str, buzon) -> None:
+    [(destinatario, codigo)] = buzon
+    assert destinatario == correo and re.fullmatch(r"[0-9]{6}", codigo)
+
+
+@then("acceso.codigo_acceso tiene 1 fila de ese usuario con el hash del código, no el código, y una vigencia de 10 minutos")
+def _codigo_guardado(ctx: Escenario, buzon) -> None:
+    [(correo, codigo)] = buzon
+    [(huella, minutos, intentos, usado)] = ctx.filas(
+        "SELECT hash_codigo, extract(epoch FROM (c.expira_en - c.creado_en))/60, intentos, usado_en"
+        " FROM acceso.codigo_acceso c JOIN acceso.usuario_autorizado USING (usuario_id) WHERE correo = %s", correo)
+    assert re.fullmatch(r"[0-9a-f]{64}", huella) and huella != codigo
+    assert minutos == 10 and intentos == 0 and usado is None
+
+
+@then(parsers.re(r"la API responde 202 con el mismo cuerpo (?:que recibe un correo autorizado|de siempre)"))
+def _pedido_respondido(ctx: Escenario) -> None:
+    assert ctx.respuesta.status_code == 202 and ctx.respuesta.json() == _RESPUESTA_PEDIDO
+    assert "set-cookie" not in ctx.respuesta.headers
+
+
+@then("el buzón de prueba no gana ningún mensaje")
+def _buzon_vacio(buzon) -> None:
+    assert buzon == []
+
+
+@then("acceso.codigo_acceso no gana ninguna fila")
+def _sin_codigo_nuevo(ctx: Escenario) -> None:
+    assert ctx.uno("SELECT count(*) FROM acceso.codigo_acceso") == ctx.extras["codigos_antes"]
+
+
+def _pedir_y_envejecer(ctx: Escenario, correo: str, minutos: int, buzon) -> None:
+    _pedir(ctx, correo)
+    _pedido_respondido(ctx)
+    _llega_el_codigo(correo, buzon)
+    ctx.api.dueno.execute(
+        "UPDATE acceso.codigo_acceso SET creado_en = creado_en - make_interval(mins => %s),"
+        " expira_en = expira_en - make_interval(mins => %s)", (minutos, minutos))
+
+
+@given(parsers.parse('que "{correo}" tiene un código pedido hace {minutos:d} minutos'))
+def _codigo_con_antiguedad(ctx: Escenario, correo: str, minutos: int, buzon) -> None:
+    _pedir_y_envejecer(ctx, correo, minutos, buzon)
+
+
+@given(parsers.parse('que "{correo}" ya tiene usado el código de su último pedido'))
+def _codigo_ya_usado(ctx: Escenario, correo: str, buzon) -> None:
+    _pedir_y_envejecer(ctx, correo, 0, buzon)
+    _canjear(ctx, correo, buzon[0][1])
+    assert ctx.respuesta.status_code == 200
+
+
+@given(parsers.parse('que "{correo}" tiene 5 intentos con códigos distintos del suyo'))
+def _intentos_agotados(ctx: Escenario, correo: str, buzon) -> None:
+    _pedir_y_envejecer(ctx, correo, 0, buzon)
+    erroneo = f"{(int(buzon[0][1]) + 1) % 1_000_000:06d}"
+    for _ in range(5):
+        _canjear(ctx, correo, erroneo)
+        assert ctx.respuesta.status_code == 401
+        assert ctx.respuesta.json() == {"detail": "Correo o contraseña incorrectos."}
+        _sin_set_cookie(ctx)
+    assert ctx.uno("SELECT intentos FROM acceso.codigo_acceso") == 5
+
+
+@when(parsers.re(r"se envía POST /api/sesion con ese correo y (?:el código del buzón de prueba|ese código|el mismo código|el código correcto)"))
+def _canje_del_codigo(ctx: Escenario, buzon) -> None:
+    _anotar_sesiones(ctx)
+    [(correo, codigo)] = buzon
+    _canjear(ctx, correo, codigo)
+
+
+@then('la API responde 200 y fija la cookie "abet_sesion" con HttpOnly, Secure, SameSite=Lax y Max-Age 43200')
+def _canje_exitoso(ctx: Escenario, buzon) -> None:
+    _responde_200_con_usuario(ctx, buzon[0][0], "PROFESOR")
+    _cookie_fijada(ctx)
+    assert ctx.uno("SELECT usado_en FROM acceso.codigo_acceso") is not None
+
+
+@then("acceso.sesion tiene 1 fila nueva de ese usuario")
+def _sesion_del_canje(ctx: Escenario, buzon) -> None:
+    assert _sesiones(ctx) == ctx.extras["sesiones_antes"] + 1
+    assert _sesiones(ctx, buzon[0][0]) == 1
+
+
+@given(parsers.parse('que "{correo}" tiene 3 códigos pedidos en los últimos 15 minutos'))
+def _tres_pedidos(ctx: Escenario, correo: str, buzon) -> None:
+    for _ in range(3):
+        _pedir(ctx, correo)
+        _pedido_respondido(ctx)
+    assert len(buzon) == 3
+
+
+@when("se envía otra vez POST /api/sesion/codigo con ese correo")
+def _cuarto_pedido(ctx: Escenario) -> None:
+    _pedir(ctx, ctx.extras["correo_codigo"])
+
+
+@then("el buzón de prueba no gana un cuarto mensaje para ese correo")
+def _buzon_sin_cuarto_mensaje(ctx: Escenario, buzon) -> None:
+    assert len(buzon) == 3
+    assert all(correo == ctx.extras["correo_codigo"] for correo, _ in buzon)
+    _sin_codigo_nuevo(ctx)
+
+
+@when(parsers.parse('se intenta canjear un código incorrecto con el correo "{correo}"'))
+def _canje_incorrecto(ctx: Escenario, correo: str, buzon) -> None:
+    _anotar_sesiones(ctx)
+    codigo = f"{(int(buzon[0][1]) + 1) % 1_000_000:06d}"
+    _canjear(ctx, correo, codigo)

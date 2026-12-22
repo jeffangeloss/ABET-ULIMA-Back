@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## Sin publicar
+
+### Añadido
+
+- Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
+
 ## [0.23.1] - 2026-12-21
 
 Esta versión incluye los cambios de 0.22.0 y 0.23.0, que nunca tuvieron tag. Incorpora «Trabajos de los alumnos», el registro de descargas y el nuevo formato de los Excel R-17 y R-18.
