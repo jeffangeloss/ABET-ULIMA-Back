@@ -19,9 +19,6 @@ lo que repiten sus Antecedentes y sus escenarios.
 - La spec 006. La variante «programacion» parte sin los datos de 2026-2 y recibe en su plantilla la base de
   partida de tests/cargas_de_prueba.base_de_partida_006(). El guion de la programación docente corre como
   proceso aparte con las variables de libpq de la copia del escenario, y su archivo se arma en tmp_path.
-- Las etiquetas. Los escenarios del corte 2 corren desde T087, salvo los de US-20 (@US-20), que se omiten
-  con su razón, porque el código de acceso por correo espera a T018, el dominio y la cuenta de Resend de
-  Jefferson (T083 y T086).
 - La spec 008 (T013 de su tasks.md). Las migraciones llegan hasta V1_15, el rol admite el guion bajo, las listas de
   «no ganan ninguna fila» admiten tablas de acceso, las consultas de control admiten rangos como «Q01 a Q14 y Q18
   a Q21», la base desechable de la spec 008 nombra cada pieza que le falta con su tarea, y cada escenario
@@ -88,8 +85,6 @@ DE_LA_MEJORA_005 = ("mejora_borrador", "mejora_borrador_pi", "mejora_declaracion
 ASIGNATURA = "450002"
 # Campos que un error del corte 2 suma a detail (contrato, sección 3.1).
 CAMPOS_EXTRA_DE_UN_ERROR = frozenset({"requiere_confirmacion", "carga_publicada"})
-RAZON_US_20 = ("Escenario de US-20 (corte 2), pendiente de T018, el dominio y la cuenta de Resend de Jefferson,"
-               " y de T083 y T086.")
 
 
 def _modulo_de_pruebas(nombre: str) -> ModuleType:
@@ -106,14 +101,6 @@ def _modulo_de_pruebas(nombre: str) -> ModuleType:
 A = _modulo_de_pruebas("api_de_prueba")
 C = _modulo_de_pruebas("cargas_de_prueba")
 E = _modulo_de_pruebas("activacion_de_prueba")
-
-
-# Omisión de los escenarios de US-20, los únicos del corte 2 que esperan a Jefferson
-
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    for item in items:
-        if "tests/aceptacion/pasos" in item.nodeid and item.get_closest_marker("US-20") is not None:
-            item.add_marker(pytest.mark.skip(reason=RAZON_US_20))
 
 
 # Resumen de los pasos que no comprueban todo en el Back

@@ -130,6 +130,16 @@ def _coincide(hash_clave: str | None, contrasena: str) -> bool:
         return False
 
 
+def bloquear_cuenta(conexion: psycopg.Connection[Any], cuenta: str) -> None:
+    conexion.execute(_CANDADO, (cuenta,))
+
+
+def crear_token(conexion: psycopg.Connection[Any], usuario_id: int) -> str:
+    token = secrets.token_urlsafe(32)
+    conexion.execute(_SESION_NUEVA, (usuario_id, hash_token(token)))
+    return token
+
+
 def ingresar(conexion: psycopg.Connection[Any], correo: str, contrasena: str, sesion_secreto: str) -> tuple[Usuario, str]:
     """Abre una sesión y devuelve el usuario y el token de la cookie, o lanza IngresoFallido o DemasiadosIntentos."""
     correo = normalizar_correo(correo)
@@ -138,7 +148,7 @@ def ingresar(conexion: psycopg.Connection[Any], correo: str, contrasena: str, se
     # El candado de la transacción serializa los intentos de una misma cuenta desde el conteo hasta
     # la fila del fallo o la sesión nueva, así que una ráfaga simultánea no evalúa más de 5 contraseñas.
     with conexion.transaction():
-        conexion.execute(_CANDADO, (cuenta,))
+        bloquear_cuenta(conexion, cuenta)
         fallos = conexion.execute(_FALLOS, {"cuenta": cuenta, "correo": correo}).fetchone()
         if fallos is not None and fallos[0] >= MAXIMO_DE_FALLOS:
             raise DemasiadosIntentos()
@@ -147,8 +157,7 @@ def ingresar(conexion: psycopg.Connection[Any], correo: str, contrasena: str, se
         hash_clave = fila[4] if vigente else None
         if _coincide(hash_clave, contrasena):
             assert fila is not None
-            token = secrets.token_urlsafe(32)
-            conexion.execute(_SESION_NUEVA, (fila[0], hash_token(token)))
+            token = crear_token(conexion, fila[0])
         else:
             # La fila del fallo se confirma con la transacción, que una excepción desharía.
             conexion.execute(_FALLO, (cuenta,))

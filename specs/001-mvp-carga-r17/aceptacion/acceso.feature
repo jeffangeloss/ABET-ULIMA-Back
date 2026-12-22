@@ -183,11 +183,9 @@ Característica: Acceso al sistema y visibilidad de las secciones
     Pero la fila de 450002, sección 410, conserva el botón "Subir export" activo
 
   # US-20: Recibir el código de acceso en el correo institucional
-  # Corte 2. El proveedor de correo queda abierto (J-04); las pruebas usan su modo de prueba, que
-  # guarda los mensajes en un buzón de prueba sin enviarlos.
-  # (propuesta) La respuesta 202, la verificación del código en POST /api/sesion con correo y código,
-  # los textos de error y el límite de 3 pedidos por correo en 15 minutos. El código tiene 6 dígitos,
-  # vence a los 10 minutos, sirve una sola vez y admite 5 intentos, como en las candidatas.
+  # Resend se simula en las pruebas. El código es una cadena de 6 dígitos, vence a los
+  # 10 minutos, sirve una sola vez y admite 5 intentos. El ingreso acepta exactamente
+  # uno de los campos codigo o contrasena, junto con correo.
 
   @US-20 @corte2
   Escenario: Un usuario autorizado recibe su código
@@ -222,6 +220,7 @@ Característica: Acceso al sistema y visibilidad de las secciones
     Dado que "docente410@example.invalid" <situación>
     Cuando se envía POST /api/sesion con ese correo y <código>
     Entonces la API responde 401 con el cuerpo {"detail": "<mensaje>"}
+    Y la respuesta no trae la cabecera Set-Cookie
     Y acceso.sesion no gana ninguna fila
 
     Ejemplos:
@@ -229,6 +228,19 @@ Característica: Acceso al sistema y visibilidad de las secciones
       | tiene un código pedido hace 11 minutos                 | ese código                | El código venció. Pida uno nuevo.          |
       | ya tiene usado el código de su último pedido           | el mismo código           | El código ya se usó. Pida uno nuevo.       |
       | tiene 5 intentos con códigos distintos del suyo        | el código correcto        | El código ya no es válido. Pida uno nuevo. |
+
+  @US-20 @corte2
+  Esquema del escenario: El código incorrecto recibe la misma respuesta que un correo desconocido
+    Dado que "docente410@example.invalid" tiene un código pedido hace 2 minutos
+    Cuando se intenta canjear un código incorrecto con el correo "<correo>"
+    Entonces la API responde 401 con el cuerpo {"detail": "Correo o contraseña incorrectos."}
+    Y la respuesta no trae la cabecera Set-Cookie
+    Y acceso.sesion no gana ninguna fila
+
+    Ejemplos:
+      | correo                      |
+      | docente410@example.invalid  |
+      | desconocido@example.invalid |
 
   @US-20 @corte2
   Escenario: Pedir códigos en ráfaga no llena el buzón

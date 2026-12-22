@@ -12,13 +12,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-21
-- **Rama de trabajo**: `chore/version-0.23.1`, desde `origin/develop` 0a48050
+- **Fecha**: 2026-12-22
+- **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` 246abfc
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el «Resumen por categorías» del R-18 usa dos puntos entre el tipo y el campo en las cuatro filas de conteo. En `develop`, el PR #206 centra la Constancia del R-17, ajusta el encabezado del PI a dos líneas y aplica el formato de las tablas y los rótulos de análisis de los dos Excel. Antes, la enmienda del 2026-12-20 de la spec 025, con D-122 cerrada y el paso 4 de P2 para una carga que supera la plantilla (T737 y T746, entrada del 2026-12-20 14:17), el README y la línea `Status` de nueve specs (PR #205), la CI con `astral-sh/setup-uv` v10.4.0 (PR #203) y el cierre de la entrega 2 en `develop` con la versión 0.23.0 (PR #202).
-- **En curso**: PR de versión 0.23.1 a `develop`. Back 0.23.0 en `develop` con «Trabajos de los alumnos» (spec 027, PR #192 y #193) y el registro de descargas (entrega 2 de la spec 025, PR #202). La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar el check `pruebas` del PR de versión a `develop`. El cambio del Front de la spec 025 ya está en `develop` con el PR #189 (732658e). La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
-- **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). US-20 de la spec 001 (T083 y T086) espera a T018, el dominio y la cuenta de Resend de Jefferson.
+- **Último cambio**: T083 incorpora el pedido y el canje por correo con Resend. El PR #208 incorporó Back 0.23.1 a `develop`.
+- **En curso**: PR Back #217 hacia `develop`, con 11 casos de aceptación de US-20 y los dos ajustes de QA. T085 registra el PR Front #199 y su check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: verificar `pruebas` en el PR de ABET-4. QA valida la base desde Windows. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). La entrega institucional de US-20 queda en T086.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
 ## Plantilla de una entrada
@@ -36,6 +36,46 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 07:32 (Lima) · feat/abet-4-codigo-correo · Regenera la matriz por US-20
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `cumplimiento.md` de la spec 008 cuenta seis escenarios citados por BR-ACCESO-09, incluido el escenario nuevo de código incorrecto y correo desconocido.
+- Por qué: el check `pruebas` de `128b080` aprobó el paso de PostgreSQL y obtuvo 6147 aprobadas y 13 omitidas en pytest. Falló una prueba porque la matriz versionada aún mostraba cinco escenarios.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front #199> --comprobar` devuelve 32 historias, 242 escenarios, 185 reglas, 10 pendientes con razón y 0 huecos. `pytest -q tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py::test_cumplimiento_md_esta_al_dia_con_el_front_real` aprueba la comparación.
+- Lo que no debe hacer, cómo se probó: `git diff --check` termina sin fallas. El diff de la matriz solo cambia el conteo de BR-ACCESO-09.
+- Correcciones: se incorpora la fila que generó el guion con el Front en `643a89c`.
+- Cómo se reporta: PR Back #217.
+- Pendiente y siguiente paso: verificar `pruebas` para el nuevo SHA del PR.
+
+### 2026-12-22 07:23 (Lima) · feat/abet-4-codigo-correo · Ajustes de QA al acceso por correo
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `app/codigo_acceso.py` usa la misma secuencia de consultas para los pedidos y los canjes erróneos. El INSERT y el UPDATE condicionales solo modifican filas cuando corresponde. La captura de errores de Resend incluye `http.client.HTTPException` y registra el evento y el tipo de excepción.
+- Por qué: QA pidió reducir las diferencias de latencia que podrían revelar una cuenta y conservar el 202 ante fallas de protocolo del proveedor (ABET-4).
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/test_api_codigo_acceso.py -p no:cacheprovider` aprueba 22 pruebas con Resend y PostgreSQL simulados. Los casos cuentan las consultas y comprueban cuándo el SQL recibe el permiso de guardar o incrementar.
+- Lo que no debe hacer, cómo se probó: los pedidos excluidos siguen sin guardar ni enviar. Los canjes sin cuenta o sin código no incrementan el contador. El registro de un `IncompleteRead` simulado conserva su tipo y excluye el cuerpo del error y el correo. Los casos nuevos fallaron antes del ajuste.
+- Correcciones: se reutilizan las mismas consultas con condiciones SQL para evitar escrituras ficticias y se capturan fallas de protocolo junto a las de conexión.
+- Cómo se reporta: PR Back #217.
+- Pendiente y siguiente paso: verificar el check `pruebas` del SHA final. El gerente coordina el humo institucional de T086.
+
+### 2026-12-22 07:15 (Lima) · feat/abet-4-codigo-correo · Registro de T085
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `tasks.md` marca T085 y enlaza el PR Front #199.
+- Por qué: el gerente autorizó registrar el trabajo de P1 tras verificar el check `pruebas` del Front.
+- Lo que debe hacer, cómo se probó: `gh pr view 199 --repo jeffangeloss/ABET-ULIMA-Front` confirma `pruebas` en `SUCCESS` para `643a89c9b8c508b652d08c1cf22df0e520f202ca`. `git diff --check` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only` devuelve solo `MEMORIA.md` y `specs/001-mvp-carga-r17/tasks.md`. T086 conserva la entrega institucional pendiente.
+- Correcciones: se actualiza la nota que dejaba P1 pendiente de T018 y T083.
+- Cómo se reporta: mismo PR Back #217.
+- Pendiente y siguiente paso: verificar el check `pruebas` para el SHA actualizado del Back.
+
+### 2026-12-22 07:11 (Lima) · feat/abet-4-codigo-correo · Pedido y canje por correo
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `POST /api/sesion/codigo` responde 202 con un cuerpo uniforme y registra hasta tres pedidos por correo activo en 15 minutos. Resend entrega el código después de la respuesta. `POST /api/sesion` canjea el último pedido y conserva el ingreso por contraseña. El rol solo inserta el usuario y la huella del código y actualiza el contador y la hora de canje.
+- Por qué: ABET-4, US-20, BR-ACCESO-09 y T083. El contrato de canje se aprobó en los mensajes `msg_7c72dfd42df9` y `msg_e4127467e45a`. Se reutiliza la tabla creada por V1_09.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/test_api_codigo_acceso.py -p no:cacheprovider` aprobó 19 pruebas con Resend simulado. La suite local `pytest -q -m 'not base' --ignore=tests/aceptacion/pasos tests tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con guardia de fixtures de PostgreSQL, aprobó 1544 pruebas, omitió 2 y deseleccionó 1527. La recolección de `test_acceso_feature.py -m US-20` encontró 11 casos.
+- Lo que no debe hacer, cómo se probó: las pruebas simuladas verifican que un pedido inválido, desconocido o por encima del límite no envíe correo, y que un canje incorrecto, vencido, usado o agotado no abra sesión. `bash scripts/preflight.sh` terminó sin fallas y avisó que faltaban las huellas de correos prohibidos.
+- Correcciones: `-m 'not base'` solo dejó pasar escenarios que piden PostgreSQL de forma indirecta. La corrida se detuvo y se verificó el cierre del clúster temporal con datos inventados. Se corrigió una columna ambigua en la consulta del paso Gherkin y la suite se repitió con una guardia de fixtures.
+- Cómo se reporta: PR ABET-4 hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: confirmar los escenarios con PostgreSQL en CI y QA desde Windows. Aplicar el guion de permisos en el entorno que corresponda antes de validar la entrega institucional en T086.
 
 ### 2026-12-21 00:43 (Lima) · chore/version-0.23.1 · Versión 0.23.1
 - Quién: Codex, por encargo del Gerente ABET.

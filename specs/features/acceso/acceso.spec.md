@@ -143,11 +143,11 @@ Esta spec viva fija quién entra al sistema, cómo viaja su sesión y qué secci
 ### BR-ACCESO-09: Código de acceso por correo (corte 2)
 - `POST /api/sesion/codigo` responde 202 con `{ "detail": "Si el correo está autorizado, recibirá un código en unos minutos." }` exista o no el correo, esté activo o no y aunque no tenga la forma de un correo, y solo envía el código a un usuario autorizado y activo.
 - El código tiene 6 dígitos, vale 10 minutos, sirve una sola vez y admite 5 intentos (`ck_codigo_acceso_vigencia` y `ck_codigo_acceso_intentos`), y `acceso.codigo_acceso` guarda solo su hash (valores provisionales).
-- El código se verifica en `POST /api/sesion` con el correo y el código (propuesta) y abre la sesión de BR-ACCESO-03. Un código vencido, usado o con 5 intentos fallidos responde 401 con «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.».
-- Más de 3 pedidos de un correo en 15 minutos reciben la misma respuesta 202 y no envían otro mensaje (propuesta).
-- El proveedor de correo es Resend en el piloto, con dominio propio y los registros de autenticación del correo SPF, DKIM y DMARC (J-04), y las pruebas usan su modo de prueba, que guarda los mensajes en un buzón de prueba sin enviarlos (propuesta).
+- `POST /api/sesion` recibe `correo` y exactamente uno de `codigo` o `contrasena`. `codigo` es una cadena de 6 dígitos. Un canje correcto devuelve el mismo cuerpo y cookies que el ingreso con contraseña (BR-ACCESO-03). Un código vencido, usado o con 5 intentos fallidos responde 401 con `detail` «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.», respectivamente. Un código incorrecto o un correo desconocido responde 401 con `detail` «Correo o contraseña incorrectos.».
+- Más de 3 pedidos de un correo en 15 minutos reciben la misma respuesta 202 y no envían otro mensaje.
+- El proveedor de correo es Resend en el piloto, con dominio propio y los registros de autenticación del correo SPF, DKIM y DMARC (J-04), y las pruebas simulan el proveedor y capturan los mensajes sin enviarlos.
 - **Fuente**: US-20, FR-027 y J-04.
-- **Prueba**: «Un usuario autorizado recibe su código», «La respuesta es la misma exista o no el correo», «El código vigente abre la sesión», «Un código que ya no sirve no abre sesión» y «Pedir códigos en ráfaga no llena el buzón».
+- **Prueba**: «Un usuario autorizado recibe su código», «La respuesta es la misma exista o no el correo», «El código vigente abre la sesión», «Un código que ya no sirve no abre sesión», «El código incorrecto recibe la misma respuesta que un correo desconocido» y «Pedir códigos en ráfaga no llena el buzón».
 
 ### BR-ACCESO-10: Ninguna ruta con datos responde sin sesión (spec 004)
 - Todo router de `app/rutas/` con datos declara la dependencia de sesión en `APIRouter(dependencies=[Depends(sesion.usuario_actual)])`, así que una ruta nueva de ese router no puede olvidarla. Hoy son los routers de `secciones`, `cargas` y `resultados`. El de `sesion` no la declara en el router, porque sirve también las rutas públicas, y su `GET` hace la misma comprobación en la función para borrar `abet_hay_sesion` en el 401.
@@ -363,7 +363,7 @@ Las columnas de escenarios cuentan los del corte 1 que la regla cita en su **Pru
 | BR-ACCESO-06 | 5, 0, 0 | 10 | Aprobada |
 | BR-ACCESO-07 | 3, 0, 0 | 17 | Aprobada |
 | BR-ACCESO-08 | 6, 0, 0 | 23 | Aprobada |
-| BR-ACCESO-09 | 0, 5, 0 | 0 | Corte 2, pendiente de T018, T083 y T086 |
+| BR-ACCESO-09 | 0, 5, 0 | 0 | T083 habilita los escenarios. Entrega institucional pendiente de T086 |
 | BR-ACCESO-10 | 1, 0, 0 | 7 | Aprobada el 2026-11-18 (spec 004) |
 | BR-ACCESO-11 | 19, 0, 0 | 63 | Aprobada el 2026-11-22 en la copia de trabajo (spec 006); la corrida real en Neon espera a T060 a T066 |
 

@@ -50,8 +50,8 @@
 --            SECURITY DEFINER de abet ni de acceso (V1_18 revoca ese EXECUTE y la comprobación final lo exige).
 -- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19, las cuatro de V1_23 ni la de V1_24, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
--- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Tampoco toca acceso.codigo_acceso, que
--- llega con el corte 2, cuando T083 le suma SELECT, INSERT y el UPDATE de intentos y usado_en.
+-- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Para T083 lee las columnas
+-- de codigo_acceso, inserta usuario_id y hash_codigo, y actualiza intentos y usado_en. La base asigna la identidad y la vigencia.
 --
 -- Las repetibles R__ borran y recrean sus vistas, y con eso el rol pierde el SELECT de v_r17_por_pi y de
 -- v_tabla_maestra_pi. Desde T023, db/callbacks/afterMigrate__permisos_lectura.sql repone esos dos permisos al final
@@ -129,6 +129,9 @@ GRANT SELECT ON acceso.usuario_autorizado, acceso.credencial, acceso.docente_sec
 GRANT INSERT (usuario_id, hash_token) ON acceso.sesion TO :"rol_app";
 GRANT UPDATE (expira_en) ON acceso.sesion TO :"rol_app";
 GRANT INSERT (hash_cuenta) ON acceso.intento_fallido TO :"rol_app";
+GRANT SELECT (codigo_acceso_id, usuario_id, hash_codigo, creado_en, expira_en, intentos, usado_en),
+      INSERT (usuario_id, hash_codigo), UPDATE (intentos, usado_en)
+      ON acceso.codigo_acceso TO :"rol_app";
 
 -- Desde V1_14 (spec 008, US-70), la aplicación lee el alcance de cada coordinación y no lo escribe. En una base
 -- anterior a V1_14 la tabla no existe y la orden no corre, así el script sigue sirviendo en la rama que no la tiene.
@@ -303,8 +306,9 @@ BEGIN
                                         || 'abet.revision_trabajos.guardada_por,abet.revision_trabajos_pieza.revision_id,'
                                         || 'abet.revision_trabajos_pieza.plantilla_id,abet.revision_trabajos_pieza.orden,'
                                         || 'abet.revision_trabajos_pieza.cuenta,' ELSE '' END)
+                                || 'acceso.codigo_acceso.usuario_id,acceso.codigo_acceso.hash_codigo,'
                                 || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
-        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23 y del registro de descargas de V1_24 (%)', v_rol, v_texto;
+        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido, las de codigo_acceso y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23 y del registro de descargas de V1_24 (%)', v_rol, v_texto;
     END IF;
     SELECT string_agg(n.nspname || '.' || c.relname || '.' || a.attname, ',' ORDER BY n.nspname, c.relname, a.attnum)
       INTO v_texto
@@ -325,8 +329,8 @@ BEGIN
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
                                 || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
                                         || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
-                                || 'acceso.sesion.expira_en' THEN
-        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
+                                || 'acceso.codigo_acceso.intentos,acceso.codigo_acceso.usado_en,acceso.sesion.expira_en' THEN
+        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión, los intentos y el uso del código, y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
     END IF;
     IF v_clasif AND NOT has_function_privilege(v_rol, 'abet.categorias_canonicas(text[])', 'EXECUTE') THEN
         RAISE EXCEPTION 'El rol % no ejecuta categorias_canonicas y fallaría en cada INSERT y UPDATE del análisis (V1_17)', v_rol;
@@ -385,8 +389,14 @@ BEGIN
        OR NOT has_table_privilege(v_rol, 'abet.parametro_valor', 'SELECT')
        OR NOT has_table_privilege(v_rol, 'acceso.credencial', 'SELECT')
        OR NOT has_table_privilege(v_rol, 'acceso.intento_fallido', 'SELECT')
-       OR has_any_column_privilege(v_rol, 'acceso.codigo_acceso', 'SELECT') THEN
-        RAISE EXCEPTION 'El rol % no lee las vistas del R-17, las reglas, las credenciales o los intentos fallidos, o ya lee los códigos del corte 2', v_rol;
+       OR has_table_privilege(v_rol, 'acceso.codigo_acceso', 'SELECT')
+       OR EXISTS (
+           SELECT 1
+           FROM unnest(ARRAY['codigo_acceso_id', 'usuario_id', 'hash_codigo', 'creado_en',
+                             'expira_en', 'intentos', 'usado_en']) AS c(columna)
+           WHERE NOT has_column_privilege(v_rol, 'acceso.codigo_acceso', c.columna, 'SELECT')
+       ) THEN
+        RAISE EXCEPTION 'El rol % no conserva la lectura de las vistas, las reglas o los datos de acceso previstos', v_rol;
     END IF;
     RAISE NOTICE 'Rol % listo, sin atributos de administración y con los permisos de la aplicación', v_rol;
 END

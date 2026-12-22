@@ -71,7 +71,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-ACCESO-06 | acceso | 5 | Ninguna | Con escenario |
 | BR-ACCESO-07 | acceso | 11 | Ninguna | Con escenario |
 | BR-ACCESO-08 | acceso | 18 | Ninguna | Con escenario |
-| BR-ACCESO-09 | acceso | 5 | Ninguna | Con escenario |
+| BR-ACCESO-09 | acceso | 6 | Ninguna | Con escenario |
 | BR-ACCESO-10 | acceso | 3 | tests/test_rutas_protegidas.py, tests/rutas_registradas.py | Con escenario |
 | BR-ACCESO-11 | acceso | 30 | tests/test_cargar_programacion.py | Con escenario |
 | BR-ACCESO-12 | acceso | 2 | Ninguna | Con escenario |
