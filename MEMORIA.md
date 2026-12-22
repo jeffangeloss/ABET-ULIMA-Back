@@ -16,7 +16,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` 246abfc
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
 - **Último cambio**: T083 incorpora el pedido y el canje por correo con Resend. El PR #208 incorporó Back 0.23.1 a `develop`.
-- **En curso**: ABET-4 hacia `develop`, con 11 casos de aceptación de US-20. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **En curso**: PR Back #217 hacia `develop`, con 11 casos de aceptación de US-20. T085 registra el PR Front #199 y su check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: verificar `pruebas` en el PR de ABET-4. QA valida la base desde Windows. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). La entrega institucional de US-20 queda en T086.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 07:15 (Lima) · feat/abet-4-codigo-correo · Registro de T085
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `tasks.md` marca T085 y enlaza el PR Front #199.
+- Por qué: el gerente autorizó registrar el trabajo de P1 tras verificar el check `pruebas` del Front.
+- Lo que debe hacer, cómo se probó: `gh pr view 199 --repo jeffangeloss/ABET-ULIMA-Front` confirma `pruebas` en `SUCCESS` para `643a89c9b8c508b652d08c1cf22df0e520f202ca`. `git diff --check` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only` devuelve solo `MEMORIA.md` y `specs/001-mvp-carga-r17/tasks.md`. T086 conserva la entrega institucional pendiente.
+- Correcciones: se actualiza la nota que dejaba P1 pendiente de T018 y T083.
+- Cómo se reporta: mismo PR Back #217.
+- Pendiente y siguiente paso: verificar el check `pruebas` para el SHA actualizado del Back.
 
 ### 2026-12-22 07:11 (Lima) · feat/abet-4-codigo-correo · Pedido y canje por correo
 - Quién: Codex, por encargo del Gerente ABET.
