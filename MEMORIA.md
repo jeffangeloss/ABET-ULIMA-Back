@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-22 07:32 (Lima) · feat/abet-4-codigo-correo · Regenera la matriz por US-20
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `cumplimiento.md` de la spec 008 cuenta seis escenarios citados por BR-ACCESO-09, incluido el escenario nuevo de código incorrecto y correo desconocido.
+- Por qué: el check `pruebas` de `128b080` aprobó el paso de PostgreSQL y obtuvo 6147 aprobadas y 13 omitidas en pytest. Falló una prueba porque la matriz versionada aún mostraba cinco escenarios.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front #199> --comprobar` devuelve 32 historias, 242 escenarios, 185 reglas, 10 pendientes con razón y 0 huecos. `pytest -q tests/aceptacion/pasos/test_matriz_cumplimiento_feature.py::test_cumplimiento_md_esta_al_dia_con_el_front_real` aprueba la comparación.
+- Lo que no debe hacer, cómo se probó: `git diff --check` termina sin fallas. El diff de la matriz solo cambia el conteo de BR-ACCESO-09.
+- Correcciones: se incorpora la fila que generó el guion con el Front en `643a89c`.
+- Cómo se reporta: PR Back #217.
+- Pendiente y siguiente paso: verificar `pruebas` para el nuevo SHA del PR.
+
 ### 2026-12-22 07:23 (Lima) · feat/abet-4-codigo-correo · Ajustes de QA al acceso por correo
 - Quién: Codex, por encargo del Gerente ABET.
 - Qué cambió: `app/codigo_acceso.py` usa la misma secuencia de consultas para los pedidos y los canjes erróneos. El INSERT y el UPDATE condicionales solo modifican filas cuando corresponde. La captura de errores de Resend incluye `http.client.HTTPException` y registra el evento y el tipo de excepción.
