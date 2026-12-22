@@ -3,9 +3,9 @@
 import json
 import re
 import secrets
-from unittest.mock import call
+from http.client import IncompleteRead
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 import pytest
 from fastapi.testclient import TestClient
@@ -39,36 +39,51 @@ def test_el_pedido_normaliza_y_envia_solo_el_codigo_al_proveedor(api):
 
     assert respuesta.status_code == 202 and respuesta.json() == PEDIDO
     assert "set-cookie" not in respuesta.headers
+    assert len(abierta.execute.call_args_list) == 4
     envio.assert_called_once()
     peticion = envio.call_args.args[0]
     assert peticion.full_url == "https://api.resend.com/emails"
     mensaje = json.loads(peticion.data)
     assert mensaje["from"] == REMITENTE and mensaje["to"] == [CORREO]
     codigo = re.search(r"\b[0-9]{6}\b", mensaje["text"])[0]
-    usuario, huella = abierta.execute.call_args.args[1]
-    assert usuario == 1 and re.fullmatch(r"[a-f0-9]{64}", huella) and codigo != huella
+    usuario, huella, guardar = abierta.execute.call_args.args[1]
+    assert usuario == 1 and guardar is True and re.fullmatch(r"[a-f0-9]{64}", huella) and codigo != huella
 
 
-@pytest.mark.parametrize("correo,filas", [(CORREO, [(1,), (3,)]), (CORREO, [None]), ("sin-arroba", []), ("a\x00@b.invalid", [])])
-def test_el_pedido_uniforme_no_envia_en_casos_excluidos(api, correo, filas):
+@pytest.mark.parametrize("correo,usuario,conteo", [
+    (CORREO, (1,), 3),
+    ("inactivo@example.invalid", None, 0),
+    (CORREO, None, 0),
+    ("sin-arroba", None, 0),
+    ("a\x00@b.invalid", None, 0),
+])
+def test_el_pedido_uniforme_usa_las_mismas_consultas_sin_guardar_ni_enviar(api, correo, usuario, conteo):
     cliente, abierta, envio = api
-    abierta.execute.return_value.fetchone.side_effect = filas
+    abierta.execute.return_value.fetchone.side_effect = [usuario, (conteo,)]
     respuesta = cliente.post("/api/sesion/codigo", json={"correo": correo})
 
     assert respuesta.status_code == 202 and respuesta.json() == PEDIDO
     assert "set-cookie" not in respuesta.headers
     envio.assert_not_called()
-    assert all("INSERT" not in llamada.args[0] for llamada in abierta.execute.call_args_list)
+    consultas = abierta.execute.call_args_list
+    assert len(consultas) == 4
+    assert [consulta.args[0] for consulta in consultas[1:]] == [
+        codigo_acceso._USUARIO, codigo_acceso._PEDIDOS, codigo_acceso._NUEVO,
+    ]
+    assert consultas[2].args[1] == (usuario[0] if usuario else 0,)
+    assert consultas[3].args[1][-1] is False
 
 
-def test_resend_rechaza_el_envio_sin_cambiar_el_202_ni_registrar_el_error(api, caplog):
+@pytest.mark.parametrize("falla", [TimeoutError("detalle privado del proveedor"),
+                                  IncompleteRead(b"detalle privado del proveedor")])
+def test_resend_rechaza_el_envio_sin_cambiar_el_202_ni_registrar_el_error(api, caplog, falla):
     cliente, abierta, envio = api
     abierta.execute.return_value.fetchone.side_effect = [(1,), (0,)]
-    envio.side_effect = TimeoutError("detalle privado del proveedor")
+    envio.side_effect = falla
     respuesta = cliente.post("/api/sesion/codigo", json={"correo": CORREO})
 
     assert respuesta.status_code == 202 and respuesta.json() == PEDIDO
-    assert "evento=resend_codigo" in caplog.text
+    assert f"evento=resend_codigo tipo={type(falla).__name__}" in caplog.text
     assert "detalle privado del proveedor" not in caplog.text and CORREO not in caplog.text
 
 
@@ -97,6 +112,7 @@ def test_el_canje_exige_una_sola_credencial_y_codigo_de_seis_digitos(api, creden
 
 @pytest.mark.parametrize("estado,detalle,incrementa", [
     ("desconocido", "Correo o contraseña incorrectos.", False),
+    ("sin_codigo", "Correo o contraseña incorrectos.", False),
     ("incorrecto", "Correo o contraseña incorrectos.", True),
     ("vencido", "El código venció. Pida uno nuevo.", False),
     ("usado", "El código ya se usó. Pida uno nuevo.", False),
@@ -107,14 +123,23 @@ def test_canje_fallido_respeta_mensaje_y_no_abre_sesion(api, estado, detalle, in
     secreto = cliente.app.state.ajustes.sesion_secreto
     huella = codigo_acceso._hash_codigo(secreto, 1, "012346" if estado == "incorrecto" else "012345")
     fila = (1, huella, estado == "usado", estado == "vencido", 5 if estado == "agotado" else 0)
-    abierta.execute.return_value.fetchone.side_effect = [None] if estado == "desconocido" else [(1, "PROFESOR"), fila]
+    usuario = None if estado == "desconocido" else (1, "PROFESOR")
+    abierta.execute.return_value.fetchone.side_effect = [
+        usuario, None if estado in {"desconocido", "sin_codigo"} else fila,
+    ]
 
     respuesta = cliente.post("/api/sesion", json={"correo": CORREO, "codigo": "012345"})
 
     assert respuesta.status_code == 401 and respuesta.json() == {"detail": detalle}
     assert "set-cookie" not in respuesta.headers
-    assert (call(codigo_acceso._FALLO, (1,)) in abierta.execute.call_args_list) is incrementa
-    assert all("INSERT" not in llamada.args[0] for llamada in abierta.execute.call_args_list)
+    consultas = abierta.execute.call_args_list
+    assert all("INSERT" not in consulta.args[0] for consulta in consultas)
+    if estado in {"desconocido", "sin_codigo", "incorrecto"}:
+        assert len(consultas) == 4
+        assert [consulta.args[0] for consulta in consultas[1:]] == [
+            codigo_acceso._USUARIO, codigo_acceso._ULTIMO, codigo_acceso._FALLO,
+        ]
+        assert consultas[-1].args[1] == (1 if incrementa else 0, incrementa)
 
 
 def test_canje_y_contrasena_comparten_cuerpo_y_atributos_de_cookies(api, monkeypatch):
