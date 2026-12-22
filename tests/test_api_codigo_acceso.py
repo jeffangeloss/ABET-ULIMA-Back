@@ -4,14 +4,16 @@ import json
 import re
 import secrets
 from http.client import IncompleteRead
+from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import MagicMock, call
+from urllib.error import HTTPError
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import codigo_acceso
-from app.configuracion import conexion
+from app.configuracion import REGISTRO, conexion
 from app.main import crear_app
 
 CORREO = "docente410@example.invalid"
@@ -43,6 +45,7 @@ def test_el_pedido_normaliza_y_envia_solo_el_codigo_al_proveedor(api):
     envio.assert_called_once()
     peticion = envio.call_args.args[0]
     assert peticion.full_url == "https://api.resend.com/emails"
+    assert peticion.get_header("User-agent") == "abet-ulima-back/0.23"
     mensaje = json.loads(peticion.data)
     assert mensaje["from"] == REMITENTE and mensaje["to"] == [CORREO]
     codigo = re.search(r"\b[0-9]{6}\b", mensaje["text"])[0]
@@ -76,15 +79,34 @@ def test_el_pedido_uniforme_usa_las_mismas_consultas_sin_guardar_ni_enviar(api, 
 
 @pytest.mark.parametrize("falla", [TimeoutError("detalle privado del proveedor"),
                                   IncompleteRead(b"detalle privado del proveedor")])
-def test_resend_rechaza_el_envio_sin_cambiar_el_202_ni_registrar_el_error(api, caplog, falla):
+def test_resend_registra_solo_el_tipo_de_las_otras_fallas(api, caplog, falla):
     cliente, abierta, envio = api
     abierta.execute.return_value.fetchone.side_effect = [(1,), (0,)]
     envio.side_effect = falla
     respuesta = cliente.post("/api/sesion/codigo", json={"correo": CORREO})
 
     assert respuesta.status_code == 202 and respuesta.json() == PEDIDO
-    assert f"evento=resend_codigo tipo={type(falla).__name__}" in caplog.text
-    assert "detalle privado del proveedor" not in caplog.text and CORREO not in caplog.text
+    assert [registro.getMessage() for registro in caplog.records if registro.name == REGISTRO.name] == [
+        f"evento=resend_codigo tipo={type(falla).__name__}",
+    ]
+
+
+@pytest.mark.parametrize("estado", [401, 403])
+def test_resend_registra_solo_evento_tipo_y_estado_http(api, caplog, monkeypatch, estado):
+    cliente, abierta, envio = api
+    abierta.execute.return_value.fetchone.side_effect = [(1,), (0,)]
+    monkeypatch.setattr(codigo_acceso.secrets, "randbelow", lambda _: 12345)
+    envio.side_effect = HTTPError(
+        "https://api.resend.com/emails", estado, "detalle privado del proveedor", {},
+        BytesIO(f"{CORREO} 012345 simulada".encode()),
+    )
+
+    respuesta = cliente.post("/api/sesion/codigo", json={"correo": CORREO})
+
+    assert respuesta.status_code == 202 and respuesta.json() == PEDIDO
+    assert [registro.getMessage() for registro in caplog.records if registro.name == REGISTRO.name] == [
+        f"evento=resend_codigo tipo=HTTPError estado={estado}",
+    ]
 
 
 def test_sin_configuracion_el_pedido_no_consume_el_limite(api, monkeypatch):
