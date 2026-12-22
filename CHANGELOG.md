@@ -8,6 +8,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
 
+### Corregido
+
+- El envío del código de acceso identifica al Back ante Resend con un `User-Agent` fijo. Si Resend responde con un error HTTP, el registro incluye el estado numérico junto al evento y al tipo de falla (ABET-4).
+
 ## [0.23.1] - 2026-12-21
 
 Esta versión incluye los cambios de 0.22.0 y 0.23.0, que nunca tuvieron tag. Incorpora «Trabajos de los alumnos», el registro de descargas y el nuevo formato de los Excel R-17 y R-18.

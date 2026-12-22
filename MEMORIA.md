@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-22
-- **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` 246abfc
+- **Rama de trabajo**: `fix/abet-4-user-agent-resend`, desde `origin/develop` 3901486
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: T083 incorpora el pedido y el canje por correo con Resend. El PR #208 incorporó Back 0.23.1 a `develop`.
-- **En curso**: PR Back #217 hacia `develop`, con 11 casos de aceptación de US-20 y los dos ajustes de QA. T085 registra el PR Front #199 y su check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar `pruebas` en el PR de ABET-4. QA valida la base desde Windows. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **Último cambio**: el envío del código identifica al Back ante Resend y agrega el estado al registro de errores HTTP (ABET-4). El PR #217 incorporó el pedido y el canje a `develop`. El PR #208 incorporó Back 0.23.1 a `develop`.
+- **En curso**: corrección del envío por Resend en el PR de ABET-4. T085 registra el PR Front #199 y su check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: verificar `pruebas` en el PR de la corrección. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). La entrega institucional de US-20 queda en T086.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 08:51 (Lima) · fix/abet-4-user-agent-resend · Identifica al Back ante Resend
+- Quién: Codex, por encargo de Backend ABET para el Gerente ABET. Sin subagentes.
+- Qué cambió: `app/codigo_acceso.py` envía `User-Agent: abet-ulima-back/0.23` y registra el estado numérico para `HTTPError`. `tests/test_api_codigo_acceso.py` comprueba la cabecera, los campos del registro y la respuesta 202 con Resend simulado.
+- Por qué: ABET-4, US-20 y BR-ACCESO-09. El gerente observó un 202 seguido de `HTTPError` en Preview a las 13:48 UTC. En su comparación con una clave ficticia, el agente de urllib recibió 403 con código 1010 y el agente del Back recibió 401 de Resend.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -m 'not base' tests/test_api_codigo_acceso.py tests/aceptacion/pasos/test_acceso_feature.py` dio 57 aprobadas. La solicitud lleva el agente fijo y los errores simulados 401 y 403 dejan su estado en el registro.
+- Lo que no debe hacer, cómo se probó: la misma corrida exige que el registro omita el cuerpo, el correo, el código y la clave. Ante un tiempo de espera o una lectura incompleta solo exige evento y tipo. En todos esos casos la API devuelve el mismo 202.
+- Correcciones: con el código anterior, `uv run --frozen --no-build pytest -q tests/test_api_codigo_acceso.py` dio 3 fallas y 21 aprobadas. Faltaban la cabecera y el estado en los dos errores HTTP simulados.
+- Cómo se reporta: PR de esta rama a `develop` y `CHANGELOG.md`. `bash scripts/preflight.sh --staged` pasó. `bash scripts/probar_preflight.sh` dio 96 casos correctos y 0 fallas. La revisión local del correo prohibido quedó pendiente por falta de huellas.
+- Pendiente y siguiente paso: verificar el check `pruebas` del PR. La entrega institucional queda en T086.
 
 ### 2026-12-22 07:32 (Lima) · feat/abet-4-codigo-correo · Regenera la matriz por US-20
 - Quién: Codex, por encargo del Gerente ABET.

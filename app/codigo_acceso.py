@@ -8,12 +8,13 @@ import re
 import secrets
 from http.client import HTTPException
 from typing import Any
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import psycopg
 
 from app import sesion
-from app.configuracion import registrar_falla
+from app.configuracion import REGISTRO, registrar_falla
 
 PEDIDO = "Si el correo está autorizado, recibirá un código en unos minutos."
 VENCIDO = "El código venció. Pida uno nuevo."
@@ -67,7 +68,7 @@ def solicitar(abierta: psycopg.Connection[Any], correo: str, secreto: str) -> st
 
 
 def enviar_codigo(clave: str, remitente: str, correo: str, codigo: str) -> None:
-    """Envía el mensaje después de responder y registra solo el tipo de una falla."""
+    """Envía el mensaje después de responder y registra el tipo y, si existe, el estado HTTP."""
     mensaje = {
         "from": remitente,
         "to": [correo],
@@ -76,11 +77,17 @@ def enviar_codigo(clave: str, remitente: str, correo: str, codigo: str) -> None:
     }
     peticion = Request(
         "https://api.resend.com/emails", method="POST", data=json.dumps(mensaje).encode(),
-        headers={"Authorization": f"Bearer {clave}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {clave}",
+            "Content-Type": "application/json",
+            "User-Agent": "abet-ulima-back/0.23",
+        },
     )
     try:
         with urlopen(peticion, timeout=5):
             pass
+    except HTTPError as falla:
+        REGISTRO.error("evento=resend_codigo tipo=HTTPError estado=%d", falla.code)
     except (HTTPException, OSError, ValueError) as falla:
         registrar_falla("resend_codigo", falla)
 
