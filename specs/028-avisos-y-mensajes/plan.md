@@ -4,7 +4,7 @@
 
 ## Summary
 
-La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que ella fija, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día por consulta periódica y avisa en la misma campana. Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
+La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que ella fija, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día por consulta periódica y avisa en la misma campana y en P13. La misma conversación se abre junto a la sección y en la fila de P7. Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
 
 ## Technical Context
 
@@ -12,7 +12,7 @@ La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya ca
 - **Front**: React 19 con Vite y TypeScript, Vitest y Playwright. Sin dependencias nuevas.
 - **Archivos del Back, entrega 1**: `db/migration/V1_25__avisos.sql`, `db/plataforma/neon/crear_rol_app.sql`, `db/pruebas/pruebas.sql` y `db/plataforma/neon/controles_neon.sql` (Q29), `db/pruebas/correr_pruebas.sh`, `db/herramientas/respaldar_neon.sh`, `abet_carga/avisos.py` y `app/rutas/avisos.py` (nuevos), `app/main.py`, `tests/rutas_registradas.py`, `tests/test_base_desechable.py`, `tests/cargas_de_prueba.py` y los pasos de `tests/aceptacion/pasos/`.
 - **Archivos del Back, entrega 2**: `db/migration/V1_26__mensajes.sql`, `crear_rol_app.sql`, `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh` (Q30), `app/permisos.py`, `app/rutas/mensajes.py` (nuevo), `app/rutas/avisos.py` y sus pruebas.
-- **Archivos del Front**: la cabecera, el panel nuevo, `src/pantallas/MiSiguientePaso.tsx`, `e2e/humo_025.spec.ts`, `src/servicios/api.ts` y `tipos.ts`, `src/pantallas/Avance.tsx`, y en la entrega 2 `src/pantallas/Mensajes.tsx`, `src/App.tsx` y el menú. `src/servicios/pendientes.ts` se usa sin cambiar su regla.
+- **Archivos del Front**: la cabecera, el panel nuevo, `src/pantallas/MiSiguientePaso.tsx`, `e2e/humo_025.spec.ts`, `src/servicios/api.ts` y `tipos.ts`, `src/pantallas/Avance.tsx`, y en la entrega 2 `src/pantallas/Mensajes.tsx`, la conversación como un componente que usan `Mensajes.tsx`, `Avance.tsx`, P3 y P4, `src/App.tsx` y el menú. `src/servicios/pendientes.ts` se usa sin cambiar su regla.
 
 ## Constitution Check
 
@@ -122,7 +122,7 @@ Notas.
 - Los 403 de las rutas 36 a 38 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso o de la conversación, 422 del cuerpo, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403.
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
-- Con `hay_mas` en una consulta con `desde`, P15 pide el resto enseguida.
+- Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
 - Un cuerpo de otra forma responde el 422 genérico de `app/main.py`, sin repetir la entrada.
 - Una cuenta que es docente y coordinación en cursos distintos elige el lado por el campo `profesor`. Sin él actúa como docente y con él como coordinación.
@@ -133,9 +133,10 @@ Notas.
 
 | Pantalla | Entrega 1 | Entrega 2 |
 | --- | --- | --- |
-| Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel, y la línea de lo vencido salvo en P13 | El contador suma conversaciones y el panel las lista |
-| P7 | Recordatorio por sección y a todas, lectura, filtro y fecha límite, solo para la coordinación del curso | Nada |
-| P13 | La fecha límite y el recordatorio, debajo del botón de su documento | Nada |
+| Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel, y la línea de lo vencido salvo en P13 | El contador suma conversaciones y el panel dice con quién es cada una |
+| P7 | Recordatorio por sección y a todas, lectura, filtro y fecha límite, solo para la coordinación del curso | La conversación con cada docente, dentro de su fila |
+| P3 y P4 | Solo la cabecera | La conversación con la coordinación, para el docente de la sección |
+| P13 | La fecha límite y el recordatorio, debajo del botón de su documento | La tarjeta «Mensajes nuevos», al final |
 | P15 «Mensajes» | No existe | Nueva, con su entrada en el menú |
 | P1 y P11 | Nada | Nada |
 
@@ -169,11 +170,14 @@ Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya rec
 | R28-020 | 409 de la ruta 41 | «El docente ya no dicta este curso en el periodo.», «El curso no tiene coordinación en este periodo.», «La conversación es de un periodo anterior y solo se puede leer.» y «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» |
 | R28-021 | 429 de la ruta 41 | «Envió muchos mensajes seguidos. Espere un minuto.» |
 | R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |
-| R28-023 | Panel, mensajes | «Tiene {n} conversaciones con mensajes sin leer.», «Tiene 1 conversación con mensajes sin leer.» y «Abrir Mensajes» |
+| R28-023 | Panel y P13, si la ruta 39 falla o todavía no responde | «Tiene {n} conversaciones con mensajes sin leer.», «Tiene 1 conversación con mensajes sin leer.» y «Abrir Mensajes» |
 | R28-024 | P7, resultado del envío | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» si dicta más de uno, y «Se envió a {e} de {n} secciones.» si alguna se omitió |
 | R28-025 | P7, fecha vencida | «La fecha límite del curso venció. Los docentes todavía pueden registrar.», junto a la fecha |
 | R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del curso venció el {fecha}.» y «Ir al paso vencido de la sección {numero}». Con otros por vencer suma «Otro vence el {fecha}, el de la sección {numero}.» o «Otros {n} pasos vencen pronto.» Con varios vencidos dice «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
 | R28-027 | P7, filtro | «Mostrar secciones» como leyenda oculta, «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |
+| R28-028 | Panel y P13, línea por conversación | «{contraparte}, {n} mensajes sin leer» y «{contraparte}, 1 mensaje sin leer», con la contraparte de R28-016. A la coordinación se le suma «curso {codigo}» después de la contraparte |
+| R28-029 | P13, tarjeta | «Mensajes nuevos» |
+| R28-030 | P3, P4 y P7, conversación | «Escribir a la coordinación del curso», «Escribir a {nombre}» y, sin nombre, «Escribir al docente de la sección {numero}» o «Escribir al docente {k} de la sección {numero}», y «Cerrar la conversación» |
 
 ## Costo de la consulta periódica
 
@@ -183,15 +187,17 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 tienen u
 | --- | --- | --- |
 | Ruta 40 por reloj, cada 30 segundos | 20 × 22 × 120 | 52 800 |
 | Ruta 34, al llegar, al volver, al abrir el panel y tras una escritura | 60 × 22 × 15 | 19 800 |
-| Abrir P15 (rutas 39, 40 y 42), 4 veces al día | 20 × 22 × 4 × 3 | 5 280 |
+| Abrir una conversación en cualquier lugar (rutas 39, 40 y 42), 4 veces al día | 20 × 22 × 4 × 3 | 5 280 |
+| Ruta 39 en el panel y en P13 con mensajes sin leer, 5 veces al día | 20 × 22 × 5 | 2 200 |
+| Ruta 39 al abrir P3, P4 o P7, 4 veces al día | 60 × 22 × 4 | 5 280 |
 | Enviar 10 mensajes al día (rutas 41 y 40) | 20 × 22 × 10 × 2 | 8 800 |
 | Marcar leídos los que llegan (rutas 42 y 34) | 20 × 22 × 10 × 2 | 8 800 |
-| **Total** | | **95 480** |
+| **Total** | | **102 960** |
 
-- **Invocaciones.** Vercel Hobby incluye 1 millón al mes ([plan Hobby](https://vercel.com/docs/plans/hobby)). El total usa cerca del 10 %. Dos pestañas con la conversación abierta doblan la primera fila.
-- **CPU.** El mismo plan incluye 4 horas de CPU activa para todo el Back. Repartidas solo entre estas peticiones dan 0,15 segundos a cada una, y las demás rutas usan las mismas horas.
+- **Invocaciones.** Vercel Hobby incluye 1 millón al mes ([plan Hobby](https://vercel.com/docs/plans/hobby)). El total usa cerca del 10 %. Una pestaña tiene como máximo una conversación abierta, y dos pestañas con la conversación abierta doblan la primera fila.
+- **CPU.** El mismo plan incluye 4 horas de CPU activa para todo el Back. Repartidas solo entre estas peticiones dan 0,14 segundos a cada una, y las demás rutas usan las mismas horas.
 - **Base.** Neon Free incluye 100 horas de cómputo (CU-h) por proyecto al mes y suspende la base tras 5 minutos sin uso ([planes](https://neon.com/docs/introduction/plans)). Una consulta cada 30 segundos impide esa suspensión. Con 0,25 CU, 8 horas seguidas por 22 días usan 44 CU-h.
-- **Presupuesto que mide T989.** Con el supuesto de la tabla, la spec 028 usa como máximo 1 hora de CPU al mes, que son 0,038 segundos por petición, y el proyecto entero de Neon no pasa de 60 CU-h. Si la medida no cabe, P15 se publica sin la consulta por reloj y se pone al día al abrir, al volver a la pestaña, al enviar y con «Actualizar».
+- **Presupuesto que mide T989.** Con el supuesto de la tabla, la spec 028 usa como máximo 1 hora de CPU al mes, que son 0,035 segundos por petición, y el proyecto entero de Neon no pasa de 60 CU-h. Si la medida no cabe, la conversación se publica sin la consulta por reloj y se pone al día al abrir, al volver a la pestaña, al enviar y con «Actualizar».
 - Las cifras de los planes salen de una búsqueda del 2026-12-23 y no de las cuentas. `db/README.md` dice que Neon usa el plan gratuito, y T989 comprueba los dos planes.
 
 ## Phases

@@ -96,3 +96,16 @@ Característica: Solo sus dos partes leen una conversación
     Dado una cuenta COORDINADOR de otro curso con una fila de docente en la 902
     Cuando esa cuenta pide las rutas 39 y 40 del curso 999001
     Entonces la lista no trae el curso y la ruta 40 responde 403
+
+  @spec028 @corte2 @US-392
+  Esquema del escenario: Ninguna ruta del chat dice al docente quién es la coordinación
+    Dado coordinacion.curso con un nombre inventado y un mensaje suyo sin leer
+    Cuando profesor.902 pide la ruta <ruta>
+    Entonces la respuesta no trae el nombre, el correo ni el identificador de cuenta de la coordinación
+
+    Ejemplos:
+      | ruta |
+      | 34   |
+      | 39   |
+      | 40   |
+      | 41   |

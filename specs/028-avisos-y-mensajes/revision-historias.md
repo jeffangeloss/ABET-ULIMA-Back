@@ -128,8 +128,10 @@ El 2026-12-23 el Gerente ABET pide pasar a la spec la sección 9 de la especific
 | Filtro de secciones | Entra. FR-371 y R28-027, con «Todas» en lugar de «Todos», porque cuenta secciones |
 | Menú con «{n} pendientes» | Ya existe como R25-038 y no cambia |
 | Botones de dos líneas | Entra en «Pantallas que tocan» de `plan.md` |
-| Aviso «{n} mensajes sin leer en la conversación con {contraparte}» | No entra. La ruta 34 da solo cuántas conversaciones, sin decir con quién (C09 y US-396). Queda R28-023 |
-| «Otros {n} pasos sin fecha cercana» y la tarjeta «Mensajes nuevos» en P13 | No entran. Reordenan y agrandan P13, y B01 fija que su orden no cambia. Esperan una decisión del Gerente ABET |
+| Aviso de mensajes con su contraparte | Entra en la tercera versión, decisión del Gerente ABET. La ruta 34 no cambia y C09 sigue cerrado, porque la contraparte sale de la ruta 39. FR-387 y R28-028, que empieza por la contraparte para que cada línea se distinga |
+| Tarjeta «Mensajes nuevos» en P13 | Entra en la tercera versión, al final y sin mover los pasos ni el botón principal. FR-387, R28-029 y la segunda enmienda de FR-282. Lleva a P15 y no abre la conversación dentro |
+| «Otros {n} pasos sin fecha cercana» | No entra. P13 conserva su lista y su orden |
 | La fecha y el recordatorio sobre el botón de P13 | No entra. Van debajo, porque el botón ya termina en 812,3 px (SC-182) |
 | Fechas como «11 de enero» | No entra. El contrato del Front las escribe 30/12/2026 |
-| La conversación dentro de P7, de la sección y del panel | No entra. La entrega 2 tiene una sola pantalla, P15 |
+| La conversación en la sección y en la fila de P7 | Entra en la tercera versión, con el componente y las rutas de P15 y una sola abierta a la vez. FR-386 y R28-030 |
+| La conversación dentro del panel | No entra. El panel lleva a P15 |

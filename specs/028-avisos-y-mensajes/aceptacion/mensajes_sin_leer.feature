@@ -23,11 +23,45 @@ Característica: Los mensajes sin leer suman en la campana
     Entonces sin_leer no sube por su propio mensaje
 
   @spec028 @corte2 @US-396 @delegado_a_vitest
-  Escenario: El panel lleva a «Mensajes» sin mostrar ningún mensaje
-    Dado dos conversaciones con mensajes sin leer
-    Cuando la cuenta abre el panel
-    Entonces el panel dice «Tiene 2 conversaciones con mensajes sin leer.» y su botón abre «Mensajes»
-    Y no trae el texto de ningún mensaje ni con quién es
+  Esquema del escenario: El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»
+    Dado <cuenta> con una conversación que tiene 2 mensajes sin leer y otra sin ninguno
+    Cuando abre el panel y pulsa la línea de mensajes
+    Entonces la única línea de mensajes dice «<linea>» y abre «Mensajes» con esa conversación
+    Y el panel no trae el texto de ningún mensaje y la dirección no lleva ningún identificador de cuenta
+
+    Ejemplos:
+      | cuenta             | linea                                                        |
+      | profesor.902       | Coordinación del curso 999001, 2 mensajes sin leer           |
+      | coordinacion.curso | Docente de la sección 902, curso 999001, 2 mensajes sin leer |
+
+  @spec028 @corte2 @US-396 @delegado_a_vitest
+  Esquema del escenario: Si la lista de conversaciones falla se dice solo cuántas son
+    Dado dos conversaciones con mensajes sin leer y la ruta 39 simulada que responde 500
+    Cuando la cuenta abre <lugar>
+    Entonces se lee «Tiene 2 conversaciones con mensajes sin leer.» con «Abrir Mensajes» y sin un mensaje de error
+
+    Ejemplos:
+      | lugar               |
+      | el panel            |
+      | «Mi siguiente paso» |
+
+  @spec028 @corte2 @US-396 @delegado_a_vitest
+  Esquema del escenario: Sin conversaciones sin leer no se pide la lista ni sale la tarjeta
+    Dado la ruta 34 simulada que <respuesta>
+    Cuando la cuenta abre «Mi siguiente paso» y después el panel
+    Entonces no sale ninguna petición a la ruta 39 y no se lee «Mensajes nuevos»
+
+    Ejemplos:
+      | respuesta                         |
+      | trae conversaciones_sin_leer en 0 |
+      | responde 500                      |
+
+  @spec028 @corte2 @US-396 @delegado_a_vitest
+  Escenario: La tarjeta «Mensajes nuevos» va al final de «Mi siguiente paso»
+    Dado dos documentos pendientes y una conversación con un mensaje sin leer
+    Cuando la cuenta abre «Mi siguiente paso»
+    Entonces la tarjeta sale después de los pasos, con una línea que abre esa conversación en «Mensajes»
+    Y los pasos, su orden, la marca «Ahora», el botón principal y el conteo del menú son los mismos que sin ella
 
   @spec028 @corte2 @US-396
   Escenario: Abrir la conversación la marca leída hasta el último mensaje visto

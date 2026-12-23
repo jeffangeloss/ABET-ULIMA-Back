@@ -41,7 +41,7 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Entonces su botón está deshabilitado y dice cuándo se puede enviar otro
 
   @spec028 @corte1 @US-388
-  Escenario: P7 no nombra a los docentes ni muestra correos
+  Escenario: La ruta 36 no nombra a los docentes ni trae correos
     Dado la 902 con un recordatorio leído
     Cuando coordinacion.curso pide la ruta 36
     Entonces la respuesta trae solo las claves de su lista cerrada

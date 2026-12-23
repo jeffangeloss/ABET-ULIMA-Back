@@ -44,8 +44,8 @@
 ### Contrato
 
 - [ ] T980 [Jefferson] Respuesta de la carrera a D-131 o autorización escrita para publicar con el valor provisional (SC-186)
-- [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) y los textos R28-015 a R28-023 [US-392..US-398]
-- [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y la página de P15 en el sistema de diseño [US-394..US-396]
+- [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398]
+- [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396]
 
 ### Base y Back
 
@@ -57,15 +57,15 @@
 
 ### Front
 
-- [ ] T990 [Front] P15 con su entrada en el menú, la lista, la conversación, el campo y el aviso fijo [US-394] [US-397]
+- [ ] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez [US-394] [US-397]
 - [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas [US-395]
-- [ ] T992 [Front] Conversaciones sin leer en la campana y en el panel [US-396]
+- [ ] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39 y su falla [US-396]
 - [ ] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397]
 
 ### Humo y cierre
 
-- [ ] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos [US-392..US-398]
-- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, y comprobación del plan de las dos cuentas. Si no cabe, P15 sale sin la consulta por reloj (J-222)
+- [ ] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos, la conversación en P4 y en P7 a 375 y 1100 px, y `humo_025.spec.ts` con la tarjeta «Mensajes nuevos» [US-392..US-398]
+- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222)
 - [ ] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES
 - [ ] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar
 

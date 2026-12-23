@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-23
 - **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, desde `origin/develop` `2d6f67b`, que incluye el PR #222.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 156 escenarios, plan y tareas. La segunda versión atiende la revisión de Backend ABET y recoge los textos de la maqueta final de UX/UI ABET. Nada se programa hasta su aprobación.
+- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 165 escenarios, plan y tareas. La tercera versión abre la conversación también en la sección y en P7, y dice en el panel y en P13 con quién es cada mensaje sin leer. Nada se programa hasta su aprobación.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 espera la aprobación de Jefferson (T977) y la respuesta de la carrera a D-131 (conservación de los mensajes) y D-132 (quién fija la fecha límite).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 12:20 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Tercera versión de la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: solo la entrega 2. FR-386 abre la conversación en P3, P4 y la fila de P7, una a la vez. FR-387 muestra la contraparte en el panel y en la tarjeta «Mensajes nuevos» de P13, con la ruta 39. Suman AD-509, R28-028 a R28-030, la segunda enmienda de FR-282 y SC-158, las tareas y el costo, que pasa a 102 960 peticiones al mes. Sin código, sin migraciones y sin tocar bases.
+- Por qué: decisiones del Gerente ABET sobre la maqueta de UX/UI ABET (ABET-18). Las historias siguen siendo 15 y las rutas no cambian.
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 165 escenarios (86 y 79). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos piden que el docente no reciba el nombre de la coordinación en las rutas 34, 39, 40 y 41 ni lo lea en ninguno de los lugares nuevos.
+- Correcciones: el escenario «P7 no nombra a los docentes» pasa a hablar de la ruta 36, porque en la entrega 2 el botón de P7 sí nombra al docente ante la coordinación de su curso (J-224).
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977), D-131 y D-132 de la carrera. El costo es un supuesto hasta T989, y el lugar de la tarjeta de P13 se mide en T988.
 
 ### 2026-12-23 11:49 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Textos de la maqueta final en la spec 028
 - Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La maqueta es de UX/UI ABET.

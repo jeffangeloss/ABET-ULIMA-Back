@@ -23,10 +23,11 @@ Característica: La conversación abierta se pone al día sola
     Entonces no sale ninguna consulta más a la ruta 40
 
     Ejemplos:
-      | situacion                    |
-      | la pestaña queda oculta      |
-      | la cuenta va a otra pantalla |
-      | la sesión vence con un 401   |
+      | situacion                        |
+      | la pestaña queda oculta          |
+      | la cuenta va a otra pantalla     |
+      | la cuenta cierra la conversación |
+      | la sesión vence con un 401       |
 
   @spec028 @corte2 @US-395 @delegado_a_vitest
   Escenario: Tras 5 minutos sin actividad la consulta se pausa y lo dice

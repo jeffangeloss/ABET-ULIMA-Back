@@ -4,7 +4,7 @@
 # Spec en specs/028-avisos-y-mensajes/spec.md. Todos los datos son inventados.
 
 Característica: La pantalla «Mensajes»
-  Como coordinación o como profesor del curso, quiero ver mis conversaciones y escribir en una sola pantalla, para seguir el hilo de cada una.
+  Como coordinación o como profesor del curso, quiero ver mis conversaciones y escribir en una sola pantalla o junto al documento del que hablo, para seguir el hilo de cada una.
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
   Esquema del escenario: Cada cuenta ve sus conversaciones con el nombre que le corresponde
@@ -99,3 +99,54 @@ Característica: La pantalla «Mensajes»
     Dado una petición de la conversación con profesor.902 que todavía no responde
     Cuando la coordinación abre la de profesor.903 y después llega esa respuesta
     Entonces la pantalla muestra solo la conversación con profesor.903
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: La conversación se abre también en la sección y en P7
+    Dado la sesión de <cuenta> en <lugar>
+    Cuando pulsa «<boton>»
+    Entonces la conversación se abre en esa misma pantalla, con el aviso de privacidad, el campo y los mismos textos de «Mensajes»
+    Y antes de pulsarlo no sale ninguna petición a la ruta 40
+
+    Ejemplos:
+      | cuenta             | lugar                           | boton                                 |
+      | profesor.902       | Subir export de la 902          | Escribir a la coordinación del curso  |
+      | profesor.902       | Resultado de la carga de la 902 | Escribir a la coordinación del curso  |
+      | coordinacion.curso | la fila de la 903 en P7         | Escribir al docente de la sección 903 |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: Solo una conversación está abierta a la vez
+    Dado P7 con la conversación de la 902 abierta y el reloj simulado
+    Cuando la coordinación abre la de la 903 y pasan 60 segundos
+    Entonces la de la 902 se cierra y las consultas por reloj a la ruta 40 son solo las 2 de la 903
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: La conversación no se ofrece a quien no es parte
+    Cuando <cuenta> abre <lugar>
+    Entonces la pantalla se dibuja completa y no trae ningún botón para escribir
+
+    Ejemplos:
+      | cuenta             | lugar                                            |
+      | direccion.amb      | P7 con el curso 999001                           |
+      | coordinacion.curso | el resultado de la carga de la 903, que no dicta |
+      | profesor.902       | el resultado de una carga de un periodo anterior |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: Una sección con dos docentes trae un botón por docente en P7
+    Dado la 903 con un docente con nombre inventado y otro sin nombre
+    Cuando coordinacion.curso abre P7
+    Entonces la fila de la 903 trae un botón por docente y sus textos los distinguen
+    Y no muestra ningún correo ni identificador de cuenta
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: El docente no ve el nombre de la coordinación en ningún lugar
+    Dado la ruta 39 simulada que por error agrega un nombre inventado de la coordinación
+    Cuando profesor.902, con un mensaje sin leer, abre <lugar>
+    Entonces se lee «Coordinación del curso 999001» y no se lee ese nombre ni un correo
+
+    Ejemplos:
+      | lugar                                       |
+      | «Mensajes»                                  |
+      | el panel de avisos                          |
+      | la tarjeta «Mensajes nuevos»                |
+      | la conversación en Subir export             |
+      | la conversación en el resultado de la carga |

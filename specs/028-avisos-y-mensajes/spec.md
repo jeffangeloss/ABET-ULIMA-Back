@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/028-ABET-17-avisos-y-mensajes` del Back (spec). La implementación va en `feat/028-avisos` y después en `feat/028-mensajes`, cada una con el mismo nombre en los dos repos, porque la CI del Back clona la rama del Front que se llama igual (AD-468 de la spec 027)
 **Created**: 2026-12-23
-**Status**: Borrador para aprobación, segunda versión del 2026-12-23, corregida con la revisión de Backend ABET (`revision-historias.md`). Nada se programa hasta que Jefferson la apruebe, y cada entrega se aprueba y se publica por separado.
+**Status**: Borrador para aprobación, tercera versión del 2026-12-23, corregida con la revisión de Backend ABET y conciliada con la maqueta de UX/UI ABET (`revision-historias.md`). Nada se programa hasta que Jefferson la apruebe, y cada entrega se aprueba y se publica por separado.
 **Input**: Jefferson, el 2026-12-23, «Seria interesante colocar un panel de notificaciones o alertas de recordatorio para los profesores. Asimismo, tambien sería interesante habilitar un chat entre el coordinador y cada uno de sus profesores.» El alcance propuesto por el Gerente ABET (ABET-17 y ABET-18) reparte el pedido en dos entregas.
 
 ## Épica
@@ -13,7 +13,7 @@
 
 Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid`, códigos de estudiante de 99000000 a 99999999 y asignaturas que empiezan en 999. El mundo común es el curso 999001 de 2026-2, con las secciones 901, 902 y 903, sus docentes `profesor.901`, `profesor.902` y `profesor.903`, la coordinación `coordinacion.curso` y la coordinación de la carrera `direccion.amb`. Se arma sobre `mundo_022` de `tests/cargas_de_prueba.py:769`.
 
-Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-384 y los criterios de éxito SC-178 a SC-186. Las decisiones de la carrera siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
+Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-387 y los criterios de éxito SC-178 a SC-186. Las decisiones de la carrera siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
 
 Siglas y términos. Las de las specs 001 a 027 valen aquí. Un aviso es una línea del panel. Un aviso de estado sale de lo que falta y no se guarda. Un recordatorio es el aviso que envía la coordinación del curso y sí se guarda. Una sección pendiente es la que espera un paso de su docente que la coordinación ya puede ver, y es enviable si además tiene otro docente activo y no se recordó hoy (AD-496). La coordinación del curso es la cuenta COORDINADOR activa con la fila de la asignatura en `acceso.coordinacion_alcance`, la misma de `puede_analizar_curso()`. La coordinación de la carrera, que tiene el Director, no lo es. Un docente del curso es la cuenta que `secciones_donde_sube()` acepta en alguna de sus secciones (AD-505). Una conversación es el hilo de un curso, un periodo y un docente.
 
@@ -24,7 +24,7 @@ Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (
 | Entrega | Encargo | Historias | Qué deja funcionando |
 | --- | --- | --- | --- |
 | 1, avisos | ABET-17 | US-384 a US-391 | Campana, panel, recordatorio con su lectura y fecha límite por curso |
-| 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», consulta periódica y mensajes sin leer en la campana |
+| 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», la misma conversación en la sección y en P7, consulta periódica y mensajes sin leer en la campana y en P13 |
 | 3, correo | Sin encargo | Ninguna en esta spec | El recordatorio por correo, después de US-20 en Production, J-04 y D-47 |
 
 La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta 34 de la entrega 1.
@@ -37,9 +37,10 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 | `app/permisos.py` | Una función nueva `parte_de_la_conversacion()` (AD-505) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
 | Rutas del Back | De la 34 a la 42 | Las rutas 1 a 33, también la 17, que sigue sin nombres, correos ni recordatorios |
 | Cabecera del Front | La campana con su contador y su panel, y la línea de lo vencido debajo | El conteo de «Mi siguiente paso» en el menú (FR-289 de la spec 025) |
-| P13 «Mi siguiente paso» | La fecha límite y el recordatorio del R-17, debajo del botón de su documento, con una enmienda fechada de FR-282 y SC-158 de la spec 025 | Sus pasos, su orden, sus botones, su marca «Ahora» y el conteo del menú |
-| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite | La vista de la coordinación de la carrera, las etapas, el conteo y los .zip |
-| P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú | P1 a P14 |
+| P13 «Mi siguiente paso» | La fecha límite y el recordatorio del R-17, debajo del botón de su documento, y en la entrega 2 la tarjeta «Mensajes nuevos» al final, con enmiendas fechadas de FR-282 y SC-158 de la spec 025 | Sus pasos, su orden, sus botones, su marca «Ahora» y el conteo del menú |
+| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite, y en la entrega 2 la conversación con cada docente dentro de su fila | La vista de la coordinación de la carrera, las etapas, el conteo y los .zip |
+| P3 y P4 de una sección | En la entrega 2, el docente abre ahí la conversación con la coordinación | La carga, el análisis, la declaración y la descarga |
+| P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú | Las demás pantallas |
 | Carga y declaración | Nada. La fecha límite solo recuerda | Todas sus reglas |
 | Respaldo | `ACCESO_SIN_DATOS` suma las tres tablas de V1_26, y se publica con la entrega 1, antes de que existan | El resto del guion |
 
@@ -53,10 +54,11 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 - Q: ¿Cuál es el límite de envíos? → A: Un recordatorio por sección y día de Lima, garantizado por un índice único y no solo por la API (J-219 y AD-497).
 - Q: ¿Quién puede enviar y fijar la fecha? → A: Solo la coordinación del curso, con `puede_analizar_curso()`. La coordinación de la carrera ve P7 sin esos controles. Quién fija la fecha es D-132.
 - Q: ¿Dónde se ven la fecha límite y el recordatorio? → A: En el panel, en P13 y en P7 (decisión del Gerente ABET sobre B01). P13 los escribe debajo del botón del documento, para que ese botón no baje, y solo en los pasos 1 a 3 del R-17.
-- Q: ¿Cómo se nombra a cada parte del chat sin correos? → A: La coordinación ve el nombre del docente, que la ruta 28 ya le da, y si no hay nombre ve «Docente de la sección 903». El docente ve «Coordinación del curso 999001», sin nombre, porque ninguna pantalla se lo muestra hoy (J-224).
+- Q: ¿Cómo se nombra a cada parte del chat sin correos? → A: La coordinación ve el nombre del docente, que la ruta 28 ya le da, y si no hay nombre ve «Docente de la sección 903». El docente ve «Coordinación del curso 999001», sin nombre, porque ninguna pantalla se lo muestra hoy (J-224). Vale igual en el panel, en P13, en la sección y en P7.
 - Q: ¿Qué pasa si la asignación cambia mientras alguien escribe? → A: El permiso se comprueba dentro de la misma transacción que escribe. Un cambio de asignación confirmado después de esa comprobación cuenta como posterior, la escritura vale y el acceso termina en la petición siguiente. La aplicación no coordina bloqueos con las operaciones administrativas (AD-507).
 - Q: ¿Quién hereda la conversación? → A: La coordinación nueva del curso, porque el tema es el registro del curso. El docente nuevo no hereda la del anterior. La coordinación nueva empieza con ese historial como leído. La pantalla avisa de la herencia antes de escribir (J-223).
 - Q: ¿El filtro garantiza que no haya datos de estudiantes en un mensaje? → A: No. Reconoce 8 cifras seguidas y formas de correo. Un nombre, una nota o un código escrito de otra forma pasan, y ese riesgo se presenta a la carrera junto con D-131.
+- Q: ¿Dónde se abre una conversación? → A: En P15, en P3 y P4 de la sección para su docente, y en la fila de P7 para la coordinación del curso (decisión del Gerente ABET). El panel y P13 solo llevan a P15.
 - Q: ¿Por qué consulta periódica y no una conexión abierta? → A: Vercel admite hoy conexiones abiertas en sus funciones, pero repartir un mensaje entre dos instancias pide un canal común que el sistema no tiene. Con pocas conversaciones a la vez, una consulta cada 30 segundos cuesta poco y no suma infraestructura (AD-502 y «Costo» de `plan.md`).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -139,7 +141,7 @@ Como coordinación del curso, quiero enviar el recordatorio donde veo lo que fal
 
 **Pantalla**: P7, «Avance del registro del curso».
 
-**Acceptance Scenarios** (`recordar_desde_p7.feature`): P7 ofrece el recordatorio solo donde se puede enviar; enviar a todas pide confirmar cuántas secciones lo reciben; P7 dice si se leyó el último recordatorio; con el recordatorio de hoy el botón explica la espera; P7 no nombra a los docentes ni muestra correos; el estado de los recordatorios es solo de la coordinación del curso; la carrera ve P7 sin los controles del recordatorio; P7 no ofrece recordar una sección sin docente a quien enviarlo; P7 dice qué secciones no recibieron el recordatorio; el envío a una sola sección sale con un clic; P7 dice en pasado a quién se envió el recordatorio; el filtro de P7 muestra solo las secciones elegidas.
+**Acceptance Scenarios** (`recordar_desde_p7.feature`): P7 ofrece el recordatorio solo donde se puede enviar; enviar a todas pide confirmar cuántas secciones lo reciben; P7 dice si se leyó el último recordatorio; con el recordatorio de hoy el botón explica la espera; la ruta 36 no nombra a los docentes ni trae correos; el estado de los recordatorios es solo de la coordinación del curso; la carrera ve P7 sin los controles del recordatorio; P7 no ofrece recordar una sección sin docente a quien enviarlo; P7 dice qué secciones no recibieron el recordatorio; el envío a una sola sección sale con un clic; P7 dice en pasado a quién se envió el recordatorio; el filtro de P7 muestra solo las secciones elegidas.
 
 ---
 
@@ -205,7 +207,7 @@ Como profesor, quiero que lo que converso con la coordinación de mi curso lo le
 
 **Pantalla**: ninguna. Las rutas 39 y 40, que usa P15.
 
-**Acceptance Scenarios** (`leer_la_conversacion.feature`): cada parte lee los mismos mensajes en orden; nadie más lee la conversación; una conversación ajena y una que no existe responden lo mismo; el Director que dicta una sección lee solo su propia conversación; la coordinación que dicta en su curso no conversa consigo misma; la lista de la coordinación trae a cada docente de su curso una vez; la lista nombra al docente solo ante la coordinación y nunca con su correo; una pareja sin mensajes abre una conversación vacía; los mensajes llegan de 50 en 50; una fila docente fuera del alcance de la coordinación no abre conversaciones.
+**Acceptance Scenarios** (`leer_la_conversacion.feature`): cada parte lee los mismos mensajes en orden; nadie más lee la conversación; una conversación ajena y una que no existe responden lo mismo; el Director que dicta una sección lee solo su propia conversación; la coordinación que dicta en su curso no conversa consigo misma; la lista de la coordinación trae a cada docente de su curso una vez; la lista nombra al docente solo ante la coordinación y nunca con su correo; una pareja sin mensajes abre una conversación vacía; los mensajes llegan de 50 en 50; una fila docente fuera del alcance de la coordinación no abre conversaciones; ninguna ruta del chat dice al docente quién es la coordinación.
 
 ---
 
@@ -227,7 +229,7 @@ Como coordinación o como profesor del curso, quiero escribir a la otra parte de
 
 ### US-394: La pantalla «Mensajes» (Priority: P1)
 
-Como coordinación o como profesor del curso, quiero ver mis conversaciones y escribir en una sola pantalla, para seguir el hilo de cada una.
+Como coordinación o como profesor del curso, quiero ver mis conversaciones y escribir en una sola pantalla o junto al documento del que hablo, para seguir el hilo de cada una.
 
 **Why this priority**: Sin pantalla las rutas no sirven a nadie.
 
@@ -235,9 +237,9 @@ Como coordinación o como profesor del curso, quiero ver mis conversaciones y es
 
 **Base**: ninguna propia. Las rutas 39 a 42.
 
-**Pantalla**: P15 «Mensajes», en `#/mensajes`.
+**Pantalla**: P15 «Mensajes», en `#/mensajes`, P3 y P4 de la sección para el docente y la fila de P7 para la coordinación del curso.
 
-**Acceptance Scenarios** (`pantalla_mensajes.feature`): cada cuenta ve sus conversaciones con el nombre que le corresponde; el aviso de privacidad está siempre a la vista junto al campo; un mensaje rechazado conserva el texto en el campo; el texto se muestra como texto; el navegador no guarda los mensajes durante la sesión ni al cerrarla; una cuenta sin conversaciones posibles no ve la entrada del menú; el recorrido completo del chat funciona en teléfono y en computadora; «Ver mensajes anteriores» suma los que faltan sin perder el lugar; dos docentes sin nombre de la misma sección se distinguen; perder el acceso limpia la conversación; una respuesta tardía de otra conversación se descarta.
+**Acceptance Scenarios** (`pantalla_mensajes.feature`): cada cuenta ve sus conversaciones con el nombre que le corresponde; el aviso de privacidad está siempre a la vista junto al campo; un mensaje rechazado conserva el texto en el campo; el texto se muestra como texto; el navegador no guarda los mensajes durante la sesión ni al cerrarla; una cuenta sin conversaciones posibles no ve la entrada del menú; el recorrido completo del chat funciona en teléfono y en computadora; «Ver mensajes anteriores» suma los que faltan sin perder el lugar; dos docentes sin nombre de la misma sección se distinguen; perder el acceso limpia la conversación; una respuesta tardía de otra conversación se descarta; la conversación se abre también en la sección y en P7; solo una conversación está abierta a la vez; la conversación no se ofrece a quien no es parte; una sección con dos docentes trae un botón por docente en P7; el docente no ve el nombre de la coordinación en ningún lugar.
 
 ---
 
@@ -251,7 +253,7 @@ Como parte de una conversación, quiero ver la respuesta sin recargar la pantall
 
 **Base**: `acceso.mensaje`, con su orden de llegada.
 
-**Pantalla**: P15.
+**Pantalla**: toda conversación abierta, en P15, P3, P4 o P7.
 
 **Acceptance Scenarios** (`consulta_periodica.feature`): con la conversación a la vista se consulta cada 30 segundos; la consulta se detiene cuando nadie mira; tras 5 minutos sin actividad la consulta se pausa y lo dice; una consulta lenta no se encima con la siguiente; una falla espacia las consultas y conserva lo leído; la consulta trae solo lo nuevo; dos mensajes a la vez no dejan un hueco; abrir, volver a la pestaña y enviar ponen al día la conversación; la conversación dice cuándo se revisó por última vez.
 
@@ -263,13 +265,13 @@ Como parte de una conversación, quiero que la campana me avise de un mensaje nu
 
 **Why this priority**: Es la razón por la que el alcance junta las dos entregas en una sola spec.
 
-**Independent Test**: dos conversaciones con mensajes nuevos suman 2, aunque una traiga dos mensajes, y el panel no muestra ni el texto ni con quién es.
+**Independent Test**: dos conversaciones con mensajes nuevos suman 2, aunque una traiga dos mensajes, y el panel y P13 dicen con quién es cada una sin mostrar ningún texto.
 
 **Base**: `acceso.conversacion_lectura` nueva (V1_26).
 
-**Pantalla**: el panel de la campana.
+**Pantalla**: el panel de la campana y P13.
 
-**Acceptance Scenarios** (`mensajes_sin_leer.feature`): la campana suma conversaciones y no mensajes; el mensaje propio no cuenta como sin leer; el panel lleva a «Mensajes» sin mostrar ningún mensaje; abrir la conversación la marca leída hasta el último mensaje visto; nadie marca leída una conversación ajena; la otra parte no ve si su mensaje se leyó; un mensaje de otra conversación no sirve para marcar la lectura; dos lecturas a la vez conservan la más avanzada; leer la conversación baja la campana sin esperar otra carga.
+**Acceptance Scenarios** (`mensajes_sin_leer.feature`): la campana suma conversaciones y no mensajes; el mensaje propio no cuenta como sin leer; el panel dice con quién es cada conversación sin leer y la abre en «Mensajes»; si la lista de conversaciones falla se dice solo cuántas son; sin conversaciones sin leer no se pide la lista ni sale la tarjeta; la tarjeta «Mensajes nuevos» va al final de «Mi siguiente paso»; abrir la conversación la marca leída hasta el último mensaje visto; nadie marca leída una conversación ajena; la otra parte no ve si su mensaje se leyó; un mensaje de otra conversación no sirve para marcar la lectura; dos lecturas a la vez conservan la más avanzada; leer la conversación baja la campana sin esperar otra carga.
 
 ---
 
@@ -370,8 +372,10 @@ Base y Back.
 Front.
 
 - **FR-381** P15 «Mensajes» muestra la lista, la conversación con «Ver mensajes anteriores», el campo con su límite y el aviso de privacidad siempre a la vista. Los textos se dibujan como texto, sin HTML ni enlaces, y viven solo en la memoria de la pantalla. Un 403 los quita junto con el texto a medio escribir, y una respuesta de otra conversación o de otra sesión se descarta.
-- **FR-382** Con la conversación abierta y la pestaña visible, P15 consulta la ruta 40 cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Dice la hora de la última consulta. Se pausa a los 5 minutos sin actividad y dobla la espera ante una falla, hasta 2 minutos.
+- **FR-382** Con la conversación abierta y la pestaña visible, el Front consulta la ruta 40 cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Dice la hora de la última consulta. Se pausa a los 5 minutos sin actividad y dobla la espera ante una falla, hasta 2 minutos.
 - **FR-383** El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente.
+- **FR-386** La misma conversación de P15 se abre con un botón en P3 y P4 de una sección, para su docente, y en la fila de P7, para la coordinación del curso, con un botón por docente. El botón sale solo si la ruta 39 trae esa pareja en el periodo vigente, y si la ruta falla no sale. Usa las rutas 39 a 42 sin cambios. En una pestaña hay como máximo una conversación abierta, y abrir otra, ocultar su fila o ir a otra pantalla cierra la anterior y su consulta.
+- **FR-387** Con `conversaciones_sin_leer` mayor que 0, el panel al abrirse y P13 al dibujarse piden la ruta 39 y muestran una línea por conversación con mensajes sin leer, con su contraparte. En P13 van en la tarjeta «Mensajes nuevos», después de los pasos y antes de «Ver todas mis secciones». Cada línea es un enlace a P15 con esa conversación abierta, que viaja en la memoria del Front y no en la dirección. Mientras la ruta 39 responde, y si falla, queda R28-023. Ninguno muestra textos de mensajes. Al docente el Front le escribe siempre «Coordinación del curso {codigo}», sin leer otro dato de la respuesta.
 
 ## Success Criteria *(mandatory)*
 
@@ -379,9 +383,9 @@ Front.
 - **SC-179** Cada ruta de la 34 a la 42 tiene su prueba de 401. Las rutas 35 a 38 y 40 a 42 tienen una de 403 que comprueba que la base no cambió, y la 34 y la 39 una que comprueba que solo traen lo propio.
 - **SC-180** Con el mismo mundo inventado, los documentos de P13, sin contar los R-18 que la carrera solo puede ver, son los primeros del panel, en el mismo orden y con la misma fecha y el mismo recordatorio, en todos los casos de `tests/spec025` del Front y en uno con cuatro pendientes.
 - **SC-181** Las rutas 34 a 38 no traen ningún correo ni código de estudiante. En las rutas 39 a 42 el sistema no agrega ninguno, y todo mensaje guardado pasa el filtro de FR-377. Ninguna línea del registro ni respuesta de error trae el texto de un mensaje.
-- **SC-182** P13 cumple SC-158 de la spec 025 con su enmienda, a 375x812 y a 1100 px. La única fecha de la página es la de esta spec, y la campana no aumenta el alto de la cabecera, cuyo botón principal ya termina en 812,3 px con la cuenta más cargada (`audit.md` de la 025).
+- **SC-182** P13 cumple SC-158 de la spec 025 con su enmienda, a 375x812 y a 1100 px. La única fecha de la página es la de esta spec, y la campana no aumenta el alto de la cabecera, cuyo botón principal ya termina en 812,3 px con la cuenta más cargada (`audit.md` de la 025). La tarjeta «Mensajes nuevos» va al final y no mueve ese botón.
 - **SC-183** Q29 y Q30 dan 0 filas en la base de pruebas y una fila con cada siembra a propósito.
-- **SC-184** Una conversación abierta hace como máximo 120 consultas por reloj en una hora, y ninguna con la pestaña oculta. Abrir, volver, enviar y «Actualizar» no cuentan en ese tope. La entrega 2 cabe en el presupuesto de `plan.md`, medido en T989, o se publica sin la consulta por reloj.
+- **SC-184** Una pestaña, que tiene como máximo una conversación abierta, hace hasta 120 consultas por reloj en una hora, y ninguna con la pestaña oculta. Abrir, volver, enviar y «Actualizar» no cuentan en ese tope. La entrega 2 cabe en el presupuesto de `plan.md`, medido en T989, o se publica sin la consulta por reloj.
 - **SC-185** Las suites del Back y del Front pasan con las cifras de partida de `develop` más las pruebas nuevas.
 - **SC-186** La entrega 2 no se publica en Production sin la respuesta de la carrera a D-131 o la autorización escrita de Jefferson para publicar con el valor provisional.
 
@@ -399,7 +403,7 @@ De la carrera (D) y de Jefferson (J). Mientras no se decidan, el sistema aplica 
 | J-221 | Largo máximo de un mensaje | 1000 caracteres | Jefferson |
 | J-222 | Ritmo de la consulta periódica | 30 segundos, con pausa a los 5 minutos sin actividad (valor del Gerente ABET) | Jefferson |
 | J-223 | Quién hereda la conversación al cambiar las personas | La coordinación nueva sí, con lo anterior como leído, y el docente nuevo no | Jefferson |
-| J-224 | El nombre del docente en «Mensajes» | Se muestra a la coordinación de su curso, con un cambio fechado de BR-RESULTADOS-18. Si no se aprueba, se usa siempre la sección | Jefferson |
+| J-224 | El nombre del docente en los mensajes | Se muestra a la coordinación de su curso en P15, en el panel, en P13 y en P7, con un cambio fechado de BR-RESULTADOS-18. Si no se aprueba, se usa siempre la sección | Jefferson |
 | J-225 | Tope de mensajes seguidos | 10 por minuto y cuenta | Jefferson |
 | J-226 | Si el recordatorio admite una nota escrita | No. Lleva un texto fijo, y así la entrega 1 no guarda texto libre | Jefferson |
 | J-227 | Si el docente sabe que su lectura se registra | Sí. El panel dice «La coordinación del curso ve si abrió este recordatorio.» En el chat ninguna parte ve la lectura de la otra | Jefferson |
@@ -425,6 +429,7 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 | AD-506 | Ninguna ruta edita ni borra recordatorios ni mensajes, y el rol no tiene DELETE | El alcance lo pide para los mensajes, y la falta del permiso lo garantiza aunque falle el código |
 | AD-507 | El permiso se comprueba en la transacción que escribe. Un cambio de asignación confirmado después cuenta como posterior, y el acceso termina en la petición siguiente. Una lectura usa una sola instantánea | Decisión del Gerente ABET. Ordenar las escrituras con las operaciones administrativas pide bloqueos en guiones que no son de esta spec, para una ventana de milisegundos |
 | AD-508 | El panel y P13 comparten la respuesta de la ruta 34 y una sola función que la une a los documentos | Dos uniones de los mismos datos terminan por discrepar, y dos lecturas duplican peticiones |
+| AD-509 | La contraparte del panel y de P13 sale de la ruta 39, que se pide solo con mensajes sin leer y no se guarda en la memoria del Front | La ruta 34 sigue sin decir con quién es (C09), y una lista guardada mostraría mensajes ya leídos |
 
 ## Decisiones que esta spec cierra o enmienda
 
@@ -434,6 +439,7 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 - **FR-282 y SC-158 de la spec 025** se enmiendan con estos textos, que T962 copia con su fecha en la spec 025, sin tocar los resultados de su `audit.md`.
   - *FR-282, enmienda del 2026-12-23 (spec 028).* P13 admite dos textos con fecha, la fecha límite del curso y el recordatorio de la coordinación, solo en los pasos 1 a 3 de un R-17 y debajo del botón de su documento. Los títulos, las razones y los botones siguen sin fechas ni plazos, y ningún texto lleva nombres de personas.
   - *SC-158, enmienda del 2026-12-23 (spec 028).* El humo comprueba que P13 no trae ninguna fecha fuera de esos dos textos, y que sin fecha límite ni recordatorio no trae ninguna. Todo lo demás de SC-158 sigue igual, también con los dos textos a la vista.
+  - *FR-282 y SC-158, segunda enmienda, con la entrega 2 (T981).* P13 admite al final la tarjeta «Mensajes nuevos», que nombra a la contraparte. Solo la coordinación del curso lee ahí el nombre de un docente, y ningún docente lee el de la coordinación. Sus líneas son enlaces y no botones, así que FR-284 no cambia, y la tarjeta no lleva fechas.
 - **FR-284 y FR-289 de la spec 025** no cambian en P13 ni en el menú. FR-369 escribe la excepción del panel.
 
 ## Fuera de alcance
