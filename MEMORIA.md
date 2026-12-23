@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-22
-- **Rama de trabajo**: `docs/ABET-14-punto-actual`, desde `origin/develop` `6098e50`.
+- **Fecha**: 2026-12-23
+- **Rama de trabajo**: `docs/ABET-8-10-specs-al-dia`, desde `origin/develop` `476ae1d`.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: el PR #219 incorpora a `develop` los ajustes de revisión por autor y del patrón de correo de la declaración, además de cuatro dependencias agrupadas. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
+- **Último cambio**: la spec 016 registra la aprobación por fusión, el retiro del R-18 propuesto y el estado de sus tareas. La spec 024 y la auditoría de la spec 001 registran el cierre de D-118, D-119, D-121 y D-06. Antes de este cambio, el PR #219 incorpora a `develop` los ajustes de revisión por autor y del patrón de correo de la declaración, además de cuatro dependencias agrupadas. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
 - **En curso**: el 2026-12-22, la prueba de T086 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta (T940 y T941 de la spec 027). La autorización de Jefferson permite publicar mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 09:06 (Lima) · docs/ABET-8-10-specs-al-dia · Estado de la spec 016 y decisiones de las specs 024 y 001
+- Quién: Codex, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: la spec 016 enlaza los PR de aprobación y de reemplazo del R-18 propuesto. En `tasks.md` las 45 casillas previamente abiertas quedan con 29 tareas hechas, 7 retiradas y 9 vigentes. El total con las cinco ya marcadas es de 50. La spec 024 actualiza D-118, D-119 y D-121, y la auditoría de la spec 001 registra D-06.
+- Por qué: ABET-8 y ABET-10, encargo `msg_5ae8fc17f8b1`. Las decisiones constan en las propias specs. El estado de la 016 se coteja con Git y con los PR Back #82, #86, #123, #129 y #146, y el Front se lee en `origin/develop` `bbda796`.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` termina sin fallas y avisa que faltan las huellas locales de correos prohibidos. Un cotejo por ID comprueba los 50 estados y el enlace del Status de la 001 a esta memoria.
+- Lo que no debe hacer, cómo se probó: `git diff --check` termina sin observaciones. El cotejo contra `origin/develop` confirma que D-120, la spec 001 y las reglas y escenarios se conservan. La revisión usa constancias de Git y los PR para las tareas de Base.
+- Correcciones: el PR Front #66 se fusiona antes que el Back #86, aunque los releases v0.4.4 se publican primero en el Back. T071 conserva su casilla abierta. El alcance vigente de la 016 queda en la nueva enmienda.
+- Cómo se reporta: PR de ABET-8 y ABET-10 hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: las tareas vigentes de la 016 son T032, T052, T070, T071, T080, T081, T082, T083 y T087. Verificar el check `pruebas` de este PR.
 
 ### 2026-12-22 23:43 (Lima) · docs/ABET-14-punto-actual · Actualiza el estado de Production y US-20
 - Quién: Codex, por encargo del Gerente ABET.

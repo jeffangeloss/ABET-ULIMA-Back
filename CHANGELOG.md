@@ -10,6 +10,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La spec 016 registra el retiro del R-18 propuesto y el estado de sus tareas. La spec 024 y la auditoría de la spec 001 reflejan las decisiones de Jefferson sobre el Portafolio y los niveles fuera de escala (ABET-8 y ABET-10).
+
 - El envío del código de acceso identifica al Back ante Resend con un `User-Agent` fijo. Si Resend responde con un error HTTP, el registro incluye el estado numérico junto al evento y al tipo de falla (ABET-4).
 - La prueba de privacidad revisa el contenido completo para todos los autores y aplica el modo `--pr` para los autores distintos de Dependabot. En la declaración de mejora, el patrón de correos acota la coincidencia antes de la arroba a 64 caracteres y sigue rechazando los textos con correos (ABET-14).
 
