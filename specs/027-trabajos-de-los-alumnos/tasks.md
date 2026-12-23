@@ -9,7 +9,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T860 Contexto con la propuesta v4 y la lectura del código de `develop` (Back bf731ed, Front f044cb9); 18 candidatas desde seis ángulos (C-01 a C-18), catorce decisiones técnicas (DA-01 a DA-14), tres lentes, la crítica de arquitectura y la prueba técnica del paquete, fuera de git en `notas_spec027/` y `prueba_paquete_027/` · 2026-12-18
 - [x] T861 `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 18 `.feature` [US-362..US-379] · 2026-12-18
 - [x] T862 [Back] Registro de los 18 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` y la prueba `test_la_spec_027_trae_sus_escenarios_con_su_historia` · 0,3 h · en el commit de la spec
-- [ ] T864 [Jefferson] Aprobación por la fusión del PR de la spec, después de los PR de la spec 026, con D-123 a D-129 y J-211 a J-213 en su valor provisional · 0,1 h
+- [x] T864 [Jefferson] Aprobación por la fusión del PR de la spec, después de los PR de la spec 026, con D-123 a D-129 y J-211 a J-213 en su valor provisional · 0,1 h · **Hecha**. Los [PR Back #192](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/192) y #193 registran la aprobación por fusión después de la spec 026.
 
 ## Fase 1 · Contrato
 
@@ -63,9 +63,9 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Publicación
 
-- [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-129 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h
-- [ ] T942 [Front] La guía del profesor de Ambiental (`docs/capacitacion/guia_ambiental.md`, versión 0.4.4) suma P14 «Trabajos de los alumnos» y la parte de la coordinación del curso, con cada texto entre comillas latinas cotejado con `src/` por la prueba de la guía, después de T940 y antes de T941, porque la guía describe Production y D-123 a D-129 pueden cambiar los textos · 0,3 d
-- [ ] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 y el guion de AD-475 (T932), con la misma condición de T933, en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d
+- [ ] T940 [Jefferson] Las respuestas de Claudia a D-123 a D-129 y las decisiones J-211 a J-213. Si alguna cambia, su texto, su plantilla o su prueba cambian antes de T941 · 0,1 h · **Vigente**. D-129 sigue con la responsable de la carrera. El responsable del proyecto tiene J-211 a J-213 y autorizó publicar mientras se espera la respuesta.
+- [x] T942 [Front] La guía del profesor de Ambiental (`docs/capacitacion/guia_ambiental.md`, versión 0.4.4) suma P14 «Trabajos de los alumnos» y la parte de la coordinación del curso, con cada texto entre comillas latinas cotejado con `src/` por la prueba de la guía, después de T940 y antes de T941, porque la guía describe Production y D-123 a D-129 pueden cambiar los textos · 0,3 d · **Hecha**. El [PR Front #191](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/191) incorpora la guía de P14 antes de T941 y el Release v0.23.1 la incluye. D-129 sigue pendiente.
+- [x] T941 [Back] [Front] Release a `main` con su tag tras el merge verificado, V1_23 y el guion de AD-475 (T932), con la misma condición de T933, en la principal de Neon desde el Windows y Production comprobada sin claves, solo con el pedido de Jefferson (SC-173) · 0,5 d · **Hecha**. El informe de QA ABET al Gerente del 2026-12-21 registra V1_23, la plantilla de AD-475 y V1_24 desde Windows en Neon principal, con Flyway 1.24, dos plantillas, dos piezas y los controles aplicables hasta Q28 en 0 filas. El Gerente confirma la comprobación de Production sin claves tras los Releases v0.23.1.
 
 ## Estimación
 
