@@ -11,7 +11,7 @@ Característica: Solo sus dos partes leen una conversación
     Y una conversación del curso con profesor.902 que tiene dos mensajes inventados
 
   @spec028 @corte2 @US-392
-  Esquema del escenario: Cada parte lee la conversación completa
+  Esquema del escenario: Cada parte lee los mismos mensajes en orden
     Cuando <cuenta> pide la ruta 40 de la conversación con profesor.902
     Entonces la respuesta trae los dos mensajes en orden y dice de qué lado es cada uno
 
@@ -44,6 +44,7 @@ Característica: Solo sus dos partes leen una conversación
       | profesor.902                     |
       | una cuenta que no existe         |
       | una cuenta que no dicta el curso |
+      | una cuenta retirada sin mensajes |
 
   @spec028 @corte2 @US-392
   Escenario: El Director que dicta una sección lee solo su propia conversación
@@ -71,3 +72,27 @@ Característica: Solo sus dos partes leen una conversación
     Cuando coordinacion.curso pide la ruta 39
     Entonces trae el nombre inventado de profesor.902 y null en el de profesor.903
     Y ninguna respuesta trae correos, y al profesor no se le da el nombre de la coordinación
+
+  @spec028 @corte2 @US-392
+  Esquema del escenario: Una pareja sin mensajes abre una conversación vacía
+    Dado profesor.901 sin mensajes con la coordinación
+    Cuando <cuenta> pide la ruta 40 de esa conversación
+    Entonces la ruta 40 responde 200 sin mensajes y la base no crea ninguna conversación
+
+    Ejemplos:
+      | cuenta             |
+      | profesor.901       |
+      | coordinacion.curso |
+
+  @spec028 @corte2 @US-392
+  Escenario: Los mensajes llegan de 50 en 50
+    Dado una conversación con 120 mensajes inventados
+    Cuando profesor.902 pide la ruta 40 y después dos veces los anteriores
+    Entonces recibe 50, 50 y 20 mensajes, sin repetir ni saltar ninguno
+    Y solo la última respuesta dice que no hay más
+
+  @spec028 @corte2 @US-392
+  Escenario: Una fila docente fuera del alcance de la coordinación no abre conversaciones
+    Dado una cuenta COORDINADOR de otro curso con una fila de docente en la 902
+    Cuando esa cuenta pide las rutas 39 y 40 del curso 999001
+    Entonces la lista no trae el curso y la ruta 40 responde 403

@@ -51,4 +51,4 @@ Característica: Los mensajes quedan fuera de los respaldos, los reportes y los 
     Dado un mensaje con un código inventado sembrado sin la restricción
     Cuando corre la consulta de control de los mensajes
     Entonces devuelve su identificador sin el texto
-    Y sin esa siembra devuelve 0 filas
+    Y sin esa siembra devuelve 0 filas, también después de cambiar la coordinación y el docente

@@ -11,11 +11,11 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Dado P7 de coordinacion.curso con la 901 lista, la 902 sin carga y la 903 sin declarar
     Cuando carga la tarjeta del curso
     Entonces la 902 y la 903 traen «Enviar recordatorio» y la 901 no
-    Y la tarjeta trae «Enviar recordatorio a las 2 secciones con pasos pendientes»
+    Y la tarjeta trae «Enviar recordatorio a 2 secciones»
 
   @spec028 @corte1 @US-388 @delegado_a_vitest
   Escenario: Enviar a todas pide confirmar cuántas secciones lo reciben
-    Dado P7 con dos secciones con pasos pendientes
+    Dado P7 con tres secciones con pasos pendientes, una de ellas recordada hoy
     Cuando la coordinación pulsa el envío a todas
     Entonces P7 pide confirmar el envío a 2 secciones
     Y cancelar no envía ninguna petición a la ruta 37
@@ -27,10 +27,12 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Entonces la 902 dice «<texto>»
 
     Ejemplos:
-      | lectura                           | texto                                                        |
-      | sin leer                          | Recordatorio enviado el 23/12/2026. Sin leer.                |
-      | leído por su único docente        | Recordatorio enviado el 23/12/2026. Leído.                   |
-      | leído por uno de sus dos docentes | Recordatorio enviado el 23/12/2026. Lo leyó 1 de 2 docentes. |
+      | lectura                            | texto                                                           |
+      | sin leer                           | Recordatorio enviado el 23/12/2026. Sin leer.                   |
+      | leído por su único docente         | Recordatorio enviado el 23/12/2026. Leído.                      |
+      | leído por sus dos docentes         | Recordatorio enviado el 23/12/2026. Leído.                      |
+      | leído por uno de sus dos docentes  | Recordatorio enviado el 23/12/2026. Lo leyó 1 de 2 docentes.    |
+      | leído por dos de sus tres docentes | Recordatorio enviado el 23/12/2026. Lo leyeron 2 de 3 docentes. |
 
   @spec028 @corte1 @US-388 @delegado_a_vitest
   Escenario: Con el recordatorio de hoy el botón explica la espera
@@ -63,3 +65,16 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Cuando carga la tarjeta del curso
     Entonces la tarjeta no trae «Enviar recordatorio» ni la fecha límite para editar
     Y no sale ninguna petición a la ruta 36
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Escenario: P7 no ofrece recordar una sección sin docente a quien enviarlo
+    Dado la 903 con una carga publicada sin declarar y sin otro docente activo que la propia coordinación
+    Cuando carga la tarjeta del curso
+    Entonces la 903 dice «La sección no tiene otro docente a quien recordar.» y no trae el botón
+    Y el envío del curso no la cuenta
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Escenario: P7 dice qué secciones no recibieron el recordatorio
+    Dado un envío a dos secciones de las que una declaró su R-17 después de cargar P7
+    Cuando la ruta 37 responde con una enviada y una omitida
+    Entonces P7 dice «Se envió a 1 de 2 secciones.» y vuelve a pedir la ruta 36

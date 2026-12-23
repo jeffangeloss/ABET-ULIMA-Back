@@ -7,7 +7,7 @@
 
 ## Método y su límite
 
-La hace el mismo autor de la spec, porque el encargo no admite subagentes. Aplica las tres lentes del repositorio (necesidad, solapamiento y tamaño, verificabilidad) y la crítica de arquitectura, pero **no es una revisión independiente**. Conviene que otro agente intente refutarla antes de aprobarla, en especial US-392, US-397 y AD-500.
+La hace el mismo autor de la spec, porque el encargo no admite subagentes. Aplica las tres lentes del repositorio (necesidad, solapamiento y tamaño, verificabilidad) y la crítica de arquitectura, pero **no es una revisión independiente**. La independiente la hace después Backend ABET, y su resultado está en la sección «Revisión de Backend ABET».
 
 ## Contradicciones con las reglas vigentes
 
@@ -15,11 +15,11 @@ La hace el mismo autor de la spec, porque el encargo no admite subagentes. Aplic
 | --- | --- | --- | --- |
 | 1 | Una campana con contador, con los avisos de estado y los guardados | FR-289 de la 025. El menú ya cuenta los documentos pendientes | La campana cuenta solo novedades y el panel lista todo (J-218). **Cambia el alcance** |
 | 2 | Los avisos de estado salen con la misma regla de «Mi siguiente paso» | AD-415 de la 025. El Back no distingue los pasos 2 y 3 | Los calcula el Front con la función de P13 (AD-494) |
-| 3 | El aviso cambia de tono con la fecha | FR-282 y SC-158 de la 025. P13 no lleva fechas ni plazos | La fecha va en el panel y en P7. P13 no cambia |
-| 4 | Recordar a las secciones con pasos pendientes | BR-MEJORA-05 y FR-274 de la 025. La coordinación no sabe que hay un borrador con cambios sin declarar | Ese caso no es recordable y responde lo mismo que una sección lista. **Acota el alcance** |
-| 5 | Lo mismo, con el paso de descargar | FR-274 y la ruta 17. `descargado` es de la cuenta de la sesión | La descarga no es recordable |
+| 3 | El aviso cambia de tono con la fecha | FR-282 y SC-158 de la 025. P13 no lleva fechas ni plazos | Segunda versión. La fecha y el recordatorio van también en P13, con la enmienda fechada de las dos reglas (`spec.md`, «Decisiones que esta spec cierra o enmienda»). Lo decide el Gerente ABET |
+| 4 | Recordar a las secciones con pasos pendientes | BR-MEJORA-05 y FR-274 de la 025. La coordinación no sabe que hay un borrador con cambios sin declarar | Ese caso no cuenta como pendiente y responde lo mismo que una sección lista. **Acota el alcance** |
+| 5 | Lo mismo, con el paso de descargar | FR-274 y la ruta 17. `descargado` es de la cuenta de la sesión | La descarga no cuenta como pendiente |
 | 6 | Un botón por aviso | FR-284 y FR-350 de la 025. Dos botones de P13 no empiezan con las mismas cuatro palabras | Los del panel son secundarios, llevan su documento en el nombre accesible y tienen una excepción escrita (FR-369) |
-| 7 | El envío desde P7 | BR-AVANCE-04 y 05 y D-47 de la 007. La ruta 17 no trae nombres ni correos | La lectura va en la ruta 36, con cuentas y sin nombres |
+| 7 | El envío desde P7 | BR-AVANCE-04 y 05 y D-47 de la 007. La ruta 17 no trae nombres ni correos | La lectura va en la ruta 36, con números y sin nombres |
 | 8 | «La coordinación de ese curso» | BR-ACCESO-27 de la 022. El Director tiene alcance de carrera y pasa por `puede_ver_avance()` | Las rutas nuevas usan `puede_analizar_curso()` o la función propia del chat (AD-505) |
 | 9 | El nombre del profesor si el sistema ya lo muestra | BR-RESULTADOS-18 y AD-437 de la 026. Los nombres salen solo en la ruta 28, y solo a la coordinación | Cambio fechado de la regla en T981 (J-224). El docente no ve el nombre de la coordinación |
 | 10 | La lista de conversaciones por docente | BR-RESULTADOS-18. Las respuestas no traen identificadores de cuenta | Excepción acotada a la coordinación, porque una sección compartida no distingue a sus docentes (AD-500) |
@@ -33,7 +33,7 @@ Las reglas de la 022 sobre quién escribe el análisis del curso, y las de la 02
 | --- | --- | --- | --- | --- |
 | US-384 | Alcance, entrega 1 | No repite el conteo del menú | Ruta 34 simulada y humo | SOBREVIVE |
 | US-385 | Alcance, entrega 1 | Reusa P13 sin regla nueva | Comparación con los casos de `tests/spec025` | SOBREVIVE |
-| US-386 | Pedido de Jefferson y US-66 de la 007 | Separada de P7 | Mundo de `mundo_022` con tres estados | CORREGIR, sin los cambios sin declarar |
+| US-386 | Pedido de Jefferson y US-66 de la 007 | Separada de P7 | Mundo de `mundo_022` con tres estados | CORREGIR, sin los cambios sin declarar ni la opción «todas» del pedido |
 | US-387 | Alcance, «si se leyó» | Mitad del docente de US-386 | Rutas 34 y 35 | SOBREVIVE |
 | US-388 | Alcance, «desde P7» | Mitad de la coordinación | Vitest y ruta 36 | SOBREVIVE |
 | US-389 | Alcance, entrega 1 | Solo fijar | Reloj de Lima fijado en la prueba | SOBREVIVE, P2 |
@@ -64,3 +64,51 @@ Pasan a después el correo (entrega 3), el borrado por antigüedad (D-131) y la 
 - El plan de Neon y el consumo real de las dos cuentas.
 - El prototipo de UX/UI ABET, que se hace a la vez y se concilia en T963.
 - El comportamiento de `pg_dump` con las tablas nuevas, que prueba T986.
+
+## Revisión de Backend ABET
+
+- **Fecha**: 2026-12-23, sobre el commit `9abc30e`. 8 bloqueos, 16 correcciones y 3 menores.
+- **Cómo se atiende**: cada hallazgo se comprueba contra el código antes de aceptarlo. Las decisiones del Gerente ABET se citan como tales. «En parte» quiere decir que una porción se rechaza, con su razón más abajo.
+
+| Hallazgo | Estado | Dónde queda |
+| --- | --- | --- |
+| B01, fecha y recordatorio en P13 | Corregido, decisión del Gerente | FR-367 a FR-370, SC-180, SC-182, AD-508, enmiendas de FR-282 y SC-158, `panel_con_los_pasos`, `recibir_recordatorio`, `tono_por_fecha`, T962, T971 y T974 |
+| B02, una sola política de papeles | Corregido, decisión del Gerente | «Quién puede qué» de `plan.md`, AD-505, y un escenario con la fila docente fuera del alcance en cada entrega |
+| B03, conversación nueva, histórica y ajena | Corregido | FR-374, FR-375, `leer_la_conversacion` y `cambio_de_personas` |
+| B04, cambio de asignación simultáneo | En parte, decisión del Gerente | AD-507, FR-362 y «Cómo se escribe sin choques». Se rechaza coordinar bloqueos |
+| B05, clave de envío y cupo | Corregido, decisión del Gerente | FR-376, FR-378, AD-501 y `enviar_mensaje` |
+| B06, promesa de privacidad | Corregido, decisión del Gerente | FR-377, SC-181, D-131, «Qué texto se acepta» y Riesgos de `plan.md` |
+| B07, respaldo anterior | En parte, decisión del Gerente | FR-384, T978, T986, un escenario en `privacidad_de_los_avisos` y el punto 4 de la publicación. Se rechaza el control en el flujo |
+| B08, guardas de construcción | Corregido | «Permisos» y «Controles» de `plan.md`, T964 y T983 |
+| C01, pendiente, destinatario y enviable | Corregido | AD-496, FR-355, FR-358, FR-371, `enviar_recordatorio` y `recordar_desde_p7` |
+| C02, envío único y completo | Corregido quitando | Sin las columnas de día y de motivo y sin la opción «todas». FR-359, FR-360, AD-497 y `enviar_recordatorio` |
+| C03, acuerdo entre las rutas 34 y 35 | Corregido | FR-356, FR-357 y `recibir_recordatorio` |
+| C04, alcance y orden de las fechas | Corregido quitando | Una fila por curso, sin historial. FR-356, FR-361, AD-498 y `fijar_fecha_limite` |
+| C05, orden de los errores | En parte | FR-364, SC-179 y «Rutas y errores». Se rechaza lo del arnés |
+| C06, claves e índices | Corregido | «Tablas nuevas» de `plan.md` |
+| C07, primera escritura, cursor e historial | Corregido, decisión del Gerente | FR-375, FR-381, AD-501, «Cómo se escribe sin choques», `leer_la_conversacion`, `enviar_mensaje` y `pantalla_mensajes` |
+| C08, lectura que no retrocede y herencia | Corregido, decisión del Gerente | FR-379, J-223, la clave foránea compuesta, `mensajes_sin_leer` y `cambio_de_personas`. La herencia usa `asignado_en` de V1_14, sin escribir nada al cambiar la coordinación |
+| C09, identificadores en la campana | Corregido quitando | La ruta 34 da solo `conversaciones_sin_leer`. FR-379 y AD-500 |
+| C10, conteos y registros | En parte | FR-358, FR-377, R28-004 y Riesgos. Se rechaza la contradicción señalada |
+| C11, paridad del filtro | Corregido | «Qué texto se acepta» de `plan.md`, FR-376 y `enviar_mensaje` |
+| C12, controles e historia | En parte, decisión del Gerente | FR-365, «Controles» de `plan.md`, `privacidad_de_los_avisos` y `conservacion_de_mensajes`. Se rechaza guardar pertenencias pasadas |
+| C13, presupuesto de la consulta | Corregido, decisión del Gerente | J-222, FR-382, SC-184, «Costo» de `plan.md` y T989 |
+| C14, campana y revocación en P15 | Corregido | FR-367, FR-381, `consulta_periodica`, `pantalla_mensajes`, `mensajes_sin_leer` y `campana_en_la_cabecera` |
+| C15, publicación y restauración | Corregido | «Restricciones y orden de publicación», Riesgos y T986 |
+| C16, orden del panel y de P13 | Corregido quitando | El panel ya no sube los recordados. FR-368, SC-180 y `panel_con_los_pasos` |
+| M01, textos de lectura | Corregido | R28-008 a R28-010 y `recordar_desde_p7` |
+| M02, docente sin nombre | Corregido | R28-016 y `pantalla_mensajes` |
+| M03, ejemplos que faltan | En parte | `campana_en_la_cabecera` y `enviar_recordatorio`. Se rechaza el 409 que falta |
+
+### Lo que se rechaza y su prueba
+
+- **B04, coordinar el orden con la operación administrativa.** El Gerente ABET decide que un cambio confirmado después cuenta como posterior. El rol de la aplicación no escribe asignaciones (`crear_rol_app.sql`), así que ese orden pide bloqueos en guiones ajenos a esta spec.
+- **B07, retirar en el flujo la ejecución contra ramas viejas.** `respaldo_neon.yml` corre con `workflow_dispatch`, y GitHub usa el archivo del flujo de la rama elegida. Un control nuevo en `main` no está en la rama vieja, así que no la detiene. Queda como regla de publicación.
+- **C05, el arnés falla con las consultas nuevas.** `tests/rutas_registradas.py` falla solo con un parámetro obligatorio que no conoce. Las rutas 29 a 31 declaran `periodo` y `asignatura` opcionales (`app/rutas/analisis_curso.py`), y las nuevas hacen lo mismo. El arnés no cambia. Sí es cierto que no prueba el recurso ajeno, que va en los pasos.
+- **C10, el plan contradice a la ruta 36.** «La coordinación ve la cuenta» quería decir el número de lecturas y no la cuenta de la persona. No hay dos contratos, y la frase se reescribe porque se presta a confusión.
+- **C12, conservar evidencia de quién pertenecía a cada curso.** Nadie la pide y suma datos de personas. Q29 y Q30 miran solo lo que no cambia con el tiempo.
+- **M03, falta el 409 por recordatorio reciente.** El texto está en R28-011 y su escenario, en `enviar_recordatorio.feature`, desde la primera versión. Se corrige el rótulo de R28-011, que solo nombraba P7.
+
+### Lo que se quita en la segunda versión
+
+El historial de fechas límite, el día y el motivo guardados en el recordatorio, la opción «todas» de la ruta 37, el orden propio del panel y la lista de conversaciones dentro de la ruta 34. Ninguna historia se suma ni se retira.

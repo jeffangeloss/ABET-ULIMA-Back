@@ -82,15 +82,15 @@ Característica: La coordinación del curso envía un recordatorio
     Y la base no guarda ningún recordatorio
 
     Ejemplos:
-      | cuenta                    | estado | detalle                            |
-      | nadie con sesión          | 401    | La sesión venció. Ingrese otra vez.                   |
-      | profesor.902              | 403    | Esta página es de la Coordinación. |
-      | direccion.amb             | 403    | El curso no está a su cargo.       |
-      | la coordinación de 999002 | 403    | El curso no está a su cargo.       |
+      | cuenta                    | estado | detalle                             |
+      | nadie con sesión          | 401    | La sesión venció. Ingrese otra vez. |
+      | profesor.902              | 403    | Esta página es de la Coordinación.  |
+      | direccion.amb             | 403    | El curso no está a su cargo.        |
+      | la coordinación de 999002 | 403    | El curso no está a su cargo.        |
 
   @spec028 @corte1 @US-386
   Escenario: Una sección de otro curso rechaza el envío entero
-    Cuando coordinacion.curso envía el recordatorio de la 902 y de la 901 del curso 999002
+    Cuando coordinacion.curso envía a la vez el recordatorio de la 902 del curso 999001 y el de una sección del curso 999002
     Entonces la ruta 37 responde 403 con «La sección no está a su cargo.»
     Y la base no guarda ningún recordatorio
 
@@ -99,3 +99,41 @@ Característica: La coordinación del curso envía un recordatorio
     Dado coordinacion.curso con la fila del curso 999001 también en 2026-1
     Cuando envía el recordatorio a todas las secciones de 2026-1
     Entonces la ruta 37 responde 409 con «Solo se envían recordatorios del periodo vigente.»
+
+  @spec028 @corte1 @US-386
+  Escenario: Una carga publicada sin docente activo no tiene a quién recordar
+    Dado la 903 con su única cuenta docente dada de baja
+    Cuando coordinacion.curso envía el recordatorio de la 903
+    Entonces la ruta 37 responde 409 con «La sección no tiene otro docente a quien recordar.»
+    Y la base no guarda ningún recordatorio
+
+  @spec028 @corte1 @US-386
+  Escenario: Una falla a mitad del envío no deja nada guardado
+    Dado una falla provocada al guardar los destinatarios de la 903
+    Cuando coordinacion.curso envía el recordatorio de la 902 y la 903
+    Entonces la ruta 37 responde 500
+    Y la base no guarda ningún recordatorio ni destinatario
+
+  @spec028 @corte1 @US-386
+  Esquema del escenario: Una lista de secciones mal formada no envía nada
+    Cuando coordinacion.curso envía <lista>
+    Entonces la ruta 37 responde 422
+    Y la base no guarda ningún recordatorio
+
+    Ejemplos:
+      | lista                |
+      | una lista vacía      |
+      | la 902 repetida      |
+      | más de 100 secciones |
+
+  @spec028 @corte1 @US-386
+  Esquema del escenario: La coordinación anterior pierde el envío en su petición siguiente
+    Dado el curso 999001 que pasa a otra cuenta de coordinación y coordinacion.curso como docente de la 902
+    Cuando coordinacion.curso pide la ruta <ruta> del curso
+    Entonces la respuesta es 403 y la base no cambia
+
+    Ejemplos:
+      | ruta |
+      | 36   |
+      | 37   |
+      | 38   |

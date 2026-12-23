@@ -24,6 +24,7 @@ Característica: El panel dice los mismos pasos que «Mi siguiente paso»
       | paso 1 del R-17 de una sección | Subir export de la sección                             |
       | paso 2 del R-17 de una sección | Resultado de la carga en el primer indicador que falta |
       | paso 3 del R-17 de una sección | Resultado de la carga en «Guardar declaración»         |
+      | paso 4 del R-17 de una sección | Resultado de la carga con la descarga a la vista       |
       | paso 3 del R-18 de un curso    | R-18 del curso                                         |
 
   @spec028 @corte1 @US-385 @delegado_a_vitest
@@ -58,15 +59,33 @@ Característica: El panel dice los mismos pasos que «Mi siguiente paso»
     Y no dice «No tiene avisos.»
 
   @spec028 @corte1 @US-385 @delegado_a_vitest
-  Escenario: El panel cerrado no agrega fechas ni marcas a «Mi siguiente paso»
-    Dado un curso con fecha límite y «Mi siguiente paso» abierta
-    Cuando el panel está cerrado
-    Entonces el documento de la página no contiene la fecha
-    Y la página conserva una sola marca «Ahora» y un solo botón principal
-
-  @spec028 @corte1 @US-385 @delegado_a_vitest
   Escenario: El panel se maneja con el teclado
     Dado la campana con el foco
     Cuando la cuenta pulsa Intro y después Escape
     Entonces el panel se abre con el foco en su título y después se cierra
     Y el foco vuelve a la campana
+
+  @spec028 @corte1 @US-385 @delegado_a_vitest
+  Escenario: La fecha y el recordatorio no cambian el orden, la marca ni el conteo de «Mi siguiente paso»
+    Dado dos documentos pendientes, con un recordatorio del segundo y la fecha límite del curso
+    Cuando la cuenta abre «Mi siguiente paso»
+    Entonces los documentos salen en el mismo orden que sin la ruta 34
+    Y la página trae una sola marca «Ahora», un solo botón principal y el mismo conteo en el menú
+
+  @spec028 @corte1 @US-385 @delegado_a_vitest
+  Escenario: El cuarto pendiente recordado sale en el panel y no en «Mi siguiente paso»
+    Dado cuatro documentos pendientes y un recordatorio sin leer del cuarto
+    Cuando la cuenta abre «Mi siguiente paso» y después el panel
+    Entonces la página trae los tres primeros y no anota la lectura del recordatorio
+    Y el panel trae los cuatro en el mismo orden, con el recordatorio en el cuarto, y anota su lectura
+
+  @spec028 @corte1 @US-385 @delegado_a_vitest
+  Esquema del escenario: «Mi siguiente paso» se dibuja completa sin la ruta 34
+    Dado la ruta 34 simulada que responde <estado>
+    Cuando la cuenta abre «Mi siguiente paso»
+    Entonces la página trae sus pasos sin fecha ni recordatorio y sin un mensaje de error
+
+    Ejemplos:
+      | estado |
+      | 404    |
+      | 500    |

@@ -22,8 +22,8 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Esquema del escenario: El aviso escribe la fecha según su estado
     Dado el paso 1 de la 902 pendiente y la fecha 2026-12-30 con el estado <estado> y <dias> días
-    Cuando profesor.902 abre el panel
-    Entonces el aviso de la 902 dice «<texto>»
+    Cuando profesor.902 abre «Mi siguiente paso» y después el panel
+    Entonces los dos dicen «<texto>» en el R-17 de la 902
 
     Ejemplos:
       | estado   | dias | texto                                                                    |
@@ -57,3 +57,28 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
     Dado el paso 1 de la 902 pendiente y el curso sin fecha límite
     Cuando profesor.902 abre el panel
     Entonces el aviso de la 902 no menciona ninguna fecha
+
+  @spec028 @corte1 @US-390 @delegado_a_vitest
+  Esquema del escenario: La fecha sale solo mientras el R-17 espera al docente
+    Dado la fecha del curso vencida y «Mi siguiente paso» en <situacion>
+    Cuando se dibujan la página y el panel
+    Entonces ninguno de los dos menciona la fecha límite
+
+    Ejemplos:
+      | situacion                      |
+      | el paso 4 del R-17             |
+      | la espera de los R-17 de otros |
+      | el fin con todo descargado     |
+      | el R-18 de un curso            |
+
+  @spec028 @corte1 @US-390 @playwright
+  Esquema del escenario: El botón principal sigue a la vista con la fecha y el recordatorio
+    Dado profesor.902 con la fecha cerca y un recordatorio sobre la API local con datos inventados
+    Cuando abre «Mi siguiente paso» a <ancho> px de ancho y 812 de alto
+    Entonces el botón principal se ve entero sin desplazar la página
+    Y la fecha y el recordatorio van debajo de ese botón
+
+    Ejemplos:
+      | ancho |
+      | 375   |
+      | 1100  |

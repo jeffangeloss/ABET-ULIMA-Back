@@ -45,10 +45,10 @@ Característica: La pantalla «Mensajes»
     Entonces se lee tal cual, sin negrita y sin enlace
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
-  Escenario: El navegador no guarda los mensajes
+  Escenario: El navegador no guarda los mensajes durante la sesión ni al cerrarla
     Dado una conversación abierta con un texto a medio escribir
-    Cuando la cuenta cierra la sesión
-    Entonces localStorage y sessionStorage quedan con 0 entradas de mensajes
+    Cuando la cuenta envía un mensaje y después cierra la sesión
+    Entonces localStorage y sessionStorage tienen 0 entradas de mensajes antes y después del cierre
     Y otra cuenta en la misma pestaña no ve la conversación ni el texto
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
@@ -68,3 +68,34 @@ Característica: La pantalla «Mensajes»
       | ancho |
       | 375   |
       | 1100  |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: «Ver mensajes anteriores» suma los que faltan sin perder el lugar
+    Dado una conversación abierta con más de 50 mensajes
+    Cuando la cuenta pulsa «Ver mensajes anteriores»
+    Entonces los anteriores salen encima y el mensaje que se leía sigue a la vista
+    Y el control desaparece cuando no hay más
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: Dos docentes sin nombre de la misma sección se distinguen
+    Dado dos docentes de la 903 sin nombre en el sistema
+    Cuando coordinacion.curso abre «Mensajes»
+    Entonces la lista dice «Docente 1 de la sección 903» y «Docente 2 de la sección 903»
+    Y no muestra ningún correo ni identificador de cuenta
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: Perder el acceso limpia la conversación
+    Dado una conversación abierta con un texto a medio escribir
+    Cuando la ruta <ruta> responde 403
+    Entonces la pantalla quita los mensajes y el texto, para la consulta y dice «La conversación no está a su cargo.»
+
+    Ejemplos:
+      | ruta |
+      | 40   |
+      | 41   |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: Una respuesta tardía de otra conversación se descarta
+    Dado una petición de la conversación con profesor.902 que todavía no responde
+    Cuando la coordinación abre la de profesor.903 y después llega esa respuesta
+    Entonces la pantalla muestra solo la conversación con profesor.903

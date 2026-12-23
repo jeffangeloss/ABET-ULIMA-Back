@@ -48,8 +48,8 @@ Característica: Qué pasa si cambia la coordinación o el docente
 
   @spec028 @corte2 @US-397
   Escenario: El docente nuevo de la sección empieza con su conversación vacía
-    Dado la 902 que pasa de profesor.902 a profesor.901
-    Cuando profesor.901 pide su conversación del curso
+    Dado la 902 que pasa de profesor.902 a una cuenta docente nueva en el curso
+    Cuando la cuenta nueva pide su conversación del curso
     Entonces la ruta 40 responde 200 sin mensajes
     Y la conversación de profesor.902 le responde 403
 
@@ -72,3 +72,29 @@ Característica: Qué pasa si cambia la coordinación o el docente
     Dado profesor.902 con su conversación abierta
     Cuando se dibuja la cabecera de la conversación
     Entonces dice «La lee la coordinación del curso, también si cambia la persona.»
+
+  @spec028 @corte2 @US-397
+  Escenario: La coordinación nueva empieza con el historial leído
+    Dado dos mensajes de profesor.902 que la coordinación anterior no leyó
+    Cuando otra cuenta recibe la coordinación del curso y pide la ruta 34
+    Entonces conversaciones_sin_leer vale 0
+    Y un mensaje posterior de profesor.902 lo sube a 1
+
+  @spec028 @corte2 @US-397
+  Escenario: El docente que llega a otra sección conserva su propia conversación
+    Dado profesor.901 con mensajes con la coordinación
+    Cuando recibe también la 902
+    Entonces su conversación del curso sigue siendo una sola y conserva sus mensajes
+
+  @spec028 @corte2 @US-397
+  Escenario: La coordinación encuentra la conversación de quien dejó el curso
+    Dado profesor.902 sin ninguna sección del curso 999001
+    Cuando coordinacion.curso pide la ruta 39
+    Entonces la lista trae esa conversación sin secciones y con puede_escribir falso
+    Y no trae a una cuenta retirada que nunca tuvo mensajes
+
+  @spec028 @corte2 @US-397
+  Escenario: El docente que pasa a coordinar el curso no conserva una conversación consigo mismo
+    Dado profesor.902 con mensajes, cuya cuenta pasa a ser la coordinación del curso 999001
+    Cuando pide las rutas 39 y 40 de su conversación anterior
+    Entonces la lista no la trae y la ruta 40 responde 403

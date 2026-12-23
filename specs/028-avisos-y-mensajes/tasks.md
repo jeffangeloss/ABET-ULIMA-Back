@@ -13,30 +13,31 @@
 
 ### Contrato
 
-- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 en `specs/020-textos-sin-ia/textos.md` y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
-- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, página del panel en `design-system/abet-ulima/pages/` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
+- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
+- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, página del panel en `design-system/abet-ulima/pages/`, la regla de P13 en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
 
 ### Base y Back
 
-- [ ] T964 [Back] V1_25, permisos de `crear_rol_app.sql`, lista de migraciones de las pruebas y Q29 con su siembra a propósito [US-391]
-- [ ] T965 [Back] `abet_carga/avisos.py` con la sección recordable y el estado de la fecha en hora de Lima [US-386] [US-390]
+- [ ] T964 [Back] V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391]
+- [ ] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391]
+- [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, y el estado de la fecha en hora de Lima [US-386] [US-390]
 - [ ] T966 [Back] Rutas 34 y 35 [US-387] [US-390]
-- [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez [US-386] [US-388]
+- [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad y del cambio de día en Lima [US-386] [US-388]
 - [ ] T968 [Back] Ruta 38 y la prueba de que una fecha vencida no cambia la carga ni la declaración [US-389]
 - [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
 
 ### Front
 
 - [ ] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384]
-- [ ] T971 [Front] Panel con `cargarLaLlegada`, recordatorios unidos, fecha límite, lectura sin vaciar la memoria y teclado [US-385] [US-387] [US-390]
+- [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
 - [ ] T972 [Front] P7 con el envío, la confirmación, la lectura y la fecha límite, solo para la coordinación del curso [US-388] [US-389]
-- [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` (SC-180) [US-384..US-390]
+- [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390]
 
 ### Humo y cierre
 
-- [ ] T974 [QA] Humo con Playwright a 375 y 1100 px, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391]
+- [ ] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391]
 - [ ] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS
-- [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden base, Back y Front
+- [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
 
 ## Entrega 2 · Mensajes (ABET-18)
 
@@ -44,27 +45,27 @@
 
 - [ ] T980 [Jefferson] Respuesta de la carrera a D-131 o autorización escrita para publicar con el valor provisional (SC-186)
 - [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) y los textos R28-015 a R28-023 [US-392..US-398]
-- [ ] T982 [Front] Rutas 39 a 42 y el campo `mensajes` de la 34 en el contrato, y la página de P15 en el sistema de diseño [US-394..US-396]
+- [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y la página de P15 en el sistema de diseño [US-394..US-396]
 
 ### Base y Back
 
-- [ ] T983 [Back] V1_26, permisos y Q30 con su siembra a propósito [US-392] [US-398]
+- [ ] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398]
 - [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403 [US-392] [US-396] [US-397]
-- [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la clave de envío, el orden de llegada, los 409 y el 429 [US-393] [US-395] [US-397]
-- [ ] T986 [Back] `ACCESO_SIN_DATOS` con las tres tablas, la prueba del respaldo y la nota en la guía de restauración [US-398]
-- [ ] T987 [Back] `mensajes` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
+- [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397]
+- [ ] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398]
+- [ ] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
 
 ### Front
 
 - [ ] T990 [Front] P15 con su entrada en el menú, la lista, la conversación, el campo y el aviso fijo [US-394] [US-397]
-- [ ] T991 [Front] Consulta periódica con sus pausas y esperas [US-395]
+- [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas [US-395]
 - [ ] T992 [Front] Conversaciones sin leer en la campana y en el panel [US-396]
 - [ ] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397]
 
 ### Humo y cierre
 
 - [ ] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos [US-392..US-398]
-- [ ] T989 [QA] Medida en develop de la CPU por consulta y del cómputo de Neon con una conversación abierta, y comprobación del plan de las dos cuentas (J-222)
+- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, y comprobación del plan de las dos cuentas. Si no cabe, P15 sale sin la consulta por reloj (J-222)
 - [ ] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES
 - [ ] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar
 

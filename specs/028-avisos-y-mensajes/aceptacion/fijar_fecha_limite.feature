@@ -11,7 +11,7 @@ Característica: La coordinación del curso fija la fecha límite
     Dado hoy 2026-12-23 en Lima
     Cuando coordinacion.curso fija 2026-12-30, la cambia a 2026-12-31 y después la quita
     Entonces la ruta 38 responde 200 las tres veces
-    Y la ruta 36 no trae fecha límite y la base conserva los tres cambios
+    Y la ruta 36 no trae fecha límite y la base conserva una sola fila del curso, sin fecha
 
   @spec028 @corte1 @US-389
   Esquema del escenario: Una fecha que no sirve se rechaza sin guardar nada
@@ -23,7 +23,7 @@ Característica: La coordinación del curso fija la fecha límite
     Ejemplos:
       | fecha      |
       | 2026-12-22 |
-      | 2027-12-23 |
+      | 2027-06-22 |
       | 2026-02-30 |
       | mañana     |
 
@@ -63,3 +63,15 @@ Característica: La coordinación del curso fija la fecha límite
     Dado la fecha límite del curso vencida ayer
     Cuando profesor.902 sube el export de la 902 y después declara su R-17
     Entonces la carga se publica y la declaración se guarda como sin fecha límite
+
+  @spec028 @corte1 @US-389
+  Escenario: El último día permitido se acepta
+    Dado hoy 2026-12-23 en Lima
+    Cuando coordinacion.curso pide la fecha 2027-06-21
+    Entonces la ruta 38 responde 200
+
+  @spec028 @corte1 @US-389
+  Escenario: Dos cambios a la vez dejan el último confirmado
+    Cuando llegan a la vez dos fechas de coordinacion.curso para el curso 999001
+    Entonces las dos responden 200 y la base conserva una sola fila
+    Y la ruta 34 y la ruta 36 dan la misma fecha

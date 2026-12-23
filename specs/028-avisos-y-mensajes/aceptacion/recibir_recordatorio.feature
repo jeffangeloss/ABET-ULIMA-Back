@@ -14,18 +14,23 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
     Y no nombra la 903 ni dice quién lo envió
 
   @spec028 @corte1 @US-387 @delegado_a_vitest
-  Escenario: El recordatorio se une al aviso del mismo documento
+  Escenario: El recordatorio se une a su documento en el panel y en «Mi siguiente paso»
     Dado la 902 en el paso 1 y un recordatorio de la 902
-    Cuando profesor.902 abre el panel de avisos
-    Entonces el panel trae un solo aviso de la 902, en primer lugar
-    Y ese aviso dice que la coordinación del curso lo recordó y cuándo
+    Cuando profesor.902 abre «Mi siguiente paso» y después el panel de avisos
+    Entonces cada uno trae la 902 una sola vez, en su orden de siempre
+    Y los dos dicen que la coordinación del curso lo recordó y cuándo
 
   @spec028 @corte1 @US-387 @delegado_a_vitest
-  Escenario: Abrir el panel anota la lectura y baja el contador
+  Esquema del escenario: Dibujar el recordatorio anota la lectura y baja el contador
     Dado un recordatorio de la 902 sin leer
-    Cuando profesor.902 abre el panel y el recordatorio queda dibujado
-    Entonces sale una petición a la ruta 35 con ese recordatorio
+    Cuando <lugar> dibuja ese recordatorio con la pestaña a la vista
+    Entonces sale una sola petición a la ruta 35 con ese recordatorio
     Y con el 204 la campana queda sin número y la memoria de las otras pantallas no se vacía
+
+    Ejemplos:
+      | lugar               |
+      | el panel            |
+      | «Mi siguiente paso» |
 
   @spec028 @corte1 @US-387 @delegado_a_vitest
   Escenario: Una lectura que falla deja el recordatorio sin leer
@@ -61,11 +66,12 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
     Entonces la respuesta no trae el recordatorio de la 903 y sin_leer vale 0
 
   @spec028 @corte1 @US-387
-  Escenario: Quien deja la sección deja de recibir su recordatorio
+  Escenario: Quien deja la sección deja de recibir y de anotar su recordatorio
     Dado un recordatorio de la 902 sin leer
     Y profesor.902 sin su fila de docente en la 902
     Cuando profesor.902 pide la ruta 34
     Entonces la respuesta no trae ningún recordatorio
+    Y la ruta 35 con ese recordatorio responde 403
 
   @spec028 @corte1 @US-387
   Esquema del escenario: Sin sesión no se leen ni se anotan avisos
@@ -76,3 +82,21 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
       | ruta |
       | 34   |
       | 35   |
+
+  @spec028 @corte1 @US-387
+  Escenario: Un aviso resuelto entre las dos peticiones se anota igual
+    Dado profesor.903 con la respuesta de la ruta 34 que trae el recordatorio de la 903
+    Cuando declara el R-17 y después pide la ruta 35 con ese recordatorio
+    Entonces la ruta 35 responde 204
+
+  @spec028 @corte1 @US-387
+  Escenario: Un pedido con un aviso ajeno no anota ninguno
+    Dado un recordatorio de la 902 y otro de la 903
+    Cuando profesor.902 pide la ruta 35 con los dos
+    Entonces la ruta 35 responde 403 y los dos siguen sin leer
+
+  @spec028 @corte1 @US-387
+  Escenario: Una fila docente fuera del alcance de la coordinación no da avisos
+    Dado una cuenta COORDINADOR de otro curso con una fila de docente en la 902
+    Cuando coordinacion.curso recuerda la 902 y esa cuenta pide la ruta 34
+    Entonces la cuenta no es destinataria y su respuesta no trae el recordatorio ni la fecha del curso 999001

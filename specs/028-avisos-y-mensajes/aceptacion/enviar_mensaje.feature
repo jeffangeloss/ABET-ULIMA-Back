@@ -67,7 +67,7 @@ Característica: Enviar un mensaje de solo texto
   Escenario: Un reintento no duplica el mensaje
     Dado un mensaje de profesor.902 enviado con una clave de envío
     Cuando el mismo pedido llega otra vez con la misma clave
-    Entonces la ruta 41 responde 200 con el mensaje ya guardado
+    Entonces la ruta 41 responde 200 con el mensaje ya guardado, también con el cupo del minuto agotado
     Y la base conserva un solo mensaje
 
   @spec028 @corte2 @US-393
@@ -99,3 +99,51 @@ Característica: Enviar un mensaje de solo texto
       | accion |
       | editar |
       | borrar |
+
+  @spec028 @corte2 @US-393
+  Esquema del escenario: Una clave ya usada con otro envío se rechaza sin devolver el mensaje
+    Dado un mensaje de profesor.902 enviado con una clave de envío
+    Cuando esa cuenta usa la misma clave con <cambio>
+    Entonces la ruta 41 responde 409 con «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.»
+    Y la respuesta no trae ningún mensaje y la base no cambia
+
+    Ejemplos:
+      | cambio            |
+      | otro texto        |
+      | otra conversación |
+
+  @spec028 @corte2 @US-393
+  Escenario: Los envíos a la vez no pasan del cupo
+    Dado una coordinación con 9 mensajes en el último minuto
+    Cuando envía a la vez un mensaje a dos docentes distintos
+    Entonces uno responde 201 y el otro 429
+
+  @spec028 @corte2 @US-393
+  Escenario: Dos primeros mensajes a la vez abren una sola conversación
+    Dado profesor.901 sin mensajes con la coordinación
+    Cuando las dos partes envían a la vez su primer mensaje
+    Entonces la base guarda una conversación con dos mensajes
+
+  @spec028 @corte2 @US-393
+  Esquema del escenario: La API y la base juzgan igual cada texto
+    Cuando <texto> se envía por la ruta 41 y se inserta en la base ya normalizado
+    Entonces las dos <resultado>
+
+    Ejemplos:
+      | texto                                      | resultado   |
+      | una palabra con la tilde en dos caracteres | lo aceptan  |
+      | un texto con salto de línea y tabulación   | lo aceptan  |
+      | solo espacios duros                        | lo rechazan |
+      | una fecha escrita con 8 cifras seguidas    | lo rechazan |
+      | un teléfono de 9 cifras                    | lo aceptan  |
+      | una referencia de tres letras y 8 cifras   | lo rechazan |
+
+  @spec028 @corte2 @US-393
+  Esquema del escenario: Lo que el filtro no reconoce se guarda
+    Cuando profesor.902 envía <texto>
+    Entonces la ruta 41 responde 201, porque el filtro reconoce solo 8 cifras seguidas y correos
+
+    Ejemplos:
+      | texto                                       |
+      | un código inventado con un espacio en medio |
+      | un nombre inventado                         |

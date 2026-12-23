@@ -31,18 +31,30 @@ Característica: Los avisos no llevan datos de personas
       | accion                                |
       | borrar un recordatorio                |
       | cambiar la sección de un recordatorio |
-      | cambiar una fecha límite guardada     |
+      | borrar una fecha límite               |
       | vaciar la tabla de destinatarios      |
-
-  @spec028 @corte1 @US-391
-  Escenario: La consulta de control encuentra un destinatario ajeno
-    Dado un recordatorio sembrado con un destinatario que es quien lo envía
-    Cuando corre la consulta de control de los avisos
-    Entonces devuelve una fila sin nombres ni correos
-    Y sin esa siembra devuelve 0 filas
 
   @spec028 @corte1 @US-391
   Escenario: La línea del registro lleva solo identificadores y cuentas
     Cuando coordinacion.curso envía un recordatorio a todas las secciones del curso
     Entonces el registro trae evento=recordatorio_enviado con el usuario_id, el curso y cuántas secciones
     Y no trae nombres ni correos
+
+  @spec028 @corte1 @US-391
+  Esquema del escenario: La consulta de control encuentra un recordatorio imposible
+    Dado un recordatorio sembrado <falla>
+    Cuando corre la consulta de control de los avisos
+    Entonces devuelve una fila sin nombres ni correos
+    Y sin esa siembra devuelve 0 filas, también después de cambiar la coordinación y el docente
+
+    Ejemplos:
+      | falla                              |
+      | sin ningún destinatario            |
+      | con quien lo envía de destinatario |
+      | leído antes de su envío            |
+
+  @spec028 @corte1 @US-391
+  Escenario: El respaldo excluye los mensajes antes de que existan sus tablas
+    Dado una base inventada sin las tablas de mensajes de la entrega 2
+    Cuando corre el respaldo publicado con la entrega 1
+    Entonces el respaldo termina bien y nombra las tres tablas que todavía no exige

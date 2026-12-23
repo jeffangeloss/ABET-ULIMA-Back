@@ -14,8 +14,8 @@ Característica: Los mensajes sin leer suman en la campana
   Escenario: La campana suma conversaciones y no mensajes
     Dado dos mensajes de profesor.902 y uno de profesor.903 sin leer
     Cuando coordinacion.curso pide la ruta 34
-    Entonces mensajes trae dos conversaciones, con 2 y 1 sin leer
-    Y sin_leer vale 2
+    Entonces conversaciones_sin_leer vale 2, con un recordatorio sin leer sin_leer vale 3
+    Y la respuesta no trae nombres, identificadores de cuenta ni textos
 
   @spec028 @corte2 @US-396
   Escenario: El mensaje propio no cuenta como sin leer
@@ -23,11 +23,11 @@ Característica: Los mensajes sin leer suman en la campana
     Entonces sin_leer no sube por su propio mensaje
 
   @spec028 @corte2 @US-396 @delegado_a_vitest
-  Escenario: El aviso lleva a la conversación sin mostrar el mensaje
-    Dado una conversación con 2 mensajes sin leer
+  Escenario: El panel lleva a «Mensajes» sin mostrar ningún mensaje
+    Dado dos conversaciones con mensajes sin leer
     Cuando la cuenta abre el panel
-    Entonces el aviso dice «2 mensajes sin leer» y con quién
-    Y no trae el texto de ningún mensaje, y su botón abre esa conversación
+    Entonces el panel dice «Tiene 2 conversaciones con mensajes sin leer.» y su botón abre «Mensajes»
+    Y no trae el texto de ningún mensaje ni con quién es
 
   @spec028 @corte2 @US-396
   Escenario: Abrir la conversación la marca leída hasta el último mensaje visto
@@ -54,3 +54,24 @@ Característica: Los mensajes sin leer suman en la campana
     Dado un mensaje de profesor.902 leído por coordinacion.curso
     Cuando profesor.902 pide las rutas 39 y 40
     Entonces ninguna trae la lectura de la otra parte
+
+  @spec028 @corte2 @US-396
+  Esquema del escenario: Un mensaje de otra conversación no sirve para marcar la lectura
+    Cuando profesor.902 pide la ruta 42 hasta <mensaje>
+    Entonces la ruta 42 responde 422 y sus sin leer no cambian
+
+    Ejemplos:
+      | mensaje                         |
+      | un mensaje de otra conversación |
+      | un mensaje que no existe        |
+
+  @spec028 @corte2 @US-396
+  Escenario: Dos lecturas a la vez conservan la más avanzada
+    Cuando llegan a la vez dos lecturas de profesor.902, hasta el primero y hasta el segundo mensaje
+    Entonces las dos responden 204 y queda leída hasta el segundo
+
+  @spec028 @corte2 @US-396 @delegado_a_vitest
+  Escenario: Leer la conversación baja la campana sin esperar otra carga
+    Dado la campana en 1 por una conversación
+    Cuando la cuenta abre esa conversación y la ruta 42 responde 204
+    Entonces se pide la ruta 34 y la campana queda sin número

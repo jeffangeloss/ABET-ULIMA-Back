@@ -57,11 +57,11 @@ Característica: La campana con su contador en la cabecera
       | 500    |
 
   @spec028 @corte1 @US-384 @delegado_a_vitest
-  Escenario: La ruta 34 se pide al llegar y al volver a la pestaña, y no por reloj
+  Escenario: La ruta 34 se pide al llegar, al volver a la pestaña y al abrir el panel, y no por reloj
     Dado la cabecera ya cargada con el reloj simulado
     Cuando pasan 30 minutos sin actividad
     Entonces la ruta 34 se pidió 1 vez
-    Y al volver a ver la pestaña después de ocultarla se pide otra vez
+    Y se pide otra vez al volver a ver la pestaña, al abrir el panel y después de declarar un R-17
 
   @spec028 @corte1 @US-384 @playwright
   Esquema del escenario: La cabecera con la campana no se desborda
@@ -74,3 +74,9 @@ Característica: La campana con su contador en la cabecera
       | ancho |
       | 375   |
       | 1100  |
+
+  @spec028 @corte1 @US-384 @delegado_a_vitest
+  Escenario: La respuesta tardía de otra sesión se descarta
+    Dado una petición a la ruta 34 de profesor.902 que todavía no responde
+    Cuando profesor.902 cierra la sesión, ingresa profesor.901 y después llega esa respuesta
+    Entonces la campana de profesor.901 no cuenta los recordatorios de profesor.902
