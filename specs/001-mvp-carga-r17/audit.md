@@ -503,7 +503,7 @@ La spec aplica un valor provisional a cada una, y el R-17 sale con la franja PRO
 | D-03 | Celdas con «-» o «NP» | Coordinación de Ambiental | abierta, con valor provisional |
 | D-04 | Total Pts distinto de 4 | Coordinación de Ambiental | abierta, con valor provisional |
 | D-05 | Trato del estudiante sin evidencia (fila H08 de la revisión de requisitos) | Coordinación de Ambiental | abierta, con valor provisional |
-| D-06 | Niveles -1 y 5 de la rúbrica frente a la escala 1 a 4 | Coordinación de Ambiental | abierta, con valor provisional |
+| D-06 | Nivel numérico fuera de la escala de la rúbrica de 1 a 4 | Jefferson | Cerrada el 2026-12-14. El export no se publica y el sistema guarda `NIVEL_FUERA_DE_ESCALA` con la fila y el PI (BR-CARGA-15 y BR-CARGA-16). [Decisión en la spec](spec.md#decisiones-abiertas). |
 | D-07 | Un archivo por sección o uno por SO (fila H51 de la revisión de requisitos) | Coordinación de Ambiental | abierta, con valor provisional |
 | D-08 | Plantilla oficial del R-17 | Coordinación de Ambiental y Oficina de Calidad | abierta, con valor provisional |
 | D-09 | Plan de medición de 2026-2 | Coordinación de Ambiental | abierta, con valor provisional |

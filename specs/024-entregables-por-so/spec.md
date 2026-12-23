@@ -301,10 +301,10 @@ De la carrera y de Claudia León (D). Mientras no se decidan, el sistema aplica 
 
 | ID | Decisión | Valor provisional | Quién decide |
 | --- | --- | --- | --- |
-| D-118 | El nombre exacto de cada carpeta del curso, porque la lista de Jefferson dice «del SO (R18)» y «(si se requiere)» y la captura del 14-12 dice «del PI (R18)» y «(Sí se requiere)» | «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)», constantes de un solo lugar | Claudia León (pregunta 1) |
-| D-119 | Qué espera la carpeta «Rúbricas» | La rúbrica general del sistema de los PI del SO, y un `LEAME.txt` si la carrera no tiene rúbrica en el sistema. Las específicas las sube la coordinación | Claudia León (pregunta 2) |
+| D-118 | El nombre exacto de cada carpeta del curso | Cerrada el 2026-12-15. La lista de Jefferson fija «Reporte de Nivel de Cumplimiento del SO (R18)», «Rúbricas», «Encuesta de Percepción del SO de la Asignatura» y «Plan de Mejora (si se requiere)». | Jefferson |
+| D-119 | Qué espera la carpeta «Rúbricas» | Cerrada el 2026-12-15. La carpeta contiene la rúbrica general de los PI del SO que guarda el sistema. Si la carrera carece de rúbrica, contiene un `LEAME.txt`. | Jefferson |
 | D-120 | Las carpetas sin contenido, porque Blackboard no crea carpetas vacías | Encuesta y Plan de Mejora con un `LEAME.txt` breve que se puede borrar | Claudia León (pregunta 4) |
-| D-121 | Quién sube el R-17 de cada sección en la estructura por SO | El profesor con P4 y la coordinación con el .zip, los dos por SO | Claudia León (pregunta 5) |
+| D-121 | Quién sube el R-17 de cada sección en la estructura por SO | Cerrada el 2026-12-15. La coordinación del curso sube el R-17 de cada sección al Portafolio porque tiene permiso sobre la carpeta del curso. | Jefferson |
 
 De Jefferson (J).
 
