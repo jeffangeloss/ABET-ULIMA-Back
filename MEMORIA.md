@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-22
-- **Rama de trabajo**: `fix/ABET-14-dependencias`, desde `origin/develop` `0d7dbbf`.
-- **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el PR #218 incorporó a `develop` la identificación del Back ante Resend y el registro del estado de los errores HTTP (ABET-4). El PR #217 incorporó el pedido y el canje. El PR #208 incorporó Back 0.23.1.
-- **En curso**: ABET-14 ajusta la revisión por autor, acota el patrón de correo de la declaración y agrupa cuatro dependencias. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar `pruebas` y `secretos` en el PR de ABET-14. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
-- **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). La entrega institucional de US-20 queda en T086.
+- **Rama de trabajo**: `docs/ABET-14-punto-actual`, desde `origin/develop` `6098e50`.
+- **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
+- **Último cambio**: el PR #219 incorpora a `develop` los ajustes de revisión por autor y del patrón de correo de la declaración, además de cuatro dependencias agrupadas. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
+- **En curso**: el 2026-12-22, la prueba de T086 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Bloqueos**: D-129 sigue abierta (T940 y T941 de la spec 027). La autorización de Jefferson permite publicar mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
 ## Plantilla de una entrada
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 23:43 (Lima) · docs/ABET-14-punto-actual · Actualiza el estado de Production y US-20
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: `MEMORIA.md` registra Back 0.23.1, Flyway 1.24, el cierre operativo de T721 y T750, la autorización de publicación con D-129 abierta y el estado de US-20 en cada entorno.
+- Por qué: ABET-14 pide corregir el estado de Production señalado por QA ABET.
+- Lo que debe hacer, cómo se probó: `git rev-parse`, `gh api` y `gh release view v0.23.1` coinciden en el commit `8fc90acef788a06a92f3f0e6e623884f631e6e25`. `gh run view 50747171350` confirma que el job `publicar` del release termina con éxito. La revisión del Punto actual confirma las referencias al despliegue y a los permisos.
+- Lo que no debe hacer, cómo se probó: `git diff --cached --name-only` devuelve solo `MEMORIA.md` y `git diff --cached --check` termina sin observaciones. `bash scripts/preflight.sh --staged` pasa con el aviso local de que faltan las huellas de correos prohibidos.
+- Correcciones: el control previo detecta las referencias ausentes a la versión, el commit, Flyway 1.24, `abet.descarga` y el guion de permisos.
+- Cómo se reporta: PR de ABET-14 hacia `develop`.
+- Pendiente y siguiente paso: los `tasks.md` conservan sin marcar T721 y T750 (spec 025) y T086 (specs 001 y 017). Para US-20 en Production siguen los permisos, la configuración de Resend y el despliegue, en ese orden.
 
 ### 2026-12-22 23:12 (Lima) · fix/ABET-14-dependencias · Revisión por autor y dependencias agrupadas
 - Quién: Codex, por encargo del Gerente ABET. Sin subagentes.
