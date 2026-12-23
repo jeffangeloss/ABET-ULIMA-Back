@@ -42,7 +42,7 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
   Escenario: Leer dos veces conserva la primera hora
     Dado un recordatorio de la 902 leído por profesor.902 a las 09:00
     Cuando profesor.902 lo anota otra vez con la ruta 35
-    Entonces la ruta 35 responde 204
+    Entonces la ruta 35 responde 204 con Cache-Control en no-store
     Y la hora de lectura sigue siendo la de las 09:00
 
   @spec028 @corte1 @US-387

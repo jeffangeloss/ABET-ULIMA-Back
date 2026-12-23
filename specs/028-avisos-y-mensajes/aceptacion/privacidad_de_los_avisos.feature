@@ -36,7 +36,7 @@ Característica: Los avisos no llevan datos de personas
 
   @spec028 @corte1 @US-391
   Escenario: La línea del registro lleva solo identificadores y cuentas
-    Cuando coordinacion.curso envía un recordatorio a todas las secciones del curso
+    Cuando coordinacion.curso envía el recordatorio de la 902 y la 903
     Entonces el registro trae evento=recordatorio_enviado con el usuario_id, el curso y cuántas secciones
     Y no trae nombres ni correos
 

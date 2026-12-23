@@ -18,13 +18,13 @@
 
 ### Base y Back
 
-- [ ] T964 [Back] V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391]
+- [ ] T964 [Back] Comprobar que V1_25 sigue libre en `develop` y usar el número siguiente si no lo está. V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391]
 - [ ] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391]
 - [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, y el estado de la fecha en hora de Lima [US-386] [US-390]
-- [ ] T966 [Back] Rutas 34 y 35 [US-387] [US-390]
-- [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad y del cambio de día en Lima [US-386] [US-388]
-- [ ] T968 [Back] Ruta 38 y la prueba de que una fecha vencida no cambia la carga ni la declaración [US-389]
-- [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
+- [ ] T966 [Back] Rutas 34 y 35, con las pruebas del `no-store` en el 204 de la 35 y de la segunda lectura que conserva la primera hora [US-387] [US-390]
+- [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad, del cambio de día en Lima, de lo que cambia entre la 36 y la 37, y de `destinatarios` y el orden por número [US-386] [US-388]
+- [ ] T968 [Back] Ruta 38, con las pruebas de `fecha_limite` en `null`, de que la 34 y la 36 dan la fecha del último cambio confirmado con dos transacciones en orden conocido, y de que una fecha vencida no cambia la carga ni la declaración [US-389]
+- [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, el 401 de las rutas 34 a 38, el 403 y el 422 de las rutas 35 a 38, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
 
 ### Front
 
@@ -50,16 +50,16 @@
 ### Base y Back
 
 - [ ] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398]
-- [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403 [US-392] [US-396] [US-397]
+- [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397]
 - [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397]
 - [ ] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398]
 - [ ] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
 
 ### Front
 
-- [ ] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez [US-394] [US-397]
-- [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas [US-395]
-- [ ] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39 y su falla [US-396]
+- [ ] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez y sin botón si la ruta 39 falla [US-394] [US-397]
+- [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas, y la consulta pendiente cancelada al cambiar de conversación o de pantalla [US-395]
+- [ ] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39, su falla y el conteo viejo [US-396]
 - [ ] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397]
 
 ### Humo y cierre

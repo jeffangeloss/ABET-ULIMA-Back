@@ -33,9 +33,9 @@ Un solo papel por cuenta activa, curso y periodo, con las reglas que `app/permis
 | Ver sus avisos y la fecha (34) | Los suyos | Solo si dicta | Lista vacía | Lista vacía |
 | Anotar la lectura (35) | Los suyos | Solo si es destinataria | 403 | 403 |
 | Ver y enviar recordatorios, fijar la fecha (36 a 38) | 403 | Sí | 403 | 403 |
-| Listar conversaciones (39) | La suya con la coordinación | Una por docente, y las que existen con quien dejó el curso | Lista vacía | Lista vacía |
-| Leer y marcar leída (40 y 42) | La suya | Las de su curso | 403 | 403 |
-| Escribir (41) | La suya, 409 sin coordinación activa | A un docente actual, 409 si ya no dicta | 403 | 403 |
+| Listar conversaciones (39) | La suya con la coordinación, y la que ya existe si el curso queda sin ella | Una por docente, y las que existen con quien dejó el curso | Lista vacía | Lista vacía |
+| Leer y marcar leída (40 y 42) | La suya | Las de su curso, y 403 con quien lo dejó sin haber conversado | 403 | 403 |
+| Escribir (41) | La suya, 409 sin coordinación activa | A un docente actual, 409 si ya no dicta y 403 si además nunca conversó | 403 | 403 |
 
 El Director que dicta una sección entra por la columna «Docente». Una cuenta dada de baja recibe 401 en su petición siguiente, como hoy. En un periodo anterior se lee con las filas de ese periodo y no se escribe.
 
@@ -110,8 +110,8 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 | 34 `GET /api/avisos` | Toda cuenta, solo lo suyo | Nada | 200 `periodo`, `sin_leer`, `fechas_limite[]` (`asignatura`, `fecha`, `estado`, `dias`), `recordatorios[]` (`recordatorio_id`, `seccion_id`, `enviado_en`, `leido`) y, en la entrega 2, `conversaciones_sin_leer` | Ninguno |
 | 35 `POST /api/avisos/lectura` | Destinatario que sigue dictando la sección | Cuerpo `recordatorios[]`, de 1 a 50 | 204 | 422, 403 «El aviso no está a su cargo.» |
 | 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`) | 403, 422 |
-| 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` y `omitidas[]` (`seccion_id`, `motivo`), por número de sección | 403, 422, 409 |
-| 38 `PUT /api/fecha-limite` | Coordinación del curso | La misma consulta y cuerpo `fecha` o `null` | 200 con la fecha y su estado | 403, 422, 409 |
+| 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` (`seccion_id`, `destinatarios`) y `omitidas[]` (`seccion_id`, `motivo`), las dos por número de sección | 403, 422, 409 |
+| 38 `PUT /api/fecha-limite` | Coordinación del curso | La misma consulta y cuerpo `fecha` o `null` | 200 `fecha_limite`, como en la 36 | 403, 422, 409 |
 | 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`) | 422 |
 | 40 `GET /api/conversaciones/mensajes` | Las dos partes | Consulta `periodo`, `asignatura`, `profesor` solo de la coordinación, y `desde` o `antes`, no los dos | 200 `mensajes[]` (`mensaje_id`, `lado`, `texto`, `enviado_en`), `hay_mas` y `puede_escribir` | 422, 403 |
 | 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje, 200 en un reintento idéntico | 422, 403, 409, 429 |
@@ -119,6 +119,8 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 
 Notas.
 
+- `fecha_limite` es un objeto con `fecha`, `estado` y `dias`, o `null` si el curso no tiene fecha. Las rutas 36 y 38 traen siempre la clave, y la 34 lista solo los cursos con fecha.
+- `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número.
 - Los 403 de las rutas 36 a 38 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso o de la conversación, 422 del cuerpo, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403.
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
@@ -155,7 +157,7 @@ Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya rec
 | R28-005 | Panel y P13, fecha en plazo | «La fecha límite del curso es el {fecha}.» |
 | R28-006 | Panel y P13, fecha cerca | «Faltan {n} días para la fecha límite del curso, el {fecha}.», «Falta 1 día para la fecha límite del curso, el {fecha}.» y «La fecha límite del curso es hoy.» |
 | R28-007 | Panel y P13, fecha vencida | «La fecha límite del curso venció el {fecha}. Todavía puede registrar.» |
-| R28-008 | P7, envío | «Enviar recordatorio», «Enviar recordatorio a {n} secciones» y, con una, «Enviar recordatorio a 1 sección», que cuentan solo las enviables |
+| R28-008 | P7, envío | «Enviar recordatorio», «Enviar recordatorio a {n} secciones» y, con una, «Enviar recordatorio a 1 sección», que cuentan solo las enviables que se mandan, 100 como máximo |
 | R28-009 | P7, confirmación del envío a varias secciones | «Se envía un recordatorio a los docentes de {n} secciones.», «Enviar» y «Cancelar». El nombre accesible de «Enviar» es «Enviar el recordatorio a los docentes de {n} secciones» |
 | R28-010 | P7, lectura | «Recordatorio enviado el {fecha}. Sin leer.», «Recordatorio enviado el {fecha}. Leído.», «Recordatorio enviado el {fecha}. Lo leyó 1 de {n} docentes.» y «Recordatorio enviado el {fecha}. Lo leyeron {l} de {n} docentes.» |
 | R28-011 | P7 y 409 de la ruta 37, sección ya recordada hoy | «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» |
@@ -171,7 +173,7 @@ Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya rec
 | R28-021 | 429 de la ruta 41 | «Envió muchos mensajes seguidos. Espere un minuto.» |
 | R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |
 | R28-023 | Panel y P13, si la ruta 39 falla o todavía no responde | «Tiene {n} conversaciones con mensajes sin leer.», «Tiene 1 conversación con mensajes sin leer.» y «Abrir Mensajes» |
-| R28-024 | P7, resultado del envío | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» si dicta más de uno, y «Se envió a {e} de {n} secciones.» si alguna se omitió |
+| R28-024 | P7, resultado del envío | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» si `destinatarios` pasa de 1, y «Se envió a {e} de {n} secciones.» si alguna se omitió |
 | R28-025 | P7, fecha vencida | «La fecha límite del curso venció. Los docentes todavía pueden registrar.», junto a la fecha |
 | R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del curso venció el {fecha}.» y «Ir al paso vencido de la sección {numero}». Con otros por vencer suma «Otro vence el {fecha}, el de la sección {numero}.» o «Otros {n} pasos vencen pronto.» Con varios vencidos dice «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
 | R28-027 | P7, filtro | «Mostrar secciones» como leyenda oculta, «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |

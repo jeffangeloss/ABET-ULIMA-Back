@@ -96,10 +96,10 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Entonces P7 dice «<texto>»
 
     Ejemplos:
-      | enviadas                    | texto                                                      |
-      | la 902 y la 903             | Se envió un recordatorio a los docentes de 2 secciones.    |
-      | la 902, con un solo docente | Se envió un recordatorio al docente de la sección 902.     |
-      | la 903, con dos docentes    | Se envió un recordatorio a los docentes de la sección 903. |
+      | enviadas                       | texto                                                      |
+      | la 902 y la 903                | Se envió un recordatorio a los docentes de 2 secciones.    |
+      | la 902, con 1 en destinatarios | Se envió un recordatorio al docente de la sección 902.     |
+      | la 903, con 2 en destinatarios | Se envió un recordatorio a los docentes de la sección 903. |
 
   @spec028 @corte1 @US-388 @delegado_a_vitest
   Esquema del escenario: El filtro de P7 muestra solo las secciones elegidas
@@ -112,3 +112,10 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
       | Todas (3)    | las tres secciones |
       | Faltan (2)   | la 902 y la 903    |
       | Sin leer (1) | la 902             |
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Escenario: Con más de 100 secciones enviables P7 envía las 100 primeras
+    Dado P7 con 120 secciones enviables
+    Cuando la coordinación confirma «Enviar recordatorio a 100 secciones»
+    Entonces sale una sola petición a la ruta 37 con las 100 primeras por número
+    Y al leer otra vez la ruta 36 las otras 20 siguen enviables

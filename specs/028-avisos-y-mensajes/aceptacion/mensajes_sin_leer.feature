@@ -109,3 +109,15 @@ Característica: Los mensajes sin leer suman en la campana
     Dado la campana en 1 por una conversación
     Cuando la cuenta abre esa conversación y la ruta 42 responde 204
     Entonces se pide la ruta 34 y la campana queda sin número
+
+  @spec028 @corte2 @US-396 @delegado_a_vitest
+  Esquema del escenario: Un conteo viejo se corrige con una sola petición
+    Dado la campana en 1 por una conversación que la cuenta ya leyó en otra pestaña
+    Cuando la cuenta abre <lugar> y la ruta 39 responde sin mensajes sin leer
+    Entonces se quita <pieza> y la ruta 34 se pide una sola vez más
+    Y con esa respuesta la campana queda sin número
+
+    Ejemplos:
+      | lugar               | pieza                        |
+      | el panel            | la línea de mensajes         |
+      | «Mi siguiente paso» | la tarjeta «Mensajes nuevos» |

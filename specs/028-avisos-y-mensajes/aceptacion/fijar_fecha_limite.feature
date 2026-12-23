@@ -11,7 +11,8 @@ Característica: La coordinación del curso fija la fecha límite
     Dado hoy 2026-12-23 en Lima
     Cuando coordinacion.curso fija 2026-12-30, la cambia a 2026-12-31 y después la quita
     Entonces la ruta 38 responde 200 las tres veces
-    Y la ruta 36 no trae fecha límite y la base conserva una sola fila del curso, sin fecha
+    Y al quitarla las rutas 36 y 38 traen fecha_limite en null y la 34 no lista el curso
+    Y la base conserva una sola fila del curso, sin fecha
 
   @spec028 @corte1 @US-389
   Esquema del escenario: Una fecha que no sirve se rechaza sin guardar nada
@@ -74,7 +75,7 @@ Característica: La coordinación del curso fija la fecha límite
   Escenario: Dos cambios a la vez dejan el último confirmado
     Cuando llegan a la vez dos fechas de coordinacion.curso para el curso 999001
     Entonces las dos responden 200 y la base conserva una sola fila
-    Y la ruta 34 y la ruta 36 dan la misma fecha
+    Y la ruta 34 y la ruta 36 dan la fecha del último cambio confirmado
 
   @spec028 @corte1 @US-389 @delegado_a_vitest
   Esquema del escenario: P7 ofrece fijar la fecha o cambiarla

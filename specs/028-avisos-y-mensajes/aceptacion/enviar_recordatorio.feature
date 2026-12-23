@@ -13,25 +13,28 @@ Característica: La coordinación del curso envía un recordatorio
   @spec028 @corte1 @US-386
   Escenario: El recordatorio de una sección llega a quien la dicta
     Cuando coordinacion.curso envía el recordatorio de la 902
-    Entonces la ruta 37 responde 201 con la 902 en enviados
+    Entonces la ruta 37 responde 201 con la 902 en enviados y 1 en destinatarios
     Y la base guarda un recordatorio de la 902 con profesor.902 como único destinatario y sin leer
 
   @spec028 @corte1 @US-386
   Escenario: El envío a todas alcanza solo a las secciones con pasos pendientes
-    Cuando coordinacion.curso envía el recordatorio a todas las secciones del curso
-    Entonces la ruta 37 responde 201 con la 902 y la 903 en enviados
-    Y la 901 sale en omitidas con SIN_PENDIENTE
+    Dado coordinacion.curso con la ruta 36 leída, que da como enviables la 902 y la 903
+    Y la 903 que declara su R-17 antes del envío
+    Cuando coordinacion.curso envía el recordatorio de la 902 y la 903
+    Entonces la ruta 37 responde 201 con la 902 en enviados y la 903 en omitidas con SIN_PENDIENTE
+    Y la 901, que la ruta 36 da sin paso pendiente, no va en el pedido ni en la respuesta
 
   @spec028 @corte1 @US-386
   Escenario: Una sección compartida llega a cada docente activo
     Dado la 902 asignada también a profesor.903 y a una cuenta dada de baja
     Cuando coordinacion.curso envía el recordatorio de la 902
-    Entonces el recordatorio tiene dos destinatarios, profesor.902 y profesor.903
+    Entonces la ruta 37 responde 201 con 2 en destinatarios
+    Y la base guarda como destinatarios a profesor.902 y profesor.903
 
   @spec028 @corte1 @US-386
   Escenario: Quien envía no se recuerda a sí mismo
-    Dado coordinacion.curso como única docente de la 902
-    Cuando coordinacion.curso envía el recordatorio a todas las secciones del curso
+    Dado coordinacion.curso con la ruta 36 leída y la 902 que pasa a tenerla como única docente antes del envío
+    Cuando coordinacion.curso envía el recordatorio de la 902 y la 903
     Entonces la 902 sale en omitidas con SIN_DESTINATARIO
     Y la base no guarda ningún recordatorio de la 902
 
@@ -97,7 +100,7 @@ Característica: La coordinación del curso envía un recordatorio
   @spec028 @corte1 @US-386
   Escenario: Un periodo que no es el vigente no recibe recordatorios
     Dado coordinacion.curso con la fila del curso 999001 también en 2026-1
-    Cuando envía el recordatorio a todas las secciones de 2026-1
+    Cuando envía el recordatorio de la 902 de 2026-1
     Entonces la ruta 37 responde 409 con «Solo se envían recordatorios del periodo vigente.»
 
   @spec028 @corte1 @US-386

@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-23
 - **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, desde `origin/develop` `2d6f67b`, que incluye el PR #222.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 165 escenarios, plan y tareas. La tercera versión abre la conversación también en la sección y en P7, y dice en el panel y en P13 con quién es cada mensaje sin leer. Nada se programa hasta su aprobación.
+- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 171 escenarios, plan y tareas. La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. Nada se programa hasta su aprobación.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 espera la aprobación de Jefferson (T977) y la respuesta de la carrera a D-131 (conservación de los mensajes) y D-132 (quién fija la fecha límite).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 12:58 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Cierre del contrato de la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La verificación previa es de Backend ABET.
+- Qué cambió: en la entrega 1, qué secciones manda P7, la respuesta de la ruta 37 con `destinatarios`, `fecha_limite` como objeto o `null` y las pruebas nombradas de T964 y T966 a T969. En la entrega 2, el docente retirado sin conversación, el curso sin coordinación, la consulta que se cancela, el conteo viejo y la falla de la ruta 39. Sin código, sin migraciones y sin tocar bases.
+- Por qué: nueve decisiones del Gerente ABET sobre la verificación de `bce1be9` (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 171 escenarios (87 y 84). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos piden el 403 del docente retirado sin conversación y las pantallas sin botón cuando la ruta 39 falla.
+- Correcciones: «El envío a todas» ya no manda una sección declarada, porque la omisión sale solo de lo que cambia entre la lectura y el envío. El estado de los nueve puntos está en `revision-historias.md`.
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977), y D-131 y D-132 de la carrera. T964 vuelve a mirar si V1_25 sigue libre.
 
 ### 2026-12-23 12:20 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Tercera versión de la spec 028
 - Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes.

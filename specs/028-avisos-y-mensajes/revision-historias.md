@@ -135,3 +135,19 @@ El 2026-12-23 el Gerente ABET pide pasar a la spec la sección 9 de la especific
 | Fechas como «11 de enero» | No entra. El contrato del Front las escribe 30/12/2026 |
 | La conversación en la sección y en la fila de P7 | Entra en la tercera versión, con el componente y las rutas de P15 y una sola abierta a la vez. FR-386 y R28-030 |
 | La conversación dentro del panel | No entra. El panel lleva a P15 |
+
+## Verificación de Backend ABET y cierre del contrato
+
+Backend ABET verifica la tercera versión en `bce1be9` y deja cerrados B01, B02 y B04 a B08. El Gerente ABET decide el 2026-12-23 los nueve puntos que quedan.
+
+| Punto | Estado | Dónde queda |
+| --- | --- | --- |
+| 1, qué manda P7 al enviar a varias | Cerrado | FR-371, R28-008, `enviar_recordatorio` y `recordar_desde_p7` |
+| 2, respuesta de la ruta 37 y motivo del 409 | Cerrado | FR-359, ruta 37 y notas de `plan.md`, R28-024 y T967 |
+| 3, forma de `fecha_limite` | Cerrado | FR-356, FR-358, FR-361, notas de `plan.md` y `fijar_fecha_limite` |
+| 4, pruebas nombradas | Cerrado en la spec. Las pruebas se escriben con el código | T966, T968 y T969 |
+| 5, V1_25 libre | Comprobado el 2026-12-23. `develop` (`2d6f67b`) llega a V1_24 | T964 lo vuelve a mirar al empezar |
+| 6, B03 | Cerrado | FR-374, FR-375, «Quién puede qué» de `plan.md`, dos escenarios de `cambio_de_personas` y T984. El 403 vale también en las rutas 41 y 42, para no revelar al docente por otra ruta |
+| 7, consulta pendiente al cambiar | Cerrado | FR-386, `pantalla_mensajes` y T991. Se cancela la consulta de la ruta 40 y no un envío que ya salió |
+| 8, conteo viejo | Cerrado | FR-387, `mensajes_sin_leer` y T992 |
+| 9, falla de la ruta 39 en P3, P4 o P7 | Cerrado | FR-386, `pantalla_mensajes` y T990 |

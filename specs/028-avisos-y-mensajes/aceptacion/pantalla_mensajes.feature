@@ -150,3 +150,30 @@ Característica: La pantalla «Mensajes»
       | la tarjeta «Mensajes nuevos»                |
       | la conversación en Subir export             |
       | la conversación en el resultado de la carga |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: Al dejar una conversación se cancela su consulta pendiente
+    Dado P7 con la conversación de la 902 abierta y una consulta a la ruta 40 que todavía no responde
+    Cuando la coordinación <accion>
+    Entonces esa consulta se cancela antes de que salga cualquier otra a la ruta 40
+
+    Ejemplos:
+      | accion                            |
+      | abre la de la 903                 |
+      | cierra la conversación            |
+      | elige un filtro que oculta la 902 |
+      | va a «Mensajes»                   |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: Sin la pareja en la lista la pantalla sigue igual y sin el botón
+    Dado la ruta 39 simulada que <respuesta>
+    Cuando la cuenta abre <lugar>
+    Entonces la pantalla se dibuja completa, sin un mensaje de error y sin el botón de la conversación
+
+    Ejemplos:
+      | respuesta                       | lugar                              |
+      | responde 500                    | Subir export de la 902             |
+      | responde 500                    | el resultado de la carga de la 902 |
+      | responde 500                    | P7                                 |
+      | trae solo parejas de otro curso | el resultado de la carga de la 902 |
+      | trae solo parejas de otro curso | P7                                 |

@@ -98,3 +98,21 @@ Característica: Qué pasa si cambia la coordinación o el docente
     Dado profesor.902 con mensajes, cuya cuenta pasa a ser la coordinación del curso 999001
     Cuando pide las rutas 39 y 40 de su conversación anterior
     Entonces la lista no la trae y la ruta 40 responde 403
+
+  @spec028 @corte2 @US-397
+  Esquema del escenario: Un docente retirado que nunca conversó responde como una conversación ajena
+    Dado profesor.901 sin mensajes y sin ninguna sección del curso 999001
+    Cuando coordinacion.curso pide la ruta <ruta> con profesor.901
+    Entonces la respuesta es 403 con «La conversación no está a su cargo.»
+
+    Ejemplos:
+      | ruta |
+      | 40   |
+      | 41   |
+      | 42   |
+
+  @spec028 @corte2 @US-397
+  Escenario: El docente conserva su conversación en la lista cuando el curso queda sin coordinación
+    Dado el curso 999001 sin una cuenta de coordinación activa
+    Cuando profesor.902 pide la ruta 39
+    Entonces la lista trae su conversación del curso con puede_escribir falso
