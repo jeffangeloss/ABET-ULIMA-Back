@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
-- **Rama de trabajo**: `docs/ABET-8-10-specs-al-dia`, desde `origin/develop` `476ae1d`.
+- **Rama de trabajo**: `docs/ABET-9-casillas`, desde `origin/develop` `c1ef7d3`, que incluye el PR #221.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: la spec 016 registra la aprobación por fusión, el retiro del R-18 propuesto y el estado de sus tareas. La spec 024 y la auditoría de la spec 001 registran el cierre de D-118, D-119, D-121 y D-06. Antes de este cambio, el PR #219 incorpora a `develop` los ajustes de revisión por autor y del patrón de correo de la declaración, además de cuatro dependencias agrupadas. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
-- **En curso**: el 2026-12-22, la prueba de T086 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Último cambio**: ABET-9 registra el estado de 131 casillas del lote de QA ABET y de T070 y T071 de la spec 016. Quedan 72 casillas abiertas en el Back. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
+- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
-- **Bloqueos**: D-129 sigue abierta (T940 y T941 de la spec 027). La autorización de Jefferson permite publicar mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
+- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
+- **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 09:42 (Lima) · docs/ABET-9-casillas · Estados de tareas de las specs
+- Quién: Codex, por encargo del Gerente ABET.
+- Qué cambió: 23 archivos `tasks.md` registran 58 tareas hechas, 10 retiradas y 65 abiertas. El lote de QA pasa de 131 a 65 abiertas y las dos tareas atendidas de la 016 quedan hechas. El Back pasa de 140 a 72 abiertas.
+- Por qué: ABET-9, encargo `msg_29597a0fd53f`. El estado de cada tarea lleva su constancia o su pendiente.
+- Lo que debe hacer, cómo se probó: el cotejo con `origin/develop` comprueba 133 claves únicas por spec y tarea, incluida la casilla sin ID de la fase 9 de la 022. `bash scripts/preflight.sh` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `git diff --check` termina sin observaciones. El cotejo conserva los enunciados, las casillas fuera del lote y las entradas anteriores. El alcance se limita a los archivos de tareas, esta memoria y el registro de cambios.
+- Correcciones: la entrada «Actualiza el estado de Production y US-20» del 2026-12-22 menciona dos casillas T086. La de la 001 queda abierta para Production. La de la 017 corresponde a Q23 y queda hecha por las lecturas de ambas ramas. D-129 sigue abierta en T940 y T941 queda hecha por la publicación autorizada. El informe de QA ABET del 2026-12-21 acredita las migraciones y los controles de Neon principal. La comprobación de Production sin claves consta por confirmación del Gerente. La verificación del dominio de T018 también consta por confirmación del Gerente, y el ingreso en `develop` por el Punto actual del 2026-12-22.
+- Cómo se reporta: PR ABET-9 hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: quedan abiertas 007 T052, 009 T011, 010 T040, 014 T071, 018 T080 y 022 T472 por constancia parcial o por diferencias con lo pedido. Los motivos figuran en sus casillas.
 
 ### 2026-12-23 09:06 (Lima) · docs/ABET-8-10-specs-al-dia · Estado de la spec 016 y decisiones de las specs 024 y 001
 - Quién: Codex, por encargo del Gerente ABET. Sin subagentes.
