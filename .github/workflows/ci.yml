@@ -74,7 +74,7 @@ jobs:
       - name: uv 0.12.8 con Python 3.12
         # v10.4.0 (2026-11-20), con más de 14 días publicada. Una versión más nueva espera esos 14 días,
         # igual que los paquetes de PyPI de uv.lock (pyproject.toml) y la espera de Dependabot.
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.8"
           python-version: "3.12"
