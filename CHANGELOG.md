@@ -11,6 +11,11 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Corregido
 
 - El envío del código de acceso identifica al Back ante Resend con un `User-Agent` fijo. Si Resend responde con un error HTTP, el registro incluye el estado numérico junto al evento y al tipo de falla (ABET-4).
+- La prueba de privacidad revisa el contenido completo para todos los autores y aplica el modo `--pr` para los autores distintos de Dependabot. En la declaración de mejora, el patrón de correos acota la coincidencia antes de la arroba a 64 caracteres y sigue rechazando los textos con correos (ABET-14).
+
+### Cambiado
+
+- Se actualizan `annotated-doc` a 0.0.7, `pycparser` a 3.12 y `psycopg` y `psycopg-binary` a 3.3.9 en el lock y el export de dependencias (ABET-14).
 
 ## [0.23.1] - 2026-12-21
 
