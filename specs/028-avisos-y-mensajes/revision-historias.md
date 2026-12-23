@@ -62,7 +62,7 @@ Pasan a después el correo (entrega 3), el borrado por antigüedad (D-131) y la 
 ## Lo que no se comprobó
 
 - El plan de Neon y el consumo real de las dos cuentas.
-- El prototipo de UX/UI ABET, que se hace a la vez y se concilia en T963.
+- La maqueta de UX/UI ABET con un lector de pantalla y con docentes. Jefferson todavía puede elegir otra.
 - El comportamiento de `pg_dump` con las tablas nuevas, que prueba T986.
 
 ## Revisión de Backend ABET
@@ -112,3 +112,24 @@ Pasan a después el correo (entrega 3), el borrado por antigüedad (D-131) y la 
 ### Lo que se quita en la segunda versión
 
 El historial de fechas límite, el día y el motivo guardados en el recordatorio, la opción «todas» de la ruta 37, el orden propio del panel y la lista de conversaciones dentro de la ruta 34. Ninguna historia se suma ni se retira.
+
+## Conciliación con la maqueta final de UX/UI ABET
+
+El 2026-12-23 el Gerente ABET pide pasar a la spec la sección 9 de la especificación visual y los textos propuestos de su sección 5 que quedan en pantalla. Las historias siguen siendo 15.
+
+| Punto de la maqueta | Cómo queda |
+| --- | --- |
+| Confirmación para varias secciones, un clic para una y resultado en pasado | Entra. FR-371, R28-009, R28-024 y `recordar_desde_p7`. Se suma el plural para una sección con dos docentes, que la maqueta no trae |
+| Fecha vencida con un texto por persona | Entra. R28-007 para el docente y R28-025 para la coordinación |
+| R28-004 una sola vez | Entra. FR-369 y `recibir_recordatorio` |
+| Consulta de 30 segundos, pausa de 5 minutos y hora de la última revisión | Entra. FR-382 y R28-022 |
+| «Fijar fecha límite» y «Cambiar fecha límite» | Entra. R28-013 |
+| Línea de lo vencido | Entra. FR-385 y R28-026, con una coma en lugar de los dos puntos, que la regla T01 de la spec 020 no admite |
+| Filtro de secciones | Entra. FR-371 y R28-027, con «Todas» en lugar de «Todos», porque cuenta secciones |
+| Menú con «{n} pendientes» | Ya existe como R25-038 y no cambia |
+| Botones de dos líneas | Entra en «Pantallas que tocan» de `plan.md` |
+| Aviso «{n} mensajes sin leer en la conversación con {contraparte}» | No entra. La ruta 34 da solo cuántas conversaciones, sin decir con quién (C09 y US-396). Queda R28-023 |
+| «Otros {n} pasos sin fecha cercana» y la tarjeta «Mensajes nuevos» en P13 | No entran. Reordenan y agrandan P13, y B01 fija que su orden no cambia. Esperan una decisión del Gerente ABET |
+| La fecha y el recordatorio sobre el botón de P13 | No entra. Van debajo, porque el botón ya termina en 812,3 px (SC-182) |
+| Fechas como «11 de enero» | No entra. El contrato del Front las escribe 30/12/2026 |
+| La conversación dentro de P7, de la sección y del panel | No entra. La entrega 2 tiene una sola pantalla, P15 |

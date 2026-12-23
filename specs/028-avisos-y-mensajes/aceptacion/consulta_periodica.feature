@@ -72,3 +72,10 @@ Característica: La conversación abierta se pone al día sola
       | vuelve a abrir la conversación |
       | vuelve a la pestaña            |
       | envía un mensaje               |
+
+  @spec028 @corte2 @US-395 @delegado_a_vitest
+  Escenario: La conversación dice cuándo se revisó por última vez
+    Dado una conversación abierta con el reloj simulado
+    Cuando una consulta responde a las 10:15 en Lima
+    Entonces se lee «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: 10:15.»
+    Y al pausarse esa línea cambia por «La conversación dejó de actualizarse.»

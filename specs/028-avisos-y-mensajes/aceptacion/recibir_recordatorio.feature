@@ -100,3 +100,14 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
     Dado una cuenta COORDINADOR de otro curso con una fila de docente en la 902
     Cuando coordinacion.curso recuerda la 902 y esa cuenta pide la ruta 34
     Entonces la cuenta no es destinataria y su respuesta no trae el recordatorio ni la fecha del curso 999001
+
+  @spec028 @corte1 @US-387 @delegado_a_vitest
+  Esquema del escenario: La constancia de lectura se dice una sola vez
+    Dado dos documentos pendientes de la cuenta con un recordatorio cada uno
+    Cuando se dibuja <lugar>
+    Entonces «La coordinación del curso ve si abrió este recordatorio.» sale una sola vez, en el primer documento recordado
+
+    Ejemplos:
+      | lugar               |
+      | el panel            |
+      | «Mi siguiente paso» |

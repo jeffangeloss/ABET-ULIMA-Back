@@ -36,9 +36,9 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 | Base | V1_25 suma `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_curso`. V1_26 suma `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. Permisos, Q29 y Q30 | Las tablas de carga, medición, declaración y acceso de hoy, y las vistas de los reportes |
 | `app/permisos.py` | Una función nueva `parte_de_la_conversacion()` (AD-505) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
 | Rutas del Back | De la 34 a la 42 | Las rutas 1 a 33, también la 17, que sigue sin nombres, correos ni recordatorios |
-| Cabecera del Front | La campana con su contador y su panel | El conteo de «Mi siguiente paso» en el menú (FR-289 de la spec 025) |
+| Cabecera del Front | La campana con su contador y su panel, y la línea de lo vencido debajo | El conteo de «Mi siguiente paso» en el menú (FR-289 de la spec 025) |
 | P13 «Mi siguiente paso» | La fecha límite y el recordatorio del R-17, debajo del botón de su documento, con una enmienda fechada de FR-282 y SC-158 de la spec 025 | Sus pasos, su orden, sus botones, su marca «Ahora» y el conteo del menú |
-| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura y la fecha límite | La vista de la coordinación de la carrera, las etapas, el conteo y los .zip |
+| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite | La vista de la coordinación de la carrera, las etapas, el conteo y los .zip |
 | P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú | P1 a P14 |
 | Carga y declaración | Nada. La fecha límite solo recuerda | Todas sus reglas |
 | Respaldo | `ACCESO_SIN_DATOS` suma las tres tablas de V1_26, y se publica con la entrega 1, antes de que existan | El resto del guion |
@@ -123,7 +123,7 @@ Como profesor, quiero ver en mis avisos que la coordinación me recordó un paso
 
 **Pantalla**: el panel de la campana y P13.
 
-**Acceptance Scenarios** (`recibir_recordatorio.feature`): la ruta 34 trae solo los recordatorios de la cuenta; el recordatorio se une a su documento en el panel y en «Mi siguiente paso»; dibujar el recordatorio anota la lectura y baja el contador; una lectura que falla deja el recordatorio sin leer; leer dos veces conserva la primera hora; nadie anota la lectura de otra persona; el recordatorio se retira cuando la sección ya no lo necesita; quien deja la sección deja de recibir y de anotar su recordatorio; sin sesión no se leen ni se anotan avisos; un aviso resuelto entre las dos peticiones se anota igual; un pedido con un aviso ajeno no anota ninguno; una fila docente fuera del alcance de la coordinación no da avisos.
+**Acceptance Scenarios** (`recibir_recordatorio.feature`): la ruta 34 trae solo los recordatorios de la cuenta; el recordatorio se une a su documento en el panel y en «Mi siguiente paso»; dibujar el recordatorio anota la lectura y baja el contador; una lectura que falla deja el recordatorio sin leer; leer dos veces conserva la primera hora; nadie anota la lectura de otra persona; el recordatorio se retira cuando la sección ya no lo necesita; quien deja la sección deja de recibir y de anotar su recordatorio; sin sesión no se leen ni se anotan avisos; un aviso resuelto entre las dos peticiones se anota igual; un pedido con un aviso ajeno no anota ninguno; una fila docente fuera del alcance de la coordinación no da avisos; la constancia de lectura se dice una sola vez.
 
 ---
 
@@ -139,7 +139,7 @@ Como coordinación del curso, quiero enviar el recordatorio donde veo lo que fal
 
 **Pantalla**: P7, «Avance del registro del curso».
 
-**Acceptance Scenarios** (`recordar_desde_p7.feature`): P7 ofrece el recordatorio solo donde se puede enviar; enviar a todas pide confirmar cuántas secciones lo reciben; P7 dice si se leyó el último recordatorio; con el recordatorio de hoy el botón explica la espera; P7 no nombra a los docentes ni muestra correos; el estado de los recordatorios es solo de la coordinación del curso; la carrera ve P7 sin los controles del recordatorio; P7 no ofrece recordar una sección sin docente a quien enviarlo; P7 dice qué secciones no recibieron el recordatorio.
+**Acceptance Scenarios** (`recordar_desde_p7.feature`): P7 ofrece el recordatorio solo donde se puede enviar; enviar a todas pide confirmar cuántas secciones lo reciben; P7 dice si se leyó el último recordatorio; con el recordatorio de hoy el botón explica la espera; P7 no nombra a los docentes ni muestra correos; el estado de los recordatorios es solo de la coordinación del curso; la carrera ve P7 sin los controles del recordatorio; P7 no ofrece recordar una sección sin docente a quien enviarlo; P7 dice qué secciones no recibieron el recordatorio; el envío a una sola sección sale con un clic; P7 dice en pasado a quién se envió el recordatorio; el filtro de P7 muestra solo las secciones elegidas.
 
 ---
 
@@ -155,7 +155,7 @@ Como coordinación del curso, quiero fijar hasta cuándo espero el registro de m
 
 **Pantalla**: P7, en la tarjeta del curso.
 
-**Acceptance Scenarios** (`fijar_fecha_limite.feature`): la coordinación fija, cambia y quita la fecha de su curso; una fecha que no sirve se rechaza sin guardar nada; hoy es el día de Lima y no el del servidor; solo la coordinación del curso fija su fecha; la fecha es de un curso y de un periodo; un periodo que no es el vigente no admite fecha; la fecha vencida no bloquea ninguna carga ni declaración; el último día permitido se acepta; dos cambios a la vez dejan el último confirmado.
+**Acceptance Scenarios** (`fijar_fecha_limite.feature`): la coordinación fija, cambia y quita la fecha de su curso; una fecha que no sirve se rechaza sin guardar nada; hoy es el día de Lima y no el del servidor; solo la coordinación del curso fija su fecha; la fecha es de un curso y de un periodo; un periodo que no es el vigente no admite fecha; la fecha vencida no bloquea ninguna carga ni declaración; el último día permitido se acepta; dos cambios a la vez dejan el último confirmado; P7 ofrece fijar la fecha o cambiarla; P7 le habla a la coordinación de la fecha vencida.
 
 ---
 
@@ -169,9 +169,9 @@ Como profesor, quiero que el aviso me diga cuánto falta para la fecha del curso
 
 **Base**: `abet.fecha_limite_curso`, solo lectura.
 
-**Pantalla**: el panel de la campana y P13.
+**Pantalla**: el panel de la campana, P13 y, con un paso vencido, una línea bajo la cabecera de las demás.
 
-**Acceptance Scenarios** (`tono_por_fecha.feature`): la ruta 34 dice el estado de la fecha con el día de Lima; el aviso escribe la fecha según su estado; el tono no depende solo del color; sin pendientes no hay aviso de fecha; la fecha acompaña al R-17 y no al R-18; un curso sin fecha deja el aviso como estaba; la fecha sale solo mientras el R-17 espera al docente; el botón principal sigue a la vista con la fecha y el recordatorio.
+**Acceptance Scenarios** (`tono_por_fecha.feature`): la ruta 34 dice el estado de la fecha con el día de Lima; el aviso escribe la fecha según su estado; el tono no depende solo del color; sin pendientes no hay aviso de fecha; la fecha acompaña al R-17 y no al R-18; un curso sin fecha deja el aviso como estaba; la fecha sale solo mientras el R-17 espera al docente; el botón principal sigue a la vista con la fecha y el recordatorio; la línea de lo vencido lleva al paso desde otra pantalla; la línea de lo vencido no sale donde no hace falta.
 
 ---
 
@@ -253,7 +253,7 @@ Como parte de una conversación, quiero ver la respuesta sin recargar la pantall
 
 **Pantalla**: P15.
 
-**Acceptance Scenarios** (`consulta_periodica.feature`): con la conversación a la vista se consulta cada 30 segundos; la consulta se detiene cuando nadie mira; tras 5 minutos sin actividad la consulta se pausa y lo dice; una consulta lenta no se encima con la siguiente; una falla espacia las consultas y conserva lo leído; la consulta trae solo lo nuevo; dos mensajes a la vez no dejan un hueco; abrir, volver a la pestaña y enviar ponen al día la conversación.
+**Acceptance Scenarios** (`consulta_periodica.feature`): con la conversación a la vista se consulta cada 30 segundos; la consulta se detiene cuando nadie mira; tras 5 minutos sin actividad la consulta se pausa y lo dice; una consulta lenta no se encima con la siguiente; una falla espacia las consultas y conserva lo leído; la consulta trae solo lo nuevo; dos mensajes a la vez no dejan un hueco; abrir, volver a la pestaña y enviar ponen al día la conversación; la conversación dice cuándo se revisó por última vez.
 
 ---
 
@@ -348,9 +348,10 @@ Front.
 - **FR-366** La cabecera de toda pantalla con sesión lleva la campana, con `sin_leer` de la ruta 34 y su nombre accesible. Con 0 o con una falla no lleva número.
 - **FR-367** Una sola lectura de la ruta 34 sirve a la cabecera, al panel y a P13. Se pide al iniciar la sesión, al volver a ver la pestaña, al abrir el panel y después de una escritura que cambia los pasos. No hay consulta por reloj, y una respuesta de otra sesión se descarta.
 - **FR-368** El panel lista los documentos de `cargarLaLlegada` en su orden y sin tope, salvo los R-18 que la carrera solo puede ver, que no son órdenes. Cada aviso dice qué falta y de qué sección o curso es, y lleva un botón secundario a la pantalla donde se resuelve.
-- **FR-369** Una sola función del Front une la llegada con la ruta 34, la fecha por código de curso y el recordatorio por `seccion_id`, y solo en los pasos 1 a 3 del R-17. El panel y P13 dibujan su resultado con los mismos textos. En P13 van debajo del botón del documento, en «Ahora» y en «Después le toca». Los botones del panel no cuentan para la regla de las cuatro palabras de FR-284 de la spec 025, porque repiten a propósito los de P13 y cada uno lleva su documento en el nombre accesible.
+- **FR-369** Una sola función del Front une la llegada con la ruta 34, la fecha por código de curso y el recordatorio por `seccion_id`, y solo en los pasos 1 a 3 del R-17. El panel y P13 dibujan su resultado con los mismos textos. En P13 van debajo del botón del documento, en «Ahora» y en «Después le toca». R28-004 sale una sola vez por panel o pantalla, en el primer documento recordado. Los botones del panel no cuentan para la regla de las cuatro palabras de FR-284 de la spec 025, porque repiten a propósito los de P13 y cada uno lleva su documento en el nombre accesible.
 - **FR-370** El panel o P13 anota la lectura de un recordatorio una vez, cuando lo dibuja con la pestaña a la vista, sin exigir que la persona desplace la página y sin vaciar la memoria de las otras pantallas (`invalida: false` de `src/servicios/api.ts`).
-- **FR-371** P7 de la coordinación del curso muestra el envío por sección y a todas las enviables, con cuántas son en la confirmación, las omitidas si algo cambió, el estado de lectura y el control de la fecha límite. La vista de la carrera no pide la ruta 36.
+- **FR-371** P7 de la coordinación del curso muestra el envío por sección y a todas las enviables, las omitidas si algo cambió, el estado de lectura y el control de la fecha límite. El envío a varias secciones pide confirmar en la misma página, con «Enviar» y «Cancelar», y el de una sola sale con un clic. El resultado se escribe en pasado. Un filtro muestra todas las secciones, las que tienen pasos pendientes o las que tienen su último recordatorio sin leer, y una opción en 0 queda deshabilitada. La vista de la carrera no pide la ruta 36.
+- **FR-385** Con un R-17 en los pasos 1 a 3 y la fecha VENCIDA, una línea bajo la cabecera lo dice y lleva a ese paso. Con varios dice cuántos son y abre el panel. No sale en P13 ni en la pantalla a la que lleva, no flota y no suma peticiones, porque usa la unión de FR-369.
 
 ### Functional Requirements · Entrega 2
 
@@ -369,7 +370,7 @@ Base y Back.
 Front.
 
 - **FR-381** P15 «Mensajes» muestra la lista, la conversación con «Ver mensajes anteriores», el campo con su límite y el aviso de privacidad siempre a la vista. Los textos se dibujan como texto, sin HTML ni enlaces, y viven solo en la memoria de la pantalla. Un 403 los quita junto con el texto a medio escribir, y una respuesta de otra conversación o de otra sesión se descarta.
-- **FR-382** Con la conversación abierta y la pestaña visible, P15 consulta la ruta 40 cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Se pausa a los 5 minutos sin actividad y dobla la espera ante una falla, hasta 2 minutos.
+- **FR-382** Con la conversación abierta y la pestaña visible, P15 consulta la ruta 40 cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Dice la hora de la última consulta. Se pausa a los 5 minutos sin actividad y dobla la espera ante una falla, hasta 2 minutos.
 - **FR-383** El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente.
 
 ## Success Criteria *(mandatory)*

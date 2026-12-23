@@ -13,8 +13,8 @@
 
 ### Contrato
 
-- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
-- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, página del panel en `design-system/abet-ulima/pages/`, la regla de P13 en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
+- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
+- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
 
 ### Base y Back
 
@@ -29,8 +29,8 @@
 ### Front
 
 - [ ] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384]
-- [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
-- [ ] T972 [Front] P7 con el envío, la confirmación, la lectura y la fecha límite, solo para la coordinación del curso [US-388] [US-389]
+- [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la línea de lo vencido, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
+- [ ] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite, solo para la coordinación del curso [US-388] [US-389]
 - [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390]
 
 ### Humo y cierre

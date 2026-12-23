@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-23
 - **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, desde `origin/develop` `2d6f67b`, que incluye el PR #222.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 147 escenarios, plan y tareas. La segunda versión atiende la revisión de Backend ABET. Nada se programa hasta su aprobación.
+- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 156 escenarios, plan y tareas. La segunda versión atiende la revisión de Backend ABET y recoge los textos de la maqueta final de UX/UI ABET. Nada se programa hasta su aprobación.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 espera la aprobación de Jefferson (T977) y la respuesta de la carrera a D-131 (conservación de los mensajes) y D-132 (quién fija la fecha límite).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 11:49 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Textos de la maqueta final en la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La maqueta es de UX/UI ABET.
+- Qué cambió: `spec.md` (FR-369, FR-371, FR-382 y FR-385 nuevo), los textos R28-004, R28-009, R28-013, R28-022 y R28-024 a R28-027 de `plan.md`, `tasks.md`, `revision-historias.md` y cinco `.feature` de la 028. Sin código, sin migraciones y sin tocar bases.
+- Por qué: el envío a varias secciones pide confirmar y el de una sale con un clic, la fecha vencida le habla distinto al docente y a la coordinación, y la constancia de lectura se dice una sola vez (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 156 escenarios (86 y 70). `test_lectura_gherkin_es.py` da 953 passed y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos dicen también dónde no sale la línea de lo vencido.
+- Correcciones: «Todas» en lugar de «Todos» en el filtro, una coma en lugar de los dos puntos de la línea de lo vencido y el plural para una sección con dos docentes.
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: el Gerente ABET decide si P13 pliega los pasos sin fecha cercana y muestra la tarjeta «Mensajes nuevos», que no entran porque cambian su orden y su contenido. Jefferson todavía puede elegir otra maqueta. Lo demás sigue como en la entrada anterior.
 
 ### 2026-12-23 11:45 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Segunda versión de la spec 028
 - Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La revisión previa es de Backend ABET.

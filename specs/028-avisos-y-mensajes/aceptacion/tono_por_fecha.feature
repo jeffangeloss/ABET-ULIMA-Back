@@ -82,3 +82,29 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
       | ancho |
       | 375   |
       | 1100  |
+
+  @spec028 @corte1 @US-390 @delegado_a_vitest
+  Esquema del escenario: La línea de lo vencido lleva al paso desde otra pantalla
+    Dado una cuenta con <pasos>
+    Cuando abre «Mis secciones»
+    Entonces bajo la cabecera se lee «<texto>» con «<control>»
+
+    Ejemplos:
+      | pasos                                                    | texto                                                                                                                                            | control                              |
+      | la 902 vencida                                           | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del curso venció el 30/12/2026.                                                 | Ir al paso vencido de la sección 902 |
+      | la 902 vencida y la 911 de otro curso con la fecha cerca | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del curso venció el 30/12/2026. Otro vence el 02/01/2027, el de la sección 911. | Ir al paso vencido de la sección 902 |
+      | la 902 y la 903 vencidas                                 | Tiene 2 pasos vencidos.                                                                                                                          | Ver los 2 pasos vencidos             |
+
+  @spec028 @corte1 @US-390 @delegado_a_vitest
+  Esquema del escenario: La línea de lo vencido no sale donde no hace falta
+    Dado <situacion>
+    Cuando se dibuja la pantalla
+    Entonces no trae la línea de lo vencido y la pantalla se dibuja completa
+
+    Ejemplos:
+      | situacion                                                   |
+      | la 902 vencida y la cuenta en «Mi siguiente paso»           |
+      | la 902 vencida y la cuenta en la pantalla de ese mismo paso |
+      | la 902 con la fecha cerca y ningún paso vencido             |
+      | la 902 ya declarada y la fecha del curso vencida            |
+      | la ruta 34 que responde 500                                 |

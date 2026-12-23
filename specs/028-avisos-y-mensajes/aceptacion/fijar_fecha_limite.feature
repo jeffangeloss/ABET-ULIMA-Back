@@ -75,3 +75,21 @@ Característica: La coordinación del curso fija la fecha límite
     Cuando llegan a la vez dos fechas de coordinacion.curso para el curso 999001
     Entonces las dos responden 200 y la base conserva una sola fila
     Y la ruta 34 y la ruta 36 dan la misma fecha
+
+  @spec028 @corte1 @US-389 @delegado_a_vitest
+  Esquema del escenario: P7 ofrece fijar la fecha o cambiarla
+    Dado P7 de coordinacion.curso con el curso <situacion>
+    Cuando carga la tarjeta del curso
+    Entonces la tarjeta trae «<boton>»
+
+    Ejemplos:
+      | situacion        | boton                |
+      | sin fecha límite | Fijar fecha límite   |
+      | con fecha límite | Cambiar fecha límite |
+
+  @spec028 @corte1 @US-389 @delegado_a_vitest
+  Escenario: P7 le habla a la coordinación de la fecha vencida
+    Dado la fecha límite del curso vencida
+    Cuando coordinacion.curso abre P7
+    Entonces la tarjeta dice «La fecha límite del curso venció. Los docentes todavía pueden registrar.» junto a la fecha
+    Y no dice «Todavía puede registrar.»

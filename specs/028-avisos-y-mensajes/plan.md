@@ -133,33 +133,33 @@ Notas.
 
 | Pantalla | Entrega 1 | Entrega 2 |
 | --- | --- | --- |
-| Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel | El contador suma conversaciones y el panel las lista |
-| P7 | Recordatorio por sección y a todas, lectura y fecha límite, solo para la coordinación del curso | Nada |
+| Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel, y la línea de lo vencido salvo en P13 | El contador suma conversaciones y el panel las lista |
+| P7 | Recordatorio por sección y a todas, lectura, filtro y fecha límite, solo para la coordinación del curso | Nada |
 | P13 | La fecha límite y el recordatorio, debajo del botón de su documento | Nada |
 | P15 «Mensajes» | No existe | Nueva, con su entrada en el menú |
 | P1 y P11 | Nada | Nada |
 
-Antes de construir, el diseño pasa por `ui-con-nombre` y `ui-ux-pro-max` y por el `MASTER.md` del Front, y se concilia con el prototipo de UX/UI ABET (T963).
+Antes de construir, el diseño pasa por `ui-con-nombre` y `ui-ux-pro-max` y por el `MASTER.md` del Front, y se concilia con el prototipo de UX/UI ABET (T963). Un botón con el texto en dos líneas lleva 10 px de relleno vertical y 44 px de alto mínimo. Las fechas siguen la forma del contrato, 30/12/2026.
 
 ## Textos
 
-Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y se concilian con el prototipo.
+Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya recogen los de la maqueta final de UX/UI ABET, con las diferencias que explica `revision-historias.md`.
 
 | ID | Dónde | Texto |
 | --- | --- | --- |
 | R28-001 | Campana | «Avisos» y «Avisos, {n} sin leer» |
 | R28-002 | Panel sin avisos | «No tiene avisos.» |
 | R28-003 | Panel y P13, documento recordado | «La coordinación del curso le recordó este paso el {fecha}.» |
-| R28-004 | Panel y P13, debajo de R28-003 | «La coordinación del curso ve si abrió este recordatorio.» |
+| R28-004 | Panel y P13, debajo del primer R28-003 y una sola vez | «La coordinación del curso ve si abrió este recordatorio.» |
 | R28-005 | Panel y P13, fecha en plazo | «La fecha límite del curso es el {fecha}.» |
 | R28-006 | Panel y P13, fecha cerca | «Faltan {n} días para la fecha límite del curso, el {fecha}.», «Falta 1 día para la fecha límite del curso, el {fecha}.» y «La fecha límite del curso es hoy.» |
 | R28-007 | Panel y P13, fecha vencida | «La fecha límite del curso venció el {fecha}. Todavía puede registrar.» |
 | R28-008 | P7, envío | «Enviar recordatorio», «Enviar recordatorio a {n} secciones» y, con una, «Enviar recordatorio a 1 sección», que cuentan solo las enviables |
-| R28-009 | P7, confirmación y resultado | «Se envía un recordatorio a los docentes de {n} secciones.», «Se envía un recordatorio a los docentes de 1 sección.» y «Se envió a {e} de {n} secciones.» |
+| R28-009 | P7, confirmación del envío a varias secciones | «Se envía un recordatorio a los docentes de {n} secciones.», «Enviar» y «Cancelar». El nombre accesible de «Enviar» es «Enviar el recordatorio a los docentes de {n} secciones» |
 | R28-010 | P7, lectura | «Recordatorio enviado el {fecha}. Sin leer.», «Recordatorio enviado el {fecha}. Leído.», «Recordatorio enviado el {fecha}. Lo leyó 1 de {n} docentes.» y «Recordatorio enviado el {fecha}. Lo leyeron {l} de {n} docentes.» |
 | R28-011 | P7 y 409 de la ruta 37, sección ya recordada hoy | «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» |
 | R28-012 | Los demás 409 de la ruta 37, y P7 con el segundo | «La sección no tiene pasos pendientes que recordar.», «La sección no tiene otro docente a quien recordar.» y «Solo se envían recordatorios del periodo vigente.» |
-| R28-013 | Fecha límite en P7 | «Fecha límite del curso», «Guardar fecha» y «Quitar fecha» |
+| R28-013 | Fecha límite en P7 | «Fecha límite del curso», «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
 | R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.» y «Solo se fija la fecha del periodo vigente.» |
 | R28-015 | P15 y menú | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.» |
 | R28-016 | Contraparte | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» |
@@ -168,8 +168,12 @@ Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y se concilian
 | R28-019 | 422 de la ruta 41 | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.», «Escriba un mensaje de 1 a 1000 caracteres.» y, por un carácter de control, el texto que ya usa la declaración de mejora |
 | R28-020 | 409 de la ruta 41 | «El docente ya no dicta este curso en el periodo.», «El curso no tiene coordinación en este periodo.», «La conversación es de un periodo anterior y solo se puede leer.» y «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» |
 | R28-021 | 429 de la ruta 41 | «Envió muchos mensajes seguidos. Espere un minuto.» |
-| R28-022 | Pausa | «La conversación dejó de actualizarse.» y «Actualizar» |
+| R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |
 | R28-023 | Panel, mensajes | «Tiene {n} conversaciones con mensajes sin leer.», «Tiene 1 conversación con mensajes sin leer.» y «Abrir Mensajes» |
+| R28-024 | P7, resultado del envío | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» si dicta más de uno, y «Se envió a {e} de {n} secciones.» si alguna se omitió |
+| R28-025 | P7, fecha vencida | «La fecha límite del curso venció. Los docentes todavía pueden registrar.», junto a la fecha |
+| R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del curso venció el {fecha}.» y «Ir al paso vencido de la sección {numero}». Con otros por vencer suma «Otro vence el {fecha}, el de la sección {numero}.» o «Otros {n} pasos vencen pronto.» Con varios vencidos dice «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
+| R28-027 | P7, filtro | «Mostrar secciones» como leyenda oculta, «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |
 
 ## Costo de la consulta periódica
 

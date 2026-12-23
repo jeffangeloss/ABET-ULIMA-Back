@@ -17,7 +17,7 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
   Escenario: Enviar a todas pide confirmar cuántas secciones lo reciben
     Dado P7 con tres secciones con pasos pendientes, una de ellas recordada hoy
     Cuando la coordinación pulsa el envío a todas
-    Entonces P7 pide confirmar el envío a 2 secciones
+    Entonces P7 dice «Se envía un recordatorio a los docentes de 2 secciones.» con «Enviar» y «Cancelar»
     Y cancelar no envía ninguna petición a la ruta 37
 
   @spec028 @corte1 @US-388 @delegado_a_vitest
@@ -78,3 +78,37 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Dado un envío a dos secciones de las que una declaró su R-17 después de cargar P7
     Cuando la ruta 37 responde con una enviada y una omitida
     Entonces P7 dice «Se envió a 1 de 2 secciones.» y vuelve a pedir la ruta 36
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Esquema del escenario: El envío a una sola sección sale con un clic
+    Dado P7 con <situacion>
+    Cuando la coordinación pulsa <boton>
+    Entonces sale una sola petición a la ruta 37 con esa sección, sin pedir confirmación
+
+    Ejemplos:
+      | situacion                                     | boton                             |
+      | la 902 y la 903 con pasos pendientes          | «Enviar recordatorio» de la 902   |
+      | la 902 como única sección que puede recibirlo | «Enviar recordatorio a 1 sección» |
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Esquema del escenario: P7 dice en pasado a quién se envió el recordatorio
+    Cuando la ruta 37 responde que envió a <enviadas>
+    Entonces P7 dice «<texto>»
+
+    Ejemplos:
+      | enviadas                    | texto                                                      |
+      | la 902 y la 903             | Se envió un recordatorio a los docentes de 2 secciones.    |
+      | la 902, con un solo docente | Se envió un recordatorio al docente de la sección 902.     |
+      | la 903, con dos docentes    | Se envió un recordatorio a los docentes de la sección 903. |
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Esquema del escenario: El filtro de P7 muestra solo las secciones elegidas
+    Dado P7 con la 901 lista, la 902 con un recordatorio sin leer y la 903 sin declarar y sin recordatorio
+    Cuando la coordinación pulsa «<filtro>»
+    Entonces P7 muestra <secciones> y el botón queda marcado con aria-pressed
+
+    Ejemplos:
+      | filtro       | secciones          |
+      | Todas (3)    | las tres secciones |
+      | Faltan (2)   | la 902 y la 903    |
+      | Sin leer (1) | la 902             |
