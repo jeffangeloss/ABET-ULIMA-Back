@@ -6,6 +6,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
+- La spec 028 «Avisos y mensajes» queda escrita para aprobación, con 15 historias en dos entregas, sus escenarios, su plan y sus tareas. No cambia el sistema (ABET-17 y ABET-18).
+
 - Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
 
 ### Corregido

@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
-- **Rama de trabajo**: `docs/ABET-9-casillas`, desde `origin/develop` `c1ef7d3`, que incluye el PR #221.
+- **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, desde `origin/develop` `2d6f67b`, que incluye el PR #222.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-9 registra el estado de 131 casillas del lote de QA ABET y de T070 y T071 de la spec 016. Quedan 72 casillas abiertas en el Back. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
+- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 110 escenarios, plan, tareas y su revisión contra las specs 007, 022, 025 y 026. Nada se programa hasta su aprobación.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
-- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
+- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 espera la aprobación de Jefferson (T977) y la respuesta de la carrera a D-131 (conservación de los mensajes) y D-132 (quién fija la fecha límite).
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
 ## Plantilla de una entrada
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 11:05 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Spec 028 «Avisos y mensajes»
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: carpeta nueva `specs/028-avisos-y-mensajes/` con `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y 15 `.feature`, más la entrada de `specs/README.md`, `CHANGELOG.md` y esta memoria. La entrega 1 (US-384 a US-391) lleva la campana, el recordatorio de la coordinación y la fecha límite. La entrega 2 (US-392 a US-398) lleva los mensajes. Sin código, sin migraciones escritas y sin tocar bases.
+- Por qué: pedido de Jefferson del 2026-12-23, un panel de avisos para los profesores y un chat entre la coordinación y cada docente (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: una lectura aparte con el analizador de pytest-bdd, sin versionar, lee los 15 archivos y sus 110 escenarios (61 de la entrega 1 y 49 de la entrega 2). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos con el Front de `origin/develop` y `bash scripts/preflight.sh` termina sin fallas, con el aviso de que faltan las huellas locales de correos prohibidos.
+- Lo que no debe hacer, cómo se probó: la misma lectura comprueba que cada escenario lleva una sola historia y una sola entrega, que ningún título se repite con otra spec y que ningún hueco de un esquema queda sin columna. Cada regla de permiso trae su caso negativo.
+- Correcciones: el contador de la campana cuenta solo novedades y no los pasos pendientes, que el menú ya cuenta (J-218). Los cambios sin declarar no se recuerdan, porque la coordinación no recibe el borrador. La primera numeración de tareas usaba T960, que ya es de la spec 025, y pasa a T961.
+- Cómo se reporta: PR en borrador hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977) con J-218 a J-227, y D-131 y D-132 para la carrera. `test_lectura_gherkin_es.py` lista los archivos a mano y todavía no lee la 028, que se registra en T962. La revisión es del mismo autor y conviene una independiente. El plan de Neon y el costo real de la consulta periódica quedan sin comprobar (T989).
 
 ### 2026-12-23 09:42 (Lima) · docs/ABET-9-casillas · Estados de tareas de las specs
 - Quién: Codex, por encargo del Gerente ABET.
