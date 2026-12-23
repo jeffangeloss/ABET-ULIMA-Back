@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-22
-- **Rama de trabajo**: `fix/abet-4-user-agent-resend`, desde `origin/develop` 3901486
+- **Rama de trabajo**: `fix/ABET-14-dependencias`, desde `origin/develop` `0d7dbbf`.
 - **Versión publicada**: Back 0.21.0 en Production desde el 2026-12-18 a las 13:10 (Lima), en `main` con el PR #190, el commit 79f1ee6 y el Release `v0.21.0`. Neon principal sigue en Flyway 1.21.
-- **Último cambio**: el envío del código identifica al Back ante Resend y agrega el estado al registro de errores HTTP (ABET-4). El PR #217 incorporó el pedido y el canje a `develop`. El PR #208 incorporó Back 0.23.1 a `develop`.
-- **En curso**: corrección del envío por Resend en el PR de ABET-4. T085 registra el PR Front #199 y su check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
-- **Siguiente paso**: verificar `pruebas` en el PR de la corrección. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
+- **Último cambio**: el PR #218 incorporó a `develop` la identificación del Back ante Resend y el registro del estado de los errores HTTP (ABET-4). El PR #217 incorporó el pedido y el canje. El PR #208 incorporó Back 0.23.1.
+- **En curso**: ABET-14 ajusta la revisión por autor, acota el patrón de correo de la declaración y agrupa cuatro dependencias. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Siguiente paso**: verificar `pruebas` y `secretos` en el PR de ABET-14. T086 cubre la configuración de Resend y la entrega institucional. La publicación de la entrega 2 (T750) y V1_24 en la rama principal de Neon (T721) esperan a T941 de la spec 027.
 - **Bloqueos**: el paso de `develop` a Production espera la respuesta de Claudia León a D-129 (T940 y T941 de la spec 027). J-209 y J-210 de la spec 026 siguen provisionales (T850). La entrega institucional de US-20 queda en T086.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Front` 0.21.1 en Production desde el 2026-12-18 a las 18:33 (Lima), con el PR #180 y el Release `v0.21.1` sobre 0f966fb. El PR #179 contiene la enmienda de acceso al R-18.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 23:12 (Lima) · fix/ABET-14-dependencias · Revisión por autor y dependencias agrupadas
+- Quién: Codex, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: `test_guia_y_privacidad_feature.py` aplica la condición de `ci.yml` a `--pr`. `app/rutas/mejora.py` acota a 64 caracteres la coincidencia antes de la arroba. `uv.lock` y `requirements.txt` fijan `annotated-doc` 0.0.7, `pycparser` 3.12, `psycopg` y `psycopg-binary` 3.3.9, con FastAPI 0.162.2, httpx 0.28.1 en el grupo dev y revisión 3 del lock.
+- Por qué: brief aprobado de ABET-14 (`msg_2bf606f6ef1e`), US-88 y BR-MEJORA-10. PyPI publicó los cuatro paquetes objetivo, incluidos los dos de psycopg, con más de 14 días de antigüedad.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q tests/aceptacion/pasos/test_guia_y_privacidad_feature.py`, con `ABET_FRONT_RAIZ` en el Front de `develop`, aprobó 18 pruebas. Ambos autores simulados pasan el modo completo. El patrón coincide con 64 caracteres antes de la arroba. `uv lock --check` resuelve 43 entradas y la exportación de uv 0.12.8 coincide con `requirements.txt`.
+- Lo que no debe hacer, cómo se probó: en la misma corrida, el PR sintético sin `MEMORIA.md` falla en `--pr` con el autor normal y Dependabot solo corre el modo completo. El patrón no coincide con la parte local completa de 65 caracteres y la declaración sigue rechazando el correo por coincidencia parcial. `bash scripts/probar_preflight.sh` dio 96 casos correctos y 0 fallas.
+- Correcciones: la regresión del patrón falló antes del cambio. Una comparación del lock con `origin/develop` confirmó que solo cambiaron las cuatro dependencias del brief.
+- Cómo se reporta: PR ABET-14 hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisar los checks del PR. Los escenarios que ejecutan SQL o requieren PostgreSQL quedan para la CI con su instancia desechable.
 
 ### 2026-12-22 08:51 (Lima) · fix/abet-4-user-agent-resend · Identifica al Back ante Resend
 - Quién: Codex, por encargo de Backend ABET para el Gerente ABET. Sin subagentes.

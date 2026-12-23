@@ -252,6 +252,46 @@ def test_el_historial_publicado_no_trae_el_correo_prohibido() -> None:
     _sin_el_front_se_omite()
 
 
+def test_el_filtro_de_mejora_acota_la_parte_local_y_sigue_rechazando_correos() -> None:
+    from app.rutas.mejora import CODIGO_O_CORREO, CON_CODIGOS, Rechazo, normalizar
+
+    correo_en_el_limite = "a" * 64 + "@example.invalid"
+    correo_largo = "a" + correo_en_el_limite
+
+    assert CODIGO_O_CORREO.fullmatch(correo_en_el_limite)
+    assert CODIGO_O_CORREO.fullmatch(correo_largo) is None
+    for correo in (correo_en_el_limite, correo_largo):
+        with pytest.raises(Rechazo) as rechazo:
+            normalizar(f"Contactar a {correo} para responder.")
+        assert (rechazo.value.codigo, rechazo.value.mensaje) == (422, CON_CODIGOS)
+
+
+@pytest.mark.parametrize("autor", ["dependabot[bot]", "autor-de-prueba"])
+def test_preflight_del_contenido_actual_aplica_la_regla_del_pr_segun_el_autor(
+    ctx: Escenario, monkeypatch: pytest.MonkeyPatch, autor: str,
+) -> None:
+    copia = _copia(ctx)
+    copia.git("update-ref", "refs/remotes/origin/develop", "HEAD")
+    copia.agregar_linea("README.md", "Cambio inventado para la revisión de un PR.")
+    copia.git("add", "README.md")
+    copia.git("commit", "-qm", "Cambio sin memoria", "--no-verify")
+    monkeypatch.setenv("GITHUB_ACTOR", autor)
+    monkeypatch.delenv("HUELLAS_CORREOS_PROHIBIDOS", raising=False)
+    monkeypatch.delenv("ABET_FRONT_RAIZ", raising=False)
+    monkeypatch.setitem(globals(), "RAIZ", copia.raiz)
+
+    _corre_sobre_el_contenido_actual(ctx)
+
+    corridas = ctx.extras["reales"]
+    modos_y_estados = [(modo, proceso.returncode) for _, modo, proceso in corridas]
+    if autor == "dependabot[bot]":
+        assert modos_y_estados == [([], 0)]
+    else:
+        assert modos_y_estados == [([], 0), (["--pr", "origin/develop"], 1)]
+        proceso_pr = corridas[1][2]
+        assert "MEMORIA.md" in proceso_pr.stdout + proceso_pr.stderr
+
+
 # Dado
 
 @given(parsers.parse('la variable HUELLAS_CORREOS_PROHIBIDOS con la huella SHA-256 del correo normalizado "{correo}"'))
@@ -410,10 +450,14 @@ def _corre_sobre_el_contenido_actual(ctx: Escenario) -> None:
         entorno["HUELLAS_CORREOS_PROHIBIDOS"] = huella(f"ausente.{secrets.token_hex(6)}@example.invalid")
     corridas = []
     for repositorio in _repositorios_reales(ctx):
-        base = _base_del_pr(repositorio)
-        modos = [[]] + ([["--pr", base]] if base else [])
-        if base is None:
-            ctx.request.node.user_properties.append(("sin_casos", f"{repositorio.name} sin origin/develop"))
+        modos = [[]]
+        # Como en ci.yml, Dependabot pasa por la revisión del contenido completo.
+        if entorno.get("GITHUB_ACTOR") != "dependabot[bot]":
+            base = _base_del_pr(repositorio)
+            if base is None:
+                ctx.request.node.user_properties.append(("sin_casos", f"{repositorio.name} sin origin/develop"))
+            else:
+                modos.append(["--pr", base])
         for modo in modos:
             proceso = subprocess.run(["bash", "scripts/preflight.sh", *modo], cwd=repositorio, env=entorno,
                                      capture_output=True, text=True, check=False)

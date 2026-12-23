@@ -79,7 +79,7 @@ SIN_CLASIFICAR = "Clasifique la causa y la acción de cada indicador con al meno
 TOPE_DE_CARACTERES = 800
 # El mismo patrón ASCII de ck_mejora_borrador_pi_sin_codigos, ck_mejora_declaracion_pi_sin_codigos y Q16 (FR-013):
 # un número de exactamente 8 dígitos no rodeado de otros dígitos, o un correo.
-CODIGO_O_CORREO = re.compile(r"(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
+CODIGO_O_CORREO = re.compile(r"(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
 # Excel no admite filas de más de 409 puntos, y alto_de_fila_final() de r17.py se detiene en ese tope.
 ALTO_MAXIMO = 409.0
 _CLAVES_DEL_BORRADOR = frozenset({"version", "indicadores"})
