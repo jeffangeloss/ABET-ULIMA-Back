@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 13:54 (Lima) · feat/028-mensajes · Carga más corta del apoyo de las pruebas de base
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `tests/test_avisos_base_028.py` y `tests/test_mensajes_base_028.py` cargan `tests/base_028_de_prueba.py` con `runpy` en una línea, sin copiar la función `_modulo`.
+- Por qué: SonarCloud sigue en 5,6 % de líneas nuevas duplicadas en `3430f62`, ahora por esa función (T983, ABET-18).
+- Lo que debe hacer, cómo se probó: los dos archivos dan 68 passed.
+- Lo que no debe hacer, cómo se probó: ninguna comprobación cambia desde la entrada anterior, y no cambia `db/` ni el código.
+- Correcciones: la entrada anterior daba por resuelta la duplicación, y no lo estaba.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T984 a T987.
+
 ### 2026-12-24 13:53 (Lima) · feat/028-mensajes · Un solo apoyo para las pruebas de base de la spec 028
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.
 - Qué cambió: `tests/base_028_de_prueba.py` (nuevo) reúne lo que repetían `tests/test_avisos_base_028.py` y `tests/test_mensajes_base_028.py`, que son la base desechable, las columnas, los permisos y la copia de la consulta de control. No cambia `db/` ni el código.

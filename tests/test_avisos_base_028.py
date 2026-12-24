@@ -7,28 +7,16 @@ mismo. Las bases son copias desechables del clúster de tests/cluster_desechable
 
 from __future__ import annotations
 
-import importlib.util
-import sys
+import runpy
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import psycopg
 import pytest
 from psycopg import errors
 
-
-def _modulo(nombre: str) -> ModuleType:
-    if nombre not in sys.modules:
-        especificacion = importlib.util.spec_from_file_location(nombre, Path(__file__).with_name(f"{nombre}.py"))
-        assert especificacion is not None and especificacion.loader is not None
-        modulo = importlib.util.module_from_spec(especificacion)
-        sys.modules[nombre] = modulo
-        especificacion.loader.exec_module(modulo)
-    return sys.modules[nombre]
-
-
-B = _modulo("base_028_de_prueba")
+B = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("base_028_de_prueba.py"))))
 base, dueno, uno = B.base, B.dueno, B.uno
 MIGRACION = B.RAIZ / "db" / "migration" / "V1_25__avisos.sql"
 HORA = "timestamp with time zone"
