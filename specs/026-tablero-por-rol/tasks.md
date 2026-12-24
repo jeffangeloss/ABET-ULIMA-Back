@@ -67,6 +67,16 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T841 [Front] Release a `main` con su tag y Production comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh` y el bundle con las tres vistas · 0,5 h
 - [ ] T850 [Jefferson] J-209 (la leyenda «Competencias y Student Outcomes») y J-210 (el orden de los profesores en P8). Si alguna cambia, su texto y su prueba cambian antes de T840 · 0,1 h · **Vigente**. El responsable del proyecto tiene pendiente confirmar la leyenda de J-209 y el orden de P8 de J-210.
 
+## Fase 8 · Enmienda del 2026-12-24 (ABET-15, US-399)
+
+- [x] T997 [Back] La regla del filtro de curso de la coordinación con más de un curso, US-399 con `curso_elegido_de_la_coordinacion.feature` (18 escenarios, todos delegados a Vitest), FR-388 a FR-390, SC-187, AD-510 a AD-512, R26-063 a R26-065, BR-RESULTADOS-26, la nota de la spec 009 y el registro del archivo en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-399] · 0,3 d · Hecha el 2026-12-24 (PR de ABET-15 del Back). Comprueba que la ruta 28 trae los cursos y que el R-18 se autoriza curso por curso, sin código nuevo en el Back.
+- [ ] T998 [Front] Pruebas primero, vistas fallar, de los 18 escenarios de US-399 en `tests/spec026/piezas_del_tablero.test.ts` y `tests/tablero/`, y después `mosaicosDe()` con «curso» primero en P8 y P9 de la vista CURSO si `secciones[]` trae más de una asignatura [US-399] · 0,3 d · Pendiente del Front. Los títulos de las pruebas son los de los escenarios, y las de hoy de la vista CURSO no cambian.
+- [ ] T999 [Front] P8 y P9 con el curso elegido de la coordinación del curso. La memoria del tablero y el curso de P7 lo respetan, la barra de `ResumenCurso.tsx` ofrece «Ver el R-18 del curso» con la condición de hoy, y el curso ajeno de la dirección da el texto de `CursoSinCargas` sin riel [US-399] · 0,3 d · Pendiente del Front.
+- [ ] T1000 [Front] La tabla «Qué ve cada cuenta» de `design-system/abet-ulima/pages/tableros.md`, `docs/03-api/contrato.md` (sin campo nuevo, solo la nota) y la suite entera, con el humo 026 sin cambio [US-399] · 0,2 d · Pendiente del Front.
+- [ ] T1001 [Back] Las filas de US-399 en `audit.md` de la spec 026 y la Verification fechada de BR-RESULTADOS-26, cuando T998 a T1000 estén fusionadas [US-399] · 0,2 h · Pendiente de T998 a T1000.
+
 ## Estimación
 
 Back, 3 días entre T781 y T805. Front, de 7 a 8 días entre T780 y T802. Humo y juez, 1,5 días entre T815 y T822. Cierre y publicación, unas 2,5 h. La suma de las tareas da 12,1 días sin el cierre (3 del Back, 7,6 del Front y 1,5 del humo), dentro de los 11,5 a 12,5 días del crítico de arquitectura.
+
+Enmienda del 2026-12-24 (ABET-15). Suma 0,8 días al Front (T998 a T1000) y 0,3 días al Back (T997 y T1001), y no cambia las estimaciones anteriores.
