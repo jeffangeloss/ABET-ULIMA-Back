@@ -23,12 +23,18 @@ from fastapi.responses import JSONResponse, Response
 from abet_carga import avisos
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
-from app.configuracion import FORMA_INESPERADA, REGISTRO, ajustes_de, conexion
+from app.configuracion import FORMA_INESPERADA, REGISTRO, ajustes_de, conexion, error
+from app.rutas.analisis_curso import _consulta
 from app.rutas.mejora import SOLO_LECTURA, Rechazo, _cuerpo_json
 
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
 AVISO_AJENO = "El aviso no está a su cargo."
+PERIODO_NO_VIGENTE = "Solo se envían recordatorios del periodo vigente."
+MOTIVOS = {"SIN_PENDIENTE": "La sección no tiene pasos pendientes que recordar.",
+           "SIN_DESTINATARIO": "La sección no tiene otro docente a quien recordar.",
+           "RECIENTE": "Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana."}
+TOPE_DE_SECCIONES = 100
 TOPE_DE_LECTURAS = 50
 
 _RECORDATORIOS_DE_LA_CUENTA = """
@@ -50,6 +56,27 @@ WHERE d.usuario_id = %s AND r.recordatorio_id = ANY(%s)
 _ANOTAR_LECTURA = """
 UPDATE abet.recordatorio_destinatario SET leido_en = clock_timestamp()
 WHERE usuario_id = %s AND recordatorio_id = ANY(%s) AND leido_en IS NULL
+"""
+_SECCIONES_DEL_CURSO = """
+SELECT s.seccion_id
+FROM abet.seccion s
+JOIN abet.periodo pe   ON pe.periodo_id = s.periodo_id
+JOIN abet.asignatura a ON a.asignatura_id = s.asignatura_id
+WHERE pe.codigo = %s AND a.codigo = %s
+"""
+_ULTIMO_DE_CADA_SECCION = """
+SELECT u.seccion_id, u.enviado_en, count(d.usuario_id), count(d.leido_en)
+FROM (SELECT DISTINCT ON (r.seccion_id) r.seccion_id, r.recordatorio_id, r.enviado_en
+      FROM abet.recordatorio r WHERE r.seccion_id = ANY(%s) ORDER BY r.seccion_id, r.enviado_en DESC) u
+LEFT JOIN abet.recordatorio_destinatario d ON d.recordatorio_id = u.recordatorio_id
+GROUP BY u.seccion_id, u.enviado_en
+"""
+# Sin fila devuelta, la sección ya tiene un recordatorio de este día de Lima (uq_recordatorio_seccion_dia).
+_INSERTAR_RECORDATORIO = """
+INSERT INTO abet.recordatorio (seccion_id, enviado_por) VALUES (%s, %s) ON CONFLICT DO NOTHING RETURNING recordatorio_id
+"""
+_INSERTAR_DESTINATARIOS = """
+INSERT INTO abet.recordatorio_destinatario (recordatorio_id, usuario_id) SELECT %s, unnest(%s::integer[])
 """
 
 
@@ -116,3 +143,92 @@ def _anotar(abierta: psycopg.Connection[Any], usuario_id: int, ids: list[int]) -
     REGISTRO.warning(f"evento=aviso_leido usuario_id={usuario_id} asignaturas={','.join(sorted({codigo for *_, codigo in filas}))}"
                      f" recordatorios={len(ids)} nuevos={nuevos}")
     return Response(status_code=204)
+
+
+# Rutas 36 y 37, de la coordinación del curso
+
+@router.get("/recordatorios")
+def leer_recordatorios(
+    periodo: str | None = None,
+    asignatura: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> JSONResponse:
+    if not permisos.puede_ver_avance(abierta, usuario.usuario_id):
+        return error(403, permisos.SOLO_COORDINACION)
+    if (rechazo := _consulta(periodo, asignatura)) is not None:
+        return rechazo
+    assert periodo is not None and asignatura is not None
+    with abierta.transaction():
+        abierta.execute(SOLO_LECTURA)
+        if not permisos.puede_analizar_curso(abierta, usuario.usuario_id, periodo, asignatura):
+            return error(403, permisos.SIN_ALCANCE_DEL_CURSO)
+        ids = _secciones_del_curso(abierta, periodo, asignatura)
+        secciones = avisos.secciones(abierta, ids, usuario.usuario_id)
+        ultimos = {seccion_id: {"enviado_en": _hora(enviado_en), "destinatarios": destinatarios, "leidos": leidos}
+                   for seccion_id, enviado_en, destinatarios, leidos in abierta.execute(_ULTIMO_DE_CADA_SECCION, (ids,))}
+        fecha = avisos.fechas_de_los_cursos(abierta, periodo, [asignatura]).get(asignatura)
+        dia = avisos.hoy(abierta)
+    return JSONResponse({
+        "fecha_limite": avisos.fecha_con_estado(fecha, dia),
+        "secciones": [{"seccion_id": s.seccion_id, "numero": s.numero, "pendiente": s.pendiente, "docentes": len(s.docentes),
+                       "recordada_hoy": s.recordada_hoy, "ultimo": ultimos.get(s.seccion_id)} for s in secciones]})
+
+
+@router.post("/recordatorios", status_code=201)
+async def enviar(
+    request: Request,
+    periodo: str | None = None,
+    asignatura: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> Response:
+    if not await run_in_threadpool(permisos.puede_ver_avance, abierta, usuario.usuario_id):
+        return error(403, permisos.SOLO_COORDINACION)
+    if (rechazo := _consulta(periodo, asignatura)) is not None:
+        return rechazo
+    assert periodo is not None and asignatura is not None
+    if not await run_in_threadpool(permisos.puede_analizar_curso, abierta, usuario.usuario_id, periodo, asignatura):
+        return error(403, permisos.SIN_ALCANCE_DEL_CURSO)
+    try:
+        ids = _lista_de_ids(await _cuerpo_json(request), "secciones", TOPE_DE_SECCIONES)
+        return await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, ids,
+                                       ajustes_de(request).periodo_vigente)
+    except Rechazo as rechazo_del_envio:
+        return rechazo_del_envio.respuesta()
+
+
+def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, ids: list[int],
+            vigente: str) -> Response:
+    """Todo el envío en una transacción READ COMMITTED, donde el índice único decide entre dos envíos del mismo día (FR-360)."""
+    with abierta.transaction():
+        if not permisos.puede_analizar_curso(abierta, usuario_id, periodo, asignatura):
+            raise Rechazo(403, permisos.SIN_ALCANCE_DEL_CURSO)
+        if not set(ids) <= set(_secciones_del_curso(abierta, periodo, asignatura)):
+            raise Rechazo(403, permisos.SIN_ALCANCE)
+        if periodo != vigente:
+            raise Rechazo(409, PERIODO_NO_VIGENTE)
+        secciones = avisos.secciones(abierta, ids, usuario_id)
+        motivos: dict[int, str] = {}
+        # Por seccion_id, para que dos envíos a la vez esperen en el mismo orden y no se bloqueen entre sí.
+        for seccion in sorted(secciones, key=lambda s: s.seccion_id):
+            if not seccion.pendiente:
+                motivos[seccion.seccion_id] = "SIN_PENDIENTE"
+            elif not seccion.docentes:
+                motivos[seccion.seccion_id] = "SIN_DESTINATARIO"
+            elif (fila := abierta.execute(_INSERTAR_RECORDATORIO, (seccion.seccion_id, usuario_id)).fetchone()) is None:
+                motivos[seccion.seccion_id] = "RECIENTE"
+            else:
+                abierta.execute(_INSERTAR_DESTINATARIOS, (fila[0], list(seccion.docentes)))
+        if len(motivos) == len(secciones):
+            raise Rechazo(409, MOTIVOS[motivos[secciones[0].seccion_id]])
+    enviados = [{"seccion_id": s.seccion_id, "destinatarios": len(s.docentes)} for s in secciones if s.seccion_id not in motivos]
+    omitidas = [{"seccion_id": s.seccion_id, "motivo": motivos[s.seccion_id]} for s in secciones if s.seccion_id in motivos]
+    REGISTRO.warning(f"evento=recordatorio_enviado usuario_id={usuario_id} periodo={periodo} asignatura={asignatura}"
+                     f" enviados={len(enviados)} omitidas={len(omitidas)}"
+                     f" destinatarios={sum(len(s.docentes) for s in secciones if s.seccion_id not in motivos)}")
+    return JSONResponse({"enviados": enviados, "omitidas": omitidas}, status_code=201)
+
+
+def _secciones_del_curso(abierta: psycopg.Connection[Any], periodo: str, asignatura: str) -> list[int]:
+    return [seccion_id for (seccion_id,) in abierta.execute(_SECCIONES_DEL_CURSO, (periodo, asignatura))]

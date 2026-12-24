@@ -20,6 +20,7 @@ import psycopg
 import pytest
 
 from abet_carga import avisos
+from app import permisos
 
 
 def _modulo(nombre: str) -> ModuleType:
@@ -145,3 +146,201 @@ def test_la_35_admite_50_y_no_51(api: Any, mundo: dict[str, Any]) -> None:
     cliente = api.sesion(V.PROFESOR["902"])
     assert cliente.post("/api/avisos/lectura", json={"recordatorios": dias}).status_code == 422
     assert cliente.post("/api/avisos/lectura", json={"recordatorios": dias[:50]}).status_code == 204
+
+
+# Rutas 36 y 37
+
+CONSULTA = {"periodo": "2026-2", "asignatura": "999001"}
+ROL = {"detail": "Esta página es de la Coordinación."}
+CURSO_AJENO = {"detail": "El curso no está a su cargo."}
+SECCION_AJENA = {"detail": "La sección no está a su cargo."}
+SIN_PENDIENTE = {"detail": "La sección no tiene pasos pendientes que recordar."}
+SIN_DESTINATARIO = {"detail": "La sección no tiene otro docente a quien recordar."}
+RECIENTE = {"detail": "Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana."}
+
+
+def _ids(mundo: dict[str, Any], *numeros: str) -> list[int]:
+    return [mundo["seccion"][(V.CURSO, numero)] for numero in numeros]
+
+
+def _enviar(cliente: Any, secciones: Any, **consulta: str) -> Any:
+    return cliente.post("/api/recordatorios", params={**CONSULTA, **consulta}, json={"secciones": secciones})
+
+
+def _guardados(api: Any) -> tuple[int, int]:
+    return (api.uno("SELECT count(*) FROM abet.recordatorio"), api.uno("SELECT count(*) FROM abet.recordatorio_destinatario"))
+
+
+def _seccion_nueva(api: Any, mundo: dict[str, Any], numero: str) -> int:
+    """Una sección sin carga con profesor.903, creada después de las del mundo, así que su seccion_id es el mayor."""
+    mundo["seccion"][(V.CURSO, numero)] = C.seccion(api.dueno, V.CURSO, numero)
+    V.dictar(api.dueno, mundo, V.PROFESOR["903"], numero)
+    return int(mundo["seccion"][(V.CURSO, numero)])
+
+
+def test_la_36_da_cada_seccion_con_su_ultimo_recordatorio_y_la_fecha(api: Any, mundo: dict[str, Any],
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    dos = [V.PROFESOR["903"], V.PROFESOR["902"]]
+    V.dictar(api.dueno, mundo, V.PROFESOR["902"], "903")
+    V.recordar(api.dueno, mundo, "903", enviado_en="2026-12-20 09:00-05", correos=dos, leido_en="2026-12-20 10:00-05")
+    ultimo = V.recordar(api.dueno, mundo, "903", enviado_en="2026-12-26 09:00-05", correos=dos)
+    api.dueno.execute("UPDATE abet.recordatorio_destinatario SET leido_en = '2026-12-26 11:00-05' WHERE recordatorio_id = %s"
+                      " AND usuario_id = %s", (ultimo, mundo["usuario"][V.PROFESOR["903"]]))
+    V.recordar(api.dueno, mundo, "902", enviado_en="2026-12-27 08:00-05")
+    V.fijar_fecha(api.dueno, mundo, "AMB", "2026-12-30")
+    V.fijar_ahora(monkeypatch, "2026-12-27T09:00:00-05:00")
+    respuesta = api.sesion(V.COORD_CURSO).get("/api/recordatorios", params=CONSULTA)
+    assert respuesta.status_code == 200 and respuesta.headers["cache-control"] == "no-store"
+    a, b, c = _ids(mundo, "901", "902", "903")
+    assert respuesta.json() == {
+        "fecha_limite": {"fecha": "2026-12-30", "estado": "CERCA", "dias": 3},
+        "secciones": [
+            {"seccion_id": a, "numero": "901", "pendiente": False, "docentes": 1, "recordada_hoy": False, "ultimo": None},
+            {"seccion_id": b, "numero": "902", "pendiente": True, "docentes": 1, "recordada_hoy": True,
+             "ultimo": {"enviado_en": "2026-12-27T08:00:00-05:00", "destinatarios": 1, "leidos": 0}},
+            {"seccion_id": c, "numero": "903", "pendiente": True, "docentes": 2, "recordada_hoy": False,
+             "ultimo": {"enviado_en": "2026-12-26T09:00:00-05:00", "destinatarios": 2, "leidos": 1}}]}
+
+
+def test_las_cifras_de_ultimo_son_las_del_envio_y_no_las_de_hoy(api: Any, mundo: dict[str, Any]) -> None:
+    V.recordar(api.dueno, mundo, "902", correos=[V.PROFESOR["902"], V.PROFESOR["903"]])
+    V.dejar_de_dictar(api.dueno, mundo, V.PROFESOR["902"], "902")
+    V.dictar(api.dueno, mundo, V.PROFESOR["901"], "902")
+    seccion = api.sesion(V.COORD_CURSO).get("/api/recordatorios", params=CONSULTA).json()["secciones"][1]
+    assert (seccion["docentes"], seccion["ultimo"]["destinatarios"], seccion["ultimo"]["leidos"]) == (1, 2, 0)
+
+
+@pytest.mark.parametrize("metodo", ["GET", "POST"])
+def test_el_orden_de_los_errores_de_la_36_y_la_37(api: Any, mundo: dict[str, Any], metodo: str) -> None:
+    def pedir(correo: str, consulta: dict[str, str]) -> tuple[int, Any]:
+        # El cuerpo es malo a propósito: nada de lo que va antes lo mira.
+        respuesta = api.sesion(correo).request(metodo, "/api/recordatorios", params=consulta, content=b"{")
+        return respuesta.status_code, respuesta.json()
+
+    assert pedir(V.PROFESOR["902"], {}) == (403, ROL)
+    assert pedir(V.DIRECCION, {}) == (422, {"detail": "El periodo no tiene la forma AAAA-C."})
+    assert pedir(V.DIRECCION, {"periodo": "2026-2"}) == (
+        422, {"detail": "La asignatura no tiene la forma de un código de 4 o 6 cifras."})
+    assert pedir(V.DIRECCION, CONSULTA) == (403, CURSO_AJENO)
+    if metodo == "POST":
+        assert pedir(V.COORD_CURSO, CONSULTA) == (422, FORMA)
+
+
+@pytest.mark.parametrize("cuerpo", [{}, [], {"secciones": 1}, {"secciones": ["1"]}, {"secciones": [True]}, {"secciones": [1], "nota": "x"}])
+def test_la_37_rechaza_un_cuerpo_de_otra_forma(api: Any, cuerpo: Any) -> None:
+    respuesta = api.sesion(V.COORD_CURSO).post("/api/recordatorios", params=CONSULTA, json=cuerpo)
+    assert (respuesta.status_code, respuesta.json()) == (422, FORMA)
+
+
+@pytest.mark.parametrize("ajena", [0, 2**31, 10**30])
+def test_la_37_da_403_con_una_seccion_que_no_existe(api: Any, mundo: dict[str, Any], ajena: int) -> None:
+    respuesta = _enviar(api.sesion(V.COORD_CURSO), [*_ids(mundo, "902"), ajena])
+    assert (respuesta.status_code, respuesta.json()) == (403, SECCION_AJENA)
+    assert _guardados(api) == (0, 0)
+
+
+def test_la_37_responde_por_numero_de_seccion_y_cuenta_los_destinatarios(api: Any, mundo: dict[str, Any],
+                                                                        caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    nueva, otra = _seccion_nueva(api, mundo, "800"), _seccion_nueva(api, mundo, "700")
+    V.dictar(api.dueno, mundo, V.PROFESOR["902"], "903")
+    V.recordar(api.dueno, mundo, "700", correos=[V.PROFESOR["903"]])
+    b, c = _ids(mundo, "902", "903")
+    respuesta = _enviar(api.sesion(V.COORD_CURSO), [c, *_ids(mundo, "901"), nueva, b, otra])
+    assert respuesta.status_code == 201 and respuesta.headers["cache-control"] == "no-store"
+    assert respuesta.json() == {
+        "enviados": [{"seccion_id": nueva, "destinatarios": 1}, {"seccion_id": b, "destinatarios": 1},
+                     {"seccion_id": c, "destinatarios": 2}],
+        "omitidas": [{"seccion_id": otra, "motivo": "RECIENTE"}, {"seccion_id": _ids(mundo, "901")[0], "motivo": "SIN_PENDIENTE"}]}
+    assert _guardados(api) == (4, 5)
+    assert _lineas(caplog, "recordatorio_enviado") == [
+        f"evento=recordatorio_enviado usuario_id={mundo['usuario'][V.COORD_CURSO]} periodo=2026-2 asignatura=999001"
+        " enviados=3 omitidas=2 destinatarios=4"]
+
+
+def test_sin_ninguna_enviada_el_409_dice_el_motivo_de_la_seccion_de_menor_numero(api: Any, mundo: dict[str, Any]) -> None:
+    V.recordar(api.dueno, mundo, "902")
+    V.dar_de_baja(api.dueno, V.PROFESOR["903"])
+    cliente = api.sesion(V.COORD_CURSO)
+    for numeros, detalle in ((("903", "902", "901"), SIN_PENDIENTE), (("903", "902"), RECIENTE), (("903",), SIN_DESTINATARIO)):
+        respuesta = _enviar(cliente, _ids(mundo, *numeros))
+        assert (respuesta.status_code, respuesta.json()) == (409, detalle), numeros
+    assert _guardados(api) == (1, 1)
+
+
+def test_el_motivo_es_el_primero_que_se_cumple(api: Any, mundo: dict[str, Any]) -> None:
+    # La 901 ya está declarada, sin docente y recordada hoy. La 903 está pendiente, sin docente y recordada hoy.
+    for numero in ("901", "903"):
+        V.recordar(api.dueno, mundo, numero)
+        V.dar_de_baja(api.dueno, V.PROFESOR[numero])
+    respuesta = _enviar(api.sesion(V.COORD_CURSO), _ids(mundo, "901", "902", "903"))
+    assert respuesta.status_code == 201
+    assert [omitida["motivo"] for omitida in respuesta.json()["omitidas"]] == ["SIN_PENDIENTE", "SIN_DESTINATARIO"]
+
+
+def test_lo_que_cambia_entre_la_36_y_la_37_se_omite(api: Any, mundo: dict[str, Any]) -> None:
+    cliente = api.sesion(V.COORD_CURSO)
+    enviables = [s["seccion_id"] for s in cliente.get("/api/recordatorios", params=CONSULTA).json()["secciones"]
+                 if s["pendiente"] and s["docentes"] and not s["recordada_hoy"]]
+    assert enviables == _ids(mundo, "902", "903")
+    V.dejar_de_dictar(api.dueno, mundo, V.PROFESOR["903"], "903")
+    respuesta = _enviar(cliente, enviables)
+    assert respuesta.json() == {"enviados": [{"seccion_id": enviables[0], "destinatarios": 1}],
+                                "omitidas": [{"seccion_id": enviables[1], "motivo": "SIN_DESTINATARIO"}]}
+
+
+@pytest.mark.parametrize(("hora", "dias", "estado"), [("23:59:59", 1, 201), ("00:00:00", 0, 409)])
+def test_el_limite_cambia_con_el_dia_de_lima(api: Any, mundo: dict[str, Any], hora: str, dias: int, estado: int) -> None:
+    dia = avisos.hoy(api.dueno) - timedelta(days=dias)
+    V.recordar(api.dueno, mundo, "902", enviado_en=f"{dia} {hora}-05")
+    assert _enviar(api.sesion(V.COORD_CURSO), _ids(mundo, "902")).status_code == estado
+
+
+def test_un_envio_espera_al_que_todavia_no_confirma_y_responde_reciente(api: Any, mundo: dict[str, Any]) -> None:
+    cliente = api.sesion(V.COORD_CURSO)
+    with ThreadPoolExecutor(1) as hilo, psycopg.connect(api.base.conexion) as otra:
+        V.recordar(otra, mundo, "902")
+        espera = hilo.submit(_enviar, cliente, _ids(mundo, "902"))
+        with pytest.raises(TimeoutError):
+            espera.result(timeout=1)
+        otra.commit()
+        respuesta = espera.result(timeout=20)
+    assert (respuesta.status_code, respuesta.json()) == (409, RECIENTE)
+    assert _guardados(api) == (1, 1)
+
+
+def test_dos_envios_a_la_vez_de_las_mismas_secciones_en_otro_orden_no_se_bloquean(api: Any, mundo: dict[str, Any]) -> None:
+    clientes = [api.sesion(V.COORD_CURSO), api.sesion(V.COORD_CURSO)]
+    salida = threading.Barrier(2)
+
+    def enviar(cliente: Any, ids: list[int]) -> Any:
+        salida.wait()
+        return _enviar(cliente, ids)
+
+    with ThreadPoolExecutor(2) as hilos:
+        respuestas = list(hilos.map(enviar, clientes, [_ids(mundo, "902", "903"), _ids(mundo, "903", "902")]))
+    assert sorted(r.status_code for r in respuestas) == [201, 409]
+    assert _guardados(api) == (2, 2)
+
+
+def test_una_falla_a_mitad_no_deja_nada(api: Any, mundo: dict[str, Any]) -> None:
+    V.fallar_al_guardar_destinatarios(api.dueno, mundo, "903")
+    respuesta = _enviar(api.sesion(V.COORD_CURSO), _ids(mundo, "902", "903"))
+    assert (respuesta.status_code, respuesta.json()) == (500, {"detail": "Ocurrió un error interno. Intente de nuevo."})
+    assert _guardados(api) == (0, 0)
+
+
+def test_la_37_repite_el_permiso_dentro_de_su_transaccion(api: Any, mundo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    """La coordinación cambia después del primer permiso y antes de escribir (AD-507)."""
+    cliente = api.sesion(V.COORD_CURSO)
+    original = permisos.puede_analizar_curso
+
+    def puede(*argumentos: Any) -> bool:
+        antes = original(*argumentos)
+        api.dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = %s", (mundo["usuario"][V.COORD_CURSO],))
+        return antes
+
+    monkeypatch.setattr(permisos, "puede_analizar_curso", puede)
+    respuesta = _enviar(cliente, _ids(mundo, "902"))
+    assert (respuesta.status_code, respuesta.json()) == (403, CURSO_AJENO)
+    assert _guardados(api) == (0, 0)
