@@ -53,7 +53,7 @@
 - [x] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397] · 2026-12-24
 - [x] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397] · 2026-12-24
 - [x] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398] · 2026-12-24
-- [ ] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
+- [x] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398] · 2026-12-24
 
 ### Front
 

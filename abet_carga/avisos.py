@@ -78,6 +78,11 @@ def dia_de_lima(momento: datetime) -> date:
     return momento.astimezone(HORA_DE_LIMA).date()
 
 
+def hora(valor: datetime) -> str:
+    """El instante como lo dan las rutas de los avisos y los mensajes, en hora de Lima y sin fracciones de segundo."""
+    return valor.astimezone(HORA_DE_LIMA).isoformat(timespec="seconds")
+
+
 def hoy(conexion: Connection[Any]) -> date:
     return dia_de_lima(ahora(conexion))
 

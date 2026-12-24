@@ -13,7 +13,7 @@ docs/03-api/contrato.md del Front.
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import psycopg
@@ -22,7 +22,6 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
 from abet_carga import avisos
-from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
 from app.configuracion import (
     FORMA_INESPERADA,
@@ -33,6 +32,7 @@ from app.configuracion import (
     conexion,
     error,
 )
+from app.rutas import mensajes
 from app.rutas.analisis_curso import _consulta
 from app.rutas.mejora import SOLO_LECTURA, Rechazo, _cuerpo_json
 from app.rutas.tablero import _CARRERA, _CARRERA_MAL_FORMADA
@@ -108,10 +108,6 @@ DO UPDATE SET fecha = EXCLUDED.fecha, fijada_por = EXCLUDED.fijada_por, fijada_e
 """
 
 
-def _hora(valor: datetime) -> str:
-    return valor.astimezone(HORA_DE_LIMA).isoformat(timespec="seconds")
-
-
 def _lista_de_ids(cuerpo: Any, clave: str, tope: int) -> list[int]:
     """La lista de enteros de un cuerpo con esa única clave, de 1 a tope y sin repetidos, todavía sin mirar la base."""
     if not isinstance(cuerpo, dict) or set(cuerpo) != {clave} or not isinstance(cuerpo[clave], list):
@@ -139,12 +135,15 @@ def leer(
         pendientes = [s.seccion_id for s in avisos.secciones(abierta, [s.seccion_id for s in dictadas], usuario.usuario_id)
                       if s.pendiente]
         filas = abierta.execute(_RECORDATORIOS_DE_LA_CUENTA, (usuario.usuario_id, pendientes)).fetchall()
+        # Suma conversaciones y no mensajes, para que muchos mensajes de una persona no escondan un recordatorio (FR-379).
+        por_leer = sum(c["sin_leer"] > 0 for c in mensajes.conversaciones(abierta, usuario.usuario_id, periodo))
     return JSONResponse({
         "periodo": periodo,
-        "sin_leer": sum(not leido for *_, leido in filas),
+        "sin_leer": por_leer + sum(not leido for *_, leido in filas),
+        "conversaciones_sin_leer": por_leer,
         "fechas_limite": [{"asignatura": codigo, **(avisos.fecha_con_estado(fecha, dia) or {})}
                           for codigo, fecha in sorted(fechas.items())],
-        "recordatorios": [{"recordatorio_id": recordatorio_id, "seccion_id": seccion_id, "enviado_en": _hora(enviado_en),
+        "recordatorios": [{"recordatorio_id": recordatorio_id, "seccion_id": seccion_id, "enviado_en": avisos.hora(enviado_en),
                            "leido": leido} for recordatorio_id, seccion_id, enviado_en, leido in filas]})
 
 
@@ -193,7 +192,7 @@ def leer_recordatorios(
             return error(403, permisos.SIN_ALCANCE_DEL_CURSO)
         ids = _secciones_del_curso(abierta, periodo, asignatura)
         secciones = avisos.secciones(abierta, ids, usuario.usuario_id)
-        ultimos = {seccion_id: {"enviado_en": _hora(enviado_en), "destinatarios": destinatarios, "leidos": leidos}
+        ultimos = {seccion_id: {"enviado_en": avisos.hora(enviado_en), "destinatarios": destinatarios, "leidos": leidos}
                    for seccion_id, enviado_en, destinatarios, leidos in abierta.execute(_ULTIMO_DE_CADA_SECCION, (ids,))}
         fecha = avisos.fechas_de_los_cursos(abierta, periodo, [asignatura]).get(asignatura)
         dia = avisos.hoy(abierta)

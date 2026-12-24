@@ -8,17 +8,25 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import runpy
+import socket
+import subprocess
+import sys
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import httpx
+import psycopg
 import pytest
 
 from app import configuracion, permisos
 from app.rutas import mensajes
 
+RAIZ = Path(__file__).resolve().parent.parent
 M = runpy.run_path(str(Path(__file__).with_name("avisos_de_prueba.py")))["_modulo"]("mensajes_de_prueba")
 V, A, C = M.V, M.A, M.C
 sembrada, plantilla, mundo, base, api = V.sembrada, V.plantilla, V.mundo, A.base, A.api
@@ -367,6 +375,65 @@ def test_la_41_anota_cada_respuesta_con_su_estado_y_su_motivo(api: Any, mundo: d
     assert "secreto" not in caplog.text and UN_ENVIO not in caplog.text
 
 
+def test_ninguna_salida_del_servidor_lleva_el_texto_ni_en_un_500(api: Any, mundo: dict[str, Any], tmp_path: Path) -> None:
+    """El servidor de verdad, con el registro en su nivel más detallado y toda su salida a un archivo (US-398, FR-377)."""
+    api.dueno.execute("ALTER TABLE acceso.mensaje ADD CONSTRAINT ck_de_prueba CHECK (texto !~ 'zafiro')")
+    with pytest.raises(psycopg.errors.CheckViolation) as falla:
+        M.conversar(api.dueno, mundo, P902, [(P902, "zafiro sembrado")])
+    assert "zafiro sembrado" in str(falla.value), "el mensaje de PostgreSQL trae la fila entera, y por eso esta prueba hace falta"
+    ajustes = api.ajustes
+    entorno = {k: v for k, v in os.environ.items() if not k.startswith("VERCEL")} | {
+        "DATABASE_URL": ajustes.database_url, "SESION_SECRETO": ajustes.sesion_secreto, "PERIODO_VIGENTE": ajustes.periodo_vigente,
+        "CONJUNTO_REGLAS": ajustes.carga.conjunto_reglas, "ABET_COOKIE_SIN_SECURE": "1", "PYTHONUNBUFFERED": "1"}
+    with socket.socket() as libre:
+        libre.bind(("127.0.0.1", 0))
+        puerto = libre.getsockname()[1]
+    api.asignar(P902)
+    salida = tmp_path / "salida.txt"
+    with salida.open("wb") as archivo:
+        servidor = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(puerto),
+                                     "--log-level", "trace"], env=entorno, stdout=archivo, stderr=subprocess.STDOUT, cwd=RAIZ)
+        try:
+            with httpx.Client(base_url=f"http://127.0.0.1:{puerto}", timeout=30) as cliente:
+                limite = time.monotonic() + 30
+                while "Uvicorn running" not in salida.read_text(encoding="utf-8"):
+                    assert servidor.poll() is None and time.monotonic() < limite, salida.read_text(encoding="utf-8")
+                    time.sleep(0.05)
+                assert cliente.post("/api/sesion", json={"correo": P902, "contrasena": api.claves[P902]}).status_code == 200
+                respuestas = [cliente.post("/api/conversaciones/mensajes", params=M.consulta(mundo, P902, P902),
+                                           json={"texto": texto, "clave_envio": UN_ENVIO})
+                              for texto in ("zafiro enviado", "topacio con 99000001", "topacio enviado", "topacio distinto")]
+        finally:
+            servidor.terminate()
+            servidor.wait(timeout=30)
+    assert [r.status_code for r in respuestas] == [500, 422, 201, 409]
+    assert respuestas[0].json() == {"detail": "Ocurrió un error interno. Intente de nuevo."}
+    todo = salida.read_text(encoding="utf-8")
+    linea = f"usuario_id={mundo['usuario'][P902]} periodo={C.PERIODO} asignatura={V.CURSO} estado"
+    assert f"evento=mensaje_rechazado {linea}=500 motivo=ERROR_INTERNO" in todo and f"evento=mensaje_enviado {linea}=201" in todo
+    assert "evento=error_interno tipo=CheckViolation sqlstate=23514 restriccion=ck_de_prueba" in todo
+    for prohibido in ("zafiro", "topacio", "99000001", UN_ENVIO, P902, "Failing row", "Traceback"):
+        assert prohibido not in todo, prohibido
+    assert not any(palabra in r.text for r in (respuestas[0], respuestas[1], respuestas[3]) for palabra in ("zafiro", "topacio"))
+
+
+# Los sin leer en la ruta 34
+
+
+def test_la_34_cuenta_lo_mismo_que_la_39(api: Any, mundo: dict[str, Any]) -> None:
+    def la_34(cuenta: str) -> tuple[int, int]:
+        cuerpo = api.sesion(cuenta).get("/api/avisos").json()
+        return cuerpo["conversaciones_sin_leer"], cuerpo["sin_leer"]
+
+    M.conversar(api.dueno, mundo, P901, [(P901, "Mensaje inventado")])
+    M.conversar(api.dueno, mundo, P902, [(P902, "Uno"), (P902, "Dos"), (COORD, "Tres")])
+    assert [la_34(cuenta) for cuenta in (COORD, P901, P902, P903, V.DIRECCION)] == [(2, 2), (0, 0), (1, 1), (0, 0), (0, 0)]
+    assert sum(c["sin_leer"] > 0 for c in M.lista(api, COORD)) == 2
+    # Una conversación sin leer de quien dejó el curso sigue contando para la coordinación.
+    V.dejar_de_dictar(api.dueno, mundo, P902, "902")
+    assert la_34(COORD) == (2, 2) and la_34(P902) == (0, 0)
+
+
 # Cuántas consultas manda cada lectura
 
 
@@ -380,7 +447,7 @@ def _muchas_conversaciones(api: Any, mundo: dict[str, Any], cuantas: int) -> Non
         M.conversar(api.dueno, mundo, correo, [(correo, "Mensaje inventado")])
 
 
-@pytest.mark.parametrize("ruta, esperadas", [("/api/conversaciones", 2), ("/api/conversaciones/mensajes", 4)])
+@pytest.mark.parametrize("ruta, esperadas", [("/api/avisos", 9), ("/api/conversaciones", 2), ("/api/conversaciones/mensajes", 4)])
 def test_las_consultas_no_crecen_con_las_conversaciones(api: Any, mundo: dict[str, Any], monkeypatch: pytest.MonkeyPatch, ruta: str,
                                                         esperadas: int) -> None:
     M.conversar(api.dueno, mundo, P902, [(P902, "Mensaje inventado")])

@@ -24,10 +24,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from psycopg.rows import dict_row
 
+from abet_carga import avisos
 from app import permisos, sesion
 from app.configuracion import FORMA_INESPERADA, PERIODO, PERIODO_MAL_FORMADO, REGISTRO, ajustes_de, conexion, error
 from app.rutas.analisis_curso import _consulta
-from app.rutas.avisos import _hora
 from app.rutas.mejora import CON_CONTROL, SOLO_LECTURA, Rechazo, _cuerpo_json, normalizar
 
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
@@ -129,7 +129,7 @@ def _parte(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asig
 
 
 def _mensaje(fila: dict[str, Any]) -> dict[str, Any]:
-    return {**fila, "enviado_en": _hora(fila["enviado_en"])}
+    return {**fila, "enviado_en": avisos.hora(fila["enviado_en"])}
 
 
 def conversaciones(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str) -> list[dict[str, Any]]:
@@ -155,7 +155,7 @@ def listar(
     for fila in conversaciones(abierta, usuario.usuario_id, periodo):
         conversacion = {
             "asignatura": fila["asignatura"], "lado": fila["lado"], "secciones": fila["secciones"], "sin_leer": fila["sin_leer"],
-            "ultimo_en": _hora(fila["ultimo_en"]) if fila["ultimo_en"] else None,
+            "ultimo_en": avisos.hora(fila["ultimo_en"]) if fila["ultimo_en"] else None,
             "puede_escribir": periodo == vigente and bool(fila["secciones"]) and fila["con_coordinacion"]}
         if fila["lado"] == "COORDINACION":
             conversacion |= {"profesor": fila["profesor_id"], "docente": fila["docente"]}

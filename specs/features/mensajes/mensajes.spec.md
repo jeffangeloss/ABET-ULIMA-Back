@@ -108,9 +108,10 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 
 ## Verification
 
-La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. Las corridas de las rutas se suman con T984 a T987, y la parte del Front y el humo con T994.
+La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. La parte del Front y el humo se suman con T994.
 
 ```text
+- 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_mensajes_028_feature.py (95 passed) y tests/test_api_mensajes_028.py (86 passed) · los dos archivos · BR-MENSAJES-01 a BR-MENSAJES-06 y BR-MENSAJES-08 en los 52 escenarios de la entrega 2 que prueba el Back, la suma de la ruta 34 y la salida completa del servidor sin textos, también en un 500 (T987)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_privilegios_y_controles_feature.py (40 passed) · tests/aceptacion/pasos/test_privilegios_y_controles_feature.py · BR-MENSAJES-08 en el respaldo y en su restauración con dos mensajes (T986)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_mensajes_028.py (83 passed) · tests/test_api_mensajes_028.py · BR-MENSAJES-04, BR-MENSAJES-05 y BR-MENSAJES-08 en la ruta 41, con los envíos a la vez en un orden forzado (T985)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_mensajes_028.py (45 passed) · tests/test_api_mensajes_028.py · BR-MENSAJES-01, BR-MENSAJES-02, BR-MENSAJES-03 y BR-MENSAJES-06 en las rutas 39, 40 y 42, sin la suma de la ruta 34 (T984)

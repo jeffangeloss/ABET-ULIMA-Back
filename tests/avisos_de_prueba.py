@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import subprocess
 import sys
 from collections.abc import Iterator, Sequence
 from datetime import date, datetime
@@ -35,6 +36,7 @@ def _modulo(nombre: str) -> ModuleType:
 A = _modulo("api_de_prueba")
 C = _modulo("cargas_de_prueba")
 
+FRASE_INVENTADA = "frase inventada de la prueba"
 CURSO = "999001"
 OTRO_CURSO = "999002"
 COORD_CURSO = C.COORD_CURSO_022
@@ -122,6 +124,19 @@ def dejar_de_dictar(dueno: psycopg.Connection[Any], mundo: dict[str, Any], corre
 
 def dar_de_baja(dueno: psycopg.Connection[Any], correo: str) -> None:
     dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE correo = %s", (correo,))
+
+
+def respaldar(api: Any, base_desechable: ModuleType, carpeta: Path, migraciones: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """respaldar_neon.sh sobre la base de la prueba, con una clave inventada. El historial de Flyway que exige se siembra aquí, porque la
+    base desechable se arma con psql y no lo trae."""
+    api.dueno.execute("CREATE TABLE abet.flyway_schema_history (script text NOT NULL)")
+    api.dueno.execute("INSERT INTO abet.flyway_schema_history SELECT unnest(%s::text[]) || '.sql'", (list(migraciones),))
+    entorno = base_desechable._entorno()
+    entorno.update({"NEON_HOST": entorno["PGHOST"], "NEON_DB": api.base.nombre, "NEON_DB_USER": entorno.get("PGUSER", "postgres"),
+                    "NEON_DB_PASSWORD": "sin-clave-en-el-cluster-desechable", "RESPALDO_CLAVE": FRASE_INVENTADA,
+                    "PGSSLMODE": "disable", "PGSSLROOTCERT": "/dev/null"})
+    guion = Path(__file__).resolve().parent.parent / "db" / "herramientas" / "respaldar_neon.sh"
+    return subprocess.run(["bash", str(guion), str(carpeta)], env=entorno, capture_output=True, text=True, check=False, timeout=600)
 
 
 def fallar_al_guardar_destinatarios(dueno: psycopg.Connection[Any], mundo: dict[str, Any], numero: str) -> None:
