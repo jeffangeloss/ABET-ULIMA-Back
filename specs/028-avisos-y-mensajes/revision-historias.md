@@ -62,7 +62,7 @@ Pasan a después el correo (entrega 3), el borrado por antigüedad (D-131) y la 
 ## Lo que no se comprobó
 
 - El plan de Neon y el consumo real de las dos cuentas.
-- La maqueta de UX/UI ABET con un lector de pantalla y con docentes. Jefferson todavía puede elegir otra.
+- La maqueta de UX/UI ABET con un lector de pantalla y con docentes. Jefferson la aprueba el 2026-12-24.
 - El comportamiento de `pg_dump` con las tablas nuevas, que prueba T986.
 
 ## Revisión de Backend ABET
@@ -151,3 +151,16 @@ Backend ABET verifica la tercera versión en `bce1be9` y deja cerrados B01, B02 
 | 7, consulta pendiente al cambiar | Cerrado | FR-386, `pantalla_mensajes` y T991. Se cancela la consulta de la ruta 40 y no un envío que ya salió |
 | 8, conteo viejo | Cerrado | FR-387, `mensajes_sin_leer` y T992 |
 | 9, falla de la ruta 39 en P3, P4 o P7 | Cerrado | FR-386, `pantalla_mensajes` y T990 |
+
+## Aprobación
+
+Jefferson aprueba la spec el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET. T977 queda hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223).
+
+| Decisiones | Estado |
+| --- | --- |
+| J-219, J-220, J-224, J-226 y J-227 | Aprobadas. La pregunta las nombra |
+| J-218, J-221, J-222, J-223 y J-225 | Rigen con el valor propuesto y se pueden cambiar. La pregunta no las nombra |
+| D-131 | Abierta. Solo detiene la publicación de los mensajes (SC-186) |
+| D-132 | Abierta. Provisional, cada coordinación fija la fecha de su curso |
+
+Las preguntas de D-131 y D-132 están preparadas y todavía no se envían a la carrera. Los identificadores de la spec no chocan con los de la enmienda de ABET-15 y ABET-20, que empiezan en US-399, FR-388, AD-510 y T996.

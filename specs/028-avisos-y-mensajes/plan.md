@@ -41,7 +41,7 @@ El Director que dicta una sección entra por la columna «Docente». Una cuenta 
 
 ## Tablas nuevas
 
-Descripción para la aprobación. Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()` y los identificadores son identidades, así que la aplicación no los inserta.
+Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()` y los identificadores son identidades, así que la aplicación no los inserta.
 
 ### V1_25, entrega 1, esquema `abet`
 
@@ -146,7 +146,7 @@ Antes de construir, el diseño pasa por `ui-con-nombre` y `ui-ux-pro-max` y por 
 
 ## Textos
 
-Propuestos. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya recogen los de la maqueta final de UX/UI ABET, con las diferencias que explica `revision-historias.md`.
+Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya recogen los de la maqueta final de UX/UI ABET, con las diferencias que explica `revision-historias.md`.
 
 | ID | Dónde | Texto |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 tienen u
 
 | Fase | Qué | Dónde |
 | --- | --- | --- |
-| 0 | Spec, revisión y aprobación | Back, rama `docs/` |
+| 0 | Spec, revisión y aprobación, hecha el 2026-12-24 | Back, rama `docs/` |
 | 1 | Contrato de la entrega 1, con BR-AVISOS, textos y diseño conciliado | Back y Front |
 | 2 | Base y Back de la entrega 1 | Back |
 | 3 | Front de la entrega 1 | Front |

@@ -1,13 +1,13 @@
 # Tasks: Avisos y mensajes
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-23**: spec en borrador en `docs/028-ABET-17-avisos-y-mensajes`. Ninguna tarea de código empieza antes de T977.
+**Input**: spec.md, plan.md · **Estado al 2026-12-24**: spec aprobada por Jefferson, con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Las tareas de código empiezan después de esa fusión.
 
 `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[QA]` es la comprobación de QA ABET y `[Jefferson]` marca lo que solo él decide o autoriza. Cada tarea de código empieza con su prueba, vista fallar, y termina con lo que debe pasar y lo que no. Las tareas empiezan en T961.
 
 ## Fase 0 · Spec
 
 - [x] T961 [QA] Lectura del código y de las specs 007, 022, 025 y 026, `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 15 `.feature` · 2026-12-23
-- [ ] T977 [Jefferson] Aprobación con la fusión del PR, con J-218 a J-227 confirmadas o cambiadas, y D-131 y D-132 enviadas a la carrera
+- [x] T977 [Jefferson] Aprobación de la spec con la maqueta final («Sí, tal como está»), hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Aprueba J-219, J-220, J-224, J-226 y J-227. J-218, J-221, J-222, J-223 y J-225 rigen con el valor propuesto y se pueden cambiar. D-131 y D-132 siguen abiertas, con sus preguntas preparadas y sin enviar · 2026-12-24
 
 ## Entrega 1 · Avisos (ABET-17)
 

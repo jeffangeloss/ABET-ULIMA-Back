@@ -2,7 +2,7 @@
 
 **Feature Branch**: `docs/028-ABET-17-avisos-y-mensajes` del Back (spec). La implementación va en `feat/028-avisos` y después en `feat/028-mensajes`, cada una con el mismo nombre en los dos repos, porque la CI del Back clona la rama del Front que se llama igual (AD-468 de la spec 027)
 **Created**: 2026-12-23
-**Status**: Borrador para aprobación, cuarta versión del 2026-12-23, corregida con la revisión y la verificación de Backend ABET y conciliada con la maqueta de UX/UI ABET (`revision-historias.md`). Nada se programa hasta que Jefferson la apruebe, y cada entrega se aprueba y se publica por separado.
+**Status**: Aprobada por Jefferson el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET y con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223) hacia `develop`. Lo que aprueba y lo que sigue abierto está en «Decisiones abiertas». Cada entrega se publica por separado, y la de los mensajes espera además a D-131 (SC-186).
 **Input**: Jefferson, el 2026-12-23, «Seria interesante colocar un panel de notificaciones o alertas de recordatorio para los profesores. Asimismo, tambien sería interesante habilitar un chat entre el coordinador y cada uno de sus profesores.» El alcance propuesto por el Gerente ABET (ABET-17 y ABET-18) reparte el pedido en dos entregas.
 
 ## Épica
@@ -391,7 +391,11 @@ Front.
 
 ## Decisiones abiertas
 
-De la carrera (D) y de Jefferson (J). Mientras no se decidan, el sistema aplica el valor provisional. Todos los valores J- son propuestas que vale confirmar o cambiar al aprobar la spec.
+De la carrera (D) y de Jefferson (J). Mientras no se decidan, el sistema aplica el valor provisional. El estado al 2026-12-24 es este.
+
+- **Aprobados por Jefferson**, porque la pregunta de aprobación los nombra. J-219 (un recordatorio por sección al día), J-220 (fecha cercana desde 3 días antes, que nunca impide registrar), J-224 (la coordinación ve el nombre del docente y el docente ve «Coordinación del curso»), J-226 (texto fijo) y J-227 (el profesor sabe que la coordinación ve si abrió el recordatorio).
+- **Rigen con el valor propuesto y se pueden cambiar.** J-218, J-221, J-222, J-223 y J-225. La pregunta de aprobación no los nombra, así que no constan como confirmados.
+- **Abiertas.** D-131, que solo detiene la publicación de los mensajes, y D-132, con el valor provisional de que cada coordinación fija la fecha de su curso. Las dos preguntas para la carrera están preparadas y todavía no se envían.
 
 | ID | Decisión | Valor provisional o propuesto | Quién decide |
 | --- | --- | --- | --- |
