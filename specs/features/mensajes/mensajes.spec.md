@@ -32,13 +32,13 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 
 ### BR-MENSAJES-01: Quién es parte de una conversación
 - Las cuatro rutas exigen la sesión y responden 401 sin ella. `parte_de_la_conversacion()` decide el papel de la cuenta con las filas de hoy, en cada petición, y la usan las rutas 40 a 42.
-- Es docente del curso quien `secciones_donde_sube()` acepta en alguna de sus secciones, y es su coordinación quien pasa `puede_analizar_curso()`. Una cuenta tiene un solo papel por curso y periodo, y quien cumple los dos es la coordinación, así que nadie conversa consigo mismo.
+- Es docente del curso quien `secciones_donde_sube()` acepta en alguna de sus secciones, y es su coordinación quien pasa `puede_analizar_curso()`. Una cuenta tiene un solo papel por curso y periodo, y quien cumple los dos es la coordinación, así que nadie conversa consigo mismo. Quien conversa como docente y después deja de serlo queda ante la coordinación como un docente retirado.
 - La coordinación de la carrera no es parte. El Director que dicta una sección entra como docente, y una fila docente fuera del alcance de una cuenta COORDINADOR no da nada.
 - La coordinación nombra la conversación con `profesor` y el docente no lo manda. Sin `profesor` la cuenta actúa como docente y con él como coordinación.
 - Toda cuenta que no es parte recibe el mismo 403, «La conversación no está a su cargo.», también si el docente no existe o nunca conversó y ya no dicta el curso.
 - El orden de los errores es 401, 422 de la consulta, 403, 422 del cuerpo, 409 y 429. El periodo, el curso y el docente van en la consulta, y toda respuesta lleva `Cache-Control: no-store`.
 - `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 su ausencia da el 422 del periodo, «El periodo no tiene la forma AAAA-C.». Un `profesor` que no es un entero positivo da el 422 genérico, «La petición no tiene la forma esperada.».
-- **Fuente**: US-392, FR-364, FR-373, FR-375, AD-500, AD-505 y AD-507 de la spec 028. El periodo opcional y el 422 de `profesor` son decisión del Gerente ABET del 2026-12-24.
+- **Fuente**: US-392, FR-364, FR-373, FR-375, AD-500, AD-505 y AD-507 de la spec 028. El docente que deja de serlo, el periodo opcional y el 422 de `profesor` son decisión del Gerente ABET del 2026-12-24.
 - **Prueba** (`leer_la_conversacion.feature` y `enviar_mensaje.feature`): «Nadie más lee la conversación», «Una conversación ajena y una que no existe responden lo mismo», «El Director que dicta una sección lee solo su propia conversación», «La coordinación que dicta en su curso no conversa consigo misma», «Una fila docente fuera del alcance de la coordinación no abre conversaciones» y «Nadie escribe en una conversación ajena».
 
 ### BR-MENSAJES-02: La lista de conversaciones
@@ -46,6 +46,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - Cada conversación trae `asignatura`, `lado`, `secciones`, `sin_leer`, `ultimo_en` y `puede_escribir`. `secciones` es la lista de números como texto, ascendente, y vacía si el docente ya no dicta el curso. `sin_leer` es un entero desde 0. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, o `null` sin mensajes.
 - Solo el lado COORDINACION recibe `profesor`, un entero, y `docente`, el nombre como texto o `null`. Es la excepción fechada de BR-RESULTADOS-18 (J-224). El docente no recibe el nombre, el correo ni el identificador de la coordinación en ninguna ruta.
 - El orden es por asignatura, después por la menor de sus secciones, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. No cambia al llegar un mensaje.
+- Un docente de un curso sin coordinación activa y sin mensajes no lo ve en la lista. La ruta 40 le responde 200 vacío con `puede_escribir` falso y la 41, el 409 del curso sin coordinación.
 - **Fuente**: US-392, US-397, FR-374, AD-500 y J-224 de la spec 028. Los tipos y el orden son decisión del Gerente ABET del 2026-12-24.
 - **Prueba** (`leer_la_conversacion.feature` y `cambio_de_personas.feature`): «La lista de la coordinación trae a cada docente de su curso una vez», «La lista nombra al docente solo ante la coordinación y nunca con su correo», «Ninguna ruta del chat dice al docente quién es la coordinación», «La coordinación encuentra la conversación de quien dejó el curso» y «El docente conserva su conversación en la lista cuando el curso queda sin coordinación».
 
@@ -57,7 +58,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 
 ### BR-MENSAJES-04: El envío de un mensaje
 - La ruta 41 guarda un mensaje y el primero abre la conversación, que es una sola por periodo, curso y docente. Ninguna ruta edita ni borra mensajes.
-- `clave_envio` es un UUID canónico de 36 caracteres que el Front genera, uno por mensaje, y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid` y no se repite para un mismo autor. Si falta o está mal formada, la ruta responde el 422 genérico, «La petición no tiene la forma esperada.». No sale en ninguna respuesta ni línea del registro.
+- `clave_envio` es un UUID canónico de 36 caracteres, en minúsculas, que el Front genera, uno por mensaje, y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid` y no se repite para un mismo autor. Si falta o está mal formada, la ruta responde el 422 genérico, «La petición no tiene la forma esperada.». No sale en ninguna respuesta ni línea del registro.
 - El 201 trae el mensaje con las claves de la ruta 40 y el texto ya normalizado. El mismo autor con la misma clave, el mismo destino y el mismo texto normalizado recibe 200 con el mismo objeto, sin gastar cupo. Con otro destino u otro texto recibe 409 sin ningún mensaje.
 - Una cuenta envía 10 mensajes por minuto como máximo, contados entre todas sus conversaciones, y el siguiente recibe 429 (J-225). Dos envíos a la vez no pasan del cupo.
 - Los 409 se miran en este orden y sale el primero que se cumple, que es clave ya usada, periodo que no es el vigente, docente que ya no dicta el curso y curso sin coordinación activa.
@@ -66,7 +67,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - **Prueba** (`enviar_mensaje.feature`): «El primer mensaje abre la conversación», «Un reintento no duplica el mensaje», «Una clave ya usada con otro envío se rechaza sin devolver el mensaje», «Demasiados mensajes seguidos esperan», «Los envíos a la vez no pasan del cupo», «Dos primeros mensajes a la vez abren una sola conversación» y «Un mensaje enviado no se edita ni se borra».
 
 ### BR-MENSAJES-05: Qué texto se acepta
-- El texto tiene de 1 a 1000 caracteres (J-221), contados después de la normalización de `app/rutas/mejora.py`. Uno vacío, uno de solo blancos y uno con un carácter de control distinto del salto de línea y la tabulación se rechazan.
+- El texto tiene de 1 a 1000 caracteres (J-221), contados después de la normalización de `app/rutas/mejora.py`. Uno vacío, uno de solo blancos y uno con un carácter de control distinto del salto de línea y la tabulación se rechazan. La mitad suelta de un par sustituto de Unicode, que la base no puede guardar, recibe el mismo 422 que un carácter de control, antes de normalizar y de escribir en el registro.
 - Un texto con 8 cifras seguidas que no son parte de un número más largo, o con forma de correo, se rechaza con 422 sin repetir el valor. La base aplica las mismas reglas al texto normalizado con una restricción propia, aunque la ruta falle.
 - El filtro no promete más. Un nombre, una nota o un código escrito con espacios pasan, y Jefferson acepta ese riesgo, con el aviso fijo «No escriba nombres, códigos ni notas de estudiantes.» junto al campo (D-131).
 - **Fuente**: US-393, FR-376, FR-377, D-131 y J-221 de la spec 028, y «Qué texto se acepta» de su `plan.md`.
@@ -90,7 +91,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 ### BR-MENSAJES-08: Dónde quedan los mensajes
 - Las tres tablas de V1_26 viven en el esquema `acceso`. `abet_app` las lee, inserta por columnas y actualiza solo `conversacion_lectura.hasta_mensaje_id`, sin DELETE ni TRUNCATE. `abet_lectura` y `powerbi_lectura` no las leen.
 - El respaldo lleva sus definiciones sin ninguna fila. `abet_respaldo` puede leerlas, y quien administra la base también.
-- El texto de un mensaje sale solo en las respuestas correctas de las rutas 40 y 41. Las líneas del registro son `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, el curso y el motivo o los conteos, y un 500 tampoco lleva el texto.
+- El texto de un mensaje sale solo en las respuestas correctas de las rutas 40 y 41. Las líneas del registro son `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, el curso y el motivo o los conteos. Las dos primeras llevan el `estado` de la respuesta. `mensaje_rechazado` sale en un 403, un 422 del cuerpo, un 409, un 429 y un 500 de la ruta 41, y no en un 401 ni en un 422 de la consulta. Un 500 suma `error_interno` y tampoco lleva el texto.
 - Sin un plazo de conservación no se borra ningún mensaje (D-131).
 - Q30 devuelve el identificador de los mensajes con 8 cifras seguidas o forma de correo y de los que tienen un `lado` que contradice a su autor, nunca el texto. El lado PROFESOR es siempre el docente de la conversación y el lado COORDINACION nunca lo es, así que un relevo de personas no la mueve de 0.
 - **Fuente**: US-398, FR-372, FR-377, FR-380, AD-499, AD-506 y D-131 de la spec 028.
@@ -102,13 +103,14 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - La conversación vacía dice «Todavía no hay mensajes.» y no lleva otro texto. Los demás textos de P15 y de la conversación son los R28 de `plan.md`.
 - La conversación abierta y a la vista se consulta cada 30 segundos y se pausa a los 5 minutos sin actividad (J-222).
 - El panel y P13 dicen con quién es cada conversación sin leer y llevan a P15, sin mostrar ningún texto.
-- **Fuente**: US-394 a US-396, FR-381 a FR-383, FR-386, FR-387, AD-502 y AD-509 de la spec 028. La condición de la ruta 34 y los textos R28-036 a R28-044 son decisión del Gerente ABET del 2026-12-24, y la condición todavía no tiene escenario.
-- **Prueba** (`pantalla_mensajes.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Cada cuenta ve sus conversaciones con el nombre que le corresponde», «Solo una conversación está abierta a la vez», «Con la conversación a la vista se consulta cada 30 segundos» y «El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»».
+- **Fuente**: US-394 a US-396, FR-381 a FR-383, FR-386, FR-387, AD-502 y AD-509 de la spec 028. La condición de la ruta 34 y los textos R28-036 a R28-044 son decisión del Gerente ABET del 2026-12-24, y la condición la prueban los dos escenarios que nombran el Back sin mensajes y la falla de la ruta 34.
+- **Prueba** (`pantalla_mensajes.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Un Back sin mensajes no muestra la entrada ni los botones», «Una falla de la ruta 34 no esconde la entrada», «Cada cuenta ve sus conversaciones con el nombre que le corresponde», «Solo una conversación está abierta a la vez», «Con la conversación a la vista se consulta cada 30 segundos» y «El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»».
 
 ## Verification
 
 La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. Las corridas de las rutas se suman con T984 a T987, y la parte del Front y el humo con T994.
 
 ```text
+- 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_mensajes_028.py (45 passed) · tests/test_api_mensajes_028.py · BR-MENSAJES-01, BR-MENSAJES-02, BR-MENSAJES-03 y BR-MENSAJES-06 en las rutas 39, 40 y 42, sin la suma de la ruta 34 (T984)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_mensajes_base_028.py (49 passed) y bash db/pruebas/correr_pruebas.sh (todo pasó, con Q30 en 0 y sus filas dañadas a propósito) · tests/test_mensajes_base_028.py y db/pruebas/pruebas.sql · BR-MENSAJES-05 y BR-MENSAJES-08 en lo que guarda la base, y la clave de envío única por autor de BR-MENSAJES-04 (T983)
 ```

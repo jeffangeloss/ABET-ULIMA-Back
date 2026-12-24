@@ -98,6 +98,7 @@ La ruta 41 usa la normalización de `normalizar()` (`app/rutas/mejora.py`), que 
 | Vacío, 1001 caracteres o solo blancos, con los 29 de `str.isspace()` que ya usa V1_15 | Rechazan |
 | Salto de línea y tabulación | Aceptan |
 | Otro carácter de control | Rechazan |
+| La mitad suelta de un par sustituto de Unicode (`\ud800` en JSON) | La API lo rechaza con el texto del carácter de control, antes de normalizar y de escribir en el registro. La base no lo puede guardar |
 | 8 cifras ASCII seguidas, también pegadas a letras, como fecha compacta o teléfono fijo | Rechazan |
 | 6, 7 o 9 cifras seguidas, y fechas con barras | Aceptan |
 | Forma de correo | Rechazan |
@@ -138,7 +139,13 @@ Notas.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
 - Un cuerpo de otra forma responde el 422 genérico de `app/main.py`, sin repetir la entrada.
 - Una cuenta que es docente y coordinación en cursos distintos elige el lado por el campo `profesor`. Sin él actúa como docente y con él como coordinación.
-- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. `fecha_limite_fijada` lleva la carrera en lugar del curso. Un 500 deja solo `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`).
+- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. `fecha_limite_fijada` lleva la carrera en lugar del curso. Un 500 deja `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`), y el de la ruta 41 suma su `mensaje_rechazado`.
+- Los cinco puntos que siguen son decisión del Gerente ABET del 2026-12-24, tomada antes del código de las rutas.
+  - En la ruta 41, `mensaje_enviado` lleva `estado` 201, o 200 en un reintento, y `mensaje_rechazado` lleva `estado` y `motivo` en un 403, un 422 del cuerpo, un 409, un 429 y un 500. Un 401 y un 422 de la consulta no dejan línea, porque ahí el curso no es fiable.
+  - `conversacion_leida` lleva en `sin_leer` los mensajes que quedan sin leer en esa conversación.
+  - Una cuenta que coordina el curso y además lo dicta es solo coordinación. Si antes conversa como docente y después deja de serlo, la coordinación del curso ve ese hilo como el de un docente retirado. La base admite una sola coordinación por curso y periodo (`uq_coordinacion_alcance_curso`, V1_21), así que dos coordinaciones a la vez no ocurren.
+  - Un docente de un curso sin coordinación activa y sin mensajes no lo ve en la ruta 39, recibe 200 vacío con `puede_escribir` falso en la 40 y el 409 «El curso no tiene coordinación en este periodo.» en la 41.
+  - Un `clave_envio` con letras mayúsculas da el 422 genérico, porque la forma canónica es en minúsculas.
 - `tests/rutas_registradas.py` comprueba solo el 401 de estas rutas, porque ninguna recibe `seccion_id` ni `carga_id` en la dirección. El recurso ajeno se prueba en sus pasos (T969 y T987).
 
 ## Pantallas que tocan
@@ -178,7 +185,7 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-016 | Contraparte | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» |
 | R28-017 | Aviso fijo del campo | «No escriba nombres, códigos ni notas de estudiantes.» |
 | R28-018 | Cabecera de la conversación | «La lee la coordinación del curso, también si cambia la persona.» |
-| R28-019 | 422 de la ruta 41 | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.», «Escriba un mensaje de 1 a 1000 caracteres.» y, por un carácter de control, el texto que ya usa la declaración de mejora |
+| R28-019 | 422 de la ruta 41 | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.», «Escriba un mensaje de 1 a 1000 caracteres.» y, por un carácter de control o que la base no puede guardar, el texto que ya usa la declaración de mejora |
 | R28-020 | 409 de la ruta 41 | «El docente ya no dicta este curso en el periodo.», «El curso no tiene coordinación en este periodo.», «La conversación es de un periodo anterior y solo se puede leer.» y «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» |
 | R28-021 | 429 de la ruta 41 | «Envió muchos mensajes seguidos. Espere un minuto.» |
 | R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |

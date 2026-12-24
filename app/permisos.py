@@ -34,7 +34,9 @@ Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cu
 la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
 
 Desde la spec 028 (BR-AVISOS-01), secciones_que_dicta() da a la ruta 34 las secciones de las que una cuenta recibe avisos, y
-puede_fijar_fecha() deja la fecha límite de una carrera a su propia coordinación (ruta 38).
+puede_fijar_fecha() deja la fecha límite de una carrera a su propia coordinación (ruta 38). En su entrega 2 (BR-MENSAJES-01),
+parte_de_la_conversacion() dice de qué lado está una cuenta en una conversación (rutas 40 a 42) y PAREJAS da las de una cuenta a las
+rutas 34 y 39, con la misma condición.
 
 Las rutas de secciones, cargas, constancia y R-17 y el comando python -m abet_carga preguntan aquí
 antes de leer o de escribir, y responden SIN_ALCANCE, el detail del 403 del contrato, cuando la
@@ -51,6 +53,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from psycopg import Connection
@@ -63,6 +66,8 @@ SOLO_COORDINACION = "Esta página es de la Coordinación."
 SIN_ALCANCE_DEL_CURSO = "El curso no está a su cargo."
 # El 403 de la ruta 38 de la spec 028, también para una carrera que no existe.
 SIN_ALCANCE_DE_LA_CARRERA = "La carrera no está a su cargo."
+# El 403 de las rutas 40 a 42 de la spec 028, también para un docente que no existe.
+CONVERSACION_AJENA = "La conversación no está a su cargo."
 
 
 @dataclass(frozen=True)
@@ -162,6 +167,50 @@ JOIN acceso.coordinacion_alcance ca ON ca.usuario_id = u.usuario_id
 JOIN abet.carrera c                 ON c.carrera_id = ca.carrera_id
 WHERE u.usuario_id = %s AND u.activo AND u.rol = 'COORDINADOR' AND c.codigo = %s
 """
+# Spec 028 (AD-505 y FR-373). Las conversaciones de una cuenta en un periodo, una fila por curso y docente, con su lado. coordinacion usa
+# la condición de _ESCRIBE_EL_CURSO y docente la de puede_subir(). Quien cumple las dos es solo coordinación. A la coordinación le quedan
+# las conversaciones con mensajes de quien ya no es docente del curso, sin secciones. Una conversación sin mensajes no cuenta, porque
+# la ruta 41 la crea antes de comprobar el permiso. asignatura es nula para todos los cursos.
+PAREJAS = f"""
+WITH curso AS MATERIALIZED (
+    SELECT pe.periodo_id, a.asignatura_id, a.codigo
+    FROM abet.periodo pe, abet.asignatura a
+    WHERE pe.codigo = %(periodo)s AND (%(asignatura)s::text IS NULL OR a.codigo = %(asignatura)s)
+), coordinacion AS MATERIALIZED (
+    SELECT ca.usuario_id, c.periodo_id, c.asignatura_id, ca.asignado_en
+    FROM curso c
+    JOIN acceso.coordinacion_alcance ca ON ca.asignatura_id = c.asignatura_id AND ca.periodo_id = c.periodo_id
+    JOIN acceso.usuario_autorizado u    ON u.usuario_id = ca.usuario_id
+    WHERE u.activo AND u.rol = 'COORDINADOR'
+), docente AS MATERIALIZED (
+    SELECT s.periodo_id, s.asignatura_id, u.usuario_id, array_agg(s.numero::text ORDER BY s.numero) AS secciones
+    FROM curso c
+    JOIN abet.seccion s              ON s.periodo_id = c.periodo_id AND s.asignatura_id = c.asignatura_id
+    JOIN acceso.docente_seccion ds   ON ds.seccion_id = s.seccion_id
+    JOIN acceso.usuario_autorizado u ON u.usuario_id = ds.usuario_id
+    WHERE u.activo AND (u.rol = 'PROFESOR' OR (u.rol = 'COORDINADOR' AND {_EN_EL_ALCANCE}))
+      AND NOT EXISTS (SELECT 1 FROM coordinacion k WHERE k.usuario_id = u.usuario_id AND k.asignatura_id = s.asignatura_id)
+    GROUP BY s.periodo_id, s.asignatura_id, u.usuario_id
+), pareja AS (
+    SELECT periodo_id, asignatura_id, usuario_id AS profesor_id, secciones FROM docente
+    UNION ALL
+    SELECT v.periodo_id, v.asignatura_id, v.profesor_id, '{{}}'::text[]
+    FROM curso c
+    JOIN acceso.conversacion v ON v.periodo_id = c.periodo_id AND v.asignatura_id = c.asignatura_id
+    WHERE EXISTS (SELECT 1 FROM acceso.mensaje m WHERE m.conversacion_id = v.conversacion_id)
+      AND NOT EXISTS (SELECT 1 FROM docente d WHERE d.usuario_id = v.profesor_id AND d.asignatura_id = v.asignatura_id)
+)
+SELECT p.periodo_id, p.asignatura_id, c.codigo AS asignatura, p.profesor_id, p.secciones, v.conversacion_id,
+       CASE WHEN yo.usuario_id IS NULL THEN 'PROFESOR' ELSE 'COORDINACION' END AS lado, yo.asignado_en,
+       EXISTS (SELECT 1 FROM coordinacion k WHERE k.asignatura_id = p.asignatura_id) AS con_coordinacion
+FROM pareja p
+JOIN curso c               ON c.periodo_id = p.periodo_id AND c.asignatura_id = p.asignatura_id
+LEFT JOIN coordinacion yo  ON yo.asignatura_id = p.asignatura_id AND yo.usuario_id = %(usuario)s
+LEFT JOIN acceso.conversacion v ON v.periodo_id = p.periodo_id AND v.asignatura_id = p.asignatura_id AND v.profesor_id = p.profesor_id
+WHERE (yo.usuario_id IS NOT NULL AND p.profesor_id <> %(usuario)s)
+   OR (yo.usuario_id IS NULL AND p.profesor_id = %(usuario)s AND p.secciones <> '{{}}')
+"""
+_UNA_PAREJA = f"SELECT * FROM ({PAREJAS}) p WHERE p.lado = %(lado)s AND p.profesor_id = %(profesor)s"
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
 # Spec 026 (AD-436). El guardián de la ruta 28 deja pasar también al PROFESOR activo.
@@ -180,6 +229,25 @@ class Alcance:
     tipo: str
     carreras: tuple[str, ...]
     asignaturas: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Parte:
+    """El lado de una cuenta en una conversación, con lo que se sabe de la otra parte (spec 028, FR-373).
+
+    secciones son las que dicta el docente, vacía si ya no dicta el curso. conversacion_id es None si la conversación todavía no existe.
+    asignado_en es la hora en que la cuenta recibió la coordinación, y es None del lado del docente.
+    """
+
+    periodo_id: int
+    asignatura_id: int
+    asignatura: str
+    profesor_id: int
+    secciones: list[str]
+    conversacion_id: int | None
+    lado: str
+    asignado_en: datetime | None
+    con_coordinacion: bool
 
 
 def secciones_visibles(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[SeccionVisible]:
@@ -326,6 +394,19 @@ def puede_fijar_fecha(conexion: Connection[Any], usuario_id: int, carrera: str) 
     """
     with conexion.transaction():
         return conexion.execute(_COORDINA_LA_CARRERA, (usuario_id, carrera)).fetchone() is not None
+
+
+def parte_de_la_conversacion(conexion: Connection[Any], usuario_id: int, periodo: str, asignatura: str,
+                             profesor: int | None) -> Parte | None:
+    """El lado de la cuenta en la conversación, o None si no es parte (spec 028, FR-373, AD-505).
+
+    Sin profesor la cuenta pregunta como docente por la suya, y con él como coordinación por la de ese docente. Una conversación ajena,
+    una de un docente que no existe y una de quien dejó el curso sin mensajes dan el mismo None.
+    """
+    parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura,
+                  "profesor": usuario_id if profesor is None else profesor, "lado": "PROFESOR" if profesor is None else "COORDINACION"}
+    with conexion.transaction(), conexion.cursor(row_factory=class_row(Parte)) as cursor:
+        return cursor.execute(_UNA_PAREJA, parametros).fetchone()
 
 
 def cursos_que_coordina(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[str]:
