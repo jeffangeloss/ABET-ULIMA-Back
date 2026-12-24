@@ -10,6 +10,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La [auditoría de la spec 007](specs/007-experiencia-por-cuenta/audit.md) registra las pruebas de US-59 a US-66, los cuatro escenarios sin prueba ejecutable y la revisión de las reglas de avance y acceso (ABET-16).
+
 - Las listas de tareas de las specs registran las constancias de las tareas hechas, el motivo de cada retiro y los pendientes de las casillas abiertas (ABET-9).
 
 - La spec 016 registra el retiro del R-18 propuesto y el estado de sus tareas. La spec 024 y la auditoría de la spec 001 reflejan las decisiones de Jefferson sobre el Portafolio y los niveles fuera de escala (ABET-8 y ABET-10).

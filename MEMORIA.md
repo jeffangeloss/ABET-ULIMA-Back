@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
-- **Rama de trabajo**: `docs/ABET-9-casillas`, desde `origin/develop` `c1ef7d3`, que incluye el PR #221.
+- **Rama de trabajo**: `docs/ABET-16-auditoria-007`, desde `origin/develop` `2d6f67b`, que incluye el PR #222 de ABET-9.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-9 registra el estado de 131 casillas del lote de QA ABET y de T070 y T071 de la spec 016. Quedan 72 casillas abiertas en el Back. Los PR #217 y #218 incorporan el pedido y el canje de US-20 y los ajustes de comunicación con Resend.
-- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Último cambio**: ABET-16 registra 31 escenarios cubiertos y 4 sin prueba ejecutable en la spec 007, con la verificación de avance y acceso. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. T060 de la spec 007 espera la constancia de la auditoría en la memoria del Front.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 23:07 (Lima) · docs/ABET-16-auditoria-007 · Auditoría de US-59 a US-66
+- Quién: Backend ABET (Codex), trabajo individual.
+- Qué cambió: `specs/007-experiencia-por-cuenta/audit.md` cruza 35 escenarios con pruebas y resultados. Las secciones Verification de `avance` y `acceso` registran la corrida. `CHANGELOG.md` enlaza la auditoría.
+- Por qué: ABET-16, handoff de Gerente ABET `msg_96dd3b3158eb`, y T060 de la spec 007.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` con los tres módulos citados en la auditoría del Back da 37 aprobadas en clúster desechable. El analizador de Gherkin da 1 aprobada. `npm test` con los diez archivos citados del Front da 197 aprobadas y 1 `todo`. `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front> --comprobar` da 0 huecos según la matriz y 10 pendientes motivados para las specs 007 y 008.
+- Lo que no debe hacer, cómo se probó: `test_avance_feature.py` y `test_api_avance.py` comprueban que el profesor recibe 403 antes del 422 y que la coordinación inactiva tampoco lee la ruta 17. La comparación con `origin/develop` limita el diff a la auditoría, las dos líneas Verification, esta memoria y el registro de cambios.
+- Correcciones: el cotejo aplica el contrato vigente de la 025 para la llegada a P13 y registra el `todo` de P7 pese a que US-52 de la 005 ya se implementó.
+- Cómo se reporta: [auditoría](specs/007-experiencia-por-cuenta/audit.md), `CHANGELOG.md` y PR en borrador de ABET-16.
+- Pendiente y siguiente paso: T060 espera la constancia en la memoria del Front. Quedan sin prueba ejecutable el regreso a P7 de US-65 y los tres escenarios de US-66, sujetos a D-47 y D-51. La auditoría propia de la 019 y T153 siguen en otra entrega.
 
 ### 2026-12-23 09:42 (Lima) · docs/ABET-9-casillas · Estados de tareas de las specs
 - Quién: Codex, por encargo del Gerente ABET.
