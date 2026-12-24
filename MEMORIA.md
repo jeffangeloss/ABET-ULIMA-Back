@@ -15,8 +15,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-23
 - **Rama de trabajo**: `docs/ABET-16-auditoria-007`, desde `origin/develop` `2d6f67b`, que incluye el PR #222 de ABET-9.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-16 registra 31 escenarios cubiertos y 4 sin prueba ejecutable en la spec 007, con la verificación de avance y acceso. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
-- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. T060 de la spec 007 espera la constancia de la auditoría en la memoria del Front.
+- **Último cambio**: ABET-16 cierra T060 de la spec 007 con 32 escenarios cubiertos y 3 sin prueba, y T153 de la spec 019 con la segunda revisión de FR-095. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Frontend ABET tiene abiertas las tres correcciones de la spec 019 en ABET-20.
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 23:19 (Lima) · docs/ABET-16-auditoria-007 · Cierre de T060 y T153
+- Quién: Backend ABET (Codex), trabajo individual. La segunda revisión de FR-095 corresponde a la revisión independiente de Codex para Gerente ABET.
+- Qué cambió: las auditorías y tareas de las specs 007 y 019 registran T060 y T153 como hechas. Las líneas Verification de avance y acceso, la matriz de cumplimiento y el CHANGELOG reflejan la prueba de regreso a P7 y el cierre documental.
+- Por qué: ABET-16, handoff de Gerente ABET `msg_b3e59da13eb6`, con el [PR Front #203](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) fusionado en `d76693c`.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 38 aprobadas para los módulos de la 007 en Back, usando el clúster desechable. `npm test` con las diez suites citadas de la 007 da 198 aprobadas y `npm test -- tests/spec019/` da 99, ambas sobre `d76693c`. La matriz con `--comprobar` da 0 huecos según su clasificación y 9 pendientes motivados.
+- Lo que no debe hacer, cómo se probó: la ruta 17 conserva el orden 401, 403 y 422 y excluye a las cuentas sin permiso. La prueba nueva de FR-095 comprueba que la respuesta antigua conserva intacta la respuesta vigente de la memoria.
+- Correcciones: se registra la prueba de Atrás de P4 a P7 y se incorpora la segunda revisión con sus mutantes detectados y supervivientes.
+- Cómo se reporta: [auditoría 007](specs/007-experiencia-por-cuenta/audit.md), [auditoría 019](specs/019-precarga-visual/audit.md), CHANGELOG y [PR Back #224](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
+- Pendiente y siguiente paso: D-47 y D-51 para los tres escenarios sin prueba de US-66. Las tres fallas de producto corresponden a ABET-20, en corrección por Frontend ABET.
 
 ### 2026-12-23 23:07 (Lima) · docs/ABET-16-auditoria-007 · Auditoría de US-59 a US-66
 - Quién: Backend ABET (Codex), trabajo individual.
