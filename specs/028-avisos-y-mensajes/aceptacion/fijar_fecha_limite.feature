@@ -39,17 +39,36 @@ Característica: La coordinación de la carrera fija la fecha límite
   Esquema del escenario: Solo la coordinación de la carrera fija y lee su fecha
     Dado la carrera AMB con la fecha límite 2026-12-30
     Cuando <cuenta> pide leer la fecha de AMB y después cambiarla
-    Entonces la ruta 38 responde <estado> las dos veces, sin decir la fecha
+    Entonces la ruta 38 responde <estado> con «<detalle>» las dos veces, sin decir la fecha
     Y la base conserva 2026-12-30
 
     Ejemplos:
-      | cuenta                                             | estado |
-      | nadie con sesión                                   | 401    |
-      | profesor.902                                       | 403    |
-      | coordinacion.curso                                 | 403    |
-      | la coordinación de la carrera IND                  | 403    |
-      | una cuenta COORDINADOR sin ninguna fila de alcance | 403    |
-      | direccion.amb, que acaba de perder su fila de AMB  | 403    |
+      | cuenta                                             | estado | detalle                             |
+      | nadie con sesión                                   | 401    | La sesión venció. Ingrese otra vez. |
+      | profesor.902                                       | 403    | Esta página es de la Coordinación.  |
+      | coordinacion.curso                                 | 403    | La carrera no está a su cargo.      |
+      | la coordinación de la carrera IND                  | 403    | La carrera no está a su cargo.      |
+      | una cuenta COORDINADOR sin ninguna fila de alcance | 403    | La carrera no está a su cargo.      |
+      | direccion.amb, que acaba de perder su fila de AMB  | 403    | La carrera no está a su cargo.      |
+
+  @spec028 @corte1 @US-389
+  Esquema del escenario: Una carrera ausente o mal formada se rechaza al leer y al fijar
+    Cuando direccion.amb pide leer y después fijar la fecha con <carrera>
+    Entonces la ruta 38 responde 422 las dos veces con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.»
+    Y la base no guarda ninguna fecha
+
+    Ejemplos:
+      | carrera                       |
+      | la consulta sin carrera       |
+      | la carrera amb en minúsculas  |
+      | la carrera A de una letra     |
+      | la carrera AMB1 con una cifra |
+
+  @spec028 @corte1 @US-389
+  Escenario: Leer la fecha responde lo mismo que fijarla
+    Dado hoy 2026-12-23 en Lima
+    Cuando direccion.amb fija 2026-12-30 y después la lee
+    Entonces las dos respuestas son iguales, con la única clave fecha_limite y dentro fecha, estado y dias
 
   @spec028 @corte1 @US-389
   Escenario: Una carrera ajena y una que no existe responden lo mismo
@@ -66,7 +85,8 @@ Característica: La coordinación de la carrera fija la fecha límite
 
   @spec028 @corte1 @US-389
   Esquema del escenario: Un curso de dos carreras toma la fecha más próxima
-    Dado el curso 999001 en los planes vigentes de AMB, con <fecha_amb>, y de IND, con <fecha_ind>
+    Dado hoy 2026-12-23 en Lima
+    Y el curso 999001 en los planes vigentes de AMB, con <fecha_amb>, y de IND, con <fecha_ind>
     Cuando profesor.902 pide la ruta 34 y coordinacion.curso la 36
     Entonces las dos dan la fecha <resuelta> para el curso 999001
 
@@ -76,6 +96,7 @@ Característica: La coordinación de la carrera fija la fecha límite
       | fecha 2027-01-05 | fecha 2026-12-30 | 2026-12-30 |
       | fecha 2026-12-30 | ninguna fecha    | 2026-12-30 |
       | ninguna fecha    | fecha 2027-01-05 | 2027-01-05 |
+      | fecha 2026-12-20 | fecha 2027-01-05 | 2026-12-20 |
 
   @spec028 @corte1 @US-389
   Escenario: Un curso fuera del plan vigente de la carrera no toma su fecha
@@ -117,6 +138,7 @@ Característica: La coordinación de la carrera fija la fecha límite
     Dado P7 de direccion.amb con la carrera <situacion>
     Cuando carga la tarjeta de la fecha
     Entonces la tarjeta trae «<boton>»
+    Y dice «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.»
 
     Ejemplos:
       | situacion        | boton                |
@@ -151,6 +173,7 @@ Característica: La coordinación de la carrera fija la fecha límite
     Cuando <cuenta> abre P7
     Entonces la tarjeta dice «La fecha límite del registro venció. Los docentes todavía pueden registrar.» junto a la fecha
     Y no dice «Todavía puede registrar.»
+    Y la fecha vencida no va en negrita
 
     Ejemplos:
       | cuenta             |

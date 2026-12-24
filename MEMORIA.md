@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, unida con `origin/develop` `b6c209f`, que incluye el PR #226 de ABET-15.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: Jefferson aprueba el 2026-12-24 la spec 028 «Avisos y mensajes» (ABET-17 y ABET-18) con la maqueta final y con la fusión del PR #223. Trae 15 historias en dos entregas (US-384 a US-398), 178 escenarios, plan y tareas. Ese mismo día responde D-132 (la carrera fija una sola fecha límite para todos) y D-131 (acepta el riesgo del texto que el filtro no reconoce). La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **Último cambio**: Jefferson aprueba el 2026-12-24 la spec 028 «Avisos y mensajes» (ABET-17 y ABET-18) con la maqueta final y con la fusión del PR #223. Trae 15 historias en dos entregas (US-384 a US-398), 186 escenarios, plan y tareas. Ese mismo día responde D-132 (la carrera fija una sola fecha límite para todos) y D-131 (acepta el riesgo del texto que el filtro no reconoce). La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: la entrega 1 de la spec 028 empieza por su contrato (T962 y T963). Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:08 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Nueve puntos de contrato de la spec 028
+- Quién: el Gerente ABET decide los puntos. Claude Code los aplica como QA ABET. Sin subagentes.
+- Qué cambió: `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y cinco `.feature` de la spec 028, más esta memoria. Quedan fijos el cuerpo de la ruta 35, `ultimo` en `null` en la 36, el 409 y el orden de errores de la 37, las respuestas y los errores de la 38, y las filas y los textos de P7 (R28-031 a R28-035).
+- Por qué: encargo del Gerente ABET (`msg_f3a02cffc3f4`), para que la spec y el contrato del Front digan lo mismo (ABET-17).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 186 escenarios. `test_lectura_gherkin_es.py` da 958 passed, `matriz_cumplimiento.py --comprobar` da 0 huecos con el Front de `develop` y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: cada error nuevo tiene su escenario con el texto, el 422 de las rutas 35, 37 y 38 y el 403 de la 38. La vista de la carrera tiene el suyo, que conserva sus filas.
+- Correcciones: tres textos de la maqueta no entran, porque P7 ya dice el mismo estado con otro texto y manda el de hoy. La tabla está en `revision-historias.md`.
+- Cómo se reporta: el PR #223.
+- Pendiente y siguiente paso: la fusión, y después T962 y T963.
 
 ### 2026-12-24 07:59 (Lima) · docs/028-ABET-17-avisos-y-mensajes · La carrera fija la fecha límite y respuesta a D-131
 - Quién: Jefferson responde en el chat del Gerente ABET. Claude Code lo aplica como QA ABET. Sin subagentes.

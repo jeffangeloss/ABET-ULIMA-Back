@@ -11,6 +11,7 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Dado P7 de coordinacion.curso con la 901 lista, la 902 sin carga y la 903 sin declarar
     Cuando carga la tarjeta del curso
     Entonces la 902 y la 903 traen «Enviar recordatorio» y la 901 no
+    Y el nombre accesible del botón de la 902 es «Enviar recordatorio a la sección 902»
     Y la tarjeta trae «Enviar recordatorio a 2 secciones»
 
   @spec028 @corte1 @US-388 @delegado_a_vitest
@@ -46,6 +47,12 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Cuando coordinacion.curso pide la ruta 36
     Entonces la respuesta trae solo las claves de su lista cerrada
     Y no trae nombres, correos, usuario_id ni datos de estudiantes
+
+  @spec028 @corte1 @US-388
+  Escenario: Una sección que nunca se recordó trae su último recordatorio en null
+    Dado la 902 sin ningún recordatorio y la 903 con uno
+    Cuando coordinacion.curso pide la ruta 36
+    Entonces las dos secciones traen la clave ultimo, en null la 902 y con sus datos la 903
 
   @spec028 @corte1 @US-388
   Esquema del escenario: El estado de los recordatorios es solo de la coordinación del curso
@@ -119,3 +126,29 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
     Cuando la coordinación confirma «Enviar recordatorio a 100 secciones»
     Entonces sale una sola petición a la ruta 37 con las 100 primeras por número
     Y al leer otra vez la ruta 36 las otras 20 siguen enviables
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Esquema del escenario: La fila de P7 del curso dice el estado de cada sección
+    Dado P7 de coordinacion.curso con una sección <situacion>
+    Cuando carga la tarjeta del curso
+    Entonces su fila dice «<texto>» junto a su último recordatorio y sus botones
+
+    Ejemplos:
+      | situacion                                  | texto                  |
+      | sin carga                                  | Sin carga              |
+      | con carga publicada y su R-17 sin declarar | Declaración pendiente. |
+      | con su R-17 declarado                      | R-17 declarado         |
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Escenario: La vista de la carrera conserva sus filas de hoy
+    Dado P7 de direccion.amb con la 901 del curso 999001 declarada
+    Cuando carga la tarjeta del curso
+    Entonces la fila de la 901 dice «901 · Publicada» y no «R-17 declarado»
+
+  @spec028 @corte1 @US-388 @delegado_a_vitest
+  Escenario: Una falla de la ruta 36 se dice y se puede reintentar
+    Dado la ruta 36 simulada que responde 500 para el curso 999001
+    Cuando coordinacion.curso abre P7
+    Entonces la tarjeta dice «No pudimos cargar el avance del curso 999001.» con «Volver a cargar el avance»
+    Y no ofrece enviar recordatorios
+    Y al pulsar ese botón sale otra petición a la ruta 36

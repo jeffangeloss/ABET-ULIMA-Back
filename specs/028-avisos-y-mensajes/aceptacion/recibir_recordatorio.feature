@@ -60,6 +60,21 @@ Característica: El profesor recibe el recordatorio y su lectura queda anotada
       | profesor.902       | uno que no existe |
 
   @spec028 @corte1 @US-387
+  Esquema del escenario: Una lista de recordatorios mal formada no anota ninguna lectura
+    Dado un recordatorio de la 902 sin leer
+    Cuando profesor.902 pide la ruta 35 con <lista> en recordatorios
+    Entonces la ruta 35 responde 422 con «La petición no tiene la forma esperada.»
+    Y el recordatorio sigue sin leer
+
+    Ejemplos:
+      | lista                                 |
+      | una lista vacía                       |
+      | el de la 902 repetido                 |
+      | 51 números distintos                  |
+      | un texto en lugar de un número entero |
+      | un objeto con recordatorio_id         |
+
+  @spec028 @corte1 @US-387
   Escenario: El recordatorio se retira cuando la sección ya no lo necesita
     Dado un recordatorio de la 903 sin leer
     Cuando profesor.903 declara el R-17 y pide la ruta 34

@@ -152,6 +152,32 @@ Backend ABET verifica la tercera versión en `bce1be9` y deja cerrados B01, B02 
 | 8, conteo viejo | Cerrado | FR-387, `mensajes_sin_leer` y T992 |
 | 9, falla de la ruta 39 en P3, P4 o P7 | Cerrado | FR-386, `pantalla_mensajes` y T990 |
 
+## Puntos de contrato del 2026-12-24
+
+El Gerente ABET decide los puntos que faltaban al comparar la maqueta y el contrato del Front con la spec.
+
+| Punto | Estado | Dónde queda |
+| --- | --- | --- |
+| 1, cuerpo de la ruta 35 | Cerrado | FR-357, ruta 35 de `plan.md` y `recibir_recordatorio` |
+| 2, `ultimo` en `null` | Cerrado | FR-358, notas de `plan.md` y `recordar_desde_p7` |
+| 3, 409 de la ruta 37 solo con `detail` | Cerrado | FR-359, notas de `plan.md` y `enviar_recordatorio` |
+| 4, orden de errores de la ruta 37 | Cerrado | FR-359, notas de `plan.md` y `enviar_recordatorio` |
+| 5, respuestas y errores de la ruta 38 | Cerrado | FR-361, FR-362, notas de `plan.md` y `fijar_fecha_limite` |
+| 6, carreras de la cuenta | Cerrado | FR-371, notas de `plan.md` y `fijar_fecha_limite` |
+| 7, curso de dos carreras | Cerrado. Vale la menor, aunque esté vencida | FR-361, Edge Cases y `fijar_fecha_limite` |
+| 8, textos de la maqueta | Cerrado | R28-031 a R28-035, `panel_con_los_pasos`, `recordar_desde_p7` y `fijar_fecha_limite` |
+| 9, filas de P7 y fecha sin negrita | Cerrado | FR-371, «Pantallas que tocan», `recordar_desde_p7` y `fijar_fecha_limite` |
+
+Tres textos del punto 8 no reciben identificador, porque P7 ya dice el mismo estado y manda el de hoy (`Avance.tsx` y `rotulos.ts` del Front).
+
+| Texto de la maqueta | Texto de hoy, que se conserva |
+| --- | --- |
+| «Sin export» | «Sin carga» |
+| «Falta declarar el R-17» | «Declaración pendiente.» |
+| «El curso {curso} no tiene secciones este periodo.» | «El curso no tiene secciones en este periodo.» |
+
+«No pudimos cargar el avance del curso {curso}.» vale para una falla de la ruta 36, que hoy no existe. Una falla de la ruta 17 conserva su `detail`.
+
 ## Aprobación
 
 Jefferson aprueba la spec el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET. T977 queda hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223).

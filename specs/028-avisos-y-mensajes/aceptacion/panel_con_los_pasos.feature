@@ -55,7 +55,7 @@ Característica: El panel dice los mismos pasos que «Mi siguiente paso»
   Escenario: Una falla al leer los pasos se dice y se puede reintentar
     Dado la ruta 4 simulada que responde 500
     Cuando la cuenta abre el panel de avisos
-    Entonces el panel muestra el mensaje de error con «Reintentar»
+    Entonces el panel dice «No pudimos cargar sus avisos.» con «Volver a cargar los avisos»
     Y no dice «No tiene avisos.»
 
   @spec028 @corte1 @US-385 @delegado_a_vitest

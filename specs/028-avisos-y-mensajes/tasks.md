@@ -13,7 +13,7 @@
 
 ### Contrato
 
-- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
+- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 y R28-031 a R28-035 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
 - [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, también de la tarjeta de la fecha en P7 de la coordinación de la carrera (respuesta a D-132), página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
 
 ### Base y Back

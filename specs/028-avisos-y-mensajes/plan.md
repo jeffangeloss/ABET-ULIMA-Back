@@ -110,10 +110,10 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 | Ruta | Quién | Pedido | Respuesta | Errores propios |
 | --- | --- | --- | --- | --- |
 | 34 `GET /api/avisos` | Toda cuenta, solo lo suyo | Nada | 200 `periodo`, `sin_leer`, `fechas_limite[]` (`asignatura`, `fecha`, `estado`, `dias`), `recordatorios[]` (`recordatorio_id`, `seccion_id`, `enviado_en`, `leido`) y, en la entrega 2, `conversaciones_sin_leer` | Ninguno |
-| 35 `POST /api/avisos/lectura` | Destinatario que sigue dictando la sección | Cuerpo `recordatorios[]`, de 1 a 50 | 204 | 422, 403 «El aviso no está a su cargo.» |
-| 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`) | 403, 422 |
+| 35 `POST /api/avisos/lectura` | Destinatario que sigue dictando la sección | Cuerpo `recordatorios[]`, de 1 a 50 enteros `recordatorio_id` sin repetir, como `{"recordatorios": [14, 15]}` | 204 | 422, 403 «El aviso no está a su cargo.» |
+| 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`, o `null`) | 403, 422 |
 | 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` (`seccion_id`, `destinatarios`) y `omitidas[]` (`seccion_id`, `motivo`), las dos por número de sección | 403, 422, 409 |
-| 38 `PUT /api/fecha-limite` y `GET /api/fecha-limite` | Coordinación de la carrera | Consulta `periodo`, `carrera`, y en el `PUT` cuerpo `fecha` o `null` | 200 `fecha_limite` de la carrera, con la forma de la 36 | 403, 422 y, en el `PUT`, 409 |
+| 38 `PUT /api/fecha-limite` y `GET /api/fecha-limite` | Coordinación de la carrera | Consulta `periodo`, `carrera`, y en el `PUT` cuerpo `fecha` o `null` | 200 en los dos, solo `{"fecha_limite": {...}}` o `{"fecha_limite": null}`, con la forma de la 36 | 403, 422 y, en el `PUT`, 409 |
 | 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`) | 422 |
 | 40 `GET /api/conversaciones/mensajes` | Las dos partes | Consulta `periodo`, `asignatura`, `profesor` solo de la coordinación, y `desde` o `antes`, no los dos | 200 `mensajes[]` (`mensaje_id`, `lado`, `texto`, `enviado_en`), `hay_mas` y `puede_escribir` | 422, 403 |
 | 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje, 200 en un reintento idéntico | 422, 403, 409, 429 |
@@ -121,10 +121,11 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 
 Notas.
 
-- `fecha_limite` es un objeto con `fecha`, `estado` y `dias`, o `null` si no hay fecha. Las rutas 36 y 38 traen siempre la clave, y la 34 lista solo los cursos con fecha. La 34 y la 36 dan la fecha del curso ya resuelta, que es la menor entre las carreras cuyo plan de estudios vigente en el periodo lo trae (`abet.catalogo_vigencia` y `abet.plan_estudios`, BR-ACCESO-13). La 38 da la de la carrera pedida, sin resolver.
-- `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número.
-- Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
-- El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403.
+- `fecha_limite` es un objeto con `fecha`, `estado` y `dias`, o `null` si no hay fecha. Las rutas 36 y 38 traen siempre la clave, y la 34 lista solo los cursos con fecha. La 34 y la 36 dan la fecha del curso ya resuelta, que es la menor, aunque ya esté vencida, entre las carreras cuyo plan de estudios vigente en el periodo lo trae (`abet.catalogo_vigencia` y `abet.plan_estudios`, BR-ACCESO-13). La 38 da la de la carrera pedida, sin resolver.
+- `ultimo` de la ruta 36 va siempre, y es `null` en una sección que nunca se recordó.
+- `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número, y va solo en `detail`, sin otra clave.
+- Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una `carrera` ausente o mal formada da 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.», el texto que ya usa la ruta 28. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
+- El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas.
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
 - Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
@@ -138,7 +139,7 @@ Notas.
 | Pantalla | Entrega 1 | Entrega 2 |
 | --- | --- | --- |
 | Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel, y la línea de lo vencido salvo en P13 | El contador suma conversaciones y el panel dice con quién es cada una |
-| P7 | Para la coordinación del curso, recordatorio por sección y a todas, lectura, filtro y la fecha límite sin formulario. Para la de la carrera, una tarjeta de la fecha límite con su formulario por cada carrera de la cuenta | La conversación con cada docente, dentro de su fila |
+| P7 | Para la coordinación del curso, recordatorio por sección y a todas, lectura, filtro y la fecha límite sin formulario, en las filas de la maqueta, que reemplazan a las de hoy. Para la de la carrera, una tarjeta de la fecha límite con su formulario por cada carrera de la cuenta, y las filas de hoy. La fecha vencida va sin negrita | La conversación con cada docente, dentro de su fila |
 | P3 y P4 | Solo la cabecera | La conversación con la coordinación, para el docente de la sección |
 | P13 | La fecha límite y el recordatorio, debajo del botón de su documento | La tarjeta «Mensajes nuevos», al final |
 | P15 «Mensajes» | No existe | Nueva, con su entrada en el menú |
@@ -182,6 +183,13 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-028 | Panel y P13, línea por conversación | «{contraparte}, {n} mensajes sin leer» y «{contraparte}, 1 mensaje sin leer», con la contraparte de R28-016. A la coordinación se le suma «curso {codigo}» después de la contraparte |
 | R28-029 | P13, tarjeta | «Mensajes nuevos» |
 | R28-030 | P3, P4 y P7, conversación | «Escribir a la coordinación del curso», «Escribir a {nombre}» y, sin nombre, «Escribir al docente de la sección {numero}» o «Escribir al docente {k} de la sección {numero}», y «Cerrar la conversación» |
+| R28-031 | Panel, falla al leer los pasos | «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» |
+| R28-032 | P7 del curso, falla de la ruta 36 | «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» |
+| R28-033 | P7 del curso, sección con el R-17 declarado | «R-17 declarado» |
+| R28-034 | P7, nombre accesible del botón de una sección | «Enviar recordatorio a la sección {numero}» |
+| R28-035 | P7, tarjeta de la fecha de la carrera | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
+
+P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
 
 ## Costo de la consulta periódica
 

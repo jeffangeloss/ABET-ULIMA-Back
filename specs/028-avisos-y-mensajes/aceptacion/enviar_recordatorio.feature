@@ -98,6 +98,12 @@ Característica: La coordinación del curso envía un recordatorio
     Y la base no guarda ningún recordatorio
 
   @spec028 @corte1 @US-386
+  Escenario: Un cuerpo mal formado se rechaza antes de mirar de quién es la sección
+    Cuando coordinacion.curso envía dos veces en la misma lista una sección del curso 999002
+    Entonces la ruta 37 responde 422 con «La petición no tiene la forma esperada.» y no 403
+    Y la base no guarda ningún recordatorio
+
+  @spec028 @corte1 @US-386
   Escenario: Un periodo que no es el vigente no recibe recordatorios
     Dado coordinacion.curso con la fila del curso 999001 también en 2026-1
     Cuando envía el recordatorio de la 902 de 2026-1
@@ -108,6 +114,7 @@ Característica: La coordinación del curso envía un recordatorio
     Dado la 903 con su única cuenta docente dada de baja
     Cuando coordinacion.curso envía el recordatorio de la 903
     Entonces la ruta 37 responde 409 con «La sección no tiene otro docente a quien recordar.»
+    Y la respuesta trae solo la clave detail
     Y la base no guarda ningún recordatorio
 
   @spec028 @corte1 @US-386
@@ -120,7 +127,7 @@ Característica: La coordinación del curso envía un recordatorio
   @spec028 @corte1 @US-386
   Esquema del escenario: Una lista de secciones mal formada no envía nada
     Cuando coordinacion.curso envía <lista>
-    Entonces la ruta 37 responde 422
+    Entonces la ruta 37 responde 422 con «La petición no tiene la forma esperada.»
     Y la base no guarda ningún recordatorio
 
     Ejemplos:
