@@ -248,7 +248,7 @@ def _consultas_de_control() -> dict[str, str]:
 def _controles_con_filas(revision: psycopg.Connection) -> dict[str, int]:
     """Consultas de control que devuelven filas, con cuántas devuelve cada una. Vacío es Q01 a Q14, Q16 a Q24, Q26 y Q27 en cero."""
     consultas = _consultas_de_control()
-    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 25), 26, 27, 28)]
+    assert sorted(consultas) == [f"Q{numero:02d}" for numero in (*range(1, 15), *range(16, 25), 26, 27, 28, 29)]
     con_filas = {nombre: len(_valores(revision, consulta)) for nombre, consulta in consultas.items()}
     return {nombre: filas for nombre, filas in con_filas.items() if filas}
 

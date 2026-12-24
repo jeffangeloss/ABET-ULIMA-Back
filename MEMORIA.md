@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T962 deja escrito el contrato de la entrega 1 de la spec 028 en el Back, con BR-AVISOS-01 a BR-AVISOS-09, los textos R28 de la entrega 1, las enmiendas de FR-282 y SC-158 de la spec 025 y el registro de los 15 `.feature` (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, tareas T962, T964, T978 y T965 a T969, en `feat/028-avisos`. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T964, V1_25 con sus permisos y Q29. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T964 suma V1_25 con las tres tablas de los avisos, los permisos por columna de `abet_app` y la consulta de control Q29. La migración queda como archivo y no corre en ninguna base real (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, con T962 y T964 hechas y T978 y T965 a T969 pendientes, en `feat/028-avisos`. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T978, el respaldo que excluye las tres tablas de mensajes. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:54 (Lima) · feat/028-avisos · T964, V1_25, permisos y Q29 de los avisos
+- Quién: worker de Backend ABET (Claude Code), trabajo individual.
+- Qué cambió: `db/migration/V1_25__avisos.sql` (nuevo) crea `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_carrera`, con el índice único por sección y día de Lima. `crear_rol_app.sql` da a `abet_app` SELECT, INSERT por columnas y UPDATE solo de `leido_en` y de las tres columnas de la fecha. Q29 entra en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, y las pruebas que copian la lista de controles la nombran.
+- Por qué: T964 de la spec 028 (FR-354, FR-365, US-391, ABET-17).
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_avisos_base_028.py tests/test_q28_025.py` da 22 passed en una base nueva y en otra que viene de V1_24. `bash db/pruebas/correr_pruebas.sh` termina con «todo pasó» y Q29 en 0 filas. La suite completa, en cinco partes, da 6257 passed, 11 skipped y 1 failed, que pasa al repetirla (ver Correcciones).
+- Lo que no debe hacer, cómo se probó: las 19 pruebas nuevas fallan antes de la migración. Un segundo recordatorio del mismo día de Lima da 23505, el rol recibe 42501 al borrar, vaciar o cambiar la sección, y Q29 devuelve una fila por cada uno de sus tres casos.
+- Correcciones: cinco pruebas más copian la lista de controles y también suman Q29. La única falla de la suite sale de una copia del Front sin `.git`, que el barrido de `preflight.sh` necesita. Con un clon del Front en `develop`, `test_guia_y_privacidad_feature.py` da 18 passed.
+- Cómo se reporta: el PR de `feat/028-avisos` hacia `develop`.
+- Pendiente y siguiente paso: T978. V1_25 corre después solo desde el Windows y con el permiso de Jefferson.
 
 ### 2026-12-24 08:36 (Lima) · feat/028-avisos · T962, contrato de los avisos en el Back
 - Quién: worker de Backend ABET (Claude Code), trabajo individual.

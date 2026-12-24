@@ -1,4 +1,4 @@
--- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017, Q24 desde la spec 018 Q26 desde la spec 022, Q27 desde la spec 027 y Q28 desde la spec 025 para la base de
+-- Consultas de control Q01 a Q14, Q16 y Q17 desde la spec 005, Q18 a Q21 desde la spec 008, Q22 desde la spec 016, Q23 desde la spec 017, Q24 desde la spec 018 Q26 desde la spec 022, Q27 desde la spec 027, Q28 desde la spec 025 y Q29 desde la spec 028 para la base de
 -- Neon (US-01, FR-001, SC-002, T027, FR-018 de la spec 005, FR-021 de la spec 008, FR-018 y FR-023 de la spec 016, FR-057 de la spec 017, FR-077 de la spec 018 y FR-158 de la spec 022). Son copia literal de las de db/pruebas/pruebas.sql, escritas como consultas sueltas, y
 -- db/pruebas/correr_pruebas.sh comprueba que no se aparten de ellas. Cada consulta debe devolver 0 filas.
 -- Se corre con el usuario abet_respaldo, de solo lectura, y la conexión directa, en cada rama de Neon.
@@ -19,8 +19,10 @@
 -- R18_TEXTO_CON_CODIGO), nunca el texto de una causa ni de una acción. Q27 lee las cuatro tablas de los trabajos de los alumnos de V1_23 y corre solo si la base ya las tiene, así que en una base de V1_22 o anterior se omite sin error
 -- («Q27 espera a V1_23»). Q27 devuelve la tabla, un identificador interno y un motivo (REVISION_EVALUADOS_DISTINTOS, REVISION_DE_CARGA_NO_PUBLICADA, REVISION_SIN_CUENTA_DE_PIEZA,
 -- COLUMNA_DE_ALUMNO), nunca un código de alumno. Q28 lee el registro de descargas de V1_24 y corre solo si la base ya lo tiene, así que en una base de V1_23 o anterior se omite sin error
--- («Q28 espera a V1_24»). Q28 devuelve la tabla, el identificador interno de la descarga y un motivo (DESCARGA_SIN_SU_DECLARACION), nunca un dato de estudiante. Al final informa si las veintiséis consultas
--- de ceros devuelven 0 filas, con Q22, Q23, Q24, Q26, Q27 y Q28 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24 y Q26 a Q28 desde V1_24, Q01 a Q14, Q16 a Q24, Q26 y Q27 desde V1_23, Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
+-- («Q28 espera a V1_24»). Q28 devuelve la tabla, el identificador interno de la descarga y un motivo (DESCARGA_SIN_SU_DECLARACION), nunca un dato de estudiante. Q29 lee los
+-- recordatorios de V1_25 y corre solo si la base ya los tiene («Q29 espera a V1_25»). Q29 devuelve la tabla, el recordatorio_id y un motivo (RECORDATORIO_SIN_DESTINATARIO,
+-- RECORDATORIO_A_QUIEN_LO_ENVIA, LEIDO_ANTES_DEL_ENVIO), y un relevo de personas no la mueve de 0. Al final informa si las veintisiete consultas
+-- de ceros devuelven 0 filas, con Q22, Q23, Q24 y Q26 a Q29 en la suma. El texto del RESULTADO nombra Q01 a Q14, Q16 a Q24 y Q26 a Q29 desde V1_25, Q01 a Q14, Q16 a Q24 y Q26 a Q28 desde V1_24, Q01 a Q14, Q16 a Q24, Q26 y Q27 desde V1_23, Q01 a Q14, Q16 a Q24 y Q26 desde V1_19, Q01 a Q14 y Q16 a Q24 con V1_18 pero sin V1_19,
 -- Q01 a Q14 y Q16 a Q23 con V1_17 pero sin V1_18, y Q01 a Q14 y Q16 a Q21 en una base de V1_15 o V1_16 (Q22 no se nombró desde su llegada);
 -- si alguna devuelve filas, termina con
 -- error para que la terminal o la integración continua (continuous integration, CI) lo noten. Las filas que muestra
@@ -283,10 +285,32 @@ SELECT to_regclass('abet.descarga') IS NOT NULL AS con_v1_24 \gset
 \set q28 0
 \endif
 
-SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26 + :q27 + :q28) = 0
+SELECT to_regclass('abet.recordatorio') IS NOT NULL AS con_v1_25 \gset
+\if :con_v1_25
+\echo 'Q29. recordatorio sin destinatarios, con quien lo envía de destinatario o leído antes de su envío (spec 028).'
+ SELECT 'recordatorio' AS tabla, r.recordatorio_id AS id, 'RECORDATORIO_SIN_DESTINATARIO' AS motivo
+ FROM abet.recordatorio r
+ WHERE NOT EXISTS (SELECT 1 FROM abet.recordatorio_destinatario d WHERE d.recordatorio_id = r.recordatorio_id)
+ UNION ALL
+ SELECT 'recordatorio_destinatario', r.recordatorio_id, 'RECORDATORIO_A_QUIEN_LO_ENVIA'
+ FROM abet.recordatorio r JOIN abet.recordatorio_destinatario d USING (recordatorio_id)
+ WHERE d.usuario_id = r.enviado_por
+ UNION ALL
+ SELECT 'recordatorio_destinatario', r.recordatorio_id, 'LEIDO_ANTES_DEL_ENVIO'
+ FROM abet.recordatorio r JOIN abet.recordatorio_destinatario d USING (recordatorio_id)
+ WHERE d.leido_en < r.enviado_en;
+\set q29 :ROW_COUNT
+\else
+\echo 'Q29 espera a V1_25 (spec 028), que esta base todavía no tiene.'
+\set q29 0
+\endif
+
+SELECT (:q01 + :q02 + :q03 + :q04 + :q05 + :q06 + :q07 + :q08 + :q09 + :q10 + :q11 + :q12 + :q13 + :q14 + :q16 + :q17 + :q18 + :q19 + :q20 + :q21 + :q22 + :q23 + :q24 + :q26 + :q27 + :q28 + :q29) = 0
        AS controles_en_cero \gset
 \if :controles_en_cero
-    \if :con_v1_24
+    \if :con_v1_25
+        \echo 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 a Q29 devuelven 0 filas.'
+    \elif :con_v1_24
         \echo 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 a Q28 devuelven 0 filas.'
     \elif :con_v1_23
         \echo 'RESULTADO: Q01 a Q14, Q16 a Q24, Q26 y Q27 devuelven 0 filas.'

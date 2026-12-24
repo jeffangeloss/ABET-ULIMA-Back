@@ -1424,7 +1424,7 @@ def _ninguna_en_curso(ctx: Escenario) -> None:
 # Q22 de la spec 016, Q23 de la spec 017, Q24 de la spec 018 y Q26 de la spec 022 (Q25 es informativa y no lleva \set).
 # Q15 vive solo en db/pruebas/pruebas.sql.
 CONTROLES_OBLIGATORIOS = tuple(f"Q{n:02d}" for n in range(1, 15))
-CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 25)} | {"Q26", "Q27", "Q28"}
+CONTROLES_ADMITIDOS = frozenset(CONTROLES_OBLIGATORIOS) | {f"Q{n:02d}" for n in range(16, 25)} | {"Q26", "Q27", "Q28", "Q29"}
 CONTROL = r"Q[0-9]{2}(?: a Q[0-9]{2})?"
 
 

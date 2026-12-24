@@ -43,12 +43,15 @@
 --   registro de descargas  desde V1_24 (spec 025, US-335 y US-336, FR-302), SELECT de descarga; INSERT por columnas de usuario_id,
 --            documento, declaracion_r17_id, declaracion_r18_id y so, sin descarga_id ni descargada_en, que ponen la identidad y now().
 --            La aplicación no actualiza, ni borra, ni vacía la tabla.
+--   avisos   desde V1_25 (spec 028, US-391, FR-354), SELECT de recordatorio, recordatorio_destinatario y fecha_limite_carrera; INSERT por
+--            columnas, sin recordatorio_id ni las horas, que pone la base; UPDATE solo de recordatorio_destinatario.leido_en y de fecha,
+--            fijada_por y fijada_en en fecha_limite_carrera. La aplicación no borra ni vacía ninguna de las tres.
 --   activación  desde V1_18 (spec 018, US-160), EXECUTE de acceso.consultar_enlace(text) y acceso.activar_cuenta(text, text),
 --            dos funciones SECURITY DEFINER del dueño que leen acceso.enlace_activacion y escriben acceso.credencial, que el rol
 --            no lee ni escribe por su cuenta: sin SELECT, INSERT ni UPDATE sobre la tabla de enlaces y sin INSERT ni UPDATE sobre
 --            la credencial. Son las únicas funciones del esquema acceso que el rol ejecuta, y PUBLIC no ejecuta ninguna función
 --            SECURITY DEFINER de abet ni de acceso (V1_18 revoca ese EXECUTE y la comprobación final lo exige).
--- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19, las cuatro de V1_23 ni la de V1_24, no escribe conjunto_reglas, parametro_valor, catalogo_*,
+-- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19, las cuatro de V1_23, la de V1_24 ni las tres de V1_25, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Para T083 lee las columnas
 -- de codigo_acceso, inserta usuario_id y hash_codigo, y actualiza intentos y usado_en. La base asigna la identidad y la vigencia.
@@ -205,6 +208,18 @@ SELECT orden FROM (VALUES
 ) AS t (orden)
 WHERE to_regclass('abet.descarga') IS NOT NULL \gexec
 
+-- Desde V1_25 (spec 028, US-391), la aplicación lee los avisos, inserta recordatorios, destinatarios y fechas por columnas exactas, y
+-- actualiza solo la lectura de un destinatario y las tres columnas de la fecha, sin DELETE. En una base anterior a V1_25 las tablas no
+-- existen y las órdenes no corren.
+SELECT orden FROM (VALUES
+    (format('GRANT SELECT ON abet.recordatorio, abet.recordatorio_destinatario, abet.fecha_limite_carrera TO %I', :'rol_app')),
+    (format('GRANT INSERT (seccion_id, enviado_por) ON abet.recordatorio TO %I', :'rol_app')),
+    (format('GRANT INSERT (recordatorio_id, usuario_id), UPDATE (leido_en) ON abet.recordatorio_destinatario TO %I', :'rol_app')),
+    (format('GRANT INSERT (periodo_id, carrera_id, fecha, fijada_por), UPDATE (fecha, fijada_por, fijada_en) '
+            'ON abet.fecha_limite_carrera TO %I', :'rol_app'))
+) AS t (orden)
+WHERE to_regclass('abet.recordatorio') IS NOT NULL \gexec
+
 -- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
 -- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
 SELECT format('GRANT EXECUTE ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) TO %I', :'rol_app')
@@ -230,6 +245,8 @@ DECLARE
     v_trab   boolean := to_regclass('abet.revision_trabajos') IS NOT NULL;
     -- Desde V1_24, el registro de descargas suma SELECT y un INSERT por columnas, solo en una base que lo tiene.
     v_desc   boolean := to_regclass('abet.descarga') IS NOT NULL;
+    -- Desde V1_25, las tres tablas de los avisos suman SELECT, INSERT y UPDATE por columnas, solo en una base que las tiene.
+    v_avis   boolean := to_regclass('abet.recordatorio') IS NOT NULL;
     -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
     v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
@@ -287,6 +304,8 @@ BEGIN
       AND has_column_privilege(v_rol, c.oid, a.attnum, 'INSERT');
     IF v_texto IS DISTINCT FROM (CASE WHEN v_desc THEN 'abet.descarga.usuario_id,abet.descarga.documento,'
                                     || 'abet.descarga.declaracion_r17_id,abet.descarga.declaracion_r18_id,abet.descarga.so,' ELSE '' END)
+                                || (CASE WHEN v_avis THEN 'abet.fecha_limite_carrera.periodo_id,abet.fecha_limite_carrera.carrera_id,'
+                                        || 'abet.fecha_limite_carrera.fecha,abet.fecha_limite_carrera.fijada_por,' ELSE '' END)
                                 || (CASE WHEN v_mejora THEN 'abet.mejora_borrador.carga_id,abet.mejora_borrador.version,'
                                     || 'abet.mejora_borrador.actualizado_por,abet.mejora_borrador_pi.carga_id,'
                                     || 'abet.mejora_borrador_pi.pi_id,abet.mejora_borrador_pi.causa,'
@@ -300,6 +319,9 @@ BEGIN
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
                                 || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
                                         || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
+                                || (CASE WHEN v_avis THEN 'abet.recordatorio.seccion_id,abet.recordatorio.enviado_por,'
+                                        || 'abet.recordatorio_destinatario.recordatorio_id,'
+                                        || 'abet.recordatorio_destinatario.usuario_id,' ELSE '' END)
                                 || (CASE WHEN v_trab THEN 'abet.revision_trabajos.carga_id,abet.revision_trabajos.plantilla_id,'
                                         || 'abet.revision_trabajos.evaluados,abet.revision_trabajos.ligados,'
                                         || 'abet.revision_trabajos.trabajos,abet.revision_trabajos.completa,'
@@ -308,7 +330,7 @@ BEGIN
                                         || 'abet.revision_trabajos_pieza.cuenta,' ELSE '' END)
                                 || 'acceso.codigo_acceso.usuario_id,acceso.codigo_acceso.hash_codigo,'
                                 || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
-        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido, las de codigo_acceso y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23 y del registro de descargas de V1_24 (%)', v_rol, v_texto;
+        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido, las de codigo_acceso y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23, del registro de descargas de V1_24 y de los avisos de V1_25 (%)', v_rol, v_texto;
     END IF;
     SELECT string_agg(n.nspname || '.' || c.relname || '.' || a.attname, ',' ORDER BY n.nspname, c.relname, a.attnum)
       INTO v_texto
@@ -319,6 +341,8 @@ BEGIN
       AND has_column_privilege(v_rol, c.oid, a.attnum, 'UPDATE');
     IF v_texto IS DISTINCT FROM 'abet.carga.estado,abet.carga.filas_leidas,abet.carga.filas_aceptadas,'
                                 || 'abet.carga.filas_rechazadas,abet.carga.terminada_en,'
+                                || (CASE WHEN v_avis THEN 'abet.fecha_limite_carrera.fecha,abet.fecha_limite_carrera.fijada_por,'
+                                        || 'abet.fecha_limite_carrera.fijada_en,' ELSE '' END)
                                 || (CASE WHEN v_mejora THEN 'abet.mejora_borrador.version,abet.mejora_borrador.actualizado_en,'
                                         || 'abet.mejora_borrador.actualizado_por,abet.mejora_borrador_pi.causa,'
                                         || 'abet.mejora_borrador_pi.accion,' ELSE '' END)
@@ -329,8 +353,9 @@ BEGIN
                                         || 'abet.r18_borrador_pi.accion,' ELSE '' END)
                                 || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
                                         || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
+                                || (CASE WHEN v_avis THEN 'abet.recordatorio_destinatario.leido_en,' ELSE '' END)
                                 || 'acceso.codigo_acceso.intentos,acceso.codigo_acceso.usado_en,acceso.sesion.expira_en' THEN
-        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión, los intentos y el uso del código, y las de los borradores de V1_15 y V1_19 (%)', v_rol, v_texto;
+        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión, los intentos y el uso del código, las de los borradores de V1_15 y V1_19 y las de los avisos de V1_25 (%)', v_rol, v_texto;
     END IF;
     IF v_clasif AND NOT has_function_privilege(v_rol, 'abet.categorias_canonicas(text[])', 'EXECUTE') THEN
         RAISE EXCEPTION 'El rol % no ejecuta categorias_canonicas y fallaría en cada INSERT y UPDATE del análisis (V1_17)', v_rol;
@@ -383,6 +408,11 @@ BEGIN
     END IF;
     IF v_desc AND NOT has_table_privilege(v_rol, 'abet.descarga', 'SELECT') THEN
         RAISE EXCEPTION 'El rol % no lee el registro de descargas (V1_24)', v_rol;
+    END IF;
+    IF v_avis AND (NOT has_table_privilege(v_rol, 'abet.recordatorio', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'abet.recordatorio_destinatario', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'abet.fecha_limite_carrera', 'SELECT')) THEN
+        RAISE EXCEPTION 'El rol % no lee las tres tablas de los avisos (V1_25)', v_rol;
     END IF;
     IF NOT has_table_privilege(v_rol, 'abet.v_r17_por_pi', 'SELECT')
        OR NOT has_table_privilege(v_rol, 'abet.v_tabla_maestra_pi', 'SELECT')
