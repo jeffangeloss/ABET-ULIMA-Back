@@ -85,7 +85,7 @@ Ningún rol de la aplicación recibe DELETE ni TRUNCATE. `crear_rol_app.sql` com
 1. Toda escritura comprueba el permiso en su misma transacción (AD-507). Las de esta spec corren en READ COMMITTED.
 2. La ruta 37 inserta cada sección con `ON CONFLICT DO NOTHING`, en orden de `seccion_id`, y sus destinatarios en la misma transacción. Una sección que no inserta es RECIENTE.
 3. La ruta 38 es un solo `INSERT … ON CONFLICT DO UPDATE` sobre la fila del curso.
-4. La ruta 41 toma el bloqueo del autor, crea la conversación si falta, toma el de la conversación y sigue en este orden, que es permiso, clave ya usada, 409 del periodo o de las personas, cupo e inserción.
+4. La ruta 41 toma el bloqueo del autor, crea la conversación si falta, toma el de la conversación y sigue en este orden, que es permiso, clave ya usada, periodo que no es el vigente, docente que ya no dicta el curso, curso sin coordinación, cupo e inserción. Entre los 409 sale el primero que se cumple.
 5. La ruta 42 guarda el mayor entre lo que había y `hasta` en una sola orden.
 
 ## Qué texto se acepta
@@ -126,11 +126,13 @@ Notas.
 - `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número, y va solo en `detail`, sin otra clave.
 - Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una `carrera` ausente o mal formada da 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.», el texto que ya usa la ruta 28. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas.
-- Los cuatro puntos que siguen son decisión del Gerente ABET del 2026-12-24, porque la spec no los fijaba.
+- Los seis puntos que siguen son decisión del Gerente ABET del 2026-12-24, porque la spec no los fijaba.
   - `clave_envio` es un UUID canónico de 36 caracteres. Lo genera el Front con `crypto.randomUUID()`, uno por mensaje, y lo repite solo al reintentar ese mismo mensaje. No sale en ninguna respuesta ni línea del registro. Si falta o está mal formada, la ruta 41 responde el 422 genérico, «La petición no tiene la forma esperada.». PostgreSQL acepta otras escrituras de un UUID, así que la forma canónica la exige la ruta.
   - En la ruta 39, `secciones` es la lista de `numero` como texto (`["901", "903"]`), ascendente, y vacía si el docente ya no dicta el curso. `profesor` es entero y `docente` es el nombre como texto o `null`. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` sin mensajes, y `sin_leer` es un entero desde 0.
   - La ruta 39 ordena por asignatura, después por la menor de sus secciones, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. El orden no cambia al llegar un mensaje.
   - El 201 de la ruta 41 y el 200 de su reintento traen el mismo objeto, con las claves de un elemento de `mensajes[]` de la ruta 40, que son `mensaje_id`, `lado`, `texto` y `enviado_en`. El `texto` va ya normalizado.
+  - `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio, y su ausencia da el 422 del periodo, «El periodo no tiene la forma AAAA-C.», como en la ruta 36.
+  - Un `profesor`, un `desde` o un `antes` que no es un entero positivo, y `desde` y `antes` a la vez, dan el 422 genérico, «La petición no tiene la forma esperada.».
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
 - Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
@@ -193,6 +195,15 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-033 | P7 del curso, sección con el R-17 declarado | «R-17 declarado» |
 | R28-034 | P7, nombre accesible del botón de una sección | «Enviar recordatorio a la sección {numero}» |
 | R28-035 | P7, tarjeta de la fecha de la carrera | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
+| R28-036 | Conversación, envío | «Enviar mensaje» y, mientras espera la respuesta, «Enviando» |
+| R28-037 | Conversación, etiqueta del campo | «Escriba su mensaje» |
+| R28-038 | Conversación, contador del campo | «{n} de 1000» |
+| R28-039 | Conversación vacía, sin otro texto | «Todavía no hay mensajes.» |
+| R28-040 | Conversación, divisor antes del primer mensaje sin leer | «Mensajes nuevos» |
+| R28-041 | P15, marca de la lista | «Mensaje nuevo» |
+| R28-042 | Conversación, nombre del propio lado | «Usted» |
+| R28-043 | Conversación, falla de la ruta 40 | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» |
+| R28-044 | P15, falla de la ruta 39 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» |
 
 P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
 

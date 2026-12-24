@@ -412,7 +412,7 @@ Cada fila es un texto visible que la spec 027 agrega, y entra aquí antes de su 
 
 # Textos nuevos de la spec 028 (Avisos y mensajes)
 
-Cada fila es un texto visible que la entrega 1 de la spec 028 agrega, y entra aquí antes de su código (T962, 2026-12-24). Los IDs, los lugares y los textos son los de la tabla «Textos» de `specs/028-avisos-y-mensajes/plan.md`, aprobada por Jefferson ese día. R28-015 a R28-023 y R28-028 a R28-030 son de la entrega 2 y entran con T981, en la sección siguiente. T963 fija los archivos nuevos del Front. Los textos de `app/rutas/avisos.py` los prueba el Back, y los demás Vitest.
+Cada fila es un texto visible que la entrega 1 de la spec 028 agrega, y entra aquí antes de su código (T962, 2026-12-24). Los IDs, los lugares y los textos son los de la tabla «Textos» de `specs/028-avisos-y-mensajes/plan.md`, aprobada por Jefferson ese día. R28-015 a R28-023, R28-028 a R28-030 y R28-036 a R28-044 son de la entrega 2 y entran con T981, en la sección siguiente. T963 fija los archivos nuevos del Front. Los textos de `app/rutas/avisos.py` los prueba el Back, y los demás Vitest.
 
 ## US-384 a US-391. La campana, el panel, P13 y P7
 
@@ -460,3 +460,12 @@ Textos de la entrega 2, que entran antes de su código (T981, 2026-12-24). T982 
 | R28-028 | `ABET-ULIMA-Front/src/` (panel de avisos y `pantallas/MiSiguientePaso.tsx`). Panel y P13, línea por conversación | (texto nuevo, sin texto actual) | «{contraparte}, {n} mensajes sin leer» y «{contraparte}, 1 mensaje sin leer», con la contraparte de R28-016. A la coordinación se le suma «curso {codigo}» después de la contraparte | US-396 y FR-387 | `mensajes_sin_leer.feature` |
 | R28-029 | `ABET-ULIMA-Front/src/pantallas/MiSiguientePaso.tsx`. P13, tarjeta | (texto nuevo, sin texto actual) | «Mensajes nuevos» | US-396 y FR-387 | `mensajes_sin_leer.feature` |
 | R28-030 | `ABET-ULIMA-Front/src/` (P3, P4 y `pantallas/Avance.tsx`). P3, P4 y P7, conversación | (texto nuevo, sin texto actual) | «Escribir a la coordinación del curso», «Escribir a {nombre}» y, sin nombre, «Escribir al docente de la sección {numero}» o «Escribir al docente {k} de la sección {numero}», y «Cerrar la conversación» | US-394 y FR-386 | `pantalla_mensajes.feature` |
+| R28-036 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, envío | (texto nuevo, sin texto actual) | «Enviar mensaje» y, mientras espera la respuesta, «Enviando» | US-394 | Vitest de T993, sin escenario propio |
+| R28-037 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, etiqueta del campo | (texto nuevo, sin texto actual) | «Escriba su mensaje» | US-394 | Vitest de T993, sin escenario propio |
+| R28-038 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, contador del campo | (texto nuevo, sin texto actual) | «{n} de 1000» | US-394 y J-221 | Vitest de T993, sin escenario propio |
+| R28-039 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación vacía, sin otro texto | (texto nuevo, sin texto actual) | «Todavía no hay mensajes.» | US-394 | Vitest de T993, sin escenario propio |
+| R28-040 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, divisor antes del primer mensaje sin leer | (texto nuevo, sin texto actual) | «Mensajes nuevos» | US-394 y US-396 | Vitest de T993, sin escenario propio |
+| R28-041 | `ABET-ULIMA-Front/src/pantallas/Mensajes.tsx`. P15, marca de la lista | (texto nuevo, sin texto actual) | «Mensaje nuevo» | US-394 y US-396 | Vitest de T993, sin escenario propio |
+| R28-042 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, nombre del propio lado | (texto nuevo, sin texto actual) | «Usted» | US-394 | Vitest de T993, sin escenario propio |
+| R28-043 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, falla de la ruta 40 | (texto nuevo, sin texto actual) | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» | US-394 y US-395 | Vitest de T993, sin escenario propio |
+| R28-044 | `ABET-ULIMA-Front/src/pantallas/Mensajes.tsx`. P15, falla de la ruta 39 | (texto nuevo, sin texto actual) | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» | US-394 | Vitest de T993, sin escenario propio |

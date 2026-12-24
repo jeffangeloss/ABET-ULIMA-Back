@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T981 deja escrito el contrato de la entrega 2 de la spec 028 en el Back, con BR-MENSAJES-01 a BR-MENSAJES-09, los textos R28 que faltaban, las enmiendas de FR-282, SC-158, FR-371 y BR-RESULTADOS-18, y cuatro campos del chat que decide el Gerente ABET (ABET-18).
+- **Último cambio**: una adición a T981 suma al contrato de los mensajes los textos R28-036 a R28-044, los 422 y el orden de los 409 que faltaban, `periodo` opcional solo en la ruta 39 y la condición de FR-383 para un Back sin chat, por decisión del Gerente ABET (ABET-18).
 - **En curso**: la entrega 2 de la spec 028 en el Back, con T981 y T983 en `feat/028-mensajes`. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: T983, V1_26 con sus permisos y Q30, y después las rutas 39 a 42 (T984 a T987). T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 13:48 (Lima) · feat/028-mensajes · Adición a T981, textos y reglas del chat que faltaban
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `plan.md` de la spec 028 suma los textos R28-036 a R28-044, el 422 genérico de `profesor`, `desde` y `antes`, el orden de los 409 de la ruta 41 y `periodo` obligatorio en las rutas 40 a 42. FR-383 suma que «Mensajes» y «Escribir» no salen con un Back sin chat. BR-MENSAJES-01, 03, 04 y 09 y `specs/020-textos-sin-ia/textos.md` dicen lo mismo.
+- Por qué: decisión del Gerente ABET del 2026-12-24 sobre lo que `pages/mensajes.md` del Front deja abierto (US-392 a US-396, ABET-18). Los ID son los de la sección 27 del contrato del Front (PR Front #211).
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` da 1034 passed, y `test_frases_retiradas.py` con `test_matriz_cumplimiento_feature.py` da 68 passed y 2 skipped. `matriz_cumplimiento.py --comprobar` da 0 huecos.
+- Lo que no debe hacer, cómo se probó: ningún `.feature` cambia, y la lectura de los escenarios de la entrega 2 no encuentra ninguno que contradiga la adición. V1_26 no depende de ella.
+- Correcciones: ninguna.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T983. La condición de FR-383 para un Back sin chat no tiene escenario, y queda para quien construya T990.
 
 ### 2026-12-24 13:25 (Lima) · feat/028-mensajes · T981, contrato de los mensajes en el Back
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.

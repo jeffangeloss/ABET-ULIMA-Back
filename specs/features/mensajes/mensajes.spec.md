@@ -14,7 +14,7 @@ targets:
 
 > **Estado al 2026-12-24.** Jefferson aprueba la spec 028 ese día, con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Las reglas llegan con T981, antes de su código, y las tablas con T983. J-221, J-222, J-223 y J-225 rigen con el valor propuesto y se pueden cambiar. La entrega 2 se publica solo cuando Jefferson lo pida (SC-186).
 
-Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conversación es el hilo de un curso, un periodo y un docente. Sus dos partes son ese docente y la coordinación del curso, sea quien sea la persona que la ejerce. Los campos que la spec 028 no fijaba los decide el Gerente ABET el 2026-12-24, y constan en BR-MENSAJES-02, BR-MENSAJES-04 y `plan.md`.
+Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conversación es el hilo de un curso, un periodo y un docente. Sus dos partes son ese docente y la coordinación del curso, sea quien sea la persona que la ejerce. Los campos que la spec 028 no fijaba los decide el Gerente ABET el 2026-12-24, y constan en BR-MENSAJES-01 a BR-MENSAJES-04, BR-MENSAJES-09 y `plan.md`.
 
 ## User Stories
 
@@ -37,7 +37,8 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - La coordinación nombra la conversación con `profesor` y el docente no lo manda. Sin `profesor` la cuenta actúa como docente y con él como coordinación.
 - Toda cuenta que no es parte recibe el mismo 403, «La conversación no está a su cargo.», también si el docente no existe o nunca conversó y ya no dicta el curso.
 - El orden de los errores es 401, 422 de la consulta, 403, 422 del cuerpo, 409 y 429. El periodo, el curso y el docente van en la consulta, y toda respuesta lleva `Cache-Control: no-store`.
-- **Fuente**: US-392, FR-364, FR-373, FR-375, AD-500, AD-505 y AD-507 de la spec 028.
+- `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 su ausencia da el 422 del periodo, «El periodo no tiene la forma AAAA-C.». Un `profesor` que no es un entero positivo da el 422 genérico, «La petición no tiene la forma esperada.».
+- **Fuente**: US-392, FR-364, FR-373, FR-375, AD-500, AD-505 y AD-507 de la spec 028. El periodo opcional y el 422 de `profesor` son decisión del Gerente ABET del 2026-12-24.
 - **Prueba** (`leer_la_conversacion.feature` y `enviar_mensaje.feature`): «Nadie más lee la conversación», «Una conversación ajena y una que no existe responden lo mismo», «El Director que dicta una sección lee solo su propia conversación», «La coordinación que dicta en su curso no conversa consigo misma», «Una fila docente fuera del alcance de la coordinación no abre conversaciones» y «Nadie escribe en una conversación ajena».
 
 ### BR-MENSAJES-02: La lista de conversaciones
@@ -49,9 +50,9 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - **Prueba** (`leer_la_conversacion.feature` y `cambio_de_personas.feature`): «La lista de la coordinación trae a cada docente de su curso una vez», «La lista nombra al docente solo ante la coordinación y nunca con su correo», «Ninguna ruta del chat dice al docente quién es la coordinación», «La coordinación encuentra la conversación de quien dejó el curso» y «El docente conserva su conversación en la lista cuando el curso queda sin coordinación».
 
 ### BR-MENSAJES-03: La lectura del hilo
-- La ruta 40 da hasta 50 mensajes en orden, que son los últimos, los siguientes a `desde` o los anteriores a `antes`, con `hay_mas` y `puede_escribir`. Cada mensaje trae `mensaje_id`, `lado`, `texto` y `enviado_en`.
+- La ruta 40 da hasta 50 mensajes en orden, que son los últimos, los siguientes a `desde` o los anteriores a `antes`, con `hay_mas` y `puede_escribir`. Cada mensaje trae `mensaje_id`, `lado`, `texto` y `enviado_en`. Un `desde` o un `antes` que no es un entero positivo, y los dos a la vez, dan el 422 genérico.
 - Una pareja posible sin mensajes recibe 200 vacío, y leer nunca crea la conversación. La respuesta no dice si la otra parte leyó.
-- **Fuente**: US-392, US-395, US-396 y FR-375 de la spec 028.
+- **Fuente**: US-392, US-395, US-396 y FR-375 de la spec 028. El 422 de `desde` y `antes` es decisión del Gerente ABET del 2026-12-24.
 - **Prueba** (`leer_la_conversacion.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Cada parte lee los mismos mensajes en orden», «Una pareja sin mensajes abre una conversación vacía», «Los mensajes llegan de 50 en 50», «Dos mensajes a la vez no dejan un hueco» y «La otra parte no ve si su mensaje se leyó».
 
 ### BR-MENSAJES-04: El envío de un mensaje
@@ -59,9 +60,9 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - `clave_envio` es un UUID canónico de 36 caracteres que el Front genera, uno por mensaje, y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid` y no se repite para un mismo autor. Si falta o está mal formada, la ruta responde el 422 genérico, «La petición no tiene la forma esperada.». No sale en ninguna respuesta ni línea del registro.
 - El 201 trae el mensaje con las claves de la ruta 40 y el texto ya normalizado. El mismo autor con la misma clave, el mismo destino y el mismo texto normalizado recibe 200 con el mismo objeto, sin gastar cupo. Con otro destino u otro texto recibe 409 sin ningún mensaje.
 - Una cuenta envía 10 mensajes por minuto como máximo, contados entre todas sus conversaciones, y el siguiente recibe 429 (J-225). Dos envíos a la vez no pasan del cupo.
-- Un periodo que no es el vigente, un curso sin coordinación activa y un docente que ya no dicta el curso responden 409.
+- Los 409 se miran en este orden y sale el primero que se cumple, que es clave ya usada, periodo que no es el vigente, docente que ya no dicta el curso y curso sin coordinación activa.
 - Cada envío toma primero el bloqueo de su autor y después el de su conversación, y recién entonces comprueba el permiso, la clave, el 409 y el cupo e inserta. Así el orden de los identificadores es el de confirmación.
-- **Fuente**: US-393, FR-376, FR-378, AD-501, AD-506 y J-225 de la spec 028. La forma de `clave_envio` y la respuesta son decisión del Gerente ABET del 2026-12-24.
+- **Fuente**: US-393, FR-376, FR-378, AD-501, AD-506 y J-225 de la spec 028. La forma de `clave_envio`, la respuesta y el orden de los 409 son decisión del Gerente ABET del 2026-12-24.
 - **Prueba** (`enviar_mensaje.feature`): «El primer mensaje abre la conversación», «Un reintento no duplica el mensaje», «Una clave ya usada con otro envío se rechaza sin devolver el mensaje», «Demasiados mensajes seguidos esperan», «Los envíos a la vez no pasan del cupo», «Dos primeros mensajes a la vez abren una sola conversación» y «Un mensaje enviado no se edita ni se borra».
 
 ### BR-MENSAJES-05: Qué texto se acepta
@@ -97,9 +98,11 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 
 ### BR-MENSAJES-09: La conversación en las pantallas
 - P15 «Mensajes», P3 y P4 de una sección y la fila de P7 abren la misma conversación con un solo componente, y en una pestaña hay como máximo una abierta. Los mensajes viven solo en la memoria de la pantalla.
+- El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente. La entrada y los botones «Escribir» no salen si la ruta 34 responde 200 sin `conversaciones_sin_leer` o responde 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda.
+- La conversación vacía dice «Todavía no hay mensajes.» y no lleva otro texto. Los demás textos de P15 y de la conversación son los R28 de `plan.md`.
 - La conversación abierta y a la vista se consulta cada 30 segundos y se pausa a los 5 minutos sin actividad (J-222).
 - El panel y P13 dicen con quién es cada conversación sin leer y llevan a P15, sin mostrar ningún texto.
-- **Fuente**: US-394 a US-396, FR-381 a FR-383, FR-386, FR-387, AD-502 y AD-509 de la spec 028.
+- **Fuente**: US-394 a US-396, FR-381 a FR-383, FR-386, FR-387, AD-502 y AD-509 de la spec 028. La condición de la ruta 34 y los textos R28-036 a R28-044 son decisión del Gerente ABET del 2026-12-24, y la condición todavía no tiene escenario.
 - **Prueba** (`pantalla_mensajes.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Cada cuenta ve sus conversaciones con el nombre que le corresponde», «Solo una conversación está abierta a la vez», «Con la conversación a la vista se consulta cada 30 segundos» y «El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»».
 
 ## Verification
