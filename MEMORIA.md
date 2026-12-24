@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **Rama de trabajo**: `docs/ABET-15-cierre-del-filtro`, desde `origin/develop` `4366c57`, que incluye el PR #225 de ABET-15.
+- **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, unida con `origin/develop` `b6c209f`, que incluye el PR #226 de ABET-15.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **Último cambio**: Jefferson aprueba el 2026-12-24 la spec 028 «Avisos y mensajes» (ABET-17 y ABET-18) con la maqueta final y con la fusión del PR #223. Trae 15 historias en dos entregas (US-384 a US-398), 186 escenarios, plan y tareas. Ese mismo día responde D-132 (la carrera fija una sola fecha límite para todos) y D-131 (acepta el riesgo del texto que el filtro no reconoce). La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
 - **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
-- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
+- **Siguiente paso**: la entrega 1 de la spec 028 empieza por su contrato (T962 y T963). Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
 ## Plantilla de una entrada
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:08 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Nueve puntos de contrato de la spec 028
+- Quién: el Gerente ABET decide los puntos. Claude Code los aplica como QA ABET. Sin subagentes.
+- Qué cambió: `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y cinco `.feature` de la spec 028, más esta memoria. Quedan fijos el cuerpo de la ruta 35, `ultimo` en `null` en la 36, el 409 y el orden de errores de la 37, las respuestas y los errores de la 38, y las filas y los textos de P7 (R28-031 a R28-035).
+- Por qué: encargo del Gerente ABET (`msg_f3a02cffc3f4`), para que la spec y el contrato del Front digan lo mismo (ABET-17).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 186 escenarios. `test_lectura_gherkin_es.py` da 958 passed, `matriz_cumplimiento.py --comprobar` da 0 huecos con el Front de `develop` y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: cada error nuevo tiene su escenario con el texto, el 422 de las rutas 35, 37 y 38 y el 403 de la 38. La vista de la carrera tiene el suyo, que conserva sus filas.
+- Correcciones: tres textos de la maqueta no entran, porque P7 ya dice el mismo estado con otro texto y manda el de hoy. La tabla está en `revision-historias.md`.
+- Cómo se reporta: el PR #223.
+- Pendiente y siguiente paso: la fusión, y después T962 y T963.
+
+### 2026-12-24 07:59 (Lima) · docs/028-ABET-17-avisos-y-mensajes · La carrera fija la fecha límite y respuesta a D-131
+- Quién: Jefferson responde en el chat del Gerente ABET. Claude Code lo aplica como QA ABET. Sin subagentes.
+- Qué cambió: `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y seis `.feature` de la spec 028, más `specs/README.md`, `CHANGELOG.md` y esta memoria. La tabla de V1_25 pasa a `abet.fecha_limite_carrera`, la ruta 38 trabaja por carrera con `PUT` y `GET`, `puede_fijar_fecha()` es su permiso y las rutas 34 y 36 dan la fecha del curso ya resuelta. P7 de la carrera gana la tarjeta de la fecha, y P7 del curso solo la muestra.
+- Por qué: D-132, «La carrera una sola para todos», y D-131, donde Jefferson acepta el riesgo del texto que el filtro no reconoce, con el aviso fijo. No da un plazo de conservación, y la entrega 2 se publica solo cuando él lo pida (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 178 escenarios. `test_lectura_gherkin_es.py` da 958 passed, `matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: una búsqueda no halla `fecha_limite_curso` ni «fecha límite del curso» en la spec, y otra no halla choques de identificadores con las demás specs de `develop`. Los escenarios suman el 403 de la coordinación del curso, de la carrera ajena y de la cuenta COORDINADOR sin filas.
+- Correcciones: la entrada del 2026-12-24 07:54 deja D-131 y D-132 como abiertas y por enviar a la carrera. Ya no lo están.
+- Cómo se reporta: el PR #223, que pasa a listo para revisión.
+- Pendiente y siguiente paso: la fusión, y después T962 y T963, que concilia la tarjeta de la fecha de la carrera con UX/UI ABET.
+
+### 2026-12-24 07:54 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Aprobación de la spec 028
+- Quién: Jefferson aprueba. Claude Code la registra como QA ABET, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: el estado en `spec.md`, `plan.md`, `tasks.md` (T977), `revision-historias.md`, `specs/README.md`, `CHANGELOG.md` y esta memoria. Antes, la rama se une con `origin/develop` `b6c209f` y conserva las dos bitácoras. Ningún escenario ni regla cambia.
+- Por qué: respuesta de Jefferson del 2026-12-24, «Sí, tal como está», con la maqueta final (ABET-17 y ABET-18). Aprueba J-219, J-220, J-224, J-226 y J-227.
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 171 escenarios. `test_lectura_gherkin_es.py` da 958 passed y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: una búsqueda en `develop` no halla otro uso de los identificadores de la 028 en las specs, y `git diff` no trae cambios en `aceptacion/`.
+- Correcciones: ninguna de identificadores. J-218, J-221, J-222, J-223 y J-225 no constan como confirmadas, porque la pregunta no las nombra. Rigen con el valor propuesto y se pueden cambiar.
+- Cómo se reporta: el PR #223, que pasa a listo para revisión.
+- Pendiente y siguiente paso: la fusión, enviar a la carrera D-131 y D-132, y después T962 y T963.
 
 ### 2026-12-24 02:10 (Lima) · docs/ABET-15-cierre-del-filtro · Correcciones de T998 a T1001
 - Quién: Backend ABET (Claude), trabajo individual.
@@ -86,6 +116,56 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el cotejo aplica el contrato vigente de la 025 para la llegada a P13 y registra el `todo` de P7 pese a que US-52 de la 005 ya se implementó.
 - Cómo se reporta: [auditoría](specs/007-experiencia-por-cuenta/audit.md), `CHANGELOG.md` y PR en borrador de ABET-16.
 - Pendiente y siguiente paso: T060 espera la constancia en la memoria del Front. Quedan sin prueba ejecutable el regreso a P7 de US-65 y los tres escenarios de US-66, sujetos a D-47 y D-51. La auditoría propia de la 019 y T153 siguen en otra entrega.
+
+### 2026-12-23 12:58 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Cierre del contrato de la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La verificación previa es de Backend ABET.
+- Qué cambió: en la entrega 1, qué secciones manda P7, la respuesta de la ruta 37 con `destinatarios`, `fecha_limite` como objeto o `null` y las pruebas nombradas de T964 y T966 a T969. En la entrega 2, el docente retirado sin conversación, el curso sin coordinación, la consulta que se cancela, el conteo viejo y la falla de la ruta 39. Sin código, sin migraciones y sin tocar bases.
+- Por qué: nueve decisiones del Gerente ABET sobre la verificación de `bce1be9` (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 171 escenarios (87 y 84). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos piden el 403 del docente retirado sin conversación y las pantallas sin botón cuando la ruta 39 falla.
+- Correcciones: «El envío a todas» ya no manda una sección declarada, porque la omisión sale solo de lo que cambia entre la lectura y el envío. El estado de los nueve puntos está en `revision-historias.md`.
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977), y D-131 y D-132 de la carrera. T964 vuelve a mirar si V1_25 sigue libre.
+
+### 2026-12-23 12:20 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Tercera versión de la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: solo la entrega 2. FR-386 abre la conversación en P3, P4 y la fila de P7, una a la vez. FR-387 muestra la contraparte en el panel y en la tarjeta «Mensajes nuevos» de P13, con la ruta 39. Suman AD-509, R28-028 a R28-030, la segunda enmienda de FR-282 y SC-158, las tareas y el costo, que pasa a 102 960 peticiones al mes. Sin código, sin migraciones y sin tocar bases.
+- Por qué: decisiones del Gerente ABET sobre la maqueta de UX/UI ABET (ABET-18). Las historias siguen siendo 15 y las rutas no cambian.
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 165 escenarios (86 y 79). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos piden que el docente no reciba el nombre de la coordinación en las rutas 34, 39, 40 y 41 ni lo lea en ninguno de los lugares nuevos.
+- Correcciones: el escenario «P7 no nombra a los docentes» pasa a hablar de la ruta 36, porque en la entrega 2 el botón de P7 sí nombra al docente ante la coordinación de su curso (J-224).
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977), D-131 y D-132 de la carrera. El costo es un supuesto hasta T989, y el lugar de la tarjeta de P13 se mide en T988.
+
+### 2026-12-23 11:49 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Textos de la maqueta final en la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La maqueta es de UX/UI ABET.
+- Qué cambió: `spec.md` (FR-369, FR-371, FR-382 y FR-385 nuevo), los textos R28-004, R28-009, R28-013, R28-022 y R28-024 a R28-027 de `plan.md`, `tasks.md`, `revision-historias.md` y cinco `.feature` de la 028. Sin código, sin migraciones y sin tocar bases.
+- Por qué: el envío a varias secciones pide confirmar y el de una sale con un clic, la fecha vencida le habla distinto al docente y a la coordinación, y la constancia de lectura se dice una sola vez (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd lee los 15 archivos y sus 156 escenarios (86 y 70). `test_lectura_gherkin_es.py` da 953 passed y `bash scripts/preflight.sh`, solo y con `--staged`, termina sin fallas.
+- Lo que no debe hacer, cómo se probó: la misma lectura no halla títulos repetidos ni huecos sin columna. Los escenarios nuevos dicen también dónde no sale la línea de lo vencido.
+- Correcciones: «Todas» en lugar de «Todos» en el filtro, una coma en lugar de los dos puntos de la línea de lo vencido y el plural para una sección con dos docentes.
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: el Gerente ABET decide si P13 pliega los pasos sin fecha cercana y muestra la tarjeta «Mensajes nuevos», que no entran porque cambian su orden y su contenido. Jefferson todavía puede elegir otra maqueta. Lo demás sigue como en la entrada anterior.
+
+### 2026-12-23 11:45 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Segunda versión de la spec 028
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La revisión previa es de Backend ABET.
+- Qué cambió: `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y los 15 `.feature` de `specs/028-avisos-y-mensajes/`. La fecha límite y el recordatorio van también en P13. Hay una sola matriz de papeles, la consulta periódica pasa a 30 segundos y el respaldo que excluye los mensajes sale con la entrega 1. Sin código, sin migraciones escritas y sin tocar bases.
+- Por qué: 8 bloqueos, 16 correcciones y 3 menores de Backend ABET sobre `9abc30e`, y diez decisiones del Gerente ABET (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: la lectura aparte con el analizador de pytest-bdd, sin versionar, lee los 15 archivos y sus 147 escenarios (78 y 69). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos y `bash scripts/preflight.sh` termina sin fallas, con el aviso de las huellas locales de correos prohibidos.
+- Lo que no debe hacer, cómo se probó: la misma lectura comprueba una sola historia y una sola entrega por escenario, ningún título repetido y ningún hueco sin columna. Las rutas 34 a 42 suman escenarios de fila docente fuera del alcance, coordinación anterior y aviso o mensaje ajeno.
+- Correcciones: 21 hallazgos corregidos enteros y 6 en parte, con la prueba de lo rechazado en `revision-historias.md`. Se quitan el historial de fechas, el día y el motivo del recordatorio, la opción «todas», el orden propio del panel y el detalle de mensajes en la ruta 34. La regla de ocho cifras rechaza una fecha compacta usada de ejemplo, que pasa a describirse con palabras.
+- Cómo se reporta: el mismo PR #223, en borrador.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977), D-131 y D-132 de la carrera, y la conciliación con la maqueta de UX/UI ABET (T963). FR-282 y SC-158 se enmiendan en la carpeta de la 025 con T962. El costo sigue siendo un supuesto hasta T989.
+
+### 2026-12-23 11:05 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Spec 028 «Avisos y mensajes»
+- Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes.
+- Qué cambió: carpeta nueva `specs/028-avisos-y-mensajes/` con `spec.md`, `plan.md`, `tasks.md`, `revision-historias.md` y 15 `.feature`, más la entrada de `specs/README.md`, `CHANGELOG.md` y esta memoria. La entrega 1 (US-384 a US-391) lleva la campana, el recordatorio de la coordinación y la fecha límite. La entrega 2 (US-392 a US-398) lleva los mensajes. Sin código, sin migraciones escritas y sin tocar bases.
+- Por qué: pedido de Jefferson del 2026-12-23, un panel de avisos para los profesores y un chat entre la coordinación y cada docente (ABET-17 y ABET-18).
+- Lo que debe hacer, cómo se probó: una lectura aparte con el analizador de pytest-bdd, sin versionar, lee los 15 archivos y sus 110 escenarios (61 de la entrega 1 y 49 de la entrega 2). `test_lectura_gherkin_es.py` da 953 passed, `scripts/matriz_cumplimiento.py --comprobar` da 0 huecos con el Front de `origin/develop` y `bash scripts/preflight.sh` termina sin fallas, con el aviso de que faltan las huellas locales de correos prohibidos.
+- Lo que no debe hacer, cómo se probó: la misma lectura comprueba que cada escenario lleva una sola historia y una sola entrega, que ningún título se repite con otra spec y que ningún hueco de un esquema queda sin columna. Cada regla de permiso trae su caso negativo.
+- Correcciones: el contador de la campana cuenta solo novedades y no los pasos pendientes, que el menú ya cuenta (J-218). Los cambios sin declarar no se recuerdan, porque la coordinación no recibe el borrador. La primera numeración de tareas usaba T960, que ya es de la spec 025, y pasa a T961.
+- Cómo se reporta: PR en borrador hacia `develop` y `CHANGELOG.md`.
+- Pendiente y siguiente paso: aprobación de Jefferson (T977) con J-218 a J-227, y D-131 y D-132 para la carrera. `test_lectura_gherkin_es.py` lista los archivos a mano y todavía no lee la 028, que se registra en T962. La revisión es del mismo autor y conviene una independiente. El plan de Neon y el costo real de la consulta periódica quedan sin comprobar (T989).
 
 ### 2026-12-23 09:42 (Lima) · docs/ABET-9-casillas · Estados de tareas de las specs
 - Quién: Codex, por encargo del Gerente ABET.

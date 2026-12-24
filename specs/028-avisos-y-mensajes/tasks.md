@@ -1,0 +1,74 @@
+# Tasks: Avisos y mensajes
+
+**Input**: spec.md, plan.md · **Estado al 2026-12-24**: spec aprobada por Jefferson, con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Las tareas de código empiezan después de esa fusión.
+
+`[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[QA]` es la comprobación de QA ABET y `[Jefferson]` marca lo que solo él decide o autoriza. Cada tarea de código empieza con su prueba, vista fallar, y termina con lo que debe pasar y lo que no. Las tareas empiezan en T961.
+
+## Fase 0 · Spec
+
+- [x] T961 [QA] Lectura del código y de las specs 007, 022, 025 y 026, `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 15 `.feature` · 2026-12-23
+- [x] T977 [Jefferson] Aprobación de la spec con la maqueta final («Sí, tal como está»), hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Aprueba J-219, J-220, J-224, J-226 y J-227. J-218, J-221, J-222, J-223 y J-225 rigen con el valor propuesto y se pueden cambiar. Jefferson responde D-131 y D-132 ese mismo día, en el chat del Gerente ABET · 2026-12-24
+
+## Entrega 1 · Avisos (ABET-17)
+
+### Contrato
+
+- [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 y R28-031 a R28-035 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
+- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, también de la tarjeta de la fecha en P7 de la coordinación de la carrera (respuesta a D-132), página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
+
+### Base y Back
+
+- [ ] T964 [Back] Comprobar que V1_25 sigue libre en `develop` y usar el número siguiente si no lo está. V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391]
+- [ ] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391]
+- [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, la fecha de cada curso según las carreras cuyo plan vigente lo trae, y su estado en hora de Lima [US-386] [US-390]
+- [ ] T966 [Back] Rutas 34 y 35, con las pruebas del `no-store` en el 204 de la 35 y de la segunda lectura que conserva la primera hora [US-387] [US-390]
+- [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad, del cambio de día en Lima, de lo que cambia entre la 36 y la 37, y de `destinatarios` y el orden por número [US-386] [US-388]
+- [ ] T968 [Back] `puede_fijar_fecha()` en `app/permisos.py`, probada con una cuenta COORDINADOR sin filas, con la coordinación de un curso, con la de otra carrera y con una cuenta de dos carreras, y la ruta 38 con `PUT` y `GET`, con las pruebas del curso de dos carreras, de `fecha_limite` en `null`, de que la 34 y la 36 dan la fecha del último cambio confirmado con dos transacciones en orden conocido, y de que una fecha vencida no cambia la carga ni la declaración [US-389]
+- [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, el 401 de las rutas 34 a 38, el 403 y el 422 de las rutas 35 a 38, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
+
+### Front
+
+- [ ] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384]
+- [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la línea de lo vencido, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
+- [ ] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite a la vista para la coordinación del curso, y la tarjeta de la fecha con su formulario por cada carrera para la de la carrera [US-388] [US-389]
+- [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390]
+
+### Humo y cierre
+
+- [ ] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391]
+- [ ] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS
+- [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
+
+## Entrega 2 · Mensajes (ABET-18)
+
+### Contrato
+
+- [ ] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta
+- [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398]
+- [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396]
+
+### Base y Back
+
+- [ ] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398]
+- [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397]
+- [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397]
+- [ ] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398]
+- [ ] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
+
+### Front
+
+- [ ] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez y sin botón si la ruta 39 falla [US-394] [US-397]
+- [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas, y la consulta pendiente cancelada al cambiar de conversación o de pantalla [US-395]
+- [ ] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39, su falla y el conteo viejo [US-396]
+- [ ] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397]
+
+### Humo y cierre
+
+- [ ] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos, la conversación en P4 y en P7 a 375 y 1100 px, y `humo_025.spec.ts` con la tarjeta «Mensajes nuevos» [US-392..US-398]
+- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222)
+- [ ] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES
+- [ ] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar
+
+## Después
+
+La entrega 3 (correo) pide una spec o una enmienda propia, cuando US-20 esté en Production y D-47 tenga respuesta.
