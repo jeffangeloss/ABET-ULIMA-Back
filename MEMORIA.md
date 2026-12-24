@@ -45,7 +45,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que debe hacer, cómo se probó: Back 5ecd190, 225 passed con `test_avisos_028_feature.py`, `test_api_avisos_028.py`, `test_rutas_protegidas.py` y `test_permisos.py`. Front b516cec, 408 passed con `tests/spec028` y `tests/spec025`. `matriz_cumplimiento.py --comprobar` da 0 huecos antes y después.
 - Lo que no debe hacer, cómo se probó: ningún archivo de `src/`, de `db/` ni de `tests/` cambia, y no hay capturas ni datos reales.
 - Correcciones: ninguna.
-- Cómo se reporta: PR del Back con ABET-17 y el informe al Gerente ABET. D-1 queda corregido y comprobado sobre `3d12c59` (PR #210 del Front, sin fusionar), con el humo en 31 passed.
+- Cómo se reporta: PR Back #228 con ABET-17 y el informe al Gerente ABET. D-1 queda corregido y comprobado sobre `3d12c59` (PR #210 del Front, sin fusionar), con el humo en 31 passed.
 - Pendiente y siguiente paso: la fusión del PR, T963 y T976. Dos contradicciones para el Gerente ABET (la cuenta con carrera y curso frente a FR-371 y el escenario «La carrera ve P7 sin los controles del recordatorio», y FR-371 sin el periodo no vigente) y lo no verificado (Neon real, contraseñas reales, Safari y Firefox, mutaciones sobre `fd42166`) constan en `audit.md`.
 
 ### 2026-12-24 10:29 (Lima) · feat/028-avisos · La lectura de la ruta 38 en una sola instantánea y la prueba de la hora de lectura

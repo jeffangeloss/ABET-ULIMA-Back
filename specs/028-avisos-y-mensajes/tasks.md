@@ -36,7 +36,7 @@
 ### Humo y cierre
 
 - [x] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391] · 2026-12-24 · humo de la rama `test/028-humo-avisos` del Front, con D-1 corregido y comprobado sobre `3d12c59` (PR #210 del Front, sin fusionar). El humo prueba con la API real lo que la pantalla muestra (otra cuenta en la misma pestaña, 401, 409 y 500), y los 403 de las rutas 34 a 38 salen de las pruebas del Back, ver `audit.md`
-- [x] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS · 2026-12-24 · PR PRNUM del Back
+- [x] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS · 2026-12-24 · [PR #228 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/228)
 - [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
 
 ## Entrega 2 · Mensajes (ABET-18)

@@ -14,7 +14,7 @@ Este archivo cruza cada escenario de la entrega 1 de la spec 028 (US-384 a US-39
 | Mismo humo con el Back sin las rutas 34 a 38 (`6e9d1c4`), `HUMO_028_VIEJO=1` | 6 aprobadas. Las rutas responden 404 y, con profesor, `direccion.amb` y `coordinacion.curso` a 375 y 1100 px, la campana sale sin número, sin error y sin controles nuevos. |
 | `HUMO_025=1 npx playwright test e2e/humo_025.spec.ts --grep "SC-1" --project=otros` con la enmienda de SC-158, en dos bases recién arrancadas, una sin fecha ni recordatorio y otra con la fecha de `direccion.amb` y recordatorios de `coordinacion.curso` | 22 aprobadas en cada una. Sin la enmienda, con fecha y recordatorio fallaban 10 de 22, porque P13 trae en los pasos 1 a 3 las líneas de R28-005 a R28-007. |
 | Muestreo de mutaciones de T972 sobre `502045c`, 18 cambios de una línea en el Front, en `notas_gerente/revisiones/028/humo/mutaciones_t972.md`, fuera de git | 13 las atrapa `tests/spec028` y 5 sobreviven (M06, M08, M09, M11 y M18), sin equivalentes. `fd42166` suma una prueba por cada una de esas cinco. |
-| Informe del humo, en `notas_gerente/revisiones/028/humo/informe.md`, fuera de git | Un defecto abierto, D-1, y las capturas por punto. |
+| Informe del humo, en `notas_gerente/revisiones/028/humo/informe.md`, fuera de git | Un defecto, D-1, hoy corregido, y las capturas por punto. |
 
 ## Escenario, prueba y resultado
 
