@@ -59,7 +59,7 @@ def test_la_34_trae_la_fecha_del_curso_y_el_recordatorio_con_la_hora_de_lima(api
     V.fijar_fecha(api.dueno, mundo, "AMB", "2026-12-30")
     V.fijar_ahora(monkeypatch, "2026-12-27T09:00:00-05:00")
     assert _avisos(api.sesion(V.PROFESOR["902"])) == {
-        "periodo": "2026-2", "sin_leer": 1,
+        "periodo": "2026-2", "sin_leer": 1, "conversaciones_sin_leer": 0,
         "fechas_limite": [{"asignatura": "999001", "fecha": "2026-12-30", "estado": "CERCA", "dias": 3}],
         "recordatorios": [{"recordatorio_id": recordatorio, "seccion_id": mundo["seccion"][(V.CURSO, "902")],
                            "enviado_en": "2026-12-27T08:00:00-05:00", "leido": False}]}
@@ -69,7 +69,8 @@ def test_la_34_trae_la_fecha_del_curso_y_el_recordatorio_con_la_hora_de_lima(api
 def test_la_34_de_una_cuenta_que_no_dicta_trae_listas_vacias(api: Any, mundo: dict[str, Any], correo: str) -> None:
     V.recordar(api.dueno, mundo, "902")
     V.fijar_fecha(api.dueno, mundo, "AMB", "2026-12-30")
-    assert _avisos(api.sesion(correo)) == {"periodo": "2026-2", "sin_leer": 0, "fechas_limite": [], "recordatorios": []}
+    assert _avisos(api.sesion(correo)) == {
+        "periodo": "2026-2", "sin_leer": 0, "conversaciones_sin_leer": 0, "fechas_limite": [], "recordatorios": []}
 
 
 def test_la_34_trae_solo_el_ultimo_recordatorio_de_cada_seccion(api: Any, mundo: dict[str, Any]) -> None:

@@ -157,6 +157,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MEJORA-26 | mejora | 4 | Ninguna | Con escenario |
 | BR-MEJORA-27 | mejora | 20 | Ninguna | Con escenario |
 | BR-MEJORA-28 | mejora | 7 | Ninguna | Con escenario |
+| BR-MENSAJES-01 | mensajes | 6 | Ninguna | Con escenario |
+| BR-MENSAJES-02 | mensajes | 5 | Ninguna | Con escenario |
+| BR-MENSAJES-03 | mensajes | 5 | Ninguna | Con escenario |
+| BR-MENSAJES-04 | mensajes | 7 | Ninguna | Con escenario |
+| BR-MENSAJES-05 | mensajes | 7 | Ninguna | Con escenario |
+| BR-MENSAJES-06 | mensajes | 7 | Ninguna | Con escenario |
+| BR-MENSAJES-07 | mensajes | 10 | Ninguna | Con escenario |
+| BR-MENSAJES-08 | mensajes | 5 | Ninguna | Con escenario |
+| BR-MENSAJES-09 | mensajes | 6 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
@@ -240,7 +249,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-15 | resultados | 7 | Ninguna | Con escenario |
 | BR-RESULTADOS-16 | resultados | 9 | Ninguna | Con escenario |
 | BR-RESULTADOS-17 | resultados | 2 | Ninguna | Con escenario |
-| BR-RESULTADOS-18 | resultados | 5 | Ninguna | Con escenario |
+| BR-RESULTADOS-18 | resultados | 7 | Ninguna | Con escenario |
 | BR-RESULTADOS-19 | resultados | 17 | Ninguna | Con escenario |
 | BR-RESULTADOS-20 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-21 | resultados | 5 | Ninguna | Con escenario |

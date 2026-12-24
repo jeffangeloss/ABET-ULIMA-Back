@@ -1,6 +1,6 @@
 # Auditoría de las historias de la entrega 1 de la spec 028, «Avisos y mensajes»
 
-Este archivo cruza cada escenario de la entrega 1 de la spec 028 (US-384 a US-391) con su prueba y su resultado. Los ocho `.feature` de la entrega 1 contienen 102 escenarios, 52 con pasos de pytest-bdd en el Back, 48 delegados a Vitest en el Front y 2 de `@playwright`. Los siete `.feature` de la entrega 2 (US-392 a US-398, ABET-18) quedan fuera de este archivo y esperan su propia auditoría. El código está en `develop` desde el 2026-12-24, con el Back en 5ecd190 (PR #227) y el Front en b516cec (PR #209). La auditoría la hace QA ABET en solo lectura, sin cambiar código ni base.
+Este archivo cruza cada escenario de la entrega 1 de la spec 028 (US-384 a US-391) con su prueba y su resultado. Los ocho `.feature` de la entrega 1 contienen 102 escenarios, 52 con pasos de pytest-bdd en el Back, 48 delegados a Vitest en el Front y 2 de `@playwright`. Los siete `.feature` de la entrega 2 (US-392 a US-398, ABET-18) tienen su auditoría al final de este archivo. El código está en `develop` desde el 2026-12-24, con el Back en 5ecd190 (PR #227) y el Front en b516cec (PR #209). La auditoría la hace QA ABET en solo lectura, sin cambiar código ni base.
 
 ## Corridas del 2026-12-24
 
@@ -127,7 +127,7 @@ Los 52 escenarios del Back quedan enlazados en `tests/aceptacion/pasos/test_avis
 
 ## Defecto corregido
 
-**D-1 · media a baja · Front, corregido y comprobado sobre `3d12c59`.** Las rutas 36 a 38 se pedían con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no llevaba al ingreso. Al enviar un recordatorio con la sesión vencida, P7 decía «No pudimos cargar el avance del curso 999003.» con un reintento que repetía el 401, y el `PUT` de la fecha decía «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. Frontend ABET lo corrige en el PR #210 del Front, sobre `dda1163`, y quita `avisar:false` de las cuatro llamadas. Con esa punta, el escenario `3e` del humo pasa sin `test.fail` y exige el ingreso, y el 401 de la fecha lleva también al ingreso. La corrección llega a `develop` con el PR #210 del Front, que todavía no está fusionado.
+**D-1 · media a baja · Front, corregido y comprobado sobre `3d12c59`.** Las rutas 36 a 38 se pedían con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no llevaba al ingreso. Al enviar un recordatorio con la sesión vencida, P7 decía «No pudimos cargar el avance del curso 999003.» con un reintento que repetía el 401, y el `PUT` de la fecha decía «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. Frontend ABET lo corrige en el PR #210 del Front, sobre `dda1163`, y quita `avisar:false` de las cuatro llamadas. Con esa punta, el escenario `3e` del humo pasa sin `test.fail` y exige el ingreso, y el 401 de la fecha lleva también al ingreso. La corrección está en `develop` del Front desde el 2026-12-24, con la fusión del PR #210 en `2761695`.
 
 ## Observaciones por diseño
 
@@ -137,9 +137,9 @@ Los 52 escenarios del Back quedan enlazados en `tests/aceptacion/pasos/test_avis
 
 ## Contradicciones halladas
 
-Se anotan y no se resuelven aquí.
+La auditoría las anota sin resolverlas. El Gerente ABET cierra la primera el 2026-12-24 (T981), y la segunda la recoge la enmienda de FR-371 de T975.
 
-1. La spec dice que la coordinación de la carrera no envía recordatorios (Q de `spec.md` sobre quién puede enviarlos) y que su vista «no trae recordatorios» (FR-371). El escenario «La carrera ve P7 sin los controles del recordatorio» (`recordar_desde_p7.feature`) lo prueba con `direccion.amb`, que no coordina ningún curso. El Front construye otra cosa para una cuenta con filas de carrera y de curso, por decisión del Gerente ABET del 2026-12-24 (`design-system/abet-ulima/pages/avisos.md`): conserva los dos permisos y ve, en los cursos de `coordina_en_periodo_vigente`, la vista del curso con el envío. El humo la verifica con `direccion.doble` (escenario 4a), pero ningún escenario ni FR de la spec lo dice.
+1. La spec dice que la coordinación de la carrera no envía recordatorios (Q de `spec.md` sobre quién puede enviarlos) y que su vista «no trae recordatorios» (FR-371). El escenario «La carrera ve P7 sin los controles del recordatorio» (`recordar_desde_p7.feature`) lo prueba con `direccion.amb`, que no coordina ningún curso. El Front construye otra cosa para una cuenta con filas de carrera y de curso, por decisión del Gerente ABET del 2026-12-24 (`design-system/abet-ulima/pages/avisos.md`): conserva los dos permisos y ve, en los cursos de `coordina_en_periodo_vigente`, la vista del curso con el envío. El humo la verifica con `direccion.doble` (escenario 4a), pero ningún escenario ni FR de la spec lo dice. **Cerrada el 2026-12-24 por decisión del Gerente ABET**, con la segunda enmienda de FR-371. La regla de que la carrera no envía recordatorios vale para los cursos que la cuenta no coordina. Una cuenta con carrera y curso conserva los dos permisos y ve la vista del curso en los cursos que coordina. El escenario no cambia, porque `direccion.amb` no coordina ningún curso.
 2. FR-371 no dice qué hace P7 en un periodo que no es el vigente, donde las rutas 37 y 38 responden 409 (FR-361). El Front lo resuelve sin botones de envío ni de fecha, y la enmienda de FR-371 lo recoge.
 
 ## No verificado
@@ -147,7 +147,166 @@ Se anotan y no se resuelven aquí.
 - Neon real: V1_25 no está aplicada (T976 es de Jefferson) y ningún humo corre contra Neon, Preview ni Production.
 - Contraseñas de cuentas reales: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - Safari y Firefox: el humo corre solo en Chromium.
-- La corrección de D-1 está probada sobre `3d12c59`, en la rama del PR #210, y no sobre `develop`.
+- La corrección de D-1 está probada sobre `3d12c59`. El humo no se repite sobre `2761695`, la fusión del PR #210 en `develop`, cuyo árbol es idéntico al de `3d12c59`.
 - Mutaciones sobre `fd42166` o `develop`: el muestreo de T972 es de `502045c`, y que las cinco pruebas nuevas atrapen M06, M08, M09, M11 y M18 no está comprobado.
-- Los 2 escenarios de `@playwright` los cubre el humo, que vive en la rama `test/028-humo-avisos` del Front (PR #210) y todavía no está en `develop`.
+- Los 2 escenarios de `@playwright` los cubre el humo, que está en `develop` del Front desde la fusión del PR #210 y que la CI no corre (`HUMO_028=1`).
 - La estética de los avisos queda en la revisión de UX/UI ABET.
+
+---
+
+# Auditoría de las historias de la entrega 2 de la spec 028, «Avisos y mensajes»
+
+Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 42 y `conversaciones_sin_leer` de la ruta 34) con su prueba y su resultado. Los siete `.feature` contienen 86 escenarios: 52 con pasos de pytest-bdd en el Back, 33 delegados a Vitest en el Front y 1 de `@playwright`. La revisión es de QA ABET (ABET-18) sobre el Back `f653881` (PR #229, `pruebas` en verde) y el Front `77cb856` (PR #212, `pruebas` en verde), más el guion de humo `e2e/humo_028_mensajes.spec.ts` del Front. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
+
+## Corridas del 2026-12-24 (entrega 2)
+
+| Comando | Resultado |
+| --- | --- |
+| `ABET_FRONT_RAIZ=<Front 77cb856> uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_mensajes_028_feature.py tests/test_api_mensajes_028.py tests/test_mensajes_base_028.py --cucumberjson=<informe>` en el Back `f653881`, con la base desechable de las pruebas | 230 aprobadas, 0 fallidas, en 79,6 s: 95 del pytest-bdd (52 escenarios con las filas de sus esquemas), 86 de la API y 49 de la base. |
+| `npx vitest run tests/spec028 --reporter=json --outputFile=<informe>` del Front `77cb856` | 285 aprobadas, 0 fallidas y 0 pendientes en 19 archivos, 4 de ellos de mensajes (`mensajes_sin_leer`, `pantalla_mensajes`, `reglas_de_la_conversacion`, `uso_de_la_conversacion`). |
+| `HUMO_028_MENSAJES=1 npx playwright test e2e/humo_028_mensajes.spec.ts --project=otros` con `bash scripts/api_local.sh --sin-https --humo-025` del Back `f653881`, `vite build` + `vite preview` del Front `77cb856` y `bash e2e/humo_028_preparar.sh`, a 375x812, 1100 y 1280 px (T988) | 12 aprobadas en 44 s: 11 escenarios y D-1 como fallo esperado (`test.fail`). Cubre la ida y vuelta con dos sesiones a la vez, los negativos de las rutas 39 a 42 con el Director y otra coordinación, P3, P4 (también a 1280 px) y P7, el reintento de un envío cuya respuesta se pierde, el borrador por conversación, la pausa a los 5 minutos con «Actualizar», el 401 en cada ruta del chat y el foco tras un 409 y un 403. |
+| `HUMO_028_MENSAJES_VIEJO=1` sobre el Back de `develop` (`95d69bc`) con V1_26 aplicada y el mismo Front | 6 aprobadas. Las rutas 39 a 42 responden 404 y, con profesor, `coordinacion.curso` y `direccion.amb` a 375 y 1100 px, no hay entrada «Mensajes», botón «Escribir» ni error. |
+| `HUMO_028=1 npx playwright test e2e/humo_028.spec.ts --project=otros` completo, con el Back `f653881` en una base recién arrancada | 31 aprobadas, 6 omitidas (las del Back viejo, que corren aparte). |
+| `HUMO_025=1 npx playwright test e2e/humo_025.spec.ts --project=otros` completo, con el Back `f653881` en una base recién arrancada | 22 aprobadas. P13 con la tarjeta «Mensajes nuevos» conserva una sola marca «Ahora» y un solo botón principal, a la vista a 375x812 (comprobado en el escenario 1 de `humo_028_mensajes.spec.ts`). |
+| El Back nuevo (`f653881`) sobre una base sin las tablas de V1_26 | La ruta 34 y las rutas 39 a 42 responden 500 (`UndefinedTable`, sin texto del mensaje en el registro). Con el Back de `develop` sobre una base con V1_26, la ruta 34 sigue en 200 y las rutas nuevas dan 404. Por eso V1_26 va en la base antes de publicar. |
+| Planes y CPU de las rutas 34, 39 y 40 (T989, parte local), informe fuera de git en `notas_gerente/revisiones/028/humo_mensajes/costo.md` | Ver «Costo». |
+
+## Escenario, prueba y resultado (entrega 2)
+
+| Historia | Escenario | Prueba | Resultado |
+| --- | --- | --- | --- |
+| US-392 | `leer_la_conversacion.feature` · Cada parte lee los mismos mensajes en orden (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Nadie más lee la conversación (esquema, 5 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 5 filas) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Una conversación ajena y una que no existe responden lo mismo (esquema, 4 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 4 filas) | pasa |
+| US-392 | `leer_la_conversacion.feature` · El Director que dicta una sección lee solo su propia conversación | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · La coordinación que dicta en su curso no conversa consigo misma | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · La lista de la coordinación trae a cada docente de su curso una vez | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · La lista nombra al docente solo ante la coordinación y nunca con su correo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Una pareja sin mensajes abre una conversación vacía (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Los mensajes llegan de 50 en 50 | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Una fila docente fuera del alcance de la coordinación no abre conversaciones | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-392 | `leer_la_conversacion.feature` · Ninguna ruta del chat dice al docente quién es la coordinación (esquema, 4 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 4 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · El primer mensaje abre la conversación (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · El largo del mensaje tiene límites (esquema, 4 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 4 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Un código o un correo rechaza el mensaje sin repetir el valor (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Un número que no es un código se acepta (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · La base rechaza un código aunque la API se salte la validación | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-393 | `enviar_mensaje.feature` · Un reintento no duplica el mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-393 | `enviar_mensaje.feature` · Nadie escribe en una conversación ajena (esquema, 4 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 4 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Demasiados mensajes seguidos esperan | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-393 | `enviar_mensaje.feature` · Un mensaje enviado no se edita ni se borra (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Una clave ya usada con otro envío se rechaza sin devolver el mensaje (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Los envíos a la vez no pasan del cupo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-393 | `enviar_mensaje.feature` · Dos primeros mensajes a la vez abren una sola conversación | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-393 | `enviar_mensaje.feature` · La API y la base juzgan igual cada texto (esquema, 6 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 6 filas) | pasa |
+| US-393 | `enviar_mensaje.feature` · Lo que el filtro no reconoce se guarda (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · La campana suma conversaciones y no mensajes | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · El mensaje propio no cuenta como sin leer | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · El panel dice con quién es cada conversación sin leer y la abre en «Mensajes» (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Si la lista de conversaciones falla se dice solo cuántas son (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Sin conversaciones sin leer no se pide la lista ni sale la tarjeta (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · La tarjeta «Mensajes nuevos» va al final de «Mi siguiente paso» | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Abrir la conversación la marca leída hasta el último mensaje visto | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Nadie marca leída una conversación ajena (esquema, 4 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 4 filas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · La otra parte no ve si su mensaje se leyó | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Un mensaje de otra conversación no sirve para marcar la lectura (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Dos lecturas a la vez conservan la más avanzada | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Leer la conversación baja la campana sin esperar otra carga | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-396 | `mensajes_sin_leer.feature` · Un conteo viejo se corrige con una sola petición (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-397 | `cambio_de_personas.feature` · La coordinación nueva recibe las conversaciones del curso | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · La coordinación anterior pierde el acceso en su siguiente petición (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
+| US-397 | `cambio_de_personas.feature` · El docente que deja el curso pierde el acceso y la coordinación conserva el hilo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · No se escribe a quien ya no dicta el curso (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-397 | `cambio_de_personas.feature` · El docente nuevo de la sección empieza con su conversación vacía | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · Un curso sin coordinación activa no recibe mensajes | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · Un periodo cerrado se lee y no se escribe | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · La pantalla avisa que la coordinación puede cambiar | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-397 | `cambio_de_personas.feature` · La coordinación nueva empieza con el historial leído | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · El docente que llega a otra sección conserva su propia conversación | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · La coordinación encuentra la conversación de quien dejó el curso | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · El docente que pasa a coordinar el curso no conserva una conversación consigo mismo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-397 | `cambio_de_personas.feature` · Un docente retirado que nunca conversó responde como una conversación ajena (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
+| US-397 | `cambio_de_personas.feature` · El docente conserva su conversación en la lista cuando el curso queda sin coordinación | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-398 | `conservacion_de_mensajes.feature` · Los roles de los reportes no leen los mensajes (esquema, 2 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 2 filas) | pasa |
+| US-398 | `conservacion_de_mensajes.feature` · El respaldo lleva la tabla sin sus mensajes | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-398 | `conservacion_de_mensajes.feature` · Ningún registro lleva el texto de un mensaje (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
+| US-398 | `conservacion_de_mensajes.feature` · Mientras la carrera no fije un plazo no se borra ningún mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-398 | `conservacion_de_mensajes.feature` · La consulta de control encuentra un código en un mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-395 | `consulta_periodica.feature` · Con la conversación a la vista se consulta cada 30 segundos | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · La consulta se detiene cuando nadie mira (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 4 pruebas) | pasa |
+| US-395 | `consulta_periodica.feature` · Tras 5 minutos sin actividad la consulta se pausa y lo dice | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-395 | `consulta_periodica.feature` · Una consulta lenta no se encima con la siguiente | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · Una falla espacia las consultas y conserva lo leído | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · La consulta trae solo lo nuevo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-395 | `consulta_periodica.feature` · Dos mensajes a la vez no dejan un hueco | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
+| US-395 | `consulta_periodica.feature` · Abrir, volver a la pestaña y enviar ponen al día la conversación (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 3 pruebas) | pasa |
+| US-395 | `consulta_periodica.feature` · La conversación dice cuándo se revisó por última vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Cada cuenta ve sus conversaciones con el nombre que le corresponde (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · El aviso de privacidad está siempre a la vista junto al campo | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Un mensaje rechazado conserva el texto en el campo (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · El texto se muestra como texto | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · El navegador no guarda los mensajes durante la sesión ni al cerrarla | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Una cuenta sin conversaciones posibles no ve la entrada del menú | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · El recorrido completo del chat funciona en teléfono y en computadora (esquema, 2 filas) | `ABET-ULIMA-Front/e2e/humo_028_mensajes.spec.ts` (Playwright, humo) | pasa (humo T988, 12 aprobadas) |
+| US-394 | `pantalla_mensajes.feature` · «Ver mensajes anteriores» suma los que faltan sin perder el lugar | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Dos docentes sin nombre de la misma sección se distinguen | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Perder el acceso limpia la conversación (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 2 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Una respuesta tardía de otra conversación se descarta | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · La conversación se abre también en la sección y en P7 (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Solo una conversación está abierta a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · La conversación no se ofrece a quien no es parte (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Una sección con dos docentes trae un botón por docente en P7 | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · El docente no ve el nombre de la coordinación en ningún lugar (esquema, 5 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` y `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 5 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Al dejar una conversación se cancela su consulta pendiente (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 4 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Sin la pareja en la lista la pantalla sigue igual y sin el botón (esquema, 5 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 5 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Un Back sin mensajes no muestra la entrada ni los botones (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 4 pruebas) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Una falla de la ruta 34 no esconde la entrada | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 1 prueba) | pasa |
+
+Total: 86 escenarios, 85 con prueba automática que pasa y 1 de humo que pasa. Ninguno queda sin prueba.
+
+## Defectos hallados
+
+Los dos primeros salen de la lectura del diff y de una repetición en la base desechable. No se corrigen aquí, porque el código es del Back y el reparto es del Gerente ABET.
+
+**D-1 · media a baja · corregido en `18918c4` · Back, `app/rutas/mensajes.py` (`_texto_y_clave`), `app/rutas/mejora.py` (`normalizar`) y `ck_mensaje_texto` de `db/migration/V1_26__mensajes.sql`.** Un mensaje que solo parece vacío se guarda. `str.strip()` y el `btrim` del CHECK quitan los 29 blancos de `str.isspace()`, pero no los caracteres de formato ni los rellenos invisibles. Con la API real, `POST /api/conversaciones/mensajes` con `texto` igual a `\u200b`, `\u200b\u200b\u200b`, `\ufeff`, `\u2060`, `\u3164`, `\u2800`, `\u00ad`, `\u200d`, `\u200e` o `\u180e` responde 201 y suma 1 a `sin_leer` de la otra parte, que ve una burbuja en blanco. Con espacios, U+00A0, U+3000 o U+0085 responde 422. El cupo de 10 por minuto limita el ruido. Si se acepta como defecto, el arreglo es rechazar con el mismo 422 de «solo blancos» el texto sin ningún carácter visible, en `normalizar` y en el CHECK, que aún no corre en Neon. El humo lo deja a la vista con `test.fail`.
+
+**D-2 · baja · corregido en `18918c4` · Back, `db/migration/V1_26__mensajes.sql` (`enviado_en ... DEFAULT now()`) y `app/rutas/mensajes.py` (`_GUARDAR`).** `now()` es la hora de inicio de la transacción, y el envío espera los dos bloqueos antes de insertar, así que `enviado_en` puede quedar por detrás del momento de la confirmación y por detrás de un mensaje con `mensaje_id` menor. Comprobado: dentro de una transacción, `clock_timestamp()` supera a `now()` en más de 2 s tras un `pg_sleep(3)`. Lo señala también la segunda lectura. Afecta la hora que se muestra, la ventana del cupo (que sí usa `clock_timestamp()`) y el corte `m.enviado_en >= p.asignado_en` de los sin leer de una coordinación nueva. La espera real es de milisegundos con el cupo y los bloqueos por autor, así que el efecto práctico es pequeño. La corrección propuesta es `DEFAULT clock_timestamp()`. No se repitió con dos envíos que esperan un bloqueo.
+
+**Observación sin repetir (baja), corregida en `18918c4`.** La lista ordena por `secciones[1]`, que es texto, así que una sección «10» queda antes que la «2». Con los datos de la prueba (901 a 903) no se nota. Es una lectura de la segunda revisión que no se repitió en vivo.
+
+## Permisos, bloqueos y registro
+
+Comprobado con la API real en el clúster desechable, con cuentas inventadas:
+
+- Docente ajeno, docente con `profesor` de otro, otra coordinación, coordinación de la carrera, Director que no dicta, cuenta que dicta y coordina el mismo curso (con y sin `profesor`) y docente sin secciones reciben el mismo 403 en las rutas 40, 41 y 42. La lista de la ruta 39 no trae conversaciones ajenas.
+- Una cuenta de baja con la sesión abierta recibe 401 en las rutas 39 a 42, y la coordinación ve la conversación con `puede_escribir` falso y un 409 al escribirle. Un docente retirado pierde el acceso (403) y la coordinación conserva el hilo, sin poder escribirle (409). La coordinación anterior pierde el acceso en su petición siguiente y la nueva ve el historial como leído. Un periodo sin filas de la cuenta (2026-1 en la base de prueba) da 403 en lectura y en envío.
+- Veinticinco envíos a la vez de una misma cuenta dan 9 de 201 y 16 de 429 con 1 previo, es decir 10 en el minuto, y los identificadores salen consecutivos y en orden. Una clave repetida con el mismo texto da 200 sin gastar cupo, con otro texto 409, y una clave en mayúsculas o sin guiones, 422.
+- El registro de la aplicación lleva `usuario_id`, el curso y el motivo, sin el texto de ninguno de los mensajes enviados. En un fallo por una tabla ausente, el registro anota `tipo=UndefinedTable sqlstate=42P01` sin texto.
+- El registro propio de PostgreSQL sí guarda la fila rechazada. En el clúster desechable, un `INSERT` directo que viola `ck_mensaje_sin_codigos` deja en `servidor.log` el `DETAIL: Failing row contains (...)` con el texto entero y el `STATEMENT` con el valor. La aplicación no deja que un texto rechazado llegue a la base, porque el Back lo rechaza antes con 422, pero un fallo de la base por otra causa o una consulta a mano sí lo registraría. En Neon no se comprobó cómo lo guarda su registro.
+
+## Costo (T989, parte local)
+
+Medido en el clúster desechable con un periodo inventado de 60 cursos nuevos, 250 secciones, 120 docentes, 25 coordinaciones (una con 5 cursos), 89 conversaciones y 2 107, 6 321 y 21 070 mensajes, con un solo proceso y peticiones secuenciales:
+
+- La CPU del proceso por petición es de 1,0 a 1,4 ms en las rutas 34, 39 y 40, de ellos unos 0,85 ms de base (sesión, conexión y FastAPI). El presupuesto de `plan.md` es de 1 h de CPU al mes, que con 102 960 peticiones son 35 ms por petición. Diez veces más mensajes no mueve la cifra.
+- La ruta 40 cabe sin cambios: `Index Scan` en `uq_mensaje_conversacion`, 0,13 ms en PostgreSQL.
+- Lo que pesa es `PAREJAS` (`app/permisos.py`), que las rutas 34 y 39 arman completa para cualquier cuenta: unos 2,2 ms de `EXPLAIN` con 155 cursos y 243 docentes, dos `Nested Loop Anti Join` cuadráticos y estimaciones de 1 a 3 filas contra 243 reales. Su costo crece con el periodo y no con los mensajes. Una variante que filtra los cursos de la cuenta con `a.asignatura_id = ANY (ARRAY(...))` baja el plan a 0,04 a 0,15 ms y da la misma salida en 157 cuentas y 2 periodos. Queda como propuesta y no se aplicó.
+- Ninguna cifra medida descarta consultar cada 30 segundos la conversación abierta. Lo que sí pesa es el volumen: la campana (ruta 34) no se consulta por reloj, solo la conversación a la vista (ruta 40), así que las invocaciones al mes dependen de cuántas conversaciones queden abiertas y no de cuántas sesiones haya. Con 200 conversaciones abiertas 8 horas al día en 22 días serían 4,2 millones de invocaciones contra el millón del plan Hobby de Vercel, que se verifica en `develop`.
+- T989 sigue abierta: faltan la medida en `develop` con Neon, el costo de abrir cada conexión en Neon y la comprobación de los planes de las cuentas reales, que necesitan V1_26 en Neon (T995).
+
+## Segunda lectura
+
+La hizo OpenCode con `deepseek-v4.1-flash-free`, un modelo que no es Claude, porque el autor del Back es Claude y las cuotas de Gemini (agy y agy2) estaban agotadas. Revisó solo el diff de `app/`, `db/migration/` y `db/plataforma/`, sin ejecutar nada. Hallazgo: `enviado_en` con `now()` (D-2) y el orden de secciones como texto (observación). No encontró otros defectos en los permisos, los bloqueos, el registro, los CHECK ni los GRANT. Su informe no prueba que no los haya.
+
+## Contradicciones halladas
+
+Ninguna nueva. El humo confirma las reglas de `mensajes.spec.md`.
+
+## No verificado
+
+- Neon real: V1_26 no está aplicada (T995 es de Jefferson), así que ni los permisos mínimos de `abet_app` ni el registro de Neon con una fila rechazada se comprobaron allí. Los permisos mínimos sí se probaron en el clúster desechable con `crear_rol_app.sql`, con el rol sin contraseña.
+- La CPU en Vercel, el cómputo en Neon, la apertura de cada conexión y el efecto de varios procesos a la vez. Las peticiones fueron secuenciales con un solo proceso.
+- Dos envíos que esperan un bloqueo a la vez con el orden de las confirmaciones forzado: lo prueban las pruebas del Back (T985), y el humo solo repite 25 envíos simultáneos de una cuenta.
+- Safari y Firefox: el humo corre solo en Chromium.
+- Las cuentas reales y sus contraseñas: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
+- La estética del chat queda en la revisión de UX/UI ABET.

@@ -14,7 +14,6 @@ from __future__ import annotations
 import importlib.util
 import logging
 import re
-import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -1222,7 +1221,7 @@ def _listas_cerradas(caso: Caso) -> None:
     assert [r.status_code for r in caso.respuestas] == [200, 200, 201, 200, 200]
     assert {r.headers["cache-control"] for r in caso.respuestas} == {"no-store"}
     la_34, la_36, la_37, leida, fijada = (r.json() for r in caso.respuestas)
-    assert set(la_34) == {"periodo", "sin_leer", "fechas_limite", "recordatorios"}
+    assert set(la_34) == {"periodo", "sin_leer", "fechas_limite", "recordatorios", "conversaciones_sin_leer"}
     assert [set(f) for f in la_34["fechas_limite"]] == [{"asignatura", *fecha}]
     assert [set(r) for r in la_34["recordatorios"]] == [{"recordatorio_id", "seccion_id", "enviado_en", "leido"}]
     assert set(la_36) == {"fecha_limite", "secciones"} and set(la_36["fecha_limite"]) == fecha
@@ -1336,22 +1335,15 @@ def _cero_filas(caso: Caso) -> None:
 
 @given("una base inventada sin las tablas de mensajes de la entrega 2")
 def _sin_mensajes(caso: Caso) -> None:
+    # La base desechable del escenario trae ya V1_26, y sin sus tres tablas queda como la de la entrega 1.
+    caso.dueno.execute("DROP TABLE acceso.conversacion_lectura, acceso.mensaje, acceso.conversacion")
     assert caso.api.uno("SELECT to_regclass('acceso.conversacion') IS NULL AND to_regclass('acceso.mensaje') IS NULL"
                         " AND to_regclass('acceso.conversacion_lectura') IS NULL") is True
 
 
 @when("corre el respaldo publicado con la entrega 1")
 def _corre_el_respaldo(caso: Caso, base_desechable: ModuleType, tmp_path: Path) -> None:
-    # El historial de Flyway, que la base desechable no trae porque se arma con psql y el respaldo exige.
-    caso.dueno.execute("CREATE TABLE abet.flyway_schema_history (script text NOT NULL)")
-    caso.dueno.execute("INSERT INTO abet.flyway_schema_history VALUES ('V1_18__enlace_de_activacion.sql'), ('V1_25__avisos.sql')")
-    entorno = base_desechable._entorno()
-    entorno.update({"NEON_HOST": entorno["PGHOST"], "NEON_DB": caso.api.base.nombre, "NEON_DB_USER": entorno.get("PGUSER", "postgres"),
-                    "NEON_DB_PASSWORD": "sin-clave-en-el-cluster-desechable", "RESPALDO_CLAVE": "clave inventada de la prueba",
-                    "PGSSLMODE": "disable", "PGSSLROOTCERT": "/dev/null"})
-    caso.extras["respaldo"] = subprocess.run(
-        ["bash", str(RAIZ / "db" / "herramientas" / "respaldar_neon.sh"), str(tmp_path / "respaldos")], env=entorno,
-        capture_output=True, text=True, check=False, timeout=600)
+    caso.extras["respaldo"] = V.respaldar(caso.api, base_desechable, tmp_path / "respaldos", ("V1_18__enlace_de_activacion", "V1_25__avisos"))
 
 
 @then("el respaldo termina bien y nombra las tres tablas que todavía no exige")

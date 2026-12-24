@@ -14,7 +14,7 @@
 ### Contrato
 
 - [x] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 y R28-031 a R28-035 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398] · 2026-12-24
-- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, también de la tarjeta de la fecha en P7 de la coordinación de la carrera (respuesta a D-132), página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
+- [x] T963 [Front] Conciliación con el prototipo de UX/UI ABET, también de la tarjeta de la fecha en P7 de la coordinación de la carrera (respuesta a D-132), página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390] · 2026-12-24 · [PR #208 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/208)
 
 ### Base y Back
 
@@ -35,7 +35,7 @@
 
 ### Humo y cierre
 
-- [x] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391] · 2026-12-24 · humo de la rama `test/028-humo-avisos` del Front, con D-1 corregido y comprobado sobre `3d12c59` (PR #210 del Front, sin fusionar). El humo prueba con la API real lo que la pantalla muestra (otra cuenta en la misma pestaña, 401, 409 y 500), y los 403 de las rutas 34 a 38 salen de las pruebas del Back, ver `audit.md`
+- [x] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391] · 2026-12-24 · humo de la rama `test/028-humo-avisos` del Front, con D-1 corregido y comprobado sobre `3d12c59` (PR #210 del Front, fusionado en `2761695`). El humo prueba con la API real lo que la pantalla muestra (otra cuenta en la misma pestaña, 401, 409 y 500), y los 403 de las rutas 34 a 38 salen de las pruebas del Back, ver `audit.md`
 - [x] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS · 2026-12-24 · [PR #228 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/228)
 - [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
 
@@ -44,29 +44,29 @@
 ### Contrato
 
 - [ ] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta
-- [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398]
+- [x] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398] · 2026-12-24
 - [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396]
 
 ### Base y Back
 
-- [ ] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398]
-- [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397]
-- [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397]
-- [ ] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398]
-- [ ] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398]
+- [x] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398] · 2026-12-24
+- [x] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397] · 2026-12-24
+- [x] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397] · 2026-12-24
+- [x] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398] · 2026-12-24
+- [x] T987 [Back] `conversaciones_sin_leer` en la ruta 34, pasos de pytest-bdd y la prueba del registro sin textos, también en un 500 [US-396] [US-398] · 2026-12-24
 
 ### Front
 
-- [ ] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez y sin botón si la ruta 39 falla [US-394] [US-397]
-- [ ] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas, y la consulta pendiente cancelada al cambiar de conversación o de pantalla [US-395]
-- [ ] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39, su falla y el conteo viejo [US-396]
-- [ ] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397]
+- [x] T990 [Front] P15 con su entrada en el menú, la lista, el campo y el aviso fijo, y la conversación como un solo componente que se abre también en P3, P4 y la fila de P7, una a la vez y sin botón si la ruta 39 falla [US-394] [US-397] · 2026-12-24 · humo de `e2e/humo_028_mensajes.spec.ts` del Front (12 aprobadas con el Back `f653881` y el Front `77cb856`)
+- [x] T991 [Front] Consulta periódica con sus pausas, esperas y respuestas descartadas, y la consulta pendiente cancelada al cambiar de conversación o de pantalla [US-395] · 2026-12-24 · humo de `e2e/humo_028_mensajes.spec.ts` del Front (12 aprobadas con el Back `f653881` y el Front `77cb856`), con la consulta, la pausa y las respuestas descartadas
+- [x] T992 [Front] Conversaciones sin leer en la campana, y su contraparte en el panel y en la tarjeta de P13, con la ruta 39, su falla y el conteo viejo [US-396] · 2026-12-24 · humo de `e2e/humo_028_mensajes.spec.ts` del Front (12 aprobadas con el Back `f653881` y el Front `77cb856`), con la campana, el panel y la tarjeta de P13
+- [x] T993 [Front] Pruebas de Vitest con el título de cada escenario [US-394..US-397] · 2026-12-24 · 285 pruebas de `tests/spec028` aprobadas en el Front `77cb856`
 
 ### Humo y cierre
 
-- [ ] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos, la conversación en P4 y en P7 a 375 y 1100 px, y `humo_025.spec.ts` con la tarjeta «Mensajes nuevos» [US-392..US-398]
-- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222)
-- [ ] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES
+- [x] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos, la conversación en P4 y en P7 a 375 y 1100 px, y `humo_025.spec.ts` con la tarjeta «Mensajes nuevos» [US-392..US-398] · 2026-12-24 · humo de `e2e/humo_028_mensajes.spec.ts` en el Front (12 aprobadas con el Back `f653881` y el Front `77cb856`), `humo_028.spec.ts` (31) y `humo_025.spec.ts` (22) completos y el Back sin mensajes (6). Hallazgo D-1 en `audit.md`
+- [ ] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222) · Parte local hecha el 2026-12-24 (ver «Costo» en `audit.md`): queda abierta la medida en `develop` con Neon y la comprobación de los planes de las cuentas, que necesitan V1_26 en Neon (T995). Si la medida en Neon no cabe, queda como opción la variante de `PAREJAS` que filtra los cursos de la cuenta con `ANY (ARRAY(...))`, descrita en «Costo», que hoy cuesta un 4 % del presupuesto
+- [x] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES · 2026-12-24 · `audit.md` de la entrega 2 y Verification de BR-MENSAJES, en el PR #229
 - [ ] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar
 
 ## Después

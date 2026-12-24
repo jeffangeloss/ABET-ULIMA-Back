@@ -177,3 +177,20 @@ Característica: La pantalla «Mensajes»
       | responde 500                    | P7                                 |
       | trae solo parejas de otro curso | el resultado de la carga de la 902 |
       | trae solo parejas de otro curso | P7                                 |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Esquema del escenario: Un Back sin mensajes no muestra la entrada ni los botones
+    Dado la ruta 34 simulada que <respuesta>
+    Cuando profesor.902 abre Subir export de la 902
+    Entonces el menú no trae «Mensajes» y la pantalla no trae ningún botón para escribir
+
+    Ejemplos:
+      | respuesta                                |
+      | responde 200 sin conversaciones_sin_leer |
+      | responde 404                             |
+
+  @spec028 @corte2 @US-394 @delegado_a_vitest
+  Escenario: Una falla de la ruta 34 no esconde la entrada
+    Dado la ruta 34 simulada que responde 500
+    Cuando profesor.902 carga el menú
+    Entonces el menú trae «Mensajes»

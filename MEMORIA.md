@@ -13,12 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **T975**: la rama `docs/028-cierre-entrega-1` cierra la entrega 1 con su `audit.md`, solo documentos.
-- **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
+- **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: `GET /api/fecha-limite` lee la fecha y el día en una sola transacción de solo lectura, y la ruta 35 tiene la prueba de su hora de lectura (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T969 hechas en `feat/028-avisos`. QA ABET revisa `21e5293` sin hallar defectos que bloqueen, y el PR Back #227 queda listo para fusionar cuando `pruebas` termine en verde. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: la fusión del PR Back #227 y las tareas T970 a T975 del Front y del cierre. V1_25 y los permisos de `crear_rol_app.sql` se aplican en Neon antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: la auditoría de la entrega 2 marca corregidos en `18918c4` D-1, D-2 y la observación del orden (ABET-18).
+- **En curso**: la entrega 2 de la spec 028 en el Back, con T981 y T983 a T987 en `feat/028-mensajes`. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: la revisión del PR Back #229 y la parte del Front de la entrega 2. T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -37,6 +36,125 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 17:17 (Lima) · feat/028-mensajes · Estado de D-1, D-2 y el orden de la lista en la auditoría
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `specs/028-avisos-y-mensajes/audit.md` lleva el estado de D-1, D-2 y la observación del orden con el commit que los cierra. El resto de la auditoría no cambia.
+- Por qué: pedido del Gerente ABET (ABET-18).
+- Lo que debe hacer, cómo se probó: las pruebas de `18918c4`, en la entrada anterior.
+- Lo que no debe hacer, cómo se probó: no aplica, porque no cambia código.
+- Correcciones: ninguna.
+- Cómo se reporta: PR Back #229.
+- Pendiente y siguiente paso: la revisión y la fusión del PR Back #229.
+
+### 2026-12-24 17:17 (Lima) · feat/028-mensajes · Tres correcciones del chat antes de fusionarlo (D-1, D-2 y el orden de la lista)
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `app/rutas/mensajes.py` tiene la lista `INVISIBLES`, que `ck_mensaje_texto` repite en V1_26. `enviado_en` toma `clock_timestamp()`. `orden_de_seccion()` de `app/permisos.py` ordena las secciones y la lista de la ruta 39. V1_26 se edita en su mismo archivo, porque no está aplicada en Neon. `normalizar()` y las causas y acciones del registro no cambian.
+- Por qué: D-1, D-2 y la observación del orden de `audit.md`, por encargo del Gerente ABET. Son BR-MENSAJES-02, BR-MENSAJES-04 y BR-MENSAJES-05 (ABET-18).
+- Lo que debe hacer, cómo se probó: `tests/test_api_mensajes_028.py` da 109 passed, los pasos de los mensajes 100 passed, y `tests/test_mensajes_base_028.py` con las de permisos y avisos pasan. `db/pruebas/correr_pruebas.sh` termina en «todo pasó». El cupo de 10 por minuto conserva sus pruebas sin cambios.
+- Lo que no debe hacer, cómo se probó: con el código de `e7fbbda` fallan 20 casos nuevos. Una prueba recorre cada carácter de la lista y los vecinos de cada rango, y la API y la base los juzgan igual. Un emoji compuesto y un espacio de ancho cero junto a una letra se guardan sin tocarlos. Una sección con letras no da error.
+- Correcciones: `ck_seccion_numero` ya impide una sección con letras, así que la prueba quita esa restricción en su base desechable.
+- Cómo se reporta: PR Back #229, `CHANGELOG.md`, `mensajes.spec.md`, `plan.md` y `audit.md`. La variante de `PAREJAS` queda anotada en T989.
+- Pendiente y siguiente paso: el humo del Front espera D-1 con `test.fail`, así que esa marca se retira al correrlo con este Back. T995 sigue siendo de Jefferson.
+
+### 2026-12-24 16:55 (Lima) · feat/028-mensajes · Auditoría, humo y costo local de la entrega 2 (ABET-18, T988, T989 local y T994)
+
+- Quién: QA ABET, con una segunda lectura de OpenCode (`deepseek-v4.1-flash-free`, no Claude) y dos ayudantes de Claude por API que midieron el costo y armaron la tabla.
+- Qué cambió: `specs/028-avisos-y-mensajes/audit.md` (apartado de la entrega 2), `tasks.md` (T988, T990 a T994 marcadas y T989 con su parte local), «Verification» de `specs/features/mensajes/mensajes.spec.md`, `CHANGELOG.md` y este registro. Ningún archivo de `app/`, `db/` ni `src/`.
+- Por qué: decidir si la entrega 2 entra a `develop`. Ver el veredicto en `audit.md`.
+- Lo que debe hacer, cómo se probó: el humo del Front con el Back real (12 aprobadas), el Back sin mensajes (6), `humo_028` (31) y `humo_025` (22) completos, 230 pruebas del Back y 285 de Vitest. Permisos y envíos a la vez repetidos con la API real.
+- Lo que no debe hacer, cómo se probó: D-1 (texto de solo caracteres invisibles, se guarda) y D-2 (`enviado_en` con `now()`), sin corregir aquí.
+- Pendiente y siguiente paso: reparto de D-1 y D-2 al Back y de la propuesta de `PAREJAS`; T989 en `develop` con Neon y T995 de Jefferson. El registro de Neon con una fila rechazada no se comprobó.
+
+### 2026-12-24 14:54 (Lima) · feat/028-mensajes · T987, los sin leer en la ruta 34 y los escenarios del chat
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: la ruta 34 da `conversaciones_sin_leer` y lo suma a `sin_leer`, con la misma consulta de la ruta 39. La hora de Lima de las respuestas pasa a `abet_carga/avisos.py`. `tests/aceptacion/pasos/test_mensajes_028_feature.py` trae los pasos de seis `.feature`.
+- Por qué: US-396 y US-398, FR-379, BR-MENSAJES-06 y BR-MENSAJES-08 (T987, ABET-18).
+- Lo que debe hacer, cómo se probó: los pasos nuevos dan 95 passed, `tests/test_api_mensajes_028.py` da 86 passed, y `tests/test_api_avisos_028.py` con los pasos de los avisos, 159 passed. La ruta 34 manda 9 consultas, la 39 manda 2 y la 40 manda 4, con la de la sesión, igual con 3 y con 28 conversaciones. La suite completa da 6679 passed y 11 skipped, en doce partes y con un clon del Front.
+- Lo que no debe hacer, cómo se probó: con la ruta 34 sumando mensajes en vez de conversaciones, y con el mensaje de PostgreSQL escrito en el registro, fallan cuatro pruebas. El código queda restaurado. La salida completa del servidor no trae el texto de un mensaje, tampoco en un 500.
+- Correcciones: las pruebas de la ruta 34 se ven fallar antes del código. La prueba del 500 pasa desde T985, y el daño a propósito comprueba que detecta la fuga. Una primera corrida de la suite se corta por falta de disco en el equipo y no cuenta, así que la suite se repite entera.
+- Cómo se reporta: PR Back #229, `CHANGELOG.md`, `tasks.md` y la «Verification» de `mensajes.spec.md`.
+- Pendiente y siguiente paso: V1_26 y los permisos de `crear_rol_app.sql` van en la base antes de publicar, porque sin ellos también falla la ruta 34. Queda sin verificar si el registro propio de PostgreSQL guarda la fila rechazada.
+
+### 2026-12-24 14:39 (Lima) · feat/028-mensajes · T986, el respaldo con mensajes y su restauración
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: la guía de `db/README.md` dice qué pasa con los mensajes al restaurar y agrega un paso que faltaba. Las pruebas del respaldo siembran dos mensajes, y una nueva sigue la guía hasta que la aplicación vuelve a leer. `respaldar_neon.sh` no cambia.
+- Por qué: US-398 y BR-MENSAJES-08 (T986, ABET-18).
+- Lo que debe hacer, cómo se probó: `tests/aceptacion/pasos/test_privilegios_y_controles_feature.py` da 40 passed. La base restaurada trae las tres tablas de mensajes con 0 filas.
+- Lo que no debe hacer, cómo se probó: ningún texto sembrado aparece en el volcado descifrado. Con `mensaje` fuera de la lista de exclusión del guion, la prueba falla. Los roles de los reportes no leen los mensajes en la base restaurada.
+- Correcciones: la guía estaba incompleta desde V1_18. El respaldo va sin permisos y pierde el `REVOKE … FROM PUBLIC` de sus dos funciones, así que `crear_rol_app.sql` se detiene en la base restaurada. La guía suma esa orden, y la prueba la lee del propio README.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T987. En Neon no se ha corrido una restauración con mensajes.
+
+### 2026-12-24 14:36 (Lima) · feat/028-mensajes · T985, el envío de un mensaje
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `app/rutas/mensajes.py` suma la ruta 41. `normalizar()` de `app/rutas/mejora.py` recibe el tope y los textos como parámetros, sin cambiar los de la declaración de mejora.
+- Por qué: US-393, US-395 y US-397, BR-MENSAJES-04, 05 y 08, AD-501 y AD-507 (T985, ABET-18).
+- Lo que debe hacer, cómo se probó: `tests/test_api_mensajes_028.py` da 83 passed y las pruebas de mejora, 272. Los envíos a la vez usan transacciones reales, con la tabla de mensajes cerrada o un envío anterior abierto hasta ver en `pg_stat_activity` que los demás esperan.
+- Lo que no debe hacer, cómo se probó: las pruebas de la ruta 41 fallan antes del código. Sin el bloqueo del autor, sin el de la conversación, sin el `ON CONFLICT` o con el permiso antes de los bloqueos falla al menos una prueba en cada caso. Un 403, 409, 422 o 429 no deja creada la conversación.
+- Correcciones: la prueba de la misma clave no detectaba la falta del bloqueo del autor, porque el de la conversación la cubría. Se suma el caso de la misma clave hacia dos docentes.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T986, el respaldo con mensajes y la guía de restauración.
+
+### 2026-12-24 14:31 (Lima) · feat/028-mensajes · T984, la lista, la lectura y la marca de leído de las conversaciones
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `app/permisos.py` suma `parte_de_la_conversacion()` y la consulta `PAREJAS`, que comparten las rutas para no discrepar. `app/rutas/mensajes.py` (nuevo) trae las rutas 39, 40 y 42. `pantalla_mensajes.feature` suma los dos escenarios de FR-383 para el Front. `plan.md`, R28-019 y BR-MENSAJES reciben las decisiones del Gerente ABET del 2026-12-24 sobre el registro, el carácter que la base no guarda, la coordinación que dicta, el docente sin coordinación y la clave en minúsculas.
+- Por qué: US-392, US-396 y US-397, BR-MENSAJES-01, 02, 03 y 06 (T984, ABET-18).
+- Lo que debe hacer, cómo se probó: `tests/test_api_mensajes_028.py` da 45 passed. La ruta 39 manda 2 consultas a la base y la 40 manda 4, contando la de la sesión, con 3 conversaciones y con 28.
+- Lo que no debe hacer, cómo se probó: las 45 pruebas fallan antes del código. Cubren el 403 de quien no es parte, los números mal formados y enormes de la consulta, el mensaje de otra conversación y el docente retirado sin mensajes.
+- Correcciones: la primera versión de las pruebas suponía dos coordinaciones del mismo curso, que `uq_coordinacion_alcance_curso` impide, y 3 consultas en la ruta 39, que son 2.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T985, la ruta 41. Los pasos de pytest-bdd llegan con T987.
+
+### 2026-12-24 13:54 (Lima) · feat/028-mensajes · Carga más corta del apoyo de las pruebas de base
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `tests/test_avisos_base_028.py` y `tests/test_mensajes_base_028.py` cargan `tests/base_028_de_prueba.py` con `runpy` en una línea, sin copiar la función `_modulo`.
+- Por qué: SonarCloud sigue en 5,6 % de líneas nuevas duplicadas en `3430f62`, ahora por esa función (T983, ABET-18).
+- Lo que debe hacer, cómo se probó: los dos archivos dan 68 passed.
+- Lo que no debe hacer, cómo se probó: ninguna comprobación cambia desde la entrada anterior, y no cambia `db/` ni el código.
+- Correcciones: la entrada anterior daba por resuelta la duplicación, y no lo estaba.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T984 a T987.
+
+### 2026-12-24 13:53 (Lima) · feat/028-mensajes · Un solo apoyo para las pruebas de base de la spec 028
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `tests/base_028_de_prueba.py` (nuevo) reúne lo que repetían `tests/test_avisos_base_028.py` y `tests/test_mensajes_base_028.py`, que son la base desechable, las columnas, los permisos y la copia de la consulta de control. No cambia `db/` ni el código.
+- Por qué: SonarCloud rechaza el PR Back #229 por 5,3 % de líneas nuevas duplicadas, sobre un tope de 3 %, sin ningún defecto señalado (T983, ABET-18).
+- Lo que debe hacer, cómo se probó: los dos archivos dan 68 passed, las mismas pruebas que antes, 49 de V1_26 y 19 de V1_25.
+- Lo que no debe hacer, cómo se probó: con un comentario de columna borrado y `clave_envio` como texto en V1_26, las pruebas fallan. El archivo vuelve a su forma y `git diff` no muestra cambios en `db/`.
+- Correcciones: la repetición venía del commit de T983. El caso de 8 cifras fuera del rango 99 usa 10000004, de la lista cerrada de `scripts/preflight.sh`.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T984 a T987.
+
+### 2026-12-24 13:49 (Lima) · feat/028-mensajes · T983, V1_26, permisos y Q30 de los mensajes
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `db/migration/V1_26__mensajes.sql` crea `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. `crear_rol_app.sql` da SELECT, INSERT por columnas y UPDATE solo de `hasta_mensaje_id`, y comprueba las listas exactas. Q30 entra en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`. `tests/test_mensajes_base_028.py` es nuevo, y las pruebas que cuentan consultas o tablas esperan Q30 y V1_26.
+- Por qué: T983 de la spec 028 (US-392, US-398, FR-372, FR-377 y FR-380, ABET-18).
+- Lo que debe hacer, cómo se probó: la suite completa en seis partes da 6497 passed y 11 skipped, con una prueba repetida aparte. `test_la_regla_nueva_no_da_falsos_positivos_en_el_contenido_actual` falla en la primera corrida porque la copia del Front no es un repositorio git, y pasa con un clon de `develop` (`3ed11db`). `db/pruebas/correr_pruebas.sh` termina en «todo pasó» sobre un clúster desechable. `tests/test_mensajes_base_028.py` da 49 passed.
+- Lo que no debe hacer, cómo se probó: la base rechaza un texto vacío, de solo blancos, de 1001 caracteres, con un carácter de control, con 8 cifras seguidas o con forma de correo, una clave repetida por el mismo autor y una lectura con un mensaje de otra conversación. `abet_app` no edita ni borra mensajes, y los roles de los reportes no los leen. Un relevo de la coordinación y del docente deja Q30 en 0, y cada mensaje dañado a propósito da una fila sin el texto. Las 49 pruebas de `tests/test_mensajes_base_028.py` fallan antes de la migración.
+- Correcciones: A04 de `pruebas.sql` cuenta las tablas de `acceso` y suma las tres nuevas. Las pruebas del respaldo de T978 creaban tablas inventadas con esos nombres, y ahora usan las de V1_26 o las quitan en su base desechable.
+- Cómo se reporta: PR Back #229, en borrador, con el check `pruebas`.
+- Pendiente y siguiente paso: T984 a T987. V1_26 y sus permisos se aplican en Neon solo con el permiso de Jefferson, y la prueba ampliada del respaldo es T986.
+
+### 2026-12-24 13:48 (Lima) · feat/028-mensajes · Adición a T981, textos y reglas del chat que faltaban
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `plan.md` de la spec 028 suma los textos R28-036 a R28-044, el 422 genérico de `profesor`, `desde` y `antes`, el orden de los 409 de la ruta 41 y `periodo` obligatorio en las rutas 40 a 42. FR-383 suma que «Mensajes» y «Escribir» no salen con un Back sin chat. BR-MENSAJES-01, 03, 04 y 09 y `specs/020-textos-sin-ia/textos.md` dicen lo mismo.
+- Por qué: decisión del Gerente ABET del 2026-12-24 sobre lo que `pages/mensajes.md` del Front deja abierto (US-392 a US-396, ABET-18). Los ID son los de la sección 27 del contrato del Front (PR Front #211).
+- Lo que debe hacer, cómo se probó: `test_lectura_gherkin_es.py` da 1034 passed, y `test_frases_retiradas.py` con `test_matriz_cumplimiento_feature.py` da 68 passed y 2 skipped. `matriz_cumplimiento.py --comprobar` da 0 huecos.
+- Lo que no debe hacer, cómo se probó: ningún `.feature` cambia, y la lectura de los escenarios de la entrega 2 no encuentra ninguno que contradiga la adición. V1_26 no depende de ella.
+- Correcciones: ninguna.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T983. La condición de FR-383 para un Back sin chat no tiene escenario, y queda para quien construya T990.
+
+### 2026-12-24 13:25 (Lima) · feat/028-mensajes · T981, contrato de los mensajes en el Back
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `specs/features/mensajes/mensajes.spec.md` (nuevo, BR-MENSAJES-01 a BR-MENSAJES-09), 12 textos en `specs/020-textos-sin-ia/textos.md`, el cambio fechado de BR-RESULTADOS-18, la segunda enmienda de FR-282 y SC-158 en la spec 025 y las nueve reglas en `cumplimiento.md`. En la spec 028, `plan.md` suma los cuatro campos del chat (`clave_envio` como `uuid`, los tipos y el orden de la ruta 39 y el objeto del 201 y del 200 de la ruta 41), `spec.md` suma la segunda enmienda de FR-371 y `audit.md` cierra su contradicción 1.
+- Por qué: T981 de la spec 028 (US-392 a US-398, ABET-18) y dos decisiones del Gerente ABET del 2026-12-24.
+- Lo que debe hacer, cómo se probó: `matriz_cumplimiento.py --comprobar` con el Front de `develop` (`2761695`) da 0 huecos, y cada escenario que nombra BR-MENSAJES existe en su `.feature`. `test_lectura_gherkin_es.py` y `test_frases_retiradas.py` dan 1062 passed y 1 skipped.
+- Lo que no debe hacer, cómo se probó: la misma matriz falla con la spec nueva antes de regenerar `cumplimiento.md`. Ningún `.feature` cambia, tampoco «La carrera ve P7 sin los controles del recordatorio».
+- Correcciones: el «Punto actual» seguía en la entrega 1. La entrada «T975, el audit.md de la entrega 1 y su cierre documental» de este día dice que el PR #210 del Front está sin fusionar, y desde las 13:18 está en `develop` (`2761695`), con un árbol idéntico al de `3d12c59`. T963 queda marcada, porque el PR Front #208 trae la conciliación con la maqueta (sección 8 de `avisos.md`), la tarjeta de la fecha de la carrera, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y las rutas 34 a 38 en la sección 26 del contrato.
+- Cómo se reporta: el PR en borrador de `feat/028-mensajes` hacia `develop`, y T982 lleva la parte del Front.
+- Pendiente y siguiente paso: T983.
 
 ### 2026-12-24 18:30 (Lima) · docs/028-cierre-entrega-1 · T975, el audit.md de la entrega 1 y su cierre documental
 - Quién: QA ABET, solo documentos y sin cambios de código ni de base, a pedido del Gerente ABET.

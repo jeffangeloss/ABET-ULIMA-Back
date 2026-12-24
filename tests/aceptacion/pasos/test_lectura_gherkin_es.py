@@ -2628,7 +2628,7 @@ def test_la_spec_028_trae_sus_escenarios_con_su_historia_y_su_entrega() -> None:
             historias.add(numero)
     assert historias == set(range(384, 399))
     assert destinos == {"corte1": {"pytest-bdd": 52, "vitest": 48, "playwright": 2},
-                        "corte2": {"pytest-bdd": 52, "vitest": 31, "playwright": 1}}
+                        "corte2": {"pytest-bdd": 52, "vitest": 33, "playwright": 1}}
     propios = [e.name for ruta in SPEC_028 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_028 for e in _feature(ruta).scenarios.values()}

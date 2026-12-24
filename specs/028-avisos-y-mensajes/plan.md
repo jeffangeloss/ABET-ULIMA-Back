@@ -43,7 +43,7 @@ El Director que dicta una sección entra por la columna «Docente». Una cuenta 
 
 ## Tablas nuevas
 
-Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()` y los identificadores son identidades, así que la aplicación no los inserta.
+Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()`, salvo `mensaje.enviado_en`, que toma `clock_timestamp()` porque el envío espera sus bloqueos con la transacción ya empezada, y los identificadores son identidades, así que la aplicación no los inserta.
 
 ### V1_25, entrega 1, esquema `abet`
 
@@ -60,7 +60,7 @@ T964 comprueba en PostgreSQL 18 que la expresión del día sirve para el índice
 | Tabla | Columnas | Claves, reglas e índices |
 | --- | --- | --- |
 | `conversacion` | `conversacion_id`, `periodo_id`, `asignatura_id`, `profesor_id`, `creada_en` | Única por periodo, asignatura y profesor, con sus tres foráneas |
-| `mensaje` | `mensaje_id`, `conversacion_id`, `autor_id`, `lado`, `texto`, `clave_envio`, `enviado_en` | Foráneas a la conversación y a la cuenta. `lado` es PROFESOR o COORDINACION. CHECK del texto según la tabla de casos. Única por `autor_id` y `clave_envio`, y por `conversacion_id` y `mensaje_id`, que también sirve para leer el hilo. Índice por `autor_id` y `enviado_en` para el cupo |
+| `mensaje` | `mensaje_id`, `conversacion_id`, `autor_id`, `lado`, `texto`, `clave_envio`, `enviado_en` | Foráneas a la conversación y a la cuenta. `lado` es PROFESOR o COORDINACION. CHECK del texto según la tabla de casos. `clave_envio` es de tipo `uuid`. Única por `autor_id` y `clave_envio`, y por `conversacion_id` y `mensaje_id`, que también sirve para leer el hilo. Índice por `autor_id` y `enviado_en` para el cupo |
 | `conversacion_lectura` | `conversacion_id`, `usuario_id`, `hasta_mensaje_id` | Clave por las dos primeras. Foránea compuesta de `conversacion_id` y `hasta_mensaje_id` a `mensaje`, que impide marcar con un mensaje de otro hilo |
 
 ### Permisos
@@ -85,7 +85,7 @@ Ningún rol de la aplicación recibe DELETE ni TRUNCATE. `crear_rol_app.sql` com
 1. Toda escritura comprueba el permiso en su misma transacción (AD-507). Las de esta spec corren en READ COMMITTED.
 2. La ruta 37 inserta cada sección con `ON CONFLICT DO NOTHING`, en orden de `seccion_id`, y sus destinatarios en la misma transacción. Una sección que no inserta es RECIENTE.
 3. La ruta 38 es un solo `INSERT … ON CONFLICT DO UPDATE` sobre la fila del curso.
-4. La ruta 41 toma el bloqueo del autor, crea la conversación si falta, toma el de la conversación y sigue en este orden, que es permiso, clave ya usada, 409 del periodo o de las personas, cupo e inserción.
+4. La ruta 41 toma el bloqueo del autor, crea la conversación si falta, toma el de la conversación y sigue en este orden, que es permiso, clave ya usada, periodo que no es el vigente, docente que ya no dicta el curso, curso sin coordinación, cupo e inserción. Entre los 409 sale el primero que se cumple.
 5. La ruta 42 guarda el mayor entre lo que había y `hasta` en una sola orden.
 
 ## Qué texto se acepta
@@ -95,9 +95,11 @@ La ruta 41 usa la normalización de `normalizar()` (`app/rutas/mejora.py`), que 
 | Caso | API y base |
 | --- | --- |
 | 1 y 1000 caracteres | Aceptan |
-| Vacío, 1001 caracteres o solo blancos, con los 29 de `str.isspace()` que ya usa V1_15 | Rechazan |
+| Vacío, 1001 caracteres o sin ningún carácter visible, que son los 29 blancos de `str.isspace()`, los `Default_Ignorable_Code_Point` de Unicode y U+2800 | Rechazan |
+| Algo visible junto a esos caracteres, como un emoji compuesto con U+200D | Aceptan, sin tocar el texto |
 | Salto de línea y tabulación | Aceptan |
 | Otro carácter de control | Rechazan |
+| La mitad suelta de un par sustituto de Unicode (`\ud800` en JSON) | La API lo rechaza con el texto del carácter de control, antes de normalizar y de escribir en el registro. La base no lo puede guardar |
 | 8 cifras ASCII seguidas, también pegadas a letras, como fecha compacta o teléfono fijo | Rechazan |
 | 6, 7 o 9 cifras seguidas, y fechas con barras | Aceptan |
 | Forma de correo | Rechazan |
@@ -114,9 +116,9 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 | 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`, o `null`) | 403, 422 |
 | 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` (`seccion_id`, `destinatarios`) y `omitidas[]` (`seccion_id`, `motivo`), las dos por número de sección | 403, 422, 409 |
 | 38 `PUT /api/fecha-limite` y `GET /api/fecha-limite` | Coordinación de la carrera | Consulta `periodo`, `carrera`, y en el `PUT` cuerpo `fecha` o `null` | 200 en los dos, solo `{"fecha_limite": {...}}` o `{"fecha_limite": null}`, con la forma de la 36 | 403, 422 y, en el `PUT`, 409 |
-| 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`) | 422 |
+| 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`), con los tipos y el orden de las notas | 422 |
 | 40 `GET /api/conversaciones/mensajes` | Las dos partes | Consulta `periodo`, `asignatura`, `profesor` solo de la coordinación, y `desde` o `antes`, no los dos | 200 `mensajes[]` (`mensaje_id`, `lado`, `texto`, `enviado_en`), `hay_mas` y `puede_escribir` | 422, 403 |
-| 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje, 200 en un reintento idéntico | 422, 403, 409, 429 |
+| 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje y 200 en un reintento idéntico, con el mismo objeto `mensaje_id`, `lado`, `texto` y `enviado_en` | 422, 403, 409, 429 |
 | 42 `POST /api/conversaciones/lectura` | Las dos partes | La misma consulta y cuerpo `hasta` | 204 | 422, 403 |
 
 Notas.
@@ -126,12 +128,25 @@ Notas.
 - `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número, y va solo en `detail`, sin otra clave.
 - Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una `carrera` ausente o mal formada da 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.», el texto que ya usa la ruta 28. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas.
+- Los seis puntos que siguen son decisión del Gerente ABET del 2026-12-24, porque la spec no los fijaba.
+  - `clave_envio` es un UUID canónico de 36 caracteres. Lo genera el Front con `crypto.randomUUID()`, uno por mensaje, y lo repite solo al reintentar ese mismo mensaje. No sale en ninguna respuesta ni línea del registro. Si falta o está mal formada, la ruta 41 responde el 422 genérico, «La petición no tiene la forma esperada.». PostgreSQL acepta otras escrituras de un UUID, así que la forma canónica la exige la ruta.
+  - En la ruta 39, `secciones` es la lista de `numero` como texto (`["901", "903"]`), ascendente por su valor, y vacía si el docente ya no dicta el curso. `profesor` es entero y `docente` es el nombre como texto o `null`. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` sin mensajes, y `sin_leer` es un entero desde 0.
+  - La ruta 39 ordena por asignatura, después por la menor de sus secciones, por número si son solo cifras y por texto en el resto, que va después, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. El orden no cambia al llegar un mensaje.
+  - El 201 de la ruta 41 y el 200 de su reintento traen el mismo objeto, con las claves de un elemento de `mensajes[]` de la ruta 40, que son `mensaje_id`, `lado`, `texto` y `enviado_en`. El `texto` va ya normalizado.
+  - `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio, y su ausencia da el 422 del periodo, «El periodo no tiene la forma AAAA-C.», como en la ruta 36.
+  - Un `profesor`, un `desde` o un `antes` que no es un entero positivo, y `desde` y `antes` a la vez, dan el 422 genérico, «La petición no tiene la forma esperada.».
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
 - Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
 - Un cuerpo de otra forma responde el 422 genérico de `app/main.py`, sin repetir la entrada.
 - Una cuenta que es docente y coordinación en cursos distintos elige el lado por el campo `profesor`. Sin él actúa como docente y con él como coordinación.
-- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. `fecha_limite_fijada` lleva la carrera en lugar del curso. Un 500 deja solo `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`).
+- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. `fecha_limite_fijada` lleva la carrera en lugar del curso. Un 500 deja `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`), y el de la ruta 41 suma su `mensaje_rechazado`.
+- Los cinco puntos que siguen son decisión del Gerente ABET del 2026-12-24, tomada antes del código de las rutas.
+  - En la ruta 41, `mensaje_enviado` lleva `estado` 201, o 200 en un reintento, y `mensaje_rechazado` lleva `estado` y `motivo` en un 403, un 422 del cuerpo, un 409, un 429 y un 500. Un 401 y un 422 de la consulta no dejan línea, porque ahí el curso no es fiable.
+  - `conversacion_leida` lleva en `sin_leer` los mensajes que quedan sin leer en esa conversación.
+  - Una cuenta que coordina el curso y además lo dicta es solo coordinación. Si antes conversa como docente y después deja de serlo, la coordinación del curso ve ese hilo como el de un docente retirado. La base admite una sola coordinación por curso y periodo (`uq_coordinacion_alcance_curso`, V1_21), así que dos coordinaciones a la vez no ocurren.
+  - Un docente de un curso sin coordinación activa y sin mensajes no lo ve en la ruta 39, recibe 200 vacío con `puede_escribir` falso en la 40 y el 409 «El curso no tiene coordinación en este periodo.» en la 41.
+  - Un `clave_envio` con letras mayúsculas da el 422 genérico, porque la forma canónica es en minúsculas.
 - `tests/rutas_registradas.py` comprueba solo el 401 de estas rutas, porque ninguna recibe `seccion_id` ni `carga_id` en la dirección. El recurso ajeno se prueba en sus pasos (T969 y T987).
 
 ## Pantallas que tocan
@@ -171,7 +186,7 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-016 | Contraparte | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» |
 | R28-017 | Aviso fijo del campo | «No escriba nombres, códigos ni notas de estudiantes.» |
 | R28-018 | Cabecera de la conversación | «La lee la coordinación del curso, también si cambia la persona.» |
-| R28-019 | 422 de la ruta 41 | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.», «Escriba un mensaje de 1 a 1000 caracteres.» y, por un carácter de control, el texto que ya usa la declaración de mejora |
+| R28-019 | 422 de la ruta 41 | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.», «Escriba un mensaje de 1 a 1000 caracteres.» y, por un carácter de control o que la base no puede guardar, el texto que ya usa la declaración de mejora |
 | R28-020 | 409 de la ruta 41 | «El docente ya no dicta este curso en el periodo.», «El curso no tiene coordinación en este periodo.», «La conversación es de un periodo anterior y solo se puede leer.» y «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» |
 | R28-021 | 429 de la ruta 41 | «Envió muchos mensajes seguidos. Espere un minuto.» |
 | R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |
@@ -188,6 +203,15 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-033 | P7 del curso, sección con el R-17 declarado | «R-17 declarado» |
 | R28-034 | P7, nombre accesible del botón de una sección | «Enviar recordatorio a la sección {numero}» |
 | R28-035 | P7, tarjeta de la fecha de la carrera | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
+| R28-036 | Conversación, envío | «Enviar mensaje» y, mientras espera la respuesta, «Enviando» |
+| R28-037 | Conversación, etiqueta del campo | «Escriba su mensaje» |
+| R28-038 | Conversación, contador del campo | «{n} de 1000» |
+| R28-039 | Conversación vacía, sin otro texto | «Todavía no hay mensajes.» |
+| R28-040 | Conversación, divisor antes del primer mensaje sin leer | «Mensajes nuevos» |
+| R28-041 | P15, marca de la lista | «Mensaje nuevo» |
+| R28-042 | Conversación, nombre del propio lado | «Usted» |
+| R28-043 | Conversación, falla de la ruta 40 | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» |
+| R28-044 | P15, falla de la ruta 39 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» |
 
 P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
 

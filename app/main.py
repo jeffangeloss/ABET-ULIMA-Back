@@ -70,6 +70,7 @@ from app.rutas import (
     avisos,
     cargas,
     mejora,
+    mensajes,
     periodos,
     resultados,
     resumen_curso,
@@ -122,7 +123,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     aplicacion.add_exception_handler(RequestValidationError, _validacion)
     aplicacion.middleware("http")(_sin_trazas)
     for modulo in (sesion, activacion, secciones, cargas, mejora, resultados, periodos, avance, resumen_curso, tablero,
-                   analisis_curso, trabajos, avisos):
+                   analisis_curso, trabajos, avisos, mensajes):
         aplicacion.include_router(modulo.router, prefix="/api")
     return aplicacion
 

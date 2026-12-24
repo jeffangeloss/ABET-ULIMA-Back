@@ -180,22 +180,23 @@ class Rechazo(Exception):
 
 # Funciones puras del texto y de la cabida
 
-def normalizar(texto: str | None) -> str | None:
+def normalizar(texto: str | None, *, tope: int = TOPE_DE_CARACTERES, largo: str = DEMASIADO_LARGO,
+               codigos: str = CON_CODIGOS) -> str | None:
     """Causa o acción en NFC, con \\n como salto de línea, o None si viene vacía; Rechazo 422 si no se puede guardar.
 
     El orden de los 422 es el del contrato: el largo en puntos de código después de normalizar, los caracteres de
     control salvo \\n y \\t, y los códigos o correos (BR-MEJORA-08 y BR-MEJORA-10). Un texto de solo espacios se guarda
-    tal cual en el borrador, y la ruta 16 lo trata como vacío.
+    tal cual en el borrador, y la ruta 16 lo trata como vacío. La ruta 41 de la spec 028 la usa con su propio tope y sus textos.
     """
     if texto is None or texto == "":
         return None
     limpio = unicodedata.normalize("NFC", texto).replace("\r\n", "\n")
-    if len(limpio) > TOPE_DE_CARACTERES:
-        raise Rechazo(422, DEMASIADO_LARGO)
+    if len(limpio) > tope:
+        raise Rechazo(422, largo)
     if any(unicodedata.category(caracter) == "Cc" and caracter not in "\n\t" for caracter in limpio):
         raise Rechazo(422, CON_CONTROL)
     if CODIGO_O_CORREO.search(limpio):
-        raise Rechazo(422, CON_CODIGOS)
+        raise Rechazo(422, codigos)
     return limpio
 
 
