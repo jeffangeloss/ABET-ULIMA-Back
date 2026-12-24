@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, unida con `origin/develop` `b6c209f`, que incluye el PR #226 de ABET-15.
+- **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: Jefferson aprueba el 2026-12-24 la spec 028 «Avisos y mensajes» (ABET-17 y ABET-18) con la maqueta final y con la fusión del PR #223. Trae 15 historias en dos entregas (US-384 a US-398), 186 escenarios, plan y tareas. Ese mismo día responde D-132 (la carrera fija una sola fecha límite para todos) y D-131 (acepta el riesgo del texto que el filtro no reconoce). La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
-- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: la entrega 1 de la spec 028 empieza por su contrato (T962 y T963). Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T962 deja escrito el contrato de la entrega 1 de la spec 028 en el Back, con BR-AVISOS-01 a BR-AVISOS-09, los textos R28 de la entrega 1, las enmiendas de FR-282 y SC-158 de la spec 025 y el registro de los 15 `.feature` (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, tareas T962, T964, T978 y T965 a T969, en `feat/028-avisos`. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T964, V1_25 con sus permisos y Q29. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:36 (Lima) · feat/028-avisos · T962, contrato de los avisos en el Back
+- Quién: worker de Backend ABET (Claude Code), trabajo individual.
+- Qué cambió: `specs/features/avisos/avisos.spec.md` (nuevo), 23 textos en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en `specs/025-mi-siguiente-paso/spec.md`, el registro de los 15 `.feature` en `test_lectura_gherkin_es.py` y las nueve reglas nuevas en `cumplimiento.md`.
+- Por qué: T962 de la spec 028 (US-384 a US-398, ABET-17).
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 1034 passed, con 186 escenarios de la 028 repartidos en 104 de pytest-bdd, 79 de Vitest y 3 de Playwright. `matriz_cumplimiento.py` con el Front de `develop` da 0 huecos.
+- Lo que no debe hacer, cómo se probó: la prueba del registro falla antes de registrar los archivos, y rechaza un título repetido en otra spec o una historia con la entrega equivocada.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR de `feat/028-avisos` hacia `develop`, y T963 lleva la parte del Front.
+- Pendiente y siguiente paso: T964.
 
 ### 2026-12-24 08:08 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Nueve puntos de contrato de la spec 028
 - Quién: el Gerente ABET decide los puntos. Claude Code los aplica como QA ABET. Sin subagentes.
