@@ -96,9 +96,35 @@ Los siete `.feature` llevan `@delegado_a_vitest`, y el Back no tiene una guarda 
 | La precarga del menú se abandona cuando la época cambia durante la llegada, en lugar de reintentar | `tests/spec019/precarga_del_menu.test.tsx` › «Una escritura durante la llegada no pierde la precarga del menú» | falla con el mutante y pasa sin él |
 | El reintento sin la guarda de App montada | `tests/pantallas/Avance.test.tsx` › «Cada cuenta entra a su página (COORDINADOR)», porque el reintento de un caso anterior pedía rutas en el siguiente | falló antes de la guarda y pasa con ella |
 
+## Segunda revisión de FR-095 y T153 · 2026-12-23
+
+Codex realizó la revisión independiente para Gerente ABET sobre Front `eb395219405081b67d0221d2d88b4c678de7681a` y el contrato de Back `2d6f67be794c8adea9871ed8ca3c457b4fd5a6b7`. La primera revisión, del 2026-12-10, correspondió a Claude. El informe de Codex, `revision-mutantes-front.md`, registra 98 aprobadas en 7 archivos con `npm test -- tests/spec019/` como línea base.
+
+| Mutante | Aspecto revisado | Resultado sobre las 98 pruebas originales |
+| --- | --- | --- |
+| M1 | Vigencia al guardar una respuesta | Vivo, 98 aprobadas. La prueba añadida detecta el mutante con 1 falla y 98 aprobadas. |
+| M2 | Vaciado de lecturas en curso | Vivo, 98 aprobadas. Sigue operando el control redundante de vigencia. |
+| M3 | Vigencia al guardar y consultar la memoria | Detectado, 2 fallas y 96 aprobadas. |
+| M4 | Vaciado y vigencia de lecturas en curso | Detectado, 1 falla y 97 aprobadas. |
+| M5 | Opción de invalidar la memoria tras una escritura | Detectado, 1 falla y 97 aprobadas. |
+| P1 | Separación de respuestas tras vaciar la memoria | Vivo, 98 aprobadas. Un control temporal lo detecta. |
+| P2 | Correspondencia entre respuesta y periodo | Vivo, 98 aprobadas. Un control temporal lo detecta. |
+| P3 | Seguimiento de lecturas concurrentes | Vivo, 98 aprobadas. Un control temporal lo detecta. |
+
+El [PR Front #203](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) añade «Una lectura anterior a la subida no reemplaza una respuesta nueva ya guardada» en `tests/spec019/memoria_que_se_vacia.test.tsx`. El 2026-12-23, la repetición de `npm test -- tests/spec019/` sobre Front `d76693c4e195efb71a77a9962a46993c5aee8f01` da 99 aprobadas en 7 archivos. El cierre de T153 registra los resultados de la segunda revisión y la prueba incorporada.
+
+### Fallas de producto abiertas en ABET-20
+
+Frontend ABET tiene a cargo la corrección de los tres hallazgos de la revisión independiente.
+
+| Pantalla o alcance | Comportamiento observado | Estado |
+| --- | --- | --- |
+| P2 | El aviso de sesión vencida puede quedar ausente. | Abierta en ABET-20 |
+| P6 | La pantalla puede mostrar resultados de un periodo distinto del elegido. | Abierta en ABET-20 |
+| Sesión y periodo | Una respuesta tardía de la sesión anterior puede alterar la asociación de periodo de la sesión vigente. | Abierta en ABET-20 |
+
 ## Lo que no se verificó
 
-- T153, la revisión del diff por otro proveedor con los mutantes de FR-095. La revisión adversarial usó dos escépticos por hallazgo y un revisor aparte, todos de Claude.
 - T162 y la parte de T164 con sesión, la recarga de `#/secciones` con una cuenta en la vista previa y en Production, que piden la contraseña de una cuenta de prueba y Jefferson la escribe.
 - Los humos con la API real de `scripts/api_local.sh`.
 
