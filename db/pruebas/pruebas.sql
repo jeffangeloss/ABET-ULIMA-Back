@@ -325,13 +325,13 @@ BEGIN
     RAISE NOTICE 'ok A03 reemplazo con el mismo archivo y reglas aprobadas (R-17 oficial, la anterior guarda sus reglas)';
 END $$;
 
--- A04. V1_09 crea el esquema acceso con sus seis tablas, V1_14 suma coordinacion_alcance y V1_18 enlace_activacion, y V1_09 crea la columna carga.subida_por y los motivos nuevos (US-04).
+-- A04. V1_09 crea el esquema acceso con sus seis tablas, V1_14 suma coordinacion_alcance, V1_18 enlace_activacion y V1_26 las tres de los mensajes, y V1_09 crea la columna carga.subida_por y los motivos nuevos (US-04).
 DO $$
 BEGIN
     IF (SELECT string_agg(table_name, ',' ORDER BY table_name) FROM information_schema.tables
          WHERE table_schema = 'acceso')
-       IS DISTINCT FROM 'codigo_acceso,coordinacion_alcance,credencial,docente_seccion,enlace_activacion,intento_fallido,sesion,usuario_autorizado' THEN
-        RAISE EXCEPTION 'FALLA A04: acceso debe tener las seis tablas de V1_09, coordinacion_alcance de V1_14 y enlace_activacion de V1_18';
+       IS DISTINCT FROM 'codigo_acceso,conversacion,conversacion_lectura,coordinacion_alcance,credencial,docente_seccion,enlace_activacion,intento_fallido,mensaje,sesion,usuario_autorizado' THEN
+        RAISE EXCEPTION 'FALLA A04: acceso debe tener las seis tablas de V1_09, coordinacion_alcance de V1_14, enlace_activacion de V1_18 y las tres de los mensajes de V1_26';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                     WHERE table_schema = 'abet' AND table_name = 'carga' AND column_name = 'subida_por'
@@ -349,7 +349,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM abet.carga WHERE subida_por IS NOT NULL) THEN
         RAISE EXCEPTION 'FALLA A04: las cargas de los datos sintéticos y de A02 y A03 no registran quién las sube';
     END IF;
-    RAISE NOTICE 'ok A04 V1_09 crea acceso con sus seis tablas comentadas, V1_14 suma coordinacion_alcance, V1_18 suma enlace_activacion y abet.carga.subida_por es nulo con su FK';
+    RAISE NOTICE 'ok A04 V1_09 crea acceso con sus seis tablas comentadas, V1_14 suma coordinacion_alcance, V1_18 suma enlace_activacion, V1_26 suma las tres de los mensajes y abet.carga.subida_por es nulo con su FK';
 END $$;
 
 -- A05. Datos de 2026-2 de db/datos/periodo_2026_2_inventado.sql. correr_pruebas.sh los aplica dos veces después de
@@ -1580,6 +1580,15 @@ $q$),
  SELECT 'recordatorio_destinatario', r.recordatorio_id, 'LEIDO_ANTES_DEL_ENVIO'
  FROM abet.recordatorio r JOIN abet.recordatorio_destinatario d USING (recordatorio_id)
  WHERE d.leido_en < r.enviado_en
+$q$),
+('Q30', 'mensaje con 8 cifras seguidas o forma de correo, o con un lado que contradice a su autor (spec 028)', $q$
+ SELECT 'mensaje' AS tabla, m.mensaje_id AS id, 'MENSAJE_CON_CODIGO_O_CORREO' AS motivo
+ FROM acceso.mensaje m
+ WHERE m.texto ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+ UNION ALL
+ SELECT 'mensaje', m.mensaje_id, 'LADO_CONTRADICE_AL_AUTOR'
+ FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
+ WHERE (m.lado = 'PROFESOR') <> (m.autor_id = c.profesor_id)
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no
@@ -2266,11 +2275,71 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 a Q29 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintisiete (T025 y FR-021 de la spec 008, T039 de la
--- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018, T323 de la spec 022, T720 de la spec 025 y T964 de la spec 028). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- Q30 (spec 028, US-398). Con la base sembrada Q30 da 0 filas, porque V1_26 no trae mensajes. Después, en una transacción que se deshace, dos
+-- mensajes sanos dan 0 filas, también cuando cambian la coordinación y el docente, la restricción rechaza un código y, sin ella, cada siembra
+-- a propósito suma una fila con la tabla, el identificador interno y su motivo, sin el texto.
+BEGIN;
+INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.q30@example.invalid', 'COORDINADOR'), ('relevo.q30@example.invalid', 'COORDINADOR');
+DO $$
+DECLARE
+    q30      text := (SELECT consulta FROM control_cero WHERE id = 'Q30');
+    v_n      bigint;
+    v_filas  text;
+    v_codigo text := 'El código ' || 99000001;
+    v_coord  integer := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'coordinacion.q30@example.invalid');
+    v_relevo integer := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'relevo.q30@example.invalid');
+    v_doc    integer := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'docente410@example.invalid');
+    v_conv   integer;
+    v_id     integer[];
+BEGIN
+    EXECUTE 'SELECT count(*) FROM (' || q30 || ') AS t' INTO v_n;
+    IF v_n <> 0 OR EXISTS (SELECT 1 FROM acceso.mensaje) THEN
+        RAISE EXCEPTION 'FALLA Q30: la base sembrada no debía traer mensajes y devuelve % filas', v_n;
+    END IF;
+    INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id)
+    SELECT p.periodo_id, a.asignatura_id, v_doc FROM abet.periodo p, abet.asignatura a WHERE p.codigo = '2026-2' AND a.codigo = '450002'
+    RETURNING conversacion_id INTO v_conv;
+    INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+    VALUES (v_conv, v_doc, 'PROFESOR', '¿Puede revisar la sección?', gen_random_uuid()),
+           (v_conv, v_coord, 'COORDINACION', 'Faltan 11 de 12 en la sección 410', gen_random_uuid());
+    -- El docente deja la sección y otra cuenta recibe la coordinación y escribe en el mismo hilo.
+    DELETE FROM acceso.docente_seccion WHERE usuario_id = v_doc;
+    UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = v_coord;
+    INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+    VALUES (v_conv, v_relevo, 'COORDINACION', 'Sigo yo con el curso', gen_random_uuid());
+    EXECUTE 'SELECT count(*) FROM (' || q30 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q30: con mensajes sanos y un relevo devuelve % filas', v_n;
+    END IF;
+    BEGIN
+        INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+        VALUES (v_conv, v_doc, 'PROFESOR', v_codigo, gen_random_uuid());
+        RAISE EXCEPTION 'FALLA Q30: la base acepta un mensaje con 8 cifras seguidas';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    ALTER TABLE acceso.mensaje DROP CONSTRAINT ck_mensaje_sin_codigos;
+    WITH nuevos AS (
+        INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+        VALUES (v_conv, v_doc, 'PROFESOR', v_codigo, gen_random_uuid()),
+               (v_conv, v_doc, 'PROFESOR', 'persona.inventada@example.invalid', gen_random_uuid()),
+               (v_conv, v_relevo, 'PROFESOR', 'lado de otro', gen_random_uuid()),
+               (v_conv, v_doc, 'COORDINACION', 'consigo mismo', gen_random_uuid())
+        RETURNING mensaje_id)
+    SELECT array_agg(mensaje_id ORDER BY mensaje_id) INTO v_id FROM nuevos;
+    EXECUTE 'SELECT string_agg(t.id || '':'' || t.motivo, '','' ORDER BY t.id) FROM (' || q30 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM v_id[1] || ':MENSAJE_CON_CODIGO_O_CORREO,' || v_id[2] || ':MENSAJE_CON_CODIGO_O_CORREO,'
+                                || v_id[3] || ':LADO_CONTRADICE_AL_AUTOR,' || v_id[4] || ':LADO_CONTRADICE_AL_AUTOR' THEN
+        RAISE EXCEPTION 'FALLA Q30: los cuatro mensajes rotos debían dar una fila cada uno y dieron %', v_filas;
+    END IF;
+    RAISE NOTICE 'ok Q30 en 0 filas con mensajes sanos y un relevo, y una fila por mensaje con un código, con un correo o con el lado de otro';
+END $$;
+ROLLBACK;
+
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 a Q30 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintiocho (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018, T323 de la spec 022, T720 de la spec 025 y T964 y T983 de la spec 028). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
 -- \set q17 0 en el \else, Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, Q24 va con Q25 dentro de otro \if con V1_18, con su \gset y un
--- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, Q27 va con V1_23, Q28 con V1_24 y Q29 con V1_25 del mismo modo, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
+-- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, Q27 va con V1_23, Q28 con V1_24, Q29 con V1_25 y Q30 con V1_26 del mismo modo, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
 -- a una consulta o una consulta comentada rompen la prueba. correr_pruebas.sh pasa la ruta del archivo en la variable
@@ -2304,6 +2373,7 @@ BEGIN
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
         UNION ALL SELECT '\set q23 0'
@@ -2312,6 +2382,7 @@ BEGIN
         UNION ALL SELECT '\set q27 0'
         UNION ALL SELECT '\set q28 0'
         UNION ALL SELECT '\set q29 0'
+        UNION ALL SELECT '\set q30 0'
     )
     SELECT (SELECT string_agg(orden, ' | ' ORDER BY orden COLLATE "C")
               FROM (SELECT orden FROM archivo EXCEPT ALL SELECT orden FROM esperado) AS s),
@@ -2337,9 +2408,9 @@ BEGIN
     END IF;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintisiete consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintiocho consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 a Q29 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 a Q30 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'

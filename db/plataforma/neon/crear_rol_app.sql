@@ -46,12 +46,15 @@
 --   avisos   desde V1_25 (spec 028, US-391, FR-354), SELECT de recordatorio, recordatorio_destinatario y fecha_limite_carrera; INSERT por
 --            columnas, sin recordatorio_id ni las horas, que pone la base; UPDATE solo de recordatorio_destinatario.leido_en y de fecha,
 --            fijada_por y fijada_en en fecha_limite_carrera. La aplicación no borra ni vacía ninguna de las tres.
+--   mensajes desde V1_26 (spec 028, US-392, US-393 y US-398, FR-372), SELECT de acceso.conversacion, acceso.mensaje y
+--            acceso.conversacion_lectura; INSERT por columnas, sin los identificadores ni las horas, que pone la base; UPDATE solo de
+--            conversacion_lectura.hasta_mensaje_id. La aplicación no edita ni borra ningún mensaje.
 --   activación  desde V1_18 (spec 018, US-160), EXECUTE de acceso.consultar_enlace(text) y acceso.activar_cuenta(text, text),
 --            dos funciones SECURITY DEFINER del dueño que leen acceso.enlace_activacion y escriben acceso.credencial, que el rol
 --            no lee ni escribe por su cuenta: sin SELECT, INSERT ni UPDATE sobre la tabla de enlaces y sin INSERT ni UPDATE sobre
 --            la credencial. Son las únicas funciones del esquema acceso que el rol ejecuta, y PUBLIC no ejecuta ninguna función
 --            SECURITY DEFINER de abet ni de acceso (V1_18 revoca ese EXECUTE y la comprobación final lo exige).
--- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19, las cuatro de V1_23, la de V1_24 ni las tres de V1_25, no escribe conjunto_reglas, parametro_valor, catalogo_*,
+-- El rol no tiene DELETE ni TRUNCATE en ninguna tabla, tampoco en las cuatro de V1_15, las cinco de V1_19, las cuatro de V1_23, la de V1_24, las tres de V1_25 ni las tres de V1_26, no escribe conjunto_reglas, parametro_valor, catalogo_*,
 -- plan_medicion, seccion, usuario_autorizado, credencial, docente_seccion ni coordinacion_alcance, y no cambia
 -- conjunto_reglas_id, subida_por, archivo_id, seccion_id ni reemplaza_carga_id de una carga. Para T083 lee las columnas
 -- de codigo_acceso, inserta usuario_id y hash_codigo, y actualiza intentos y usado_en. La base asigna la identidad y la vigencia.
@@ -220,6 +223,18 @@ SELECT orden FROM (VALUES
 ) AS t (orden)
 WHERE to_regclass('abet.recordatorio') IS NOT NULL \gexec
 
+-- Desde V1_26 (spec 028, US-392 y US-393), la aplicación lee las conversaciones, inserta conversaciones, mensajes y lecturas por columnas
+-- exactas, y actualiza solo hasta qué mensaje leyó una cuenta, sin DELETE. En una base anterior a V1_26 las tablas no existen y las
+-- órdenes no corren.
+SELECT orden FROM (VALUES
+    (format('GRANT SELECT ON acceso.conversacion, acceso.mensaje, acceso.conversacion_lectura TO %I', :'rol_app')),
+    (format('GRANT INSERT (periodo_id, asignatura_id, profesor_id) ON acceso.conversacion TO %I', :'rol_app')),
+    (format('GRANT INSERT (conversacion_id, autor_id, lado, texto, clave_envio) ON acceso.mensaje TO %I', :'rol_app')),
+    (format('GRANT INSERT (conversacion_id, usuario_id, hasta_mensaje_id), UPDATE (hasta_mensaje_id) '
+            'ON acceso.conversacion_lectura TO %I', :'rol_app'))
+) AS t (orden)
+WHERE to_regclass('acceso.mensaje') IS NOT NULL \gexec
+
 -- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
 -- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
 SELECT format('GRANT EXECUTE ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) TO %I', :'rol_app')
@@ -247,6 +262,8 @@ DECLARE
     v_desc   boolean := to_regclass('abet.descarga') IS NOT NULL;
     -- Desde V1_25, las tres tablas de los avisos suman SELECT, INSERT y UPDATE por columnas, solo en una base que las tiene.
     v_avis   boolean := to_regclass('abet.recordatorio') IS NOT NULL;
+    -- Desde V1_26, las tres tablas de los mensajes suman SELECT, INSERT por columnas y un UPDATE, solo en una base que las tiene.
+    v_mens   boolean := to_regclass('acceso.mensaje') IS NOT NULL;
     -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
     v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
@@ -329,8 +346,15 @@ BEGIN
                                         || 'abet.revision_trabajos_pieza.plantilla_id,abet.revision_trabajos_pieza.orden,'
                                         || 'abet.revision_trabajos_pieza.cuenta,' ELSE '' END)
                                 || 'acceso.codigo_acceso.usuario_id,acceso.codigo_acceso.hash_codigo,'
-                                || 'acceso.intento_fallido.hash_cuenta,acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
-        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido, las de codigo_acceso y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23, del registro de descargas de V1_24 y de los avisos de V1_25 (%)', v_rol, v_texto;
+                                || (CASE WHEN v_mens THEN 'acceso.conversacion.periodo_id,acceso.conversacion.asignatura_id,'
+                                        || 'acceso.conversacion.profesor_id,acceso.conversacion_lectura.conversacion_id,'
+                                        || 'acceso.conversacion_lectura.usuario_id,'
+                                        || 'acceso.conversacion_lectura.hasta_mensaje_id,' ELSE '' END)
+                                || 'acceso.intento_fallido.hash_cuenta,'
+                                || (CASE WHEN v_mens THEN 'acceso.mensaje.conversacion_id,acceso.mensaje.autor_id,acceso.mensaje.lado,'
+                                        || 'acceso.mensaje.texto,acceso.mensaje.clave_envio,' ELSE '' END)
+                                || 'acceso.sesion.usuario_id,acceso.sesion.hash_token' THEN
+        RAISE EXCEPTION 'El rol % inserta otras columnas que usuario_id y hash_token de sesion, hash_cuenta de intento_fallido, las de codigo_acceso y las de los borradores de V1_15 y V1_19, de las revisiones de V1_23, del registro de descargas de V1_24, de los avisos de V1_25 y de los mensajes de V1_26 (%)', v_rol, v_texto;
     END IF;
     SELECT string_agg(n.nspname || '.' || c.relname || '.' || a.attname, ',' ORDER BY n.nspname, c.relname, a.attnum)
       INTO v_texto
@@ -354,8 +378,10 @@ BEGIN
                                 || (CASE WHEN v_r18c THEN 'abet.r18_borrador_pi.categorias_causa,'
                                         || 'abet.r18_borrador_pi.categorias_accion,' ELSE '' END)
                                 || (CASE WHEN v_avis THEN 'abet.recordatorio_destinatario.leido_en,' ELSE '' END)
-                                || 'acceso.codigo_acceso.intentos,acceso.codigo_acceso.usado_en,acceso.sesion.expira_en' THEN
-        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión, los intentos y el uso del código, las de los borradores de V1_15 y V1_19 y las de los avisos de V1_25 (%)', v_rol, v_texto;
+                                || 'acceso.codigo_acceso.intentos,acceso.codigo_acceso.usado_en,'
+                                || (CASE WHEN v_mens THEN 'acceso.conversacion_lectura.hasta_mensaje_id,' ELSE '' END)
+                                || 'acceso.sesion.expira_en' THEN
+        RAISE EXCEPTION 'El rol % actualiza otras columnas que el estado y los conteos de la carga, el vencimiento de la sesión, los intentos y el uso del código, las de los borradores de V1_15 y V1_19, las de los avisos de V1_25 y la lectura de una conversación de V1_26 (%)', v_rol, v_texto;
     END IF;
     IF v_clasif AND NOT has_function_privilege(v_rol, 'abet.categorias_canonicas(text[])', 'EXECUTE') THEN
         RAISE EXCEPTION 'El rol % no ejecuta categorias_canonicas y fallaría en cada INSERT y UPDATE del análisis (V1_17)', v_rol;
@@ -413,6 +439,11 @@ BEGIN
                    OR NOT has_table_privilege(v_rol, 'abet.recordatorio_destinatario', 'SELECT')
                    OR NOT has_table_privilege(v_rol, 'abet.fecha_limite_carrera', 'SELECT')) THEN
         RAISE EXCEPTION 'El rol % no lee las tres tablas de los avisos (V1_25)', v_rol;
+    END IF;
+    IF v_mens AND (NOT has_table_privilege(v_rol, 'acceso.conversacion', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'acceso.mensaje', 'SELECT')
+                   OR NOT has_table_privilege(v_rol, 'acceso.conversacion_lectura', 'SELECT')) THEN
+        RAISE EXCEPTION 'El rol % no lee las tres tablas de los mensajes (V1_26)', v_rol;
     END IF;
     IF NOT has_table_privilege(v_rol, 'abet.v_r17_por_pi', 'SELECT')
        OR NOT has_table_privilege(v_rol, 'abet.v_tabla_maestra_pi', 'SELECT')

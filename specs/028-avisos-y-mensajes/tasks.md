@@ -49,7 +49,7 @@
 
 ### Base y Back
 
-- [ ] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398]
+- [x] T983 [Back] V1_26 con sus índices, las listas exactas de `crear_rol_app.sql` y Q30 en los mismos tres archivos que Q29, con el caso de un relevo que deja 0 filas [US-392] [US-398] · 2026-12-24
 - [ ] T984 [Back] `parte_de_la_conversacion()` y las rutas 39, 40 y 42, con todos los 403, el docente retirado sin conversación y el curso sin coordinación [US-392] [US-396] [US-397]
 - [ ] T985 [Back] Ruta 41, con el rechazo sin eco, la tabla de casos del texto, la clave de envío, los dos bloqueos, los 409 y el 429 [US-393] [US-395] [US-397]
 - [ ] T986 [Back] La prueba del respaldo con las tablas de V1_26 y dos mensajes, y la guía de restauración con los permisos y los mensajes que no vuelven [US-398]

@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: una adición a T981 suma al contrato de los mensajes los textos R28-036 a R28-044, los 422 y el orden de los 409 que faltaban, `periodo` opcional solo en la ruta 39 y la condición de FR-383 para un Back sin chat, por decisión del Gerente ABET (ABET-18).
+- **Último cambio**: T983 agrega `V1_26__mensajes.sql` con las tres tablas de los mensajes, sus permisos en `crear_rol_app.sql` y la consulta de control Q30 (ABET-18). La migración queda como archivo y no se aplica en Neon.
 - **En curso**: la entrega 2 de la spec 028 en el Back, con T981 y T983 en `feat/028-mensajes`. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T983, V1_26 con sus permisos y Q30, y después las rutas 39 a 42 (T984 a T987). T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Siguiente paso**: las rutas 39 a 42 con sus pruebas (T984 a T987), después de la revisión del PR Back #229. T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 13:49 (Lima) · feat/028-mensajes · T983, V1_26, permisos y Q30 de los mensajes
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `db/migration/V1_26__mensajes.sql` crea `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. `crear_rol_app.sql` da SELECT, INSERT por columnas y UPDATE solo de `hasta_mensaje_id`, y comprueba las listas exactas. Q30 entra en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`. `tests/test_mensajes_base_028.py` es nuevo, y las pruebas que cuentan consultas o tablas esperan Q30 y V1_26.
+- Por qué: T983 de la spec 028 (US-392, US-398, FR-372, FR-377 y FR-380, ABET-18).
+- Lo que debe hacer, cómo se probó: la suite completa en seis partes da 6497 passed y 11 skipped, con una prueba repetida aparte. `test_la_regla_nueva_no_da_falsos_positivos_en_el_contenido_actual` falla en la primera corrida porque la copia del Front no es un repositorio git, y pasa con un clon de `develop` (`3ed11db`). `db/pruebas/correr_pruebas.sh` termina en «todo pasó» sobre un clúster desechable. `tests/test_mensajes_base_028.py` da 49 passed.
+- Lo que no debe hacer, cómo se probó: la base rechaza un texto vacío, de solo blancos, de 1001 caracteres, con un carácter de control, con 8 cifras seguidas o con forma de correo, una clave repetida por el mismo autor y una lectura con un mensaje de otra conversación. `abet_app` no edita ni borra mensajes, y los roles de los reportes no los leen. Un relevo de la coordinación y del docente deja Q30 en 0, y cada mensaje dañado a propósito da una fila sin el texto. Las 49 pruebas de `tests/test_mensajes_base_028.py` fallan antes de la migración.
+- Correcciones: A04 de `pruebas.sql` cuenta las tablas de `acceso` y suma las tres nuevas. Las pruebas del respaldo de T978 creaban tablas inventadas con esos nombres, y ahora usan las de V1_26 o las quitan en su base desechable.
+- Cómo se reporta: PR Back #229, en borrador, con el check `pruebas`.
+- Pendiente y siguiente paso: T984 a T987. V1_26 y sus permisos se aplican en Neon solo con el permiso de Jefferson, y la prueba ampliada del respaldo es T986.
 
 ### 2026-12-24 13:48 (Lima) · feat/028-mensajes · Adición a T981, textos y reglas del chat que faltaban
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.

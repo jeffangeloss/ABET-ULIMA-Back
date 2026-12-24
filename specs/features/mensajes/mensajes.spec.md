@@ -108,3 +108,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 ## Verification
 
 La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. Las corridas de las rutas se suman con T984 a T987, y la parte del Front y el humo con T994.
+
+```text
+- 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_mensajes_base_028.py (49 passed) y bash db/pruebas/correr_pruebas.sh (todo pasó, con Q30 en 0 y sus filas dañadas a propósito) · tests/test_mensajes_base_028.py y db/pruebas/pruebas.sql · BR-MENSAJES-05 y BR-MENSAJES-08 en lo que guarda la base, y la clave de envío única por autor de BR-MENSAJES-04 (T983)
+```

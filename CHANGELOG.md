@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
+- Las tablas de los mensajes de la spec 028 (entrega 2, ABET-18, T983). La migración `V1_26__mensajes.sql` crea las conversaciones, sus mensajes de solo texto y hasta dónde leyó cada cuenta, y la base rechaza un texto con un código o un correo. La consulta de control Q30 los vigila. Ninguna ruta las usa todavía, y la migración con los permisos de `abet_app` se aplica en Neon antes de publicar el código que las use.
 - El contrato de los mensajes de la spec 028 (entrega 2, ABET-18, T981), con BR-MENSAJES, sus textos, los campos, los 422 y el orden de los 409 de las rutas 39 a 42 que faltaban, los textos R28-036 a R28-044, la condición de FR-383 para un Back sin chat y la regla de P7 para una cuenta con carrera y curso, que conserva los dos permisos y ve la vista del curso en los cursos que coordina. No cambia el sistema.
 - La auditoría de la entrega 1 de la spec 028 (`specs/028-avisos-y-mensajes/audit.md`), la «Verification» de BR-AVISOS con las corridas del Front y del humo, T970 a T975 marcadas en `tasks.md` y la enmienda del 2026-12-24 de FR-371 con las cuatro decisiones de P7 del Gerente ABET (ABET-17, T975).
 - La spec 028 «Avisos y mensajes» queda aprobada el 2026-12-24, con 15 historias en dos entregas, sus escenarios, su plan y sus tareas. Con las respuestas de Jefferson de ese día, la carrera fija una sola fecha límite para todos (D-132) y los mensajes se publican solo cuando él lo pida (D-131). No cambia el sistema (ABET-17 y ABET-18).

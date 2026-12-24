@@ -655,6 +655,9 @@ def _mensaje_final(ctx: Escenario, mensaje: str) -> None:
     # Desde V1_25 (spec 028, T964) una base que la trae corre también Q29 y su cierre nombra «Q26 a Q29».
     if any(linea.startswith("Q29.") for linea in lineas):
         mensaje = mensaje.replace("Q26 a Q28", "Q26 a Q29")
+    # Desde V1_26 (spec 028, T983) una base que la trae corre también Q30 y su cierre nombra «Q26 a Q30».
+    if any(linea.startswith("Q30.") for linea in lineas):
+        mensaje = mensaje.replace("Q26 a Q29", "Q26 a Q30")
     assert resultados == [mensaje], (resultados, corrida.stderr[-500:])
 
 
@@ -708,7 +711,7 @@ def _lista_de_ceros(ctx: Escenario) -> None:
     lista = pruebas.split("CREATE TEMP TABLE control_cero", 1)[1].split("CREATE TEMP TABLE control_informativo", 1)[0]
     nombres = re.findall(r"^\('(Q[0-9]{2})', '", lista, flags=re.M)
     assert "Q24" in nombres and "Q25" not in nombres, nombres
-    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27, 28, 29)], nombres
+    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27, 28, 29, 30)], nombres
     controles = ctx.extras["controles"]
     assert re.sub(r"\s+", " ", _consulta_de_control("Q24")) in re.sub(r"\s+", " ", pruebas)
     assert "\\set q24 :ROW_COUNT" in controles and "\\set q25" not in controles
@@ -813,12 +816,28 @@ def test_el_respaldo_con_v1_18_sin_la_tabla_se_detiene(ctx: Escenario, tmp_path:
 
 
 # Spec 028 (T978, FR-384 y US-391). El respaldo que excluye las tres tablas de mensajes se publica con la entrega 1, antes de que V1_26
-# las cree. Las tablas de estas pruebas son inventadas y mínimas, porque la migración de la entrega 2 todavía no existe.
+# las cree. Las pruebas usan las tablas de V1_26 y las borran donde la base debe ser anterior o estar incompleta.
 MENSAJES = ("conversacion", "mensaje", "conversacion_lectura")
+
+
+def _una_conversacion_leida(ctx: Escenario) -> None:
+    ctx.api.dueno.execute("""
+        WITH u AS (INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('docente.respaldo@example.invalid', 'PROFESOR')
+                   RETURNING usuario_id)
+        INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id)
+        SELECT (SELECT min(periodo_id) FROM abet.periodo), (SELECT min(asignatura_id) FROM abet.asignatura), usuario_id FROM u""")
+    ctx.api.dueno.execute("""
+        INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+        SELECT conversacion_id, profesor_id, 'PROFESOR', 'inventado', gen_random_uuid() FROM acceso.conversacion""")
+    ctx.api.dueno.execute("""
+        INSERT INTO acceso.conversacion_lectura SELECT conversacion_id, autor_id, mensaje_id FROM acceso.mensaje""")
+    for tabla in MENSAJES:
+        assert ctx.api.uno(f"SELECT count(*) FROM acceso.{tabla}") == 1
 
 
 def test_el_respaldo_anterior_a_v1_26_nombra_las_tres_tablas_que_no_exige(ctx: Escenario, tmp_path: Path) -> None:
     E.preparar(ctx)
+    ctx.api.dueno.execute("DROP TABLE acceso.conversacion_lectura, acceso.mensaje, acceso.conversacion")
     _historial_de_flyway(ctx, "1.18")
     corrida = _respaldar(ctx, tmp_path / "respaldos")
     assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
@@ -831,9 +850,7 @@ def test_el_respaldo_anterior_a_v1_26_nombra_las_tres_tablas_que_no_exige(ctx: E
 def test_el_respaldo_con_v1_26_lleva_la_definicion_de_los_mensajes_sin_sus_datos(ctx: Escenario, tmp_path: Path) -> None:
     E.preparar(ctx)
     _historial_de_flyway(ctx, "1.26")
-    for tabla in MENSAJES:
-        ctx.api.dueno.execute(f"CREATE TABLE acceso.{tabla} (texto text)")
-        ctx.api.dueno.execute(f"INSERT INTO acceso.{tabla} VALUES ('inventado')")
+    _una_conversacion_leida(ctx)
     corrida = _respaldar(ctx, tmp_path / "respaldos")
     assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
     for tabla in MENSAJES:
@@ -844,9 +861,7 @@ def test_el_respaldo_con_v1_26_lleva_la_definicion_de_los_mensajes_sin_sus_datos
 def test_el_respaldo_con_v1_26_sin_una_de_sus_tablas_se_detiene(ctx: Escenario, tmp_path: Path, ausente: str) -> None:
     E.preparar(ctx)
     _historial_de_flyway(ctx, "1.26")
-    for tabla in MENSAJES:
-        if tabla != ausente:
-            ctx.api.dueno.execute(f"CREATE TABLE acceso.{tabla} (texto text)")
+    ctx.api.dueno.execute(f"DROP TABLE acceso.{ausente} CASCADE")
     corrida = _respaldar(ctx, tmp_path / "respaldos")
     assert corrida.returncode == 1 and f"El respaldo no trae la tabla acceso.{ausente};" in corrida.stderr
     assert list((tmp_path / "respaldos").glob("*.gpg")) == []

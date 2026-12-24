@@ -1336,6 +1336,8 @@ def _cero_filas(caso: Caso) -> None:
 
 @given("una base inventada sin las tablas de mensajes de la entrega 2")
 def _sin_mensajes(caso: Caso) -> None:
+    # La base desechable del escenario trae ya V1_26, y sin sus tres tablas queda como la de la entrega 1.
+    caso.dueno.execute("DROP TABLE acceso.conversacion_lectura, acceso.mensaje, acceso.conversacion")
     assert caso.api.uno("SELECT to_regclass('acceso.conversacion') IS NULL AND to_regclass('acceso.mensaje') IS NULL"
                         " AND to_regclass('acceso.conversacion_lectura') IS NULL") is True
 
