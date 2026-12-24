@@ -60,7 +60,7 @@ T964 comprueba en PostgreSQL 18 que la expresión del día sirve para el índice
 | Tabla | Columnas | Claves, reglas e índices |
 | --- | --- | --- |
 | `conversacion` | `conversacion_id`, `periodo_id`, `asignatura_id`, `profesor_id`, `creada_en` | Única por periodo, asignatura y profesor, con sus tres foráneas |
-| `mensaje` | `mensaje_id`, `conversacion_id`, `autor_id`, `lado`, `texto`, `clave_envio`, `enviado_en` | Foráneas a la conversación y a la cuenta. `lado` es PROFESOR o COORDINACION. CHECK del texto según la tabla de casos. Única por `autor_id` y `clave_envio`, y por `conversacion_id` y `mensaje_id`, que también sirve para leer el hilo. Índice por `autor_id` y `enviado_en` para el cupo |
+| `mensaje` | `mensaje_id`, `conversacion_id`, `autor_id`, `lado`, `texto`, `clave_envio`, `enviado_en` | Foráneas a la conversación y a la cuenta. `lado` es PROFESOR o COORDINACION. CHECK del texto según la tabla de casos. `clave_envio` es de tipo `uuid`. Única por `autor_id` y `clave_envio`, y por `conversacion_id` y `mensaje_id`, que también sirve para leer el hilo. Índice por `autor_id` y `enviado_en` para el cupo |
 | `conversacion_lectura` | `conversacion_id`, `usuario_id`, `hasta_mensaje_id` | Clave por las dos primeras. Foránea compuesta de `conversacion_id` y `hasta_mensaje_id` a `mensaje`, que impide marcar con un mensaje de otro hilo |
 
 ### Permisos
@@ -114,9 +114,9 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 | 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`, o `null`) | 403, 422 |
 | 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` (`seccion_id`, `destinatarios`) y `omitidas[]` (`seccion_id`, `motivo`), las dos por número de sección | 403, 422, 409 |
 | 38 `PUT /api/fecha-limite` y `GET /api/fecha-limite` | Coordinación de la carrera | Consulta `periodo`, `carrera`, y en el `PUT` cuerpo `fecha` o `null` | 200 en los dos, solo `{"fecha_limite": {...}}` o `{"fecha_limite": null}`, con la forma de la 36 | 403, 422 y, en el `PUT`, 409 |
-| 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`) | 422 |
+| 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`), con los tipos y el orden de las notas | 422 |
 | 40 `GET /api/conversaciones/mensajes` | Las dos partes | Consulta `periodo`, `asignatura`, `profesor` solo de la coordinación, y `desde` o `antes`, no los dos | 200 `mensajes[]` (`mensaje_id`, `lado`, `texto`, `enviado_en`), `hay_mas` y `puede_escribir` | 422, 403 |
-| 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje, 200 en un reintento idéntico | 422, 403, 409, 429 |
+| 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje y 200 en un reintento idéntico, con el mismo objeto `mensaje_id`, `lado`, `texto` y `enviado_en` | 422, 403, 409, 429 |
 | 42 `POST /api/conversaciones/lectura` | Las dos partes | La misma consulta y cuerpo `hasta` | 204 | 422, 403 |
 
 Notas.
@@ -126,6 +126,11 @@ Notas.
 - `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número, y va solo en `detail`, sin otra clave.
 - Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una `carrera` ausente o mal formada da 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.», el texto que ya usa la ruta 28. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas.
+- Los cuatro puntos que siguen son decisión del Gerente ABET del 2026-12-24, porque la spec no los fijaba.
+  - `clave_envio` es un UUID canónico de 36 caracteres. Lo genera el Front con `crypto.randomUUID()`, uno por mensaje, y lo repite solo al reintentar ese mismo mensaje. No sale en ninguna respuesta ni línea del registro. Si falta o está mal formada, la ruta 41 responde el 422 genérico, «La petición no tiene la forma esperada.». PostgreSQL acepta otras escrituras de un UUID, así que la forma canónica la exige la ruta.
+  - En la ruta 39, `secciones` es la lista de `numero` como texto (`["901", "903"]`), ascendente, y vacía si el docente ya no dicta el curso. `profesor` es entero y `docente` es el nombre como texto o `null`. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` sin mensajes, y `sin_leer` es un entero desde 0.
+  - La ruta 39 ordena por asignatura, después por la menor de sus secciones, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. El orden no cambia al llegar un mensaje.
+  - El 201 de la ruta 41 y el 200 de su reintento traen el mismo objeto, con las claves de un elemento de `mensajes[]` de la ruta 40, que son `mensaje_id`, `lado`, `texto` y `enviado_en`. El `texto` va ya normalizado.
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
 - Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.

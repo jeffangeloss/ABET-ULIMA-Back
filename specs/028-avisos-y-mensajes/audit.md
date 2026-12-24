@@ -127,7 +127,7 @@ Los 52 escenarios del Back quedan enlazados en `tests/aceptacion/pasos/test_avis
 
 ## Defecto corregido
 
-**D-1 · media a baja · Front, corregido y comprobado sobre `3d12c59`.** Las rutas 36 a 38 se pedían con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no llevaba al ingreso. Al enviar un recordatorio con la sesión vencida, P7 decía «No pudimos cargar el avance del curso 999003.» con un reintento que repetía el 401, y el `PUT` de la fecha decía «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. Frontend ABET lo corrige en el PR #210 del Front, sobre `dda1163`, y quita `avisar:false` de las cuatro llamadas. Con esa punta, el escenario `3e` del humo pasa sin `test.fail` y exige el ingreso, y el 401 de la fecha lleva también al ingreso. La corrección llega a `develop` con el PR #210 del Front, que todavía no está fusionado.
+**D-1 · media a baja · Front, corregido y comprobado sobre `3d12c59`.** Las rutas 36 a 38 se pedían con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no llevaba al ingreso. Al enviar un recordatorio con la sesión vencida, P7 decía «No pudimos cargar el avance del curso 999003.» con un reintento que repetía el 401, y el `PUT` de la fecha decía «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. Frontend ABET lo corrige en el PR #210 del Front, sobre `dda1163`, y quita `avisar:false` de las cuatro llamadas. Con esa punta, el escenario `3e` del humo pasa sin `test.fail` y exige el ingreso, y el 401 de la fecha lleva también al ingreso. La corrección está en `develop` del Front desde el 2026-12-24, con la fusión del PR #210 en `2761695`.
 
 ## Observaciones por diseño
 
@@ -137,9 +137,9 @@ Los 52 escenarios del Back quedan enlazados en `tests/aceptacion/pasos/test_avis
 
 ## Contradicciones halladas
 
-Se anotan y no se resuelven aquí.
+La auditoría las anota sin resolverlas. El Gerente ABET cierra la primera el 2026-12-24 (T981), y la segunda la recoge la enmienda de FR-371 de T975.
 
-1. La spec dice que la coordinación de la carrera no envía recordatorios (Q de `spec.md` sobre quién puede enviarlos) y que su vista «no trae recordatorios» (FR-371). El escenario «La carrera ve P7 sin los controles del recordatorio» (`recordar_desde_p7.feature`) lo prueba con `direccion.amb`, que no coordina ningún curso. El Front construye otra cosa para una cuenta con filas de carrera y de curso, por decisión del Gerente ABET del 2026-12-24 (`design-system/abet-ulima/pages/avisos.md`): conserva los dos permisos y ve, en los cursos de `coordina_en_periodo_vigente`, la vista del curso con el envío. El humo la verifica con `direccion.doble` (escenario 4a), pero ningún escenario ni FR de la spec lo dice.
+1. La spec dice que la coordinación de la carrera no envía recordatorios (Q de `spec.md` sobre quién puede enviarlos) y que su vista «no trae recordatorios» (FR-371). El escenario «La carrera ve P7 sin los controles del recordatorio» (`recordar_desde_p7.feature`) lo prueba con `direccion.amb`, que no coordina ningún curso. El Front construye otra cosa para una cuenta con filas de carrera y de curso, por decisión del Gerente ABET del 2026-12-24 (`design-system/abet-ulima/pages/avisos.md`): conserva los dos permisos y ve, en los cursos de `coordina_en_periodo_vigente`, la vista del curso con el envío. El humo la verifica con `direccion.doble` (escenario 4a), pero ningún escenario ni FR de la spec lo dice. **Cerrada el 2026-12-24 por decisión del Gerente ABET**, con la segunda enmienda de FR-371. La regla de que la carrera no envía recordatorios vale para los cursos que la cuenta no coordina. Una cuenta con carrera y curso conserva los dos permisos y ve la vista del curso en los cursos que coordina. El escenario no cambia, porque `direccion.amb` no coordina ningún curso.
 2. FR-371 no dice qué hace P7 en un periodo que no es el vigente, donde las rutas 37 y 38 responden 409 (FR-361). El Front lo resuelve sin botones de envío ni de fecha, y la enmienda de FR-371 lo recoge.
 
 ## No verificado
@@ -147,7 +147,7 @@ Se anotan y no se resuelven aquí.
 - Neon real: V1_25 no está aplicada (T976 es de Jefferson) y ningún humo corre contra Neon, Preview ni Production.
 - Contraseñas de cuentas reales: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - Safari y Firefox: el humo corre solo en Chromium.
-- La corrección de D-1 está probada sobre `3d12c59`, en la rama del PR #210, y no sobre `develop`.
+- La corrección de D-1 está probada sobre `3d12c59`. El humo no se repite sobre `2761695`, la fusión del PR #210 en `develop`, cuyo árbol es idéntico al de `3d12c59`.
 - Mutaciones sobre `fd42166` o `develop`: el muestreo de T972 es de `502045c`, y que las cinco pruebas nuevas atrapen M06, M08, M09, M11 y M18 no está comprobado.
-- Los 2 escenarios de `@playwright` los cubre el humo, que vive en la rama `test/028-humo-avisos` del Front (PR #210) y todavía no está en `develop`.
+- Los 2 escenarios de `@playwright` los cubre el humo, que está en `develop` del Front desde la fusión del PR #210 y que la CI no corre (`HUMO_028=1`).
 - La estética de los avisos queda en la revisión de UX/UI ABET.

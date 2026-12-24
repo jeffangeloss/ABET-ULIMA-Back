@@ -13,12 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **T975**: la rama `docs/028-cierre-entrega-1` cierra la entrega 1 con su `audit.md`, solo documentos.
-- **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
+- **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: `GET /api/fecha-limite` lee la fecha y el día en una sola transacción de solo lectura, y la ruta 35 tiene la prueba de su hora de lectura (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T969 hechas en `feat/028-avisos`. QA ABET revisa `21e5293` sin hallar defectos que bloqueen, y el PR Back #227 queda listo para fusionar cuando `pruebas` termine en verde. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: la fusión del PR Back #227 y las tareas T970 a T975 del Front y del cierre. V1_25 y los permisos de `crear_rol_app.sql` se aplican en Neon antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T981 deja escrito el contrato de la entrega 2 de la spec 028 en el Back, con BR-MENSAJES-01 a BR-MENSAJES-09, los textos R28 que faltaban, las enmiendas de FR-282, SC-158, FR-371 y BR-RESULTADOS-18, y cuatro campos del chat que decide el Gerente ABET (ABET-18).
+- **En curso**: la entrega 2 de la spec 028 en el Back, con T981 y T983 en `feat/028-mensajes`. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T983, V1_26 con sus permisos y Q30, y después las rutas 39 a 42 (T984 a T987). T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -37,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 13:25 (Lima) · feat/028-mensajes · T981, contrato de los mensajes en el Back
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `specs/features/mensajes/mensajes.spec.md` (nuevo, BR-MENSAJES-01 a BR-MENSAJES-09), 12 textos en `specs/020-textos-sin-ia/textos.md`, el cambio fechado de BR-RESULTADOS-18, la segunda enmienda de FR-282 y SC-158 en la spec 025 y las nueve reglas en `cumplimiento.md`. En la spec 028, `plan.md` suma los cuatro campos del chat (`clave_envio` como `uuid`, los tipos y el orden de la ruta 39 y el objeto del 201 y del 200 de la ruta 41), `spec.md` suma la segunda enmienda de FR-371 y `audit.md` cierra su contradicción 1.
+- Por qué: T981 de la spec 028 (US-392 a US-398, ABET-18) y dos decisiones del Gerente ABET del 2026-12-24.
+- Lo que debe hacer, cómo se probó: `matriz_cumplimiento.py --comprobar` con el Front de `develop` (`2761695`) da 0 huecos, y cada escenario que nombra BR-MENSAJES existe en su `.feature`. `test_lectura_gherkin_es.py` y `test_frases_retiradas.py` dan 1062 passed y 1 skipped.
+- Lo que no debe hacer, cómo se probó: la misma matriz falla con la spec nueva antes de regenerar `cumplimiento.md`. Ningún `.feature` cambia, tampoco «La carrera ve P7 sin los controles del recordatorio».
+- Correcciones: el «Punto actual» seguía en la entrega 1. La entrada «T975, el audit.md de la entrega 1 y su cierre documental» de este día dice que el PR #210 del Front está sin fusionar, y desde las 13:18 está en `develop` (`2761695`), con un árbol idéntico al de `3d12c59`. T963 queda marcada, porque el PR Front #208 trae la conciliación con la maqueta (sección 8 de `avisos.md`), la tarjeta de la fecha de la carrera, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y las rutas 34 a 38 en la sección 26 del contrato.
+- Cómo se reporta: el PR en borrador de `feat/028-mensajes` hacia `develop`, y T982 lleva la parte del Front.
+- Pendiente y siguiente paso: T983.
 
 ### 2026-12-24 18:30 (Lima) · docs/028-cierre-entrega-1 · T975, el audit.md de la entrega 1 y su cierre documental
 - Quién: QA ABET, solo documentos y sin cambios de código ni de base, a pedido del Gerente ABET.
