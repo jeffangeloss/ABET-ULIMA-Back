@@ -37,6 +37,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 16:55 (Lima) · feat/028-mensajes · Auditoría, humo y costo local de la entrega 2 (ABET-18, T988, T989 local y T994)
+
+- Quién: QA ABET, con una segunda lectura de OpenCode (`deepseek-v4.1-flash-free`, no Claude) y dos ayudantes de Claude por API que midieron el costo y armaron la tabla.
+- Qué cambió: `specs/028-avisos-y-mensajes/audit.md` (apartado de la entrega 2), `tasks.md` (T988, T990 a T994 marcadas y T989 con su parte local), «Verification» de `specs/features/mensajes/mensajes.spec.md`, `CHANGELOG.md` y este registro. Ningún archivo de `app/`, `db/` ni `src/`.
+- Por qué: decidir si la entrega 2 entra a `develop`. Ver el veredicto en `audit.md`.
+- Lo que debe hacer, cómo se probó: el humo del Front con el Back real (12 aprobadas), el Back sin mensajes (6), `humo_028` (31) y `humo_025` (22) completos, 230 pruebas del Back y 285 de Vitest. Permisos y envíos a la vez repetidos con la API real.
+- Lo que no debe hacer, cómo se probó: D-1 (texto de solo caracteres invisibles, se guarda) y D-2 (`enviado_en` con `now()`), sin corregir aquí.
+- Pendiente y siguiente paso: reparto de D-1 y D-2 al Back y de la propuesta de `PAREJAS`; T989 en `develop` con Neon y T995 de Jefferson. El registro de Neon con una fila rechazada no se comprobó.
+
 ### 2026-12-24 14:54 (Lima) · feat/028-mensajes · T987, los sin leer en la ruta 34 y los escenarios del chat
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.
 - Qué cambió: la ruta 34 da `conversaciones_sin_leer` y lo suma a `sin_leer`, con la misma consulta de la ruta 39. La hora de Lima de las respuestas pasa a `abet_carga/avisos.py`. `tests/aceptacion/pasos/test_mensajes_028_feature.py` trae los pasos de seis `.feature`.
