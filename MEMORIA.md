@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
+- **T975**: la rama `docs/028-cierre-entrega-1` cierra la entrega 1 con su `audit.md`, solo documentos.
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
 - **Último cambio**: `GET /api/fecha-limite` lee la fecha y el día en una sola transacción de solo lectura, y la ruta 35 tiene la prueba de su hora de lectura (ABET-17).
@@ -36,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 18:30 (Lima) · docs/028-cierre-entrega-1 · T975, el audit.md de la entrega 1 y su cierre documental
+- Quién: QA ABET, solo documentos y sin cambios de código ni de base, a pedido del Gerente ABET.
+- Qué cambió: `specs/028-avisos-y-mensajes/audit.md` nuevo, con los 102 escenarios de la entrega 1 cruzados con su prueba. La «Verification» de `specs/features/avisos/avisos.spec.md` suma las corridas del Front y del humo. `tasks.md` marca T970 a T975. `spec.md` suma la enmienda del 2026-12-24 de FR-371 con las cuatro decisiones de P7 del Gerente ABET.
+- Por qué: T975 de la spec 028 (US-384 a US-391, ABET-17).
+- Lo que debe hacer, cómo se probó: Back 5ecd190, 225 passed con `test_avisos_028_feature.py`, `test_api_avisos_028.py`, `test_rutas_protegidas.py` y `test_permisos.py`. Front b516cec, 408 passed con `tests/spec028` y `tests/spec025`. `matriz_cumplimiento.py --comprobar` da 0 huecos antes y después.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/`, de `db/` ni de `tests/` cambia, y no hay capturas ni datos reales.
+- Correcciones: ninguna.
+- Cómo se reporta: PR Back #228 con ABET-17 y el informe al Gerente ABET. D-1 queda corregido y comprobado sobre `3d12c59` (PR #210 del Front, sin fusionar), con el humo en 31 passed.
+- Pendiente y siguiente paso: la fusión del PR, T963 y T976. Dos contradicciones para el Gerente ABET (la cuenta con carrera y curso frente a FR-371 y el escenario «La carrera ve P7 sin los controles del recordatorio», y FR-371 sin el periodo no vigente) y lo no verificado (Neon real, contraseñas reales, Safari y Firefox, mutaciones sobre `fd42166`) constan en `audit.md`.
 
 ### 2026-12-24 10:29 (Lima) · feat/028-avisos · La lectura de la ruta 38 en una sola instantánea y la prueba de la hora de lectura
 - Quién: worker de Backend ABET (Claude Code), trabajo individual, con los hallazgos D1 y H1 de la revisión de QA ABET.
