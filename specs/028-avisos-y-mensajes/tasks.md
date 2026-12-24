@@ -28,15 +28,15 @@
 
 ### Front
 
-- [ ] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384]
-- [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la línea de lo vencido, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
-- [ ] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite a la vista para la coordinación del curso, y la tarjeta de la fecha con su formulario por cada carrera para la de la carrera [US-388] [US-389]
-- [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390]
+- [x] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384] · 2026-12-24 · [PR #209 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/209)
+- [x] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la línea de lo vencido, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390] · 2026-12-24 · [PR #209 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/209)
+- [x] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite a la vista para la coordinación del curso, y la tarjeta de la fecha con su formulario por cada carrera para la de la carrera [US-388] [US-389] · 2026-12-24 · [PR #209 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/209)
+- [x] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390] · 2026-12-24 · [PR #209 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/209)
 
 ### Humo y cierre
 
-- [ ] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391]
-- [ ] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS
+- [x] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391] · 2026-12-24 · humo de la rama `test/028-humo-avisos` del Front, con D-1 abierto y en corrección en el Front. El humo prueba con la API real lo que la pantalla muestra (otra cuenta en la misma pestaña, 401, 409 y 500), y los 403 de las rutas 34 a 38 salen de las pruebas del Back, ver `audit.md`
+- [x] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS · 2026-12-24 · PR PRNUM del Back
 - [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
 
 ## Entrega 2 · Mensajes (ABET-18)

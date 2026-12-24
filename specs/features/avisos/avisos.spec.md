@@ -96,9 +96,11 @@ Esta spec viva fija qué entregan las rutas 34 a 38 de `docs/03-api/contrato.md`
 
 ## Verification
 
-La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. La parte del Front se suma con T975.
+La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. La parte del Front y el humo se suman con T975.
 
 ```text
+- 2026-12-24 · HUMO_028=1 npx playwright test e2e/humo_028.spec.ts --project=otros sobre api_local.sh --humo-025 del Back 5ecd190 y el vite build del Front en fd42166, a 375x812 y 1100 px (31 passed en 52,2 s, con D-1 como fallo esperado), la misma ruta con el Back 6e9d1c4 sin las rutas 34 a 38 (6 passed) y HUMO_025=1 e2e/humo_025.spec.ts con la enmienda de SC-158, con fecha y recordatorio y sin ellos (22 passed en cada base) · e2e/humo_028.spec.ts y e2e/humo_025.spec.ts del Front, rama test/028-humo-avisos · BR-AVISOS-01 a BR-AVISOS-09 de punta a punta con la API real, el 409, el 500 y el 401 de las rutas 34 a 38, el 404 de un Back sin ellas y que «Mi siguiente paso» no cambia con la fecha ni el recordatorio (T974); queda abierto D-1, un 401 de las rutas 36 a 38 que no lleva al ingreso
+- 2026-12-24 · npx vitest run tests/spec028 tests/spec025 sobre el Front b516cec (408 passed en 37 archivos) y uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_avisos_028_feature.py tests/test_api_avisos_028.py tests/test_rutas_protegidas.py tests/test_permisos.py sobre el Back 5ecd190 (225 passed en 52,8 s) · tests/spec028 del Front y test_avisos_028_feature.py del Back · BR-AVISOS-01 a BR-AVISOS-09 en los 102 escenarios de la entrega 1, auditados en specs/028-avisos-y-mensajes/audit.md (T970 a T973 y T975)
 - 2026-12-24 · uv run --frozen pytest -q tests/aceptacion/pasos/test_avisos_028_feature.py sobre 7783baa con los pasos de esta rama (95 passed en 21,66 s, 52 escenarios del Back), la suite completa en seis partes (6446 passed y 11 skipped) y con ocho daños al código, uno por corrida, que hacen fallar al menos un escenario cada uno · test_avisos_028_feature.py · BR-AVISOS-01 a BR-AVISOS-08 en lo que prueba el Back (T969)
 - 2026-12-24 · uv run --frozen pytest -q tests/test_api_avisos_028.py tests/test_rutas_protegidas.py tests/test_permisos.py sobre 7783baa (128 passed) · test_api_avisos_028.py · BR-AVISOS-01 a BR-AVISOS-08 (T966 a T968)
 ```
