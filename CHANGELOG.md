@@ -7,7 +7,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Añadido
 
 - Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
-- La [spec 026](specs/026-tablero-por-rol/spec.md) suma la regla del filtro de curso para la coordinación con más de un curso en «Resumen del curso» y en «Histórico por profesor» (US-399, ABET-15). Sin curso elegido se ven todos juntos, con un curso elegido las cifras, los profesores y las secciones son de ese curso, y «Ver el R-18 del curso» aparece para ese curso y el periodo a la vista. La construye el Front y la ruta 28 no cambia.
+- La [spec 026](specs/026-tablero-por-rol/spec.md) suma la regla del filtro de curso para la coordinación con más de un curso en «Resumen del curso» y en «Histórico por profesor» (US-399, ABET-15). Sin curso elegido se ven todos juntos, con un curso elegido las cifras, los profesores y las secciones son de ese curso, y «Ver el R-18 del curso» aparece para ese curso y el periodo a la vista. El Front la construyó (PR 205 y PR 206) y la ruta 28 no cambia. Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera, y el texto «sin cargas publicadas» sale solo sin carrera elegida. El mosaico con una sola opción y el histórico sin el botón del R-18 quedan decididos (ABET-15, cierre).
 
 ### Corregido
 
