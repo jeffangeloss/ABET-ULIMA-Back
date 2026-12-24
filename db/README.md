@@ -468,7 +468,21 @@ gpg --decrypt abet_neondb_<fecha>.dump.gpg | pg_restore --no-owner --exit-on-err
 NEON_DB=abet_restaurada flyway validate -environment=neon
 ```
 
-El respaldo no guarda roles ni permisos, así que en la base restaurada se corre después `crear_roles_lectura.sql`. Tampoco guarda la marca de entorno, así que la base restaurada recibe `marcar_entorno.sql` antes de que la API la use. Desde V1_09 se corre además `crear_rol_app.sql` del Back, que repone los permisos del rol de la aplicación. Si la configuración de Flyway no incluye V1_09, como la de `ABET_ULIMA`, `flyway validate` la marca como futura (Future) y pasa igual. La copia trae los usuarios autorizados y sus secciones, pero no sus credenciales, sesiones, intentos fallidos ni códigos de acceso, de modo que cada usuario necesita una contraseña nueva antes de volver a entrar a la aplicación. Las sesiones abiertas antes del respaldo tampoco sirven en la copia.
+El respaldo no guarda roles ni permisos, así que en la base restaurada se corre después `crear_roles_lectura.sql`. Tampoco guarda la marca de entorno, así que la base restaurada recibe `marcar_entorno.sql` antes de que la API la use. Desde V1_09 se corre además `crear_rol_app.sql` del Back, que repone los permisos del rol de la aplicación. Desde V1_18 esa corrida se detiene si antes no se repite el retiro de permisos de abajo, porque el respaldo va sin permisos y PostgreSQL deja que cualquier rol ejecute una función recién restaurada. Si la configuración de Flyway no incluye V1_09, como la de `ABET_ULIMA`, `flyway validate` la marca como futura (Future) y pasa igual. La copia trae los usuarios autorizados y sus secciones, pero no sus credenciales, sesiones, intentos fallidos ni códigos de acceso, de modo que cada usuario necesita una contraseña nueva antes de volver a entrar a la aplicación. Las sesiones abiertas antes del respaldo tampoco sirven en la copia.
+
+```sql
+REVOKE ALL ON FUNCTION acceso.consultar_enlace(text), acceso.activar_cuenta(text, text) FROM PUBLIC;
+```
+
+Los mensajes de la spec 028 tampoco vuelven. `conversacion`, `mensaje` y `conversacion_lectura` llegan con sus reglas y sin ninguna fila, así que cada conversación empieza vacía, y ningún guion los recupera. Un mensaje perdido solo se recupera con el historial de restauración de Neon, que en el plan gratuito guarda 6 horas y sí los trae, por lo que esa vía va primero si el error es reciente. Las tres tablas llegan además sin permisos, y la aplicación responde 500 en las rutas 34 y 39 a 42 hasta que el retiro de permisos y `crear_rol_app.sql` corren. Después, esta consulta debe dar `t`, `f` y `f`.
+
+```sql
+SELECT has_table_privilege('abet_app', 'acceso.mensaje', 'SELECT'),
+       has_table_privilege('abet_lectura', 'acceso.mensaje', 'SELECT'),
+       has_table_privilege('powerbi_lectura', 'acceso.mensaje', 'SELECT');
+```
+
+`tests/aceptacion/pasos/test_privilegios_y_controles_feature.py` prueba estos pasos el 2026-12-24 en un clúster desechable, con dos mensajes inventados en la base de origen (T986). En Neon no se han corrido con los mensajes.
 
 ### Qué está probado
 

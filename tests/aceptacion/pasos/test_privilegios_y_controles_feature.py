@@ -15,6 +15,8 @@ import re
 import secrets
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -760,18 +762,13 @@ def _respaldar(ctx: Escenario, carpeta: Path) -> subprocess.CompletedProcess[str
                           check=False, timeout=600)
 
 
-@then("un respaldo de la base de ensayo con un enlace pendiente restaura la tabla acceso.enlace_activacion con 0 filas")
-def _respaldo_restaura_sin_filas(ctx: Escenario) -> None:
+@contextmanager
+def _restaurada(ctx: Escenario, carpeta: Path) -> Iterator[psycopg.Connection[Any]]:
+    """La base que sale de restaurar el único respaldo de la carpeta, con la orden de db/README.md, que se borra al terminar."""
     base = ctx.api.base
     entorno = ctx.plantillas.base_desechable._entorno()
-    tmp_path = ctx.request.getfixturevalue("tmp_path")
-    assert ctx.uno("SELECT count(*) FROM acceso.enlace_activacion WHERE usado_en IS NULL AND anulado_en IS NULL") >= 1
-    _historial_de_flyway(ctx, "1.18")
-    corrida = _respaldar(ctx, tmp_path / "respaldos")
-    assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
-    assert "ok acceso.enlace_activacion llega con su definición y sin datos" in corrida.stdout.splitlines()
-    cifrado = next((tmp_path / "respaldos").glob("*.dump.gpg"))
-    volcado = tmp_path / "respaldo.dump"
+    cifrado = next(carpeta.glob("*.dump.gpg"))
+    volcado = carpeta.parent / "respaldo.dump"
     descifrado = subprocess.run(["gpg", "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0",
                                  "--no-symkey-cache", "--decrypt", "--output", str(volcado), str(cifrado)],
                                 input=CLAVE_DE_PRUEBA + "\n", env=entorno, capture_output=True, text=True, check=False,
@@ -782,15 +779,28 @@ def _respaldo_restaura_sin_filas(ctx: Escenario) -> None:
     with psycopg.connect(servidor, autocommit=True) as conexion:
         conexion.execute(f'CREATE DATABASE "{destino}"')
     try:
-        restaura = subprocess.run(["pg_restore", "--no-owner", "--no-privileges", f"--dbname={destino}", str(volcado)],
+        restaura = subprocess.run(["pg_restore", "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
+                                   f"--dbname={destino}", str(volcado)],
                                   env=entorno, capture_output=True, text=True, check=False, timeout=300)
         assert restaura.returncode == 0, restaura.stderr[-1500:]
         with psycopg.connect(make_conninfo(base.conexion, dbname=destino), autocommit=True) as restaurada:
-            assert restaurada.execute("SELECT count(*) FROM acceso.enlace_activacion").fetchone()[0] == 0
-            assert restaurada.execute("SELECT count(*) FROM acceso.usuario_autorizado").fetchone()[0] > 0
+            yield restaurada
     finally:
         with psycopg.connect(servidor, autocommit=True) as conexion:
             conexion.execute(f'DROP DATABASE IF EXISTS "{destino}" WITH (FORCE)')
+
+
+@then("un respaldo de la base de ensayo con un enlace pendiente restaura la tabla acceso.enlace_activacion con 0 filas")
+def _respaldo_restaura_sin_filas(ctx: Escenario) -> None:
+    carpeta = ctx.request.getfixturevalue("tmp_path") / "respaldos"
+    assert ctx.uno("SELECT count(*) FROM acceso.enlace_activacion WHERE usado_en IS NULL AND anulado_en IS NULL") >= 1
+    _historial_de_flyway(ctx, "1.18")
+    corrida = _respaldar(ctx, carpeta)
+    assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
+    assert "ok acceso.enlace_activacion llega con su definición y sin datos" in corrida.stdout.splitlines()
+    with _restaurada(ctx, carpeta) as restaurada:
+        assert restaurada.execute("SELECT count(*) FROM acceso.enlace_activacion").fetchone()[0] == 0
+        assert restaurada.execute("SELECT count(*) FROM acceso.usuario_autorizado").fetchone()[0] > 0
 
 
 # Pruebas de respaldar_neon.sh que el .feature no nombra: la corrida que migrar_018.sh hace antes de V1_18 no falla por la
@@ -820,6 +830,9 @@ def test_el_respaldo_con_v1_18_sin_la_tabla_se_detiene(ctx: Escenario, tmp_path:
 MENSAJES = ("conversacion", "mensaje", "conversacion_lectura")
 
 
+TEXTOS_DE_MENSAJES = ("primer texto inventado", "segundo texto inventado")
+
+
 def _una_conversacion_leida(ctx: Escenario) -> None:
     ctx.api.dueno.execute("""
         WITH u AS (INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('docente.respaldo@example.invalid', 'PROFESOR')
@@ -828,11 +841,12 @@ def _una_conversacion_leida(ctx: Escenario) -> None:
         SELECT (SELECT min(periodo_id) FROM abet.periodo), (SELECT min(asignatura_id) FROM abet.asignatura), usuario_id FROM u""")
     ctx.api.dueno.execute("""
         INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
-        SELECT conversacion_id, profesor_id, 'PROFESOR', 'inventado', gen_random_uuid() FROM acceso.conversacion""")
+        SELECT conversacion_id, profesor_id, 'PROFESOR', unnest(%s::text[]), gen_random_uuid() FROM acceso.conversacion""",
+                          (list(TEXTOS_DE_MENSAJES),))
     ctx.api.dueno.execute("""
-        INSERT INTO acceso.conversacion_lectura SELECT conversacion_id, autor_id, mensaje_id FROM acceso.mensaje""")
-    for tabla in MENSAJES:
-        assert ctx.api.uno(f"SELECT count(*) FROM acceso.{tabla}") == 1
+        INSERT INTO acceso.conversacion_lectura
+        SELECT conversacion_id, autor_id, max(mensaje_id) FROM acceso.mensaje GROUP BY conversacion_id, autor_id""")
+    assert [ctx.api.uno(f"SELECT count(*) FROM acceso.{tabla}") for tabla in MENSAJES] == [1, 2, 1]
 
 
 def test_el_respaldo_anterior_a_v1_26_nombra_las_tres_tablas_que_no_exige(ctx: Escenario, tmp_path: Path) -> None:
@@ -855,6 +869,44 @@ def test_el_respaldo_con_v1_26_lleva_la_definicion_de_los_mensajes_sin_sus_datos
     assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
     for tabla in MENSAJES:
         assert f"ok acceso.{tabla} llega con su definición y sin datos" in corrida.stdout.splitlines()
+
+
+def test_restaurar_devuelve_las_tablas_de_mensajes_vacias_y_sin_permisos(ctx: Escenario, tmp_path: Path) -> None:
+    """La guía «Restaurar un respaldo» de db/README.md, con dos mensajes en el origen (T986, US-398)."""
+    E.preparar(ctx)
+    _historial_de_flyway(ctx, "1.26")
+    _una_conversacion_leida(ctx)
+    corrida = _respaldar(ctx, tmp_path / "respaldos")
+    assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
+    with _restaurada(ctx, tmp_path / "respaldos") as restaurada:
+        volcado = (tmp_path / "respaldo.dump").read_bytes()
+        assert not any(texto.encode() in volcado for texto in TEXTOS_DE_MENSAJES)
+        assert [restaurada.execute(f"SELECT count(*) FROM acceso.{tabla}").fetchone()[0] for tabla in MENSAJES] == [0, 0, 0]
+        # La definición llega entera, con el rechazo de códigos de la base.
+        assert restaurada.execute("SELECT count(*) FROM pg_constraint WHERE conname = 'ck_mensaje_sin_codigos'").fetchone()[0] == 1
+
+        def lee_la_aplicacion() -> bool:
+            [(puede,)] = restaurada.execute("SELECT has_table_privilege(%s, 'acceso.mensaje', 'SELECT')", (ctx.api.base.rol_app,))
+            return puede
+
+        assert not lee_la_aplicacion()
+
+        def reponer_permisos() -> subprocess.CompletedProcess[str]:
+            return subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-v", f"rol_app={ctx.api.base.rol_app}",
+                                   "-d", restaurada.info.dbname, "-f", str(ROL_APP)],
+                                  env=ctx.plantillas.base_desechable._entorno(), capture_output=True, text=True, check=False, timeout=120)
+
+        # Sin el retiro que pide la guía, el guion se detiene, porque el respaldo pierde el REVOKE de V1_18.
+        detenida = reponer_permisos()
+        assert detenida.returncode != 0 and "PUBLIC ejecuta funciones SECURITY DEFINER" in detenida.stderr
+        [retiro] = re.findall(r"^REVOKE ALL ON FUNCTION .* FROM PUBLIC;$", (RAIZ / "db" / "README.md").read_text(encoding="utf-8"), re.M)
+        restaurada.execute(retiro)
+        repuesta = reponer_permisos()
+        assert repuesta.returncode == 0, repuesta.stderr[-1500:]
+        assert lee_la_aplicacion()
+        lectores = restaurada.execute("SELECT count(*) FROM pg_roles WHERE rolname IN ('abet_lectura', 'powerbi_lectura')"
+                                      " AND has_table_privilege(oid, 'acceso.mensaje', 'SELECT')").fetchone()
+        assert lectores == (0,)
 
 
 @pytest.mark.parametrize("ausente", MENSAJES)
