@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import ast
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -205,6 +206,25 @@ HISTORIAS_DE_LA_SPEC_027 = {"ruta_32_de_los_evaluados": (362,),
                             "rubrica_de_medicion": (380,)}
 SPEC_027_DIR = "specs/027-trabajos-de-los-alumnos/aceptacion"
 SPEC_027 = tuple(f"{SPEC_027_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_027)
+# Los 15 archivos de la spec 028, con la historia que spec.md asigna a cada uno (T962 de su tasks.md). Los ocho primeros son de la
+# entrega 1 (@corte1) y los siete restantes de la entrega 2 (@corte2).
+HISTORIAS_DE_LA_SPEC_028 = {"campana_en_la_cabecera": (384,),
+                            "panel_con_los_pasos": (385,),
+                            "enviar_recordatorio": (386,),
+                            "recibir_recordatorio": (387,),
+                            "recordar_desde_p7": (388,),
+                            "fijar_fecha_limite": (389,),
+                            "tono_por_fecha": (390,),
+                            "privacidad_de_los_avisos": (391,),
+                            "leer_la_conversacion": (392,),
+                            "enviar_mensaje": (393,),
+                            "pantalla_mensajes": (394,),
+                            "consulta_periodica": (395,),
+                            "mensajes_sin_leer": (396,),
+                            "cambio_de_personas": (397,),
+                            "conservacion_de_mensajes": (398,)}
+SPEC_028_DIR = "specs/028-avisos-y-mensajes/aceptacion"
+SPEC_028 = tuple(f"{SPEC_028_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_028)
 # Escenarios de la 017 que cubren una tarea sin historia (T041): llevan su @SC y ningún @US-NN.
 SIN_HISTORIA = frozenset({"Los archivos de la 017 usan solo datos inventados"})
 # Archivos sin Antecedentes (spec 007, FR-017). El esquema del lector de antes_de_subir.feature corre sin base y
@@ -256,7 +276,12 @@ SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_0
                      # Spec 027. Los cinco archivos del Back traen Antecedentes con la sección 410 y sus variantes. Los catorce delegados a
                      # Vitest no, porque cada escenario arma su propia pantalla y su respuesta simulada.
                      | {f"{SPEC_027_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_027
-                        if HISTORIAS_DE_LA_SPEC_027[nombre][0] > 366})
+                        if HISTORIAS_DE_LA_SPEC_027[nombre][0] > 366}
+                     # Spec 028. Siete archivos no traen Antecedentes, porque cada escenario arma su propia base, su sesión o su
+                     # respuesta simulada.
+                     | {f"{SPEC_028_DIR}/{nombre}.feature" for nombre in (
+                         "campana_en_la_cabecera", "panel_con_los_pasos", "recibir_recordatorio", "recordar_desde_p7",
+                         "fijar_fecha_limite", "tono_por_fecha", "pantalla_mensajes")})
 
 
 class _EscenariosDeCarga:
@@ -1356,6 +1381,96 @@ class _EscenariosDeRubricaDeMedicion027:
     scenarios(f"{SPEC_027_DIR}/rubrica_de_medicion.feature")
 
 
+class _EscenariosDeCampanaEnLaCabecera028:
+    """Funciones que scenarios() arma para campana_en_la_cabecera.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/campana_en_la_cabecera.feature")
+
+
+class _EscenariosDePanelConLosPasos028:
+    """Funciones que scenarios() arma para panel_con_los_pasos.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/panel_con_los_pasos.feature")
+
+
+class _EscenariosDeEnviarRecordatorio028:
+    """Funciones que scenarios() arma para enviar_recordatorio.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/enviar_recordatorio.feature")
+
+
+class _EscenariosDeRecibirRecordatorio028:
+    """Funciones que scenarios() arma para recibir_recordatorio.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/recibir_recordatorio.feature")
+
+
+class _EscenariosDeRecordarDesdeP7028:
+    """Funciones que scenarios() arma para recordar_desde_p7.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/recordar_desde_p7.feature")
+
+
+class _EscenariosDeFijarFechaLimite028:
+    """Funciones que scenarios() arma para fijar_fecha_limite.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/fijar_fecha_limite.feature")
+
+
+class _EscenariosDeTonoPorFecha028:
+    """Funciones que scenarios() arma para tono_por_fecha.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/tono_por_fecha.feature")
+
+
+class _EscenariosDePrivacidadDeLosAvisos028:
+    """Funciones que scenarios() arma para privacidad_de_los_avisos.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/privacidad_de_los_avisos.feature")
+
+
+class _EscenariosDeLeerLaConversacion028:
+    """Funciones que scenarios() arma para leer_la_conversacion.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/leer_la_conversacion.feature")
+
+
+class _EscenariosDeEnviarMensaje028:
+    """Funciones que scenarios() arma para enviar_mensaje.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/enviar_mensaje.feature")
+
+
+class _EscenariosDePantallaMensajes028:
+    """Funciones que scenarios() arma para pantalla_mensajes.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/pantalla_mensajes.feature")
+
+
+class _EscenariosDeConsultaPeriodica028:
+    """Funciones que scenarios() arma para consulta_periodica.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/consulta_periodica.feature")
+
+
+class _EscenariosDeMensajesSinLeer028:
+    """Funciones que scenarios() arma para mensajes_sin_leer.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/mensajes_sin_leer.feature")
+
+
+class _EscenariosDeCambioDePersonas028:
+    """Funciones que scenarios() arma para cambio_de_personas.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/cambio_de_personas.feature")
+
+
+class _EscenariosDeConservacionDeMensajes028:
+    """Funciones que scenarios() arma para conservacion_de_mensajes.feature (spec 028) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_028_DIR}/conservacion_de_mensajes.feature")
+
+
 _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _EscenariosDeExports,
             RESULTADOS: _EscenariosDeResultados, ALCANCE: _EscenariosDeAlcance,
             **dict(zip(SPEC_005, (_EscenariosDelSemaforo, _EscenariosDeLaDeclaracion, _EscenariosDelR17DesdeLaBase,
@@ -1447,7 +1562,22 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeRecuperarConElIndice027,
                                   _EscenariosDeTecladoYAvisos027,
                                   _EscenariosDeAvisoAntesDeSalir027,
-                                  _EscenariosDeRubricaDeMedicion027), strict=True))}
+                                  _EscenariosDeRubricaDeMedicion027), strict=True)),
+            **dict(zip(SPEC_028, (_EscenariosDeCampanaEnLaCabecera028,
+                                  _EscenariosDePanelConLosPasos028,
+                                  _EscenariosDeEnviarRecordatorio028,
+                                  _EscenariosDeRecibirRecordatorio028,
+                                  _EscenariosDeRecordarDesdeP7028,
+                                  _EscenariosDeFijarFechaLimite028,
+                                  _EscenariosDeTonoPorFecha028,
+                                  _EscenariosDePrivacidadDeLosAvisos028,
+                                  _EscenariosDeLeerLaConversacion028,
+                                  _EscenariosDeEnviarMensaje028,
+                                  _EscenariosDePantallaMensajes028,
+                                  _EscenariosDeConsultaPeriodica028,
+                                  _EscenariosDeMensajesSinLeer028,
+                                  _EscenariosDeCambioDePersonas028,
+                                  _EscenariosDeConservacionDeMensajes028), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                        ids=["carga", "r17_constancia", "exports_blackboard", "resultados",
                                             "alcance_y_privacidad", *HISTORIAS_DE_LA_SPEC_005, "programacion_docente", "secciones_sin_docente",
@@ -1464,7 +1594,8 @@ _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                             *(f"{nombre}_024" for nombre in HISTORIAS_DE_LA_SPEC_024),
                                             *(f"{nombre}_025" for nombre in HISTORIAS_DE_LA_SPEC_025),
                                             *(f"{nombre}_026" for nombre in HISTORIAS_DE_LA_SPEC_026),
-                                            *(f"{nombre}_027" for nombre in HISTORIAS_DE_LA_SPEC_027)])
+                                            *(f"{nombre}_027" for nombre in HISTORIAS_DE_LA_SPEC_027),
+                                            *(f"{nombre}_028" for nombre in HISTORIAS_DE_LA_SPEC_028)])
 _ENCABEZADO = re.compile(r"^[ \t]*(Escenario|Esquema del escenario):[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 _CARACTERISTICA = re.compile(r"^[ \t]*Característica:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
 # Palabras de paso del español de Gherkin (gherkin-languages.json), sin el asterisco. Y, E y Pero
@@ -2478,4 +2609,27 @@ def test_la_spec_027_trae_sus_escenarios_con_su_historia() -> None:
     propios = [e.name for ruta in SPEC_027 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_027 for e in _feature(ruta).scenarios.values()}
+    assert sorted(set(propios) & otros) == []
+
+
+def test_la_spec_028_trae_sus_escenarios_con_su_historia_y_su_entrega() -> None:
+    # T962 de specs/028-avisos-y-mensajes/tasks.md. Cada escenario lleva @spec028, la historia que spec.md asigna a su archivo y la
+    # entrega de esa historia, @corte1 de US-384 a US-391 (ABET-17) y @corte2 de US-392 a US-398 (ABET-18). Los de pytest-bdd de la
+    # entrega 1 reciben su @scenario con T966 a T969, y los de la entrega 2 con T987. Ningún título se repite en otra spec.
+    historias, destinos = set(), {"corte1": Counter(), "corte2": Counter()}
+    for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_028, SPEC_028, strict=True):
+        [numero] = HISTORIAS_DE_LA_SPEC_028[nombre]
+        entrega = "corte1" if numero <= 391 else "corte2"
+        for escenario in _feature(ruta).scenarios.values():
+            assert "spec028" in escenario.tags, f"{escenario.name}: {sorted(escenario.tags)}"
+            assert [t for t in escenario.tags if t.startswith("corte")] == [entrega], f"{nombre}: «{escenario.name}»"
+            assert [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)] == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
+            destinos[entrega][_destino_de_la_020(escenario)] += 1
+            historias.add(numero)
+    assert historias == set(range(384, 399))
+    assert destinos == {"corte1": {"pytest-bdd": 52, "vitest": 48, "playwright": 2},
+                        "corte2": {"pytest-bdd": 52, "vitest": 31, "playwright": 1}}
+    propios = [e.name for ruta in SPEC_028 for e in _feature(ruta).scenarios.values()]
+    assert sorted({n for n in propios if propios.count(n) > 1}) == []
+    otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_028 for e in _feature(ruta).scenarios.values()}
     assert sorted(set(propios) & otros) == []

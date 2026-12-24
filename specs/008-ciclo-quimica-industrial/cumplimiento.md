@@ -99,6 +99,15 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-AVANCE-05 | avance | 1 | Ninguna | Con escenario |
 | BR-AVANCE-06 | avance | 4 | Ninguna | Con escenario |
 | BR-AVANCE-07 | avance | 8 | Ninguna | Con escenario |
+| BR-AVISOS-01 | avisos | 7 | Ninguna | Con escenario |
+| BR-AVISOS-02 | avisos | 6 | Ninguna | Con escenario |
+| BR-AVISOS-03 | avisos | 10 | Ninguna | Con escenario |
+| BR-AVISOS-04 | avisos | 8 | Ninguna | Con escenario |
+| BR-AVISOS-05 | avisos | 2 | Ninguna | Con escenario |
+| BR-AVISOS-06 | avisos | 12 | Ninguna | Con escenario |
+| BR-AVISOS-07 | avisos | 1 | Ninguna | Con escenario |
+| BR-AVISOS-08 | avisos | 6 | Ninguna | Con escenario |
+| BR-AVISOS-09 | avisos | 3 | Ninguna | Con escenario |
 | BR-CARGA-01 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-02 | carga-export | 3 | Ninguna | Con escenario |
 | BR-CARGA-03 | carga-export | 8 | Ninguna | Con escenario |

@@ -1567,6 +1567,19 @@ $q$),
  WHERE d.documento NOT IN ('R17', 'R18')
     OR (d.documento = 'R17' AND (d.declaracion_r17_id IS NULL OR d.declaracion_r18_id IS NOT NULL))
     OR (d.documento = 'R18' AND (d.declaracion_r18_id IS NULL OR d.declaracion_r17_id IS NOT NULL))
+$q$),
+('Q29', 'recordatorio sin destinatarios, con quien lo envía de destinatario o leído antes de su envío (spec 028)', $q$
+ SELECT 'recordatorio' AS tabla, r.recordatorio_id AS id, 'RECORDATORIO_SIN_DESTINATARIO' AS motivo
+ FROM abet.recordatorio r
+ WHERE NOT EXISTS (SELECT 1 FROM abet.recordatorio_destinatario d WHERE d.recordatorio_id = r.recordatorio_id)
+ UNION ALL
+ SELECT 'recordatorio_destinatario', r.recordatorio_id, 'RECORDATORIO_A_QUIEN_LO_ENVIA'
+ FROM abet.recordatorio r JOIN abet.recordatorio_destinatario d USING (recordatorio_id)
+ WHERE d.usuario_id = r.enviado_por
+ UNION ALL
+ SELECT 'recordatorio_destinatario', r.recordatorio_id, 'LEIDO_ANTES_DEL_ENVIO'
+ FROM abet.recordatorio r JOIN abet.recordatorio_destinatario d USING (recordatorio_id)
+ WHERE d.leido_en < r.enviado_en
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no
@@ -2207,11 +2220,57 @@ BEGIN
 END $$;
 ROLLBACK;
 
--- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 a Q28 iguales a las de arriba, salvo espacios, cada una sola
--- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintiséis (T025 y FR-021 de la spec 008, T039 de la
--- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018, T323 de la spec 022 y T720 de la spec 025). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
+-- Q29 (spec 028, US-391). Con la base sembrada Q29 da 0 filas, porque V1_25 no trae avisos. Después, en una transacción que se deshace, un
+-- recordatorio sano a la 410 de 450002 da 0 filas, también cuando el profesor deja la sección, y cada siembra a propósito suma una fila con la
+-- tabla, el identificador interno y su motivo.
+BEGIN;
+INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES ('coordinacion.q29@example.invalid', 'COORDINADOR');
+DO $$
+DECLARE
+    q29     text := (SELECT consulta FROM control_cero WHERE id = 'Q29');
+    v_n     bigint;
+    v_filas text;
+    v_coord integer := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'coordinacion.q29@example.invalid');
+    v_doc   integer := (SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = 'docente410@example.invalid');
+    v_sec   integer := (SELECT s.seccion_id FROM abet.seccion s JOIN abet.asignatura a USING (asignatura_id)
+                        JOIN abet.periodo p USING (periodo_id)
+                        WHERE a.codigo = '450002' AND s.numero = '410' AND p.codigo = '2026-2');
+    v_id    integer[];
+BEGIN
+    EXECUTE 'SELECT count(*) FROM (' || q29 || ') AS t' INTO v_n;
+    IF v_n <> 0 OR EXISTS (SELECT 1 FROM abet.recordatorio) THEN
+        RAISE EXCEPTION 'FALLA Q29: la base sembrada no debía traer recordatorios y devuelve % filas', v_n;
+    END IF;
+    WITH nuevos AS (
+        INSERT INTO abet.recordatorio (seccion_id, enviado_por, enviado_en)
+        SELECT v_sec, v_coord, timestamptz '2026-12-10 10:00-05' + n * interval '1 day' FROM generate_series(0, 3) AS n
+        RETURNING recordatorio_id)
+    SELECT array_agg(recordatorio_id ORDER BY recordatorio_id) INTO v_id FROM nuevos;
+    -- El primero queda sano, el segundo sin destinatarios, el tercero va a quien lo envía y el cuarto se lee antes de su envío.
+    INSERT INTO abet.recordatorio_destinatario (recordatorio_id, usuario_id, leido_en)
+    VALUES (v_id[1], v_doc, '2026-12-10 11:00-05'), (v_id[3], v_doc, NULL), (v_id[3], v_coord, NULL), (v_id[4], v_doc, '2026-12-13 09:59-05');
+    EXECUTE 'SELECT string_agg(t.id || '':'' || t.motivo, '','' ORDER BY t.id) FROM (' || q29 || ') AS t' INTO v_filas;
+    IF v_filas IS DISTINCT FROM v_id[2] || ':RECORDATORIO_SIN_DESTINATARIO,' || v_id[3] || ':RECORDATORIO_A_QUIEN_LO_ENVIA,'
+                                || v_id[4] || ':LEIDO_ANTES_DEL_ENVIO' THEN
+        RAISE EXCEPTION 'FALLA Q29: los tres recordatorios rotos debían dar una fila cada uno y dieron %', v_filas;
+    END IF;
+    -- Sin los tres rotos y con un relevo del profesor, el recordatorio sano sigue en 0 filas.
+    DELETE FROM abet.recordatorio_destinatario WHERE recordatorio_id <> v_id[1];
+    DELETE FROM abet.recordatorio WHERE recordatorio_id <> v_id[1];
+    DELETE FROM acceso.docente_seccion WHERE usuario_id = v_doc;
+    EXECUTE 'SELECT count(*) FROM (' || q29 || ') AS t' INTO v_n;
+    IF v_n <> 0 THEN
+        RAISE EXCEPTION 'FALLA Q29: con un recordatorio sano y un relevo devuelve % filas', v_n;
+    END IF;
+    RAISE NOTICE 'ok Q29 en 0 filas con un recordatorio sano y un relevo, y una fila por recordatorio sin destinatarios, a quien lo envía o leído antes de su envío';
+END $$;
+ROLLBACK;
+
+-- db/plataforma/neon/controles_neon.sql debe traer Q01 a Q14, Q16 a Q24 y Q26 a Q29 iguales a las de arriba, salvo espacios, cada una sola
+-- entre su \echo y su \set qNN :ROW_COUNT, y su cierre debe sumar las veintisiete (T025 y FR-021 de la spec 008, T039 de la
+-- spec 005, T025 de la spec 016, T022 de la spec 017, T023 de la spec 018, T323 de la spec 022, T720 de la spec 025 y T964 de la spec 028). Q16 y Q17 van dentro de un \if que las corre solo con V1_15, con un \gset que lo decide y un \set q16 0 y un
 -- \set q17 0 en el \else, Q23 va dentro de otro \if con V1_17, con su \gset y un \set q23 0 en su \else, Q24 va con Q25 dentro de otro \if con V1_18, con su \gset y un
--- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, Q27 va con V1_23 y Q28 con V1_24 del mismo modo, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
+-- \set q24 0 en su \else, y Q26 va dentro de otro \if con V1_19, con su \gset y un \set q26 0 en su \else, Q27 va con V1_23, Q28 con V1_24 y Q29 con V1_25 del mismo modo, que son las únicas órdenes de más. Q25 es informativa y el archivo la trae igual a la de arriba, sin \set ni suma. Las órdenes de psql que fijan
 -- variables en ese archivo son solo \set ON_ERROR_STOP 1, un \set qNN :ROW_COUNT por consulta y el \gset del cierre,
 -- sin repetirse. Así, un \set qNN de más, un \set que no lee :ROW_COUNT, un control que falta, una condición agregada
 -- a una consulta o una consulta comentada rompen la prueba. correr_pruebas.sh pasa la ruta del archivo en la variable
@@ -2244,6 +2303,7 @@ BEGIN
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
         UNION ALL SELECT '\set q23 0'
@@ -2251,6 +2311,7 @@ BEGIN
         UNION ALL SELECT '\set q26 0'
         UNION ALL SELECT '\set q27 0'
         UNION ALL SELECT '\set q28 0'
+        UNION ALL SELECT '\set q29 0'
     )
     SELECT (SELECT string_agg(orden, ' | ' ORDER BY orden COLLATE "C")
               FROM (SELECT orden FROM archivo EXCEPT ALL SELECT orden FROM esperado) AS s),
@@ -2276,9 +2337,9 @@ BEGIN
     END IF;
     SELECT '(' || string_agg(':' || lower(id), ' + ' ORDER BY id) || ') = 0' INTO v_suma FROM control_cero;
     IF position('SELECT ' || v_suma || ' AS controles_en_cero \gset' IN regexp_replace(v_crudo, '\s+', ' ', 'g')) = 0 THEN
-        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintiséis consultas como %', v_suma;
+        RAISE EXCEPTION 'FALLA controles_neon.sql: su cierre no suma las veintisiete consultas como %', v_suma;
     END IF;
-    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 a Q28 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
+    RAISE NOTICE 'ok controles_neon.sql trae Q01 a Q14, Q16 a Q24 y Q26 a Q29 iguales a las de pruebas.sql, cada una con su único \set qNN :ROW_COUNT, Q25 igual a la de pruebas.sql, solo las órdenes esperadas que fijan variables y el cierre que las suma todas';
 END $$;
 \else
 \echo '  aviso: sin -v controles_neon=<ruta> no se compara controles_neon.sql con estas consultas'

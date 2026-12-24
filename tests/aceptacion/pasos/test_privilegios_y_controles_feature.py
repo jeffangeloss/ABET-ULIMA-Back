@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+import pytest
 from psycopg.conninfo import make_conninfo
 from pytest_bdd import given, parsers, scenario, then, when
 
@@ -651,6 +652,9 @@ def _mensaje_final(ctx: Escenario, mensaje: str) -> None:
     # Desde V1_24 (spec 025, T720) una base que la trae corre también Q28 y su cierre nombra «Q26 a Q28».
     if any(linea.startswith("Q28.") for linea in lineas):
         mensaje = mensaje.replace("Q16 a Q24, Q26 y Q27", "Q16 a Q24 y Q26 a Q28")
+    # Desde V1_25 (spec 028, T964) una base que la trae corre también Q29 y su cierre nombra «Q26 a Q29».
+    if any(linea.startswith("Q29.") for linea in lineas):
+        mensaje = mensaje.replace("Q26 a Q28", "Q26 a Q29")
     assert resultados == [mensaje], (resultados, corrida.stderr[-500:])
 
 
@@ -704,7 +708,7 @@ def _lista_de_ceros(ctx: Escenario) -> None:
     lista = pruebas.split("CREATE TEMP TABLE control_cero", 1)[1].split("CREATE TEMP TABLE control_informativo", 1)[0]
     nombres = re.findall(r"^\('(Q[0-9]{2})', '", lista, flags=re.M)
     assert "Q24" in nombres and "Q25" not in nombres, nombres
-    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27, 28)], nombres
+    assert nombres == [f"Q{n:02d}" for n in (*range(1, 15), *range(16, 25), 26, 27, 28, 29)], nombres
     controles = ctx.extras["controles"]
     assert re.sub(r"\s+", " ", _consulta_de_control("Q24")) in re.sub(r"\s+", " ", pruebas)
     assert "\\set q24 :ROW_COUNT" in controles and "\\set q25" not in controles
@@ -731,8 +735,10 @@ def _historial_de_flyway(ctx: Escenario, hasta: str) -> None:
         " type text NOT NULL, script text NOT NULL, checksum integer, installed_by text NOT NULL,"
         " installed_on timestamptz NOT NULL DEFAULT now(), execution_time integer NOT NULL, success boolean NOT NULL)")
     scripts = [("1.17", "clasificacion de causas y acciones", "V1_17__clasificacion_de_causas_y_acciones.sql")]
-    if hasta == "1.18":
+    if hasta in ("1.18", "1.26"):
         scripts.append(("1.18", "enlace de activacion", "V1_18__enlace_de_activacion.sql"))
+    if hasta == "1.26":
+        scripts.append(("1.26", "mensajes", "V1_26__mensajes.sql"))
     for rango, (version, descripcion, guion) in enumerate(scripts, start=1):
         ctx.api.dueno.execute("INSERT INTO abet.flyway_schema_history (installed_rank, version, description, type, script,"
                               " installed_by, execution_time, success) VALUES (%s, %s, %s, 'SQL', %s, 'prueba', 1, true)",
@@ -803,4 +809,44 @@ def test_el_respaldo_con_v1_18_sin_la_tabla_se_detiene(ctx: Escenario, tmp_path:
     ctx.api.dueno.execute("ALTER TABLE acceso.enlace_activacion RENAME TO enlace_activacion_renombrada")
     corrida = _respaldar(ctx, tmp_path / "respaldos")
     assert corrida.returncode == 1 and "El respaldo no trae la tabla acceso.enlace_activacion" in corrida.stderr
+    assert list((tmp_path / "respaldos").glob("*.gpg")) == []
+
+
+# Spec 028 (T978, FR-384 y US-391). El respaldo que excluye las tres tablas de mensajes se publica con la entrega 1, antes de que V1_26
+# las cree. Las tablas de estas pruebas son inventadas y mínimas, porque la migración de la entrega 2 todavía no existe.
+MENSAJES = ("conversacion", "mensaje", "conversacion_lectura")
+
+
+def test_el_respaldo_anterior_a_v1_26_nombra_las_tres_tablas_que_no_exige(ctx: Escenario, tmp_path: Path) -> None:
+    E.preparar(ctx)
+    _historial_de_flyway(ctx, "1.18")
+    corrida = _respaldar(ctx, tmp_path / "respaldos")
+    assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
+    lineas = corrida.stdout.splitlines()
+    for tabla in MENSAJES:
+        assert f"ok acceso.{tabla} es de V1_26 y esta base todavía no la tiene, así que el respaldo no la exige" in lineas
+    assert "ok acceso.enlace_activacion llega con su definición y sin datos" in lineas
+
+
+def test_el_respaldo_con_v1_26_lleva_la_definicion_de_los_mensajes_sin_sus_datos(ctx: Escenario, tmp_path: Path) -> None:
+    E.preparar(ctx)
+    _historial_de_flyway(ctx, "1.26")
+    for tabla in MENSAJES:
+        ctx.api.dueno.execute(f"CREATE TABLE acceso.{tabla} (texto text)")
+        ctx.api.dueno.execute(f"INSERT INTO acceso.{tabla} VALUES ('inventado')")
+    corrida = _respaldar(ctx, tmp_path / "respaldos")
+    assert corrida.returncode == 0, corrida.stderr[-1500:] + corrida.stdout[-1500:]
+    for tabla in MENSAJES:
+        assert f"ok acceso.{tabla} llega con su definición y sin datos" in corrida.stdout.splitlines()
+
+
+@pytest.mark.parametrize("ausente", MENSAJES)
+def test_el_respaldo_con_v1_26_sin_una_de_sus_tablas_se_detiene(ctx: Escenario, tmp_path: Path, ausente: str) -> None:
+    E.preparar(ctx)
+    _historial_de_flyway(ctx, "1.26")
+    for tabla in MENSAJES:
+        if tabla != ausente:
+            ctx.api.dueno.execute(f"CREATE TABLE acceso.{tabla} (texto text)")
+    corrida = _respaldar(ctx, tmp_path / "respaldos")
+    assert corrida.returncode == 1 and f"El respaldo no trae la tabla acceso.{ausente};" in corrida.stderr
     assert list((tmp_path / "respaldos").glob("*.gpg")) == []
