@@ -8,11 +8,10 @@ Las bases son copias desechables del clúster de tests/cluster_desechable.py, nu
 
 from __future__ import annotations
 
-import re
+import importlib.util
 import sys
 import unicodedata
 import uuid
-from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -21,14 +20,20 @@ import psycopg
 import pytest
 from psycopg import errors
 
-RAIZ = Path(__file__).resolve().parent.parent
-MIGRACION = RAIZ / "db" / "migration" / "V1_26__mensajes.sql"
-CALLBACK = RAIZ / "db" / "callbacks" / "afterMigrate__permisos_lectura.sql"
-CREAR_ROL = RAIZ / "db" / "plataforma" / "neon" / "crear_rol_app.sql"
-ROLES_LECTURA = RAIZ / "db" / "plataforma" / "neon" / "crear_roles_lectura.sql"
-CONTROLES_NEON = RAIZ / "db" / "plataforma" / "neon" / "controles_neon.sql"
-PRUEBAS_SQL = RAIZ / "db" / "pruebas" / "pruebas.sql"
-DATOS = [RAIZ / "db" / "pruebas" / "datos_sinteticos.sql", RAIZ / "db" / "datos" / "periodo_2026_2_inventado.sql"]
+
+def _modulo(nombre: str) -> ModuleType:
+    if nombre not in sys.modules:
+        especificacion = importlib.util.spec_from_file_location(nombre, Path(__file__).with_name(f"{nombre}.py"))
+        assert especificacion is not None and especificacion.loader is not None
+        modulo = importlib.util.module_from_spec(especificacion)
+        sys.modules[nombre] = modulo
+        especificacion.loader.exec_module(modulo)
+    return sys.modules[nombre]
+
+
+B = _modulo("base_028_de_prueba")
+base, dueno, uno = B.base, B.dueno, B.uno
+MIGRACION = B.RAIZ / "db" / "migration" / "V1_26__mensajes.sql"
 HORA = "timestamp with time zone"
 COLUMNAS = {
     "conversacion": [("conversacion_id", "integer", "NO"), ("periodo_id", "smallint", "NO"), ("asignatura_id", "integer", "NO"),
@@ -41,49 +46,28 @@ INSERTA = {"conversacion": ["periodo_id", "asignatura_id", "profesor_id"],
            "mensaje": ["conversacion_id", "autor_id", "lado", "texto", "clave_envio"],
            "conversacion_lectura": ["conversacion_id", "usuario_id", "hasta_mensaje_id"]}
 ACTUALIZA = {"conversacion": [], "mensaje": [], "conversacion_lectura": ["hasta_mensaje_id"]}
-RESULTADO = "RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 a {} devuelven 0 filas."
 CODIGO = "99000001"
-
-
-@pytest.fixture(scope="module")
-def base(base_desechable: ModuleType) -> Iterator[Any]:
-    with base_desechable.abierta(datos_2026_2=False, despues=DATOS) as base:
-        yield base
-
-
-@pytest.fixture
-def dueno(base: Any) -> Iterator[psycopg.Connection]:
-    """Conexión del dueño dentro de una transacción que se deshace, para que cada prueba parta de la base sembrada."""
-    with psycopg.connect(base.conexion) as conexion:
-        yield conexion
-        conexion.rollback()
-
-
-def _uno(conexion: psycopg.Connection, consulta: str, *parametros: object) -> Any:
-    fila = conexion.execute(consulta, parametros or None).fetchone()
-    assert fila is not None, consulta
-    return fila[0]
 
 
 def _cuenta(conexion: psycopg.Connection, nombre: str, rol: str = "COORDINADOR") -> int:
     """El usuario_id de una cuenta inventada, que se crea si la base no la trae."""
     correo = f"{nombre}@example.invalid"
     conexion.execute("INSERT INTO acceso.usuario_autorizado (correo, rol) VALUES (%s, %s) ON CONFLICT DO NOTHING", (correo, rol))
-    return int(_uno(conexion, "SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s", correo))
+    return int(uno(conexion, "SELECT usuario_id FROM acceso.usuario_autorizado WHERE correo = %s", correo))
 
 
 def _conversacion(conexion: psycopg.Connection, docente: str = "docente410") -> int:
-    return int(_uno(conexion, "INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id)"
-                              " SELECT p.periodo_id, a.asignatura_id, %s FROM abet.periodo p, abet.asignatura a"
-                              " WHERE p.codigo = '2026-2' AND a.codigo = '450002' RETURNING conversacion_id",
-                    _cuenta(conexion, docente, "PROFESOR")))
+    return int(uno(conexion, "INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id)"
+                             " SELECT p.periodo_id, a.asignatura_id, %s FROM abet.periodo p, abet.asignatura a"
+                             " WHERE p.codigo = '2026-2' AND a.codigo = '450002' RETURNING conversacion_id",
+                   _cuenta(conexion, docente, "PROFESOR")))
 
 
 def _mensaje(conexion: psycopg.Connection, conversacion: int, texto: str = "¿Puede revisar la sección?", *, autor: str = "docente410",
              lado: str = "PROFESOR", clave: str | None = None) -> int:
-    return int(_uno(conexion, "INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)"
-                              " VALUES (%s, %s, %s, %s, %s) RETURNING mensaje_id",
-                    conversacion, _cuenta(conexion, autor), lado, texto, clave or str(uuid.uuid4())))
+    return int(uno(conexion, "INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)"
+                             " VALUES (%s, %s, %s, %s, %s) RETURNING mensaje_id",
+                   conversacion, _cuenta(conexion, autor), lado, texto, clave or str(uuid.uuid4())))
 
 
 def _restriccion_que_rechaza(conexion: psycopg.Connection, conversacion: int, texto: str) -> str | None:
@@ -96,26 +80,12 @@ def _restriccion_que_rechaza(conexion: psycopg.Connection, conversacion: int, te
     return None
 
 
-def _q30() -> str:
-    """El texto de Q30 entre sus $q$ en pruebas.sql."""
-    coincidencia = re.search(r"\('Q30', '[^']*', \$q\$(.*?)\$q\$\)", PRUEBAS_SQL.read_text(encoding="utf-8"), re.S)
-    assert coincidencia is not None, "pruebas.sql no trae Q30 en control_cero"
-    return coincidencia.group(1)
-
-
 # Tablas, claves e índices
 
 
 @pytest.mark.parametrize("tabla", COLUMNAS)
 def test_cada_tabla_trae_solo_las_columnas_del_diseno(dueno: psycopg.Connection, tabla: str) -> None:
-    columnas = dueno.execute("SELECT column_name, data_type, is_nullable FROM information_schema.columns"
-                             " WHERE table_schema = 'acceso' AND table_name = %s ORDER BY ordinal_position", (tabla,)).fetchall()
-    assert columnas == COLUMNAS[tabla]
-    # Lo que no debe pasar: un comentario que falta, o una fila que la migración siembra.
-    assert dueno.execute("SELECT attname FROM pg_attribute WHERE attrelid = %s::regclass AND attnum > 0 AND NOT attisdropped"
-                         " AND col_description(attrelid, attnum) IS NULL", (f"acceso.{tabla}",)).fetchall() == []
-    assert "spec 028" in _uno(dueno, "SELECT obj_description(%s::regclass, 'pg_class')", f"acceso.{tabla}")
-    assert _uno(dueno, f"SELECT count(*) FROM acceso.{tabla}") == 0
+    B.exigir_columnas(dueno, f"acceso.{tabla}", COLUMNAS[tabla])
 
 
 def test_las_claves_y_los_indices_son_los_del_diseno(dueno: psycopg.Connection) -> None:
@@ -137,7 +107,7 @@ def test_las_claves_y_los_indices_son_los_del_diseno(dueno: psycopg.Connection) 
         ("acceso.conversacion_lectura", "FOREIGN KEY (usuario_id) REFERENCES acceso.usuario_autorizado(usuario_id)"),
         ("acceso.conversacion_lectura",
          "FOREIGN KEY (conversacion_id, hasta_mensaje_id) REFERENCES acceso.mensaje(conversacion_id, mensaje_id)")])
-    indice = _uno(dueno, "SELECT indexdef FROM pg_indexes WHERE schemaname = 'acceso' AND indexname = 'ix_mensaje_autor_enviado'")
+    indice = uno(dueno, "SELECT indexdef FROM pg_indexes WHERE schemaname = 'acceso' AND indexname = 'ix_mensaje_autor_enviado'")
     assert indice.endswith("(autor_id, enviado_en)")
 
 
@@ -184,10 +154,7 @@ def test_el_lado_admite_dos_valores(dueno: psycopg.Connection) -> None:
 
 
 def test_la_migracion_es_solo_ddl() -> None:
-    texto = MIGRACION.read_text(encoding="utf-8")
-    cuerpo = re.sub(r"'[^']*'", "''", "\n".join(linea for linea in texto.splitlines() if not linea.lstrip().startswith("--"))).upper()
-    assert not re.search(r"\b(INSERT|UPDATE|DELETE|TRUNCATE|DROP|GRANT)\b", cuerpo)
-    assert texto.startswith("-- V1_26") and "spec 028" in texto.splitlines()[0]
+    B.exigir_solo_ddl(MIGRACION, "V1_26")
 
 
 # Qué texto se acepta, con la tabla de casos de plan.md
@@ -232,24 +199,7 @@ def test_la_base_juzga_los_blancos_y_los_controles_como_python(dueno: psycopg.Co
 
 @pytest.mark.parametrize("tabla", COLUMNAS)
 def test_los_permisos_de_la_aplicacion_son_los_de_la_lista_exacta(dueno: psycopg.Connection, base: Any, tabla: str) -> None:
-    completa = f"acceso.{tabla}"
-    assert _uno(dueno, "SELECT has_table_privilege(%s, %s, 'SELECT')", base.rol_app, completa)
-    for permiso in ("INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
-        assert not _uno(dueno, "SELECT has_table_privilege(%s, %s, %s)", base.rol_app, completa, permiso), permiso
-    for permiso, esperadas in (("INSERT", INSERTA[tabla]), ("UPDATE", ACTUALIZA[tabla])):
-        columnas = dueno.execute("SELECT attname FROM pg_attribute WHERE attrelid = %s::regclass AND attnum > 0 AND NOT attisdropped"
-                                 " AND has_column_privilege(%s, attrelid, attnum, %s) ORDER BY attnum",
-                                 (completa, base.rol_app, permiso)).fetchall()
-        assert [c for (c,) in columnas] == esperadas, permiso
-
-
-def _exigir_lectura(base: Any) -> None:
-    with psycopg.connect(base.conexion) as dueno:
-        for tabla in COLUMNAS:
-            assert [_uno(dueno, "SELECT has_any_column_privilege(%s, %s, 'SELECT')", rol, f"acceso.{tabla}")
-                    for rol in ("abet_lectura", "powerbi_lectura", "abet_respaldo")] == [False, False, True], tabla
-            for permiso in ("INSERT", "UPDATE"):
-                assert not _uno(dueno, "SELECT has_any_column_privilege('abet_respaldo', %s, %s)", f"acceso.{tabla}", permiso)
+    B.exigir_permisos_de_la_aplicacion(dueno, base.rol_app, f"acceso.{tabla}", INSERTA[tabla], ACTUALIZA[tabla])
 
 
 def test_una_base_que_viene_de_v1_25_queda_igual_que_una_nueva(base_desechable: ModuleType, base: Any) -> None:
@@ -261,17 +211,17 @@ def test_una_base_que_viene_de_v1_25_queda_igual_que_una_nueva(base_desechable: 
         " WHERE c.relnamespace = 'acceso'::regnamespace AND c.relname = ANY(%s) ORDER BY 1")
     with base_desechable.abierta(hasta=(1, 25)) as anterior:
         # Antes de V1_26, la base corre sus controles sin Q30 y el rol de la aplicación no pide las tablas que faltan.
-        lineas = base_desechable._psql(anterior.nombre, "-f", str(CONTROLES_NEON)).splitlines()
-        assert RESULTADO.format("Q29") in lineas
+        lineas = base_desechable._psql(anterior.nombre, "-f", str(B.CONTROLES_NEON)).splitlines()
+        assert B.RESULTADO.format("Q29") in lineas
         assert "Q30 espera a V1_26 (spec 028), que esta base todavía no tiene." in lineas
         assert not any(linea.startswith("Q30.") for linea in lineas)
-        base_desechable._psql(anterior.nombre, "-f", str(ROLES_LECTURA))
+        base_desechable._psql(anterior.nombre, "-f", str(B.ROLES_LECTURA))
         # El orden del despliegue, que es la migración con su callback y después los permisos de la aplicación.
         base_desechable._psql(anterior.nombre, "-1", "-f", str(MIGRACION))
-        base_desechable._psql(anterior.nombre, "-f", str(CALLBACK))
-        _exigir_lectura(anterior)
-        base_desechable._psql(anterior.nombre, "-v", f"rol_app={anterior.rol_app}", "-f", str(CREAR_ROL))
-        assert RESULTADO.format("Q30") in base_desechable._psql(anterior.nombre, "-f", str(CONTROLES_NEON)).splitlines()
+        base_desechable._psql(anterior.nombre, "-f", str(B.CALLBACK))
+        B.exigir_lectura(anterior, [f"acceso.{tabla}" for tabla in COLUMNAS])
+        base_desechable._psql(anterior.nombre, "-v", f"rol_app={anterior.rol_app}", "-f", str(B.CREAR_ROL))
+        assert B.RESULTADO.format("Q30") in base_desechable._psql(anterior.nombre, "-f", str(B.CONTROLES_NEON)).splitlines()
         with psycopg.connect(anterior.conexion) as una, psycopg.connect(base.conexion) as otra:
             for consulta in diseno:
                 filas = una.execute(consulta, (list(COLUMNAS),)).fetchall()
@@ -281,35 +231,24 @@ def test_una_base_que_viene_de_v1_25_queda_igual_que_una_nueva(base_desechable: 
 @pytest.mark.parametrize("permiso", ["DELETE ON acceso.mensaje", "UPDATE (texto) ON acceso.mensaje", "INSERT (enviado_en) ON acceso.mensaje",
                                      "UPDATE (profesor_id) ON acceso.conversacion", "UPDATE (usuario_id) ON acceso.conversacion_lectura"])
 def test_repetir_crear_rol_app_quita_un_permiso_de_mas(base_desechable: ModuleType, base: Any, permiso: str) -> None:
-    orden, tabla = permiso.split(" ON ")
-    tipo, columna = (re.match(r"(\w+)(?: \((\w+)\))?$", orden) or pytest.fail(orden)).groups()
-    mirar = ("SELECT has_column_privilege(%s, %s, %s, %s)", base.rol_app, tabla, columna, tipo) if columna else (
-        "SELECT has_table_privilege(%s, %s, %s)", base.rol_app, tabla, tipo)
-    with psycopg.connect(base.conexion, autocommit=True) as dueno:
-        dueno.execute(f"GRANT {permiso} TO {base.rol_app}")
-        assert _uno(dueno, *mirar)
-        base_desechable._psql(base.nombre, "-v", f"rol_app={base.rol_app}", "-f", str(CREAR_ROL))
-        assert not _uno(dueno, *mirar)
+    B.exigir_que_se_quita(base_desechable, base, permiso)
 
 
 # Q30
 
 
 def test_q30_esta_en_pruebas_sql_y_igual_en_controles_neon() -> None:
-    texto = CONTROLES_NEON.read_text(encoding="utf-8")
-    neon = re.search(r"\\echo 'Q30\.[^\n]*\n(.*?)\n\\set q30 :ROW_COUNT\n", texto, re.S)
-    assert neon is not None, "controles_neon.sql no trae Q30 entre su \\echo y su \\set"
-    assert re.sub(r"\s+", " ", neon.group(1)).strip() == re.sub(r"\s+", " ", _q30()).strip() + ";"
+    B.exigir_copia_en_neon("30")
 
 
 def test_q30_da_0_filas_con_mensajes_sanos_y_tras_un_relevo(dueno: psycopg.Connection) -> None:
-    assert dueno.execute(_q30()).fetchall() == []
+    assert dueno.execute(B.consulta_de_control("30")).fetchall() == []
     conversacion, docente = _conversacion(dueno), _cuenta(dueno, "docente410")
     _mensaje(dueno, conversacion)
     _mensaje(dueno, conversacion, "Faltan 11 de 12, llame al 990000012.", autor="coordinacion.curso", lado="COORDINACION")
     # La coordinación nueva escribe en el mismo hilo que la anterior.
     _mensaje(dueno, conversacion, autor="coordinacion.nueva", lado="COORDINACION")
-    assert dueno.execute(_q30()).fetchall() == []
+    assert dueno.execute(B.consulta_de_control("30")).fetchall() == []
     # El docente deja la sección y pasa a coordinar, la coordinación anterior pierde su alcance y el docente queda de baja.
     dueno.execute("DELETE FROM acceso.docente_seccion WHERE usuario_id = %s", (docente,))
     dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = %s", (_cuenta(dueno, "coordinacion.curso"),))
@@ -317,7 +256,7 @@ def test_q30_da_0_filas_con_mensajes_sanos_y_tras_un_relevo(dueno: psycopg.Conne
     # El docente relevado escribe ahora como coordinación en la conversación de otro.
     _mensaje(dueno, _conversacion(dueno, "docente411"), lado="COORDINACION")
     dueno.execute("UPDATE acceso.usuario_autorizado SET activo = false WHERE usuario_id = %s", (docente,))
-    assert dueno.execute(_q30()).fetchall() == []
+    assert dueno.execute(B.consulta_de_control("30")).fetchall() == []
 
 
 def test_q30_da_una_fila_por_cada_siembra_a_proposito_sin_el_texto(dueno: psycopg.Connection) -> None:
@@ -328,6 +267,6 @@ def test_q30_da_una_fila_por_cada_siembra_a_proposito_sin_el_texto(dueno: psycop
     correo = _mensaje(dueno, conversacion, "escriba a persona.inventada@example.invalid")
     ajeno = _mensaje(dueno, conversacion, autor="coordinacion.curso", lado="PROFESOR")
     consigo = _mensaje(dueno, conversacion, lado="COORDINACION")
-    assert sorted(dueno.execute(_q30()).fetchall()) == sorted([
+    assert sorted(dueno.execute(B.consulta_de_control("30")).fetchall()) == sorted([
         ("mensaje", codigo, "MENSAJE_CON_CODIGO_O_CORREO"), ("mensaje", correo, "MENSAJE_CON_CODIGO_O_CORREO"),
         ("mensaje", ajeno, "LADO_CONTRADICE_AL_AUTOR"), ("mensaje", consigo, "LADO_CONTRADICE_AL_AUTOR")])

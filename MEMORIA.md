@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 13:53 (Lima) · feat/028-mensajes · Un solo apoyo para las pruebas de base de la spec 028
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `tests/base_028_de_prueba.py` (nuevo) reúne lo que repetían `tests/test_avisos_base_028.py` y `tests/test_mensajes_base_028.py`, que son la base desechable, las columnas, los permisos y la copia de la consulta de control. No cambia `db/` ni el código.
+- Por qué: SonarCloud rechaza el PR Back #229 por 5,3 % de líneas nuevas duplicadas, sobre un tope de 3 %, sin ningún defecto señalado (T983, ABET-18).
+- Lo que debe hacer, cómo se probó: los dos archivos dan 68 passed, las mismas pruebas que antes, 49 de V1_26 y 19 de V1_25.
+- Lo que no debe hacer, cómo se probó: con un comentario de columna borrado y `clave_envio` como texto en V1_26, las pruebas fallan. El archivo vuelve a su forma y `git diff` no muestra cambios en `db/`.
+- Correcciones: la repetición venía del commit de T983. El caso de 8 cifras fuera del rango 99 usa 10000004, de la lista cerrada de `scripts/preflight.sh`.
+- Cómo se reporta: PR Back #229, en borrador.
+- Pendiente y siguiente paso: T984 a T987.
+
 ### 2026-12-24 13:49 (Lima) · feat/028-mensajes · T983, V1_26, permisos y Q30 de los mensajes
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.
 - Qué cambió: `db/migration/V1_26__mensajes.sql` crea `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. `crear_rol_app.sql` da SELECT, INSERT por columnas y UPDATE solo de `hasta_mensaje_id`, y comprueba las listas exactas. Q30 entra en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`. `tests/test_mensajes_base_028.py` es nuevo, y las pruebas que cuentan consultas o tablas esperan Q30 y V1_26.
