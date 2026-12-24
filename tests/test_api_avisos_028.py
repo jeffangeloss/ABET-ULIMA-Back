@@ -113,6 +113,23 @@ def test_la_35_responde_204_sin_cuerpo_y_con_no_store_y_conserva_la_primera_hora
         f"evento=aviso_leido usuario_id={cuenta} asignaturas=999001 recordatorios=1 nuevos=0"]
 
 
+def test_la_35_anota_la_hora_del_reloj_y_no_la_del_comienzo_de_su_transaccion(api: Any, mundo: dict[str, Any]) -> None:
+    """La transacción de la lectura empieza antes que el envío. Con now(), la lectura quedaría antes del envío y Q29 la señalaría."""
+    cliente = api.sesion(V.PROFESOR["902"])
+    with ThreadPoolExecutor(1) as hilo, psycopg.connect(api.base.conexion) as otra:
+        recordatorio = V.recordar(otra, mundo, "902")
+        # La lectura abre su transacción y espera aquí en su primera consulta, que ve el recordatorio cuando se confirma.
+        otra.execute("LOCK TABLE abet.recordatorio_destinatario IN ACCESS EXCLUSIVE MODE")
+        espera = hilo.submit(cliente.post, "/api/avisos/lectura", json={"recordatorios": [recordatorio]})
+        with pytest.raises(TimeoutError):
+            espera.result(timeout=1)
+        otra.execute("UPDATE abet.recordatorio SET enviado_en = clock_timestamp() WHERE recordatorio_id = %s", (recordatorio,))
+        otra.commit()
+        assert espera.result(timeout=20).status_code == 204
+    enviado_en = api.uno("SELECT enviado_en FROM abet.recordatorio WHERE recordatorio_id = %s", recordatorio)
+    assert _leido_en(api, recordatorio) >= enviado_en
+
+
 def test_la_35_anota_solo_la_fila_de_la_cuenta_y_admite_uno_viejo(api: Any, mundo: dict[str, Any]) -> None:
     V.dictar(api.dueno, mundo, V.PROFESOR["903"], "902")
     viejo = V.recordar(api.dueno, mundo, "902", correos=[V.PROFESOR["902"], V.PROFESOR["903"]], enviado_en="2026-12-10 09:00-05")
@@ -477,3 +494,24 @@ def test_el_get_de_la_38_lee_tambien_un_periodo_que_no_es_el_vigente(api: Any, m
     respuesta = api.sesion(V.DIRECCION).get("/api/fecha-limite", params={**CARRERA, "periodo": "2026-1"})
     assert (respuesta.status_code, respuesta.json()) == (
         200, {"fecha_limite": {"fecha": "2026-07-10", "estado": "VENCIDA", "dias": -166}})
+
+
+def test_el_get_de_la_38_lee_la_fecha_y_el_dia_en_una_sola_instantanea(api: Any, mundo: dict[str, Any],
+                                                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    """La fecha y el día salen de una transacción REPEATABLE READ de solo lectura, como en las rutas 34 y 36 (AD-507)."""
+    V.fijar_fecha(api.dueno, mundo, "AMB", "2026-12-30")
+    cliente = api.sesion(V.DIRECCION)
+    original, vistas = avisos.hoy, []
+
+    def hoy(conexion: psycopg.Connection[Any]) -> Any:
+        # Otra sesión cambia la fecha entre las dos lecturas, y la transacción sigue viendo la de su comienzo.
+        V.fijar_fecha(api.dueno, mundo, "AMB", "2026-12-31")
+        vistas.append(conexion.execute(
+            "SELECT current_setting('transaction_isolation'), current_setting('transaction_read_only'),"
+            " (SELECT fecha::text FROM abet.fecha_limite_carrera)").fetchone())
+        return original(conexion)
+
+    monkeypatch.setattr(avisos, "hoy", hoy)
+    respuesta = cliente.get("/api/fecha-limite", params=CARRERA)
+    assert (respuesta.status_code, respuesta.json()["fecha_limite"]["fecha"]) == (200, "2026-12-30")
+    assert vistas == [("repeatable read", "on", "2026-12-30")]

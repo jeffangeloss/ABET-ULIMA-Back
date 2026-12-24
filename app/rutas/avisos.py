@@ -273,8 +273,11 @@ def leer_fecha(
 ) -> JSONResponse:
     if (rechazo := _rechazo_de_la_carrera(abierta, usuario.usuario_id, periodo, carrera)) is not None:
         return rechazo
-    fila = abierta.execute(_FECHA_DE_LA_CARRERA, (periodo, carrera)).fetchone()
-    return JSONResponse({"fecha_limite": avisos.fecha_con_estado(fila[0] if fila else None, avisos.hoy(abierta))})
+    with abierta.transaction():
+        abierta.execute(SOLO_LECTURA)
+        fila = abierta.execute(_FECHA_DE_LA_CARRERA, (periodo, carrera)).fetchone()
+        dia = avisos.hoy(abierta)
+    return JSONResponse({"fecha_limite": avisos.fecha_con_estado(fila[0] if fila else None, dia)})
 
 
 @router.put("/fecha-limite")

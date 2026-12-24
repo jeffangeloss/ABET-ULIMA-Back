@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T969 suma los pasos de pytest-bdd de los 52 escenarios de la entrega 1 de la spec 028 que prueba el Back (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T969 hechas en `feat/028-avisos`, espera la revisión de QA ABET en el PR Back #227. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: la revisión del PR Back #227 y las tareas T970 a T975 del Front y del cierre. V1_25 y los permisos de `crear_rol_app.sql` se aplican en Neon antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: `GET /api/fecha-limite` lee la fecha y el día en una sola transacción de solo lectura, y la ruta 35 tiene la prueba de su hora de lectura (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T969 hechas en `feat/028-avisos`. QA ABET revisa `21e5293` sin hallar defectos que bloqueen, y el PR Back #227 queda listo para fusionar cuando `pruebas` termine en verde. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: la fusión del PR Back #227 y las tareas T970 a T975 del Front y del cierre. V1_25 y los permisos de `crear_rol_app.sql` se aplican en Neon antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 10:29 (Lima) · feat/028-avisos · La lectura de la ruta 38 en una sola instantánea y la prueba de la hora de lectura
+- Quién: worker de Backend ABET (Claude Code), trabajo individual, con los hallazgos D1 y H1 de la revisión de QA ABET.
+- Qué cambió: `leer_fecha()` en `app/rutas/avisos.py` lee la fecha y el día en una transacción con `SOLO_LECTURA`, como las rutas 34 y 36. `tests/test_api_avisos_028.py` suma dos pruebas.
+- Por qué: AD-507 y Q29 de la spec 028 (US-387, US-389, ABET-17).
+- Lo que debe hacer, cómo se probó: `tests/test_api_avisos_028.py`, `test_rutas_protegidas.py` y `test_permisos.py` dan 130 passed. `test_avisos_028.py`, `test_avisos_base_028.py` y los pasos de aceptación dan 140 passed.
+- Lo que no debe hacer, cómo se probó: una fecha que cambia entre las dos lecturas no llega a la respuesta, y la prueba falla antes del cambio con `read committed`. Una lectura que abre su transacción antes del envío no queda con una hora anterior a él, y la prueba falla al cambiar `clock_timestamp()` por `now()` en `_ANOTAR_LECTURA`.
+- Correcciones: las dos de la revisión. La condición `u.rol` de `_COORDINA_LA_CARRERA` queda igual.
+- Cómo se reporta: PR Back #227.
+- Pendiente y siguiente paso: la fusión del PR.
 
 ### 2026-12-24 09:15 (Lima) · feat/028-avisos · T969, los pasos de aceptación de la entrega 1
 - Quién: worker de Backend ABET (Claude Code), trabajo individual.
