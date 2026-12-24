@@ -83,7 +83,7 @@ Pasan a después el correo (entrega 3), el borrado por antigüedad (D-131) y la 
 | C01, pendiente, destinatario y enviable | Corregido | AD-496, FR-355, FR-358, FR-371, `enviar_recordatorio` y `recordar_desde_p7` |
 | C02, envío único y completo | Corregido quitando | Sin las columnas de día y de motivo y sin la opción «todas». FR-359, FR-360, AD-497 y `enviar_recordatorio` |
 | C03, acuerdo entre las rutas 34 y 35 | Corregido | FR-356, FR-357 y `recibir_recordatorio` |
-| C04, alcance y orden de las fechas | Corregido quitando | Una fila por curso, sin historial. FR-356, FR-361, AD-498 y `fijar_fecha_limite` |
+| C04, alcance y orden de las fechas | Corregido quitando | Una fila por carrera y periodo, sin historial, desde la respuesta a D-132 del 2026-12-24. FR-356, FR-361, AD-498 y `fijar_fecha_limite` |
 | C05, orden de los errores | En parte | FR-364, SC-179 y «Rutas y errores». Se rechaza lo del arnés |
 | C06, claves e índices | Corregido | «Tablas nuevas» de `plan.md` |
 | C07, primera escritura, cursor e historial | Corregido, decisión del Gerente | FR-375, FR-381, AD-501, «Cómo se escribe sin choques», `leer_la_conversacion`, `enviar_mensaje` y `pantalla_mensajes` |
@@ -160,7 +160,7 @@ Jefferson aprueba la spec el 2026-12-24 («Sí, tal como está»), con la maquet
 | --- | --- |
 | J-219, J-220, J-224, J-226 y J-227 | Aprobadas. La pregunta las nombra |
 | J-218, J-221, J-222, J-223 y J-225 | Rigen con el valor propuesto y se pueden cambiar. La pregunta no las nombra |
-| D-131 | Abierta. Solo detiene la publicación de los mensajes (SC-186) |
-| D-132 | Abierta. Provisional, cada coordinación fija la fecha de su curso |
+| D-131 | Respondida. Acepta el riesgo del texto que el filtro no reconoce, con el aviso fijo junto al campo. Sin plazo, no se borra ningún mensaje. La entrega 2 se publica solo cuando Jefferson lo pida (SC-186) |
+| D-132 | Cerrada, «La carrera una sola para todos». La fija la coordinación de la carrera, y la del curso la ve sin cambiarla |
 
-Las preguntas de D-131 y D-132 están preparadas y todavía no se envían a la carrera. Los identificadores de la spec no chocan con los de la enmienda de ABET-15 y ABET-20, que empiezan en US-399, FR-388, AD-510 y T996.
+Las respuestas a D-131 y D-132 son de Jefferson, del 2026-12-24, en el chat del Gerente ABET. La de D-132 cambia US-389, FR-354, FR-356, FR-358, FR-361, FR-362, FR-371 y AD-498, los textos R28-005 a R28-007, R28-013, R28-014, R28-025 y R28-026, y los escenarios que nombran la fecha. Los identificadores de la spec no chocan con los de la enmienda de ABET-15 y ABET-20, que empiezan en US-399, FR-388, AD-510 y T996.

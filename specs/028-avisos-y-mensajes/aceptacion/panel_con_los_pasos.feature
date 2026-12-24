@@ -67,7 +67,7 @@ Característica: El panel dice los mismos pasos que «Mi siguiente paso»
 
   @spec028 @corte1 @US-385 @delegado_a_vitest
   Escenario: La fecha y el recordatorio no cambian el orden, la marca ni el conteo de «Mi siguiente paso»
-    Dado dos documentos pendientes, con un recordatorio del segundo y la fecha límite del curso
+    Dado dos documentos pendientes, con un recordatorio del segundo y la fecha límite del registro
     Cuando la cuenta abre «Mi siguiente paso»
     Entonces los documentos salen en el mismo orden que sin la ruta 34
     Y la página trae una sola marca «Ahora», un solo botón principal y el mismo conteo en el menú

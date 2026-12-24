@@ -7,30 +7,30 @@
 ## Fase 0 · Spec
 
 - [x] T961 [QA] Lectura del código y de las specs 007, 022, 025 y 026, `revision-historias.md`, `spec.md`, `plan.md`, este archivo y los 15 `.feature` · 2026-12-23
-- [x] T977 [Jefferson] Aprobación de la spec con la maqueta final («Sí, tal como está»), hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Aprueba J-219, J-220, J-224, J-226 y J-227. J-218, J-221, J-222, J-223 y J-225 rigen con el valor propuesto y se pueden cambiar. D-131 y D-132 siguen abiertas, con sus preguntas preparadas y sin enviar · 2026-12-24
+- [x] T977 [Jefferson] Aprobación de la spec con la maqueta final («Sí, tal como está»), hecha con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Aprueba J-219, J-220, J-224, J-226 y J-227. J-218, J-221, J-222, J-223 y J-225 rigen con el valor propuesto y se pueden cambiar. Jefferson responde D-131 y D-132 ese mismo día, en el chat del Gerente ABET · 2026-12-24
 
 ## Entrega 1 · Avisos (ABET-17)
 
 ### Contrato
 
 - [ ] T962 [Back] `specs/features/avisos/avisos.spec.md` con BR-AVISOS, los textos R28-001 a R28-014 y R28-024 a R28-027 en `specs/020-textos-sin-ia/textos.md`, las enmiendas de FR-282 y SC-158 en la spec 025 con su fecha, y el registro de los 15 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py` [US-384..US-398]
-- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
+- [ ] T963 [Front] Conciliación con el prototipo de UX/UI ABET, también de la tarjeta de la fecha en P7 de la coordinación de la carrera (respuesta a D-132), página del panel en `design-system/abet-ulima/pages/`, las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md` y rutas 34 a 38 en `docs/03-api/contrato.md` [US-384..US-390]
 
 ### Base y Back
 
 - [ ] T964 [Back] Comprobar que V1_25 sigue libre en `develop` y usar el número siguiente si no lo está. V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391]
 - [ ] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391]
-- [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, y el estado de la fecha en hora de Lima [US-386] [US-390]
+- [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, la fecha de cada curso según las carreras cuyo plan vigente lo trae, y su estado en hora de Lima [US-386] [US-390]
 - [ ] T966 [Back] Rutas 34 y 35, con las pruebas del `no-store` en el 204 de la 35 y de la segunda lectura que conserva la primera hora [US-387] [US-390]
 - [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad, del cambio de día en Lima, de lo que cambia entre la 36 y la 37, y de `destinatarios` y el orden por número [US-386] [US-388]
-- [ ] T968 [Back] Ruta 38, con las pruebas de `fecha_limite` en `null`, de que la 34 y la 36 dan la fecha del último cambio confirmado con dos transacciones en orden conocido, y de que una fecha vencida no cambia la carga ni la declaración [US-389]
+- [ ] T968 [Back] `puede_fijar_fecha()` en `app/permisos.py`, probada con una cuenta COORDINADOR sin filas, con la coordinación de un curso, con la de otra carrera y con una cuenta de dos carreras, y la ruta 38 con `PUT` y `GET`, con las pruebas del curso de dos carreras, de `fecha_limite` en `null`, de que la 34 y la 36 dan la fecha del último cambio confirmado con dos transacciones en orden conocido, y de que una fecha vencida no cambia la carga ni la declaración [US-389]
 - [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, el 401 de las rutas 34 a 38, el 403 y el 422 de las rutas 35 a 38, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
 
 ### Front
 
 - [ ] T970 [Front] Campana en la cabecera, lectura de la ruta 34 y tolerancia al 404 y al 500 [US-384]
 - [ ] T971 [Front] La unión de la llegada con la ruta 34, el panel y P13 con sus dos textos, la línea de lo vencido, la lectura sin vaciar la memoria y el teclado [US-385] [US-387] [US-390]
-- [ ] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite, solo para la coordinación del curso [US-388] [US-389]
+- [ ] T972 [Front] P7 con el envío, la confirmación, el resultado, la lectura, el filtro y la fecha límite a la vista para la coordinación del curso, y la tarjeta de la fecha con su formulario por cada carrera para la de la carrera [US-388] [US-389]
 - [ ] T973 [Front] Pruebas de Vitest con el título de cada escenario y la comparación del panel con P13 en los casos de `tests/spec025` y con cuatro pendientes (SC-180) [US-384..US-390]
 
 ### Humo y cierre
@@ -43,7 +43,7 @@
 
 ### Contrato
 
-- [ ] T980 [Jefferson] Respuesta de la carrera a D-131 o autorización escrita para publicar con el valor provisional (SC-186)
+- [ ] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta
 - [ ] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398]
 - [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396]
 

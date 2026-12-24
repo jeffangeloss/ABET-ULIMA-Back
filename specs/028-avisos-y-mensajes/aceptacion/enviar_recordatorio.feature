@@ -139,4 +139,3 @@ Característica: La coordinación del curso envía un recordatorio
       | ruta |
       | 36   |
       | 37   |
-      | 38   |

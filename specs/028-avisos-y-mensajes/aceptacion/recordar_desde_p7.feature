@@ -63,7 +63,7 @@ Característica: La coordinación recuerda desde «Avance del registro» y ve si
   Escenario: La carrera ve P7 sin los controles del recordatorio
     Dado P7 de direccion.amb con el curso 999001
     Cuando carga la tarjeta del curso
-    Entonces la tarjeta no trae «Enviar recordatorio» ni la fecha límite para editar
+    Entonces la tarjeta no trae «Enviar recordatorio», su lectura ni el filtro de secciones
     Y no sale ninguna petición a la ruta 36
 
   @spec028 @corte1 @US-388 @delegado_a_vitest

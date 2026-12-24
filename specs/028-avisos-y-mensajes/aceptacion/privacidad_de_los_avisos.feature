@@ -12,7 +12,7 @@ Característica: Los avisos no llevan datos de personas
 
   @spec028 @corte1 @US-391
   Escenario: Las respuestas de los avisos traen solo sus claves
-    Dado un recordatorio de la 902 y la fecha del curso
+    Dado un recordatorio de la 902 y la fecha límite de la carrera AMB
     Cuando se piden las rutas 34, 36, 37 y 38 con la cuenta que las usa
     Entonces cada respuesta trae solo las claves de su lista cerrada y Cache-Control no-store
     Y ninguna trae un código de estudiante, un correo ni un nombre de persona

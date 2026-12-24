@@ -4,7 +4,7 @@
 
 ## Summary
 
-La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que ella fija, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día por consulta periódica y avisa en la misma campana y en P13. La misma conversación se abre junto a la sección y en la fila de P7. Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
+La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que fija la coordinación de la carrera, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día por consulta periódica y avisa en la misma campana y en P13. La misma conversación se abre junto a la sección y en la fila de P7. Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
 
 ## Technical Context
 
@@ -23,16 +23,18 @@ La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya ca
 
 ## Quién puede qué
 
-Un solo papel por cuenta activa, curso y periodo, con las reglas que `app/permisos.py` ya tiene. Quien cumple los dos papeles en un mismo curso es su coordinación para el chat, y para los avisos cuenta también como docente.
+Un solo papel por cuenta activa, curso y periodo, con las reglas que `app/permisos.py` ya tiene y una nueva para la fecha de la carrera. Quien cumple los dos papeles en un mismo curso es su coordinación para el chat, y para los avisos cuenta también como docente.
 
 - **Docente del curso.** `secciones_donde_sube()` acepta al menos una de sus secciones. Es la cuenta PROFESOR asignada, o la cuenta COORDINADOR asignada con la sección dentro de su alcance, de carrera o de curso. Una fila docente fuera de ese alcance no da nada.
 - **Coordinación del curso.** `puede_analizar_curso()`. La fila de carrera no basta.
+- **Coordinación de la carrera.** `puede_fijar_fecha()`, nueva. Pide una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. El tipo CARRERA de `alcance_de()` no basta, porque lo recibe también una cuenta sin filas. Quien tiene además la fila de un curso conserva los dos permisos.
 
 | Operación | Docente | Coordinación del curso | Coordinación de la carrera, sin fila docente | Otra cuenta |
 | --- | --- | --- | --- | --- |
 | Ver sus avisos y la fecha (34) | Los suyos | Solo si dicta | Lista vacía | Lista vacía |
 | Anotar la lectura (35) | Los suyos | Solo si es destinataria | 403 | 403 |
-| Ver y enviar recordatorios, fijar la fecha (36 a 38) | 403 | Sí | 403 | 403 |
+| Ver y enviar recordatorios (36 y 37) | 403 | Sí | 403 | 403 |
+| Leer, fijar, cambiar y quitar la fecha de la carrera (38) | 403 | 403, la ve en la 36 | Sí, con la fila de esa carrera | 403, también la coordinación de otra carrera y la cuenta COORDINADOR sin filas |
 | Listar conversaciones (39) | La suya con la coordinación, y la que ya existe si el curso queda sin ella | Una por docente, y las que existen con quien dejó el curso | Lista vacía | Lista vacía |
 | Leer y marcar leída (40 y 42) | La suya | Las de su curso, y 403 con quien lo dejó sin haber conversado | 403 | 403 |
 | Escribir (41) | La suya, 409 sin coordinación activa | A un docente actual, 409 si ya no dicta y 403 si además nunca conversó | 403 | 403 |
@@ -49,7 +51,7 @@ Los nombres de restricciones se fijan al escribir la migración. Las columnas ev
 | --- | --- | --- |
 | `recordatorio` | `recordatorio_id`, `seccion_id`, `enviado_por`, `enviado_en` | Foráneas a la sección y a la cuenta. Índice único por `seccion_id` y el día de `enviado_en` en hora de Lima |
 | `recordatorio_destinatario` | `recordatorio_id`, `usuario_id`, `leido_en` (admite nulo) | Clave por las dos primeras, foráneas al recordatorio y a la cuenta. Índice por `usuario_id` |
-| `fecha_limite_curso` | `periodo_id`, `asignatura_id`, `fecha` (admite nulo), `fijada_por`, `fijada_en` | Clave por las dos primeras, foráneas al periodo, a la asignatura y a la cuenta. `fecha` nula es un curso sin fecha |
+| `fecha_limite_carrera` | `periodo_id`, `carrera_id`, `fecha` (admite nulo), `fijada_por`, `fijada_en` | Clave por las dos primeras, foráneas al periodo, a la carrera y a la cuenta. `fecha` nula es una carrera sin fecha |
 
 T964 comprueba en PostgreSQL 18 que la expresión del día sirve para el índice único.
 
@@ -65,7 +67,7 @@ T964 comprueba en PostgreSQL 18 que la expresión del día sirve para el índice
 
 | Rol | V1_25 | V1_26 |
 | --- | --- | --- |
-| `abet_app` | SELECT, INSERT por columnas, UPDATE de `recordatorio_destinatario.leido_en` y de `fecha`, `fijada_por` y `fijada_en` de `fecha_limite_curso` | SELECT, INSERT por columnas, UPDATE solo de `conversacion_lectura.hasta_mensaje_id` |
+| `abet_app` | SELECT, INSERT por columnas, UPDATE de `recordatorio_destinatario.leido_en` y de `fecha`, `fijada_por` y `fijada_en` de `fecha_limite_carrera` | SELECT, INSERT por columnas, UPDATE solo de `conversacion_lectura.hasta_mensaje_id` |
 | `abet_lectura` y `powerbi_lectura` | Ninguno | Ninguno |
 | `abet_respaldo` | SELECT, por el callback de hoy | SELECT, por el mismo callback. El rol puede leer los mensajes aunque la copia los excluya |
 
@@ -99,7 +101,7 @@ La ruta 41 usa la normalización de `normalizar()` (`app/rutas/mejora.py`), que 
 | 8 cifras ASCII seguidas, también pegadas a letras, como fecha compacta o teléfono fijo | Rechazan |
 | 6, 7 o 9 cifras seguidas, y fechas con barras | Aceptan |
 | Forma de correo | Rechazan |
-| Código con espacios o en cifras de ancho completo, nombre o nota | Aceptan. Es el riesgo que se presenta con D-131 |
+| Código con espacios o en cifras de ancho completo, nombre o nota | Aceptan. Es el riesgo que Jefferson acepta en D-131 |
 
 ## Rutas y errores
 
@@ -111,7 +113,7 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 | 35 `POST /api/avisos/lectura` | Destinatario que sigue dictando la sección | Cuerpo `recordatorios[]`, de 1 a 50 | 204 | 422, 403 «El aviso no está a su cargo.» |
 | 36 `GET /api/recordatorios` | Coordinación del curso | Consulta `periodo`, `asignatura` | 200 `fecha_limite` y `secciones[]` (`seccion_id`, `numero`, `pendiente`, `docentes`, `recordada_hoy`, `ultimo` con `enviado_en`, `destinatarios` y `leidos`) | 403, 422 |
 | 37 `POST /api/recordatorios` | Coordinación del curso | La misma consulta y cuerpo `secciones[]`, de 1 a 100 sin repetir | 201 `enviados[]` (`seccion_id`, `destinatarios`) y `omitidas[]` (`seccion_id`, `motivo`), las dos por número de sección | 403, 422, 409 |
-| 38 `PUT /api/fecha-limite` | Coordinación del curso | La misma consulta y cuerpo `fecha` o `null` | 200 `fecha_limite`, como en la 36 | 403, 422, 409 |
+| 38 `PUT /api/fecha-limite` y `GET /api/fecha-limite` | Coordinación de la carrera | Consulta `periodo`, `carrera`, y en el `PUT` cuerpo `fecha` o `null` | 200 `fecha_limite` de la carrera, con la forma de la 36 | 403, 422 y, en el `PUT`, 409 |
 | 39 `GET /api/conversaciones` | Toda cuenta, solo las suyas | Consulta `periodo` opcional | 200 `conversaciones[]` (`asignatura`, `lado`, `secciones[]`, `sin_leer`, `ultimo_en`, `puede_escribir` y, solo del lado COORDINACION, `profesor` y `docente`) | 422 |
 | 40 `GET /api/conversaciones/mensajes` | Las dos partes | Consulta `periodo`, `asignatura`, `profesor` solo de la coordinación, y `desde` o `antes`, no los dos | 200 `mensajes[]` (`mensaje_id`, `lado`, `texto`, `enviado_en`), `hay_mas` y `puede_escribir` | 422, 403 |
 | 41 `POST /api/conversaciones/mensajes` | Las dos partes | La misma consulta y cuerpo `texto` y `clave_envio` | 201 con el mensaje, 200 en un reintento idéntico | 422, 403, 409, 429 |
@@ -119,16 +121,16 @@ Todas exigen sesión (401 «La sesión venció. Ingrese otra vez.»), llevan `Ca
 
 Notas.
 
-- `fecha_limite` es un objeto con `fecha`, `estado` y `dias`, o `null` si el curso no tiene fecha. Las rutas 36 y 38 traen siempre la clave, y la 34 lista solo los cursos con fecha.
+- `fecha_limite` es un objeto con `fecha`, `estado` y `dias`, o `null` si no hay fecha. Las rutas 36 y 38 traen siempre la clave, y la 34 lista solo los cursos con fecha. La 34 y la 36 dan la fecha del curso ya resuelta, que es la menor entre las carreras cuyo plan de estudios vigente en el periodo lo trae (`abet.catalogo_vigencia` y `abet.plan_estudios`, BR-ACCESO-13). La 38 da la de la carrera pedida, sin resolver.
 - `destinatarios` de la ruta 37 es el número de filas que ese envío guarda, y de ahí sale el singular o el plural de R28-024. El motivo del 409 es el de la sección de menor número.
-- Los 403 de las rutas 36 a 38 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
-- El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso o de la conversación, 422 del cuerpo, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403.
+- Los 403 de las rutas 36 y 37 son los de la ruta 29, «Esta página es de la Coordinación.» para el rol y «El curso no está a su cargo.» para el curso. La 38 usa el mismo para el rol y «La carrera no está a su cargo.» para la carrera, también si no existe, para no revelar cuáles hay. Una sección que no es del curso responde «La sección no está a su cargo.» y no se envía nada.
+- El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403.
 - `desde` y `antes` filtran dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno. Un `hasta` de otra conversación o que no existe da el mismo 422.
 - Con `hay_mas` en una consulta con `desde`, el Front pide el resto enseguida.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.», también si el docente no existe, para no revelar cuentas ni conversaciones.
 - Un cuerpo de otra forma responde el 422 genérico de `app/main.py`, sin repetir la entrada.
 - Una cuenta que es docente y coordinación en cursos distintos elige el lado por el campo `profesor`. Sin él actúa como docente y con él como coordinación.
-- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. Un 500 deja solo `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`).
+- Líneas del registro: `recordatorio_enviado`, `aviso_leido`, `fecha_limite_fijada`, `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, curso y conteos o motivo, y sin textos. `fecha_limite_fijada` lleva la carrera en lugar del curso. Un 500 deja solo `error_interno` con el tipo de falla, el SQLSTATE y la restricción, como hoy (`app/configuracion.py`).
 - `tests/rutas_registradas.py` comprueba solo el 401 de estas rutas, porque ninguna recibe `seccion_id` ni `carga_id` en la dirección. El recurso ajeno se prueba en sus pasos (T969 y T987).
 
 ## Pantallas que tocan
@@ -136,7 +138,7 @@ Notas.
 | Pantalla | Entrega 1 | Entrega 2 |
 | --- | --- | --- |
 | Cabecera de P2 a P10 y de P12 a P14 | Campana, contador y panel, y la línea de lo vencido salvo en P13 | El contador suma conversaciones y el panel dice con quién es cada una |
-| P7 | Recordatorio por sección y a todas, lectura, filtro y fecha límite, solo para la coordinación del curso | La conversación con cada docente, dentro de su fila |
+| P7 | Para la coordinación del curso, recordatorio por sección y a todas, lectura, filtro y la fecha límite sin formulario. Para la de la carrera, una tarjeta de la fecha límite con su formulario por cada carrera de la cuenta | La conversación con cada docente, dentro de su fila |
 | P3 y P4 | Solo la cabecera | La conversación con la coordinación, para el docente de la sección |
 | P13 | La fecha límite y el recordatorio, debajo del botón de su documento | La tarjeta «Mensajes nuevos», al final |
 | P15 «Mensajes» | No existe | Nueva, con su entrada en el menú |
@@ -154,16 +156,16 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-002 | Panel sin avisos | «No tiene avisos.» |
 | R28-003 | Panel y P13, documento recordado | «La coordinación del curso le recordó este paso el {fecha}.» |
 | R28-004 | Panel y P13, debajo del primer R28-003 y una sola vez | «La coordinación del curso ve si abrió este recordatorio.» |
-| R28-005 | Panel y P13, fecha en plazo | «La fecha límite del curso es el {fecha}.» |
-| R28-006 | Panel y P13, fecha cerca | «Faltan {n} días para la fecha límite del curso, el {fecha}.», «Falta 1 día para la fecha límite del curso, el {fecha}.» y «La fecha límite del curso es hoy.» |
-| R28-007 | Panel y P13, fecha vencida | «La fecha límite del curso venció el {fecha}. Todavía puede registrar.» |
+| R28-005 | Panel y P13, fecha en plazo | «La fecha límite del registro es el {fecha}.» |
+| R28-006 | Panel y P13, fecha cerca | «Faltan {n} días para la fecha límite del registro, el {fecha}.», «Falta 1 día para la fecha límite del registro, el {fecha}.» y «La fecha límite del registro es hoy.» |
+| R28-007 | Panel y P13, fecha vencida | «La fecha límite del registro venció el {fecha}. Todavía puede registrar.» |
 | R28-008 | P7, envío | «Enviar recordatorio», «Enviar recordatorio a {n} secciones» y, con una, «Enviar recordatorio a 1 sección», que cuentan solo las enviables que se mandan, 100 como máximo |
 | R28-009 | P7, confirmación del envío a varias secciones | «Se envía un recordatorio a los docentes de {n} secciones.», «Enviar» y «Cancelar». El nombre accesible de «Enviar» es «Enviar el recordatorio a los docentes de {n} secciones» |
 | R28-010 | P7, lectura | «Recordatorio enviado el {fecha}. Sin leer.», «Recordatorio enviado el {fecha}. Leído.», «Recordatorio enviado el {fecha}. Lo leyó 1 de {n} docentes.» y «Recordatorio enviado el {fecha}. Lo leyeron {l} de {n} docentes.» |
 | R28-011 | P7 y 409 de la ruta 37, sección ya recordada hoy | «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» |
 | R28-012 | Los demás 409 de la ruta 37, y P7 con el segundo | «La sección no tiene pasos pendientes que recordar.», «La sección no tiene otro docente a quien recordar.» y «Solo se envían recordatorios del periodo vigente.» |
-| R28-013 | Fecha límite en P7 | «Fecha límite del curso», «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
-| R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.» y «Solo se fija la fecha del periodo vigente.» |
+| R28-013 | Fecha límite en P7 | «Fecha límite del registro» y, si la cuenta tiene más de una carrera, «Fecha límite del registro, {carrera}» con el código de la carrera. Solo para la coordinación de la carrera, «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
+| R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.», «Solo se fija la fecha del periodo vigente.» y «La carrera no está a su cargo.» |
 | R28-015 | P15 y menú | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.» |
 | R28-016 | Contraparte | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» |
 | R28-017 | Aviso fijo del campo | «No escriba nombres, códigos ni notas de estudiantes.» |
@@ -174,8 +176,8 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-022 | Conversación al día y en pausa | «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: {hora}.», «La conversación dejó de actualizarse.» y «Actualizar» |
 | R28-023 | Panel y P13, si la ruta 39 falla o todavía no responde | «Tiene {n} conversaciones con mensajes sin leer.», «Tiene 1 conversación con mensajes sin leer.» y «Abrir Mensajes» |
 | R28-024 | P7, resultado del envío | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» si `destinatarios` pasa de 1, y «Se envió a {e} de {n} secciones.» si alguna se omitió |
-| R28-025 | P7, fecha vencida | «La fecha límite del curso venció. Los docentes todavía pueden registrar.», junto a la fecha |
-| R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del curso venció el {fecha}.» y «Ir al paso vencido de la sección {numero}». Con otros por vencer suma «Otro vence el {fecha}, el de la sección {numero}.» o «Otros {n} pasos vencen pronto.» Con varios vencidos dice «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
+| R28-025 | P7, fecha vencida | «La fecha límite del registro venció. Los docentes todavía pueden registrar.», junto a la fecha |
+| R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del registro venció el {fecha}.» y «Ir al paso vencido de la sección {numero}». Con otros por vencer suma «Otro vence el {fecha}, el de la sección {numero}.» o «Otros {n} pasos vencen pronto.» Con varios vencidos dice «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
 | R28-027 | P7, filtro | «Mostrar secciones» como leyenda oculta, «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |
 | R28-028 | Panel y P13, línea por conversación | «{contraparte}, {n} mensajes sin leer» y «{contraparte}, 1 mensaje sin leer», con la contraparte de R28-016. A la coordinación se le suma «curso {codigo}» después de la contraparte |
 | R28-029 | P13, tarjeta | «Mensajes nuevos» |
@@ -221,12 +223,13 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 tienen u
 2. V1_25 y V1_26 corren solo desde `ssh windows-worker`, primero en la rama develop de Neon y en la principal con el permiso de Jefferson.
 3. Si otra spec toma V1_25 antes, estas migraciones pasan a los números siguientes, porque Flyway corre sin `outOfOrder`.
 4. El respaldo que excluye las tres tablas de mensajes se publica con la entrega 1. V1_26 no corre en una base hasta que `respaldar_neon.sh` de `main` y de `develop` lo traiga. Desde entonces el flujo `respaldo-neon`, que se lanza a mano, se corre solo desde esas dos ramas, porque una rama vieja trae el guion viejo.
-5. La entrega 2 espera además a SC-186.
+5. La entrega 2 se publica solo cuando Jefferson lo pida (SC-186).
 
 ## Riesgos
 
-- **Texto libre.** Una persona puede escribir un nombre, una nota o un código partido con espacios y ningún patrón lo ve. El aviso fijo lo pide y no lo impide. La carrera decide con D-131 si acepta ese riesgo.
-- **Acceso de administración.** Quien administra la base y el rol `abet_respaldo` pueden leer los mensajes. La spec no los cifra, y la carrera debe saberlo al decidir D-131.
+- **Texto libre.** Una persona puede escribir un nombre, una nota o un código partido con espacios y ningún patrón lo ve. El aviso fijo lo pide y no lo impide. Jefferson acepta ese riesgo el 2026-12-24 (D-131).
+- **Acceso de administración.** Quien administra la base y el rol `abet_respaldo` pueden leer los mensajes. La spec no los cifra. La respuesta a D-131 no menciona este punto.
+- **Curso compartido.** Un curso de dos carreras toma la fecha más próxima, así que una carrera adelanta el plazo de un curso que la otra también tiene. Ninguna pantalla dice de qué carrera viene.
 - **Herencia.** La coordinación nueva lee lo que se escribió a la anterior. La pantalla lo avisa siempre (J-223).
 - **Copias.** El respaldo deja fuera los mensajes, y restaurarlo devuelve una base sin ellos y sin permisos, porque va con `--no-privileges`, así que después corren los guiones de roles. El historial de restauración de Neon sí los trae, 6 horas en el plan gratuito (`db/README.md`).
 - **Registro de lectura.** La base guarda cuándo se dibujó el recordatorio a cada persona. La coordinación recibe cuántos lo leyeron, no quién ni cuándo, aunque en una sección con un solo docente el número lo dice. El docente lo sabe por R28-004 (J-227).

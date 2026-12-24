@@ -2,18 +2,18 @@
 
 **Feature Branch**: `docs/028-ABET-17-avisos-y-mensajes` del Back (spec). La implementación va en `feat/028-avisos` y después en `feat/028-mensajes`, cada una con el mismo nombre en los dos repos, porque la CI del Back clona la rama del Front que se llama igual (AD-468 de la spec 027)
 **Created**: 2026-12-23
-**Status**: Aprobada por Jefferson el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET y con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223) hacia `develop`. Lo que aprueba y lo que sigue abierto está en «Decisiones abiertas». Cada entrega se publica por separado, y la de los mensajes espera además a D-131 (SC-186).
+**Status**: Aprobada por Jefferson el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET y con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223) hacia `develop`. Lo que aprueba y lo que sigue abierto está en «Decisiones abiertas». Ese mismo día Jefferson responde D-131 y D-132 en el chat del Gerente ABET. Cada entrega se publica por separado, y la de los mensajes solo cuando Jefferson lo pida (SC-186).
 **Input**: Jefferson, el 2026-12-23, «Seria interesante colocar un panel de notificaciones o alertas de recordatorio para los profesores. Asimismo, tambien sería interesante habilitar un chat entre el coordinador y cada uno de sus profesores.» El alcance propuesto por el Gerente ABET (ABET-17 y ABET-18) reparte el pedido en dos entregas.
 
 ## Épica
 
-> **EP-28. Avisos y mensajes (propuesta).** Hoy el profesor se entera de lo que le falta solo si abre «Mi siguiente paso», y la coordinación que ve una sección atrasada en «Avance del registro» tiene que buscar un correo y escribir por fuera del sistema. Esta épica pone una campana en la cabecera con un panel de avisos, deja que la coordinación del curso envíe un recordatorio y fije una fecha límite, y en una segunda entrega abre una conversación de solo texto entre esa coordinación y cada docente de su curso.
+> **EP-28. Avisos y mensajes (propuesta).** Hoy el profesor se entera de lo que le falta solo si abre «Mi siguiente paso», y la coordinación que ve una sección atrasada en «Avance del registro» tiene que buscar un correo y escribir por fuera del sistema. Esta épica pone una campana en la cabecera con un panel de avisos, deja que la coordinación del curso envíe un recordatorio y que la de la carrera fije una sola fecha límite para todos, y en una segunda entrega abre una conversación de solo texto entre esa coordinación y cada docente de su curso.
 
 **Límite que la spec declara.** Un aviso dentro del sistema no llega a quien no entra. El correo queda como entrega 3, sin historias aquí, después de publicar el ingreso con código (US-20 de la spec 001). J-04 fija el proveedor para datos reales, y D-47 sigue abierta.
 
 Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid`, códigos de estudiante de 99000000 a 99999999 y asignaturas que empiezan en 999. El mundo común es el curso 999001 de 2026-2, con las secciones 901, 902 y 903, sus docentes `profesor.901`, `profesor.902` y `profesor.903`, la coordinación `coordinacion.curso` y la coordinación de la carrera `direccion.amb`. Se arma sobre `mundo_022` de `tests/cargas_de_prueba.py:769`.
 
-Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-387 y los criterios de éxito SC-178 a SC-186. Las decisiones de la carrera siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
+Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-387 y los criterios de éxito SC-178 a SC-186. Las decisiones D siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
 
 Siglas y términos. Las de las specs 001 a 027 valen aquí. Un aviso es una línea del panel. Un aviso de estado sale de lo que falta y no se guarda. Un recordatorio es el aviso que envía la coordinación del curso y sí se guarda. Una sección pendiente es la que espera un paso de su docente que la coordinación ya puede ver, y es enviable si además tiene otro docente activo y no se recordó hoy (AD-496). La coordinación del curso es la cuenta COORDINADOR activa con la fila de la asignatura en `acceso.coordinacion_alcance`, la misma de `puede_analizar_curso()`. La coordinación de la carrera, que tiene el Director, no lo es. Un docente del curso es la cuenta que `secciones_donde_sube()` acepta en alguna de sus secciones (AD-505). Una conversación es el hilo de un curso, un periodo y un docente.
 
@@ -23,7 +23,7 @@ Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (
 
 | Entrega | Encargo | Historias | Qué deja funcionando |
 | --- | --- | --- | --- |
-| 1, avisos | ABET-17 | US-384 a US-391 | Campana, panel, recordatorio con su lectura y fecha límite por curso |
+| 1, avisos | ABET-17 | US-384 a US-391 | Campana, panel, recordatorio con su lectura y una fecha límite por carrera |
 | 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», la misma conversación en la sección y en P7, consulta periódica y mensajes sin leer en la campana y en P13 |
 | 3, correo | Sin encargo | Ninguna en esta spec | El recordatorio por correo, después de US-20 en Production, J-04 y D-47 |
 
@@ -33,12 +33,12 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 
 | Objeto | Cambia | No cambia |
 | --- | --- | --- |
-| Base | V1_25 suma `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_curso`. V1_26 suma `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. Permisos, Q29 y Q30 | Las tablas de carga, medición, declaración y acceso de hoy, y las vistas de los reportes |
-| `app/permisos.py` | Una función nueva `parte_de_la_conversacion()` (AD-505) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
+| Base | V1_25 suma `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_carrera`. V1_26 suma `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. Permisos, Q29 y Q30 | Las tablas de carga, medición, declaración y acceso de hoy, y las vistas de los reportes |
+| `app/permisos.py` | Dos funciones nuevas, `puede_fijar_fecha()` en la entrega 1 (AD-498) y `parte_de_la_conversacion()` en la 2 (AD-505) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
 | Rutas del Back | De la 34 a la 42 | Las rutas 1 a 33, también la 17, que sigue sin nombres, correos ni recordatorios |
 | Cabecera del Front | La campana con su contador y su panel, y la línea de lo vencido debajo | El conteo de «Mi siguiente paso» en el menú (FR-289 de la spec 025) |
 | P13 «Mi siguiente paso» | La fecha límite y el recordatorio del R-17, debajo del botón de su documento, y en la entrega 2 la tarjeta «Mensajes nuevos» al final, con enmiendas fechadas de FR-282 y SC-158 de la spec 025 | Sus pasos, su orden, sus botones, su marca «Ahora» y el conteo del menú |
-| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite, y en la entrega 2 la conversación con cada docente dentro de su fila | La vista de la coordinación de la carrera, las etapas, el conteo y los .zip |
+| P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite a la vista, sin poder cambiarla, y en la entrega 2 la conversación con cada docente dentro de su fila. Para la coordinación de la carrera, una tarjeta de la fecha límite con su formulario por cada carrera de la cuenta | Lo demás de la vista de la coordinación de la carrera, que no recibe recordatorios, las etapas, el conteo y los .zip |
 | P3 y P4 de una sección | En la entrega 2, el docente abre ahí la conversación con la coordinación | La carga, el análisis, la declaración y la descarga |
 | P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú | Las demás pantallas |
 | Carga y declaración | Nada. La fecha límite solo recuerda | Todas sus reglas |
@@ -52,12 +52,14 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 - Q: ¿Quién calcula los avisos de estado? → A: El Front, con `cargarLaLlegada`, la función de P13. El Back no distingue los pasos 2 y 3 (AD-415 de la spec 025), así que una regla propia de la ruta 34 podría discrepar (AD-494). La fecha y el recordatorio se unen a esos documentos una sola vez, para el panel y para P13 (AD-508).
 - Q: ¿A qué secciones llega «Enviar recordatorio a todas»? → A: A las enviables, que son las que están sin carga, con la carga rechazada o con la declaración pendiente, tienen otro docente activo y no se recordaron hoy. Los cambios sin declarar no cuentan, porque la coordinación no recibe el borrador (BR-MEJORA-05 y FR-274 de la spec 025), y un envío que los revele es una filtración. Tampoco cuenta la descarga, porque `descargado` de la ruta 17 habla de la cuenta de la sesión y no del docente.
 - Q: ¿Cuál es el límite de envíos? → A: Un recordatorio por sección y día de Lima, garantizado por un índice único y no solo por la API (J-219 y AD-497).
-- Q: ¿Quién puede enviar y fijar la fecha? → A: Solo la coordinación del curso, con `puede_analizar_curso()`. La coordinación de la carrera ve P7 sin esos controles. Quién fija la fecha es D-132.
+- Q: ¿Quién puede enviar recordatorios? → A: Solo la coordinación del curso, con `puede_analizar_curso()`. La coordinación de la carrera ve P7 sin esos controles.
+- Q: ¿Quién fija la fecha límite? → A: La carrera, una sola para todos (respuesta de Jefferson a D-132, 2026-12-24). La fija una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. La coordinación del curso la ve y no la cambia.
+- Q: ¿Qué fecha le toca a un curso? → A: La de la carrera cuyo plan de estudios vigente en el periodo lo trae, la misma relación del alcance de la carrera (BR-ACCESO-13). Si está en más de una carrera con fecha, vale la más próxima, que es la menor de las fechas. Si ninguna tiene, el curso no tiene fecha.
 - Q: ¿Dónde se ven la fecha límite y el recordatorio? → A: En el panel, en P13 y en P7 (decisión del Gerente ABET sobre B01). P13 los escribe debajo del botón del documento, para que ese botón no baje, y solo en los pasos 1 a 3 del R-17.
 - Q: ¿Cómo se nombra a cada parte del chat sin correos? → A: La coordinación ve el nombre del docente, que la ruta 28 ya le da, y si no hay nombre ve «Docente de la sección 903». El docente ve «Coordinación del curso 999001», sin nombre, porque ninguna pantalla se lo muestra hoy (J-224). Vale igual en el panel, en P13, en la sección y en P7.
 - Q: ¿Qué pasa si la asignación cambia mientras alguien escribe? → A: El permiso se comprueba dentro de la misma transacción que escribe. Un cambio de asignación confirmado después de esa comprobación cuenta como posterior, la escritura vale y el acceso termina en la petición siguiente. La aplicación no coordina bloqueos con las operaciones administrativas (AD-507).
 - Q: ¿Quién hereda la conversación? → A: La coordinación nueva del curso, porque el tema es el registro del curso. El docente nuevo no hereda la del anterior. La coordinación nueva empieza con ese historial como leído. La pantalla avisa de la herencia antes de escribir (J-223).
-- Q: ¿El filtro garantiza que no haya datos de estudiantes en un mensaje? → A: No. Reconoce 8 cifras seguidas y formas de correo. Un nombre, una nota o un código escrito de otra forma pasan, y ese riesgo se presenta a la carrera junto con D-131.
+- Q: ¿El filtro garantiza que no haya datos de estudiantes en un mensaje? → A: No. Reconoce 8 cifras seguidas y formas de correo. Un nombre, una nota o un código escrito de otra forma pasan. Jefferson acepta ese riesgo, con el aviso fijo junto al campo (D-131, 2026-12-24).
 - Q: ¿Dónde se abre una conversación? → A: En P15, en P3 y P4 de la sección para su docente, y en la fila de P7 para la coordinación del curso (decisión del Gerente ABET). El panel y P13 solo llevan a P15.
 - Q: ¿Por qué consulta periódica y no una conexión abierta? → A: Vercel admite hoy conexiones abiertas en sus funciones, pero repartir un mensaje entre dos instancias pide un canal común que el sistema no tiene. Con pocas conversaciones a la vez, una consulta cada 30 segundos cuesta poco y no suma infraestructura (AD-502 y «Costo» de `plan.md`).
 
@@ -135,7 +137,7 @@ Como coordinación del curso, quiero enviar el recordatorio donde veo lo que fal
 
 **Why this priority**: P7 ya dice qué falta en cada sección, y el alcance pide el envío uno por uno o a todas y la constancia de lectura.
 
-**Independent Test**: P7 ofrece el botón en la 902 y la 903 y no en la 901, dice «Sin leer» o «Leído», y la cuenta de la carrera no ve ningún control.
+**Independent Test**: P7 ofrece el botón en la 902 y la 903 y no en la 901, dice «Sin leer» o «Leído», y la cuenta de la carrera no ve ningún control del recordatorio.
 
 **Base**: las dos tablas de US-386, solo lectura, por la ruta 36.
 
@@ -145,31 +147,31 @@ Como coordinación del curso, quiero enviar el recordatorio donde veo lo que fal
 
 ---
 
-### US-389: La coordinación del curso fija la fecha límite (Priority: P2)
+### US-389: La coordinación de la carrera fija la fecha límite (Priority: P2)
 
-Como coordinación del curso, quiero fijar hasta cuándo espero el registro de mi curso, para que cada profesor vea la misma fecha.
+Como coordinación de la carrera, quiero fijar una sola fecha límite del registro para toda mi carrera, para que cada profesor vea la misma fecha.
 
-**Why this priority**: El recordatorio sirve sin fecha, así que la fecha es P2. Ninguna tabla de hoy guarda un plazo del registro.
+**Why this priority**: El recordatorio sirve sin fecha, así que la fecha es P2. Ninguna tabla de hoy guarda un plazo del registro. Jefferson decide el 2026-12-24 que la fija la carrera, «una sola para todos» (D-132).
 
-**Independent Test**: la coordinación fija, cambia y quita la fecha, y la base conserva una sola fila del curso. Una fecha pasada recibe 422, y con la fecha vencida el profesor sube y declara igual que siempre.
+**Independent Test**: la coordinación de la carrera fija, cambia y quita la fecha, y la base conserva una sola fila de la carrera en el periodo. Una fecha pasada recibe 422, la coordinación del curso y una cuenta COORDINADOR sin filas reciben 403, y con la fecha vencida el profesor sube y declara igual que siempre.
 
-**Base**: `abet.fecha_limite_curso` nueva (V1_25), con una fila por curso y periodo.
+**Base**: `abet.fecha_limite_carrera` nueva (V1_25), con una fila por carrera y periodo. El curso llega a su carrera por `abet.catalogo_vigencia` y `abet.plan_estudios`, solo lectura.
 
-**Pantalla**: P7, en la tarjeta del curso.
+**Pantalla**: P7. La coordinación de la carrera tiene una tarjeta con su formulario por cada carrera de la cuenta, y la del curso lee la fecha en la tarjeta del curso.
 
-**Acceptance Scenarios** (`fijar_fecha_limite.feature`): la coordinación fija, cambia y quita la fecha de su curso; una fecha que no sirve se rechaza sin guardar nada; hoy es el día de Lima y no el del servidor; solo la coordinación del curso fija su fecha; la fecha es de un curso y de un periodo; un periodo que no es el vigente no admite fecha; la fecha vencida no bloquea ninguna carga ni declaración; el último día permitido se acepta; dos cambios a la vez dejan el último confirmado; P7 ofrece fijar la fecha o cambiarla; P7 le habla a la coordinación de la fecha vencida.
+**Acceptance Scenarios** (`fijar_fecha_limite.feature`): la coordinación fija, cambia y quita la fecha de su carrera; una fecha que no sirve se rechaza sin guardar nada; hoy es el día de Lima y no el del servidor; solo la coordinación de la carrera fija y lee su fecha; una carrera ajena y una que no existe responden lo mismo; la fecha vale para todos los cursos de la carrera en ese periodo; un curso de dos carreras toma la fecha más próxima; un curso fuera del plan vigente de la carrera no toma su fecha; una cuenta con dos carreras fija la fecha de cada una por separado; un periodo que no es el vigente no admite fecha; la fecha vencida no bloquea ninguna carga ni declaración; el último día permitido se acepta; dos cambios a la vez dejan el último confirmado; P7 ofrece fijar la fecha o cambiarla; P7 trae una tarjeta de la fecha por cada carrera de la cuenta; P7 del curso muestra la fecha sin poder cambiarla; una coordinación sin filas de alcance no ve la tarjeta de la fecha; P7 le habla a la coordinación de la fecha vencida.
 
 ---
 
 ### US-390: El aviso cambia de tono cuando la fecha se acerca y cuando vence (Priority: P2)
 
-Como profesor, quiero que el aviso me diga cuánto falta para la fecha del curso, para ordenar mi semana.
+Como profesor, quiero que el aviso me diga cuánto falta para la fecha límite, para ordenar mi semana.
 
 **Why this priority**: Una fecha que nadie ve no recuerda nada.
 
 **Independent Test**: con la fecha 2026-12-30, la ruta 34 da EN_PLAZO el 26, CERCA del 27 al 30 y VENCIDA el 31, siempre con el día de Lima. El estado se lee en el texto y no solo en el color.
 
-**Base**: `abet.fecha_limite_curso`, solo lectura.
+**Base**: `abet.fecha_limite_carrera`, solo lectura.
 
 **Pantalla**: el panel de la campana, P13 y, con un paso vencido, una línea bajo la cabecera de las demás.
 
@@ -295,7 +297,7 @@ Como coordinación nueva de un curso, quiero encontrar lo que ya se conversó, p
 
 Como universidad, quiero saber dónde quedan los mensajes, para decidir cuánto tiempo se conservan.
 
-**Why this priority**: El plazo es de la carrera (D-131), y hasta que lo fije la spec tiene que decir qué copias existen.
+**Why this priority**: La respuesta a D-131 no fija un plazo, y mientras no lo haya la spec tiene que decir qué copias existen.
 
 **Independent Test**: los roles de reportes reciben 42501, el respaldo trae las tablas sin filas y ninguna línea del registro lleva el texto.
 
@@ -316,7 +318,11 @@ Como universidad, quiero saber dónde quedan los mensajes, para decidir cuánto 
 - El Director que dicta una sección recibe el recordatorio como docente y conversa solo del lado del profesor.
 - Un docente con dos secciones del mismo curso tiene una sola conversación. Si deja una y conserva la otra, no pierde el acceso.
 - La fecha límite de hoy sigue vigente hasta las 23:59 de Lima, y VENCIDA empieza al día siguiente.
-- La fecha límite quitada y vuelta a poner reusa la fila del curso, y no queda historial de fechas.
+- La fecha límite quitada y vuelta a poner reusa la fila de la carrera en el periodo, y no queda historial de fechas.
+- Un curso de dos carreras puede mostrar una fecha anterior a la que fija una de ellas. La tarjeta de cada carrera dice la suya, y el docente y la coordinación del curso ven la más próxima, sin el nombre de la carrera. Una fecha ya vencida también es la más próxima.
+- Un curso que ningún plan de estudios vigente trae no tiene fecha límite, aunque su periodo tenga otras.
+- Una cuenta con una fila de carrera y otra de curso fija la fecha por la primera y envía recordatorios por la segunda.
+- Una cuenta COORDINADOR sin filas recibe el alcance CARRERA de `alcance_de()` sin ninguna carrera. No fija ni lee ninguna fecha, y P7 no le muestra la tarjeta.
 - Un nombre, una nota o un código partido con espacios no se detectan. El patrón ve 8 cifras seguidas y formas de correo, como en J-36. El aviso fijo lo pide, no lo impide.
 - Un número de 8 cifras que no es un código, como una fecha sin barras, también se rechaza. Es el mismo límite de la declaración de mejora.
 - Un Back anterior a la 028 responde 404 a la ruta 34. La campana sale sin número, y el panel y P13 muestran solo los pasos.
@@ -331,15 +337,15 @@ Como universidad, quiero saber dónde quedan los mensajes, para decidir cuánto 
 
 Base y Back.
 
-- **FR-354** V1_25 crea `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_curso` con las claves, los índices y los permisos de `plan.md`. `abet_app` actualiza solo `recordatorio_destinatario.leido_en` y las tres columnas de la fecha, sin DELETE ni TRUNCATE.
+- **FR-354** V1_25 crea `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_carrera` con las claves, los índices y los permisos de `plan.md`. `abet_app` actualiza solo `recordatorio_destinatario.leido_en` y las tres columnas de la fecha, sin DELETE ni TRUNCATE.
 - **FR-355** `abet_carga/avisos.py` tiene una sola función que da de cada sección si está pendiente, sus docentes activos sin contar a quien pregunta y si se recordó hoy (AD-496). La usan las rutas 34, 36 y 37.
-- **FR-356** La ruta 34 `GET /api/avisos` responde, para la cuenta de la sesión y el periodo vigente, `fechas_limite`, `recordatorios` y `sin_leer`. Las fechas son solo las de los cursos que la cuenta dicta y que tienen una. Los recordatorios son solo los propios, de secciones todavía pendientes que la cuenta sigue dictando, y el último de cada una. Sin nada que mostrar responde listas vacías.
+- **FR-356** La ruta 34 `GET /api/avisos` responde, para la cuenta de la sesión y el periodo vigente, `fechas_limite`, `recordatorios` y `sin_leer`. Las fechas van por curso, ya resueltas con FR-361, y son solo las de los cursos que la cuenta dicta y que tienen una. Los recordatorios son solo los propios, de secciones todavía pendientes que la cuenta sigue dictando, y el último de cada una. Sin nada que mostrar responde listas vacías.
 - **FR-357** La ruta 35 `POST /api/avisos/lectura` anota la primera lectura de los recordatorios dados y responde 204, también si la sección se resolvió o hay otro más nuevo. Si alguno no es de la cuenta, no existe o es de una sección que ya no dicta, responde el mismo 403 y no anota ninguno.
-- **FR-358** La ruta 36 `GET /api/recordatorios` da a la coordinación del curso, por sección, `pendiente`, `docentes` (cuántos lo recibirían), `recordada_hoy` y el último recordatorio con su número de destinatarios y de lecturas, más `fecha_limite`, que va siempre y es `null` si el curso no tiene fecha. Los números son los del envío, también para una coordinación nueva. No trae nombres, correos ni identificadores de cuenta.
+- **FR-358** La ruta 36 `GET /api/recordatorios` da a la coordinación del curso, por sección, `pendiente`, `docentes` (cuántos lo recibirían), `recordada_hoy` y el último recordatorio con su número de destinatarios y de lecturas, más `fecha_limite` del curso, ya resuelta con FR-361, que va siempre y es `null` si el curso no tiene fecha. Los números son los del envío, también para una coordinación nueva. No trae nombres, correos ni identificadores de cuenta.
 - **FR-359** La ruta 37 `POST /api/recordatorios` recibe una lista de 1 a 100 secciones sin repetir y responde 201 con `enviados`, cada uno con los destinatarios que se guardaron, y `omitidas`, cada una con SIN_PENDIENTE, SIN_DESTINATARIO o RECIENTE, el primero que se cumpla. Las dos listas van por número de sección. Si no envía ninguno responde 409 con el motivo de la sección de menor número. Una sección ajena al curso responde 403 y no envía nada. Todo el envío va en una transacción, con sus destinatarios.
 - **FR-360** El límite de J-219 es un índice único por sección y día de Lima sobre la hora del envío, que es la del comienzo de la transacción. El conflicto se trata por sección como RECIENTE, y las secciones se escriben en orden de `seccion_id`.
-- **FR-361** La ruta 38 `PUT /api/fecha-limite` fija, cambia o quita la fecha de un curso del periodo vigente, entre hoy y 180 días después en hora de Lima. El curso tiene una sola fila, y de dos cambios a la vez queda el último confirmado. Responde 200 con la única clave `fecha_limite`, igual que en la ruta 36.
-- **FR-362** Las rutas 36, 37 y 38 usan `puede_analizar_curso()`. Toda escritura de esta spec comprueba el permiso dentro de su transacción, con la regla de AD-507.
+- **FR-361** La ruta 38 `/api/fecha-limite` trabaja sobre una carrera y un periodo. `PUT` fija, cambia o quita la fecha de la carrera en el periodo vigente, entre hoy y 180 días después en hora de Lima, y `GET` la lee. La carrera tiene una sola fila por periodo, y de dos cambios a la vez queda el último confirmado. Las dos responden 200 con la única clave `fecha_limite`, con la forma de la ruta 36. La fecha de un curso es la de la carrera cuyo plan de estudios vigente en el periodo lo trae, la más próxima si son varias carreras con fecha, y `null` si ninguna la tiene.
+- **FR-362** Las rutas 36 y 37 usan `puede_analizar_curso()`. La ruta 38, al leer y al escribir, usa `puede_fijar_fecha()`, que acepta solo una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. No usa `alcance_de()`, que da CARRERA también a una cuenta sin filas. El profesor, la coordinación del curso, la de otra carrera y la cuenta sin filas reciben 403. Toda escritura de esta spec comprueba el permiso dentro de su transacción, con la regla de AD-507.
 - **FR-363** El estado de la fecha es EN_PLAZO, CERCA desde 3 días antes o VENCIDA desde el día siguiente, lo calcula el Back con el día de Lima y ninguna ruta de carga ni de declaración lo lee.
 - **FR-364** Las rutas nuevas siguen el orden de las rutas 29 a 31, que es 401, 403 de rol si la ruta lo tiene, 422 de la dirección, 403 del curso o de la conversación, 422 del cuerpo, 409 y 429. El periodo, el curso y el docente van en la consulta y no en el cuerpo. Llevan `Cache-Control: no-store`, listas cerradas de claves y líneas de registro con `usuario_id` y conteos, sin nombres, correos ni textos.
 - **FR-365** Q29 busca lo que ningún cambio de personas puede causar, y da 0 en la base de pruebas y en `controles_neon.sql`.
@@ -352,7 +358,7 @@ Front.
 - **FR-368** El panel lista los documentos de `cargarLaLlegada` en su orden y sin tope, salvo los R-18 que la carrera solo puede ver, que no son órdenes. Cada aviso dice qué falta y de qué sección o curso es, y lleva un botón secundario a la pantalla donde se resuelve.
 - **FR-369** Una sola función del Front une la llegada con la ruta 34, la fecha por código de curso y el recordatorio por `seccion_id`, y solo en los pasos 1 a 3 del R-17. El panel y P13 dibujan su resultado con los mismos textos. En P13 van debajo del botón del documento, en «Ahora» y en «Después le toca». R28-004 sale una sola vez por panel o pantalla, en el primer documento recordado. Los botones del panel no cuentan para la regla de las cuatro palabras de FR-284 de la spec 025, porque repiten a propósito los de P13 y cada uno lleva su documento en el nombre accesible.
 - **FR-370** El panel o P13 anota la lectura de un recordatorio una vez, cuando lo dibuja con la pestaña a la vista, sin exigir que la persona desplace la página y sin vaciar la memoria de las otras pantallas (`invalida: false` de `src/servicios/api.ts`).
-- **FR-371** P7 de la coordinación del curso muestra el envío por sección y a todas las enviables, las omitidas si algo cambió entre la lectura y el envío, el estado de lectura y el control de la fecha límite. P7 manda en `secciones` las enviables que da la ruta 36, con un máximo de 100 por número de sección, y el botón cuenta las que manda. El envío a varias secciones pide confirmar en la misma página, con «Enviar» y «Cancelar», y el de una sola sale con un clic. El resultado se escribe en pasado. Un filtro muestra todas las secciones, las que tienen pasos pendientes o las que tienen su último recordatorio sin leer, y una opción en 0 queda deshabilitada. La vista de la carrera no pide la ruta 36.
+- **FR-371** P7 de la coordinación del curso muestra el envío por sección y a todas las enviables, las omitidas si algo cambió entre la lectura y el envío, el estado de lectura y la fecha límite sin control para cambiarla. P7 manda en `secciones` las enviables que da la ruta 36, con un máximo de 100 por número de sección, y el botón cuenta las que manda. El envío a varias secciones pide confirmar en la misma página, con «Enviar» y «Cancelar», y el de una sola sale con un clic. El resultado se escribe en pasado. Un filtro muestra todas las secciones, las que tienen pasos pendientes o las que tienen su último recordatorio sin leer, y una opción en 0 queda deshabilitada. P7 de la coordinación de la carrera muestra una tarjeta de la fecha límite con su formulario por cada código de `alcance.carreras` de la ruta 2, y ninguna si la lista está vacía. Esa vista pide la ruta 38 y no la 36, y no trae recordatorios.
 - **FR-385** Con un R-17 en los pasos 1 a 3 y la fecha VENCIDA, una línea bajo la cabecera lo dice y lleva a ese paso. Con varios dice cuántos son y abre el panel. No sale en P13 ni en la pantalla a la que lleva, no flota y no suma peticiones, porque usa la unión de FR-369.
 
 ### Functional Requirements · Entrega 2
@@ -387,20 +393,20 @@ Front.
 - **SC-183** Q29 y Q30 dan 0 filas en la base de pruebas y una fila con cada siembra a propósito.
 - **SC-184** Una pestaña, que tiene como máximo una conversación abierta, hace hasta 120 consultas por reloj en una hora, y ninguna con la pestaña oculta. Abrir, volver, enviar y «Actualizar» no cuentan en ese tope. La entrega 2 cabe en el presupuesto de `plan.md`, medido en T989, o se publica sin la consulta por reloj.
 - **SC-185** Las suites del Back y del Front pasan con las cifras de partida de `develop` más las pruebas nuevas.
-- **SC-186** La entrega 2 no se publica en Production sin la respuesta de la carrera a D-131 o la autorización escrita de Jefferson para publicar con el valor provisional.
+- **SC-186** La entrega 2 no se publica en Production hasta que Jefferson lo pida (respuesta a D-131, 2026-12-24).
 
 ## Decisiones abiertas
 
-De la carrera (D) y de Jefferson (J). Mientras no se decidan, el sistema aplica el valor provisional. El estado al 2026-12-24 es este.
+De la carrera (D) y de Jefferson (J). Mientras una no se decida, el sistema aplica el valor provisional. El estado al 2026-12-24 es este.
 
 - **Aprobados por Jefferson**, porque la pregunta de aprobación los nombra. J-219 (un recordatorio por sección al día), J-220 (fecha cercana desde 3 días antes, que nunca impide registrar), J-224 (la coordinación ve el nombre del docente y el docente ve «Coordinación del curso»), J-226 (texto fijo) y J-227 (el profesor sabe que la coordinación ve si abrió el recordatorio).
 - **Rigen con el valor propuesto y se pueden cambiar.** J-218, J-221, J-222, J-223 y J-225. La pregunta de aprobación no los nombra, así que no constan como confirmados.
-- **Abiertas.** D-131, que solo detiene la publicación de los mensajes, y D-132, con el valor provisional de que cada coordinación fija la fecha de su curso. Las dos preguntas para la carrera están preparadas y todavía no se envían.
+- **Respondidas por Jefferson el 2026-12-24, en el chat del Gerente ABET.** D-132 queda cerrada con «La carrera una sola para todos». En D-131 acepta el riesgo del texto que el filtro no reconoce, con el aviso fijo junto al campo. No da un plazo de conservación, así que sigue el valor provisional de no borrar ningún mensaje.
 
 | ID | Decisión | Valor provisional o propuesto | Quién decide |
 | --- | --- | --- | --- |
-| D-131 | Cuánto tiempo se conservan los mensajes, y si la carrera acepta el riesgo de que alguien escriba un nombre, una nota o un código de una forma que el filtro no reconoce | No se borra ninguno, no existe tarea de borrado y el respaldo los deja fuera. El aviso fijo y el filtro son la única defensa. Un plazo pide después una historia propia | La carrera |
-| D-132 | Quién fija la fecha límite, cada coordinación de curso o la carrera una para todos | Cada coordinación de curso la suya | La carrera |
+| D-131 | Cuánto tiempo se conservan los mensajes, y si se acepta el riesgo de que alguien escriba un nombre, una nota o un código de una forma que el filtro no reconoce | Riesgo aceptado, con el aviso fijo junto al campo. Sin plazo, sigue el valor provisional. No se borra ningún mensaje, no existe tarea de borrado y el respaldo los deja fuera. Un plazo pide después una historia propia | Jefferson, respondida el 2026-12-24 |
+| D-132 | Quién fija la fecha límite, cada coordinación de curso o la carrera una para todos | Cerrada. La carrera, una sola para todos | Jefferson, cerrada el 2026-12-24 |
 | J-218 | Qué cuenta la campana | Solo novedades sin leer (recordatorios y conversaciones). La alternativa del alcance suma además los pasos pendientes y repite el número del menú | Jefferson |
 | J-219 | Límite de envíos repetidos | Uno por sección y día de Lima | Jefferson |
 | J-220 | Desde cuándo la fecha está cerca | 3 días antes | Jefferson |
@@ -422,13 +428,13 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 | AD-495 | Una sola ruta 34 para la campana, sin consulta por reloj | El recordatorio no es urgente al segundo, y una consulta por cada pestaña abierta mantiene despierta la base |
 | AD-496 | Pendiente, con destinatario y recordada hoy son tres preguntas. Pendiente es la etapa SIN_CARGA o CON_RECHAZO, o una carga publicada sin declaración. SIN_PLAN y SIN_PROFESOR no lo son | Es lo que la coordinación ya ve en P7. Una carga publicada sigue PUBLICADA aunque su docente ya no esté activo (`abet_carga/avance.py`), así que puede faltar a quién enviarle |
 | AD-497 | Los destinatarios se guardan al enviar, y el índice único usa la hora del envío en hora de Lima, sin una columna de día ni de motivo | La lectura es de una persona, y ninguna pantalla lee el motivo. Una sola hora no puede contradecirse |
-| AD-498 | La fecha límite es una fila por curso y periodo, y su estado lo calcula el Back | Nadie pidió un historial, la base ordena sola dos cambios a la vez, y el reloj del navegador no decide un vencimiento |
+| AD-498 | La fecha límite es una fila por carrera y periodo. `puede_fijar_fecha()` busca la fila de la carrera, el Back resuelve la fecha de cada curso con la relación de BR-ACCESO-13 y calcula su estado | La carrera fija una sola para todos (D-132). `alcance_de()` da CARRERA también a una cuenta sin filas, así que no sirve de permiso. Nadie pidió un historial, la base ordena sola dos cambios a la vez, y el reloj del navegador no decide un vencimiento |
 | AD-499 | Los mensajes viven en el esquema `acceso` | `abet` va entero al respaldo y sus columnas las revisa Q04. En `acceso` ya existe una lista de tablas que el respaldo lleva sin datos |
 | AD-500 | La coordinación nombra la conversación con `profesor`, el identificador de la cuenta, que solo ella recibe y solo en la ruta 39. El docente no manda ni recibe ninguno, y la ruta 34 no lo trae | Una conversación sin mensajes todavía no existe en la base, y una sección compartida no distingue a sus docentes. El número no da ningún permiso por sí solo |
 | AD-501 | Cada envío toma `pg_advisory_xact_lock` primero sobre su autor y después sobre su conversación, en READ COMMITTED, y recién entonces comprueba el permiso, la clave y el cupo e inserta | El primero ordena el cupo y la clave, y el segundo hace que el orden de los identificadores sea el de confirmación, sin el cual `desde` puede saltarse un mensaje. En REPEATABLE READ la instantánea sería anterior a la espera. `SELECT … FOR UPDATE` pide un permiso de UPDATE que el rol no debe tener |
 | AD-502 | Consulta periódica en lugar de una conexión abierta | Una conexión abierta pide un canal común entre instancias. Se revisa si el uso real pasa de lo estimado en `plan.md` |
 | AD-503 | Marcar leído no sube la época de la memoria del Front | Vaciarla en cada apertura del panel deshace la precarga de la spec 019 |
-| AD-504 | Dos migraciones y dos publicaciones, en el orden base, Back y Front | La entrega 1 sirve sola, y D-131 no la detiene |
+| AD-504 | Dos migraciones y dos publicaciones, en el orden base, Back y Front | La entrega 1 sirve sola, y la 2 se publica solo cuando Jefferson lo pida |
 | AD-505 | Un solo papel por cuenta, curso y periodo, con las reglas de `app/permisos.py` (matriz de `plan.md`). `parte_de_la_conversacion()` combina `puede_analizar_curso()` y el alcance docente de `puede_subir()`, y no define otro | Una fila docente fuera del alcance de una cuenta COORDINADOR no da permiso hoy, y tampoco aquí. La coordinación de la carrera no es parte |
 | AD-506 | Ninguna ruta edita ni borra recordatorios ni mensajes, y el rol no tiene DELETE | El alcance lo pide para los mensajes, y la falta del permiso lo garantiza aunque falle el código |
 | AD-507 | El permiso se comprueba en la transacción que escribe. Un cambio de asignación confirmado después cuenta como posterior, y el acceso termina en la petición siguiente. Una lectura usa una sola instantánea | Decisión del Gerente ABET. Ordenar las escrituras con las operaciones administrativas pide bloqueos en guiones que no son de esta spec, para una ventana de milisegundos |
@@ -441,7 +447,7 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 - **BR-RESULTADOS-18** recibe un cambio fechado en la entrega 2 (T981), con la ruta 39 como excepción que da el nombre del docente a la coordinación de su curso (J-224).
 - **BR-AVANCE-04 y BR-AVANCE-05** no cambian. El recordatorio llega por la ruta 36, y la 17 conserva su lista cerrada.
 - **FR-282 y SC-158 de la spec 025** se enmiendan con estos textos, que T962 copia con su fecha en la spec 025, sin tocar los resultados de su `audit.md`.
-  - *FR-282, enmienda del 2026-12-23 (spec 028).* P13 admite dos textos con fecha, la fecha límite del curso y el recordatorio de la coordinación, solo en los pasos 1 a 3 de un R-17 y debajo del botón de su documento. Los títulos, las razones y los botones siguen sin fechas ni plazos, y ningún texto lleva nombres de personas.
+  - *FR-282, enmienda del 2026-12-23 (spec 028).* P13 admite dos textos con fecha, la fecha límite del registro y el recordatorio de la coordinación, solo en los pasos 1 a 3 de un R-17 y debajo del botón de su documento. Los títulos, las razones y los botones siguen sin fechas ni plazos, y ningún texto lleva nombres de personas.
   - *SC-158, enmienda del 2026-12-23 (spec 028).* El humo comprueba que P13 no trae ninguna fecha fuera de esos dos textos, y que sin fecha límite ni recordatorio no trae ninguna. Todo lo demás de SC-158 sigue igual, también con los dos textos a la vista.
   - *FR-282 y SC-158, segunda enmienda, con la entrega 2 (T981).* P13 admite al final la tarjeta «Mensajes nuevos», que nombra a la contraparte. Solo la coordinación del curso lee ahí el nombre de un docente, y ningún docente lee el de la coordinación. Sus líneas son enlaces y no botones, así que FR-284 no cambia, y la tarjeta no lleva fechas.
 - **FR-284 y FR-289 de la spec 025** no cambian en P13 ni en el menú. FR-369 escribe la excepción del panel.
@@ -453,4 +459,4 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 - Un aviso de la fecha límite que bloquee, cierre o marque una carga o una declaración.
 - Recordatorios automáticos por calendario, y recordatorios sobre el R-18 o sobre los trabajos de los alumnos.
 - La lectura de conversaciones por el Director o por quien administra el sistema desde una pantalla.
-- El borrado por antigüedad, que espera a D-131.
+- El borrado por antigüedad, porque la respuesta a D-131 no fija un plazo.

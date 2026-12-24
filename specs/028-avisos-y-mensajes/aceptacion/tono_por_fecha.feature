@@ -4,13 +4,13 @@
 # Spec en specs/028-avisos-y-mensajes/spec.md. Todos los datos son inventados.
 
 Característica: El aviso cambia de tono cuando la fecha se acerca y cuando vence
-  Como profesor, quiero que el aviso me diga cuánto falta para la fecha del curso, para ordenar mi semana.
+  Como profesor, quiero que el aviso me diga cuánto falta para la fecha límite, para ordenar mi semana.
 
   @spec028 @corte1 @US-390
   Esquema del escenario: La ruta 34 dice el estado de la fecha con el día de Lima
-    Dado el curso 999001 con la fecha límite 2026-12-30
+    Dado la carrera del curso 999001 con la fecha límite 2026-12-30
     Cuando profesor.902 pide la ruta 34 el <hoy> en Lima
-    Entonces la fecha del curso trae el estado <estado>
+    Entonces la fecha del curso 999001 trae el estado <estado>
 
     Ejemplos:
       | hoy        | estado   |
@@ -26,12 +26,12 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
     Entonces los dos dicen «<texto>» en el R-17 de la 902
 
     Ejemplos:
-      | estado   | dias | texto                                                                    |
-      | EN_PLAZO | 7    | La fecha límite del curso es el 30/12/2026.                              |
-      | CERCA    | 2    | Faltan 2 días para la fecha límite del curso, el 30/12/2026.             |
-      | CERCA    | 1    | Falta 1 día para la fecha límite del curso, el 30/12/2026.               |
-      | CERCA    | 0    | La fecha límite del curso es hoy.                                        |
-      | VENCIDA  | -1   | La fecha límite del curso venció el 30/12/2026. Todavía puede registrar. |
+      | estado   | dias | texto                                                                       |
+      | EN_PLAZO | 7    | La fecha límite del registro es el 30/12/2026.                              |
+      | CERCA    | 2    | Faltan 2 días para la fecha límite del registro, el 30/12/2026.             |
+      | CERCA    | 1    | Falta 1 día para la fecha límite del registro, el 30/12/2026.               |
+      | CERCA    | 0    | La fecha límite del registro es hoy.                                        |
+      | VENCIDA  | -1   | La fecha límite del registro venció el 30/12/2026. Todavía puede registrar. |
 
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Escenario: El tono no depende solo del color
@@ -42,13 +42,13 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
 
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Escenario: Sin pendientes no hay aviso de fecha
-    Dado la 901 declarada y descargada y la fecha del curso vencida
+    Dado la 901 declarada y descargada y la fecha límite vencida
     Cuando profesor.901 abre el panel
     Entonces el panel no menciona la fecha límite
 
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Escenario: La fecha acompaña al R-17 y no al R-18
-    Dado coordinacion.curso con su R-18 en el paso 3 y la fecha del curso vencida
+    Dado coordinacion.curso con su R-18 en el paso 3 y la fecha límite vencida
     Cuando abre el panel
     Entonces el aviso del R-18 no menciona la fecha límite
 
@@ -60,7 +60,7 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
 
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Esquema del escenario: La fecha sale solo mientras el R-17 espera al docente
-    Dado la fecha del curso vencida y «Mi siguiente paso» en <situacion>
+    Dado la fecha límite vencida y «Mi siguiente paso» en <situacion>
     Cuando se dibujan la página y el panel
     Entonces ninguno de los dos menciona la fecha límite
 
@@ -90,10 +90,10 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
     Entonces bajo la cabecera se lee «<texto>» con «<control>»
 
     Ejemplos:
-      | pasos                                                    | texto                                                                                                                                            | control                              |
-      | la 902 vencida                                           | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del curso venció el 30/12/2026.                                                 | Ir al paso vencido de la sección 902 |
-      | la 902 vencida y la 911 de otro curso con la fecha cerca | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del curso venció el 30/12/2026. Otro vence el 02/01/2027, el de la sección 911. | Ir al paso vencido de la sección 902 |
-      | la 902 y la 903 vencidas                                 | Tiene 2 pasos vencidos.                                                                                                                          | Ver los 2 pasos vencidos             |
+      | pasos                                                                    | texto                                                                                                                                               | control                              |
+      | la 902 vencida                                                           | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del registro venció el 30/12/2026.                                                 | Ir al paso vencido de la sección 902 |
+      | la 902 vencida y la 911, de un curso de otra carrera, con la fecha cerca | Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del registro venció el 30/12/2026. Otro vence el 02/01/2027, el de la sección 911. | Ir al paso vencido de la sección 902 |
+      | la 902 y la 903 vencidas                                                 | Tiene 2 pasos vencidos.                                                                                                                             | Ver los 2 pasos vencidos             |
 
   @spec028 @corte1 @US-390 @delegado_a_vitest
   Esquema del escenario: La línea de lo vencido no sale donde no hace falta
@@ -106,5 +106,5 @@ Característica: El aviso cambia de tono cuando la fecha se acerca y cuando venc
       | la 902 vencida y la cuenta en «Mi siguiente paso»           |
       | la 902 vencida y la cuenta en la pantalla de ese mismo paso |
       | la 902 con la fecha cerca y ningún paso vencido             |
-      | la 902 ya declarada y la fecha del curso vencida            |
+      | la 902 ya declarada y la fecha límite vencida               |
       | la ruta 34 que responde 500                                 |
