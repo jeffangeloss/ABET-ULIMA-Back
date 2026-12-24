@@ -113,15 +113,29 @@ Codex realizó la revisión independiente para Gerente ABET sobre Front `eb39521
 
 El [PR Front #203](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) añade «Una lectura anterior a la subida no reemplaza una respuesta nueva ya guardada» en `tests/spec019/memoria_que_se_vacia.test.tsx`. El 2026-12-23, la repetición de `npm test -- tests/spec019/` sobre Front `d76693c4e195efb71a77a9962a46993c5aee8f01` da 99 aprobadas en 7 archivos. El cierre de T153 registra los resultados de la segunda revisión y la prueba incorporada.
 
-### Fallas de producto abiertas en ABET-20
+### Fallas de producto de ABET-20, corregidas el 2026-12-23
 
-Frontend ABET tiene a cargo la corrección de los tres hallazgos de la revisión independiente.
+El [PR Front #204](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/204) corrige las tres fallas de producto de la revisión independiente y se fusiona en `eeb9855`, con su commit de corrección `88fcc30`, sobre `develop` `d76693c`. El PR las nombra F1, F2 y F3. Esta tabla las cruza con las filas que traía la auditoría y con las pruebas que las cubren, todas en `tests/spec019/` del Front.
 
-| Pantalla o alcance | Comportamiento observado | Estado |
+| Pantalla o alcance | Falla | Corrección | Pruebas | Estado |
+| --- | --- | --- | --- | --- |
+| P2 (F1) | El aviso de sesión vencida puede quedar ausente. | La precarga conserva el rechazo 401 del arranque hasta que lo consume la sesión activa, que muestra el aviso existente una sola vez (US-190, escenario 9). | `arranque_y_llegada.test.tsx` › «F1 avisa una sola vez si el 401 llega antes de montar P2» y «F1 no lleva a otra cuenta el 401 del arranque» | Cerrada en `eeb9855` |
+| P6 (F2) | La pantalla puede mostrar resultados de un periodo distinto del elegido. | El servicio compartido coteja las rutas 12 y 17 con el periodo pedido antes de entregar sus datos, reintenta una vez con el periodo explícito y rechaza un segundo desajuste (FR-083 y FR-088). | `memoria_de_la_pestana.test.tsx` › «F2 mantiene el esqueleto hasta recibir los logros del periodo elegido» y «F2 comparte el reintento de avance y descarta también un segundo periodo incorrecto» | Cerrada en `eeb9855` |
+| Sesión y periodo (F3) | Una respuesta tardía de la sesión anterior puede alterar la asociación de periodo de la sesión vigente. | El efecto de la ruta 18 comprueba la instancia de usuario y la generación de sesión antes de actualizar el alias y el estado de la pantalla, y depende del objeto de usuario y no del correo, porque activar la misma cuenta abre otra sesión (FR-083 y FR-086). | `arranque_y_llegada.test.tsx` › «F3 los periodos tardíos no cambian el alias tras activar $correo» (dos cuentas) y `memoria_de_la_pestana.test.tsx` › «F3 conserva lo dibujado al cambiar de periodo con una respuesta en vuelo» | Cerrada en `eeb9855` |
+
+Antes de la corrección, `npm test -- tests/spec019/ -t 'F[123] ' --reporter=verbose` da 5 fallas y 2 controles aprobados. Después, `npm test -- tests/spec019/ --reporter=verbose` da 109 aprobadas, y `npm run build && npm test` compila y aprueba 2395 pruebas en 160 archivos (cifras del PR #204). El 2026-12-24, `npx vitest run tests/spec019/` sobre `eeb9855` repite las 109 aprobadas en 7 archivos. La suite entera y el preflight no se repitieron aquí.
+
+#### Controles P1, P2 y P3 permanentes
+
+Los mutantes P1, P2 y P3 de la segunda revisión seguían vivos sobre las 98 pruebas originales y solo un control temporal los detectaba. Ese control pasa a pruebas permanentes en el mismo PR. Con cada mutante aplicado por separado, cada prueba falla, y las tres corridas terminan con las guardas restauradas.
+
+| Mutante | Prueba permanente | Qué falla con el mutante |
 | --- | --- | --- |
-| P2 | El aviso de sesión vencida puede quedar ausente. | Abierta en ABET-20 |
-| P6 | La pantalla puede mostrar resultados de un periodo distinto del elegido. | Abierta en ABET-20 |
-| Sesión y periodo | Una respuesta tardía de la sesión anterior puede alterar la asociación de periodo de la sesión vigente. | Abierta en ABET-20 |
+| P1 | `memoria_que_se_vacia.test.tsx` › «P1 descarta lo que llega tras recuperar la visibilidad» | Admite una respuesta llegada tras recuperar la visibilidad |
+| P2 | `memoria_de_la_pestana.test.tsx` › «P2 rechaza un periodo distinto al leer por alias» | Admite 2026-1 bajo el alias 2026-2 |
+| P3 | `memoria_que_se_vacia.test.tsx` › «P3 conserva la lectura nueva en curso al acabar la antigua» | Emite 3 lecturas donde corresponden 2 |
+
+La fila de «Atrás de P4 a P7» del PR #203 y el mutante M2, que seguía vivo por el control redundante de vigencia, no cambian.
 
 ## Lo que no se verificó
 

@@ -34,6 +34,8 @@ Los escenarios viven en `specs/009-resumen-del-curso/aceptacion/`, en español (
 | Barra al 100 % de alumnos aprobados y desaprobados | Barra de dos tramos del curso, nivel esperado o superior y debajo | US-92 |
 | Tabla de sección, profesor, promedio y % de alumnos con 3 y 4 | Tabla por sección con calificados, porcentaje, promedio y estado, sin profesor | US-92 |
 
+Nota del 2026-12-24 (ABET-15). La fila «Segmentador de curso» y US-93 dejan el selector de curso solo para la coordinación de la carrera, y quedan como historia de la entrega. Desde la spec 026 (US-399), P8 y P9 ofrecen el mosaico CURSO también a la coordinación del curso cuando la respuesta de la ruta 28 trae más de un curso, con la regla de `specs/026-tablero-por-rol/spec.md` (AD-510 a AD-512). Con un solo curso, la fila y US-93 siguen como están escritas.
+
 ## Clarifications
 
 ### Session 2026-11-24

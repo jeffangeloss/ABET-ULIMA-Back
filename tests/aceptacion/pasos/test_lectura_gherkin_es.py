@@ -167,8 +167,8 @@ HISTORIAS_DE_LA_SPEC_025 = {"ruta_4_con_r17": (320,), "ruta_2_cursos_que_coordin
                             "r18_desde_p13": (381,), "r18_desde_p7": (382,), "r18_declarado_en_p12": (383,)}
 SPEC_025_DIR = "specs/025-mi-siguiente-paso/aceptacion"
 SPEC_025 = tuple(f"{SPEC_025_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_025)
-# Los 19 archivos de la spec 026, con la historia que spec.md asigna a cada uno (T772 de su tasks.md). Los dos primeros van a
-# pytest-bdd y los otros diecisiete a Vitest (@delegado_a_vitest).
+# Los 19 archivos de la spec 026, con la historia que spec.md asigna a cada uno (T772 de su tasks.md), y el vigésimo, de la enmienda del
+# 2026-12-24 (ABET-15, US-399). Los dos primeros van a pytest-bdd y los otros dieciocho a Vitest (@delegado_a_vitest).
 HISTORIAS_DE_LA_SPEC_026 = {"ruta_28_del_profesor": (343,), "indicadores_de_la_ruta_28": (344,),
                             "menu_del_tablero_por_cuenta": (345,), "resumen_del_profesor": (346,),
                             "historico_de_una_linea": (347,), "curso_con_varios_profesores": (348,),
@@ -177,7 +177,8 @@ HISTORIAS_DE_LA_SPEC_026 = {"ruta_28_del_profesor": (343,), "indicadores_de_la_r
                             "competencias_por_nivel_del_curso": (354,), "una_medida_una_vez": (355,),
                             "leyenda_del_estado": (356,), "titulos_con_la_conclusion": (357,),
                             "calificaciones_y_alumnos": (358,), "un_solo_indicador": (359,), "descripcion_de_so_y_pi": (360,),
-                            "accesibilidad_del_tablero": (361,)}
+                            "accesibilidad_del_tablero": (361,),
+                            "curso_elegido_de_la_coordinacion": (399,)}
 SPEC_026_DIR = "specs/026-tablero-por-rol/aceptacion"
 SPEC_026 = tuple(f"{SPEC_026_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_026)
 # Los 19 archivos de la spec 027, con la historia que spec.md asigna a cada uno (T862 de su tasks.md, y rubrica_de_medicion de la
@@ -1235,6 +1236,12 @@ class _EscenariosDeAccesibilidadDelTablero026:
     scenarios(f"{SPEC_026_DIR}/accesibilidad_del_tablero.feature")
 
 
+class _EscenariosDeCursoElegidoDeLaCoordinacion026:
+    """Funciones que scenarios() arma para curso_elegido_de_la_coordinacion.feature (spec 026, enmienda del 2026-12-24) con la ruta relativa a la raíz."""
+
+    scenarios(f"{SPEC_026_DIR}/curso_elegido_de_la_coordinacion.feature")
+
+
 class _EscenariosDeRuta32DeLosEvaluados027:
     """Funciones que scenarios() arma para ruta_32_de_los_evaluados.feature (spec 027) con la ruta relativa a la raíz."""
 
@@ -1420,7 +1427,8 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeUnaMedidaUnaVez026, _EscenariosDeLeyendaDelEstado026,
                                   _EscenariosDeTitulosConLaConclusion026, _EscenariosDeCalificacionesYAlumnos026,
                                   _EscenariosDeUnSoloIndicador026, _EscenariosDeDescripcionDeSoYPi026,
-                                  _EscenariosDeAccesibilidadDelTablero026), strict=True)),
+                                  _EscenariosDeAccesibilidadDelTablero026,
+                                  _EscenariosDeCursoElegidoDeLaCoordinacion026), strict=True)),
             **dict(zip(SPEC_027, (_EscenariosDeRuta32DeLosEvaluados027,
                                   _EscenariosDeQuienCuentaComoEvaluado027,
                                   _EscenariosDePlantillaDelCurso027,
@@ -2431,7 +2439,7 @@ def test_la_spec_026_trae_sus_escenarios_con_su_historia() -> None:
             assert propia == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
             destinos[_destino_de_la_020(escenario)].append(nombre)
             historias.add(numero)
-    assert historias == set(range(343, 362))
+    assert historias == set(range(343, 362)) | {399}  # US-399 es de la enmienda del 2026-12-24 (ABET-15)
     assert sorted(set(destinos["pytest-bdd"])) == ["indicadores_de_la_ruta_28", "ruta_28_del_profesor"]
     assert len(destinos["pytest-bdd"]) == 11
     assert destinos["playwright"] == []

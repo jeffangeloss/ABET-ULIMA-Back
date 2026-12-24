@@ -7,8 +7,11 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Añadido
 
 - Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
+- La [spec 026](specs/026-tablero-por-rol/spec.md) suma la regla del filtro de curso para la coordinación con más de un curso en «Resumen del curso» y en «Histórico por profesor» (US-399, ABET-15). Sin curso elegido se ven todos juntos, con un curso elegido las cifras, los profesores y las secciones son de ese curso, y «Ver el R-18 del curso» aparece para ese curso y el periodo a la vista. La construye el Front y la ruta 28 no cambia.
 
 ### Corregido
+
+- La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) y su T996 registran la corrección de las tres fallas de ABET-20 en el PR Front #204 (`eeb9855`), con sus pruebas y los controles P1, P2 y P3 como pruebas permanentes. La matriz de cumplimiento retira la razón de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», que ya tiene prueba (ABET-15).
 
 - La [auditoría de la spec 007](specs/007-experiencia-por-cuenta/audit.md) registra 32 escenarios cubiertos, incluido el regreso de P4 a P7, y tres pendientes de decisión. La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) incorpora la segunda revisión y remite a ABET-20 por las fallas abiertas (ABET-16).
 

@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-23
-- **Rama de trabajo**: `docs/ABET-16-auditoria-007`, desde `origin/develop` `2d6f67b`, que incluye el PR #222 de ABET-9.
+- **Fecha**: 2026-12-24
+- **Rama de trabajo**: `docs/ABET-15-filtro-de-curso`, desde `origin/develop` `c549945`, que incluye el PR #224 de ABET-16.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-16 cierra T060 de la spec 007 con 32 escenarios cubiertos y 3 sin prueba, y T153 de la spec 019 con la segunda revisión de FR-095. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
-- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Frontend ABET tiene abiertas las tres correcciones de la spec 019 en ABET-20.
+- **Último cambio**: ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 18 escenarios pendientes del Front, T998 a T1000) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850).
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 00:20 (Lima) · docs/ABET-15-filtro-de-curso · Filtro de curso de la coordinación con más de un curso
+- Quién: Backend ABET (Claude), trabajo individual, con las pruebas de contraste de la API corridas por el mismo agente. Ningún subagente.
+- Qué cambió: la spec 026 suma US-399 con `curso_elegido_de_la_coordinacion.feature` (18 escenarios, todos `@delegado_a_vitest`), FR-388 a FR-390, SC-187, AD-510 a AD-512, R26-063 a R26-065, T997 a T1001, casos límite y una sesión de aclaraciones. `specs/features/resultados/resultados.spec.md` suma BR-RESULTADOS-26 y un cambio fechado en BR-RESULTADOS-23. La spec 009 lleva una nota fechada. La spec 019 registra el cierre de ABET-20 con T996. `cumplimiento_razones.toml` retira la razón que sobraba de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», y `cumplimiento.md` suma la fila de BR-RESULTADOS-26. `test_lectura_gherkin_es.py` registra el archivo nuevo.
+- Por qué: ABET-15, handoff de Gerente ABET `msg_4ae87e29c5f4`. Hoy una coordinación con dos cursos en la respuesta los ve sumados en P8 y P9, sin filtro y sin el botón «Ver el R-18 del curso», que exige un solo curso a la vista. La regla copia la de la coordinación de la carrera (US-353) y cierra los dos arrastres de ABET-16.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_indicadores_de_la_ruta_28_feature.py tests/aceptacion/pasos/test_tablero_casos_026.py tests/aceptacion/pasos/test_ruta_28_del_profesor_feature.py` da 30 aprobadas, con la ruta 28 entregando los dos cursos de una cuenta con sus nombres. `tests/test_api_sesion.py -k br_acceso_29` da 4 aprobadas, con `cursos_que_coordina()` y `puede_analizar_curso()` por curso y periodo. `test_analisis_base_feature.py` y `test_analisis_borrador_y_declaracion_feature.py` con `-k` de alcance, 403 y 409 dan 13 aprobadas, con el curso ajeno en las rutas 29 a 31. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 958 aprobadas con el archivo nuevo. `scripts/matriz_cumplimiento.py --front <Front en eeb9855> --comprobar` da 186 reglas, 9 pendientes con su razón y 0 huecos, y ya no avisa de la razón que sobraba. `npx vitest run tests/spec019/` del Front en `eeb9855` da 109 aprobadas en 7 archivos.
+- Lo que no debe hacer, cómo se probó: el diff no toca `app/`, `abet_carga/`, `db/` ni migraciones, así que la ruta 28 y los permisos quedan como estaban. La spec fija que un curso ajeno escrito en la dirección da el texto de hoy y que un solo curso deja las pantallas idénticas a hoy, con sus escenarios.
+- Correcciones: la primera versión de la nota de la spec 009 cortaba la tabla de equivalencias y tocaba la línea de un escenario, así que la nota pasó a un párrafo propio después de la tabla.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y la sección «Sin publicar» de `CHANGELOG.md`, con el informe al Gerente ABET.
+- Pendiente y siguiente paso: Frontend ABET construye T998 a T1000 con las pruebas primero, y T1001 cierra la auditoría de la 026 al fusionarse. Queda por confirmar que el mosaico CURSO con una sola opción por el periodo elegido es lo que Jefferson quiere (AD-510), y que P9 siga sin el botón del R-18.
 
 ### 2026-12-23 23:19 (Lima) · docs/ABET-16-auditoria-007 · Cierre de T060 y T153
 - Quién: Backend ABET (Codex), trabajo individual. La segunda revisión de FR-095 corresponde a la revisión independiente de Codex para Gerente ABET.
