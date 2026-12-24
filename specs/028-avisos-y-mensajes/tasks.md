@@ -19,7 +19,7 @@
 ### Base y Back
 
 - [x] T964 [Back] Comprobar que V1_25 sigue libre en `develop` y usar el número siguiente si no lo está. V1_25 con sus índices, las listas exactas de `crear_rol_app.sql`, la lista de migraciones de las pruebas, y Q29 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, probados en una base nueva y en una que viene de V1_24 [US-391] · 2026-12-24
-- [ ] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391]
+- [x] T978 [Back] `respaldar_neon.sh` excluye las tres tablas de V1_26 y no exige sus definiciones antes de esa migración, probado con una base sin ellas [US-391] · 2026-12-24
 - [ ] T965 [Back] `abet_carga/avisos.py` con lo pendiente, los docentes y lo recordado hoy de cada sección, la fecha de cada curso según las carreras cuyo plan vigente lo trae, y su estado en hora de Lima [US-386] [US-390]
 - [ ] T966 [Back] Rutas 34 y 35, con las pruebas del `no-store` en el 204 de la 35 y de la segunda lectura que conserva la primera hora [US-387] [US-390]
 - [ ] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad, del cambio de día en Lima, de lo que cambia entre la 36 y la 37, y de `destinatarios` y el orden por número [US-386] [US-388]

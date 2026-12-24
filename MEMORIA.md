@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T964 suma V1_25 con las tres tablas de los avisos, los permisos por columna de `abet_app` y la consulta de control Q29. La migración queda como archivo y no corre en ninguna base real (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962 y T964 hechas y T978 y T965 a T969 pendientes, en `feat/028-avisos`. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T978, el respaldo que excluye las tres tablas de mensajes. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T978 deja a `respaldar_neon.sh` sin los datos de las tres tablas de mensajes de V1_26, cuya definición exige solo cuando la base ya trae esa migración (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964 y T978 hechas y T965 a T969 pendientes, en `feat/028-avisos`. QA ABET revisa la migración y los permisos en el PR en borrador. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T965, `abet_carga/avisos.py` con lo pendiente, los docentes y la fecha de cada curso. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:55 (Lima) · feat/028-avisos · T978, el respaldo excluye las tablas de mensajes
+- Quién: worker de Backend ABET (Claude Code), trabajo individual.
+- Qué cambió: `db/herramientas/respaldar_neon.sh` suma `conversacion`, `mensaje` y `conversacion_lectura` a `ACCESO_SIN_DATOS`, y nombra las que todavía no exige. `db/README.md` lo explica.
+- Por qué: T978 de la spec 028 (FR-384, US-391, ABET-17). El guion se publica con la entrega 1 porque V1_26 no corre en una base hasta que el respaldo de `main` y de `develop` lo traiga.
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/aceptacion/pasos/test_privilegios_y_controles_feature.py` da 39 passed. Sin V1_26 el respaldo termina bien y nombra las tres tablas, y con ella guarda sus definiciones sin datos. V1_26 no existe todavía, así que la prueba crea tablas inventadas con esos nombres.
+- Lo que no debe hacer, cómo se probó: con V1_26 en el historial y una de las tres tablas ausente, el respaldo sale con 1 y no deja ningún archivo cifrado. Las cinco pruebas nuevas fallan antes del cambio.
+- Correcciones: `db/README.md` contaba cuatro tablas sin datos y no nombraba `enlace_activacion`.
+- Cómo se reporta: el PR de `feat/028-avisos` hacia `develop`.
+- Pendiente y siguiente paso: T965.
 
 ### 2026-12-24 08:54 (Lima) · feat/028-avisos · T964, V1_25, permisos y Q29 de los avisos
 - Quién: worker de Backend ABET (Claude Code), trabajo individual.
