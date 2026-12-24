@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T965 suma `abet_carga/avisos.py`, con una función que dice de cada sección si está pendiente, quién recibiría su recordatorio y si se recordó hoy, y otra que resuelve la fecha límite de cada curso (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 hechas y T966 a T969 pendientes, en `feat/028-avisos`. QA ABET revisa la migración y los permisos en el PR en borrador. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T966, las rutas 34 y 35. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T966 suma `GET /api/avisos` y `POST /api/avisos/lectura`, con lo que cada docente recibe en el periodo vigente y la primera lectura de cada recordatorio (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978, T965 y T966 hechas y T967 a T969 pendientes, en `feat/028-avisos`. QA ABET revisa la migración y los permisos en el PR Back #227, en borrador. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T967, las rutas 36 y 37. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:56 (Lima) · feat/028-avisos · T966, las rutas 34 y 35
+- Quién: worker de Backend ABET (Claude Code), trabajo individual.
+- Qué cambió: `app/rutas/avisos.py` (nuevo) con las rutas 34 y 35, registrado en `app/main.py`, y `secciones_que_dicta()` en `app/permisos.py`.
+- Por qué: T966 de la spec 028 (US-387, US-390, FR-356, FR-357, ABET-17).
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_api_avisos_028.py tests/test_rutas_protegidas.py tests/test_permisos.py` da 87 passed. El 204 de la ruta 35 llega sin cuerpo y con `no-store`, y la segunda lectura conserva la primera hora.
+- Lo que no debe hacer, cómo se probó: un recordatorio de otro periodo o anterior al último no sale en la ruta 34. Un entero que no cabe en la base da 403 y no 500, 51 elementos dan 422, y un aviso ajeno deja el propio sin leer. Las 21 pruebas fallan con 404 antes de las rutas.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR Back #227.
+- Pendiente y siguiente paso: T967.
 
 ### 2026-12-24 08:55 (Lima) · feat/028-avisos · T965, lo pendiente, los docentes y la fecha de cada curso
 - Quién: worker de Backend ABET (Claude Code), trabajo individual.

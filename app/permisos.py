@@ -33,6 +33,8 @@ puede_subir(), y la coordinación sin fila en la sección sigue en 403.
 Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cuyo R-18 escribe la cuenta en un periodo, con
 la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
 
+Desde la spec 028 (BR-AVISOS-01), secciones_que_dicta() da a la ruta 34 las secciones de las que una cuenta recibe avisos.
+
 Las rutas de secciones, cargas, constancia y R-17 y el comando python -m abet_carga preguntan aquí
 antes de leer o de escribir, y responden SIN_ALCANCE, el detail del 403 del contrato, cuando la
 respuesta es no. Una sección que no existe da el mismo no que una ajena, así que conocer un
@@ -242,6 +244,13 @@ def secciones_donde_sube(conexion: Connection[Any], usuario_id: int, secciones: 
     parametros = {"usuario": usuario_id, "secciones": secciones, "coordinador_alcanza": False, "docente_alcanza": True}
     with conexion.transaction():
         return {fila[0] for fila in conexion.execute(_ALGUNAS, parametros).fetchall()}
+
+
+def secciones_que_dicta(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[SeccionVisible]:
+    """Secciones del periodo que la cuenta dicta, por asignatura y número, con el alcance docente de puede_subir() (spec 028, FR-356)."""
+    parametros = {"usuario": usuario_id, "periodo": periodo, "coordinador_alcanza": False, "docente_alcanza": True}
+    with conexion.transaction(), conexion.cursor(row_factory=class_row(SeccionVisible)) as cursor:
+        return cursor.execute(_VISIBLES, parametros).fetchall()
 
 
 def dicta_en_periodo(conexion: Connection[Any], usuario_id: int, periodo: str) -> bool:
