@@ -10,6 +10,7 @@ Este archivo cruza cada escenario de la entrega 1 de la spec 028 (US-384 a US-39
 | `npx vitest run tests/spec028 tests/spec025 --reporter=json --outputFile=<informe>` del Front (b516cec) | 408 aprobadas, 0 fallidas y 0 pendientes en 37 archivos: 13 de `tests/spec028`, con los 48 escenarios delegados, y 24 de `tests/spec025`, que el panel compara con «Mi siguiente paso». |
 | `uv run --frozen --no-build python -I scripts/matriz_cumplimiento.py --front <Front b516cec> --comprobar` | 32 historias, 242 escenarios, 195 reglas, 9 escenarios pendientes con su razón y 0 huecos, antes y después de los cambios de este archivo. La matriz cubre las specs 007 y 008, así que `cumplimiento.md` no cambia. |
 | Humo con Playwright, `HUMO_028=1 npx playwright test e2e/humo_028.spec.ts --project=otros` sobre `bash scripts/api_local.sh --sin-https --humo-025` del Back (5ecd190) y el `vite build` del Front en `fd42166`, a 375x812 y a 1100 px (T974, rama `test/028-humo-avisos` del Front, dda1163) | 31 aprobadas en 52,2 s, con el fallo esperado de D-1 incluido (`test.fail`). Antes, sobre `502045c`, también en verde. |
+| El mismo humo sobre la rama `test/028-humo-avisos` del Front en `3d12c59` (PR #210 del Front, que corrige D-1), con el Back 5ecd190 en una base recién arrancada | 31 aprobadas en 42,6 s, sin ningún fallo esperado: el escenario 3e exige que un 401 al enviar un recordatorio lleve al ingreso y no deje «No pudimos cargar el avance del curso». Comprobación aparte con una aserción temporal, no guardada: el 401 del `PUT` de la fecha (ruta 38) también lleva al ingreso. |
 | Mismo humo con el Back sin las rutas 34 a 38 (`6e9d1c4`), `HUMO_028_VIEJO=1` | 6 aprobadas. Las rutas responden 404 y, con profesor, `direccion.amb` y `coordinacion.curso` a 375 y 1100 px, la campana sale sin número, sin error y sin controles nuevos. |
 | `HUMO_025=1 npx playwright test e2e/humo_025.spec.ts --grep "SC-1" --project=otros` con la enmienda de SC-158, en dos bases recién arrancadas, una sin fecha ni recordatorio y otra con la fecha de `direccion.amb` y recordatorios de `coordinacion.curso` | 22 aprobadas en cada una. Sin la enmienda, con fecha y recordatorio fallaban 10 de 22, porque P13 trae en los pasos 1 a 3 las líneas de R28-005 a R28-007. |
 | Muestreo de mutaciones de T972 sobre `502045c`, 18 cambios de una línea en el Front, en `notas_gerente/revisiones/028/humo/mutaciones_t972.md`, fuera de git | 13 las atrapa `tests/spec028` y 5 sobreviven (M06, M08, M09, M11 y M18), sin equivalentes. `fd42166` suma una prueba por cada una de esas cinco. |
@@ -124,9 +125,9 @@ Los 52 escenarios del Back quedan enlazados en `tests/aceptacion/pasos/test_avis
 | US-391 | `privacidad_de_los_avisos.feature` · La consulta de control encuentra un recordatorio imposible | `tests/aceptacion/pasos/test_avisos_028_feature.py` (pytest-bdd, 3 filas) | pasa |
 | US-391 | `privacidad_de_los_avisos.feature` · El respaldo excluye los mensajes antes de que existan sus tablas | `tests/aceptacion/pasos/test_avisos_028_feature.py` (pytest-bdd) | pasa |
 
-## Defecto abierto
+## Defecto corregido
 
-**D-1 · media a baja · Front.** Las rutas 36 a 38 se piden con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no lleva al ingreso. Al enviar un recordatorio con la sesión vencida, P7 dice «No pudimos cargar el avance del curso 999003.» con un reintento que repite el 401. El `PUT` de la fecha dice «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. La ruta 34 con 401 sí se maneja. Cómo repetirlo: escenario `3e` de `e2e/humo_028.spec.ts`, con `test.fail`. Estado: abierto, Frontend ABET lo corrige en el Front. Cuando el arreglo llegue a `develop`, el escenario pasa a verde y se quita la marca `test.fail`.
+**D-1 · media a baja · Front, corregido y comprobado sobre `3d12c59`.** Las rutas 36 a 38 se pedían con `avisar:false` en `src/servicios/recordatorios.ts`, así que un 401 a mitad de sesión en «Avance del registro» no llevaba al ingreso. Al enviar un recordatorio con la sesión vencida, P7 decía «No pudimos cargar el avance del curso 999003.» con un reintento que repetía el 401, y el `PUT` de la fecha decía «La sesión venció. Ingrese otra vez.» dentro de la tarjeta, sin redirigir. Frontend ABET lo corrige en el PR #210 del Front, sobre `dda1163`, y quita `avisar:false` de las cuatro llamadas. Con esa punta, el escenario `3e` del humo pasa sin `test.fail` y exige el ingreso, y el 401 de la fecha lleva también al ingreso. La corrección llega a `develop` con el PR #210 del Front, que todavía no está fusionado.
 
 ## Observaciones por diseño
 
@@ -146,6 +147,7 @@ Se anotan y no se resuelven aquí.
 - Neon real: V1_25 no está aplicada (T976 es de Jefferson) y ningún humo corre contra Neon, Preview ni Production.
 - Contraseñas de cuentas reales: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - Safari y Firefox: el humo corre solo en Chromium.
+- La corrección de D-1 está probada sobre `3d12c59`, en la rama del PR #210, y no sobre `develop`.
 - Mutaciones sobre `fd42166` o `develop`: el muestreo de T972 es de `502045c`, y que las cinco pruebas nuevas atrapen M06, M08, M09, M11 y M18 no está comprobado.
-- Los 2 escenarios de `@playwright` los cubre el humo, que vive en la rama `test/028-humo-avisos` del Front y todavía no está en `develop`.
+- Los 2 escenarios de `@playwright` los cubre el humo, que vive en la rama `test/028-humo-avisos` del Front (PR #210) y todavía no está en `develop`.
 - La estética de los avisos queda en la revisión de UX/UI ABET.
