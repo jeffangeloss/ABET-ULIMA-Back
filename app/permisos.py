@@ -33,7 +33,8 @@ puede_subir(), y la coordinación sin fila en la sección sigue en 403.
 Desde la spec 025 (BR-ACCESO-29, AD-417), cursos_que_coordina() da los cursos cuyo R-18 escribe la cuenta en un periodo, con
 la condición de puede_analizar_curso(), para el campo coordina_en_periodo_vigente de las rutas 1, 2 y 27.
 
-Desde la spec 028 (BR-AVISOS-01), secciones_que_dicta() da a la ruta 34 las secciones de las que una cuenta recibe avisos.
+Desde la spec 028 (BR-AVISOS-01), secciones_que_dicta() da a la ruta 34 las secciones de las que una cuenta recibe avisos, y
+puede_fijar_fecha() deja la fecha límite de una carrera a su propia coordinación (ruta 38).
 
 Las rutas de secciones, cargas, constancia y R-17 y el comando python -m abet_carga preguntan aquí
 antes de leer o de escribir, y responden SIN_ALCANCE, el detail del 403 del contrato, cuando la
@@ -60,6 +61,8 @@ SIN_ALCANCE = "La sección no está a su cargo."
 SOLO_COORDINACION = "Esta página es de la Coordinación."
 # El 403 de las rutas 30 y 31 de la spec 022 para una cuenta de la coordinación que no escribe el análisis del curso (AD-343, propuesta).
 SIN_ALCANCE_DEL_CURSO = "El curso no está a su cargo."
+# El 403 de la ruta 38 de la spec 028, también para una carrera que no existe.
+SIN_ALCANCE_DE_LA_CARRERA = "La carrera no está a su cargo."
 
 
 @dataclass(frozen=True)
@@ -150,6 +153,14 @@ JOIN abet.periodo pe                ON pe.periodo_id = ca.periodo_id
 JOIN abet.asignatura a              ON a.asignatura_id = ca.asignatura_id
 WHERE u.usuario_id = %(usuario)s AND u.activo AND u.rol = 'COORDINADOR' AND pe.codigo = %(periodo)s
 ORDER BY a.codigo
+"""
+# Spec 028 (FR-362). La fecha límite de una carrera la fija solo una cuenta COORDINADOR activa con la fila de esa carrera.
+_COORDINA_LA_CARRERA = """
+SELECT 1
+FROM acceso.usuario_autorizado u
+JOIN acceso.coordinacion_alcance ca ON ca.usuario_id = u.usuario_id
+JOIN abet.carrera c                 ON c.carrera_id = ca.carrera_id
+WHERE u.usuario_id = %s AND u.activo AND u.rol = 'COORDINADOR' AND c.codigo = %s
 """
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
@@ -306,6 +317,15 @@ def puede_analizar_curso(conexion: Connection[Any], usuario_id: int, periodo: st
     parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura}
     with conexion.transaction():
         return conexion.execute(_ESCRIBE_EL_CURSO, parametros).fetchone() is not None
+
+
+def puede_fijar_fecha(conexion: Connection[Any], usuario_id: int, carrera: str) -> bool:
+    """Si el usuario lee y fija la fecha límite de la carrera, con la fila de esa carrera en su alcance (spec 028, FR-362).
+
+    No se apoya en alcance_de(), que da CARRERA también a una cuenta COORDINADOR sin filas. La coordinación de un curso no la fija.
+    """
+    with conexion.transaction():
+        return conexion.execute(_COORDINA_LA_CARRERA, (usuario_id, carrera)).fetchone() is not None
 
 
 def cursos_que_coordina(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[str]:

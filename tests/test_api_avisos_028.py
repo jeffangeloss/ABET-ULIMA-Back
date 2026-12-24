@@ -344,3 +344,136 @@ def test_la_37_repite_el_permiso_dentro_de_su_transaccion(api: Any, mundo: dict[
     respuesta = _enviar(cliente, _ids(mundo, "902"))
     assert (respuesta.status_code, respuesta.json()) == (403, CURSO_AJENO)
     assert _guardados(api) == (0, 0)
+
+
+# Ruta 38 y puede_fijar_fecha()
+
+CARRERA = {"periodo": "2026-2", "carrera": "AMB"}
+CARRERA_AJENA = {"detail": "La carrera no está a su cargo."}
+CARRERA_MALA = {"detail": "La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas."}
+FECHA_MALA = {"detail": "Elija una fecha desde hoy hasta dentro de 180 días."}
+
+
+def _fijar(cliente: Any, fecha: Any, **consulta: str) -> Any:
+    return cliente.put("/api/fecha-limite", params={**CARRERA, **consulta}, json={"fecha": fecha})
+
+
+def _fechas_guardadas(api: Any) -> list[tuple[str, Any]]:
+    return api.dueno.execute("SELECT c.codigo, f.fecha::text FROM abet.fecha_limite_carrera f JOIN abet.carrera c USING (carrera_id)"  # type: ignore[no-any-return]
+                             " ORDER BY 1").fetchall()
+
+
+def test_puede_fijar_fecha_pide_la_fila_de_la_carrera(api: Any, mundo: dict[str, Any]) -> None:
+    C.alcanzar_con_industrial_022(api.dueno, mundo)
+    C.cuenta_coordinador(api.dueno, "dos.carreras@example.invalid", carrera="AMB")
+    C.cuenta_coordinador(api.dueno, "dos.carreras@example.invalid", carrera="IND")
+    mundo["usuario"]["dos.carreras@example.invalid"] = C.usuario(api.dueno, "dos.carreras@example.invalid")
+    esperado = {V.DIRECCION: ["AMB"], V.DIRECCION_IND: ["IND"], "dos.carreras@example.invalid": ["AMB", "IND"],
+                V.COORD_CURSO: [], V.SIN_FILAS: [], V.PROFESOR["902"]: []}
+    with psycopg.connect(api.ajustes.database_url, autocommit=True) as app:
+        def puede(correo: str) -> list[str]:
+            return [c for c in ("AMB", "IND", "NOEXISTE") if permisos.puede_fijar_fecha(app, mundo["usuario"][correo], c)]
+
+        assert {correo: puede(correo) for correo in esperado} == esperado
+        V.dar_de_baja(api.dueno, V.DIRECCION)
+        assert puede(V.DIRECCION) == []
+
+
+@pytest.mark.parametrize("metodo", ["GET", "PUT"])
+def test_el_orden_de_los_errores_de_la_38(api: Any, metodo: str) -> None:
+    def pedir(correo: str, consulta: dict[str, str]) -> tuple[int, Any]:
+        respuesta = api.sesion(correo).request(metodo, "/api/fecha-limite", params=consulta, content=b"{")
+        return respuesta.status_code, respuesta.json()
+
+    assert pedir(V.PROFESOR["902"], {}) == (403, ROL)
+    assert pedir(V.COORD_CURSO, {}) == (422, {"detail": "El periodo no tiene la forma AAAA-C."})
+    assert pedir(V.COORD_CURSO, {"periodo": "2026-2"}) == (422, CARRERA_MALA)
+    assert pedir(V.COORD_CURSO, CARRERA) == (403, CARRERA_AJENA)
+    assert pedir(V.SIN_FILAS, CARRERA) == (403, CARRERA_AJENA)
+    if metodo == "PUT":
+        assert pedir(V.DIRECCION, CARRERA) == (422, FORMA)
+
+
+def test_la_38_fija_y_lee_con_el_estado_y_deja_su_linea(api: Any, mundo: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+                                                       caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    V.fijar_ahora(monkeypatch, "2026-12-27T10:00:00-05:00")
+    cliente = api.sesion(V.DIRECCION)
+    sin_fecha = cliente.get("/api/fecha-limite", params=CARRERA)
+    assert (sin_fecha.status_code, sin_fecha.json(), sin_fecha.headers["cache-control"]) == (200, {"fecha_limite": None}, "no-store")
+    for respuesta in (_fijar(cliente, "2026-12-30"), cliente.get("/api/fecha-limite", params=CARRERA)):
+        assert (respuesta.status_code, respuesta.headers["cache-control"]) == (200, "no-store")
+        assert respuesta.json() == {"fecha_limite": {"fecha": "2026-12-30", "estado": "CERCA", "dias": 3}}
+    assert _fijar(cliente, None).json() == {"fecha_limite": None}
+    assert _fechas_guardadas(api) == [("AMB", None)]
+    cuenta = mundo["usuario"][V.DIRECCION]
+    assert _lineas(caplog, "fecha_limite_fijada") == [
+        f"evento=fecha_limite_fijada usuario_id={cuenta} periodo=2026-2 carrera=AMB con_fecha={con}" for con in ("true", "false")]
+
+
+@pytest.mark.parametrize("cuerpo", [{}, [], {"fecha": "2026-12-30", "nota": "x"}])
+def test_la_38_rechaza_un_cuerpo_de_otra_forma(api: Any, cuerpo: Any) -> None:
+    respuesta = api.sesion(V.DIRECCION).put("/api/fecha-limite", params=CARRERA, json=cuerpo)
+    assert (respuesta.status_code, respuesta.json()) == (422, FORMA)
+
+
+@pytest.mark.parametrize("fecha", ["2026-12-30".replace("-", ""), "2026-W53-3", "2026-12-30T00:00", "", 2026, True, ["2026-12-30"]])
+def test_la_38_admite_solo_una_fecha_aaaa_mm_dd(api: Any, monkeypatch: pytest.MonkeyPatch, fecha: Any) -> None:
+    V.fijar_ahora(monkeypatch, "2026-12-23T10:00:00-05:00")
+    respuesta = _fijar(api.sesion(V.DIRECCION), fecha)
+    assert (respuesta.status_code, respuesta.json()) == (422, FECHA_MALA)
+    assert _fechas_guardadas(api) == []
+
+
+def test_quitar_la_fecha_de_otro_periodo_tambien_da_409(api: Any) -> None:
+    respuesta = _fijar(api.sesion(V.DIRECCION), None, periodo="2026-1")
+    assert (respuesta.status_code, respuesta.json()) == (409, {"detail": "Solo se fija la fecha del periodo vigente."})
+    assert _fechas_guardadas(api) == []
+
+
+def test_las_rutas_34_y_36_dan_la_fecha_del_ultimo_cambio_confirmado(api: Any, mundo: dict[str, Any],
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    """Dos transacciones en orden conocido: la de la ruta empieza después, espera y confirma la última."""
+    V.fijar_ahora(monkeypatch, "2026-12-23T10:00:00-05:00")
+    direccion, profesor, curso = (api.sesion(c) for c in (V.DIRECCION, V.PROFESOR["902"], V.COORD_CURSO))
+
+    def vistas() -> tuple[Any, Any]:
+        return (profesor.get("/api/avisos").json()["fechas_limite"][0]["fecha"],
+                curso.get("/api/recordatorios", params=CONSULTA).json()["fecha_limite"]["fecha"])
+
+    assert _fijar(direccion, "2026-12-28").status_code == 200
+    with ThreadPoolExecutor(1) as hilo, psycopg.connect(api.base.conexion) as otra:
+        V.fijar_fecha(otra, mundo, "AMB", "2026-12-30")
+        espera = hilo.submit(_fijar, direccion, "2027-01-05")
+        with pytest.raises(TimeoutError):
+            espera.result(timeout=1)
+        # Mientras nadie confirma, vale la anterior.
+        assert vistas() == ("2026-12-28", "2026-12-28")
+        otra.commit()
+        assert espera.result(timeout=20).status_code == 200
+    assert vistas() == ("2027-01-05", "2027-01-05")
+    assert _fechas_guardadas(api) == [("AMB", "2027-01-05")]
+
+
+def test_la_38_repite_el_permiso_dentro_de_su_transaccion(api: Any, mundo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    cliente = api.sesion(V.DIRECCION)
+    original = permisos.puede_fijar_fecha
+
+    def puede(*argumentos: Any) -> bool:
+        antes = original(*argumentos)
+        api.dueno.execute("DELETE FROM acceso.coordinacion_alcance WHERE usuario_id = %s", (mundo["usuario"][V.DIRECCION],))
+        return antes
+
+    monkeypatch.setattr(permisos, "puede_fijar_fecha", puede)
+    respuesta = _fijar(cliente, None)
+    assert (respuesta.status_code, respuesta.json()) == (403, CARRERA_AJENA)
+    assert _fechas_guardadas(api) == []
+
+
+def test_el_get_de_la_38_lee_tambien_un_periodo_que_no_es_el_vigente(api: Any, mundo: dict[str, Any],
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    V.fijar_ahora(monkeypatch, "2026-12-23T10:00:00-05:00")
+    V.fijar_fecha(api.dueno, mundo, "AMB", "2026-07-10", periodo="2026-1")
+    respuesta = api.sesion(V.DIRECCION).get("/api/fecha-limite", params={**CARRERA, "periodo": "2026-1"})
+    assert (respuesta.status_code, respuesta.json()) == (
+        200, {"fecha_limite": {"fecha": "2026-07-10", "estado": "VENCIDA", "dias": -166}})

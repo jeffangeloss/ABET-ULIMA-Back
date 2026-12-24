@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-avisos`, que sale de `origin/develop` `6e9d1c4` (PR #223 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T967 suma `GET` y `POST /api/recordatorios`, con el estado de cada sección para la coordinación del curso y el envío del recordatorio, uno por sección y día de Lima (ABET-17).
-- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T967 hechas y T968 y T969 pendientes, en `feat/028-avisos`. QA ABET revisa la migración y los permisos en el PR Back #227, en borrador. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T968, `puede_fijar_fecha()` y la ruta 38. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: T968 suma `GET` y `PUT /api/fecha-limite`, con la fecha límite del registro que fija la coordinación de cada carrera, y `puede_fijar_fecha()` (ABET-17).
+- **En curso**: la entrega 1 de la spec 028 en el Back, con T962, T964, T978 y T965 a T968 hechas y T969 pendiente, en `feat/028-avisos`. QA ABET revisa la migración y los permisos en el PR Back #227, en borrador. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: T969, los pasos de aceptación de la entrega 1, con el `CHANGELOG.md` y la suite completa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:57 (Lima) · feat/028-avisos · T968, puede_fijar_fecha() y la ruta 38
+- Quién: worker de Backend ABET (Claude Code), trabajo individual.
+- Qué cambió: la ruta 38 en `app/rutas/avisos.py` y `puede_fijar_fecha()` en `app/permisos.py`.
+- Por qué: T968 de la spec 028 (US-389, FR-361, FR-362, AD-507, ABET-17).
+- Lo que debe hacer, cómo se probó: `uv run --frozen pytest -q tests/test_api_avisos_028.py tests/test_rutas_protegidas.py tests/test_permisos.py` da 128 passed. Con dos cambios en orden conocido, el segundo espera al primero y las rutas 34 y 36 dan el último confirmado. El `GET` lee también un periodo que no es el vigente, como confirma el Gerente ABET.
+- Lo que no debe hacer, cómo se probó: `puede_fijar_fecha()` rechaza a la cuenta COORDINADOR sin filas, a la coordinación del curso, a la de otra carrera, al profesor y a una cuenta dada de baja. La ruta 38 rechaza las formas `AAAAMMDD` y de semana ISO, que Python sí acepta, y el `PUT` de otro periodo da 409 también al quitar la fecha. Las 18 pruebas fallan antes del código.
+- Correcciones: ninguna.
+- Cómo se reporta: el PR Back #227.
+- Pendiente y siguiente paso: T969, que prueba también que una fecha vencida no cambia la carga ni la declaración.
 
 ### 2026-12-24 08:57 (Lima) · feat/028-avisos · T967, las rutas 36 y 37
 - Quién: worker de Backend ABET (Claude Code), trabajo individual.

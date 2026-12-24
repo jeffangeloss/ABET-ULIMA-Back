@@ -12,7 +12,8 @@ docs/03-api/contrato.md del Front.
 
 from __future__ import annotations
 
-from datetime import datetime
+import re
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import psycopg
@@ -23,9 +24,18 @@ from fastapi.responses import JSONResponse, Response
 from abet_carga import avisos
 from abet_carga.constancia import HORA_DE_LIMA
 from app import permisos, sesion
-from app.configuracion import FORMA_INESPERADA, REGISTRO, ajustes_de, conexion, error
+from app.configuracion import (
+    FORMA_INESPERADA,
+    PERIODO,
+    PERIODO_MAL_FORMADO,
+    REGISTRO,
+    ajustes_de,
+    conexion,
+    error,
+)
 from app.rutas.analisis_curso import _consulta
 from app.rutas.mejora import SOLO_LECTURA, Rechazo, _cuerpo_json
+from app.rutas.tablero import _CARRERA, _CARRERA_MAL_FORMADA
 
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
@@ -35,6 +45,10 @@ MOTIVOS = {"SIN_PENDIENTE": "La sección no tiene pasos pendientes que recordar.
            "SIN_DESTINATARIO": "La sección no tiene otro docente a quien recordar.",
            "RECIENTE": "Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana."}
 TOPE_DE_SECCIONES = 100
+FECHA_FUERA_DE_RANGO = "Elija una fecha desde hoy hasta dentro de 180 días."
+FECHA_DE_OTRO_PERIODO = "Solo se fija la fecha del periodo vigente."
+DIAS_DE_PLAZO = 180
+_FECHA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 TOPE_DE_LECTURAS = 50
 
 _RECORDATORIOS_DE_LA_CUENTA = """
@@ -77,6 +91,20 @@ INSERT INTO abet.recordatorio (seccion_id, enviado_por) VALUES (%s, %s) ON CONFL
 """
 _INSERTAR_DESTINATARIOS = """
 INSERT INTO abet.recordatorio_destinatario (recordatorio_id, usuario_id) SELECT %s, unnest(%s::integer[])
+"""
+_FECHA_DE_LA_CARRERA = """
+SELECT f.fecha
+FROM abet.fecha_limite_carrera f
+JOIN abet.periodo pe ON pe.periodo_id = f.periodo_id
+JOIN abet.carrera c  ON c.carrera_id = f.carrera_id
+WHERE pe.codigo = %s AND c.codigo = %s
+"""
+# Una sola sentencia, así que de dos cambios a la vez el segundo espera al primero y queda el último confirmado (FR-361).
+_GUARDAR_FECHA = """
+INSERT INTO abet.fecha_limite_carrera (periodo_id, carrera_id, fecha, fijada_por)
+SELECT pe.periodo_id, c.carrera_id, %s::date, %s FROM abet.periodo pe, abet.carrera c WHERE pe.codigo = %s AND c.codigo = %s
+ON CONFLICT (periodo_id, carrera_id)
+DO UPDATE SET fecha = EXCLUDED.fecha, fijada_por = EXCLUDED.fijada_por, fijada_en = clock_timestamp()
 """
 
 
@@ -232,3 +260,84 @@ def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asi
 
 def _secciones_del_curso(abierta: psycopg.Connection[Any], periodo: str, asignatura: str) -> list[int]:
     return [seccion_id for (seccion_id,) in abierta.execute(_SECCIONES_DEL_CURSO, (periodo, asignatura))]
+
+
+# Ruta 38, de la coordinación de la carrera
+
+@router.get("/fecha-limite")
+def leer_fecha(
+    periodo: str | None = None,
+    carrera: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> JSONResponse:
+    if (rechazo := _rechazo_de_la_carrera(abierta, usuario.usuario_id, periodo, carrera)) is not None:
+        return rechazo
+    fila = abierta.execute(_FECHA_DE_LA_CARRERA, (periodo, carrera)).fetchone()
+    return JSONResponse({"fecha_limite": avisos.fecha_con_estado(fila[0] if fila else None, avisos.hoy(abierta))})
+
+
+@router.put("/fecha-limite")
+async def fijar_fecha(
+    request: Request,
+    periodo: str | None = None,
+    carrera: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> Response:
+    if (rechazo := await run_in_threadpool(_rechazo_de_la_carrera, abierta, usuario.usuario_id, periodo, carrera)) is not None:
+        return rechazo
+    assert periodo is not None and carrera is not None
+    try:
+        fecha = _fecha_pedida(await _cuerpo_json(request))
+        return await run_in_threadpool(_fijar, abierta, usuario.usuario_id, periodo, carrera, fecha,
+                                       ajustes_de(request).periodo_vigente)
+    except Rechazo as rechazo_del_cambio:
+        return rechazo_del_cambio.respuesta()
+
+
+def _rechazo_de_la_carrera(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str | None,
+                           carrera: str | None) -> JSONResponse | None:
+    """El 403 de rol, el 422 de la consulta o el 403 de la carrera, en ese orden, o None si la cuenta la coordina."""
+    if not permisos.puede_ver_avance(abierta, usuario_id):
+        return error(403, permisos.SOLO_COORDINACION)
+    if periodo is None or not PERIODO.fullmatch(periodo):
+        return error(422, PERIODO_MAL_FORMADO)
+    if carrera is None or not _CARRERA.fullmatch(carrera):
+        return error(422, _CARRERA_MAL_FORMADA)
+    if not permisos.puede_fijar_fecha(abierta, usuario_id, carrera):
+        return error(403, permisos.SIN_ALCANCE_DE_LA_CARRERA)
+    return None
+
+
+def _fecha_pedida(cuerpo: Any) -> date | None:
+    """La fecha del cuerpo, o None para quitarla, todavía sin mirar si cae en el rango."""
+    if not isinstance(cuerpo, dict) or set(cuerpo) != {"fecha"}:
+        raise Rechazo(422, FORMA_INESPERADA)
+    texto = cuerpo["fecha"]
+    if texto is None:
+        return None
+    # date.fromisoformat() admite también AAAAMMDD y la semana ISO, que el contrato no trae.
+    if not isinstance(texto, str) or not _FECHA.fullmatch(texto):
+        raise Rechazo(422, FECHA_FUERA_DE_RANGO)
+    try:
+        return date.fromisoformat(texto)
+    except ValueError:
+        raise Rechazo(422, FECHA_FUERA_DE_RANGO) from None
+
+
+def _fijar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, carrera: str, fecha: date | None,
+           vigente: str) -> Response:
+    with abierta.transaction():
+        if not permisos.puede_fijar_fecha(abierta, usuario_id, carrera):
+            raise Rechazo(403, permisos.SIN_ALCANCE_DE_LA_CARRERA)
+        dia = avisos.hoy(abierta)
+        if fecha is not None and not dia <= fecha <= dia + timedelta(days=DIAS_DE_PLAZO):
+            raise Rechazo(422, FECHA_FUERA_DE_RANGO)
+        if periodo != vigente:
+            raise Rechazo(409, FECHA_DE_OTRO_PERIODO)
+        guardadas = abierta.execute(_GUARDAR_FECHA, (fecha, usuario_id, periodo, carrera)).rowcount
+        assert guardadas == 1, "el periodo vigente y la carrera existen"
+    REGISTRO.warning(f"evento=fecha_limite_fijada usuario_id={usuario_id} periodo={periodo} carrera={carrera}"
+                     f" con_fecha={str(fecha is not None).lower()}")
+    return JSONResponse({"fecha_limite": avisos.fecha_con_estado(fecha, dia)})
