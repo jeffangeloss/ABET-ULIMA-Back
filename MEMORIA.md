@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 02:10 (Lima) · docs/ABET-15-cierre-del-filtro · Correcciones de T998 a T1001
+- Quién: Backend ABET (Claude), trabajo individual.
+- Qué cambió: `tasks.md` marca T998 a T1001 con `[x]` y la constancia de T998 deja los 18 títulos solo en `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx`, porque los PR 205 y 206 del Front no tocan `tests/spec026/piezas_del_tablero.test.ts`.
+- Por qué: revisión del Gerente ABET del PR 226 (`msg_336710d90610`).
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` sin fallas; el resto del diff no repite la afirmación.
+- Lo que no debe hacer, cómo se probó: solo toca `tasks.md` y MEMORIA.
+- Correcciones: la constancia de T998 citaba un archivo que no trae los títulos.
+- Cómo se reporta: respuesta al Gerente ABET con el SHA.
+- Pendiente y siguiente paso: fusión del PR 226 por quien corresponda.
+
 ### 2026-12-24 01:20 (Lima) · docs/ABET-15-cierre-del-filtro · Cierre del registro del filtro de curso
 - Quién: Backend ABET (Claude), trabajo individual. Ningún subagente.
 - Qué cambió: `curso_elegido_de_la_coordinacion.feature` suma el escenario 19, «Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera». La spec 026 precisa FR-390, AD-512, R26-064 y BR-RESULTADOS-26, registra como decididos el mosaico con una sola opción (AD-510) y P9 sin el botón del R-18, y cierra T998 a T1001 con su constancia. `audit.md` suma las 19 filas de US-399 y lo no verificado, y `resultados.spec.md` suma la Verification fechada de BR-RESULTADOS-26. `cumplimiento.md` pasa la fila de BR-RESULTADOS-26 a 19 escenarios.
