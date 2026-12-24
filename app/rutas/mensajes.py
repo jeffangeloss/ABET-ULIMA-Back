@@ -46,6 +46,12 @@ MOTIVOS = {permisos.CONVERSACION_AJENA: "SIN_ACCESO", FORMA_INESPERADA: "FORMA",
 TOPE_DE_CARACTERES = 1000
 MENSAJES_POR_MINUTO = 10
 MENSAJES_POR_PAGINA = 50
+# Lo que no se ve en pantalla: los 29 blancos de str.isspace(), los Default_Ignorable_Code_Point de Unicode y el braille en blanco
+# U+2800. Es la misma lista, escrita igual, de ck_mensaje_texto en V1_26, y una prueba compara las dos.
+INVISIBLES = (r"\u0009-\u000D\u001C-\u0020\u0085\u00A0\u00AD\u034F\u061C\u115F\u1160\u1680\u17B4\u17B5\u180B-\u180F"
+              r"\u2000-\u200F\u2028-\u202F\u205F-\u206F"
+              r"\u2800\u3000\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\U0001BCA0-\U0001BCA3\U0001D173-\U0001D17A\U000E0000-\U000E0FFF")
+_ALGO_VISIBLE = re.compile(f"[^{INVISIBLES}]")
 _CLAVE_DE_ENVIO = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _POSITIVO = re.compile(r"0*([1-9][0-9]*)")
 _MAYOR_IDENTIFICADOR = 2**31 - 1
@@ -66,7 +72,7 @@ SELECT * FROM (
     FROM ({permisos.PAREJAS}) p
     JOIN acceso.usuario_autorizado u ON u.usuario_id = p.profesor_id) l
 WHERE l.con_coordinacion OR l.ultimo_en IS NOT NULL
-ORDER BY l.asignatura, l.secciones[1] NULLS LAST, l.profesor_id
+ORDER BY l.asignatura, {permisos.orden_de_seccion("l.secciones[1]")} NULLS LAST, l.profesor_id
 """
 _QUEDAN = f"""
 SELECT ({_SIN_LEER}) FROM (SELECT %(conversacion)s::integer AS conversacion_id, %(lado)s::text AS lado,
@@ -211,10 +217,10 @@ def _texto_y_clave(cuerpo: Any) -> tuple[str, str]:
     # Un sustituto suelto no tiene forma en UTF-8, así que ni la base ni el registro lo admiten.
     if any("\ud800" <= caracter <= "\udfff" for caracter in texto):
         raise Rechazo(422, CON_CONTROL)
-    if not texto.strip():
+    if not _ALGO_VISIBLE.search(texto):
         raise Rechazo(422, LARGO)
     limpio = normalizar(texto, tope=TOPE_DE_CARACTERES, largo=LARGO, codigos=CON_CODIGOS)
-    assert limpio is not None, "un texto con algo escrito no queda vacío al normalizar"
+    assert limpio is not None, "un texto con algo visible no queda vacío al normalizar"
     return limpio, clave
 
 

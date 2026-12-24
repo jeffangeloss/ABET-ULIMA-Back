@@ -6,11 +6,15 @@
 -- conversación leyó cada cuenta, y su clave foránea compuesta impide marcar con un mensaje de otro hilo.
 --
 -- Van en acceso y no en abet, porque el respaldo ya lleva sin datos las tablas de acceso que nombra ACCESO_SIN_DATOS (AD-499). El texto
--- es de 1 a 1000 caracteres (J-221), ya normalizado por la ruta 41, y la base rechaza los solos blancos, con los 29 de str.isspace() que usa
--- V1_15, los controles distintos del salto de línea y la tabulación, y las 8 cifras seguidas o la forma de correo de V1_15. Es de tipo
+-- es de 1 a 1000 caracteres (J-221), ya normalizado por la ruta 41, y la base rechaza el que no trae ningún carácter visible, con
+-- la lista INVISIBLES de app/rutas/mensajes.py (los 29 blancos de str.isspace(), los Default_Ignorable_Code_Point de Unicode y U+2800),
+-- los controles distintos del salto de línea y la tabulación, y las 8 cifras seguidas o la forma de correo de V1_15. Es de tipo
 -- text y no varchar(1000), que recorta en silencio los espacios que pasan del largo. Un nombre, una nota o un código escrito de otra
 -- forma pasan (D-131). La consulta de control Q30 de db/pruebas/pruebas.sql y de controles_neon.sql vigila los códigos, los correos y el
 -- lado de cada autor, que un CHECK no alcanza porque compara dos tablas.
+--
+-- enviado_en toma clock_timestamp() y no now(), porque la ruta 41 espera sus bloqueos con la transacción ya empezada. Así la hora sigue el
+-- orden de los identificadores dentro de una conversación.
 --
 -- Los permisos del rol de la aplicación los da db/plataforma/neon/crear_rol_app.sql: SELECT, INSERT por columnas y UPDATE solo de
 -- hasta_mensaje_id, sin DELETE ni TRUNCATE. El callback da el SELECT a abet_respaldo, y los roles de los reportes no reciben ninguno.
@@ -35,7 +39,7 @@ CREATE TABLE acceso.mensaje (
     lado            varchar(12) NOT NULL,
     texto           text        NOT NULL,
     clave_envio     uuid        NOT NULL,
-    enviado_en      timestamptz NOT NULL DEFAULT now(),
+    enviado_en      timestamptz NOT NULL DEFAULT clock_timestamp(),
     CONSTRAINT pk_mensaje              PRIMARY KEY (mensaje_id),
     -- Sirve a la clave foránea compuesta de la lectura y a leer el hilo en orden.
     CONSTRAINT uq_mensaje_conversacion UNIQUE (conversacion_id, mensaje_id),
@@ -45,7 +49,7 @@ CREATE TABLE acceso.mensaje (
     CONSTRAINT ck_mensaje_lado         CHECK (lado IN ('PROFESOR', 'COORDINACION')),
     CONSTRAINT ck_mensaje_texto        CHECK (
         char_length(texto) BETWEEN 1 AND 1000
-        AND btrim(texto, U&'\0009\000A\000B\000C\000D\001C\001D\001E\001F\0020\0085\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000') <> ''
+        AND texto ~ '[^\u0009-\u000D\u001C-\u0020\u0085\u00A0\u00AD\u034F\u061C\u115F\u1160\u1680\u17B4\u17B5\u180B-\u180F\u2000-\u200F\u2028-\u202F\u205F-\u206F\u2800\u3000\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\U0001BCA0-\U0001BCA3\U0001D173-\U0001D17A\U000E0000-\U000E0FFF]'
         AND texto !~ '[\u0001-\u0008\u000B-\u001F\u007F-\u009F]'),
     CONSTRAINT ck_mensaje_sin_codigos  CHECK (
         texto !~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+')
@@ -76,7 +80,7 @@ COMMENT ON COLUMN acceso.mensaje.autor_id IS 'La cuenta que lo escribe.';
 COMMENT ON COLUMN acceso.mensaje.lado IS 'PROFESOR si lo escribe el docente de la conversación y COORDINACION si lo escribe quien coordina el curso.';
 COMMENT ON COLUMN acceso.mensaje.texto IS 'El texto normalizado, de 1 a 1000 caracteres. El filtro reconoce solo 8 cifras seguidas y la forma de correo (D-131).';
 COMMENT ON COLUMN acceso.mensaje.clave_envio IS 'El UUID que el Front genera por mensaje, para que un reintento no lo duplique. No sale en ninguna respuesta.';
-COMMENT ON COLUMN acceso.mensaje.enviado_en IS 'La hora del envío, que toma now().';
+COMMENT ON COLUMN acceso.mensaje.enviado_en IS 'La hora en que se guarda el mensaje, que toma clock_timestamp().';
 COMMENT ON TABLE acceso.conversacion_lectura IS 'Hasta qué mensaje de cada conversación leyó cada cuenta (spec 028).';
 COMMENT ON COLUMN acceso.conversacion_lectura.conversacion_id IS 'La conversación leída.';
 COMMENT ON COLUMN acceso.conversacion_lectura.usuario_id IS 'La cuenta que lee.';

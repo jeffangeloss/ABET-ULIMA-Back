@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24
 - **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: T987 suma `conversaciones_sin_leer` a la ruta 34 y enlaza los 52 escenarios de la entrega 2 de la spec 028 que prueba el Back (ABET-18).
+- **Último cambio**: los mensajes sin nada visible se rechazan, la hora del envío es la de guardarlo y la ruta 39 ordena las secciones por número (D-1, D-2 y la observación del orden de `audit.md`, ABET-18).
 - **En curso**: la entrega 2 de la spec 028 en el Back, con T981 y T983 a T987 en `feat/028-mensajes`. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: la revisión del PR Back #229 y la parte del Front de la entrega 2. T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 17:17 (Lima) · feat/028-mensajes · Tres correcciones del chat antes de fusionarlo (D-1, D-2 y el orden de la lista)
+- Quién: worker del Gerente ABET (Claude Code), trabajo individual.
+- Qué cambió: `app/rutas/mensajes.py` tiene la lista `INVISIBLES`, que `ck_mensaje_texto` repite en V1_26. `enviado_en` toma `clock_timestamp()`. `orden_de_seccion()` de `app/permisos.py` ordena las secciones y la lista de la ruta 39. V1_26 se edita en su mismo archivo, porque no está aplicada en Neon. `normalizar()` y las causas y acciones del registro no cambian.
+- Por qué: D-1, D-2 y la observación del orden de `audit.md`, por encargo del Gerente ABET. Son BR-MENSAJES-02, BR-MENSAJES-04 y BR-MENSAJES-05 (ABET-18).
+- Lo que debe hacer, cómo se probó: `tests/test_api_mensajes_028.py` da 109 passed, los pasos de los mensajes 100 passed, y `tests/test_mensajes_base_028.py` con las de permisos y avisos pasan. `db/pruebas/correr_pruebas.sh` termina en «todo pasó». El cupo de 10 por minuto conserva sus pruebas sin cambios.
+- Lo que no debe hacer, cómo se probó: con el código de `e7fbbda` fallan 20 casos nuevos. Una prueba recorre cada carácter de la lista y los vecinos de cada rango, y la API y la base los juzgan igual. Un emoji compuesto y un espacio de ancho cero junto a una letra se guardan sin tocarlos. Una sección con letras no da error.
+- Correcciones: `ck_seccion_numero` ya impide una sección con letras, así que la prueba quita esa restricción en su base desechable.
+- Cómo se reporta: PR Back #229, `CHANGELOG.md`, `mensajes.spec.md`, `plan.md` y `audit.md`. La variante de `PAREJAS` queda anotada en T989.
+- Pendiente y siguiente paso: el humo del Front espera D-1 con `test.fail`, así que esa marca se retira al correrlo con este Back. T995 sigue siendo de Jefferson.
 
 ### 2026-12-24 16:55 (Lima) · feat/028-mensajes · Auditoría, humo y costo local de la entrega 2 (ABET-18, T988, T989 local y T994)
 

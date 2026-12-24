@@ -43,7 +43,7 @@ El Director que dicta una sección entra por la columna «Docente». Una cuenta 
 
 ## Tablas nuevas
 
-Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()` y los identificadores son identidades, así que la aplicación no los inserta.
+Los nombres de restricciones se fijan al escribir la migración. Las columnas evitan las palabras «nombre» y «correo», que Q15 reserva en `acceso`. Las claves foráneas usan el tipo de la tabla a la que apuntan. Las horas las pone la base con `now()`, salvo `mensaje.enviado_en`, que toma `clock_timestamp()` porque el envío espera sus bloqueos con la transacción ya empezada, y los identificadores son identidades, así que la aplicación no los inserta.
 
 ### V1_25, entrega 1, esquema `abet`
 
@@ -95,7 +95,8 @@ La ruta 41 usa la normalización de `normalizar()` (`app/rutas/mejora.py`), que 
 | Caso | API y base |
 | --- | --- |
 | 1 y 1000 caracteres | Aceptan |
-| Vacío, 1001 caracteres o solo blancos, con los 29 de `str.isspace()` que ya usa V1_15 | Rechazan |
+| Vacío, 1001 caracteres o sin ningún carácter visible, que son los 29 blancos de `str.isspace()`, los `Default_Ignorable_Code_Point` de Unicode y U+2800 | Rechazan |
+| Algo visible junto a esos caracteres, como un emoji compuesto con U+200D | Aceptan, sin tocar el texto |
 | Salto de línea y tabulación | Aceptan |
 | Otro carácter de control | Rechazan |
 | La mitad suelta de un par sustituto de Unicode (`\ud800` en JSON) | La API lo rechaza con el texto del carácter de control, antes de normalizar y de escribir en el registro. La base no lo puede guardar |
@@ -129,8 +130,8 @@ Notas.
 - El orden es 401, 403 de rol en las rutas 36 a 38, 422 de la consulta, 403 del curso, de la carrera o de la conversación, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. En la ruta 35, que no tiene consulta, el 422 del cuerpo va antes del 403. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas.
 - Los seis puntos que siguen son decisión del Gerente ABET del 2026-12-24, porque la spec no los fijaba.
   - `clave_envio` es un UUID canónico de 36 caracteres. Lo genera el Front con `crypto.randomUUID()`, uno por mensaje, y lo repite solo al reintentar ese mismo mensaje. No sale en ninguna respuesta ni línea del registro. Si falta o está mal formada, la ruta 41 responde el 422 genérico, «La petición no tiene la forma esperada.». PostgreSQL acepta otras escrituras de un UUID, así que la forma canónica la exige la ruta.
-  - En la ruta 39, `secciones` es la lista de `numero` como texto (`["901", "903"]`), ascendente, y vacía si el docente ya no dicta el curso. `profesor` es entero y `docente` es el nombre como texto o `null`. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` sin mensajes, y `sin_leer` es un entero desde 0.
-  - La ruta 39 ordena por asignatura, después por la menor de sus secciones, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. El orden no cambia al llegar un mensaje.
+  - En la ruta 39, `secciones` es la lista de `numero` como texto (`["901", "903"]`), ascendente por su valor, y vacía si el docente ya no dicta el curso. `profesor` es entero y `docente` es el nombre como texto o `null`. `ultimo_en` es una hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` sin mensajes, y `sin_leer` es un entero desde 0.
+  - La ruta 39 ordena por asignatura, después por la menor de sus secciones, por número si son solo cifras y por texto en el resto, que va después, con las conversaciones sin secciones al final de su curso, y por último por `profesor`. El orden no cambia al llegar un mensaje.
   - El 201 de la ruta 41 y el 200 de su reintento traen el mismo objeto, con las claves de un elemento de `mensajes[]` de la ruta 40, que son `mensaje_id`, `lado`, `texto` y `enviado_en`. El `texto` va ya normalizado.
   - `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio, y su ausencia da el 422 del periodo, «El periodo no tiene la forma AAAA-C.», como en la ruta 36.
   - Un `profesor`, un `desde` o un `antes` que no es un entero positivo, y `desde` y `antes` a la vez, dan el 422 genérico, «La petición no tiene la forma esperada.».

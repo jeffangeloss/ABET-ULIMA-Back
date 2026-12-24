@@ -137,6 +137,11 @@ Característica: Enviar un mensaje de solo texto
       | una fecha escrita con 8 cifras seguidas    | lo rechazan |
       | un teléfono de 9 cifras                    | lo aceptan  |
       | una referencia de tres letras y 8 cifras   | lo rechazan |
+      | solo un espacio de ancho cero              | lo rechazan |
+      | solo un relleno coreano                    | lo rechazan |
+      | solo un braille en blanco                  | lo rechazan |
+      | un espacio de ancho cero junto a una letra | lo aceptan  |
+      | un emoji compuesto con U+200D              | lo aceptan  |
 
   @spec028 @corte2 @US-393
   Esquema del escenario: Lo que el filtro no reconoce se guarda

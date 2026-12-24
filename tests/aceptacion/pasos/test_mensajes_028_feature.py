@@ -792,7 +792,12 @@ TEXTOS = {"una palabra con la tilde en dos caracteres": ("revisio\u0301n", "revi
           "solo espacios duros": ("\u00a0\u00a0", "\u00a0\u00a0"),
           "una fecha escrita con 8 cifras seguidas": ("El 10000004", "El 10000004"),
           "un teléfono de 9 cifras": ("Llame al 900000001", "Llame al 900000001"),
-          "una referencia de tres letras y 8 cifras": ("ABC99000001", "ABC99000001")}
+          "una referencia de tres letras y 8 cifras": ("ABC99000001", "ABC99000001"),
+          "solo un espacio de ancho cero": ("\u200b", "\u200b"),
+          "solo un relleno coreano": ("\u3164", "\u3164"),
+          "solo un braille en blanco": ("\u2800", "\u2800"),
+          "un espacio de ancho cero junto a una letra": ("a\u200b", "a\u200b"),
+          "un emoji compuesto con U+200D": ("\U0001f469\u200d\U0001f467", "\U0001f469\u200d\U0001f467")}
 
 
 @when(parsers.re(r"(?P<texto>.+) se envía por la ruta 41 y se inserta en la base ya normalizado"))

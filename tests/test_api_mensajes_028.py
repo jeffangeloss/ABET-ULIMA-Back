@@ -9,11 +9,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import runpy
 import socket
 import subprocess
 import sys
 import time
+import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -24,7 +26,7 @@ import psycopg
 import pytest
 
 from app import configuracion, permisos
-from app.rutas import mensajes
+from app.rutas import mejora, mensajes
 
 RAIZ = Path(__file__).resolve().parent.parent
 M = runpy.run_path(str(Path(__file__).with_name("avisos_de_prueba.py")))["_modulo"]("mensajes_de_prueba")
@@ -93,6 +95,20 @@ def test_la_39_deja_al_final_del_curso_a_quien_lo_dejo(api: Any, mundo: dict[str
     M.conversar(api.dueno, mundo, P901, [(P901, "Mensaje inventado")])
     V.dejar_de_dictar(api.dueno, mundo, P901, "901")
     assert [(c["secciones"], c["puede_escribir"]) for c in M.lista(api, COORD)] == [(["902"], True), (["903"], True), ([], False)]
+
+
+def test_la_39_ordena_las_secciones_por_su_numero(api: Any, mundo: dict[str, Any]) -> None:
+    # Hoy ck_seccion_numero solo admite cifras. Se quita para comprobar que una sección con letras no da error.
+    api.dueno.execute("ALTER TABLE abet.seccion DROP CONSTRAINT ck_seccion_numero")
+    nuevas = {(V.CURSO, numero): C.seccion(api.dueno, V.CURSO, numero) for numero in ("851", "1002", "10A", "A1")}
+    ampliado = {**mundo, "seccion": {**mundo["seccion"], **nuevas}}
+    for docente, numeros in ((P901, ("1002", "10A", "851")), (P902, ("1002",)), (P903, ("A1", "10A"))):
+        for numero in numeros:
+            V.dictar(api.dueno, ampliado, docente, numero)
+    V.dejar_de_dictar(api.dueno, mundo, P902, "902")
+    V.dejar_de_dictar(api.dueno, mundo, P903, "903")
+    assert [c["secciones"] for c in M.lista(api, COORD)] == [["851", "901", "1002", "10A"], ["1002"], ["10A", "A1"]]
+    assert M.leer(api, mundo, COORD, P903).status_code == 200
 
 
 def test_la_39_usa_el_periodo_vigente_y_rechaza_uno_mal_formado(api: Any, mundo: dict[str, Any]) -> None:
@@ -241,6 +257,59 @@ def test_la_41_rechaza_el_texto_con_su_mensaje(api: Any, mundo: dict[str, Any], 
     assert _es(respuesta, 422, rechazo) and M.conteos(api) == (0, 0)
 
 
+@pytest.mark.parametrize("texto", [
+    "\u200b", "\u200b" * 3, "\ufeff", "\u2060", "\u3164", "\u115f\u1160", "\uffa0", "\u00ad", "\u200d\ufe0f", "\u2800", "\u180e",
+    " \u200b\n\u2800\t", "\U000e0041", "\u200b" * 1001], ids=lambda texto: ascii(texto[:4]))
+def test_un_mensaje_sin_nada_visible_no_se_guarda(api: Any, mundo: dict[str, Any], texto: str) -> None:
+    assert _es(M.enviar(api, mundo, P902, texto), 422, LARGO) and M.conteos(api) == (0, 0)
+
+
+@pytest.mark.parametrize("texto", [
+    "\U0001f469\u200d\U0001f469\u200d\U0001f467", "\u2764\ufe0f", "\u200bHola\u2060", "a\u00adb", "\u2800.\u2800"], ids=ascii)
+def test_un_texto_con_algo_visible_se_guarda_sin_tocarlo(api: Any, mundo: dict[str, Any], texto: str) -> None:
+    respuesta = M.enviar(api, mundo, P902, texto)
+    assert (respuesta.status_code, respuesta.json()["texto"]) == (201, texto)
+    assert api.uno("SELECT texto FROM acceso.mensaje") == texto
+
+
+# Default_Ignorable_Code_Point de Unicode 17 (DerivedCoreProperties.txt), escrito a mano porque unicodedata no trae esa propiedad.
+IGNORABLES = [(0xAD, 0xAD), (0x34F, 0x34F), (0x61C, 0x61C), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F),
+              (0x202A, 0x202E), (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF), (0xFFA0, 0xFFA0),
+              (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF)]
+BLANCOS = {n for n in range(sys.maxunicode + 1) if chr(n).isspace()}
+INVISIBLES = BLANCOS | {0x2800} | {n for primero, ultimo in IGNORABLES for n in range(primero, ultimo + 1)}
+
+
+def test_la_api_y_la_base_juzgan_igual_cada_caracter_invisible_y_sus_vecinos(api: Any) -> None:
+    assert len(BLANCOS) == 29
+    vecinos = {n + paso for n in INVISIBLES for paso in (-1, 1)} - INVISIBLES
+    puntos = [chr(n) for n in sorted(INVISIBLES | vecinos)]
+    controles = {c for c in puntos if unicodedata.category(c) == "Cc"}
+
+    def rechazo_de_la_api(texto: str) -> str | None:
+        try:
+            mensajes._texto_y_clave({"texto": texto, "clave_envio": UN_ENVIO})
+        except mejora.Rechazo as rechazo:
+            return rechazo.mensaje
+        return None
+
+    # La condición sale de la base ya migrada, y recibe el texto normalizado como lo recibe de la ruta.
+    condicion = api.uno("SELECT pg_get_expr(conbin, conrelid) FROM pg_constraint WHERE conname = 'ck_mensaje_texto'")
+    en_la_base = dict(zip(puntos, (acepta for (acepta,) in api.dueno.execute(
+        f"SELECT {condicion} FROM unnest(%s::text[]) WITH ORDINALITY AS t(texto, orden) ORDER BY orden",
+        ([unicodedata.normalize("NFC", c) for c in puntos],))), strict=True))
+    en_la_api = {c: rechazo_de_la_api(c) for c in puntos}
+    assert [ascii(c) for c in puntos if en_la_api[c] != (
+        LARGO["detail"] if ord(c) in INVISIBLES else CON_CONTROL["detail"] if c in controles else None)] == []
+    assert [ascii(c) for c in puntos if en_la_base[c] != (en_la_api[c] is None)] == []
+
+
+def test_la_lista_de_invisibles_es_una_sola(api: Any) -> None:
+    lista = re.compile(f"[{mensajes.INVISIBLES}]")
+    assert {n for n in range(sys.maxunicode + 1) if lista.match(chr(n))} == INVISIBLES
+    assert f"[^{mensajes.INVISIBLES}]" in api.uno("SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'ck_mensaje_texto'")
+
+
 def test_la_41_mide_el_texto_ya_normalizado(api: Any, mundo: dict[str, Any]) -> None:
     assert M.enviar(api, mundo, P902, "o\u0301" * 1000).status_code == 201
     assert M.enviar(api, mundo, P902, "a\r\n" * 500).status_code == 201
@@ -349,6 +418,25 @@ def test_un_envio_abierto_detiene_al_siguiente_de_su_conversacion(api: Any, mund
         assert segundo.result(timeout=30).status_code == 201
     assert [m["texto"] for m in M.leer(api, mundo, P902, desde=str(visto)).json()["mensajes"]] == ["Primero", "Segundo"]
     assert primero["mensaje_id"] < segundo.result().json()["mensaje_id"]
+
+
+def test_la_hora_del_envio_es_la_de_guardarlo_y_no_la_de_empezar_a_esperar(api: Any, mundo: dict[str, Any]) -> None:
+    espera = M.preparar(api, mundo, COORD, "El que espera")
+    with ThreadPoolExecutor(1) as hilo, psycopg.connect(api.base.conexion) as control:
+        # El bloqueo de autor de la coordinación queda tomado, así que su envío empieza antes y guarda después que el del docente.
+        control.execute(mensajes._BLOQUEO, (f"mensaje-autor:{mundo['usuario'][COORD]}",))
+        corrida = hilo.submit(espera)
+        M.esperar_bloqueadas(api.dueno, 1)
+        primero = M.enviar(api, mundo, P902, "El que confirma antes")
+        confirmado = api.uno("SELECT clock_timestamp()")
+        control.commit()
+        segundo = corrida.result(timeout=30)
+    assert (primero.status_code, segundo.status_code) == (201, 201)
+    filas = api.dueno.execute("SELECT mensaje_id, enviado_en FROM acceso.mensaje ORDER BY mensaje_id").fetchall()
+    assert [m for m, _ in filas] == [primero.json()["mensaje_id"], segundo.json()["mensaje_id"]]
+    assert filas[0][1] <= confirmado <= filas[1][1]
+    assert api.uno("SELECT col_description('acceso.mensaje'::regclass, attnum) FROM pg_attribute WHERE attrelid = 'acceso.mensaje'::regclass"
+                   " AND attname = 'enviado_en'") == "La hora en que se guarda el mensaje, que toma clock_timestamp()."
 
 
 # El registro de la 41

@@ -108,6 +108,15 @@ WHERE ((u.rol = 'PROFESOR'
        AND {_EN_EL_ALCANCE}))
 """
 
+
+def orden_de_seccion(numero: str) -> str:
+    """El orden de una sección en SQL: primero las de solo cifras, por su número, y después el resto, por su texto.
+
+    numero es varchar(5). Las cifras se rellenan con ceros en vez de convertirse a entero, así que ninguna sección puede dar error.
+    """
+    return f"CASE WHEN {numero} ~ '^[0-9]+$' THEN '0' || lpad({numero}, 5, '0') ELSE '1' || {numero} END"
+
+
 _VISIBLES = (
     "SELECT s.seccion_id, pe.codigo AS periodo, a.codigo AS asignatura, a.nombre AS asignatura_nombre, s.numero"
     + _ALCANCE
@@ -183,7 +192,7 @@ WITH curso AS MATERIALIZED (
     JOIN acceso.usuario_autorizado u    ON u.usuario_id = ca.usuario_id
     WHERE u.activo AND u.rol = 'COORDINADOR'
 ), docente AS MATERIALIZED (
-    SELECT s.periodo_id, s.asignatura_id, u.usuario_id, array_agg(s.numero::text ORDER BY s.numero) AS secciones
+    SELECT s.periodo_id, s.asignatura_id, u.usuario_id, array_agg(s.numero::text ORDER BY {orden_de_seccion("s.numero")}) AS secciones
     FROM curso c
     JOIN abet.seccion s              ON s.periodo_id = c.periodo_id AND s.asignatura_id = c.asignatura_id
     JOIN acceso.docente_seccion ds   ON ds.seccion_id = s.seccion_id

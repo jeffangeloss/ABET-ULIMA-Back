@@ -22,6 +22,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Tres correcciones de los mensajes de la spec 028 antes de publicarlos (ABET-18). Un mensaje sin ningún carácter visible responde 422 y no se guarda, con la misma lista en la API y en `ck_mensaje_texto`. La hora de un mensaje es la de guardarlo y no la de empezar a esperar su turno. La ruta 39 ordena las secciones por su número, así que la 851 sale antes que la 1002. V1_26 se edita en su mismo archivo, porque no está aplicada en Neon.
+
 - La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) y su T996 registran la corrección de las tres fallas de ABET-20 en el PR Front #204 (`eeb9855`), con sus pruebas y los controles P1, P2 y P3 como pruebas permanentes. La matriz de cumplimiento retira la razón de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», que ya tiene prueba (ABET-15).
 
 - La [auditoría de la spec 007](specs/007-experiencia-por-cuenta/audit.md) registra 32 escenarios cubiertos, incluido el regreso de P4 a P7, y tres pendientes de decisión. La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) incorpora la segunda revisión y remite a ABET-20 por las fallas abiertas (ABET-16).
