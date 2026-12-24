@@ -7,8 +7,8 @@
 # Este archivo usa solo datos inventados, con la carrera Industrial de 2026-1, los cursos 999201 «Física I» (secciones 301 y 302, las dos de
 # «Profesor Inventado Uno», con 18 de 25 calificados en el nivel esperado en el PI 4.1) y 999202 «Química General» (secciones 401 de
 # «Profesor Inventado Dos» y 402 de «Profesor Inventado Tres», con 35 de 45 en el PI 4.1), y correos del dominio reservado example.invalid.
-# Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la API simulada. Hasta que el Front los construya
-# (tareas T998 a T1000 de tasks.md), siguen sin prueba en el Front y no cuentan como cumplidos.
+# Los escenarios con @delegado_a_vitest los prueba Vitest en el Front con la API simulada. Los 19 tienen su prueba, con el título
+# del escenario, en `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` del Front (T998 a T1000, PR 205 en 416e8dd, y el escenario 19, PR 206 en 345a318).
 #
 # Lo que el Back ya prueba y esta enmienda no cambia. La ruta 28 entrega a una cuenta con alcance de curso las secciones y las filas de todos
 # sus cursos y periodos, con el código y el nombre de cada curso en `secciones[]` (`test_indicadores_de_la_ruta_28_feature.py`), y la
@@ -159,3 +159,10 @@ Característica: La coordinación con más de un curso elige el curso
     Cuando abre «Resumen del curso»
     Entonces el riel trae el mosaico CURSO con los dos cursos
     Y al elegir la carrera Industrial, cuya respuesta trae solo la 999201, el riel no trae el mosaico CURSO
+
+  @spec026 @corte1 @US-399 @delegado_a_vitest
+  Escenario: Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera
+    Dado coordinacion.dos.carreras@example.invalid, que coordina 999201 de Industrial y 999202 de Ambiental, con la carrera Industrial elegida y la dirección con el curso 999202
+    Cuando abre «Resumen del curso»
+    Entonces la pantalla abre sin curso elegido y con los datos de la carrera Industrial
+    Y no dice «El curso 999202 no tiene cargas publicadas en las carreras a su cargo.» ni muestra el código ni dato alguno del curso 999202
