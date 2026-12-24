@@ -6,14 +6,18 @@ a mano.
 
 from __future__ import annotations
 
+import json
 import logging
 import runpy
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from app import permisos
+from app import configuracion, permisos
+from app.rutas import mensajes
 
 M = runpy.run_path(str(Path(__file__).with_name("avisos_de_prueba.py")))["_modulo"]("mensajes_de_prueba")
 V, A, C = M.V, M.A, M.C
@@ -178,6 +182,189 @@ def test_la_42_anota_en_el_registro_el_curso_y_los_que_quedan(api: Any, mundo: d
         assert M.marcar(api, mundo, P902, primero).status_code == 204
     assert M.lineas(caplog, "conversacion_leida") == [
         f"evento=conversacion_leida usuario_id={mundo['usuario'][P902]} periodo={C.PERIODO} asignatura={V.CURSO} sin_leer=1"]
+
+
+# Ruta 41
+
+UN_ENVIO = "3f2b8c1e-9a47-4d6b-8e21-5c0d7f9a1b2c"
+LARGO = {"detail": "Escriba un mensaje de 1 a 1000 caracteres."}
+CON_CONTROL = {"detail": "El texto trae caracteres que no se pueden guardar."}
+CON_CODIGOS = {"detail": "El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes."}
+CLAVE_USADA = {"detail": "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez."}
+CERRADO = {"detail": "La conversación es de un periodo anterior y solo se puede leer."}
+SIN_DOCENTE = {"detail": "El docente ya no dicta este curso en el periodo."}
+SIN_COORDINACION = {"detail": "El curso no tiene coordinación en este periodo."}
+
+
+def _es(respuesta: Any, estado: int, cuerpo: dict[str, str]) -> bool:
+    return (respuesta.status_code, respuesta.json(), respuesta.headers["cache-control"]) == (estado, cuerpo, "no-store")
+
+
+def test_la_41_responde_el_mensaje_normalizado_y_el_reintento_el_mismo(api: Any, mundo: dict[str, Any]) -> None:
+    nuevo = M.enviar(api, mundo, P902, "Revisio\u0301n\r\nlista", clave=UN_ENVIO)
+    assert nuevo.status_code == 201 and nuevo.headers["cache-control"] == "no-store"
+    cuerpo = nuevo.json()
+    assert set(cuerpo) == {"mensaje_id", "lado", "texto", "enviado_en"} and cuerpo["enviado_en"].endswith("-05:00")
+    assert (cuerpo["lado"], cuerpo["texto"]) == ("PROFESOR", "Revisi\u00f3n\nlista")
+    # El reintento puede llegar con otra escritura del mismo texto.
+    otra_vez = M.enviar(api, mundo, P902, "Revisi\u00f3n\nlista", clave=UN_ENVIO)
+    assert (otra_vez.status_code, otra_vez.json()) == (200, cuerpo)
+    assert M.leer(api, mundo, COORD).json()["mensajes"] == [cuerpo]
+
+
+@pytest.mark.parametrize("cuerpo", [
+    {}, [], None, {"texto": "Hola"}, {"clave_envio": UN_ENVIO}, {"texto": None, "clave_envio": UN_ENVIO}, {"texto": 5, "clave_envio": UN_ENVIO},
+    {"texto": "Hola", "clave_envio": None}, {"texto": "Hola", "clave_envio": UN_ENVIO.upper()},
+    {"texto": "Hola", "clave_envio": UN_ENVIO.replace("-", "")}, {"texto": "Hola", "clave_envio": "{" + UN_ENVIO + "}"},
+    {"texto": "Hola", "clave_envio": UN_ENVIO + "\n"}, {"texto": "Hola", "clave_envio": UN_ENVIO, "lado": "COORDINACION"}])
+def test_la_41_rechaza_un_cuerpo_de_otra_forma(api: Any, mundo: dict[str, Any], cuerpo: Any) -> None:
+    respuesta = api.sesion(P902).post("/api/conversaciones/mensajes", params=M.consulta(mundo, P902, P902), json=cuerpo)
+    assert _es(respuesta, 422, M.FORMA) and M.conteos(api) == (0, 0)
+
+
+@pytest.mark.parametrize("texto, rechazo", [
+    ("", LARGO), ("\n\t ", LARGO), ("\u00a0\u2003", LARGO), ("a" * 1001, LARGO), ("99000001 " + "a" * 1000, LARGO), ("a\x00b", CON_CONTROL),
+    ("a\rb", CON_CONTROL), ("a\x85b", CON_CONTROL), ("a\x07 99000001", CON_CONTROL), ("a\ud800b", CON_CONTROL),
+    ("\udfff" + "a" * 1001, CON_CONTROL), ("a99000001b", CON_CODIGOS), ("persona@example.invalid", CON_CODIGOS)])
+def test_la_41_rechaza_el_texto_con_su_mensaje(api: Any, mundo: dict[str, Any], texto: str, rechazo: dict[str, str]) -> None:
+    # httpx no codifica un carácter suelto, así que el cuerpo va con sus escapes de JSON.
+    respuesta = api.sesion(P902).post("/api/conversaciones/mensajes", params=M.consulta(mundo, P902, P902),
+                                      content=json.dumps({"texto": texto, "clave_envio": UN_ENVIO}).encode("ascii"))
+    assert _es(respuesta, 422, rechazo) and M.conteos(api) == (0, 0)
+
+
+def test_la_41_mide_el_texto_ya_normalizado(api: Any, mundo: dict[str, Any]) -> None:
+    assert M.enviar(api, mundo, P902, "o\u0301" * 1000).status_code == 201
+    assert M.enviar(api, mundo, P902, "a\r\n" * 500).status_code == 201
+
+
+def test_la_41_mira_los_errores_en_el_orden_del_contrato(api: Any, mundo: dict[str, Any]) -> None:
+    ajena = "/api/conversaciones/mensajes"
+    assert api.sesion(P901).post(ajena, params=M.consulta(mundo, P901, P902, periodo="x"), content=b"{").status_code == 422
+    assert _es(api.sesion(P901).post(ajena, params=M.consulta(mundo, P901, P902), content=b"{"), 403, M.AJENA)
+    [_] = [M.enviar(api, mundo, COORD, "Mensaje inventado", clave=UN_ENVIO)]
+    M.conversar(api.dueno, mundo, P902, [(COORD, f"Mensaje {n}") for n in range(9)])
+    # Con el cupo agotado y el docente retirado salen, por orden, el 422 del texto, la clave ya usada y el docente.
+    V.dejar_de_dictar(api.dueno, mundo, P902, "902")
+    assert _es(M.enviar(api, mundo, COORD, "99000001"), 422, CON_CODIGOS)
+    assert _es(M.enviar(api, mundo, COORD, "Otro texto", clave=UN_ENVIO), 409, CLAVE_USADA)
+    assert M.enviar(api, mundo, COORD, "Mensaje inventado", clave=UN_ENVIO).status_code == 200
+    assert _es(M.enviar(api, mundo, COORD, "Otro texto"), 409, SIN_DOCENTE)
+    # El periodo va antes que el docente y que la coordinación.
+    M.conversar(api.dueno, mundo, P901, [(P901, "Mensaje inventado")])
+    cerrado = A.ajustes_de(api.base, periodo_vigente="2026-1")
+    V.dejar_de_dictar(api.dueno, mundo, P901, "901")
+    cliente = api.cliente(cerrado)
+    assert cliente.post("/api/sesion", json={"correo": COORD, "contrasena": api.claves[COORD]}).status_code == 200
+    respuesta = cliente.post(ajena, params=M.consulta(mundo, COORD, P901), json={"texto": "Hola", "clave_envio": str(uuid.uuid4())})
+    assert _es(respuesta, 409, CERRADO)
+
+
+def test_un_rechazo_no_deja_creada_la_conversacion(api: Any, mundo: dict[str, Any]) -> None:
+    assert M.enviar(api, mundo, COORD, "Mensaje inventado", clave=UN_ENVIO).status_code == 201
+    # 409 por la clave, 422 por el texto, 429 por el cupo y 403 por la cuenta, siempre hacia la conversación nueva de la 901.
+    assert _es(M.enviar(api, mundo, COORD, "Mensaje inventado", P901, clave=UN_ENVIO), 409, CLAVE_USADA)
+    assert M.enviar(api, mundo, COORD, "99000001", P901).status_code == 422
+    M.conversar(api.dueno, mundo, P902, [(COORD, f"Mensaje {n}") for n in range(9)])
+    assert M.enviar(api, mundo, COORD, "Mensaje inventado", P901).status_code == 429
+    assert M.enviar(api, mundo, P903, "Mensaje inventado", P901).status_code == 403
+    V.dar_de_baja(api.dueno, COORD)
+    assert _es(M.enviar(api, mundo, P901, "Mensaje inventado", P901), 409, SIN_COORDINACION)
+    assert M.conteos(api) == (1, 10)
+
+
+def test_el_cupo_es_de_diez_por_minuto_entre_todas_las_conversaciones(api: Any, mundo: dict[str, Any]) -> None:
+    M.conversar(api.dueno, mundo, P901, [(COORD, f"Mensaje {n}") for n in range(5)])
+    M.conversar(api.dueno, mundo, P903, [(COORD, f"Mensaje {n}") for n in range(4)])
+    # Los ajenos y los de hace más de un minuto no cuentan.
+    M.conversar(api.dueno, mundo, P902, [(P902, f"Mensaje {n}") for n in range(9)])
+    api.dueno.execute("UPDATE acceso.mensaje SET enviado_en = clock_timestamp() - interval '61 seconds' WHERE lado = 'PROFESOR'")
+    assert M.enviar(api, mundo, COORD, "El décimo").status_code == 201
+    assert _es(M.enviar(api, mundo, COORD, "El undécimo"), 429, {"detail": "Envió muchos mensajes seguidos. Espere un minuto."})
+    assert M.enviar(api, mundo, P902, "De la otra parte").status_code == 201
+
+
+# Envíos a la vez, con el orden forzado
+
+
+def test_la_misma_clave_a_la_vez_guarda_un_solo_mensaje(api: Any, mundo: dict[str, Any]) -> None:
+    respuestas = M.enviar_a_la_vez(api, [M.preparar(api, mundo, P902, "Mensaje inventado", clave=UN_ENVIO) for _ in range(2)])
+    assert sorted(r.status_code for r in respuestas) == [200, 201] and respuestas[0].json() == respuestas[1].json()
+    assert M.conteos(api) == (1, 1)
+
+
+def test_la_misma_clave_a_la_vez_hacia_dos_docentes_guarda_un_solo_mensaje(api: Any, mundo: dict[str, Any]) -> None:
+    respuestas = M.enviar_a_la_vez(api, [M.preparar(api, mundo, COORD, "Mensaje inventado", docente, clave=UN_ENVIO)
+                                         for docente in (P901, P903)])
+    assert sorted(r.status_code for r in respuestas) == [201, 409] and M.conteos(api) == (1, 1)
+
+
+def test_dos_envios_a_la_vez_no_pasan_del_cupo(api: Any, mundo: dict[str, Any]) -> None:
+    M.conversar(api.dueno, mundo, P902, [(COORD, f"Mensaje {n}") for n in range(9)])
+    respuestas = M.enviar_a_la_vez(api, [M.preparar(api, mundo, COORD, "Mensaje inventado", docente) for docente in (P901, P903)])
+    assert sorted(r.status_code for r in respuestas) == [201, 429]
+    # Quien recibe el 429 no deja creada su conversación.
+    assert M.conteos(api) == (2, 10)
+
+
+def test_dos_primeros_mensajes_a_la_vez_abren_una_sola_conversacion(api: Any, mundo: dict[str, Any]) -> None:
+    respuestas = M.enviar_a_la_vez(api, [M.preparar(api, mundo, cuenta, "Mensaje inventado", P901) for cuenta in (P901, COORD)])
+    assert [r.status_code for r in respuestas] == [201, 201] and M.conteos(api) == (1, 2)
+
+
+def test_el_permiso_se_mira_despues_de_esperar_los_bloqueos(api: Any, mundo: dict[str, Any]) -> None:
+    M.conversar(api.dueno, mundo, P902, [(P902, "Mensaje inventado")])
+    pedido = (mundo["usuario"][COORD], C.PERIODO, V.CURSO)
+    siguiente = M.preparar(api, mundo, COORD, "Segundo", P901)
+    with ThreadPoolExecutor(1) as hilo, configuracion.conectar(A.ajustes_de(api.base)) as otra:
+        with otra.transaction():
+            # Un envío anterior de la misma cuenta sigue abierto, y el siguiente espera su bloqueo de autor.
+            mensajes._enviar(otra, *pedido, mundo["usuario"][P902], "Primero", str(uuid.uuid4()), C.PERIODO)
+            segundo = hilo.submit(siguiente)
+            M.esperar_bloqueadas(api.dueno, 1)
+            M.quitar_coordinacion(api.dueno, mundo)
+        assert _es(segundo.result(timeout=30), 403, M.AJENA)
+    assert M.conteos(api) == (1, 2)
+
+
+def test_un_envio_abierto_detiene_al_siguiente_de_su_conversacion(api: Any, mundo: dict[str, Any]) -> None:
+    [visto] = M.conversar(api.dueno, mundo, P902, [(P902, "Mensaje inventado")])
+    siguiente = M.preparar(api, mundo, COORD, "Segundo")
+    with ThreadPoolExecutor(1) as hilo, configuracion.conectar(A.ajustes_de(api.base)) as otra:
+        with otra.transaction():
+            _, primero = mensajes._enviar(otra, mundo["usuario"][P902], C.PERIODO, V.CURSO, None, "Primero", str(uuid.uuid4()), C.PERIODO)
+            segundo = hilo.submit(siguiente)
+            M.esperar_bloqueadas(api.dueno, 1)
+            assert M.leer(api, mundo, P902, desde=str(visto)).json()["mensajes"] == []
+            # Las demás conversaciones no esperan.
+            assert M.enviar(api, mundo, P901, "De otra conversación", P901).status_code == 201
+        assert segundo.result(timeout=30).status_code == 201
+    assert [m["texto"] for m in M.leer(api, mundo, P902, desde=str(visto)).json()["mensajes"]] == ["Primero", "Segundo"]
+    assert primero["mensaje_id"] < segundo.result().json()["mensaje_id"]
+
+
+# El registro de la 41
+
+
+def test_la_41_anota_cada_respuesta_con_su_estado_y_su_motivo(api: Any, mundo: dict[str, Any], caplog: pytest.LogCaptureFixture) -> None:
+    curso = f"periodo={C.PERIODO} asignatura={V.CURSO}"
+    with caplog.at_level(logging.INFO):
+        M.enviar(api, mundo, P902, "Texto secreto", clave=UN_ENVIO)
+        M.enviar(api, mundo, P902, "Texto secreto", clave=UN_ENVIO)
+        M.enviar(api, mundo, P902, "Otro secreto", clave=UN_ENVIO)
+        M.enviar(api, mundo, P902, "Un secreto con 99000001")
+        M.enviar(api, mundo, P901, "Texto secreto")
+        # Ni el 401 ni el 422 de la consulta dejan línea.
+        M.enviar(api, mundo, None, "Texto secreto")
+        M.enviar(api, mundo, P902, "Texto secreto", periodo="mal")
+        M.enviar(api, mundo, P902, "Texto secreto", profesor="mal")
+    docente, otra = mundo["usuario"][P902], mundo["usuario"][P901]
+    assert M.lineas(caplog, "mensaje_enviado") == [f"evento=mensaje_enviado usuario_id={docente} {curso} estado={e}" for e in (201, 200)]
+    assert M.lineas(caplog, "mensaje_rechazado") == [
+        f"evento=mensaje_rechazado usuario_id={docente} {curso} estado=409 motivo=CLAVE_USADA",
+        f"evento=mensaje_rechazado usuario_id={docente} {curso} estado=422 motivo=CODIGO_O_CORREO",
+        f"evento=mensaje_rechazado usuario_id={otra} {curso} estado=403 motivo=SIN_ACCESO"]
+    assert "secreto" not in caplog.text and UN_ENVIO not in caplog.text
 
 
 # Cuántas consultas manda cada lectura

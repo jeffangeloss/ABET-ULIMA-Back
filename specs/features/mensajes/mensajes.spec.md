@@ -111,6 +111,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. Las corridas de las rutas se suman con T984 a T987, y la parte del Front y el humo con T994.
 
 ```text
+- 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_mensajes_028.py (83 passed) · tests/test_api_mensajes_028.py · BR-MENSAJES-04, BR-MENSAJES-05 y BR-MENSAJES-08 en la ruta 41, con los envíos a la vez en un orden forzado (T985)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_api_mensajes_028.py (45 passed) · tests/test_api_mensajes_028.py · BR-MENSAJES-01, BR-MENSAJES-02, BR-MENSAJES-03 y BR-MENSAJES-06 en las rutas 39, 40 y 42, sin la suma de la ruta 34 (T984)
 - 2026-12-24 · uv run --frozen --no-build pytest -q -p no:cacheprovider tests/test_mensajes_base_028.py (49 passed) y bash db/pruebas/correr_pruebas.sh (todo pasó, con Q30 en 0 y sus filas dañadas a propósito) · tests/test_mensajes_base_028.py y db/pruebas/pruebas.sql · BR-MENSAJES-05 y BR-MENSAJES-08 en lo que guarda la base, y la clave de envío única por autor de BR-MENSAJES-04 (T983)
 ```

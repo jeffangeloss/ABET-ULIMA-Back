@@ -1,4 +1,4 @@
-"""Rutas 39, 40 y 42 de la spec 028, la conversación entre la coordinación de un curso y cada uno de sus docentes (T984).
+"""Rutas 39 a 42 de la spec 028, la conversación entre la coordinación de un curso y cada uno de sus docentes (T984 y T985).
 
 Las reglas BR-MENSAJES-01 a BR-MENSAJES-08 viven en specs/features/mensajes/mensajes.spec.md y la forma de cada respuesta en la sección
 27 de docs/03-api/contrato.md del Front.
@@ -8,6 +8,9 @@ Las reglas BR-MENSAJES-01 a BR-MENSAJES-08 viven en specs/features/mensajes/mens
 3. El nombre y el identificador del docente van solo a la coordinación, y nada de la coordinación va al docente.
 4. El texto de un mensaje sale solo en las respuestas correctas. Las líneas del registro llevan el usuario_id de la sesión, el curso y
    conteos o motivos.
+5. Cada envío toma el bloqueo de su autor y después el de su conversación, y recién entonces mira el permiso, la clave y el cupo e
+   inserta (AD-501). El primero ordena la clave y el cupo, y el segundo hace que el orden de los identificadores sea el de confirmación,
+   sin el cual desde puede saltarse un mensaje. Corre en READ COMMITTED, así que cada consulta ve lo confirmado durante la espera.
 """
 
 from __future__ import annotations
@@ -25,11 +28,25 @@ from app import permisos, sesion
 from app.configuracion import FORMA_INESPERADA, PERIODO, PERIODO_MAL_FORMADO, REGISTRO, ajustes_de, conexion, error
 from app.rutas.analisis_curso import _consulta
 from app.rutas.avisos import _hora
-from app.rutas.mejora import SOLO_LECTURA, Rechazo, _cuerpo_json
+from app.rutas.mejora import CON_CONTROL, SOLO_LECTURA, Rechazo, _cuerpo_json, normalizar
 
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
+LARGO = "Escriba un mensaje de 1 a 1000 caracteres."
+CON_CODIGOS = "El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes."
+CLAVE_USADA = "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez."
+PERIODO_CERRADO = "La conversación es de un periodo anterior y solo se puede leer."
+SIN_DOCENTE = "El docente ya no dicta este curso en el periodo."
+SIN_COORDINACION = "El curso no tiene coordinación en este periodo."
+CUPO_AGOTADO = "Envió muchos mensajes seguidos. Espere un minuto."
+# El motivo que va al registro en lugar del texto de cada rechazo de la ruta 41.
+MOTIVOS = {permisos.CONVERSACION_AJENA: "SIN_ACCESO", FORMA_INESPERADA: "FORMA", LARGO: "LARGO", CON_CONTROL: "CARACTER",
+           CON_CODIGOS: "CODIGO_O_CORREO", CLAVE_USADA: "CLAVE_USADA", PERIODO_CERRADO: "PERIODO_CERRADO", SIN_DOCENTE: "SIN_DOCENTE",
+           SIN_COORDINACION: "SIN_COORDINACION", CUPO_AGOTADO: "CUPO"}
+TOPE_DE_CARACTERES = 1000
+MENSAJES_POR_MINUTO = 10
 MENSAJES_POR_PAGINA = 50
+_CLAVE_DE_ENVIO = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _POSITIVO = re.compile(r"0*([1-9][0-9]*)")
 _MAYOR_IDENTIFICADOR = 2**31 - 1
 
@@ -64,6 +81,33 @@ INSERT INTO acceso.conversacion_lectura AS l (conversacion_id, usuario_id, hasta
 SELECT m.conversacion_id, %s, m.mensaje_id FROM acceso.mensaje m WHERE m.conversacion_id = %s AND m.mensaje_id = %s
 ON CONFLICT (conversacion_id, usuario_id)
 DO UPDATE SET hasta_mensaje_id = greatest(l.hasta_mensaje_id, EXCLUDED.hasta_mensaje_id)
+"""
+_BLOQUEO = "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))"
+# Dos primeros mensajes a la vez esperan en uq_conversacion_pareja, y el segundo usa la conversación del primero.
+_ABRIR = """
+INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id)
+SELECT pe.periodo_id, a.asignatura_id, u.usuario_id
+FROM abet.periodo pe, abet.asignatura a, acceso.usuario_autorizado u
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND u.usuario_id = %(docente)s
+ON CONFLICT DO NOTHING
+"""
+_LA_CONVERSACION = """
+SELECT c.conversacion_id
+FROM acceso.conversacion c
+JOIN abet.periodo pe   ON pe.periodo_id = c.periodo_id
+JOIN abet.asignatura a ON a.asignatura_id = c.asignatura_id
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.profesor_id = %(docente)s
+"""
+_YA_ENVIADO = """
+SELECT mensaje_id, lado, texto, enviado_en, conversacion_id FROM acceso.mensaje WHERE autor_id = %s AND clave_envio = %s::uuid
+"""
+# clock_timestamp() y no now(), porque la transacción puede empezar antes de esperar los bloqueos.
+_EN_EL_ULTIMO_MINUTO = """
+SELECT count(*) AS enviados FROM acceso.mensaje WHERE autor_id = %s AND enviado_en > clock_timestamp() - interval '1 minute'
+"""
+_GUARDAR = """
+INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
+VALUES (%s, %s, %s, %s, %s) RETURNING mensaje_id, lado, texto, enviado_en
 """
 
 
@@ -153,6 +197,91 @@ def leer(
     return JSONResponse({
         "mensajes": [_mensaje(fila) for fila in pagina], "hay_mas": len(filas) > MENSAJES_POR_PAGINA,
         "puede_escribir": periodo == ajustes_de(request).periodo_vigente and bool(parte.secciones) and parte.con_coordinacion})
+
+
+# Ruta 41
+
+def _texto_y_clave(cuerpo: Any) -> tuple[str, str]:
+    """El texto ya normalizado y la clave de envío, o Rechazo 422 sin repetir ningún valor (BR-MENSAJES-04 y BR-MENSAJES-05)."""
+    if not isinstance(cuerpo, dict) or set(cuerpo) != {"texto", "clave_envio"}:
+        raise Rechazo(422, FORMA_INESPERADA)
+    texto, clave = cuerpo["texto"], cuerpo["clave_envio"]
+    if not isinstance(texto, str) or not isinstance(clave, str) or not _CLAVE_DE_ENVIO.fullmatch(clave):
+        raise Rechazo(422, FORMA_INESPERADA)
+    # Un sustituto suelto no tiene forma en UTF-8, así que ni la base ni el registro lo admiten.
+    if any("\ud800" <= caracter <= "\udfff" for caracter in texto):
+        raise Rechazo(422, CON_CONTROL)
+    if not texto.strip():
+        raise Rechazo(422, LARGO)
+    limpio = normalizar(texto, tope=TOPE_DE_CARACTERES, largo=LARGO, codigos=CON_CODIGOS)
+    assert limpio is not None, "un texto con algo escrito no queda vacío al normalizar"
+    return limpio, clave
+
+
+@router.post("/conversaciones/mensajes", status_code=201)
+async def enviar(
+    request: Request,
+    periodo: str | None = None,
+    asignatura: str | None = None,
+    profesor: str | None = None,
+    usuario: sesion.Usuario = Depends(sesion.usuario_actual),
+    abierta: psycopg.Connection[Any] = Depends(conexion),
+) -> Response:
+    if (rechazo := _consulta(periodo, asignatura)) is not None:
+        return rechazo
+    assert periodo is not None and asignatura is not None
+    try:
+        docente = _positivo(profesor)
+    except Rechazo as mal_formado:
+        return mal_formado.respuesta()
+    linea = f"usuario_id={usuario.usuario_id} periodo={periodo} asignatura={asignatura}"
+    try:
+        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, docente)
+        texto, clave = _texto_y_clave(await _cuerpo_json(request))
+        estado, mensaje = await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, docente, texto, clave,
+                                                  ajustes_de(request).periodo_vigente)
+    except Rechazo as rechazo_del_envio:
+        REGISTRO.warning(f"evento=mensaje_rechazado {linea} estado={rechazo_del_envio.codigo} motivo={MOTIVOS[rechazo_del_envio.mensaje]}")
+        return rechazo_del_envio.respuesta()
+    except Exception:
+        # app/main.py responde el 500 y anota la falla sin su mensaje, que en PostgreSQL trae la fila entera.
+        REGISTRO.warning(f"evento=mensaje_rechazado {linea} estado=500 motivo=ERROR_INTERNO")
+        raise
+    REGISTRO.warning(f"evento=mensaje_enviado {linea} estado={estado}")
+    return JSONResponse(mensaje, status_code=estado)
+
+
+def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, profesor: int | None, texto: str,
+            clave: str, vigente: str) -> tuple[int, dict[str, Any]]:
+    """El envío en una transacción READ COMMITTED, con 201 si guarda y 200 si ese mensaje ya estaba. Un Rechazo la deshace entera, también
+    la conversación recién creada."""
+    pareja = {"periodo": periodo, "asignatura": asignatura, "docente": usuario_id if profesor is None else profesor}
+    with abierta.transaction(), abierta.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(_BLOQUEO, (f"mensaje-autor:{usuario_id}",))
+        cursor.execute(_ABRIR, pareja)
+        conversacion = cursor.execute(_LA_CONVERSACION, pareja).fetchone()
+        if conversacion is None:
+            raise Rechazo(403, permisos.CONVERSACION_AJENA)
+        conversacion_id = conversacion["conversacion_id"]
+        cursor.execute(_BLOQUEO, (f"mensaje-conversacion:{conversacion_id}",))
+        parte = _parte(abierta, usuario_id, periodo, asignatura, profesor)
+        if (anterior := cursor.execute(_YA_ENVIADO, (usuario_id, clave)).fetchone()) is not None:
+            if (anterior.pop("conversacion_id"), anterior["texto"]) != (conversacion_id, texto):
+                raise Rechazo(409, CLAVE_USADA)
+            return 200, _mensaje(anterior)
+        if periodo != vigente:
+            raise Rechazo(409, PERIODO_CERRADO)
+        if not parte.secciones:
+            raise Rechazo(409, SIN_DOCENTE)
+        if not parte.con_coordinacion:
+            raise Rechazo(409, SIN_COORDINACION)
+        enviados = cursor.execute(_EN_EL_ULTIMO_MINUTO, (usuario_id,)).fetchone()
+        assert enviados is not None
+        if enviados["enviados"] >= MENSAJES_POR_MINUTO:
+            raise Rechazo(429, CUPO_AGOTADO)
+        guardado = cursor.execute(_GUARDAR, (conversacion_id, usuario_id, parte.lado, texto, clave)).fetchone()
+        assert guardado is not None
+        return 201, _mensaje(guardado)
 
 
 # Ruta 42

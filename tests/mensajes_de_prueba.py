@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from types import ModuleType
@@ -103,6 +105,46 @@ def leer(api: Any, mundo: dict[str, Any], cuenta: str | None, docente: str = P90
 def marcar(api: Any, mundo: dict[str, Any], cuenta: str | None, hasta: Any, docente: str = P902, **cambios: Any) -> Any:
     cliente = api.cliente() if cuenta is None else api.sesion(cuenta)
     return cliente.post("/api/conversaciones/lectura", params=consulta(mundo, cuenta, docente, **cambios), json={"hasta": hasta})
+
+
+def preparar(api: Any, mundo: dict[str, Any], cuenta: str | None, texto: Any, docente: str = P902, *, clave: Any = None,
+             **cambios: Any) -> Callable[[], Any]:
+    """Un envío por la ruta 41 con la sesión ya abierta, para mandarlo desde otro hilo. Sin clave dada, lleva una nueva."""
+    cliente = api.cliente() if cuenta is None else api.sesion(cuenta)
+    cuerpo = {"texto": texto, "clave_envio": clave or str(uuid.uuid4())}
+    return lambda: cliente.post("/api/conversaciones/mensajes", params=consulta(mundo, cuenta, docente, **cambios), json=cuerpo)
+
+
+def enviar(*pedido: Any, **cambios: Any) -> Any:
+    return preparar(*pedido, **cambios)()
+
+
+def conteos(api: Any) -> tuple[int, int]:
+    """Cuántas conversaciones y cuántos mensajes guarda la base."""
+    return api.uno("SELECT count(*) FROM acceso.conversacion"), api.uno("SELECT count(*) FROM acceso.mensaje")
+
+
+def esperar_bloqueadas(dueno: psycopg.Connection[Any], cuantas: int) -> None:
+    """Vuelve cuando esas sesiones de la base esperan un bloqueo, que es el orden que fuerzan las pruebas de envíos a la vez."""
+    limite = time.monotonic() + 20
+    while (esperan := C.uno(dueno, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
+                                   " AND wait_event_type = 'Lock'")) != cuantas:
+        assert time.monotonic() < limite, f"esperan {esperan} sesiones y no {cuantas}"
+        time.sleep(0.02)
+
+
+def enviar_a_la_vez(api: Any, envios: Sequence[Callable[[], Any]]) -> list[Any]:
+    """Manda los envíos en paralelo con la tabla de mensajes cerrada a escrituras, y la abre cuando todos esperan.
+
+    Mientras está cerrada, cada envío llega hasta donde lo dejan sus propios bloqueos. Sin ellos, todos habrían mirado ya la clave y el
+    cupo antes de que el primero guarde, y la prueba falla siempre y no a veces.
+    """
+    with ThreadPoolExecutor(len(envios)) as hilos, psycopg.connect(api.base.conexion) as control:
+        control.execute("LOCK TABLE acceso.mensaje IN EXCLUSIVE MODE")
+        corridas = [hilos.submit(envio) for envio in envios]
+        esperar_bloqueadas(api.dueno, len(envios))
+        control.commit()
+        return [corrida.result(timeout=30) for corrida in corridas]
 
 
 def sin_leer(api: Any, cuenta: str) -> int:

@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
+- El envío de los mensajes de la spec 028 (entrega 2, ABET-18, T985). La ruta 41 guarda un texto de 1 a 1000 caracteres sin códigos ni correos, no duplica un reintento y admite 10 mensajes por minuto de cada cuenta. El registro guarda el estado y el motivo de cada envío, nunca su texto.
 - La lista y la lectura de los mensajes de la spec 028 (entrega 2, ABET-18, T984). La ruta 39 da las conversaciones de la cuenta, la 40 sus mensajes de 50 en 50 y la 42 anota hasta dónde leyó. Solo el docente y la coordinación del curso las leen. Las rutas necesitan V1_26 y sus permisos en la base antes de publicarse.
 - Las tablas de los mensajes de la spec 028 (entrega 2, ABET-18, T983). La migración `V1_26__mensajes.sql` crea las conversaciones, sus mensajes de solo texto y hasta dónde leyó cada cuenta, y la base rechaza un texto con un código o un correo. La consulta de control Q30 los vigila. Ninguna ruta las usa todavía, y la migración con los permisos de `abet_app` se aplica en Neon antes de publicar el código que las use.
 - El contrato de los mensajes de la spec 028 (entrega 2, ABET-18, T981), con BR-MENSAJES, sus textos, los campos, los 422 y el orden de los 409 de las rutas 39 a 42 que faltaban, los textos R28-036 a R28-044, la condición de FR-383 para un Back sin chat y la regla de P7 para una cuenta con carrera y curso, que conserva los dos permisos y ve la vista del curso en los cursos que coordina. No cambia el sistema.
