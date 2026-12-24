@@ -96,4 +96,9 @@ Esta spec viva fija qué entregan las rutas 34 a 38 de `docs/03-api/contrato.md`
 
 ## Verification
 
-La más reciente va primero. La entrega 1 suma aquí su comando y su resultado cuando su código entra (T969 y T975).
+La más reciente va primero, y cada línea lleva la fecha, el comando, el archivo de prueba y las reglas que cubre. La parte del Front se suma con T975.
+
+```text
+- 2026-12-24 · uv run --frozen pytest -q tests/aceptacion/pasos/test_avisos_028_feature.py sobre 7783baa con los pasos de esta rama (95 passed en 21,66 s, 52 escenarios del Back), la suite completa en seis partes (6446 passed y 11 skipped) y con ocho daños al código, uno por corrida, que hacen fallar al menos un escenario cada uno · test_avisos_028_feature.py · BR-AVISOS-01 a BR-AVISOS-08 en lo que prueba el Back (T969)
+- 2026-12-24 · uv run --frozen pytest -q tests/test_api_avisos_028.py tests/test_rutas_protegidas.py tests/test_permisos.py sobre 7783baa (128 passed) · test_api_avisos_028.py · BR-AVISOS-01 a BR-AVISOS-08 (T966 a T968)
+```

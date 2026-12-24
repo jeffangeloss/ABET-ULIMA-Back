@@ -24,7 +24,7 @@
 - [x] T966 [Back] Rutas 34 y 35, con las pruebas del `no-store` en el 204 de la 35 y de la segunda lectura que conserva la primera hora [US-387] [US-390] · 2026-12-24
 - [x] T967 [Back] Rutas 36 y 37, con la prueba de dos envíos a la vez, de una falla a mitad, del cambio de día en Lima, de lo que cambia entre la 36 y la 37, y de `destinatarios` y el orden por número [US-386] [US-388] · 2026-12-24
 - [x] T968 [Back] `puede_fijar_fecha()` en `app/permisos.py`, probada con una cuenta COORDINADOR sin filas, con la coordinación de un curso, con la de otra carrera y con una cuenta de dos carreras, y la ruta 38 con `PUT` y `GET`, con las pruebas del curso de dos carreras, de `fecha_limite` en `null`, de que la 34 y la 36 dan la fecha del último cambio confirmado con dos transacciones en orden conocido, y de que una fecha vencida no cambia la carga ni la declaración [US-389] · 2026-12-24
-- [ ] T969 [Back] Pasos de pytest-bdd de la entrega 1, el 401 de las rutas 34 a 38, el 403 y el 422 de las rutas 35 a 38, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
+- [x] T969 [Back] Pasos de pytest-bdd de la entrega 1, el 401 de las rutas 34 a 38, el 403 y el 422 de las rutas 35 a 38, claves cerradas, `no-store` y líneas del registro [US-386..US-391]
 
 ### Front
 
