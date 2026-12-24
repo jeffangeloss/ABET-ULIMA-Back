@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-23
-- **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, desde `origin/develop` `2d6f67b`, que incluye el PR #222.
+- **Fecha**: 2026-12-24
+- **Rama de trabajo**: `docs/028-ABET-17-avisos-y-mensajes`, unida con `origin/develop` `b6c209f`, que incluye el PR #226 de ABET-15.
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 171 escenarios, plan y tareas. La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. Nada se programa hasta su aprobación.
-- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475.
+- **Último cambio**: ABET-17 y ABET-18 dejan escrita la spec 028 «Avisos y mensajes» en borrador, con 15 historias en dos entregas (US-384 a US-398), 171 escenarios, plan y tareas. La cuarta versión cierra los nueve puntos de contrato que deja la verificación de Backend ABET. Nada se programa hasta su aprobación. ABET-15 escribe la regla del filtro de curso para la coordinación con más de un curso en P8 y P9 (US-399 de la spec 026, 19 escenarios con su prueba en el Front, T998 a T1001 cerradas) y registra el cierre de ABET-20 en la spec 019 (T996, PR Front #204 en `eeb9855`). ABET-16 cierra T060 de la spec 007 y T153 de la spec 019. ABET-9 registra 131 casillas del lote de QA y deja 72 abiertas en Back.
+- **En curso**: el 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 espera la aprobación de Jefferson (T977) y la respuesta de la carrera a D-131 (conservación de los mensajes) y D-132 (quién fija la fecha límite).
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
@@ -36,6 +36,56 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 02:10 (Lima) · docs/ABET-15-cierre-del-filtro · Correcciones de T998 a T1001
+- Quién: Backend ABET (Claude), trabajo individual.
+- Qué cambió: `tasks.md` marca T998 a T1001 con `[x]` y la constancia de T998 deja los 18 títulos solo en `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx`, porque los PR 205 y 206 del Front no tocan `tests/spec026/piezas_del_tablero.test.ts`.
+- Por qué: revisión del Gerente ABET del PR 226 (`msg_336710d90610`).
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` sin fallas; el resto del diff no repite la afirmación.
+- Lo que no debe hacer, cómo se probó: solo toca `tasks.md` y MEMORIA.
+- Correcciones: la constancia de T998 citaba un archivo que no trae los títulos.
+- Cómo se reporta: respuesta al Gerente ABET con el SHA.
+- Pendiente y siguiente paso: fusión del PR 226 por quien corresponda.
+
+### 2026-12-24 01:20 (Lima) · docs/ABET-15-cierre-del-filtro · Cierre del registro del filtro de curso
+- Quién: Backend ABET (Claude), trabajo individual. Ningún subagente.
+- Qué cambió: `curso_elegido_de_la_coordinacion.feature` suma el escenario 19, «Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera». La spec 026 precisa FR-390, AD-512, R26-064 y BR-RESULTADOS-26, registra como decididos el mosaico con una sola opción (AD-510) y P9 sin el botón del R-18, y cierra T998 a T1001 con su constancia. `audit.md` suma las 19 filas de US-399 y lo no verificado, y `resultados.spec.md` suma la Verification fechada de BR-RESULTADOS-26. `cumplimiento.md` pasa la fila de BR-RESULTADOS-26 a 19 escenarios.
+- Por qué: ABET-15, handoff de Gerente ABET `msg_ed31cb3e0607`. El Front construyó US-399 (PR 205, `416e8dd`) y el curso fuera de la carrera elegida (PR 206, `345a318`), y la regla del Gerente ABET del 2026-12-24 manda que ese curso no muestre el texto de «sin cargas» ni su código.
+- Lo que debe hacer, cómo se probó: cada cierre se contrastó con el código fusionado del Front en `345a318` (`mosaicosDe()`, `TableroPorRol.tsx`, `PantallaDelTablero.tsx`). `npx vitest run` de `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` y `tests/spec026/piezas_del_tablero.test.ts` da 220 aprobadas. La matriz con `--comprobar` da 186 reglas y 0 huecos, y `test_lectura_gherkin_es.py` da 958 aprobadas.
+- Lo que no debe hacer, cómo se probó: el diff solo toca specs, `cumplimiento.md`, MEMORIA y CHANGELOG, sin código ni Neon.
+- Correcciones: ninguna.
+- Cómo se reporta: PR de cierre de ABET-15 hacia `develop`, con el informe al Gerente ABET.
+- Pendiente y siguiente paso: QA ABET corre los humos y prueba P9 con dos cursos en un navegador real antes de publicar. Anotado sin tarea, y anterior a ABET-15: con un curso de un solo profesor, P9 dice «Histórico por profesor» al cargar y «Histórico del curso» al terminar.
+
+### 2026-12-24 00:20 (Lima) · docs/ABET-15-filtro-de-curso · Filtro de curso de la coordinación con más de un curso
+- Quién: Backend ABET (Claude), trabajo individual, con las pruebas de contraste de la API corridas por el mismo agente. Ningún subagente.
+- Qué cambió: la spec 026 suma US-399 con `curso_elegido_de_la_coordinacion.feature` (18 escenarios, todos `@delegado_a_vitest`), FR-388 a FR-390, SC-187, AD-510 a AD-512, R26-063 a R26-065, T997 a T1001, casos límite y una sesión de aclaraciones. `specs/features/resultados/resultados.spec.md` suma BR-RESULTADOS-26 y un cambio fechado en BR-RESULTADOS-23. La spec 009 lleva una nota fechada. La spec 019 registra el cierre de ABET-20 con T996. `cumplimiento_razones.toml` retira la razón que sobraba de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», y `cumplimiento.md` suma la fila de BR-RESULTADOS-26. `test_lectura_gherkin_es.py` registra el archivo nuevo.
+- Por qué: ABET-15, handoff de Gerente ABET `msg_4ae87e29c5f4`. Hoy una coordinación con dos cursos en la respuesta los ve sumados en P8 y P9, sin filtro y sin el botón «Ver el R-18 del curso», que exige un solo curso a la vista. La regla copia la de la coordinación de la carrera (US-353) y cierra los dos arrastres de ABET-16.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider tests/aceptacion/pasos/test_indicadores_de_la_ruta_28_feature.py tests/aceptacion/pasos/test_tablero_casos_026.py tests/aceptacion/pasos/test_ruta_28_del_profesor_feature.py` da 30 aprobadas, con la ruta 28 entregando los dos cursos de una cuenta con sus nombres. `tests/test_api_sesion.py -k br_acceso_29` da 4 aprobadas, con `cursos_que_coordina()` y `puede_analizar_curso()` por curso y periodo. `test_analisis_base_feature.py` y `test_analisis_borrador_y_declaracion_feature.py` con `-k` de alcance, 403 y 409 dan 13 aprobadas, con el curso ajeno en las rutas 29 a 31. `tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 958 aprobadas con el archivo nuevo. `scripts/matriz_cumplimiento.py --front <Front en eeb9855> --comprobar` da 186 reglas, 9 pendientes con su razón y 0 huecos, y ya no avisa de la razón que sobraba. `npx vitest run tests/spec019/` del Front en `eeb9855` da 109 aprobadas en 7 archivos.
+- Lo que no debe hacer, cómo se probó: el diff no toca `app/`, `abet_carga/`, `db/` ni migraciones, así que la ruta 28 y los permisos quedan como estaban. La spec fija que un curso ajeno escrito en la dirección da el texto de hoy y que un solo curso deja las pantallas idénticas a hoy, con sus escenarios.
+- Correcciones: la primera versión de la nota de la spec 009 cortaba la tabla de equivalencias y tocaba la línea de un escenario, así que la nota pasó a un párrafo propio después de la tabla.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y la sección «Sin publicar» de `CHANGELOG.md`, con el informe al Gerente ABET.
+- Pendiente y siguiente paso: el Front construyó T998 a T1000 (PR 205 y PR 206) y el cierre del registro de T1001 está en el PR de `docs/ABET-15-cierre-del-filtro`. El mosaico con una sola opción (AD-510) y P9 sin el botón del R-18 quedaron decididos el 2026-12-24.
+
+### 2026-12-23 23:19 (Lima) · docs/ABET-16-auditoria-007 · Cierre de T060 y T153
+- Quién: Backend ABET (Codex), trabajo individual. La segunda revisión de FR-095 corresponde a la revisión independiente de Codex para Gerente ABET.
+- Qué cambió: las auditorías y tareas de las specs 007 y 019 registran T060 y T153 como hechas. Las líneas Verification de avance y acceso, la matriz de cumplimiento y el CHANGELOG reflejan la prueba de regreso a P7 y el cierre documental.
+- Por qué: ABET-16, handoff de Gerente ABET `msg_b3e59da13eb6`, con el [PR Front #203](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) fusionado en `d76693c`.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` da 38 aprobadas para los módulos de la 007 en Back, usando el clúster desechable. `npm test` con las diez suites citadas de la 007 da 198 aprobadas y `npm test -- tests/spec019/` da 99, ambas sobre `d76693c`. La matriz con `--comprobar` da 0 huecos según su clasificación y 9 pendientes motivados.
+- Lo que no debe hacer, cómo se probó: la ruta 17 conserva el orden 401, 403 y 422 y excluye a las cuentas sin permiso. La prueba nueva de FR-095 comprueba que la respuesta antigua conserva intacta la respuesta vigente de la memoria.
+- Correcciones: se registra la prueba de Atrás de P4 a P7 y se incorpora la segunda revisión con sus mutantes detectados y supervivientes.
+- Cómo se reporta: [auditoría 007](specs/007-experiencia-por-cuenta/audit.md), [auditoría 019](specs/019-precarga-visual/audit.md), CHANGELOG y [PR Back #224](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
+- Pendiente y siguiente paso: D-47 y D-51 para los tres escenarios sin prueba de US-66. Las tres fallas de producto corresponden a ABET-20, en corrección por Frontend ABET.
+
+### 2026-12-23 23:07 (Lima) · docs/ABET-16-auditoria-007 · Auditoría de US-59 a US-66
+- Quién: Backend ABET (Codex), trabajo individual.
+- Qué cambió: `specs/007-experiencia-por-cuenta/audit.md` cruza 35 escenarios con pruebas y resultados. Las secciones Verification de `avance` y `acceso` registran la corrida. `CHANGELOG.md` enlaza la auditoría.
+- Por qué: ABET-16, handoff de Gerente ABET `msg_96dd3b3158eb`, y T060 de la spec 007.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest -q -p no:cacheprovider` con los tres módulos citados en la auditoría del Back da 37 aprobadas en clúster desechable. El analizador de Gherkin da 1 aprobada. `npm test` con los diez archivos citados del Front da 197 aprobadas y 1 `todo`. `uv run --frozen --no-build python scripts/matriz_cumplimiento.py --front <Front> --comprobar` da 0 huecos según la matriz y 10 pendientes motivados para las specs 007 y 008.
+- Lo que no debe hacer, cómo se probó: `test_avance_feature.py` y `test_api_avance.py` comprueban que el profesor recibe 403 antes del 422 y que la coordinación inactiva tampoco lee la ruta 17. La comparación con `origin/develop` limita el diff a la auditoría, las dos líneas Verification, esta memoria y el registro de cambios.
+- Correcciones: el cotejo aplica el contrato vigente de la 025 para la llegada a P13 y registra el `todo` de P7 pese a que US-52 de la 005 ya se implementó.
+- Cómo se reporta: [auditoría](specs/007-experiencia-por-cuenta/audit.md), `CHANGELOG.md` y PR en borrador de ABET-16.
+- Pendiente y siguiente paso: T060 espera la constancia en la memoria del Front. Quedan sin prueba ejecutable el regreso a P7 de US-65 y los tres escenarios de US-66, sujetos a D-47 y D-51. La auditoría propia de la 019 y T153 siguen en otra entrega.
 
 ### 2026-12-23 12:58 (Lima) · docs/028-ABET-17-avisos-y-mensajes · Cierre del contrato de la spec 028
 - Quién: Claude Code como QA ABET, por encargo del Gerente ABET. Sin subagentes. La verificación previa es de Backend ABET.

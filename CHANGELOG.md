@@ -9,8 +9,13 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - La spec 028 «Avisos y mensajes» queda escrita para aprobación, con 15 historias en dos entregas, sus escenarios, su plan y sus tareas. No cambia el sistema (ABET-17 y ABET-18).
 
 - Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
+- La [spec 026](specs/026-tablero-por-rol/spec.md) suma la regla del filtro de curso para la coordinación con más de un curso en «Resumen del curso» y en «Histórico por profesor» (US-399, ABET-15). Sin curso elegido se ven todos juntos, con un curso elegido las cifras, los profesores y las secciones son de ese curso, y «Ver el R-18 del curso» aparece para ese curso y el periodo a la vista. El Front la construyó (PR 205 y PR 206) y la ruta 28 no cambia. Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera, y el texto «sin cargas publicadas» sale solo sin carrera elegida. El mosaico con una sola opción y el histórico sin el botón del R-18 quedan decididos (ABET-15, cierre).
 
 ### Corregido
+
+- La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) y su T996 registran la corrección de las tres fallas de ABET-20 en el PR Front #204 (`eeb9855`), con sus pruebas y los controles P1, P2 y P3 como pruebas permanentes. La matriz de cumplimiento retira la razón de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», que ya tiene prueba (ABET-15).
+
+- La [auditoría de la spec 007](specs/007-experiencia-por-cuenta/audit.md) registra 32 escenarios cubiertos, incluido el regreso de P4 a P7, y tres pendientes de decisión. La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) incorpora la segunda revisión y remite a ABET-20 por las fallas abiertas (ABET-16).
 
 - Las listas de tareas de las specs registran las constancias de las tareas hechas, el motivo de cada retiro y los pendientes de las casillas abiertas (ABET-9).
 

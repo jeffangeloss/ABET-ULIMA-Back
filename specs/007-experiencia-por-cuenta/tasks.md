@@ -52,7 +52,7 @@ Cada tarea lleva al comienzo el repositorio o el lugar donde ocurre, como en las
 
 ## Phase 6: Auditoría
 
-- [ ] T060 [Back] `specs/007-experiencia-por-cuenta/audit.md` con el cruce de historia, escenario, prueba y resultado, la línea Verification fechada en `avance` y `acceso`, y `MEMORIA.md` y `CHANGELOG.md` de los dos repositorios [US-59..US-66] · **Vigente**. El equipo del Back tiene pendiente crear la auditoría con el cruce de historias y las líneas de verificación.
+- [x] T060 [Back] `specs/007-experiencia-por-cuenta/audit.md` con el cruce de historia, escenario, prueba y resultado, la línea Verification fechada en `avance` y `acceso`, y `MEMORIA.md` y `CHANGELOG.md` de los dos repositorios [US-59..US-66] · **Hecha el 2026-12-23**. La [auditoría de Back](audit.md) registra 32 escenarios cubiertos, 3 sin prueba por D-47 y D-51 y las líneas Verification. El [PR Front #203](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203), fusionado en `d76693c`, aporta la prueba de Atrás y sus constancias en `MEMORIA.md` y `CHANGELOG.md`.
 
 ## Phase 7: Despliegue
 

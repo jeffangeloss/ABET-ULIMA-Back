@@ -32,7 +32,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-62 | 007 | P4 y P3 no afirman nada falso sobre la carga publicada | 4 | que_corregir.feature | Vitest tests/pantallas/ResultadoCarga.test.tsx, Vitest tests/App.test.tsx, Vitest tests/pantallas/SubirExport.test.tsx | Ninguna | Con prueba |
 | US-63 | 007 | Cada cuenta lee rótulos de su rol y sabe en qué pantalla está | 4 | rotulos_por_cuenta.feature | Vitest tests/App.test.tsx, Vitest tests/pantallas/MisSecciones.test.tsx, Vitest tests/pantallas/Cargas.test.tsx, Vitest tests/pantallas/MisLogros.test.tsx, Vitest tests/pantallas/Avance.test.tsx | Ninguna | Con prueba |
 | US-64 | 007 | La ruta 17 da a la coordinación la etapa de cada sección | 4 | avance_del_registro.feature | pytest-bdd tests/aceptacion/pasos/test_avance_feature.py | Ninguna | Con prueba |
-| US-65 | 007 | La coordinación entra a P7 y ve cuántas secciones faltan | 5 | avance_del_registro.feature | Vitest tests/pantallas/Avance.test.tsx | Espera a US-52 de la spec 005, la navegación por fragmento, y la spec 005 queda fuera de la spec 008 (FR-001). En el Front es un it.todo de tests/pantallas/Avance.test.tsx. | Con prueba y 1 pendiente por decisión |
+| US-65 | 007 | La coordinación entra a P7 y ve cuántas secciones faltan | 5 | avance_del_registro.feature | Vitest tests/pantallas/Avance.test.tsx | Ninguna | Con prueba |
 | US-66 | 007 | P7 dice a quién recordar el registro | 3 | avance_del_registro.feature | Ninguna | Espera a D-47 y a D-51 de la spec 007 (FR-001 de la spec 008). | Pendiente por decisión |
 | US-67 | 008 | Catálogo IND-2026 de Ingeniería Industrial desde su referencia curricular | 6 | catalogo_industrial.feature | pytest-bdd tests/aceptacion/pasos/test_catalogo_industrial_feature.py | Ninguna | Con prueba |
 | US-68 | 008 | Reglas de Industrial y comprobación de arranque por carrera | 6 | catalogo_industrial.feature | pytest-bdd tests/aceptacion/pasos/test_catalogo_industrial_feature.py | Ninguna | Con prueba |
@@ -239,6 +239,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-RESULTADOS-23 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-24 | resultados | 8 | Ninguna | Con escenario |
 | BR-RESULTADOS-25 | resultados | 18 | Ninguna | Con escenario |
+| BR-RESULTADOS-26 | resultados | 19 | Ninguna | Con escenario |
 | BR-TRABAJOS-01 | trabajos | 3 | Ninguna | Con escenario |
 | BR-TRABAJOS-02 | trabajos | 5 | Ninguna | Con escenario |
 | BR-TRABAJOS-03 | trabajos | 8 | Ninguna | Con escenario |
@@ -283,7 +284,7 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | US-65 | avance_del_registro.feature | P7 muestra el avance con texto, agrupado por asignatura | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-65 | avance_del_registro.feature | El filtro deja solo las secciones que faltan | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-65 | avance_del_registro.feature | Cada cuenta entra a su página | Vitest tests/pantallas/Avance.test.tsx › Cada cuenta entra a su página ($rol) | Con prueba |
-| US-65 | avance_del_registro.feature | Atrás desde P4 abierta con «Ver resultado» vuelve a P7 | Ninguna | Pendiente por decisión |
+| US-65 | avance_del_registro.feature | Atrás desde P4 abierta con «Ver resultado» vuelve a P7 | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-65 | avance_del_registro.feature | P7 sin secciones lo dice con el texto de la carrera | Vitest tests/pantallas/Avance.test.tsx | Con prueba |
 | US-66 | avance_del_registro.feature | La ruta 17 trae solo los correos de los profesores activos de las secciones que faltan | Ninguna | Pendiente por decisión |
 | US-66 | avance_del_registro.feature | P7 muestra los correos en las filas que faltan y los copia sin repetirlos | Ninguna | Pendiente por decisión |
