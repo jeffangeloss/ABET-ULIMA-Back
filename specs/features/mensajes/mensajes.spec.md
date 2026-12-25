@@ -23,7 +23,7 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 | US-392 | Solo sus dos partes leen una conversación | spec 028 |
 | US-393 | Enviar un mensaje de solo texto | spec 028 |
 | US-394 | La pantalla «Mensajes» | spec 028 |
-| US-395 | La conversación abierta se pone al día sola | spec 028 |
+| US-395 | La conversación abierta se pone al día sin recargar la pantalla | spec 028 |
 | US-396 | Los mensajes sin leer suman en la campana | spec 028 |
 | US-397 | Qué pasa si cambia la coordinación o el docente | spec 028 |
 | US-398 | Los mensajes quedan fuera de los respaldos, los reportes y los registros | spec 028 |
@@ -101,10 +101,10 @@ Esta spec viva fija qué hacen las rutas 39 a 42 y las tablas de V1_26. Una conv
 - P15 «Mensajes», P3 y P4 de una sección y la fila de P7 abren la misma conversación con un solo componente, y en una pestaña hay como máximo una abierta. Los mensajes viven solo en la memoria de la pantalla.
 - El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente. La entrada y los botones «Escribir» no salen si la ruta 34 responde 200 sin `conversaciones_sin_leer` o responde 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda.
 - La conversación vacía dice «Todavía no hay mensajes.» y no lleva otro texto. Los demás textos de P15 y de la conversación son los R28 de `plan.md`.
-- La conversación abierta y a la vista se consulta cada 30 segundos y se pausa a los 5 minutos sin actividad (J-222).
+- La conversación se consulta al abrirla, al volver a la pestaña, después de enviar y con «Actualizar», una consulta a la vez y nunca por reloj (J-222, decisión del Gerente ABET del 2026-12-24). «Actualizar» está siempre a la vista en una conversación cargada. Si una consulta falla, lo leído sigue a la vista y no se reintenta sola. «Volver a cargar los mensajes» sale solo en la falla al abrir y en la de «Ver mensajes anteriores», y lo nuevo se reintenta con «Actualizar».
 - El panel y P13 dicen con quién es cada conversación sin leer y llevan a P15, sin mostrar ningún texto.
 - **Fuente**: US-394 a US-396, FR-381 a FR-383, FR-386, FR-387, AD-502 y AD-509 de la spec 028. La condición de la ruta 34 y los textos R28-036 a R28-044 son decisión del Gerente ABET del 2026-12-24, y la condición la prueban los dos escenarios que nombran el Back sin mensajes y la falla de la ruta 34.
-- **Prueba** (`pantalla_mensajes.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Un Back sin mensajes no muestra la entrada ni los botones», «Una falla de la ruta 34 no esconde la entrada», «Cada cuenta ve sus conversaciones con el nombre que le corresponde», «Solo una conversación está abierta a la vez», «Con la conversación a la vista se consulta cada 30 segundos» y «El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»».
+- **Prueba** (`pantalla_mensajes.feature`, `consulta_periodica.feature` y `mensajes_sin_leer.feature`): «Un Back sin mensajes no muestra la entrada ni los botones», «Una falla de la ruta 34 no esconde la entrada», «Cada cuenta ve sus conversaciones con el nombre que le corresponde», «Solo una conversación está abierta a la vez», «Con la conversación a la vista no sale ninguna consulta por reloj» y «El panel dice con quién es cada conversación sin leer y la abre en «Mensajes»».
 
 ## Verification
 

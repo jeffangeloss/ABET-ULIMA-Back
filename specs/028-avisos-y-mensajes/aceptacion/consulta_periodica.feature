@@ -3,7 +3,7 @@
 # Escenarios de aceptación de US-395 de la spec 028-avisos-y-mensajes (épica EP-28, propuesta), entrega 2.
 # Spec en specs/028-avisos-y-mensajes/spec.md. Todos los datos son inventados.
 
-Característica: La conversación abierta se pone al día sola
+Característica: La conversación abierta se pone al día sin recargar la pantalla
   Como parte de una conversación, quiero ver la respuesta sin recargar la pantalla, para conversar con fluidez.
 
   Antecedentes:
@@ -11,43 +11,43 @@ Característica: La conversación abierta se pone al día sola
     Y una conversación del curso con profesor.902 que tiene dos mensajes inventados
 
   @spec028 @corte2 @US-395 @delegado_a_vitest
-  Escenario: Con la conversación a la vista se consulta cada 30 segundos
+  Escenario: Con la conversación a la vista no sale ninguna consulta por reloj
     Dado una conversación abierta con el reloj simulado
-    Cuando pasan 90 segundos
-    Entonces salen 3 consultas a la ruta 40, cada una desde el último mensaje recibido
+    Cuando pasan 10 minutos
+    Entonces no sale ninguna consulta a la ruta 40 después de la de abrir
 
   @spec028 @corte2 @US-395 @delegado_a_vitest
-  Esquema del escenario: La consulta se detiene cuando nadie mira
-    Dado una conversación abierta con el reloj simulado
-    Cuando <situacion>
-    Entonces no sale ninguna consulta más a la ruta 40
-
-    Ejemplos:
-      | situacion                        |
-      | la pestaña queda oculta          |
-      | la cuenta va a otra pantalla     |
-      | la cuenta cierra la conversación |
-      | la sesión vence con un 401       |
-
-  @spec028 @corte2 @US-395 @delegado_a_vitest
-  Escenario: Tras 5 minutos sin actividad la consulta se pausa y lo dice
-    Dado una conversación abierta sin actividad de la cuenta
-    Cuando pasan 5 minutos
-    Entonces las consultas paran y la pantalla dice «La conversación dejó de actualizarse.» con «Actualizar»
-    Y escribir o pulsar «Actualizar» reanuda la consulta
-
-  @spec028 @corte2 @US-395 @delegado_a_vitest
-  Escenario: Una consulta lenta no se encima con la siguiente
-    Dado una consulta que tarda 45 segundos
-    Cuando pasan 90 segundos
+  Escenario: Pulsar «Actualizar» dos veces no deja dos consultas a la vez
+    Dado una conversación abierta y la ruta 40 simulada que tarda 45 segundos
+    Cuando la cuenta pulsa «Actualizar» dos veces seguidas
     Entonces nunca hay dos consultas en curso a la vez
 
   @spec028 @corte2 @US-395 @delegado_a_vitest
-  Escenario: Una falla espacia las consultas y conserva lo leído
-    Dado la ruta 40 simulada que responde 500 tres veces seguidas
-    Cuando pasa el tiempo de esos intentos
-    Entonces cada espera es el doble de la anterior, hasta 2 minutos
+  Escenario: Una falla conserva lo leído y no se reintenta sola
+    Dado una conversación con mensajes ya leídos y la ruta 40 simulada que pasa a responder 500
+    Cuando la cuenta pulsa «Actualizar» y después pasan 10 minutos
+    Entonces sale una sola consulta y la pantalla dice «No pudimos cargar los mensajes.»
     Y los mensajes ya leídos siguen a la vista
+
+  @spec028 @corte2 @US-395 @delegado_a_vitest
+  Esquema del escenario: Abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación
+    Dado una conversación que ya se consultó al abrirla
+    Cuando la cuenta <accion>
+    Entonces sale una consulta a la ruta 40 en ese momento
+
+    Ejemplos:
+      | accion                         |
+      | vuelve a abrir la conversación |
+      | vuelve a la pestaña            |
+      | envía un mensaje               |
+      | pulsa «Actualizar»             |
+
+  @spec028 @corte2 @US-395 @delegado_a_vitest
+  Escenario: La conversación dice cuándo se revisó por última vez
+    Dado una conversación abierta con el reloj simulado
+    Cuando una consulta responde a las 10:15 en Lima
+    Entonces se lee «Última revisión: 10:15. Pulse «Actualizar» para ver si hay mensajes nuevos.»
+    Y el botón «Actualizar» está a la vista
 
   @spec028 @corte2 @US-395
   Escenario: La consulta trae solo lo nuevo
@@ -61,22 +61,3 @@ Característica: La conversación abierta se pone al día sola
     Dado un mensaje de profesor.902 cuya transacción sigue abierta
     Cuando coordinacion.curso envía otro y profesor.902 consulta desde el último que vio
     Entonces ningún mensaje guardado queda sin aparecer en las consultas siguientes
-
-  @spec028 @corte2 @US-395 @delegado_a_vitest
-  Esquema del escenario: Abrir, volver a la pestaña y enviar ponen al día la conversación
-    Dado una conversación con la consulta pausada
-    Cuando la cuenta <accion>
-    Entonces sale una consulta a la ruta 40 en ese momento y los 30 segundos empiezan de nuevo
-
-    Ejemplos:
-      | accion                         |
-      | vuelve a abrir la conversación |
-      | vuelve a la pestaña            |
-      | envía un mensaje               |
-
-  @spec028 @corte2 @US-395 @delegado_a_vitest
-  Escenario: La conversación dice cuándo se revisó por última vez
-    Dado una conversación abierta con el reloj simulado
-    Cuando una consulta responde a las 10:15 en Lima
-    Entonces se lee «Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: 10:15.»
-    Y al pausarse esa línea cambia por «La conversación dejó de actualizarse.»

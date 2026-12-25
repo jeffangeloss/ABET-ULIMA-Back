@@ -2616,6 +2616,7 @@ def test_la_spec_028_trae_sus_escenarios_con_su_historia_y_su_entrega() -> None:
     # T962 de specs/028-avisos-y-mensajes/tasks.md. Cada escenario lleva @spec028, la historia que spec.md asigna a su archivo y la
     # entrega de esa historia, @corte1 de US-384 a US-391 (ABET-17) y @corte2 de US-392 a US-398 (ABET-18). Los de pytest-bdd de la
     # entrega 1 reciben su @scenario con T966 a T969, y los de la entrega 2 con T987. Ningún título se repite en otra spec.
+    # La decisión sobre J-222 del 2026-12-24 retira dos escenarios de Vitest de consulta_periodica.feature, y la entrega 2 queda con 31.
     historias, destinos = set(), {"corte1": Counter(), "corte2": Counter()}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_028, SPEC_028, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_028[nombre]
@@ -2628,7 +2629,7 @@ def test_la_spec_028_trae_sus_escenarios_con_su_historia_y_su_entrega() -> None:
             historias.add(numero)
     assert historias == set(range(384, 399))
     assert destinos == {"corte1": {"pytest-bdd": 52, "vitest": 48, "playwright": 2},
-                        "corte2": {"pytest-bdd": 52, "vitest": 33, "playwright": 1}}
+                        "corte2": {"pytest-bdd": 52, "vitest": 31, "playwright": 1}}
     propios = [e.name for ruta in SPEC_028 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_028 for e in _feature(ruta).scenarios.values()}
