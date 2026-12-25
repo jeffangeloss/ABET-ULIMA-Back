@@ -12,7 +12,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-24 (develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`)
+- **Fecha**: 2026-12-24 (develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`; medida de T989 a las 22:28, por `docs/028-medida-develop`)
 - **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
 - **Último cambio**: la auditoría de la entrega 2 marca corregidos en `18918c4` D-1, D-2 y la observación del orden (ABET-18).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 23:05 (Lima) · docs/028-medida-develop · Medida de T989 en develop (ABET-18)
+- Quién: QA ABET (Claude), trabajo individual. Gemini revisó el guion en solo lectura antes de correrlo.
+- Qué cambió: `audit.md` y `tasks.md` de la spec 028 registran la medida en develop de las rutas 34, 39 y 40 y su conclusión. El guion `herramientas_neon/medir_028.py` vive fuera de git.
+- Por qué: Jefferson autorizó cambiar las contraseñas de las cuentas inventadas 40 y 22 en develop y medir (ítem 22).
+- Lo que debe hacer, cómo se probó: tres corridas del guion. La primera se detuvo sin escribir mensajes por el periodo, y la última midió 30 peticiones de la ruta 34, 30 de la 39 y una consulta de la 40 cada 30 s por 20 minutos desde las dos cuentas. La CPU de Vercel sale de `query_observability_metrics`, y el cómputo de Neon, de `get_postgres_endpoint` y `describe_project`.
+- Lo que no debe hacer, cómo se probó: no envía mensajes, recordatorios ni fechas límite, y las tablas siguen en 0 filas. Al terminar, las dos cuentas quedan con contraseñas al azar que nadie conserva, con 0 sesiones vigentes y con las contraseñas usadas rechazadas con 401.
+- Correcciones: ninguna.
+- Cómo se reporta: este PR, `audit.md` y `notas_gerente/revisiones/028/medida_develop.md`.
+- Pendiente y siguiente paso: el chat con mensajes en develop no se probó, porque el preview tiene como periodo vigente 2026-2 y las cuentas son de 2026-1. T989 queda con la conclusión «no cabe» para la decisión J-222. T995 sigue abierta.
 
 ### 2026-12-24 20:50 (Lima) · docs/028-neon-develop · V1_25 y V1_26 en Neon develop y medida de T989 (ABET-17 y ABET-18)
 - Quién: QA ABET (Claude), trabajo individual.
