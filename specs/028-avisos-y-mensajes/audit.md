@@ -232,13 +232,13 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-398 | `conservacion_de_mensajes.feature` · Ningún registro lleva el texto de un mensaje (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
 | US-398 | `conservacion_de_mensajes.feature` · Mientras la carrera no fije un plazo no se borra ningún mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
 | US-398 | `conservacion_de_mensajes.feature` · La consulta de control encuentra un código en un mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
-| US-395 | `consulta_periodica.feature` · Con la conversación a la vista no sale ninguna consulta por reloj | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
-| US-395 | `consulta_periodica.feature` · Pulsar «Actualizar» dos veces no deja dos consultas a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
-| US-395 | `consulta_periodica.feature` · Una falla conserva lo leído y no se reintenta sola | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-395 | `consulta_periodica.feature` · Con la conversación a la vista no sale ninguna consulta por reloj | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · Pulsar «Actualizar» dos veces no deja dos consultas a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · Una falla conserva lo leído y no se reintenta sola | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-395 | `consulta_periodica.feature` · La consulta trae solo lo nuevo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
 | US-395 | `consulta_periodica.feature` · Dos mensajes a la vez no dejan un hueco | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
-| US-395 | `consulta_periodica.feature` · Abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
-| US-395 | `consulta_periodica.feature` · La conversación dice cuándo se revisó por última vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-395 | `consulta_periodica.feature` · Abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 4 pruebas) | pasa |
+| US-395 | `consulta_periodica.feature` · La conversación dice cuándo se revisó por última vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Cada cuenta ve sus conversaciones con el nombre que le corresponde (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · El aviso de privacidad está siempre a la vista junto al campo | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Un mensaje rechazado conserva el texto en el campo (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
@@ -251,7 +251,7 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-394 | `pantalla_mensajes.feature` · Perder el acceso limpia la conversación (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 2 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una respuesta tardía de otra conversación se descarta | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · La conversación se abre también en la sección y en P7 (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
-| US-394 | `pantalla_mensajes.feature` · Solo una conversación está abierta a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-394 | `pantalla_mensajes.feature` · Solo una conversación está abierta a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · La conversación no se ofrece a quien no es parte (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una sección con dos docentes trae un botón por docente en P7 | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · El docente no ve el nombre de la coordinación en ningún lugar (esquema, 5 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` y `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 5 pruebas) | pasa |
@@ -260,7 +260,7 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-394 | `pantalla_mensajes.feature` · Un Back sin mensajes no muestra la entrada ni los botones (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 4 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una falla de la ruta 34 no esconde la entrada | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 1 prueba) | pasa |
 
-Total desde la decisión sobre J-222: 84 escenarios, 77 con prueba automática que pasa, 1 de humo que pasa y 6 que esperan su prueba en el Front (T1002). En la auditoría de `f653881` y `77cb856`, anterior a esa decisión, eran 86 y todos pasaban.
+Total desde la decisión sobre J-222: 84 escenarios, 83 con prueba automática que pasa y 1 de humo que pasa. Los 6 que cambian con ella se prueban en el Front `7eb3bf2` (T1002). En la auditoría de `f653881` y `77cb856`, anterior a esa decisión, eran 86 y todos pasaban.
 
 ## Defectos hallados
 
@@ -321,8 +321,15 @@ El Gerente ABET decide que la entrega 2 se publica sin la consulta cada 30 segun
 
 - `consulta_periodica.feature` pasa de 9 a 7 escenarios. Se retiran «La consulta se detiene cuando nadie mira» y «Tras 5 minutos sin actividad la consulta se pausa y lo dice», y cambian los otros cinco delegados a Vitest. «Solo una conversación está abierta a la vez», de `pantalla_mensajes.feature`, conserva su título y cambia sus pasos.
 - Los dos escenarios del Back no cambian, y la ruta 40 conserva `desde` y `hay_mas`.
-- Los 6 escenarios marcados como pendientes en la tabla los cierra T1002. Hasta entonces el Front de `develop` conserva la consulta por reloj, y la entrega 2 no se publica (SC-178).
-- Con 50 160 peticiones al mes, la CPU calculada va de 0,41 horas, si todas llegan en caliente, a 3,48 horas, si todas llegan tras una espera, contra un tope de 1 hora. La decisión quita la consulta más cara y no prueba que el resto quepa. El cálculo está en «Costo de las consultas» de `plan.md`.
+- T1002 cierra los 6 escenarios que cambian. Sus títulos están en `tests/spec028/consulta_periodica.test.tsx` del Front `9271431`, que no difiere de `7eb3bf2`, donde Frontend ABET corre `tests/spec028` con 285 de 285 aprobadas.
+- QA ABET corre `e2e/humo_028_mensajes.spec.ts` sobre el Front `b4e0450` (PR #213) con el Back `69c31f5`, con 12 aprobadas y 6 omitidas, que son las de la prueba 9 y piden un Back sin chat. Ese humo halla un botón repetido cuando falla lo nuevo, y el PR #214 lo corrige. El #214 no tiene humo con navegador, solo Vitest.
+
+### Causa de los 250 ms y costo rehecho
+
+- El gasto no es de la petición. Es la CPU que el proceso consume mientras espera, 9,6 ms por segundo en el preview (R² = 0,98, 36 peticiones en caliente), y Vercel la carga a la petición siguiente. Tras 30,9 s de espera, una ruta que no toca la base dura 4 ms y figura con 288 ms de CPU. La conexión con Neon y el arranque quedan descartados como causa.
+- El origen más probable es el ciclo de uvicorn, que despierta el proceso 10 veces por segundo. No está probado en Vercel.
+- La espera es del Back entero y no solo del chat, y no depende del número de peticiones. Con una instancia despierta 8 horas por 22 días son 1,69 horas de CPU al mes, que con las 0,41 de las peticiones suman 2,10. La spec cabe en su tope de 1 hora si se cuentan solo sus peticiones, y no cabe si se le carga toda la espera. El cálculo está en «Costo de las consultas» de `plan.md`.
+- Ese modelo también corrige las 7,1 horas del apartado de la medida, que cuentan la misma espera una vez por petición. La decisión sobre J-222 no cambia, porque la consulta por reloj mantenía despierta la instancia. Detalle en `notas_gerente/revisiones/028/cpu_primera_peticion.md` (fuera de git).
 
 ## Segunda lectura
 
@@ -335,8 +342,9 @@ Ninguna nueva. El humo confirma las reglas de `mensajes.spec.md`.
 ## No verificado
 
 - Neon real: V1_26 está aplicada en develop desde el 2026-12-24 y sus permisos se comprobaron allí, pero la rama principal no la tiene (T995), y el registro con una fila rechazada solo se leyó por configuración. Los permisos mínimos sí se probaron en el clúster desechable con `crear_rol_app.sql`, con el rol sin contraseña.
-- El efecto de muchas sesiones a la vez en la CPU de Vercel y en el cómputo de Neon, la causa de los 250 ms de la primera petición tras una espera, y el chat con mensajes en develop, porque el periodo vigente del preview es 2026-2 y las cuentas autorizadas son de 2026-1. La CPU de Vercel y el cómputo de Neon de la consulta cada 30 s con dos sesiones sí se midieron (ver «Medida en develop»).
+- El efecto de muchas sesiones a la vez en la CPU de Vercel y en el cómputo de Neon, la tasa de CPU en espera en Production y su origen exacto en Vercel, la CPU del arranque en frío y del cierre de una instancia, los cargos de Vercel (la consulta responde 404), y el chat con mensajes en develop, porque el periodo vigente del preview es 2026-2 y las cuentas autorizadas son de 2026-1. La CPU de Vercel y el cómputo de Neon de la consulta cada 30 s con dos sesiones sí se midieron (ver «Medida en develop»).
 - Dos envíos que esperan un bloqueo a la vez con el orden de las confirmaciones forzado: lo prueban las pruebas del Back (T985), y el humo solo repite 25 envíos simultáneos de una cuenta.
+- El PR Front #214 en un navegador: su cambio lo prueba solo Vitest.
 - Safari y Firefox: el humo corre solo en Chromium.
 - Las cuentas reales y sus contraseñas: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - La estética del chat queda en la revisión de UX/UI ABET.

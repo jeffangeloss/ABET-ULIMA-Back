@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-24 (develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`; medida de T989 a las 22:28, por `docs/028-medida-develop`; spec 028 sin la consulta por reloj, por `docs/028-sin-reloj`)
 - **Rama de trabajo**: `docs/028-sin-reloj`, que sale de `9bb5d41` (PR Back #231, la medida de T989).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: la spec 028 deja la consulta cada 30 segundos fuera de la entrega 2 (J-222, decisión del Gerente ABET con la medida de T989), y T989 queda cerrada (ABET-18).
-- **En curso**: la entrega 2 de la spec 028. El Back (T981 y T983 a T987, PR Back #229) ya está en `develop`, y en el Front falta T1002. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: T1002, que quita la consulta por reloj en el Front y cierra los 6 escenarios pendientes de `audit.md`. Va antes de publicar la entrega 2. T976 espera el permiso de Jefferson para V1_25 en Neon, que va con los permisos de `crear_rol_app.sql` antes de publicar el código que los usa. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
+- **Último cambio**: la spec 028 deja la consulta cada 30 segundos fuera de la entrega 2 (J-222), con T989 y T1002 cerradas y el costo rehecho con la causa de los 250 ms (ABET-18).
+- **En curso**: la entrega 2 de la spec 028. El Back (T981 y T983 a T987, PR Back #229) y el Front (PR Front #212, #213 y #214, con T1002) ya están en `develop`, y falta publicarla. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: publicar la spec 028 cuando Jefferson lo pida (T976, T980 y T995). Antes van V1_25, V1_26 y los permisos de `crear_rol_app.sql` en la base principal de Neon, con su permiso. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
 - **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 23:47 (Lima) · docs/028-sin-reloj · T1002 cerrada y el costo de la spec 028 rehecho (ABET-18)
+- Quién: worker de Backend ABET (Claude Code), con las pruebas del Front corridas por Frontend ABET y el humo por QA ABET. Gemini, por Antigravity, revisó el diff en solo lectura, y sus dos correcciones menores a los textos están aplicadas.
+- Qué cambió: `audit.md` pasa a su resultado los 6 escenarios que esperaban al Front y lleva la causa de los 250 ms. `plan.md` rehace el máximo de CPU. R28-043, FR-382 y BR-MENSAJES-09 dicen cuándo sale «Volver a cargar los mensajes». `tasks.md` cierra T1002.
+- Por qué: los PR Front #213 y #214 y el diagnóstico de la CPU en espera, por encargo del Gerente ABET.
+- Lo que debe hacer, cómo se probó: los 6 títulos están en `tests/spec028/consulta_periodica.test.tsx` del Front `9271431`. `matriz_cumplimiento.py --comprobar` con ese Front da 0 huecos, y `test_lectura_gherkin_es.py`, 1034 passed.
+- Lo que no debe hacer, cómo se probó: en el Front `9271431`, `Conversacion.tsx` no dibuja «Volver a cargar los mensajes» cuando falla lo nuevo con la conversación cargada, y lo prueba `uso_de_la_conversacion.test.tsx`. Ningún archivo de `app/` ni de `db/` cambia.
+- Correcciones: el máximo de 3,48 horas de la entrada «La spec 028 sin la consulta por reloj» del 2026-12-24 contaba la misma espera una vez por petición. Con la espera de una instancia, el máximo es 2,10 horas.
+- Cómo se reporta: PR Back #232, `CHANGELOG.md` y `audit.md`.
+- Pendiente y siguiente paso: V1_25, V1_26 y los permisos en la base principal, y el pedido de Jefferson para publicar. El PR Front #214 no tiene humo con navegador, y la tasa de CPU en espera no se midió en Production.
 
 ### 2026-12-24 23:35 (Lima) · docs/028-sin-reloj · La spec 028 sin la consulta por reloj (ABET-18)
 - Quién: worker de Backend ABET (Claude Code). Gemini, por Antigravity, revisó el diff de `specs/` en solo lectura.

@@ -210,7 +210,7 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-040 | Conversación, divisor antes del primer mensaje sin leer | «Mensajes nuevos» |
 | R28-041 | P15, marca de la lista | «Mensaje nuevo» |
 | R28-042 | Conversación, nombre del propio lado | «Usted» |
-| R28-043 | Conversación, falla de la ruta 40 | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» |
+| R28-043 | Conversación, falla de la ruta 40 | «No pudimos cargar los mensajes.» y, solo si falla al abrir o en «Ver mensajes anteriores», «Volver a cargar los mensajes» |
 | R28-044 | P15, falla de la ruta 39 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» |
 
 P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
@@ -230,14 +230,15 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 conversa
 | **Total** | | **50 160** |
 
 - **Invocaciones.** Vercel Hobby incluye 1 millón al mes ([plan Hobby](https://vercel.com/docs/plans/hobby)). El total usa cerca del 5 %. La tabla no cuenta las consultas de la ruta 40 al volver a la pestaña ni con «Actualizar», cuya frecuencia no se conoce.
-- **CPU.** El mismo plan incluye 4 horas de CPU activa al mes para todo el Back, y la spec 028 se fija un tope de 1 hora, que con 50 160 peticiones son 0,072 segundos por petición. El gasto calculado es un intervalo, porque T989 mide dos costos muy distintos.
+- **CPU.** El mismo plan incluye 4 horas de CPU activa al mes para todo el Back, y la spec 028 se fija un tope de 1 hora, que con 50 160 peticiones son 0,072 segundos por petición. Vercel carga además a cada petición la CPU que el proceso gasta mientras la espera, 9,6 ms por segundo en el preview. Esa espera es del Back entero y no solo del chat, y las peticiones de una misma instancia se la reparten. El gasto calculado es un intervalo.
 
-  | Caso | CPU por petición | CPU al mes |
+  | Parte | Supuesto | CPU al mes |
   | --- | --- | --- |
-  | Todas las peticiones en caliente | 29,4 ms, la media de la ruta 34 | 0,41 horas |
-  | Todas las peticiones tras una espera de unos 30 segundos | 250 ms, el centro de la ruta 40 en ese caso | 3,48 horas |
+  | Peticiones de la spec 028, el mínimo | 50 160 a 29,4 ms, la media en caliente de la ruta 34 | 0,41 horas |
+  | Espera de una instancia | Despierta 8 horas al día por 22 días, 176 horas a 9,6 ms por segundo | 1,69 horas |
+  | Suma, el máximo con una instancia | Toda la espera del Back se carga a la spec 028 | 2,10 horas |
 
-  El intervalo cruza el tope de 1 hora, así que quitar el reloj no prueba que la entrega quepa. Cabe si hasta un 19 % de las peticiones llega tras una espera. El costo tras una espera se mide solo en la ruta 40 y aquí se supone igual en las demás. Las rutas 41 y 42 no se midieron.
+  La spec cabe en su tope de 1 hora si se cuentan solo sus peticiones, y no cabe si se le carga toda la espera del Back. Con la espera incluida cabría hasta con unas 61 horas de instancia despierta al mes, cerca de 2,8 por día hábil. El máximo cabe en las 4 horas de Vercel, que también pagan las demás rutas. Cada instancia más que siga despierta esas 176 horas suma otras 1,69. El cálculo supone la misma tasa en Production, donde no se midió, y el mismo costo en las rutas 40, 41 y 42 que en la 34. Reemplaza el máximo anterior de 3,48 horas, que contaba la misma espera una vez por petición.
 - **Base.** Neon Free incluye 100 horas de cómputo (CU-h) por proyecto al mes y suspende la base tras 5 minutos sin uso ([planes](https://neon.com/docs/introduction/plans)). El tope del proyecto entero es de 60 CU-h. Sin el reloj, una conversación abierta que nadie toca ya no impide la suspensión. Las demás peticiones sí despiertan la base, y con el supuesto de la tabla son 2 280 al día, una cada 13 segundos si se reparten en 8 horas. Por eso la cota de 58 CU-h de T989, con la base activa 8 horas por 22 días, se conserva como el caso más alto con un solo endpoint activo, y el ahorro no está medido.
 - **Resultado de T989.** La consulta cada 30 segundos no cabe. Mide 133 ms de CPU de media contra los 35 ms que daba 1 hora entre 102 960 peticiones, así que la conversación se publica sin ella (J-222) y se pone al día al abrir, al volver a la pestaña, al enviar y con «Actualizar». El detalle está en `audit.md`.
 - Las cifras de los planes salen de una búsqueda del 2026-12-23 y no de las cuentas. `db/README.md` dice que Neon usa el plan gratuito, y T989 lee los dos planes en las cuentas, `free_v3` en Neon y `hobby` en Vercel.
