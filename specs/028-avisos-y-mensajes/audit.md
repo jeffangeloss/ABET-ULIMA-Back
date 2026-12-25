@@ -294,6 +294,14 @@ Medido en el clúster desechable con un periodo inventado de 60 cursos nuevos, 2
 - Ninguna cifra medida descarta consultar cada 30 segundos la conversación abierta. Lo que sí pesa es el volumen: la campana (ruta 34) no se consulta por reloj, solo la conversación a la vista (ruta 40), así que las invocaciones al mes dependen de cuántas conversaciones queden abiertas y no de cuántas sesiones haya. Con 200 conversaciones abiertas 8 horas al día en 22 días serían 4,2 millones de invocaciones contra el millón del plan Hobby de Vercel, que se verifica en `develop`.
 - T989 sigue abierta: faltan la medida en `develop` con Neon, el costo de abrir cada conexión en Neon y la comprobación de los planes de las cuentas reales, que necesitan V1_26 en Neon (T995).
 
+## Neon develop y medida en develop (T989, 2026-12-24)
+
+- V1_25 y V1_26 están aplicadas en la rama develop de Neon desde las 20:29 a las 20:31 (Lima) con `herramientas_neon/migrar_028.sh` y `07492e3`, después de un respaldo cifrado. Flyway marca 1.26, las seis tablas tienen 0 filas, `abet_app` tiene exactamente los permisos por columna de `crear_rol_app.sql` sin DELETE ni TRUNCATE, PUBLIC y los roles de lectura no escriben, el conteo de `carga`, `medicion`, `usuario_autorizado` y `docente_seccion` no cambió y las consultas de control dan Q01 a Q14, Q16 a Q24 y Q26 a Q30 en 0 filas.
+- El preview del Back en `develop` sirve `07492e3`. Las rutas 34, 39 y 40 no se midieron allí, porque exigen sesión y ningún ayudante entra sin una contraseña que no hay o que habría que asignar con una escritura. Tampoco se corrió la consulta cada 30 segundos.
+- Planes leídos: Neon `free_v3` y Vercel `hobby`. Neon, proyecto ABET-ULIMA, del 2026-12-01 al 2026-12-25: 150 832 s de actividad con 0,25 CU fijo, que son 10,5 CU-h calculados. Sumados los 44 CU-h de la consulta cada 30 segundos, la cota es 54,5 CU-h contra 60 de presupuesto, solo calculada. El uso del mes de Vercel no se leyó.
+- Registro de Neon con una fila rechazada: `log_min_error_statement = panic`, `log_error_verbosity = terse` y `log_parameter_max_length_on_error = 0`, así que por configuración el texto rechazado no queda en el registro del servidor de develop. No se provocó el rechazo ni se leyó la principal, así que no prueba el comportamiento ni lo que guardan la exportación de Neon o el pooler.
+- T989 sigue abierta. Detalle en `notas_gerente/revisiones/028/neon_develop.md` (fuera de git).
+
 ## Segunda lectura
 
 La hizo OpenCode con `deepseek-v4.1-flash-free`, un modelo que no es Claude, porque el autor del Back es Claude y las cuotas de Gemini (agy y agy2) estaban agotadas. Revisó solo el diff de `app/`, `db/migration/` y `db/plataforma/`, sin ejecutar nada. Hallazgo: `enviado_en` con `now()` (D-2) y el orden de secciones como texto (observación). No encontró otros defectos en los permisos, los bloqueos, el registro, los CHECK ni los GRANT. Su informe no prueba que no los haya.
@@ -304,7 +312,7 @@ Ninguna nueva. El humo confirma las reglas de `mensajes.spec.md`.
 
 ## No verificado
 
-- Neon real: V1_26 no está aplicada (T995 es de Jefferson), así que ni los permisos mínimos de `abet_app` ni el registro de Neon con una fila rechazada se comprobaron allí. Los permisos mínimos sí se probaron en el clúster desechable con `crear_rol_app.sql`, con el rol sin contraseña.
+- Neon real: V1_26 está aplicada en develop desde el 2026-12-24 y sus permisos se comprobaron allí, pero la rama principal no la tiene (T995), y el registro con una fila rechazada solo se leyó por configuración. Los permisos mínimos sí se probaron en el clúster desechable con `crear_rol_app.sql`, con el rol sin contraseña.
 - La CPU en Vercel, el cómputo en Neon, la apertura de cada conexión y el efecto de varios procesos a la vez. Las peticiones fueron secuenciales con un solo proceso.
 - Dos envíos que esperan un bloqueo a la vez con el orden de las confirmaciones forzado: lo prueban las pruebas del Back (T985), y el humo solo repite 25 envíos simultáneos de una cuenta.
 - Safari y Firefox: el humo corre solo en Chromium.

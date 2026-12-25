@@ -12,7 +12,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-24
+- **Fecha**: 2026-12-24 (develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`)
 - **Rama de trabajo**: `feat/028-mensajes`, que sale de `origin/develop` `95d69bc` (PR #228, el cierre de la entrega 1 de la spec 028).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
 - **Último cambio**: la auditoría de la entrega 2 marca corregidos en `18918c4` D-1, D-2 y la observación del orden (ABET-18).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 20:50 (Lima) · docs/028-neon-develop · V1_25 y V1_26 en Neon develop y medida de T989 (ABET-17 y ABET-18)
+- Quién: QA ABET (Claude), trabajo individual.
+- Qué cambió: `audit.md` y `tasks.md` de la spec 028 dicen que develop de Neon quedó en Flyway 1.26 con sus permisos, y que la medida de T989 en develop no se pudo hacer. El ayudante `herramientas_neon/migrar_028.sh` vive fuera de git.
+- Por qué: Jefferson autorizó crear las tablas en desarrollo (ítem 22).
+- Lo que debe hacer, cómo se probó: `migrar_028.sh develop 07492e3` terminó con 0, con las seis tablas en 0 filas, 26 restricciones, 12 índices, permisos de `abet_app` por columna exactos y el conteo de las cuatro tablas de datos sin cambio.
+- Lo que no debe hacer, cómo se probó: sin DELETE ni TRUNCATE para `abet_app`, y sin escritura para PUBLIC ni los roles de lectura, en las mismas comprobaciones. Con `principal` el ayudante termina con error.
+- Correcciones: ninguna.
+- Cómo se reporta: este PR, `audit.md` y `notas_gerente/revisiones/028/neon_develop.md`.
+- Pendiente y siguiente paso: T989 sigue abierta, porque las rutas 34, 39 y 40 exigen sesión y no hay una contraseña de cuenta inventada sin escribir una nueva. T995 sigue abierta en la rama principal y en publicar.
 
 ### 2026-12-24 17:17 (Lima) · feat/028-mensajes · Estado de D-1, D-2 y el orden de la lista en la auditoría
 - Quién: worker del Gerente ABET (Claude Code), trabajo individual.
