@@ -156,7 +156,7 @@ La auditoría las anota sin resolverlas. El Gerente ABET cierra la primera el 20
 
 # Auditoría de las historias de la entrega 2 de la spec 028, «Avisos y mensajes»
 
-Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 42 y `conversaciones_sin_leer` de la ruta 34) con su prueba y su resultado. Los siete `.feature` contienen 86 escenarios: 52 con pasos de pytest-bdd en el Back, 33 delegados a Vitest en el Front y 1 de `@playwright`. La revisión es de QA ABET (ABET-18) sobre el Back `f653881` (PR #229, `pruebas` en verde) y el Front `77cb856` (PR #212, `pruebas` en verde), más el guion de humo `e2e/humo_028_mensajes.spec.ts` del Front. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
+Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 42 y `conversaciones_sin_leer` de la ruta 34) con su prueba y su resultado. Los siete `.feature` contienen 86 escenarios: 52 con pasos de pytest-bdd en el Back, 33 delegados a Vitest en el Front y 1 de `@playwright`. Desde la decisión sobre J-222 son 84, con 31 delegados a Vitest (ver «Decisión sobre la consulta por reloj»). La revisión es de QA ABET (ABET-18) sobre el Back `f653881` (PR #229, `pruebas` en verde) y el Front `77cb856` (PR #212, `pruebas` en verde), más el guion de humo `e2e/humo_028_mensajes.spec.ts` del Front. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
 
 ## Corridas del 2026-12-24 (entrega 2)
 
@@ -232,15 +232,13 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-398 | `conservacion_de_mensajes.feature` · Ningún registro lleva el texto de un mensaje (esquema, 3 filas) | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd, 3 filas) | pasa |
 | US-398 | `conservacion_de_mensajes.feature` · Mientras la carrera no fije un plazo no se borra ningún mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
 | US-398 | `conservacion_de_mensajes.feature` · La consulta de control encuentra un código en un mensaje | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
-| US-395 | `consulta_periodica.feature` · Con la conversación a la vista se consulta cada 30 segundos | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
-| US-395 | `consulta_periodica.feature` · La consulta se detiene cuando nadie mira (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 4 pruebas) | pasa |
-| US-395 | `consulta_periodica.feature` · Tras 5 minutos sin actividad la consulta se pausa y lo dice | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 2 pruebas) | pasa |
-| US-395 | `consulta_periodica.feature` · Una consulta lenta no se encima con la siguiente | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
-| US-395 | `consulta_periodica.feature` · Una falla espacia las consultas y conserva lo leído | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · Con la conversación a la vista no sale ninguna consulta por reloj | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-395 | `consulta_periodica.feature` · Pulsar «Actualizar» dos veces no deja dos consultas a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-395 | `consulta_periodica.feature` · Una falla conserva lo leído y no se reintenta sola | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
 | US-395 | `consulta_periodica.feature` · La consulta trae solo lo nuevo | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
 | US-395 | `consulta_periodica.feature` · Dos mensajes a la vez no dejan un hueco | `tests/aceptacion/pasos/test_mensajes_028_feature.py` (pytest-bdd) | pasa |
-| US-395 | `consulta_periodica.feature` · Abrir, volver a la pestaña y enviar ponen al día la conversación (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 3 pruebas) | pasa |
-| US-395 | `consulta_periodica.feature` · La conversación dice cuándo se revisó por última vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-395 | `consulta_periodica.feature` · Abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación (esquema, 4 filas) | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
+| US-395 | `consulta_periodica.feature` · La conversación dice cuándo se revisó por última vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
 | US-394 | `pantalla_mensajes.feature` · Cada cuenta ve sus conversaciones con el nombre que le corresponde (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · El aviso de privacidad está siempre a la vista junto al campo | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Un mensaje rechazado conserva el texto en el campo (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
@@ -253,7 +251,7 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-394 | `pantalla_mensajes.feature` · Perder el acceso limpia la conversación (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 2 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una respuesta tardía de otra conversación se descarta | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · La conversación se abre también en la sección y en P7 (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
-| US-394 | `pantalla_mensajes.feature` · Solo una conversación está abierta a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest, 1 prueba) | pasa |
+| US-394 | `pantalla_mensajes.feature` · Solo una conversación está abierta a la vez | `ABET-ULIMA-Front/tests/spec028/consulta_periodica.test.tsx` (Vitest) | pendiente de T1002 [Front] |
 | US-394 | `pantalla_mensajes.feature` · La conversación no se ofrece a quien no es parte (esquema, 3 filas) | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 3 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una sección con dos docentes trae un botón por docente en P7 | `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 1 prueba) | pasa |
 | US-394 | `pantalla_mensajes.feature` · El docente no ve el nombre de la coordinación en ningún lugar (esquema, 5 filas) | `ABET-ULIMA-Front/tests/spec028/mensajes_sin_leer.test.tsx` y `ABET-ULIMA-Front/tests/spec028/pantalla_mensajes.test.tsx` (Vitest, 5 pruebas) | pasa |
@@ -262,7 +260,7 @@ Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 
 | US-394 | `pantalla_mensajes.feature` · Un Back sin mensajes no muestra la entrada ni los botones (esquema, 2 filas) | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 4 pruebas) | pasa |
 | US-394 | `pantalla_mensajes.feature` · Una falla de la ruta 34 no esconde la entrada | `ABET-ULIMA-Front/tests/spec028/reglas_de_la_conversacion.test.tsx` (Vitest, 1 prueba) | pasa |
 
-Total: 86 escenarios, 85 con prueba automática que pasa y 1 de humo que pasa. Ninguno queda sin prueba.
+Total desde la decisión sobre J-222: 84 escenarios, 77 con prueba automática que pasa, 1 de humo que pasa y 6 que esperan su prueba en el Front (T1002). En la auditoría de `f653881` y `77cb856`, anterior a esa decisión, eran 86 y todos pasaban.
 
 ## Defectos hallados
 
@@ -316,6 +314,15 @@ Medido en el clúster desechable con un periodo inventado de 60 cursos nuevos, 2
 - Suma rehecha, sin el traslape de la medida anterior. Diciembre lleva 39 207 CU-s, 10,9 CU-h, en 24,2 días, y proyecta 14,0 CU-h al mes con el ritmo actual. La consulta cada 30 s en 8 h por 22 días con un solo endpoint activo suma 44,0 CU-h. El total queda en 58,0 CU-h como cota, contra 60, sin descontar las horas de la base que ya caen dentro de esas ventanas. Si la rama principal y develop consultan a la vez, la cota se duplica y pasa de 60. El tamaño del endpoint de la rama principal no se leyó.
 - Conclusión, no cabe. La consulta de la ruta 40 cada 30 s mide 133 ms de CPU por petición de media contra 35 ms, y las rutas 34 y 39 quedan en el 80 % del tope solo en caliente. Lo que no se pudo medir es el comportamiento con muchas sesiones a la vez, que mantendrían caliente la función, y el chat con mensajes. Si la decisión J-222 se toma con esta medida, la conversación sale sin la consulta por reloj. Detalle en `notas_gerente/revisiones/028/medida_develop.md` (fuera de git).
 - Tras la medida, las dos cuentas quedan con contraseñas al azar que nadie conserva, sus sesiones están vencidas (0 vigentes) y las contraseñas usadas ya no entran (401 en las dos). Hubo tres corridas del guion, la primera cortada por el periodo, y seis ingresos de verificación fallidos.
+
+## Decisión sobre la consulta por reloj (J-222, 2026-12-24)
+
+El Gerente ABET decide que la entrega 2 se publica sin la consulta cada 30 segundos, con la regla que SC-184 y `plan.md` ya tenían escrita y con la medida del apartado anterior. T989 queda cerrada.
+
+- `consulta_periodica.feature` pasa de 9 a 7 escenarios. Se retiran «La consulta se detiene cuando nadie mira» y «Tras 5 minutos sin actividad la consulta se pausa y lo dice», y cambian los otros cinco delegados a Vitest. «Solo una conversación está abierta a la vez», de `pantalla_mensajes.feature`, conserva su título y cambia sus pasos.
+- Los dos escenarios del Back no cambian, y la ruta 40 conserva `desde` y `hay_mas`.
+- Los 6 escenarios marcados como pendientes en la tabla los cierra T1002. Hasta entonces el Front de `develop` conserva la consulta por reloj, y la entrega 2 no se publica (SC-178).
+- Con 50 160 peticiones al mes, la CPU calculada va de 0,41 horas, si todas llegan en caliente, a 3,48 horas, si todas llegan tras una espera, contra un tope de 1 hora. La decisión quita la consulta más cara y no prueba que el resto quepa. El cálculo está en «Costo de las consultas» de `plan.md`.
 
 ## Segunda lectura
 

@@ -24,7 +24,7 @@ Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (
 | Entrega | Encargo | Historias | Qué deja funcionando |
 | --- | --- | --- | --- |
 | 1, avisos | ABET-17 | US-384 a US-391 | Campana, panel, recordatorio con su lectura y una fecha límite por carrera |
-| 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», la misma conversación en la sección y en P7, consulta periódica y mensajes sin leer en la campana y en P13 |
+| 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», la misma conversación en la sección y en P7, consulta al abrir, al volver, al enviar y con «Actualizar», y mensajes sin leer en la campana y en P13 |
 | 3, correo | Sin encargo | Ninguna en esta spec | El recordatorio por correo, después de US-20 en Production, J-04 y D-47 |
 
 La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta 34 de la entrega 1.
@@ -62,6 +62,10 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 - Q: ¿El filtro garantiza que no haya datos de estudiantes en un mensaje? → A: No. Reconoce 8 cifras seguidas y formas de correo. Un nombre, una nota o un código escrito de otra forma pasan. Jefferson acepta ese riesgo, con el aviso fijo junto al campo (D-131, 2026-12-24).
 - Q: ¿Dónde se abre una conversación? → A: En P15, en P3 y P4 de la sección para su docente, y en la fila de P7 para la coordinación del curso (decisión del Gerente ABET). El panel y P13 solo llevan a P15.
 - Q: ¿Por qué consulta periódica y no una conexión abierta? → A: Vercel admite hoy conexiones abiertas en sus funciones, pero repartir un mensaje entre dos instancias pide un canal común que el sistema no tiene. Con pocas conversaciones a la vez, una consulta cada 30 segundos cuesta poco y no suma infraestructura (AD-502 y «Costo» de `plan.md`).
+
+### Session 2026-12-24
+
+- Q: ¿La conversación abierta conserva la consulta cada 30 segundos? → A: No. T989 mide en develop 133 ms de CPU por consulta contra 35 ms de presupuesto, y SC-184 ya decía que en ese caso la entrega 2 sale sin la consulta por reloj. El Gerente ABET aplica esa regla (J-222), que reemplaza el ritmo de la respuesta del 2026-12-23. Tampoco se abre una conexión permanente, por la misma razón de esa respuesta.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -245,19 +249,19 @@ Como coordinación o como profesor del curso, quiero ver mis conversaciones y es
 
 ---
 
-### US-395: La conversación abierta se pone al día sola (Priority: P2)
+### US-395: La conversación abierta se pone al día sin recargar la pantalla (Priority: P2)
 
 Como parte de una conversación, quiero ver la respuesta sin recargar la pantalla, para conversar con fluidez.
 
-**Why this priority**: El chat sirve también al recargar, así que es P2, y su costo pide un límite escrito.
+**Why this priority**: El chat sirve también al recargar, así que es P2, y el costo medido en T989 deja fuera la consulta por reloj.
 
-**Independent Test**: en 90 segundos salen 3 consultas, ninguna con la pestaña oculta, y tras 5 minutos sin actividad la pantalla se pausa y lo dice.
+**Independent Test**: en 10 minutos con la conversación a la vista no sale ninguna consulta después de la de abrir, y volver a la pestaña, enviar y «Actualizar» hacen salir una cada vez.
 
 **Base**: `acceso.mensaje`, con su orden de llegada.
 
 **Pantalla**: toda conversación abierta, en P15, P3, P4 o P7.
 
-**Acceptance Scenarios** (`consulta_periodica.feature`): con la conversación a la vista se consulta cada 30 segundos; la consulta se detiene cuando nadie mira; tras 5 minutos sin actividad la consulta se pausa y lo dice; una consulta lenta no se encima con la siguiente; una falla espacia las consultas y conserva lo leído; la consulta trae solo lo nuevo; dos mensajes a la vez no dejan un hueco; abrir, volver a la pestaña y enviar ponen al día la conversación; la conversación dice cuándo se revisó por última vez.
+**Acceptance Scenarios** (`consulta_periodica.feature`): con la conversación a la vista no sale ninguna consulta por reloj; pulsar «Actualizar» dos veces no deja dos consultas a la vez; una falla conserva lo leído y no se reintenta sola; abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación; la conversación dice cuándo se revisó por última vez; la consulta trae solo lo nuevo; dos mensajes a la vez no dejan un hueco.
 
 ---
 
@@ -378,7 +382,7 @@ Base y Back.
 Front.
 
 - **FR-381** P15 «Mensajes» muestra la lista, la conversación con «Ver mensajes anteriores», el campo con su límite y el aviso de privacidad siempre a la vista. Los textos se dibujan como texto, sin HTML ni enlaces, y viven solo en la memoria de la pantalla. Un 403 los quita junto con el texto a medio escribir, y una respuesta de otra conversación o de otra sesión se descarta.
-- **FR-382** Con la conversación abierta y la pestaña visible, el Front consulta la ruta 40 cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Dice la hora de la última consulta. Se pausa a los 5 minutos sin actividad y dobla la espera ante una falla, hasta 2 minutos.
+- **FR-382** El Front consulta la ruta 40 al abrir la conversación, al volver a la pestaña, después de enviar y al pulsar «Actualizar», una a la vez y nunca por reloj. «Actualizar» está siempre a la vista en una conversación abierta y cargada, y el botón principal sigue siendo «Enviar». La pantalla dice la hora de la última revisión (R28-022). Si una consulta falla, lo leído sigue a la vista con R28-043 y no se reintenta sola. La ruta 40 conserva `desde` y `hay_mas` (enmienda del 2026-12-24, decisión del Gerente ABET).
 - **FR-383** El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente. La entrada y los botones «Escribir» no salen si la ruta 34 responde 200 sin `conversaciones_sin_leer` o responde 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda (enmienda del 2026-12-24, decisión del Gerente ABET).
 - **FR-386** La misma conversación de P15 se abre con un botón en P3 y P4 de una sección, para su docente, y en la fila de P7, para la coordinación del curso, con un botón por docente. El botón sale solo si la ruta 39 trae esa pareja en el periodo vigente, y si la ruta falla no sale y la pantalla sigue igual. Usa las rutas 39 a 42 sin cambios. En una pestaña hay como máximo una conversación abierta, y abrir otra, ocultar su fila o ir a otra pantalla cierra la anterior. Su consulta pendiente de la ruta 40 se cancela antes de pedir la nueva.
 - **FR-387** Con `conversaciones_sin_leer` mayor que 0, el panel al abrirse y P13 al dibujarse piden la ruta 39 y muestran una línea por conversación con mensajes sin leer, con su contraparte. En P13 van en la tarjeta «Mensajes nuevos», después de los pasos y antes de «Ver todas mis secciones». Cada línea es un enlace a P15 con esa conversación abierta, que viaja en la memoria del Front y no en la dirección. Mientras la ruta 39 responde, y si falla, queda R28-023. Si responde sin mensajes sin leer, se quitan la línea y la tarjeta y la ruta 34 se pide una sola vez, sin repetir la 39 por ese resultado. Ninguno muestra textos de mensajes. Al docente el Front le escribe siempre «Coordinación del curso {codigo}», sin leer otro dato de la respuesta.
@@ -391,7 +395,7 @@ Front.
 - **SC-181** Las rutas 34 a 38 no traen ningún correo ni código de estudiante. En las rutas 39 a 42 el sistema no agrega ninguno, y todo mensaje guardado pasa el filtro de FR-377. Ninguna línea del registro ni respuesta de error trae el texto de un mensaje.
 - **SC-182** P13 cumple SC-158 de la spec 025 con su enmienda, a 375x812 y a 1100 px. La única fecha de la página es la de esta spec, y la campana no aumenta el alto de la cabecera, cuyo botón principal ya termina en 812,3 px con la cuenta más cargada (`audit.md` de la 025). La tarjeta «Mensajes nuevos» va al final y no mueve ese botón.
 - **SC-183** Q29 y Q30 dan 0 filas en la base de pruebas y una fila con cada siembra a propósito.
-- **SC-184** Una pestaña, que tiene como máximo una conversación abierta, hace hasta 120 consultas por reloj en una hora, y ninguna con la pestaña oculta. Abrir, volver, enviar y «Actualizar» no cuentan en ese tope. La entrega 2 cabe en el presupuesto de `plan.md`, medido en T989, o se publica sin la consulta por reloj.
+- **SC-184** Una conversación abierta que nadie toca durante 10 minutos no hace ninguna consulta a la ruta 40 después de la de abrir, y nunca hay dos en curso a la vez. La consulta cada 30 segundos no cabe en el presupuesto de `plan.md` según la medida de T989, así que la entrega 2 se publica sin ella (enmienda del 2026-12-24).
 - **SC-185** Las suites del Back y del Front pasan con las cifras de partida de `develop` más las pruebas nuevas.
 - **SC-186** La entrega 2 no se publica en Production hasta que Jefferson lo pida (respuesta a D-131, 2026-12-24).
 
@@ -400,7 +404,7 @@ Front.
 De la carrera (D) y de Jefferson (J). Mientras una no se decida, el sistema aplica el valor provisional. El estado al 2026-12-24 es este.
 
 - **Aprobados por Jefferson**, porque la pregunta de aprobación los nombra. J-219 (un recordatorio por sección al día), J-220 (fecha cercana desde 3 días antes, que nunca impide registrar), J-224 (la coordinación ve el nombre del docente y el docente ve «Coordinación del curso»), J-226 (texto fijo) y J-227 (el profesor sabe que la coordinación ve si abrió el recordatorio).
-- **Rigen con el valor propuesto y se pueden cambiar.** J-218, J-221, J-222, J-223 y J-225. La pregunta de aprobación no los nombra, así que no constan como confirmados.
+- **Rigen con el valor propuesto y se pueden cambiar.** J-218, J-221, J-222, J-223 y J-225. La pregunta de aprobación no los nombra, así que no constan como confirmados. El valor de J-222 cambia el 2026-12-24 por decisión del Gerente ABET, con la medida de T989 y la regla de SC-184, y no es una respuesta de Jefferson.
 - **Respondidas por Jefferson el 2026-12-24, en el chat del Gerente ABET.** D-132 queda cerrada con «La carrera una sola para todos». En D-131 acepta el riesgo del texto que el filtro no reconoce, con el aviso fijo junto al campo. No da un plazo de conservación, así que sigue el valor provisional de no borrar ningún mensaje.
 
 | ID | Decisión | Valor provisional o propuesto | Quién decide |
@@ -411,7 +415,7 @@ De la carrera (D) y de Jefferson (J). Mientras una no se decida, el sistema apli
 | J-219 | Límite de envíos repetidos | Uno por sección y día de Lima | Jefferson |
 | J-220 | Desde cuándo la fecha está cerca | 3 días antes | Jefferson |
 | J-221 | Largo máximo de un mensaje | 1000 caracteres | Jefferson |
-| J-222 | Ritmo de la consulta periódica | 30 segundos, con pausa a los 5 minutos sin actividad (valor del Gerente ABET) | Jefferson |
+| J-222 | Cuándo se consulta la conversación abierta | Al abrir, al volver a la pestaña, después de enviar y con «Actualizar», sin consulta por reloj (decisión del Gerente ABET del 2026-12-24, que reemplaza los 30 segundos con pausa a los 5 minutos) | Jefferson, si quiere cambiarlo |
 | J-223 | Quién hereda la conversación al cambiar las personas | La coordinación nueva sí, con lo anterior como leído, y el docente nuevo no | Jefferson |
 | J-224 | El nombre del docente en los mensajes | Se muestra a la coordinación de su curso en P15, en el panel, en P13 y en P7, con un cambio fechado de BR-RESULTADOS-18. Si no se aprueba, se usa siempre la sección | Jefferson |
 | J-225 | Tope de mensajes seguidos | 10 por minuto y cuenta | Jefferson |
@@ -432,7 +436,7 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 | AD-499 | Los mensajes viven en el esquema `acceso` | `abet` va entero al respaldo y sus columnas las revisa Q04. En `acceso` ya existe una lista de tablas que el respaldo lleva sin datos |
 | AD-500 | La coordinación nombra la conversación con `profesor`, el identificador de la cuenta, que solo ella recibe y solo en la ruta 39. El docente no manda ni recibe ninguno, y la ruta 34 no lo trae | Una conversación sin mensajes todavía no existe en la base, y una sección compartida no distingue a sus docentes. El número no da ningún permiso por sí solo |
 | AD-501 | Cada envío toma `pg_advisory_xact_lock` primero sobre su autor y después sobre su conversación, en READ COMMITTED, y recién entonces comprueba el permiso, la clave y el cupo e inserta | El primero ordena el cupo y la clave, y el segundo hace que el orden de los identificadores sea el de confirmación, sin el cual `desde` puede saltarse un mensaje. En REPEATABLE READ la instantánea sería anterior a la espera. `SELECT … FOR UPDATE` pide un permiso de UPDATE que el rol no debe tener |
-| AD-502 | Consulta periódica en lugar de una conexión abierta | Una conexión abierta pide un canal común entre instancias. Se revisa si el uso real pasa de lo estimado en `plan.md` |
+| AD-502 | La conversación se consulta cuando la persona actúa, sin reloj y sin una conexión abierta | Una conexión abierta pide un canal común entre instancias. La consulta cada 30 segundos mide 133 ms de CPU de media contra 35 ms y mantiene despierta la base (T989). El código del reloj se quita sin dejar un interruptor. Cambia el 2026-12-24 |
 | AD-503 | Marcar leído no sube la época de la memoria del Front | Vaciarla en cada apertura del panel deshace la precarga de la spec 019 |
 | AD-504 | Dos migraciones y dos publicaciones, en el orden base, Back y Front | La entrega 1 sirve sola, y la 2 se publica solo cuando Jefferson lo pida |
 | AD-505 | Un solo papel por cuenta, curso y periodo, con las reglas de `app/permisos.py` (matriz de `plan.md`). `parte_de_la_conversacion()` combina `puede_analizar_curso()` y el alcance docente de `puede_subir()`, y no define otro | Una fila docente fuera del alcance de una cuenta COORDINADOR no da permiso hoy, y tampoco aquí. La coordinación de la carrera no es parte |

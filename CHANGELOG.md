@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
+- La spec 028 deja fuera la consulta de la conversación cada 30 segundos, porque la medida de T989 no cabe en el presupuesto (J-222, ABET-18). La conversación se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar». No cambia el Back, y el Front la quita con T1002.
 - La medida en develop de la consulta periódica de la spec 028 (T989, ABET-18) consta en `audit.md`, con la CPU de Vercel de las rutas 34, 39 y 40, el cómputo de Neon y la conclusión de que no cabe en el tope de 0,035 s por petición. No cambia código ni la rama principal.
 - V1_25 y V1_26 están aplicadas en la rama develop de Neon, con los permisos de `abet_app` comprobados, y `audit.md` registra el estado de T989 (ABET-17 y ABET-18). La rama principal no cambia.
 - La auditoría de la entrega 2 de la spec 028 (`audit.md`), con sus 86 escenarios, el humo con el navegador, la medida local de las rutas 34, 39 y 40 y dos defectos hallados, y la línea de Verification de BR-MENSAJES (ABET-18, T988 y T994).

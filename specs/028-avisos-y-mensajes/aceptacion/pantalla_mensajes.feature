@@ -115,9 +115,9 @@ Característica: La pantalla «Mensajes»
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
   Escenario: Solo una conversación está abierta a la vez
-    Dado P7 con la conversación de la 902 abierta y el reloj simulado
-    Cuando la coordinación abre la de la 903 y pasan 60 segundos
-    Entonces la de la 902 se cierra y las consultas por reloj a la ruta 40 son solo las 2 de la 903
+    Dado P7 con la conversación de la 902 abierta
+    Cuando la coordinación abre la de la 903 y después vuelve a la pestaña
+    Entonces la de la 902 se cierra y al volver sale una sola consulta a la ruta 40, la de la 903
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
   Esquema del escenario: La conversación no se ofrece a quien no es parte
