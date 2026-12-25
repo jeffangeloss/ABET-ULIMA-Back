@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
+- V1_25 y V1_26 están aplicadas en la rama develop de Neon, con los permisos de `abet_app` comprobados, y `audit.md` registra el estado de T989 (ABET-17 y ABET-18). La rama principal no cambia.
 - La auditoría de la entrega 2 de la spec 028 (`audit.md`), con sus 86 escenarios, el humo con el navegador, la medida local de las rutas 34, 39 y 40 y dos defectos hallados, y la línea de Verification de BR-MENSAJES (ABET-18, T988 y T994).
 - La ruta 34 suma `conversaciones_sin_leer`, que cuenta conversaciones y no mensajes y entra en `sin_leer` (spec 028, entrega 2, ABET-18, T987). Desde esta versión la ruta 34 también necesita V1_26 y los permisos de `abet_app` en la base.
 - La guía «Restaurar un respaldo» de `db/README.md` dice que los mensajes no vuelven y suma el retiro de permisos sin el que `crear_rol_app.sql` se detiene en una base restaurada (spec 028, ABET-18, T986).
