@@ -45,7 +45,7 @@
 
 - [ ] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta
 - [x] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398] · 2026-12-24
-- [ ] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396]
+- [x] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396] · Hecha el 2026-12-24: la sección 27 del contrato (`docs/03-api/contrato.md`) y `design-system/abet-ulima/pages/mensajes.md` están en `develop` del Front, comprobado el 2026-12-26 en `9271431`
 
 ### Base y Back
 

@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-24 (develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`; medida de T989 a las 22:28, por `docs/028-medida-develop`; spec 028 sin la consulta por reloj, por `docs/028-sin-reloj`)
-- **Rama de trabajo**: `docs/028-sin-reloj`, que sale de `9bb5d41` (PR Back #231, la medida de T989).
+- **Fecha**: 2026-12-26 (versión 0.24.0 preparada, por `chore/version-0.24.0`; develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`; medida de T989 a las 22:28, por `docs/028-medida-develop`; spec 028 sin la consulta por reloj, por `docs/028-sin-reloj`)
+- **Rama de trabajo**: `chore/version-0.24.0`, que sale de `fc4d872` (PR Back #232).
 - **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: la spec 028 deja la consulta cada 30 segundos fuera de la entrega 2 (J-222), con T989 y T1002 cerradas y el costo rehecho con la causa de los 250 ms (ABET-18).
+- **Último cambio**: `VERSION`, `pyproject.toml` y `uv.lock` pasan a 0.24.0 y `CHANGELOG.md` cierra la sección [0.24.0] del 2026-12-26 (pedido de publicar de Jefferson, T976 y T980 siguen abiertas hasta publicar). Antes: la spec 028 deja la consulta cada 30 segundos fuera de la entrega 2 (J-222), con T989 y T1002 cerradas y el costo rehecho con la causa de los 250 ms (ABET-18).
 - **En curso**: la entrega 2 de la spec 028. El Back (T981 y T983 a T987, PR Back #229) y el Front (PR Front #212, #213 y #214, con T1002) ya están en `develop`, y falta publicarla. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
 - **Siguiente paso**: publicar la spec 028 cuando Jefferson lo pida (T976, T980 y T995). Antes van V1_25, V1_26 y los permisos de `crear_rol_app.sql` en la base principal de Neon, con su permiso. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-26 (Lima) · chore/version-0.24.0 · Prepara la versión 0.24.0
+- Quién: Backend ABET, por encargo del Gerente ABET (pedido de publicar de Jefferson del 2026-12-26).
+- Qué cambió: `VERSION`, `pyproject.toml`, `uv.lock` y `abet_carga/__init__.py` (la constante que `test_la_version_sigue_a_version` compara) en 0.24.0; `CHANGELOG.md` pasa «Sin publicar» a `[0.24.0] - 2026-12-26` con su resumen y las condiciones de despliegue; `README.md` nombra la 0.24.0; T982 de la spec 028 consta hecha. No cambia `db/`, código ni pruebas.
+- Por qué: dejar `develop` listo para el release; `release.yml` copia la sección [0.24.0] al Release.
+- Lo que debe hacer, cómo se probó: la sección [0.24.0] existe y `test_esqueleto.py` compara `VERSION` con `uv.lock`; la corrida completa queda a la CI (`pruebas`). T982: la sección 27 del contrato y `pages/mensajes.md` están en `develop` del Front (`9271431`).
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop -- db api` sale vacío.
+- Correcciones: el CHANGELOG traía una sola sección «Corregido» en «Sin publicar», no dos; no hubo títulos que unir ni líneas perdidas.
+- Cómo se reporta: PR a `develop` «Prepara la versión 0.24.0».
+- Pendiente y siguiente paso: antes del despliegue, V1_25, V1_26 y los permisos de `abet_app` en la base principal, y `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en Production. T976, T980 y T995 siguen abiertas hasta publicar.
 
 ### 2026-12-24 23:47 (Lima) · docs/028-sin-reloj · T1002 cerrada y el costo de la spec 028 rehecho (ABET-18)
 - Quién: worker de Backend ABET (Claude Code), con las pruebas del Front corridas por Frontend ABET y el humo por QA ABET. Gemini, por Antigravity, revisó el diff en solo lectura, y sus dos correcciones menores a los textos están aplicadas.
