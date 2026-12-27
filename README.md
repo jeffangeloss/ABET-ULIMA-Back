@@ -5,7 +5,7 @@ Backend del sistema de medición ABET de la Carrera de Ingeniería Ambiental de 
 ## Estado del Back al 2026-12-20
 
 - **Production (`main`)**. La versión 0.21.0 está en servicio desde el 2026-12-18. Los profesores cargan el archivo de calificaciones de Blackboard, declaran las causas y acciones de mejora por indicador de desempeño (PI) y descargan el R-17 de su sección. La coordinación descarga el R-18 oficial y el paquete de documentos por resultado de aprendizaje (SO). El tablero muestra los resultados que corresponden a cada rol. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0), [cambios de Production](https://github.com/jeffangeloss/ABET-ULIMA-Back/blob/v0.21.0/CHANGELOG.md).
-- **Desarrollo (`develop`)**. La versión 0.23.0 incorpora la organización de trabajos de los alumnos en el navegador (spec 027) y el registro de descargas del R-17 y del R-18 (entrega 2 de la spec 025). La publicación espera la respuesta a D-129 de la spec 027. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
+- **Desarrollo (`develop`)**. La versión 0.24.0 suma los avisos y los mensajes entre la coordinación y los docentes (spec 028), el ingreso con un código por correo y el filtro por curso del tablero. Está lista para publicarse cuando Jefferson lo pida. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
 
 ## About (English)
 
@@ -13,7 +13,7 @@ ABET-ULIMA-Back supports ABET assessment for the Environmental Engineering progr
 
 - Stack: Python with FastAPI, PostgreSQL 18 on Neon with Flyway migrations, deployed on Vercel. The web client is [ABET-ULIMA-Front](https://github.com/jeffangeloss/ABET-ULIMA-Front) (React and TypeScript).
 - Production (`main`) runs version 0.21.0 with dashboards scoped to each role. Vercel deployed this version on December 18, 2026. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0).
-- Development (`develop`) is at version 0.23.0, with in-browser organization of student work (spec 027) and tracking of R-17 and R-18 downloads (spec 025, delivery 2). The Production release awaits decision D-129. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
+- Development (`develop`) is at version 0.24.0, with notices and messages between coordinators and professors (spec 028), sign-in with an emailed code and the course filter on the dashboard. It is ready to publish on Jefferson's request. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
 - Method: each feature starts as a spec with user stories and Gherkin acceptance criteria in `specs/`, and every change goes through a pull request and is logged in `MEMORIA.md`.
 - Privacy: the repository holds only made-up data (student codes that start with 99), and no student name is stored or shown.
 - License: MIT, see `LICENSE`.

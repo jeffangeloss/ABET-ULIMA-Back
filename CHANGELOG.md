@@ -4,6 +4,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+## [0.24.0] - 2026-12-26
+
+Esta versión suma los avisos y los mensajes. La coordinación de la carrera fija una fecha límite para el registro, y la coordinación del curso envía recordatorios a sus docentes, que los ven en una campana con su contador. La coordinación del curso y cada docente conversan por mensajes de solo texto. Quien tiene una cuenta autorizada puede ingresar con un código que llega por correo, y la coordinación con más de un curso filtra «Resumen del curso» y «Histórico por profesor» por curso.
+
+Antes del despliegue, la base principal necesita V1_25, V1_26 y los permisos de `abet_app` de `crear_rol_app.sql`. Para el código por correo, Production necesita `RESEND_API_KEY` y `RESEND_FROM_EMAIL`.
+
 ### Añadido
 
 - La spec 028 deja fuera la consulta de la conversación cada 30 segundos, porque la medida de T989 no cabe en el presupuesto (J-222, ABET-18). La conversación se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar». No cambia el Back, y el Front la quita con T1002 (PR Front #213 y #214). El costo calculado de la spec va de 0,41 horas de CPU al mes, con solo sus peticiones, a 2,10, con toda la espera de una instancia del Back.
