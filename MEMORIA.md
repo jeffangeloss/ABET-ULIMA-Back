@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29.
-- **Rama de trabajo**: `docs/028-ABET-23-chat-con-la-carrera`, desde `origin/develop` en `d2ad708`.
+- **Rama de trabajo**: `feat/028-ABET-23-hilo-con-la-carrera`, desde `origin/develop` en `d2ad708` (PR #242).
 - **Versión publicada**: Back 0.24.0 en Production desde el 2026-12-28 a las 19:48 (Lima), con el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) en `76d7bed` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0). Incluye las dos entregas de la spec 028. La conversación sale sin la consulta por reloj (J-222).
-- **Último cambio**: T1009. Cuenta los hilos sin leer y verifica la reserva.
+- **Último cambio**: `cumplimiento.md` suma las cuatro reglas del hilo con la carrera (ABET-23).
 - **En curso**: seguimiento de Production. La clave y el remitente de Resend están configurados. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. Neon develop está en V1_26 desde el 2026-12-24 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: Confirmar la suite completa, preflight y el check pruebas del PR. QA ABET revisa la entrega.
+- **Siguiente paso**: QA ABET sube la auditoría de la entrega 4 y confirma el check `pruebas` del PR #242.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 registra la publicación de v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo.
 - **Repos relacionados**: el Front publica 0.24.0 el 2026-12-28 a las 19:48 (Lima), con el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) en `8545f48` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 15:09 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · `cumplimiento.md` con las reglas del hilo con la carrera (ABET-23)
+- Quién: QA ABET, por encargo del Gerente ABET.
+- Qué cambió: `specs/008-ciclo-quimica-industrial/cumplimiento.md`, regenerado, suma las filas de BR-MENSAJES-10 a BR-MENSAJES-13.
+- Por qué: ABET-23. El check `pruebas` de `ade3677` falla porque la matriz no trae las reglas que agrega la enmienda.
+- Lo que debe hacer, cómo se probó: `uv run --frozen python -I scripts/matriz_cumplimiento.py --front <Front c9e6c54> --comprobar` da 32 historias, 242 escenarios, 208 reglas y 0 huecos, sin diferencias.
+- Lo que no debe hacer, cómo se probó: antes de regenerar, el mismo comando dice que el archivo no está al día. En la CI de `ade3677` falla `test_cumplimiento_md_esta_al_dia_con_el_front_real` y pasan las otras 6809 pruebas. El diff solo agrega cuatro filas.
+- Correcciones: ninguna otra.
+- Cómo se reporta: PR #242.
+- Pendiente y siguiente paso: la auditoría de la entrega 4.
 
 ### 2026-12-29 14:32 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1009 Cuenta los hilos sin leer y verifica la reserva
 - Quién: Backend ABET, por encargo del Gerente ABET.

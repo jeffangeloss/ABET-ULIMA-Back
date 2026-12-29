@@ -166,6 +166,10 @@ Traza que genera `scripts/matriz_cumplimiento.py` (US-90, T055). No se edita a m
 | BR-MENSAJES-07 | mensajes | 10 | Ninguna | Con escenario |
 | BR-MENSAJES-08 | mensajes | 5 | Ninguna | Con escenario |
 | BR-MENSAJES-09 | mensajes | 6 | Ninguna | Con escenario |
+| BR-MENSAJES-10 | mensajes | 4 | Ninguna | Con escenario |
+| BR-MENSAJES-11 | mensajes | 4 | Ninguna | Con escenario |
+| BR-MENSAJES-12 | mensajes | 3 | Ninguna | Con escenario |
+| BR-MENSAJES-13 | mensajes | 4 | Ninguna | Con escenario |
 | BR-PERIODO-01 | periodo | 1 | tests/test_api_resultados.py | Con escenario |
 | BR-PERIODO-02 | periodo | 6 | Ninguna | Con escenario |
 | BR-PERIODO-03 | periodo | 4 | Ninguna | Con escenario |
