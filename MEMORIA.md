@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-28.
-- **Rama de trabajo**: `docs/publicacion-0.24.0`, desde `origin/develop` en `9676b39`.
+- **Fecha**: 2026-12-29.
+- **Rama de trabajo**: `docs/028-ABET-23-chat-con-la-carrera`, desde `origin/develop` en `d2ad708`.
 - **Versión publicada**: Back 0.24.0 en Production desde el 2026-12-28 a las 19:48 (Lima), con el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) en `76d7bed` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0). Incluye las dos entregas de la spec 028. La conversación sale sin la consulta por reloj (J-222).
-- **Último cambio**: el cierre documental de T976, T980 y T995 registra el pedido de Jefferson del 2026-12-26 y la publicación del 2026-12-28. QA ABET comprueba el 2026-12-28 que Neon principal está en Flyway 1.26 desde el 2026-12-26, con las seis tablas en 0 filas y los permisos de `abet_app` según `crear_rol_app.sql`.
+- **Último cambio**: la enmienda de la spec 028 para el hilo entre la coordinación del curso y la de la carrera (ABET-23, entrega 4), con US-400 a US-405, FR-391 a FR-402 y V1_27 descrita y no escrita. Es solo documentación y espera la aprobación con la fusión de su PR (T1004). Las entregas 1 y 2 siguen publicadas en 0.24.0.
 - **En curso**: seguimiento de Production. La clave y el remitente de Resend están configurados. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. Neon develop está en V1_26 desde el 2026-12-24 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: verificar en Production la entrega del correo con el código de ingreso, el chat con mensajes y los 5xx del borde sin registro. El alcance de las comprobaciones de la publicación consta en [audit.md](specs/028-avisos-y-mensajes/audit.md#publicación-de-la-versión-0240).
+- **Siguiente paso**: aprobar la enmienda de ABET-23 (T1004) y después empezar por T1005 y T1006. Además, verificar en Production la entrega del correo con el código de ingreso, el chat con mensajes y los 5xx del borde sin registro. El alcance de las comprobaciones de la publicación consta en [audit.md](specs/028-avisos-y-mensajes/audit.md#publicación-de-la-versión-0240).
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 registra la publicación de v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo.
 - **Repos relacionados**: el Front publica 0.24.0 el 2026-12-28 a las 19:48 (Lima), con el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) en `8545f48` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 09:01 (Lima) · docs/028-ABET-23-chat-con-la-carrera · Enmienda de la spec 028 para el hilo con la carrera (ABET-23)
+- Quién: QA ABET, por encargo del Gerente ABET, sin subagentes. La revisión de la enmienda es del mismo autor y no es independiente.
+- Qué cambió: `spec.md`, `plan.md`, `tasks.md` y `revision-historias.md` de la 028 suman la entrega 4, con 6 `.feature` de `@corte4` (45 escenarios). `mensajes.spec.md` suma BR-MENSAJES-10 a BR-MENSAJES-13 como propuesta. `pantalla_mensajes.feature` cambia un paso de un escenario de Vitest. `specs/README.md` y `CHANGELOG.md` la nombran.
+- Por qué: alcance de ABET-23, que decide el Gerente ABET el 2026-12-29. Reemplaza «la coordinación de la carrera no es parte» de AD-505 solo para ese hilo.
+- Lo que debe hacer, cómo se probó: `uv run --frozen --no-build pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` da 1034 aprobadas. pytest-bdd lee además los 6 archivos nuevos, con una historia por escenario, sus Ejemplos completos y su título en `spec.md`. `bash scripts/preflight.sh` termina sin fallas.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only origin/develop` no trae `app/`, `db/` ni `tests/`. Ningún título nuevo repite uno de otra spec. No se tocó ninguna base.
+- Correcciones: el hilo va en claves aparte de las rutas 34 y 39, porque el Front 0.24.0 rechaza la lista entera ante un `lado` que no conoce. La ayuda de la lista vacía de ABET-22 no estaba en la spec y ya consta en R28-015.
+- Cómo se reporta: PR a `develop` con ABET-23 en el título, `CHANGELOG.md` y «Enmienda del 2026-12-29» de `revision-historias.md`.
+- Pendiente y siguiente paso: T1004, la aprobación. Los 6 `.feature` se registran en la lectura de Gherkin con T1005, porque `tests/` queda fuera de este encargo. La compatibilidad con el Back y el Front 0.24.0 sale de leer el código y la prueban T1006, T1012 y T1013.
 
 ### 2026-12-28 20:08 (Lima) · docs/publicacion-0.24.0 · Registra la publicación de la spec 028
 - Quién: Backend ABET, por encargo del Gerente ABET, con la evidencia de QA ABET.
