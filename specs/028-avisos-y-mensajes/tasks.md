@@ -89,15 +89,15 @@ Ninguna tarea de código empieza antes de T1004.
 
 ### Front
 
-- [ ] T1010 [Front] Sección 27 del contrato con las dos claves y `carrera`, y en `design-system/abet-ulima/pages/mensajes.md` la fila del hilo, su cabecera, el lado sin «Usted» y la lista vacía, con `ui-con-nombre` y `ui-ux-pro-max` [US-402] [US-403]
-- [ ] T1011 [Front] P15 con los hilos, la entrada del menú para la carrera y los textos, con las pruebas de Vitest primero. Incluye el escenario «Una cuenta sin conversaciones posibles no ve la entrada del menú», que pasa a una cuenta COORDINADOR sin filas, y que P3, P4 y P7 no cambian [US-402]
-- [ ] T1012 [Front] La campana con las dos claves, y la línea del hilo en el panel y en P13, con el conteo viejo, la falla de la ruta 39 y un Back sin las claves (SC-191) [US-403]
+- [x] T1010 [Front] Sección 27 del contrato con las dos claves y `carrera`, y en `design-system/abet-ulima/pages/mensajes.md` la fila del hilo, su cabecera, el lado sin «Usted» y la lista vacía, con `ui-con-nombre` y `ui-ux-pro-max` [US-402] [US-403] · 2026-12-29 · sección 27.9 de `docs/03-api/contrato.md` y sección 13 de `pages/mensajes.md`, cotejadas por QA ABET con las respuestas de la API
+- [x] T1011 [Front] P15 con los hilos, la entrada del menú para la carrera y los textos, con las pruebas de Vitest primero. Incluye el escenario «Una cuenta sin conversaciones posibles no ve la entrada del menú», que pasa a una cuenta COORDINADOR sin filas, y que P3, P4 y P7 no cambian [US-402] · 2026-12-29 · `tests/spec028` del Front `c9e6c54` pasa 324 pruebas, con los 8 escenarios de Vitest de US-402
+- [x] T1012 [Front] La campana con las dos claves, y la línea del hilo en el panel y en P13, con el conteo viejo, la falla de la ruta 39 y un Back sin las claves (SC-191) [US-403] · 2026-12-29 · la misma corrida, con el escenario de Vitest de US-403, y `HUMO_028_CARRERA=back-viejo` con 4 aprobadas (SC-191)
 
 ### Humo y cierre
 
-- [ ] T1013 [QA] Humo con Playwright en el Front a 375 y 1100 px, con dos sesiones, coordinación del curso y de la carrera, una tercera de docente que no ve nada nuevo, y una pasada del Front 0.24.0 con el Back nuevo [US-400..US-405]
+- [x] T1013 [QA] Humo con Playwright en el Front a 375 y 1100 px, con dos sesiones, coordinación del curso y de la carrera, una tercera de docente que no ve nada nuevo, y una pasada del Front 0.24.0 con el Back nuevo [US-400..US-405] · 2026-12-29 · `e2e/humo_028_carrera.spec.ts` del Front `c9e6c54`, 10 aprobadas, y 4 con el Front 0.24.0
 - [ ] T1014 [QA] Medida en develop de las rutas 34 y 39 con una cuenta de carrera y con una de docente, contra el tope de `plan.md` [US-400] [US-403]
-- [ ] T1015 [QA] `audit.md` de la entrega 4, con los 6 `.feature`, y Verification de BR-MENSAJES-10 a BR-MENSAJES-13 [US-400..US-405]
+- [x] T1015 [QA] `audit.md` de la entrega 4, con los 6 `.feature`, y Verification de BR-MENSAJES-10 a BR-MENSAJES-13 [US-400..US-405] · 2026-12-29 · auditoría de la entrega 4 en `audit.md` y Verification de `mensajes.spec.md`
 - [ ] T1016 [Jefferson] Permiso para V1_27 en Neon desde el Windows y pedido de publicar la entrega 4 (SC-192)
 
 ## Después

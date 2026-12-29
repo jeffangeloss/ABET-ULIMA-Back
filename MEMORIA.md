@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-29.
 - **Rama de trabajo**: `feat/028-ABET-23-hilo-con-la-carrera`, desde `origin/develop` en `d2ad708` (PR #242).
 - **Versión publicada**: Back 0.24.0 en Production desde el 2026-12-28 a las 19:48 (Lima), con el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) en `76d7bed` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0). Incluye las dos entregas de la spec 028. La conversación sale sin la consulta por reloj (J-222).
-- **Último cambio**: `cumplimiento.md` suma las cuatro reglas del hilo con la carrera (ABET-23).
+- **Último cambio**: auditoría de la entrega 4 de la spec 028, con T1010 a T1013 y T1015 cerradas (ABET-23).
 - **En curso**: seguimiento de Production. La clave y el remitente de Resend están configurados. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. Neon develop está en V1_26 desde el 2026-12-24 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: QA ABET sube la auditoría de la entrega 4 y confirma el check `pruebas` del PR #242.
+- **Siguiente paso**: el Gerente ABET decide la fusión de los PR Back #242 y Front #225. Después, V1_27 en Neon desde el Windows con el permiso de Jefferson (T1016), antes del Back nuevo, y la medida de T1014.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 registra la publicación de v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo.
 - **Repos relacionados**: el Front publica 0.24.0 el 2026-12-28 a las 19:48 (Lima), con el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) en `8545f48` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 15:09 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Auditoría de la entrega 4 de la spec 028 (ABET-23, T1015)
+- Quién: QA ABET, por encargo del Gerente ABET. OpenCode, con `deepseek-v4.1-flash-free`, hace la segunda lectura del diff del Back sin ejecutar nada. QA ABET repite el riesgo de `correr_pruebas.sh` y prueba con la API el caso sin escenario que esa lectura señala.
+- Qué cambió: `audit.md` suma la entrega 4, `mensajes.spec.md` suma la Verification de BR-MENSAJES-10 a BR-MENSAJES-13 y actualiza el estado de la enmienda, y `tasks.md` cierra T1010 a T1013 y T1015.
+- Por qué: US-400 a US-405, T1013 y T1015.
+- Lo que debe hacer, cómo se probó: los 45 escenarios pasan, 35 en pytest-bdd, 9 en Vitest y 1 en Playwright. Son 124 pruebas del Back, 324 de `tests/spec028` del Front y 10 del humo a 375 y 1100 px. El detalle está en `audit.md`.
+- Lo que no debe hacer, cómo se probó: el docente recibe las mismas respuestas con hilo y sin él, y las cuentas ajenas, el mismo 403. El Front 0.24.0 con el Back nuevo y el Front nuevo con el Back 0.24.0 pasan 4 pruebas cada uno.
+- Correcciones: ninguna en el código. Quedan abiertos D-3 y D-4, los dos de gravedad baja.
+- Cómo se reporta: PR #242, `audit.md` e informe al Gerente ABET.
+- Pendiente y siguiente paso: T1014 espera la medida en Neon y T1016, el permiso de Jefferson. El humo con cuentas reales queda para Jefferson.
 
 ### 2026-12-29 15:09 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · `cumplimiento.md` con las reglas del hilo con la carrera (ABET-23)
 - Quién: QA ABET, por encargo del Gerente ABET.
