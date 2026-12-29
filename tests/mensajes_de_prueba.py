@@ -93,7 +93,7 @@ def lista(api: Any, cuenta: str, **pedido: Any) -> list[dict[str, Any]]:
     respuesta = api.sesion(cuenta).get("/api/conversaciones", params=pedido)
     assert respuesta.status_code == 200 and respuesta.headers["cache-control"] == "no-store", respuesta.text
     cuerpo = respuesta.json()
-    assert set(cuerpo) == {"conversaciones"}
+    assert set(cuerpo) == {"conversaciones", "con_la_carrera"}
     return cuerpo["conversaciones"]  # type: ignore[no-any-return]
 
 
