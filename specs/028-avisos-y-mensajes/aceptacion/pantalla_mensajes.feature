@@ -53,7 +53,7 @@ Característica: La pantalla «Mensajes»
 
   @spec028 @corte2 @US-394 @delegado_a_vitest
   Escenario: Una cuenta sin conversaciones posibles no ve la entrada del menú
-    Dado la sesión de direccion.amb sin secciones propias ni cursos que coordine
+    Dado la sesión de una cuenta COORDINADOR sin filas de alcance ni secciones propias
     Cuando carga el menú
     Entonces no trae «Mensajes»
     Y al escribir la dirección de «Mensajes» llega a su pantalla de llegada

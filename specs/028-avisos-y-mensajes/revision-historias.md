@@ -190,3 +190,45 @@ Jefferson aprueba la spec el 2026-12-24 («Sí, tal como está»), con la maquet
 | D-132 | Cerrada, «La carrera una sola para todos». La fija la coordinación de la carrera, y la del curso la ve sin cambiarla |
 
 Las respuestas a D-131 y D-132 son de Jefferson, del 2026-12-24, en el chat del Gerente ABET. La de D-132 cambia US-389, FR-354, FR-356, FR-358, FR-361, FR-362, FR-371 y AD-498, los textos R28-005 a R28-007, R28-013, R28-014, R28-025 y R28-026, y los escenarios que nombran la fecha. Los identificadores de la spec no chocan con los de la enmienda de ABET-15 y ABET-20, que empiezan en US-399, FR-388, AD-510 y T996.
+
+## Enmienda del 2026-12-29 (ABET-23), el hilo con la carrera
+
+La hace QA ABET, autor de la enmienda, sobre `develop` del Back en `d2ad708` y del Front en `740914f`. Aplica las tres lentes y la crítica de arquitectura, y **no es una revisión independiente**. El Gerente ABET pide otra antes de fusionar si la necesita.
+
+### Candidatas
+
+| Candidata | Necesidad | Solapamiento y tamaño | Verificabilidad | Resultado |
+| --- | --- | --- | --- | --- |
+| C-01, leer el hilo | Puntos 1 a 3 del alcance | Separada de US-392, que no cambia | `acceso.conversacion`, `coordinacion_alcance` y `plan_estudios` con cuentas inventadas | SOBREVIVE, US-400 |
+| C-02, escribir | Punto 5 | Reusa la ruta 41 | Los mismos casos de US-393 | SOBREVIVE, US-401 |
+| C-03, P15 y el menú | Puntos 3, 6, 7 y 10 | Una pantalla que ya existe | Vitest y humo | SOBREVIVE, US-402 |
+| C-04, la lista vacía | Punto 10 | Tres textos de P15 | Vitest | FUSIONAR con C-03 |
+| C-05, la campana | Punto 7 | Reusa la ruta 34 | Rutas 34 y 42 | SOBREVIVE, US-403 |
+| C-06, herencia y dos papeles | Puntos 3 y 4 | Un solo tema, de qué lado está cada cuenta | Filas de alcance cambiadas en la prueba | SOBREVIVE, US-404 |
+| C-07, el docente no deduce el hilo | Punto 9 | Transversal | Dos mundos iguales comparados | SOBREVIVE, US-405 |
+| C-08, respaldo, registro y Q30 | AGENTS.md, reglas 6 y 7 | Sin tablas nuevas es una sola prueba | 42501, respaldo y siembra | FUSIONAR con C-07 |
+| C-09, abrir el hilo desde P7 | Ninguna, el punto 7 lo excluye | Repite P15 | No aplica | REFUTADA |
+
+### Crítica de arquitectura
+
+| Decisión | Veredicto | Razón | Alternativa |
+| --- | --- | --- | --- |
+| AD-513, las tablas de V1_26 con una carrera | SE_SOSTIENE | El cupo, la clave y el respaldo sin datos valen sin código nuevo | Tres tablas aparte, opción B de `plan.md` |
+| Sumar el hilo a `conversaciones` y a `sin_leer` | CAMBIAR | El Front publicado rechaza un `lado` desconocido y mostraría un número sin explicación | Claves aparte, AD-515 |
+| Mostrar «Usted» en el lado propio | CAMBIAR | Varias cuentas comparten el lado de la carrera | El nombre del lado, AD-518 |
+| J-230, 403 a las dos si el curso sale del plan | DUDOSA | El alcance no lo dice, y las dos pierden de vista un texto propio | Lectura sin escritura para la coordinación del curso |
+
+### Contradicciones con el texto vigente
+
+| Texto | Cómo queda |
+| --- | --- |
+| AD-505, «La coordinación de la carrera no es parte» | Vale para las conversaciones con los docentes. AD-514 trae la regla del hilo |
+| FR-383 y «Una cuenta sin conversaciones posibles no ve la entrada del menú», que usa a direccion.amb | El escenario pasa a una cuenta COORDINADOR sin filas y conserva su título. T1011 cambia su prueba |
+| R28-042, «Usted» | No se usa en el hilo |
+| R28-015 sin la ayuda de ABET-22 | La spec la escribe, con R28-051 y R28-052 |
+| «El Director que dicta una sección lee solo su propia conversación» | No cambia. Habla de `conversaciones`, y el hilo va en otra clave |
+
+### Lo que no se comprobó
+
+- La compatibilidad de V1_27 con el Back 0.24.0 y la del Front 0.24.0 con las claves nuevas salen de leer el código. Las prueban T1006, T1012 y T1013.
+- El costo de la ruta 39 para una carrera con muchos cursos (T1014).

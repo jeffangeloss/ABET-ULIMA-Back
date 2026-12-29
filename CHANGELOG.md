@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Añadido
+
+- La enmienda de la spec 028 para el hilo entre la coordinación del curso y la de la carrera (ABET-23), con US-400 a US-405, sus 6 archivos de escenarios, la migración V1_27 descrita y las tareas T1003 a T1016. Es solo documentación y espera su aprobación.
+
 ## [0.24.0] - 2026-12-26
 
 Esta versión suma los avisos y los mensajes. La coordinación de la carrera fija una fecha límite para el registro, y la coordinación del curso envía recordatorios a sus docentes, que los ven en una campana con su contador. La coordinación del curso y cada docente conversan por mensajes de solo texto. Quien tiene una cuenta autorizada puede ingresar con un código que llega por correo, y la coordinación con más de un curso filtra «Resumen del curso» y «Histórico por profesor» por curso.
