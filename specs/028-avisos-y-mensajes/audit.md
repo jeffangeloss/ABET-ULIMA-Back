@@ -144,7 +144,7 @@ La auditoría las anota sin resolverlas. El Gerente ABET cierra la primera el 20
 
 ## No verificado
 
-- Neon real: V1_25 no está aplicada (T976 es de Jefferson) y ningún humo corre contra Neon, Preview ni Production.
+- Los humos de esta corrida del 2026-12-24 usan la base desechable. Para el estado de V1_25 en Neon principal y las comprobaciones de Production, ver «Publicación de la versión 0.24.0».
 - Contraseñas de cuentas reales: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - Safari y Firefox: el humo corre solo en Chromium.
 - La corrección de D-1 está probada sobre `3d12c59`. El humo no se repite sobre `2761695`, la fusión del PR #210 en `develop`, cuyo árbol es idéntico al de `3d12c59`.
@@ -156,7 +156,7 @@ La auditoría las anota sin resolverlas. El Gerente ABET cierra la primera el 20
 
 # Auditoría de las historias de la entrega 2 de la spec 028, «Avisos y mensajes»
 
-Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 42 y `conversaciones_sin_leer` de la ruta 34) con su prueba y su resultado. Los siete `.feature` contienen 86 escenarios: 52 con pasos de pytest-bdd en el Back, 33 delegados a Vitest en el Front y 1 de `@playwright`. Desde la decisión sobre J-222 son 84, con 31 delegados a Vitest (ver «Decisión sobre la consulta por reloj»). La revisión es de QA ABET (ABET-18) sobre el Back `f653881` (PR #229, `pruebas` en verde) y el Front `77cb856` (PR #212, `pruebas` en verde), más el guion de humo `e2e/humo_028_mensajes.spec.ts` del Front. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
+Este apartado cruza cada escenario de la entrega 2 (US-392 a US-398, rutas 39 a 42 y `conversaciones_sin_leer` de la ruta 34) con su prueba y su resultado. Los siete `.feature` contienen 86 escenarios: 52 con pasos de pytest-bdd en el Back, 33 delegados a Vitest en el Front y 1 de `@playwright`. Desde la decisión sobre J-222 son 84, con 31 delegados a Vitest (ver «Decisión sobre la consulta por reloj»). La revisión es de QA ABET (ABET-18) sobre el Back `f653881` (PR #229, `pruebas` en verde) y el Front `77cb856` (PR #212, `pruebas` en verde), más el guion de humo `e2e/humo_028_mensajes.spec.ts` del Front. Jefferson pide publicar la entrega 2 el 2026-12-26 (SC-186). La entrega está en Production desde el 2026-12-28, con la versión 0.24.0.
 
 ## Corridas del 2026-12-24 (entrega 2)
 
@@ -341,10 +341,23 @@ Ninguna nueva. El humo confirma las reglas de `mensajes.spec.md`.
 
 ## No verificado
 
-- Neon real: V1_26 está aplicada en develop desde el 2026-12-24 y sus permisos se comprobaron allí, pero la rama principal no la tiene (T995), y el registro con una fila rechazada solo se leyó por configuración. Los permisos mínimos sí se probaron en el clúster desechable con `crear_rol_app.sql`, con el rol sin contraseña.
+- El registro de Neon con una fila rechazada solo se lee por configuración en develop. La prueba de los permisos mínimos usa el clúster desechable con `crear_rol_app.sql` y el rol sin contraseña. Para V1_26 y los permisos en la rama principal, ver «Publicación de la versión 0.24.0».
 - El efecto de muchas sesiones a la vez en la CPU de Vercel y en el cómputo de Neon, la tasa de CPU en espera en Production y su origen exacto en Vercel, la CPU del arranque en frío y del cierre de una instancia, los cargos de Vercel (la consulta responde 404), y el chat con mensajes en develop, porque el periodo vigente del preview es 2026-2 y las cuentas autorizadas son de 2026-1. La CPU de Vercel y el cómputo de Neon de la consulta cada 30 s con dos sesiones sí se midieron (ver «Medida en develop»).
 - Dos envíos que esperan un bloqueo a la vez con el orden de las confirmaciones forzado: lo prueban las pruebas del Back (T985), y el humo solo repite 25 envíos simultáneos de una cuenta.
 - El PR Front #214 en un navegador: su cambio lo prueba solo Vitest.
 - Safari y Firefox: el humo corre solo en Chromium.
 - Las cuentas reales y sus contraseñas: el humo usa cuentas inventadas de `--humo-025` y de `e2e/humo_028_siembra.sql`.
 - La estética del chat queda en la revisión de UX/UI ABET.
+
+## Publicación de la versión 0.24.0
+
+Jefferson autoriza la publicación el 2026-12-26 con «publica todo» (T976, T980 y T995) y confirma las claves el 2026-12-28. Las dos entregas de la spec 028 se publican el 2026-12-28 a las 19:48 (Lima) con estos commits de `main` y sus Releases.
+
+- Back `76d7bed53fb7ccfe181cf3b7917b2fbfc064f1f7`, [PR #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) y [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0).
+- Front `8545f4883af015ca7713cb9b46bb26b711b877b3`, [PR #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) y [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
+
+QA ABET comprueba el 2026-12-28 que Neon principal está en Flyway 1.26 desde el 2026-12-26, con V1_25 y V1_26 aplicadas antes del despliegue. Las seis tablas tienen 0 filas y los permisos de `abet_app` coinciden con `crear_rol_app.sql`. En Production están configuradas `RESEND_API_KEY` y `RESEND_FROM_EMAIL`.
+
+Las comprobaciones de la publicación registran 401 en las rutas nuevas sin cookie y 422 al solicitar un código de ingreso con cuerpo vacío. La pantalla de ingreso abre a 1440 y 390 px sin errores. Entre las 19:48 y las 20:05 (Lima) no se observan errores de ejecución.
+
+Quedan por verificar en Production la entrega del correo con el código, el chat con mensajes y los 5xx del borde sin registro.

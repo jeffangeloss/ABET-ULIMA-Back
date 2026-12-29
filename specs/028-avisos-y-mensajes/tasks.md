@@ -1,6 +1,6 @@
 # Tasks: Avisos y mensajes
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-24**: spec aprobada por Jefferson, con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223). Las tareas de código empiezan después de esa fusión.
+**Input**: spec.md, plan.md · **Estado al 2026-12-28**: las entregas 1 y 2 están en Production con la versión 0.24.0. Jefferson aprueba la spec el 2026-12-24 con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223), antes de que empiecen las tareas de código.
 
 `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[QA]` es la comprobación de QA ABET y `[Jefferson]` marca lo que solo él decide o autoriza. Cada tarea de código empieza con su prueba, vista fallar, y termina con lo que debe pasar y lo que no. Las tareas empiezan en T961.
 
@@ -37,13 +37,13 @@
 
 - [x] T974 [QA] Humo con Playwright a 375x812 y 1100 px, `humo_025.spec.ts` con la enmienda de SC-158, con fecha y recordatorio y sin ellos, y los permisos negativos de las rutas 34 a 38 en develop con cuentas inventadas [US-384..US-391] · 2026-12-24 · humo de la rama `test/028-humo-avisos` del Front, con D-1 corregido y comprobado sobre `3d12c59` (PR #210 del Front, fusionado en `2761695`). El humo prueba con la API real lo que la pantalla muestra (otra cuenta en la misma pestaña, 401, 409 y 500), y los 403 de las rutas 34 a 38 salen de las pruebas del Back, ver `audit.md`
 - [x] T975 [QA] `audit.md` de la entrega 1 y Verification de BR-AVISOS · 2026-12-24 · [PR #228 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/228)
-- [ ] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md`
+- [x] T976 [Jefferson] Permiso para V1_25 en Neon desde el Windows y para publicar en el orden de `plan.md` · 2026-12-26 · Jefferson autoriza con «publica todo». V1_25 queda aplicada antes del despliegue, con Flyway en 1.26 en la rama principal de Neon desde el 2026-12-26, según la comprobación de QA ABET del 2026-12-28. La entrega 1 se publica con v0.24.0 el 2026-12-28 a las 19:48 (Lima). Ver «Publicación de la versión 0.24.0» en `audit.md`.
 
 ## Entrega 2 · Mensajes (ABET-18)
 
 ### Contrato
 
-- [ ] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta
+- [x] T980 [Jefferson] Pedido de publicar la entrega 2 (SC-186). D-131 ya tiene su respuesta · 2026-12-26 · «publica todo» de Jefferson. La entrega 2 se publica el 2026-12-28 a las 19:48 (Lima) con la versión 0.24.0, en el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) y el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216).
 - [x] T981 [Back] `specs/features/mensajes/mensajes.spec.md` con BR-MENSAJES, el cambio fechado de BR-RESULTADOS-18 (J-224) los textos R28-015 a R28-023 y R28-028 a R28-030, y la segunda enmienda de FR-282 y SC-158 en la spec 025 [US-392..US-398] · 2026-12-24
 - [x] T982 [Front] Rutas 39 a 42 y el campo `conversaciones_sin_leer` de la 34 en el contrato, y en el sistema de diseño la página de P15, la conversación en P3, P4 y P7 con su único botón principal, y la tarjeta de P13 [US-394..US-396] · Hecha el 2026-12-24: la sección 27 del contrato (`docs/03-api/contrato.md`) y `design-system/abet-ulima/pages/mensajes.md` están en `develop` del Front, comprobado el 2026-12-26 en `9271431`
 
@@ -68,7 +68,7 @@
 - [x] T988 [QA] Humo con dos sesiones, coordinación y docente, y los permisos negativos de las rutas 39 a 42, con el Director y otra coordinación incluidos, la conversación en P4 y en P7 a 375 y 1100 px, y `humo_025.spec.ts` con la tarjeta «Mensajes nuevos» [US-392..US-398] · 2026-12-24 · humo de `e2e/humo_028_mensajes.spec.ts` en el Front (12 aprobadas con el Back `f653881` y el Front `77cb856`), `humo_028.spec.ts` (31) y `humo_025.spec.ts` (22) completos y el Back sin mensajes (6). Hallazgo D-1 en `audit.md`
 - [x] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222) · Parte local hecha el 2026-12-24 (ver «Costo» en `audit.md`): queda abierta la medida en `develop` con Neon y la comprobación de los planes de las cuentas, que necesitan V1_26 en Neon (T995). Si la medida en Neon no cabe, queda como opción la variante de `PAREJAS` que filtra los cursos de la cuenta con `ANY (ARRAY(...))`, descrita en «Costo», que hoy cuesta un 4 % del presupuesto · V1_25 y V1_26 en develop el 2026-12-24, con sus permisos comprobados. La medida en develop no se pudo hacer: las rutas 34, 39 y 40 exigen sesión y no hay una contraseña de cuenta inventada sin escribir una nueva. Calculado, no medido: 54,5 CU-h contra 60. Plan de Neon `free_v3` y de Vercel `hobby`; el uso de Vercel no se leyó (ver «Neon develop» en `audit.md`). Medida hecha el 2026-12-24 con las cuentas 40 y 22 (autorizadas en el ítem 22): CPU de Vercel de 29,4 ms (ruta 34) y 27,6 ms (ruta 39) en caliente, y 132,8 ms de media en la ruta 40 con la consulta cada 30 s (unos 250 ms la primera de cada ronda), contra 35 ms. Conclusión, no cabe, y con la regla de SC-184 el Gerente ABET decide que la conversación sale sin la consulta por reloj (J-222), que se quita con T1002. Cerrada el 2026-12-24. Sin hacer, por el periodo 2026-2 del preview, la prueba del chat con mensajes, que necesita cuentas con coordinación y docente en 2026-2 en develop (ver «Medida en develop» en `audit.md`)
 - [x] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES · 2026-12-24 · `audit.md` de la entrega 2 y Verification de BR-MENSAJES, en el PR #229
-- [ ] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar · Develop hecho el 2026-12-24 con `migrar_028.sh` (autorizado en el ítem 22); queda abierta la parte de publicar y la rama principal
+- [x] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar · Develop hecho el 2026-12-24 con `migrar_028.sh` (autorizado en el ítem 22). Jefferson autoriza la publicación el 2026-12-26 con «publica todo». La rama principal de Neon está en Flyway 1.26 desde el 2026-12-26. QA ABET comprueba el 2026-12-28 que las seis tablas tienen 0 filas y que los permisos de `abet_app` coinciden con `crear_rol_app.sql`. La versión 0.24.0 se publica el 2026-12-28 a las 19:48 (Lima).
 
 ## Después
 
