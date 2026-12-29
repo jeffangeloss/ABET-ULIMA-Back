@@ -448,7 +448,7 @@ Textos de la entrega 2, que entran antes de su código (T981, 2026-12-24). T982 
 
 | ID | Archivo y línea | Texto actual | Texto nuevo | Respaldo | Pruebas |
 | --- | --- | --- | --- | --- | --- |
-| R28-015 | `ABET-ULIMA-Front/src/pantallas/Mensajes.tsx` y el menú. P15 y menú | (texto nuevo, sin texto actual) | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.» | US-394 | `pantalla_mensajes.feature` |
+| R28-015 | `ABET-ULIMA-Front/src/pantallas/Mensajes.tsx` y el menú. P15 y menú | (texto nuevo, sin texto actual) | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.» Debajo va la ayuda «Cuando su curso tenga coordinación, podrá escribirle desde aquí.» para el docente y «Aquí aparece cada docente que dicta una sección de sus cursos y tiene su cuenta activa. Las secciones que dicta usted no abren una conversación.» para la coordinación del curso con un Back sin la clave `con_la_carrera`. | US-394 | `pantalla_mensajes.feature` |
 | R28-016 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente), el panel y `pantallas/MiSiguientePaso.tsx`. Contraparte | (texto nuevo, sin texto actual) | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» | US-394, US-396 y J-224 | `pantalla_mensajes.feature` |
 | R28-017 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Aviso fijo del campo | (texto nuevo, sin texto actual) | «No escriba nombres, códigos ni notas de estudiantes.» | US-394 y D-131 | `pantalla_mensajes.feature` |
 | R28-018 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Cabecera de la conversación | (texto nuevo, sin texto actual) | «La lee la coordinación del curso, también si cambia la persona.» | US-397 y J-223 | `cambio_de_personas.feature` |
@@ -469,3 +469,16 @@ Textos de la entrega 2, que entran antes de su código (T981, 2026-12-24). T982 
 | R28-042 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, nombre del propio lado | (texto nuevo, sin texto actual) | «Usted» | US-394 | Vitest de T993, sin escenario propio |
 | R28-043 | `ABET-ULIMA-Front/src/` (la conversación, un solo componente). Conversación, falla de la ruta 40 | (texto nuevo, sin texto actual) | «No pudimos cargar los mensajes.» y, solo si falla al abrir o en «Ver mensajes anteriores», «Volver a cargar los mensajes» | US-394 y US-395 | `consulta_periodica.feature` |
 | R28-044 | `ABET-ULIMA-Front/src/pantallas/Mensajes.tsx`. P15, falla de la ruta 39 | (texto nuevo, sin texto actual) | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» | US-394 | Vitest de T993, sin escenario propio |
+
+## Spec 028 · Textos de la entrega 4 (ABET-23)
+
+| ID | Lugar | Texto |
+| --- | --- | --- |
+| R28-045 | Entrega 4. Contraparte del hilo con la carrera | «Coordinación de la carrera {nombre}» para la coordinación del curso y «Coordinación del curso {codigo}» para la de la carrera |
+| R28-046 | Entrega 4. Cabecera del hilo, en lugar de R28-018 | «Leen y escriben aquí todas las cuentas que coordinan el curso {codigo} o la carrera {nombre}, también si cambian las personas.» |
+| R28-047 | Entrega 4. P15, segunda línea de la fila del hilo | «Curso {codigo}» para la coordinación del curso y «Carrera {nombre}» para la de la carrera |
+| R28-048 | Entrega 4. Panel y P13, línea por hilo sin leer | «Coordinación de la carrera {nombre}, curso {codigo}, {n} mensajes sin leer» y «Coordinación del curso {codigo}, carrera {nombre}, {n} mensajes sin leer», con «1 mensaje sin leer» en singular |
+| R28-049 | Entrega 4. Lado de cada mensaje del hilo, en lugar de R28-042 | Los dos nombres de R28-045, también para el lado propio |
+| R28-050 | Entrega 4. 409 de la ruta 41 | «La carrera no tiene otra coordinación activa.» |
+| R28-051 | Entrega 4. Lista vacía de quien coordina una carrera y ningún curso | «Aquí aparece la coordinación de cada curso del plan de su carrera, cuando es una cuenta activa distinta de la suya.» |
+| R28-052 | Entrega 4. Lista vacía de quien coordina un curso, también si coordina una carrera | «Aquí aparecen los docentes con cuenta activa que dictan una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.» |

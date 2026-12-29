@@ -77,8 +77,8 @@ Ninguna tarea de código empieza antes de T1004.
 ### Spec y contrato
 
 - [x] T1003 [QA] Enmienda de `spec.md`, `plan.md`, este archivo, `revision-historias.md`, `mensajes.spec.md` y los 6 `.feature` de `@corte4` [US-400..US-405] · 2026-12-29
-- [ ] T1004 [Jefferson] Aprobación de la enmienda, con la fusión de su PR hacia `develop`. J-228 a J-230 rigen con el valor propuesto
-- [ ] T1005 [Back] Registrar los 6 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con `corte4` y las historias US-400 a US-405, R28-045 a R28-052 y la ayuda de R28-015 en `specs/020-textos-sin-ia/textos.md`, y la clave nueva de la ruta 34 en `specs/features/avisos/avisos.spec.md` [US-400..US-405]
+- [x] T1004 [Gerente ABET] El Gerente ABET aprueba la enmienda el 2026-12-29 con el permiso general de Jefferson, quien pide la función ese día. J-228 a J-230 rigen con el valor propuesto.
+- [x] T1005 [Back] Registrar los 6 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con `corte4` y las historias US-400 a US-405, R28-045 a R28-052 y la ayuda de R28-015 en `specs/020-textos-sin-ia/textos.md`, y la clave nueva de la ruta 34 en `specs/features/avisos/avisos.spec.md` [US-400..US-405]
 
 ### Base y Back
 

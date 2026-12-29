@@ -220,7 +220,7 @@ Aprobados con la spec el 2026-12-24, salvo R28-045 a R28-052, que son de la enmi
 | R28-049 | Entrega 4. Lado de cada mensaje del hilo, en lugar de R28-042 | Los dos nombres de R28-045, también para el lado propio |
 | R28-050 | Entrega 4. 409 de la ruta 41 | «La carrera no tiene otra coordinación activa.» |
 | R28-051 | Entrega 4. Lista vacía de quien coordina una carrera y ningún curso | «Aquí aparece la coordinación de cada curso del plan de su carrera, cuando es una cuenta activa distinta de la suya.» |
-| R28-052 | Entrega 4. Lista vacía de quien coordina un curso, también si coordina una carrera | «Aquí aparecen cada docente con cuenta activa que dicta una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.» |
+| R28-052 | Entrega 4. Lista vacía de quien coordina un curso, también si coordina una carrera | «Aquí aparecen los docentes con cuenta activa que dictan una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.» |
 
 P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
 

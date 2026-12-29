@@ -6,7 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Añadido
 
-- La enmienda de la spec 028 para el hilo entre la coordinación del curso y la de la carrera (ABET-23), con US-400 a US-405, sus 6 archivos de escenarios, la migración V1_27 descrita y las tareas T1003 a T1016. Es solo documentación y espera su aprobación.
+- La enmienda de la spec 028 para el hilo entre la coordinación del curso y la de la carrera (ABET-23), con US-400 a US-405, sus 6 archivos de escenarios, la migración V1_27 descrita y las tareas T1003 a T1016. El Gerente ABET aprueba la enmienda el 2026-12-29. El contrato registra los textos de P15 y el conteo de hilos en la ruta 34.
 
 ## [0.24.0] - 2026-12-26
 
