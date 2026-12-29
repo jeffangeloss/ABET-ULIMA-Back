@@ -29,6 +29,7 @@ from app import permisos, sesion
 from app.configuracion import FORMA_INESPERADA, PERIODO, PERIODO_MAL_FORMADO, REGISTRO, ajustes_de, conexion, error
 from app.rutas.analisis_curso import _consulta
 from app.rutas.mejora import CON_CONTROL, SOLO_LECTURA, Rechazo, _cuerpo_json, normalizar
+from app.rutas.tablero import _CARRERA, _CARRERA_MAL_FORMADA
 
 router = APIRouter(dependencies=[Depends(sesion.usuario_actual)])
 
@@ -37,12 +38,13 @@ CON_CODIGOS = "El mensaje no puede llevar códigos ni correos. Escríbalo sin da
 CLAVE_USADA = "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez."
 PERIODO_CERRADO = "La conversación es de un periodo anterior y solo se puede leer."
 SIN_DOCENTE = "El docente ya no dicta este curso en el periodo."
+SIN_CARRERA = "La carrera no tiene otra coordinación activa."
 SIN_COORDINACION = "El curso no tiene coordinación en este periodo."
 CUPO_AGOTADO = "Envió muchos mensajes seguidos. Espere un minuto."
 # El motivo que va al registro en lugar del texto de cada rechazo de la ruta 41.
 MOTIVOS = {permisos.CONVERSACION_AJENA: "SIN_ACCESO", FORMA_INESPERADA: "FORMA", LARGO: "LARGO", CON_CONTROL: "CARACTER",
            CON_CODIGOS: "CODIGO_O_CORREO", CLAVE_USADA: "CLAVE_USADA", PERIODO_CERRADO: "PERIODO_CERRADO", SIN_DOCENTE: "SIN_DOCENTE",
-           SIN_COORDINACION: "SIN_COORDINACION", CUPO_AGOTADO: "CUPO"}
+           SIN_COORDINACION: "SIN_COORDINACION", SIN_CARRERA: "SIN_COORDINACION", CUPO_AGOTADO: "CUPO"}
 TOPE_DE_CARACTERES = 1000
 MENSAJES_POR_MINUTO = 10
 MENSAJES_POR_PAGINA = 50
@@ -57,12 +59,13 @@ _POSITIVO = re.compile(r"0*([1-9][0-9]*)")
 _MAYOR_IDENTIFICADOR = 2**31 - 1
 
 # Los sin leer de una conversación: los del otro lado, después del último leído y, para la coordinación, desde su asignación (FR-379).
-_SIN_LEER = """
-SELECT count(*) FROM acceso.mensaje m
+_MENSAJES_SIN_LEER = """
+FROM acceso.mensaje m
 WHERE m.conversacion_id = p.conversacion_id AND m.lado <> p.lado AND (p.asignado_en IS NULL OR m.enviado_en >= p.asignado_en)
   AND m.mensaje_id > coalesce((SELECT l.hasta_mensaje_id FROM acceso.conversacion_lectura l
                                WHERE l.conversacion_id = p.conversacion_id AND l.usuario_id = %(usuario)s), 0)
 """
+_SIN_LEER = f"SELECT count(*) {_MENSAJES_SIN_LEER}"
 # Un docente sin coordinación conserva solo la conversación que ya existe.
 _LISTA = f"""
 SELECT * FROM (
@@ -73,6 +76,17 @@ SELECT * FROM (
     JOIN acceso.usuario_autorizado u ON u.usuario_id = p.profesor_id) l
 WHERE l.con_coordinacion OR l.ultimo_en IS NOT NULL
 ORDER BY l.asignatura, {permisos.orden_de_seccion("l.secciones[1]")} NULLS LAST, l.profesor_id
+"""
+_LISTA_CARRERA = f"""
+SELECT p.*, ({_SIN_LEER}) AS sin_leer,
+       (SELECT m.enviado_en FROM acceso.mensaje m WHERE m.conversacion_id = p.conversacion_id
+        ORDER BY m.mensaje_id DESC LIMIT 1) AS ultimo_en
+FROM ({permisos.HILOS_CON_LA_CARRERA}) p
+ORDER BY p.asignatura, p.carrera
+"""
+_HILOS_SIN_LEER = f"""
+SELECT count(*) FROM ({permisos.HILOS_CON_LA_CARRERA}) p
+WHERE EXISTS (SELECT 1 {_MENSAJES_SIN_LEER})
 """
 _QUEDAN = f"""
 SELECT ({_SIN_LEER}) FROM (SELECT %(conversacion)s::integer AS conversacion_id, %(lado)s::text AS lado,
@@ -104,6 +118,21 @@ JOIN abet.periodo pe   ON pe.periodo_id = c.periodo_id
 JOIN abet.asignatura a ON a.asignatura_id = c.asignatura_id
 WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.profesor_id = %(docente)s
 """
+_ABRIR_CON_LA_CARRERA = """
+INSERT INTO acceso.conversacion (periodo_id, asignatura_id, carrera_id)
+SELECT pe.periodo_id, a.asignatura_id, c.carrera_id
+FROM abet.periodo pe, abet.asignatura a, abet.carrera c
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.codigo = %(carrera)s
+ON CONFLICT DO NOTHING
+"""
+_LA_CONVERSACION_CON_LA_CARRERA = """
+SELECT h.conversacion_id
+FROM acceso.conversacion h
+JOIN abet.periodo pe USING (periodo_id)
+JOIN abet.asignatura a USING (asignatura_id)
+JOIN abet.carrera c USING (carrera_id)
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.codigo = %(carrera)s
+"""
 _YA_ENVIADO = """
 SELECT mensaje_id, lado, texto, enviado_en, conversacion_id FROM acceso.mensaje WHERE autor_id = %s AND clave_envio = %s::uuid
 """
@@ -127,8 +156,27 @@ def _positivo(valor: str | None) -> int | None:
     return int(cifras[1][:18])
 
 
-def _parte(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, profesor: int | None) -> permisos.Parte:
-    parte = permisos.parte_de_la_conversacion(abierta, usuario_id, periodo, asignatura, profesor)
+def _contraparte(profesor: str | None, carrera: str | None) -> int | str | None:
+    if carrera is None:
+        return _positivo(profesor)
+    if profesor is not None:
+        raise Rechazo(422, FORMA_INESPERADA)
+    if not _CARRERA.fullmatch(carrera):
+        raise Rechazo(422, _CARRERA_MAL_FORMADA)
+    return carrera
+
+
+def _exigir_coordinacion(usuario: sesion.Usuario, carrera: str | None) -> None:
+    if carrera is not None and usuario.rol != "COORDINADOR":
+        raise Rechazo(403, permisos.CONVERSACION_AJENA)
+
+
+def _parte(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str,
+           contraparte: int | str | None) -> permisos.Parte | permisos.ParteDelHilo:
+    if isinstance(contraparte, str):
+        parte = permisos.parte_del_hilo_con_la_carrera(abierta, usuario_id, periodo, asignatura, contraparte)
+    else:
+        parte = permisos.parte_de_la_conversacion(abierta, usuario_id, periodo, asignatura, contraparte)
     if parte is None:
         raise Rechazo(403, permisos.CONVERSACION_AJENA)
     return parte
@@ -142,6 +190,23 @@ def conversaciones(abierta: psycopg.Connection[Any], usuario_id: int, periodo: s
     """Las conversaciones de la cuenta en el periodo, en una sola consulta y con el orden del contrato."""
     with abierta.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(_LISTA, {"usuario": usuario_id, "periodo": periodo, "asignatura": None}).fetchall()
+
+
+def hilos_con_la_carrera(abierta: psycopg.Connection[Any], usuario: sesion.Usuario, periodo: str) -> list[dict[str, Any]]:
+    if usuario.rol != "COORDINADOR":
+        return []
+    parametros = {"usuario": usuario.usuario_id, "periodo": periodo, "asignatura": None, "carrera": None}
+    with abierta.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(_LISTA_CARRERA, parametros).fetchall()
+
+
+def contar_hilos_sin_leer(abierta: psycopg.Connection[Any], usuario: sesion.Usuario, periodo: str) -> int:
+    if usuario.rol != "COORDINADOR":
+        return 0
+    parametros = {"usuario": usuario.usuario_id, "periodo": periodo, "asignatura": None, "carrera": None}
+    fila = abierta.execute(_HILOS_SIN_LEER, parametros).fetchone()
+    assert fila is not None
+    return fila[0]
 
 
 # Ruta 39
@@ -166,7 +231,13 @@ def listar(
         if fila["lado"] == "COORDINACION":
             conversacion |= {"profesor": fila["profesor_id"], "docente": fila["docente"]}
         respuesta.append(conversacion)
-    return JSONResponse({"conversaciones": respuesta})
+    hilos = [
+        {"asignatura": fila["asignatura"], "carrera": fila["carrera"], "carrera_nombre": fila["carrera_nombre"],
+         "lado": fila["lado"], "sin_leer": fila["sin_leer"], "ultimo_en": avisos.hora(fila["ultimo_en"]) if fila["ultimo_en"] else None,
+         "puede_escribir": periodo == vigente and fila["con_otra_parte"]}
+        for fila in hilos_con_la_carrera(abierta, usuario, periodo)
+    ]
+    return JSONResponse({"conversaciones": respuesta, "con_la_carrera": hilos})
 
 
 # Ruta 40
@@ -177,6 +248,7 @@ def leer(
     periodo: str | None = None,
     asignatura: str | None = None,
     profesor: str | None = None,
+    carrera: str | None = None,
     desde: str | None = None,
     antes: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
@@ -186,12 +258,13 @@ def leer(
         return rechazo
     assert periodo is not None and asignatura is not None
     try:
-        docente, primero, ultimo = _positivo(profesor), _positivo(desde), _positivo(antes)
+        contraparte, primero, ultimo = _contraparte(profesor, carrera), _positivo(desde), _positivo(antes)
         if primero is not None and ultimo is not None:
             raise Rechazo(422, FORMA_INESPERADA)
+        _exigir_coordinacion(usuario, carrera)
         with abierta.transaction(), abierta.cursor(row_factory=dict_row) as cursor:
             abierta.execute(SOLO_LECTURA)
-            parte = _parte(abierta, usuario.usuario_id, periodo, asignatura, docente)
+            parte = _parte(abierta, usuario.usuario_id, periodo, asignatura, contraparte)
             filas = cursor.execute(_ULTIMOS if primero is None else _SIGUIENTES, {
                 "conversacion": parte.conversacion_id, "desde": primero, "antes": ultimo or 2**62,
                 "tope": MENSAJES_POR_PAGINA + 1}).fetchall()
@@ -202,7 +275,7 @@ def leer(
         pagina.reverse()
     return JSONResponse({
         "mensajes": [_mensaje(fila) for fila in pagina], "hay_mas": len(filas) > MENSAJES_POR_PAGINA,
-        "puede_escribir": periodo == ajustes_de(request).periodo_vigente and bool(parte.secciones) and parte.con_coordinacion})
+        "puede_escribir": periodo == ajustes_de(request).periodo_vigente and parte.puede_escribir})
 
 
 # Ruta 41
@@ -230,6 +303,7 @@ async def enviar(
     periodo: str | None = None,
     asignatura: str | None = None,
     profesor: str | None = None,
+    carrera: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
 ) -> Response:
@@ -237,14 +311,17 @@ async def enviar(
         return rechazo
     assert periodo is not None and asignatura is not None
     try:
-        docente = _positivo(profesor)
+        contraparte = _contraparte(profesor, carrera)
     except Rechazo as mal_formado:
         return mal_formado.respuesta()
     linea = f"usuario_id={usuario.usuario_id} periodo={periodo} asignatura={asignatura}"
+    if carrera is not None:
+        linea += f" carrera={carrera}"
     try:
-        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, docente)
+        _exigir_coordinacion(usuario, carrera)
+        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, contraparte)
         texto, clave = _texto_y_clave(await _cuerpo_json(request))
-        estado, mensaje = await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, docente, texto, clave,
+        estado, mensaje = await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, contraparte, texto, clave,
                                                   ajustes_de(request).periodo_vigente)
     except Rechazo as rechazo_del_envio:
         REGISTRO.warning(f"evento=mensaje_rechazado {linea} estado={rechazo_del_envio.codigo} motivo={MOTIVOS[rechazo_del_envio.mensaje]}")
@@ -257,30 +334,38 @@ async def enviar(
     return JSONResponse(mensaje, status_code=estado)
 
 
-def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, profesor: int | None, texto: str,
+def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, contraparte: int | str | None, texto: str,
             clave: str, vigente: str) -> tuple[int, dict[str, Any]]:
     """El envío en una transacción READ COMMITTED, con 201 si guarda y 200 si ese mensaje ya estaba. Un Rechazo la deshace entera, también
     la conversación recién creada."""
-    pareja = {"periodo": periodo, "asignatura": asignatura, "docente": usuario_id if profesor is None else profesor}
+    pareja = {"periodo": periodo, "asignatura": asignatura}
+    if isinstance(contraparte, str):
+        insertar, buscar = _ABRIR_CON_LA_CARRERA, _LA_CONVERSACION_CON_LA_CARRERA
+        pareja["carrera"] = contraparte
+    else:
+        insertar, buscar = _ABRIR, _LA_CONVERSACION
+        pareja["docente"] = usuario_id if contraparte is None else contraparte
     with abierta.transaction(), abierta.cursor(row_factory=dict_row) as cursor:
         cursor.execute(_BLOQUEO, (f"mensaje-autor:{usuario_id}",))
-        cursor.execute(_ABRIR, pareja)
-        conversacion = cursor.execute(_LA_CONVERSACION, pareja).fetchone()
+        cursor.execute(insertar, pareja)
+        conversacion = cursor.execute(buscar, pareja).fetchone()
         if conversacion is None:
             raise Rechazo(403, permisos.CONVERSACION_AJENA)
         conversacion_id = conversacion["conversacion_id"]
         cursor.execute(_BLOQUEO, (f"mensaje-conversacion:{conversacion_id}",))
-        parte = _parte(abierta, usuario_id, periodo, asignatura, profesor)
+        parte = _parte(abierta, usuario_id, periodo, asignatura, contraparte)
         if (anterior := cursor.execute(_YA_ENVIADO, (usuario_id, clave)).fetchone()) is not None:
             if (anterior.pop("conversacion_id"), anterior["texto"]) != (conversacion_id, texto):
                 raise Rechazo(409, CLAVE_USADA)
             return 200, _mensaje(anterior)
         if periodo != vigente:
             raise Rechazo(409, PERIODO_CERRADO)
-        if not parte.secciones:
-            raise Rechazo(409, SIN_DOCENTE)
-        if not parte.con_coordinacion:
-            raise Rechazo(409, SIN_COORDINACION)
+        if not parte.puede_escribir:
+            if isinstance(parte, permisos.ParteDelHilo):
+                detalle = SIN_CARRERA if parte.lado == "COORDINACION" else SIN_COORDINACION
+            else:
+                detalle = SIN_DOCENTE if not parte.secciones else SIN_COORDINACION
+            raise Rechazo(409, detalle)
         enviados = cursor.execute(_EN_EL_ULTIMO_MINUTO, (usuario_id,)).fetchone()
         assert enviados is not None
         if enviados["enviados"] >= MENSAJES_POR_MINUTO:
@@ -298,6 +383,7 @@ async def marcar_leida(
     periodo: str | None = None,
     asignatura: str | None = None,
     profesor: str | None = None,
+    carrera: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
 ) -> Response:
@@ -305,24 +391,26 @@ async def marcar_leida(
         return rechazo
     assert periodo is not None and asignatura is not None
     try:
-        docente = _positivo(profesor)
-        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, docente)
+        contraparte = _contraparte(profesor, carrera)
+        _exigir_coordinacion(usuario, carrera)
+        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, contraparte)
         cuerpo = await _cuerpo_json(request)
         if not isinstance(cuerpo, dict) or set(cuerpo) != {"hasta"} or type(cuerpo["hasta"]) is not int:
             raise Rechazo(422, FORMA_INESPERADA)
-        return await run_in_threadpool(_marcar, abierta, usuario.usuario_id, periodo, asignatura, docente, cuerpo["hasta"])
+        return await run_in_threadpool(_marcar, abierta, usuario.usuario_id, periodo, asignatura, contraparte, cuerpo["hasta"])
     except Rechazo as rechazo_de_la_lectura:
         return rechazo_de_la_lectura.respuesta()
 
 
-def _marcar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, profesor: int | None,
+def _marcar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, contraparte: int | str | None,
             hasta: int) -> Response:
     with abierta.transaction():
-        parte = _parte(abierta, usuario_id, periodo, asignatura, profesor)
+        parte = _parte(abierta, usuario_id, periodo, asignatura, contraparte)
         if not 0 < hasta <= _MAYOR_IDENTIFICADOR or not abierta.execute(_MARCAR, (usuario_id, parte.conversacion_id, hasta)).rowcount:
             raise Rechazo(422, FORMA_INESPERADA)
         quedan = abierta.execute(_QUEDAN, {"usuario": usuario_id, "conversacion": parte.conversacion_id, "lado": parte.lado,
                                            "asignado_en": parte.asignado_en}).fetchone()
         assert quedan is not None
-    REGISTRO.warning(f"evento=conversacion_leida usuario_id={usuario_id} periodo={periodo} asignatura={asignatura} sin_leer={quedan[0]}")
+    carrera = f" carrera={parte.carrera}" if isinstance(parte, permisos.ParteDelHilo) else ""
+    REGISTRO.warning(f"evento=conversacion_leida usuario_id={usuario_id} periodo={periodo} asignatura={asignatura}{carrera} sin_leer={quedan[0]}")
     return Response(status_code=204)

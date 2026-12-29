@@ -3,21 +3,22 @@
 **Feature Branch**: `docs/028-ABET-17-avisos-y-mensajes` del Back (spec). La implementación va en `feat/028-avisos` y después en `feat/028-mensajes`, cada una con el mismo nombre en los dos repos, porque la CI del Back clona la rama del Front que se llama igual (AD-468 de la spec 027)
 **Created**: 2026-12-23
 **Status**: Aprobada por Jefferson el 2026-12-24 («Sí, tal como está»), con la maqueta final de UX/UI ABET y con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223) hacia `develop`. Lo que aprueba y lo que sigue abierto está en «Decisiones abiertas». Ese mismo día Jefferson responde D-131 y D-132 en el chat del Gerente ABET. Cada entrega se publica por separado, y la de los mensajes solo cuando Jefferson lo pida (SC-186).
+**Enmienda propuesta el 2026-12-29 (ABET-23)**: el hilo entre la coordinación del curso y la de la carrera, entrega 4, con el alcance que decide el Gerente ABET. Queda aprobada con la fusión de su PR hacia `develop`, y ningún código empieza antes. Las entregas 1 y 2 siguen aprobadas y publicadas como están.
 **Input**: Jefferson, el 2026-12-23, «Seria interesante colocar un panel de notificaciones o alertas de recordatorio para los profesores. Asimismo, tambien sería interesante habilitar un chat entre el coordinador y cada uno de sus profesores.» El alcance propuesto por el Gerente ABET (ABET-17 y ABET-18) reparte el pedido en dos entregas.
 
 ## Épica
 
-> **EP-28. Avisos y mensajes (propuesta).** Hoy el profesor se entera de lo que le falta solo si abre «Mi siguiente paso», y la coordinación que ve una sección atrasada en «Avance del registro» tiene que buscar un correo y escribir por fuera del sistema. Esta épica pone una campana en la cabecera con un panel de avisos, deja que la coordinación del curso envíe un recordatorio y que la de la carrera fije una sola fecha límite para todos, y en una segunda entrega abre una conversación de solo texto entre esa coordinación y cada docente de su curso.
+> **EP-28. Avisos y mensajes (propuesta).** Hoy el profesor se entera de lo que le falta solo si abre «Mi siguiente paso», y la coordinación que ve una sección atrasada en «Avance del registro» tiene que buscar un correo y escribir por fuera del sistema. Esta épica pone una campana en la cabecera con un panel de avisos, deja que la coordinación del curso envíe un recordatorio y que la de la carrera fije una sola fecha límite para todos, y en una segunda entrega abre una conversación de solo texto entre esa coordinación y cada docente de su curso. La enmienda del 2026-12-29 suma un hilo entre la coordinación del curso y la de la carrera.
 
 **Límite que la spec declara.** Un aviso dentro del sistema no llega a quien no entra. El correo queda como entrega 3, sin historias aquí, después de publicar el ingreso con código (US-20 de la spec 001). J-04 fija el proveedor para datos reales, y D-47 sigue abierta.
 
 Convenciones de esta spec. Todos los datos de los escenarios son inventados, con correos del dominio reservado `example.invalid`, códigos de estudiante de 99000000 a 99999999 y asignaturas que empiezan en 999. El mundo común es el curso 999001 de 2026-2, con las secciones 901, 902 y 903, sus docentes `profesor.901`, `profesor.902` y `profesor.903`, la coordinación `coordinacion.curso` y la coordinación de la carrera `direccion.amb`. Se arma sobre `mundo_022` de `tests/cargas_de_prueba.py:769`.
 
-Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-387 y los criterios de éxito SC-178 a SC-186. Las decisiones D siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
+Prefijos e identificadores. Las historias son US-384 a US-398, los requisitos FR-354 a FR-387 y los criterios de éxito SC-178 a SC-186. La enmienda del 2026-12-29 suma US-400 a US-405, FR-391 a FR-402, SC-188 a SC-192, J-228 a J-230, AD-513 a AD-519, R28-045 a R28-052, BR-MENSAJES-10 a BR-MENSAJES-13, la migración V1_27 y las tareas desde T1003, porque los números intermedios son de la spec 026 y de otras enmiendas. Las decisiones D siguen desde D-131, las de Jefferson desde J-218 y las del líder desde AD-494. Las reglas nuevas viven en `specs/features/avisos/avisos.spec.md` y `specs/features/mensajes/mensajes.spec.md`, desde BR-AVISOS-01 y BR-MENSAJES-01. Las tareas empiezan en T961. La pantalla nueva es P15, las rutas nuevas son de la 34 a la 42 y las migraciones V1_25 y V1_26, con las consultas de control Q29 y Q30.
 
-Siglas y términos. Las de las specs 001 a 027 valen aquí. Un aviso es una línea del panel. Un aviso de estado sale de lo que falta y no se guarda. Un recordatorio es el aviso que envía la coordinación del curso y sí se guarda. Una sección pendiente es la que espera un paso de su docente que la coordinación ya puede ver, y es enviable si además tiene otro docente activo y no se recordó hoy (AD-496). La coordinación del curso es la cuenta COORDINADOR activa con la fila de la asignatura en `acceso.coordinacion_alcance`, la misma de `puede_analizar_curso()`. La coordinación de la carrera, que tiene el Director, no lo es. Un docente del curso es la cuenta que `secciones_donde_sube()` acepta en alguna de sus secciones (AD-505). Una conversación es el hilo de un curso, un periodo y un docente.
+Siglas y términos. Las de las specs 001 a 027 valen aquí. Un aviso es una línea del panel. Un aviso de estado sale de lo que falta y no se guarda. Un recordatorio es el aviso que envía la coordinación del curso y sí se guarda. Una sección pendiente es la que espera un paso de su docente que la coordinación ya puede ver, y es enviable si además tiene otro docente activo y no se recordó hoy (AD-496). La coordinación del curso es la cuenta COORDINADOR activa con la fila de la asignatura en `acceso.coordinacion_alcance`, la misma de `puede_analizar_curso()`. La coordinación de la carrera, que tiene el Director, no lo es. Un docente del curso es la cuenta que `secciones_donde_sube()` acepta en alguna de sus secciones (AD-505). Una conversación es el hilo de un curso, un periodo y un docente. El hilo con la carrera es el de un curso, un periodo y una carrera, entre la coordinación del curso y la de la carrera (enmienda del 2026-12-29).
 
-Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (`# language: es`), un archivo por historia, con `@corte1` para la entrega 1 y `@corte2` para la entrega 2. La revisión contra las specs 007, 022, 025 y 026 está en `revision-historias.md`. El prototipo de pantallas lo hace UX/UI ABET aparte, y los textos y la disposición se concilian en T963.
+Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (`# language: es`), un archivo por historia, con `@corte1` para la entrega 1, `@corte2` para la entrega 2 y `@corte4` para la entrega 4. La revisión contra las specs 007, 022, 025 y 026 está en `revision-historias.md`. El prototipo de pantallas lo hace UX/UI ABET aparte, y los textos y la disposición se concilian en T963.
 
 ## Entregas
 
@@ -26,21 +27,22 @@ Los escenarios viven en `specs/028-avisos-y-mensajes/aceptacion/`, en español (
 | 1, avisos | ABET-17 | US-384 a US-391 | Campana, panel, recordatorio con su lectura y una fecha límite por carrera |
 | 2, mensajes | ABET-18 | US-392 a US-398 | P15 «Mensajes», la misma conversación en la sección y en P7, consulta al abrir, al volver, al enviar y con «Actualizar», y mensajes sin leer en la campana y en P13 |
 | 3, correo | Sin encargo | Ninguna en esta spec | El recordatorio por correo, después de US-20 en Production, J-04 y D-47 |
+| 4, hilo con la carrera | ABET-23 | US-400 a US-405 | Un hilo por periodo, curso y carrera entre las dos coordinaciones, que se abre desde P15 y suma en la campana, el panel y P13 |
 
-La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta 34 de la entrega 1.
+La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta 34 de la entrega 1. La entrega 4 usa las tablas, las rutas 39 a 42 y P15 de la entrega 2, y no espera a la 3.
 
 ## Qué cambia y qué no
 
 | Objeto | Cambia | No cambia |
 | --- | --- | --- |
-| Base | V1_25 suma `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_carrera`. V1_26 suma `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. Permisos, Q29 y Q30 | Las tablas de carga, medición, declaración y acceso de hoy, y las vistas de los reportes |
-| `app/permisos.py` | Dos funciones nuevas, `puede_fijar_fecha()` en la entrega 1 (AD-498) y `parte_de_la_conversacion()` en la 2 (AD-505) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
-| Rutas del Back | De la 34 a la 42 | Las rutas 1 a 33, también la 17, que sigue sin nombres, correos ni recordatorios |
+| Base | V1_25 suma `abet.recordatorio`, `abet.recordatorio_destinatario` y `abet.fecha_limite_carrera`. V1_26 suma `acceso.conversacion`, `acceso.mensaje` y `acceso.conversacion_lectura`. Permisos, Q29 y Q30. En la entrega 4, V1_27 deja que una conversación tenga una carrera en lugar de un docente | Las tablas de carga, medición, declaración y acceso de hoy, y las vistas de los reportes |
+| `app/permisos.py` | Dos funciones nuevas, `puede_fijar_fecha()` en la entrega 1 (AD-498) y `parte_de_la_conversacion()` en la 2 (AD-505). En la 4, `parte_del_hilo_con_la_carrera()` (AD-514) | `puede_subir()`, `puede_analizar_curso()`, `puede_ver_avance()` y las demás |
+| Rutas del Back | De la 34 a la 42. La entrega 4 no suma rutas. Suma una clave a la 34 y otra a la 39, y el parámetro `carrera` a la 40, la 41 y la 42 | Las rutas 1 a 33, también la 17, que sigue sin nombres, correos ni recordatorios |
 | Cabecera del Front | La campana con su contador y su panel, y la línea de lo vencido debajo | El conteo de «Mi siguiente paso» en el menú (FR-289 de la spec 025) |
 | P13 «Mi siguiente paso» | La fecha límite y el recordatorio del R-17, debajo del botón de su documento, y en la entrega 2 la tarjeta «Mensajes nuevos» al final, con enmiendas fechadas de FR-282 y SC-158 de la spec 025 | Sus pasos, su orden, sus botones, su marca «Ahora» y el conteo del menú |
 | P7 «Avance del registro» | Para la coordinación del curso, el recordatorio por sección o a todas, su lectura, un filtro de secciones y la fecha límite a la vista, sin poder cambiarla, y en la entrega 2 la conversación con cada docente dentro de su fila. Para la coordinación de la carrera, una tarjeta de la fecha límite con su formulario por cada carrera de la cuenta | Lo demás de la vista de la coordinación de la carrera, que no recibe recordatorios, las etapas, el conteo y los .zip |
 | P3 y P4 de una sección | En la entrega 2, el docente abre ahí la conversación con la coordinación | La carga, el análisis, la declaración y la descarga |
-| P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú | Las demás pantallas |
+| P15 «Mensajes» | Pantalla nueva de la entrega 2, con su entrada en el menú. En la entrega 4 trae los hilos con la carrera, y la cuenta que solo coordina la carrera ve la entrada | Las demás pantallas. P3, P4 y P7 no ofrecen el hilo con la carrera |
 | Carga y declaración | Nada. La fecha límite solo recuerda | Todas sus reglas |
 | Respaldo | `ACCESO_SIN_DATOS` suma las tres tablas de V1_26, y se publica con la entrega 1, antes de que existan | El resto del guion |
 
@@ -66,6 +68,16 @@ La entrega 1 no depende de la 2. La entrega 2 usa la campana, el panel y la ruta
 ### Session 2026-12-24
 
 - Q: ¿La conversación abierta conserva la consulta cada 30 segundos? → A: No. T989 mide en develop 133 ms de CPU por consulta contra 35 ms de presupuesto, y SC-184 ya decía que en ese caso la entrega 2 sale sin la consulta por reloj. El Gerente ABET aplica esa regla (J-222), que reemplaza el ritmo de la respuesta del 2026-12-23. Tampoco se abre una conexión permanente, por la misma razón de esa respuesta.
+
+### Session 2026-12-29 (ABET-23, alcance del Gerente ABET)
+
+- Q: ¿La coordinación de la carrera es parte de alguna conversación? → A: Solo del hilo con la coordinación de un curso de su plan. Sigue fuera de las conversaciones con los docentes, y esta respuesta reemplaza la última frase de AD-505 solo para ese hilo.
+- Q: ¿A qué carrera pertenece un curso? → A: A la que lo tiene en su plan de estudios vigente en el periodo, la misma relación de la fecha límite (BR-ACCESO-13). Un curso de dos carreras tiene dos hilos, y ninguna carrera sabe del hilo de la otra.
+- Q: ¿Quién lee y escribe? → A: Toda cuenta activa que coordina el curso y toda cuenta activa con la fila de esa carrera. La base admite una sola coordinación por curso y periodo (V1_21) y no limita las de la carrera, así que varias personas pueden compartir ese lado. Un aviso lo dice antes de escribir.
+- Q: ¿De qué lado escribe quien coordina el curso y también la carrera? → A: Del lado del curso en el suyo, y del lado de la carrera en los demás. El hilo existe solo si el otro lado tiene una cuenta activa distinta, así que nadie conversa consigo mismo.
+- Q: ¿Qué pasa si un hilo con mensajes pierde a su otra parte? → A: Se lee y no se escribe, como la conversación de un docente cuyo curso queda sin coordinación. Sin mensajes, el hilo no existe y responde 403.
+- Q: ¿Y si el curso sale del plan vigente de la carrera? → A: El alcance no lo dice, y se toma la opción más restrictiva. Ninguna de las dos lo lee mientras el curso esté fuera, y la base no borra nada (J-230).
+- Q: ¿Por qué las claves nuevas van aparte en las rutas 34 y 39? → A: El Front publicado rechaza la lista entera si un elemento trae un `lado` que no conoce, y muestra en la campana un número que su lista no explica. Con claves aparte sigue como hoy (AD-515).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -313,6 +325,104 @@ Como universidad, quiero saber dónde quedan los mensajes, para decidir cuánto 
 
 ---
 
+## Entrega 4 · Hilo con la carrera (ABET-23, enmienda del 2026-12-29)
+
+### US-400: Las dos coordinaciones leen su hilo y nadie más (Priority: P1)
+
+Como coordinación de un curso, quiero un hilo con la coordinación de mi carrera, para tratar el registro del curso sin buscar un correo.
+
+**Why this priority**: Es la base de las demás historias, y un error aquí expone texto escrito entre dos coordinaciones.
+
+**Independent Test**: coordinacion.curso y direccion.amb leen los mismos dos mensajes. El docente, otra coordinación de curso, la de otra carrera y una cuenta sin filas reciben el mismo 403, haya mensajes o no.
+
+**Base**: `acceso.conversacion` con `carrera_id` (V1_27), `acceso.coordinacion_alcance`, `abet.catalogo_vigencia` y `abet.plan_estudios`, solo lectura.
+
+**Pantalla**: ninguna. Las rutas 39 y 40, que usa P15.
+
+**Acceptance Scenarios** (`hilo_con_la_carrera.feature`): cada coordinación lee los mismos mensajes del hilo con la carrera; nadie más lee el hilo con la carrera; todas las cuentas de la carrera leen y escriben en el mismo hilo; un curso en el plan de dos carreras tiene dos hilos separados; un curso fuera del plan vigente no tiene hilo con la carrera; la lista nombra a la otra coordinación sin datos de personas; una petición mal dirigida al hilo con la carrera se rechaza; las filas de carrera no abren las conversaciones con los docentes.
+
+---
+
+### US-401: Cualquiera de las dos coordinaciones escribe (Priority: P1)
+
+Como coordinación de la carrera o del curso, quiero escribir primero cuando lo necesito, para no esperar a que la otra parte empiece.
+
+**Why this priority**: Sin el envío el hilo no sirve, y el alcance pide que cualquiera de los dos lados empiece.
+
+**Independent Test**: el primer mensaje de cada lado abre un solo hilo. El texto, el cupo de 10 por minuto, la clave de envío y el periodo cerrado responden igual que en la entrega 2.
+
+**Base**: `acceso.conversacion` y `acceso.mensaje`, con el lado CARRERA (V1_27).
+
+**Pantalla**: ninguna. La ruta 41, que usa P15.
+
+**Acceptance Scenarios** (`escribir_en_el_hilo_con_la_carrera.feature`): el primer mensaje de cualquiera de los dos lados abre el hilo con la carrera; nadie más escribe en el hilo con la carrera; el hilo con la carrera aplica las mismas reglas de texto; el cupo por minuto suma las conversaciones y los hilos con la carrera; un reintento en el hilo con la carrera no duplica el mensaje; una clave usada con un docente no sirve para el hilo con la carrera; dos primeros mensajes a la vez abren un solo hilo con la carrera; el hilo con la carrera de un periodo cerrado se lee y no se escribe; un mensaje del hilo con la carrera no se edita ni se borra.
+
+---
+
+### US-402: «Mensajes» abre el hilo con la carrera (Priority: P1)
+
+Como coordinación del curso o de la carrera, quiero encontrar este hilo en «Mensajes», para usar la misma pantalla que ya conozco.
+
+**Why this priority**: Es la única puerta del hilo, y hoy la cuenta que solo coordina la carrera no ve «Mensajes» en el menú.
+
+**Independent Test**: direccion.amb, sin secciones ni cursos, ve la entrada y su hilo con «Coordinación del curso 999001». Antes de escribir lee quiénes lo leen, y P7 no trae ningún botón nuevo.
+
+**Base**: ninguna propia. Las rutas 34 y 39 a 42, y `alcance.carreras` de la ruta 2.
+
+**Pantalla**: P15 «Mensajes» y el menú.
+
+**Acceptance Scenarios** (`pantalla_del_hilo_con_la_carrera.feature`): la lista dice con qué coordinación es cada hilo; un aviso dice quién lee el hilo con la carrera antes de escribir; el mensaje de otra cuenta de la misma carrera no dice «Usted»; la cuenta que solo coordina la carrera ve «Mensajes» en el menú; sin el hilo con la carrera en el Back la cuenta de la carrera no ve la entrada; la lista vacía explica a cada cuenta quién aparece; el hilo con la carrera se abre solo desde «Mensajes»; quien dicta un curso y coordina su carrera distingue sus dos hilos; las dos coordinaciones conversan en teléfono y en computadora.
+
+---
+
+### US-403: Los mensajes del hilo suman en la campana (Priority: P1)
+
+Como coordinación del curso o de la carrera, quiero que la campana cuente también este hilo, para no abrir «Mensajes» a cada rato.
+
+**Why this priority**: El hilo se abre solo desde P15, así que sin la campana nadie se entera de una respuesta.
+
+**Independent Test**: con un hilo y una conversación sin leer, la ruta 34 da 1 en cada clave y la campana dice 2. La lectura de una cuenta de la carrera no cambia la de otra.
+
+**Base**: `acceso.conversacion_lectura`, que ya guarda una lectura por cuenta.
+
+**Pantalla**: la campana, su panel y la tarjeta «Mensajes nuevos» de P13.
+
+**Acceptance Scenarios** (`sin_leer_del_hilo_con_la_carrera.feature`): la ruta 34 cuenta el hilo con la carrera en su propia clave; el mensaje de otra cuenta del mismo lado no cuenta como sin leer; cada cuenta de la carrera guarda su propia lectura; nadie más marca leído el hilo con la carrera; un mensaje de un docente no sirve para marcar leído el hilo con la carrera; la campana, el panel y «Mi siguiente paso» cuentan el hilo con la carrera.
+
+---
+
+### US-404: Quién hereda el hilo y de qué lado escribe cada cuenta (Priority: P1)
+
+Como coordinación nueva del curso o de la carrera, quiero encontrar lo conversado y escribir de un solo lado, para que nadie converse consigo mismo.
+
+**Why this priority**: Una misma cuenta puede coordinar un curso y su carrera, y sin esta regla recibe un hilo consigo misma.
+
+**Independent Test**: quien coordina el curso y la carrera escribe con COORDINACION en su curso y con CARRERA en otro. Si es la única cuenta de la carrera, el hilo de su curso no existe.
+
+**Base**: `acceso.coordinacion_alcance`, consultada en cada petición, con `asignado_en` de la fila que da el lado.
+
+**Pantalla**: P15.
+
+**Acceptance Scenarios** (`relevo_en_el_hilo_con_la_carrera.feature`): quien recibe la asignación hereda el hilo con la carrera como leído; quien coordina el curso y su carrera escribe del lado del curso en el suyo; quien coordina un curso y la carrera escribe del lado de la carrera en los demás; sin otra cuenta activa del otro lado el hilo con la carrera no existe; un hilo con mensajes que pierde a la otra parte queda de solo lectura; un curso que sale del plan vigente cierra su hilo con la carrera.
+
+---
+
+### US-405: El docente no sabe del hilo y lo anterior no cambia (Priority: P1)
+
+Como universidad, quiero que ninguna ruta muestre a un docente que este hilo existe, para que las coordinaciones conversen con reserva.
+
+**Why this priority**: El alcance prohíbe que el docente lea o deduzca el hilo, y las conversaciones ya publicadas no pueden cambiar.
+
+**Independent Test**: profesor.902 recibe el mismo estado, las mismas claves y los mismos valores en dos mundos iguales, uno con el hilo y otro sin él. Una base en V1_26 con mensajes conserva todos sus valores después de V1_27.
+
+**Base**: V1_27, `crear_rol_app.sql`, `respaldar_neon.sh` y la consulta de control Q30.
+
+**Pantalla**: ninguna.
+
+**Acceptance Scenarios** (`reserva_del_hilo_con_la_carrera.feature`): el docente recibe lo mismo con el hilo con la carrera y sin él; las claves nuevas valen cero y vacío para todo docente; el docente que dejó el curso no llega al hilo con la carrera; la migración conserva las conversaciones con los docentes; la base rechaza una conversación con dos contrapartes o con ninguna; la consulta de control encuentra un lado que no es del hilo; el hilo con la carrera queda fuera del respaldo, los reportes y los registros.
+
+---
+
 ### Edge Cases
 
 - Una cuenta con una sección recordada en dos días distintos ve un solo aviso, con la fecha del último recordatorio. El anterior queda sin leer en la base, no cuenta en la campana y P7 muestra solo el último.
@@ -331,9 +441,13 @@ Como universidad, quiero saber dónde quedan los mensajes, para decidir cuánto 
 - Un número de 8 cifras que no es un código, como una fecha sin barras, también se rechaza. Es el mismo límite de la declaración de mejora.
 - Un Back anterior a la 028 responde 404 a la ruta 34. La campana sale sin número, y el panel y P13 muestran solo los pasos.
 - Una cuenta COORDINADOR con una fila docente fuera de su alcance no es docente de ese curso, así que no recibe avisos ni conversa.
-- Una cuenta que dicta o coordina sin ninguna pareja posible ve «Mensajes» en el menú y la lista vacía con su texto.
+- Una cuenta que dicta o coordina un curso, o que coordina una carrera, sin ninguna pareja posible ve «Mensajes» en el menú y la lista vacía con su texto.
 - El docente que pasa a coordinar su mismo curso deja de ver su conversación anterior, porque sería consigo mismo.
 - Una conversación de un periodo anterior se lee por la ruta 40 con las filas de ese periodo. P15 muestra solo el periodo vigente en esta entrega.
+- La fila de carrera no lleva periodo, así que la coordinación nueva de la carrera lee también los hilos de periodos anteriores por la ruta 40, con el plan vigente en cada uno.
+- Quien dicta una sección y coordina la carrera del mismo curso tiene dos entradas de ese curso en P15, la de docente y la de la carrera. Las dos nombran a la misma coordinación, y la segunda línea las distingue (R28-047).
+- Una cuenta que escribe del lado de la carrera y después recibe el curso pasa al lado del curso. Sus mensajes anteriores conservan el lado con el que se escribieron.
+- La coordinación de una carrera con varias cuentas ve los mensajes de sus colegas como de su propio lado. No suman sin leer y no dicen qué cuenta los escribió.
 
 ## Requirements *(mandatory)*
 
@@ -387,9 +501,29 @@ Front.
 - **FR-386** La misma conversación de P15 se abre con un botón en P3 y P4 de una sección, para su docente, y en la fila de P7, para la coordinación del curso, con un botón por docente. El botón sale solo si la ruta 39 trae esa pareja en el periodo vigente, y si la ruta falla no sale y la pantalla sigue igual. Usa las rutas 39 a 42 sin cambios. En una pestaña hay como máximo una conversación abierta, y abrir otra, ocultar su fila o ir a otra pantalla cierra la anterior. Su consulta pendiente de la ruta 40 se cancela antes de pedir la nueva.
 - **FR-387** Con `conversaciones_sin_leer` mayor que 0, el panel al abrirse y P13 al dibujarse piden la ruta 39 y muestran una línea por conversación con mensajes sin leer, con su contraparte. En P13 van en la tarjeta «Mensajes nuevos», después de los pasos y antes de «Ver todas mis secciones». Cada línea es un enlace a P15 con esa conversación abierta, que viaja en la memoria del Front y no en la dirección. Mientras la ruta 39 responde, y si falla, queda R28-023. Si responde sin mensajes sin leer, se quitan la línea y la tarjeta y la ruta 34 se pide una sola vez, sin repetir la 39 por ese resultado. Ninguno muestra textos de mensajes. Al docente el Front le escribe siempre «Coordinación del curso {codigo}», sin leer otro dato de la respuesta.
 
+### Functional Requirements · Entrega 4 (enmienda del 2026-12-29)
+
+Base y Back.
+
+- **FR-391** V1_27 deja que `acceso.conversacion` tenga un docente o una carrera, exactamente uno, con un solo hilo por periodo, curso y carrera, y suma CARRERA a los lados de `acceso.mensaje`. No escribe, cambia ni borra ninguna fila. `abet_app` suma solo el INSERT de `conversacion.carrera_id`, sin UPDATE, DELETE ni TRUNCATE nuevos.
+- **FR-392** El hilo con la carrera es posible si el curso está en el plan de estudios vigente de esa carrera en el periodo (BR-ACCESO-13) y cada lado tiene una cuenta activa distinta. Con mensajes y sin la otra parte se lee y no se escribe. Sin mensajes y sin la otra parte no existe. Fuera del plan vigente responde 403 a las dos, aunque tenga mensajes.
+- **FR-393** El lado sale de las filas de hoy, en cada petición. Es COORDINACION si la cuenta pasa `puede_analizar_curso()` en ese curso, y si no, CARRERA si pasa `puede_fijar_fecha()` en esa carrera. Una cuenta tiene un solo lado por hilo, y el lado CARRERA de un hilo nunca incluye a quien coordina su curso.
+- **FR-394** La ruta 39 suma la clave `con_la_carrera`, que va siempre, con los hilos de la cuenta ordenados por asignatura y después por carrera. Cada uno trae `asignatura`, `carrera`, `carrera_nombre`, `lado`, `sin_leer`, `ultimo_en` y `puede_escribir`. La clave `conversaciones` conserva sus elementos, sus claves y su orden, y nunca trae un hilo con la carrera.
+- **FR-395** Las rutas 40 a 42 reciben `carrera`, el código, en lugar de `profesor`. Los dos a la vez dan el 422 genérico, y una carrera mal formada, el texto de la ruta 28. Quien no es parte recibe el 403 de siempre, también si la carrera no existe. Lo demás de FR-375 a FR-379 vale igual, con el cupo y la clave de envío contados entre las conversaciones y los hilos. El 409 por falta de la otra parte es R28-050 para el curso y el de siempre para la carrera.
+- **FR-396** La ruta 34 suma la clave `sin_leer_con_la_carrera`, que va siempre y cuenta hilos y no mensajes. `sin_leer` y `conversaciones_sin_leer` conservan su significado y no la incluyen. Para cada cuenta no cuentan los mensajes de su propio lado, aunque los escriba otra cuenta, ni los anteriores a la asignación que le da ese lado.
+- **FR-397** Ninguna respuesta a un docente cambia porque el hilo exista. Para una cuenta PROFESOR las claves nuevas valen 0 y `[]` sin consultar los hilos, y `carrera` en las rutas 40 a 42 da el mismo 403 con hilo y sin él. La consulta de las conversaciones con los docentes excluye los hilos con la carrera de forma expresa.
+- **FR-398** Las líneas `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida` suman la carrera cuando el hilo es con ella, sin textos ni nombres. El respaldo y los roles de los reportes no cambian, porque no hay tablas nuevas. Q30 suma el lado que no es del tipo de conversación.
+
+Front.
+
+- **FR-399** P15 lista los hilos de `con_la_carrera` después de las conversaciones con los docentes y los abre con el mismo componente, con las rutas 40 a 42 y `carrera`. El menú trae «Mensajes» también si `alcance.carreras` de la ruta 2 tiene algún código y la ruta 34 trae `sin_leer_con_la_carrera`. Para esa cuenta, un 200 sin la clave o un 404 esconde la entrada, y ante otra falla vale FR-383. P3, P4 y P7 no ofrecen el hilo ni cambian.
+- **FR-400** Con el hilo abierto, R28-046 reemplaza a R28-018 y está a la vista antes del campo, también sin mensajes. Cada mensaje dice su lado con R28-049 y nunca «Usted», porque lo puede haber escrito otra cuenta. El aviso fijo, el límite, «Actualizar» y las fallas son los de FR-381 y FR-382.
+- **FR-401** La campana muestra `sin_leer` más `sin_leer_con_la_carrera`. El panel y P13 piden la ruta 39 si `conversaciones_sin_leer` o `sin_leer_con_la_carrera` es mayor que 0, y suman una línea R28-048 por hilo sin leer, que abre P15 con él. R28-023 cuenta las dos claves. Lo demás de FR-387 vale igual.
+- **FR-402** La lista vacía de P15 explica quién aparece según la cuenta (R28-015, R28-051 y R28-052), y el texto del docente no menciona la carrera. Con un Back sin `con_la_carrera` quedan los textos de hoy.
+
 ## Success Criteria *(mandatory)*
 
-- **SC-178** Cada escenario de los 15 `.feature` tiene su prueba en pytest-bdd, en Vitest o en Playwright, y pasa antes de publicar su entrega.
+- **SC-178** Cada escenario de los 21 `.feature`, 15 de las entregas 1 y 2 y 6 de la 4, tiene su prueba en pytest-bdd, en Vitest o en Playwright, y pasa antes de publicar su entrega.
 - **SC-179** Cada ruta de la 34 a la 42 tiene su prueba de 401. Las rutas 35 a 38 y 40 a 42 tienen una de 403 que comprueba que la base no cambió, y la 34 y la 39 una que comprueba que solo traen lo propio.
 - **SC-180** Con el mismo mundo inventado, los documentos de P13, sin contar los R-18 que la carrera solo puede ver, son los primeros del panel, en el mismo orden y con la misma fecha y el mismo recordatorio, en todos los casos de `tests/spec025` del Front y en uno con cuatro pendientes.
 - **SC-181** Las rutas 34 a 38 no traen ningún correo ni código de estudiante. En las rutas 39 a 42 el sistema no agrega ninguno, y todo mensaje guardado pasa el filtro de FR-377. Ninguna línea del registro ni respuesta de error trae el texto de un mensaje.
@@ -398,6 +532,11 @@ Front.
 - **SC-184** Una conversación abierta que nadie toca durante 10 minutos no hace ninguna consulta a la ruta 40 después de la de abrir, y nunca hay dos en curso a la vez. La consulta cada 30 segundos no cabe en el presupuesto de `plan.md` según la medida de T989, así que la entrega 2 se publica sin ella (enmienda del 2026-12-24).
 - **SC-185** Las suites del Back y del Front pasan con las cifras de partida de `develop` más las pruebas nuevas.
 - **SC-186** La entrega 2 no se publica en Production hasta que Jefferson lo pida (respuesta a D-131, 2026-12-24).
+- **SC-188** Con dos mundos inventados iguales, uno con hilo y otro sin él, las respuestas de las rutas 34 y 39 a 42 a un docente son iguales en estado, claves y valores, salvo el número de `mensaje_id`.
+- **SC-189** Cada operación del hilo con la carrera (leer, escribir y marcar leído) tiene su prueba de 401 y de 403, que comprueba que la base no cambió, con el docente, la coordinación de otro curso, la de otra carrera y una cuenta sin filas.
+- **SC-190** Una base en V1_26 con conversaciones, mensajes y lecturas conserva los mismos valores en V1_27, y el Back 0.24.0 responde lo mismo sobre las dos.
+- **SC-191** El Front anterior a la entrega 4 muestra las mismas conversaciones, la misma campana y ningún error con el Back nuevo, y el Front nuevo se ve como el anterior con un Back sin las claves nuevas.
+- **SC-192** Q30 da 0 filas en la base de pruebas y una por cada siembra a propósito, y la entrega 4 no se publica en Production hasta que Jefferson lo pida.
 
 ## Decisiones abiertas
 
@@ -417,6 +556,9 @@ De la carrera (D) y de Jefferson (J). Mientras una no se decida, el sistema apli
 | J-221 | Largo máximo de un mensaje | 1000 caracteres | Jefferson |
 | J-222 | Cuándo se consulta la conversación abierta | Al abrir, al volver a la pestaña, después de enviar y con «Actualizar», sin consulta por reloj (decisión del Gerente ABET del 2026-12-24, que reemplaza los 30 segundos con pausa a los 5 minutos) | Jefferson, si quiere cambiarlo |
 | J-223 | Quién hereda la conversación al cambiar las personas | La coordinación nueva sí, con lo anterior como leído, y el docente nuevo no | Jefferson |
+| J-228 | Quién conversa con la coordinación de la carrera | Solo la coordinación de cada curso de su plan, con todas las cuentas de cada lado en el mismo hilo (alcance del Gerente ABET del 2026-12-29). Los docentes quedan fuera | Jefferson, si quiere cambiarlo |
+| J-229 | Si el hilo con la carrera dice qué cuenta escribió cada mensaje | No. Dice solo el lado, también a las demás cuentas de la misma carrera | Jefferson, si quiere cambiarlo |
+| J-230 | Qué pasa con el hilo si el curso sale del plan vigente de la carrera | Ninguna de las dos lo lee, no se borra y vuelve si el curso vuelve al plan | Jefferson, si quiere cambiarlo |
 | J-224 | El nombre del docente en los mensajes | Se muestra a la coordinación de su curso en P15, en el panel, en P13 y en P7, con un cambio fechado de BR-RESULTADOS-18. Si no se aprueba, se usa siempre la sección | Jefferson |
 | J-225 | Tope de mensajes seguidos | 10 por minuto y cuenta | Jefferson |
 | J-226 | Si el recordatorio admite una nota escrita | No. Lleva un texto fijo, y así la entrega 1 no guarda texto libre | Jefferson |
@@ -439,11 +581,18 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 | AD-502 | La conversación se consulta cuando la persona actúa, sin reloj y sin una conexión abierta | Una conexión abierta pide un canal común entre instancias. La consulta cada 30 segundos mide 133 ms de CPU de media contra 35 ms y mantiene despierta la base (T989). El código del reloj se quita sin dejar un interruptor. Cambia el 2026-12-24 |
 | AD-503 | Marcar leído no sube la época de la memoria del Front | Vaciarla en cada apertura del panel deshace la precarga de la spec 019 |
 | AD-504 | Dos migraciones y dos publicaciones, en el orden base, Back y Front | La entrega 1 sirve sola, y la 2 se publica solo cuando Jefferson lo pida |
-| AD-505 | Un solo papel por cuenta, curso y periodo, con las reglas de `app/permisos.py` (matriz de `plan.md`). `parte_de_la_conversacion()` combina `puede_analizar_curso()` y el alcance docente de `puede_subir()`, y no define otro | Una fila docente fuera del alcance de una cuenta COORDINADOR no da permiso hoy, y tampoco aquí. La coordinación de la carrera no es parte |
+| AD-505 | Un solo papel por cuenta, curso y periodo, con las reglas de `app/permisos.py` (matriz de `plan.md`). `parte_de_la_conversacion()` combina `puede_analizar_curso()` y el alcance docente de `puede_subir()`, y no define otro | Una fila docente fuera del alcance de una cuenta COORDINADOR no da permiso hoy, y tampoco aquí. La coordinación de la carrera no es parte de estas conversaciones. Cambia el 2026-12-29 solo para el hilo con la carrera, que tiene su propia regla (AD-514) |
 | AD-506 | Ninguna ruta edita ni borra recordatorios ni mensajes, y el rol no tiene DELETE | El alcance lo pide para los mensajes, y la falta del permiso lo garantiza aunque falle el código |
 | AD-507 | El permiso se comprueba en la transacción que escribe. Un cambio de asignación confirmado después cuenta como posterior, y el acceso termina en la petición siguiente. Una lectura usa una sola instantánea | Decisión del Gerente ABET. Ordenar las escrituras con las operaciones administrativas pide bloqueos en guiones que no son de esta spec, para una ventana de milisegundos |
 | AD-508 | El panel y P13 comparten la respuesta de la ruta 34 y una sola función que la une a los documentos | Dos uniones de los mismos datos terminan por discrepar, y dos lecturas duplican peticiones |
 | AD-509 | La contraparte del panel y de P13 sale de la ruta 39, que se pide solo con mensajes sin leer y no se guarda en la memoria del Front | La ruta 34 sigue sin decir con quién es (C09), y una lista guardada mostraría mensajes ya leídos |
+| AD-513 | El hilo con la carrera usa las tablas de V1_26, con `carrera_id` en `acceso.conversacion` (opción A de `plan.md`) | La clave de envío, el cupo, los bloqueos, los permisos, el respaldo sin datos y Q30 ya valen para esas tablas. Unas tablas aparte repiten cada garantía y obligan a sumar el cupo entre dos |
+| AD-514 | `parte_del_hilo_con_la_carrera()` es una función y una consulta propias, y `PAREJAS` no cambia salvo para excluir los hilos | Una sola consulta con los dos tipos puede mostrar un hilo a un docente por un error de una condición. Separadas, la del docente nunca lee un hilo |
+| AD-515 | Las claves `con_la_carrera` y `sin_leer_con_la_carrera` van aparte, siempre presentes, y `sin_leer` no las suma | El Front 0.24.0 rechaza la lista entera ante un `lado` desconocido (`resumenDe` de `mensajes.ts`), y un número sumado en la campana quedaría sin explicación. Una clave que solo sale cuando hay hilo delata que existe |
+| AD-516 | La carrera va como código en `carrera`, y el lado lo resuelve el Back | El código ya viaja en las rutas 28 y 38 y no es de una persona. Una cuenta tiene un solo lado por hilo, así que no lo elige |
+| AD-517 | El hilo sin la otra parte existe solo si ya tiene mensajes, y entonces es de solo lectura | Es la regla que ya vale para el docente de un curso sin coordinación (FR-374) |
+| AD-518 | Un mensaje del hilo nunca dice «Usted» ni qué cuenta lo escribió | Varias cuentas comparten el lado de la carrera, y «Usted» atribuye a quien lee un texto ajeno. Decir quién escribió pide un nombre que el alcance prohíbe |
+| AD-519 | Una cuenta PROFESOR no consulta los hilos | Su respuesta es constante por construcción, y la ruta 34 no suma costo para la mayoría de las cuentas |
 
 ## Decisiones que esta spec cierra o enmienda
 
@@ -462,11 +611,19 @@ D-47 (si la coordinación ve los correos de los profesores) sigue abierta y esta
 - **FR-371, segunda enmienda del 2026-12-24 (T981).** La decide el Gerente ABET y cierra la contradicción 1 de `audit.md`. La regla de que la coordinación de la carrera no envía recordatorios vale para los cursos que la cuenta no coordina. Una cuenta con filas de carrera y de curso conserva los dos permisos, y en los cursos que coordina ve la vista del curso, con el envío y la lectura de los recordatorios. El escenario «La carrera ve P7 sin los controles del recordatorio» no cambia, porque su cuenta no coordina ningún curso.
 - **FR-284 y FR-289 de la spec 025** no cambian en P13 ni en el menú. FR-369 escribe la excepción del panel.
 
+- **Enmienda del 2026-12-29 (ABET-23).** Decide el alcance el Gerente ABET. Cambia lo que sigue, y lo demás de las entregas 1 y 2 queda igual.
+  - *AD-505.* La coordinación de la carrera sigue sin ser parte de las conversaciones con los docentes. Es parte solo del hilo con la carrera.
+  - *FR-383.* La entrada «Mensajes» sale también para quien solo coordina una carrera, con la condición de FR-399. El escenario «Una cuenta sin conversaciones posibles no ve la entrada del menú» conserva su título y pasa a una cuenta COORDINADOR sin filas de alcance.
+  - *FR-387 y J-218.* La campana suma además `sin_leer_con_la_carrera`, y el panel y P13 traen también los hilos con la carrera.
+  - *R28-015.* La lista vacía ya lleva una ayuda por cuenta desde ABET-22 (Front `740914f`), que esta spec no tenía escrita. La del docente no cambia, la de la coordinación del curso pasa a R28-052 y la de la carrera es R28-051.
+  - *BR-RESULTADOS-18.* No cambia. El hilo con la carrera no trae nombres ni identificadores de personas.
+
 ## Fuera de alcance
 
 - El correo, las notificaciones del navegador y los mensajes de texto al teléfono.
+- Conversaciones de un docente con la coordinación de la carrera y de las coordinaciones de cursos distintos entre sí, y abrir el hilo con la carrera desde P3, P4 o P7.
 - Grupos, chat entre profesores, adjuntos, imágenes, enlaces activos, edición, borrado, búsqueda y reacciones.
 - Un aviso de la fecha límite que bloquee, cierre o marque una carga o una declaración.
 - Recordatorios automáticos por calendario, y recordatorios sobre el R-18 o sobre los trabajos de los alumnos.
-- La lectura de conversaciones por el Director o por quien administra el sistema desde una pantalla.
+- La lectura de las conversaciones con los docentes por el Director o por quien administra el sistema desde una pantalla.
 - El borrado por antigüedad, porque la respuesta a D-131 no fija un plazo.

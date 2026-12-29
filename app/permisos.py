@@ -206,7 +206,8 @@ WITH curso AS MATERIALIZED (
     SELECT v.periodo_id, v.asignatura_id, v.profesor_id, '{{}}'::text[]
     FROM curso c
     JOIN acceso.conversacion v ON v.periodo_id = c.periodo_id AND v.asignatura_id = c.asignatura_id
-    WHERE EXISTS (SELECT 1 FROM acceso.mensaje m WHERE m.conversacion_id = v.conversacion_id)
+    WHERE v.carrera_id IS NULL
+      AND EXISTS (SELECT 1 FROM acceso.mensaje m WHERE m.conversacion_id = v.conversacion_id)
       AND NOT EXISTS (SELECT 1 FROM docente d WHERE d.usuario_id = v.profesor_id AND d.asignatura_id = v.asignatura_id)
 )
 SELECT p.periodo_id, p.asignatura_id, c.codigo AS asignatura, p.profesor_id, p.secciones, v.conversacion_id,
@@ -216,10 +217,44 @@ FROM pareja p
 JOIN curso c               ON c.periodo_id = p.periodo_id AND c.asignatura_id = p.asignatura_id
 LEFT JOIN coordinacion yo  ON yo.asignatura_id = p.asignatura_id AND yo.usuario_id = %(usuario)s
 LEFT JOIN acceso.conversacion v ON v.periodo_id = p.periodo_id AND v.asignatura_id = p.asignatura_id AND v.profesor_id = p.profesor_id
+    AND v.carrera_id IS NULL
 WHERE (yo.usuario_id IS NOT NULL AND p.profesor_id <> %(usuario)s)
    OR (yo.usuario_id IS NULL AND p.profesor_id = %(usuario)s AND p.secciones <> '{{}}')
 """
 _UNA_PAREJA = f"SELECT * FROM ({PAREJAS}) p WHERE p.lado = %(lado)s AND p.profesor_id = %(profesor)s"
+# FR-392 y FR-393. Solo la fila del curso o la de la carrera del plan vigente dan acceso.
+# Si la misma cuenta tiene las dos filas, prevalece la del curso y se exige otra cuenta de carrera.
+HILOS_CON_LA_CARRERA = """
+WITH alcances AS MATERIALIZED (
+    SELECT ca.*
+    FROM acceso.coordinacion_alcance ca
+    JOIN acceso.usuario_autorizado u USING (usuario_id)
+    WHERE u.activo AND u.rol = 'COORDINADOR'
+), partes AS (
+    SELECT v.periodo_id, pl.asignatura_id, a.codigo AS asignatura, v.carrera_id, c.codigo AS carrera,
+           c.nombre AS carrera_nombre, h.conversacion_id,
+           CASE WHEN curso.usuario_id = %(usuario)s THEN 'COORDINACION' ELSE 'CARRERA' END AS lado,
+           CASE WHEN curso.usuario_id = %(usuario)s THEN curso.asignado_en ELSE direccion.asignado_en END AS asignado_en,
+           CASE WHEN curso.usuario_id = %(usuario)s THEN EXISTS (
+               SELECT 1 FROM alcances otra WHERE otra.carrera_id = v.carrera_id AND otra.usuario_id <> %(usuario)s
+           ) ELSE curso.usuario_id IS NOT NULL END AS con_otra_parte
+    FROM abet.catalogo_vigencia v
+    JOIN abet.plan_estudios pl USING (catalogo_version_id)
+    JOIN abet.periodo pe USING (periodo_id)
+    JOIN abet.asignatura a USING (asignatura_id)
+    JOIN abet.carrera c ON c.carrera_id = v.carrera_id
+    LEFT JOIN alcances curso ON curso.asignatura_id = pl.asignatura_id AND curso.periodo_id = v.periodo_id
+    LEFT JOIN alcances direccion ON direccion.carrera_id = v.carrera_id AND direccion.usuario_id = %(usuario)s
+    LEFT JOIN acceso.conversacion h ON h.periodo_id = v.periodo_id AND h.asignatura_id = pl.asignatura_id
+                                    AND h.carrera_id = v.carrera_id
+    WHERE pe.codigo = %(periodo)s
+      AND (%(asignatura)s::text IS NULL OR a.codigo = %(asignatura)s)
+      AND (%(carrera)s::text IS NULL OR c.codigo = %(carrera)s)
+      AND (curso.usuario_id = %(usuario)s OR direccion.usuario_id IS NOT NULL)
+)
+SELECT p.* FROM partes p
+WHERE p.con_otra_parte OR EXISTS (SELECT 1 FROM acceso.mensaje m WHERE m.conversacion_id = p.conversacion_id)
+"""
 _COORDINACION_ACTIVA = ("SELECT 1 FROM acceso.usuario_autorizado"
                         " WHERE usuario_id = %s AND activo AND rol = 'COORDINADOR'")
 # Spec 026 (AD-436). El guardián de la ruta 28 deja pasar también al PROFESOR activo.
@@ -257,6 +292,29 @@ class Parte:
     lado: str
     asignado_en: datetime | None
     con_coordinacion: bool
+
+
+    @property
+    def puede_escribir(self) -> bool:
+        return bool(self.secciones) and self.con_coordinacion
+
+
+@dataclass(frozen=True)
+class ParteDelHilo:
+    periodo_id: int
+    asignatura_id: int
+    asignatura: str
+    carrera_id: int
+    carrera: str
+    carrera_nombre: str
+    conversacion_id: int | None
+    lado: str
+    asignado_en: datetime
+    con_otra_parte: bool
+
+    @property
+    def puede_escribir(self) -> bool:
+        return self.con_otra_parte
 
 
 def secciones_visibles(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[SeccionVisible]:
@@ -416,6 +474,14 @@ def parte_de_la_conversacion(conexion: Connection[Any], usuario_id: int, periodo
                   "profesor": usuario_id if profesor is None else profesor, "lado": "PROFESOR" if profesor is None else "COORDINACION"}
     with conexion.transaction(), conexion.cursor(row_factory=class_row(Parte)) as cursor:
         return cursor.execute(_UNA_PAREJA, parametros).fetchone()
+
+
+def parte_del_hilo_con_la_carrera(conexion: Connection[Any], usuario_id: int, periodo: str, asignatura: str,
+                                 carrera: str) -> ParteDelHilo | None:
+    """El lado de la cuenta en el hilo del curso y la carrera, según las asignaciones vigentes."""
+    parametros = {"usuario": usuario_id, "periodo": periodo, "asignatura": asignatura, "carrera": carrera}
+    with conexion.transaction(), conexion.cursor(row_factory=class_row(ParteDelHilo)) as cursor:
+        return cursor.execute(HILOS_CON_LA_CARRERA, parametros).fetchone()
 
 
 def cursos_que_coordina(conexion: Connection[Any], usuario_id: int, periodo: str) -> list[str]:

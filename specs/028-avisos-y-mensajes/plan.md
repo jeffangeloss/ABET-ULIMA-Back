@@ -4,7 +4,7 @@
 
 ## Summary
 
-La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que fija la coordinación de la carrera, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar», y avisa en la misma campana y en P13. La misma conversación se abre junto a la sección y en la fila de P7. Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
+La entrega 1 pone una campana en la cabecera. Su panel junta los pasos que ya calcula «Mi siguiente paso» con los recordatorios que la coordinación del curso envía desde P7 y con la fecha límite que fija la coordinación de la carrera, y P13 muestra los mismos dos datos. La entrega 2 suma P15 «Mensajes», una conversación de solo texto entre la coordinación de un curso y cada docente, que se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar», y avisa en la misma campana y en P13. La misma conversación se abre junto a la sección y en la fila de P7. La entrega 4 (enmienda del 2026-12-29, ABET-23) suma un hilo entre la coordinación del curso y la de la carrera, descrito en «Entrega 4 · Hilo con la carrera». Este plan describe las tablas, los permisos y las rutas, y no trae ninguna migración escrita.
 
 ## Technical Context
 
@@ -35,11 +35,12 @@ Un solo papel por cuenta activa, curso y periodo, con las reglas que `app/permis
 | Anotar la lectura (35) | Los suyos | Solo si es destinataria | 403 | 403 |
 | Ver y enviar recordatorios (36 y 37) | 403 | Sí | 403 | 403 |
 | Leer, fijar, cambiar y quitar la fecha de la carrera (38) | 403 | 403, la ve en la 36 | Sí, con la fila de esa carrera | 403, también la coordinación de otra carrera y la cuenta COORDINADOR sin filas |
-| Listar conversaciones (39) | La suya con la coordinación, y la que ya existe si el curso queda sin ella | Una por docente, y las que existen con quien dejó el curso | Lista vacía | Lista vacía |
+| Hilo con la carrera, leer, escribir y marcar leído (39 a 42, entrega 4) | 403, y lista vacía en la 39 | Sí, el de su curso con cada carrera de su plan | Sí, el de cada curso del plan de su carrera, salvo el que coordina la misma cuenta, donde escribe del lado del curso | 403, y lista vacía en la 39 |
+| Listar conversaciones con docentes (39) | La suya con la coordinación, y la que ya existe si el curso queda sin ella | Una por docente, y las que existen con quien dejó el curso | Lista vacía | Lista vacía |
 | Leer y marcar leída (40 y 42) | La suya | Las de su curso, y 403 con quien lo dejó sin haber conversado | 403 | 403 |
 | Escribir (41) | La suya, 409 sin coordinación activa | A un docente actual, 409 si ya no dicta y 403 si además nunca conversó | 403 | 403 |
 
-El Director que dicta una sección entra por la columna «Docente». Una cuenta dada de baja recibe 401 en su petición siguiente, como hoy. En un periodo anterior se lee con las filas de ese periodo y no se escribe.
+Las tres filas de conversaciones hablan de las conversaciones con los docentes, y la enmienda del 2026-12-29 no las cambia. El Director que dicta una sección entra por la columna «Docente». Una cuenta dada de baja recibe 401 en su petición siguiente, como hoy. En un periodo anterior se lee con las filas de ese periodo y no se escribe.
 
 ## Tablas nuevas
 
@@ -164,7 +165,7 @@ Antes de construir, el diseño pasa por `ui-con-nombre` y `ui-ux-pro-max` y por 
 
 ## Textos
 
-Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya recogen los de la maqueta final de UX/UI ABET, con las diferencias que explica `revision-historias.md`.
+Aprobados con la spec el 2026-12-24, salvo R28-045 a R28-052, que son de la enmienda del 2026-12-29 y entran con T1005. Los demás entran a `specs/020-textos-sin-ia/textos.md` con T962 y T981. Ya recogen los de la maqueta final de UX/UI ABET, con las diferencias que explica `revision-historias.md`.
 
 | ID | Dónde | Texto |
 | --- | --- | --- |
@@ -182,7 +183,7 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-012 | Los demás 409 de la ruta 37, y P7 con el segundo | «La sección no tiene pasos pendientes que recordar.», «La sección no tiene otro docente a quien recordar.» y «Solo se envían recordatorios del periodo vigente.» |
 | R28-013 | Fecha límite en P7 | «Fecha límite del registro» y, si la cuenta tiene más de una carrera, «Fecha límite del registro, {carrera}» con el código de la carrera. Solo para la coordinación de la carrera, «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
 | R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.», «Solo se fija la fecha del periodo vigente.» y «La carrera no está a su cargo.» |
-| R28-015 | P15 y menú | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.» |
+| R28-015 | P15 y menú | «Mensajes», «Ver mensajes anteriores» y, con la lista vacía, «No tiene conversaciones en este periodo.». Debajo va una ayuda por cuenta (ABET-22, Front `740914f`). La del docente es «Cuando su curso tenga coordinación, podrá escribirle desde aquí.» La de la coordinación del curso es «Aquí aparece cada docente que dicta una sección de sus cursos y tiene su cuenta activa. Las secciones que dicta usted no abren una conversación.», que en la entrega 4 pasa a R28-052 |
 | R28-016 | Contraparte | «Coordinación del curso {codigo}». Sin nombre, «Docente de la sección {numero}» con la menor de sus secciones, «Docente {k} de la sección {numero}» si hay dos sin nombre en ella, en el orden de la ruta 39, y «Docente que ya no dicta el curso» |
 | R28-017 | Aviso fijo del campo | «No escriba nombres, códigos ni notas de estudiantes.» |
 | R28-018 | Cabecera de la conversación | «La lee la coordinación del curso, también si cambia la persona.» |
@@ -212,6 +213,14 @@ Aprobados con la spec el 2026-12-24. Entran a `specs/020-textos-sin-ia/textos.md
 | R28-042 | Conversación, nombre del propio lado | «Usted» |
 | R28-043 | Conversación, falla de la ruta 40 | «No pudimos cargar los mensajes.» y, solo si falla al abrir o en «Ver mensajes anteriores», «Volver a cargar los mensajes» |
 | R28-044 | P15, falla de la ruta 39 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» |
+| R28-045 | Entrega 4. Contraparte del hilo con la carrera | «Coordinación de la carrera {nombre}» para la coordinación del curso y «Coordinación del curso {codigo}» para la de la carrera |
+| R28-046 | Entrega 4. Cabecera del hilo, en lugar de R28-018 | «Leen y escriben aquí todas las cuentas que coordinan el curso {codigo} o la carrera {nombre}, también si cambian las personas.» |
+| R28-047 | Entrega 4. P15, segunda línea de la fila del hilo | «Curso {codigo}» para la coordinación del curso y «Carrera {nombre}» para la de la carrera |
+| R28-048 | Entrega 4. Panel y P13, línea por hilo sin leer | «Coordinación de la carrera {nombre}, curso {codigo}, {n} mensajes sin leer» y «Coordinación del curso {codigo}, carrera {nombre}, {n} mensajes sin leer», con «1 mensaje sin leer» en singular |
+| R28-049 | Entrega 4. Lado de cada mensaje del hilo, en lugar de R28-042 | Los dos nombres de R28-045, también para el lado propio |
+| R28-050 | Entrega 4. 409 de la ruta 41 | «La carrera no tiene otra coordinación activa.» |
+| R28-051 | Entrega 4. Lista vacía de quien coordina una carrera y ningún curso | «Aquí aparece la coordinación de cada curso del plan de su carrera, cuando es una cuenta activa distinta de la suya.» |
+| R28-052 | Entrega 4. Lista vacía de quien coordina un curso, también si coordina una carrera | «Aquí aparecen los docentes con cuenta activa que dictan una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.» |
 
 P7 conserva sus textos de hoy donde ya dice el mismo estado. Son «Sin carga», «Declaración pendiente.», «El curso no tiene secciones en este periodo.» y el `detail` de una falla de la ruta 17.
 
@@ -243,6 +252,92 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 conversa
 - **Resultado de T989.** La consulta cada 30 segundos no cabe. Mide 133 ms de CPU de media contra los 35 ms que daba 1 hora entre 102 960 peticiones, así que la conversación se publica sin ella (J-222) y se pone al día al abrir, al volver a la pestaña, al enviar y con «Actualizar». El detalle está en `audit.md`.
 - Las cifras de los planes salen de una búsqueda del 2026-12-23 y no de las cuentas. `db/README.md` dice que Neon usa el plan gratuito, y T989 lee los dos planes en las cuentas, `free_v3` en Neon y `hobby` en Vercel.
 
+## Entrega 4 · Hilo con la carrera
+
+Enmienda del 2026-12-29 (ABET-23). La opción A se implementa en V1_27 y se prueba en una base desechable.
+
+### Esquema de V1_27
+
+| | Opción A, la recomendada. Las tablas de V1_26 con una carrera | Opción B. Tres tablas aparte |
+| --- | --- | --- |
+| Qué cambia | `acceso.conversacion` suma `carrera_id`, que admite nulo, y `profesor_id` pasa a admitirlo. Un CHECK exige exactamente uno de los dos. `ck_mensaje_lado` suma CARRERA | `acceso` suma el hilo, sus mensajes y sus lecturas, con las mismas columnas y CHECK de V1_26 |
+| Filas existentes | No cambian. Todas tienen docente y cumplen el CHECK | No se tocan |
+| Clave de envío y cupo | Siguen en una sola tabla y valen entre los dos tipos sin código nuevo | La unicidad por autor no cruza tablas, y el cupo suma dos conteos |
+| Respaldo sin datos | Ya está. `ACCESO_SIN_DATOS` excluye las tres tablas | `respaldar_neon.sh` suma tres nombres y se publica en `main` antes de la migración. Un respaldo con el guion viejo se lleva los mensajes |
+| Permisos | Una columna más en un INSERT | Tres tablas más en las listas exactas |
+| Riesgo de que un docente vea el hilo | Existe si una consulta olvida el tipo. Lo cubren AD-514, FR-397 y SC-188 | Menor, por la separación física |
+
+Se recomienda la opción A. El riesgo que la B evita se cubre con una consulta propia y una prueba de dos mundos, y la B suma un riesgo que la A no tiene, el del respaldo con mensajes.
+
+Contenido de V1_27 con la opción A, solo DDL.
+
+1. `acceso.conversacion.carrera_id`, `smallint`, admite nulo, con su foránea a `abet.carrera`.
+2. `profesor_id` sin NOT NULL, y un CHECK con `num_nonnulls(profesor_id, carrera_id) = 1`.
+3. Índice único parcial por `periodo_id`, `asignatura_id` y `carrera_id`, donde `carrera_id` no es nulo. `uq_conversacion_pareja` no cambia, porque trata los nulos como distintos.
+4. `ck_mensaje_lado` se reemplaza por uno con PROFESOR, COORDINACION y CARRERA. El lado de la coordinación del curso sigue siendo COORDINACION en los dos tipos.
+5. Los comentarios de las columnas que cambian.
+
+La migración toma un bloqueo exclusivo breve sobre dos tablas. Si otra spec toma V1_27 antes, pasa al número siguiente.
+
+### Permisos y controles
+
+- **`abet_app`.** Suma INSERT de `conversacion.carrera_id`. El SELECT es de tabla y ya cubre la columna. Ningún UPDATE, DELETE ni TRUNCATE nuevo. `crear_rol_app.sql` compara listas exactas, así que suma la columna solo si existe en la base.
+- **`abet_lectura`, `powerbi_lectura` y `abet_respaldo`.** Sin cambios.
+- **Q30.** Suma el motivo LADO_NO_ES_DE_LA_CONVERSACION, para un PROFESOR en un hilo con la carrera o un CARRERA en una conversación con un docente. LADO_CONTRADICE_AL_AUTOR sigue solo para las conversaciones con docentes. Q30 no mira quién coordina hoy, así que un relevo deja 0 filas. Como nombra `carrera_id`, `controles_neon.sql` lleva la versión de V1_26 y la de V1_27 en un `\if` por versión. No hace falta un número de control nuevo.
+- **Respaldo.** `respaldar_neon.sh` no cambia. T1006 repite su prueba con un hilo con la carrera. Restaurar un respaldo devuelve la base sin mensajes, como hoy.
+
+### Rutas
+
+No hay rutas nuevas. El orden de los errores, `no-store` y la forma de los mensajes son los de la entrega 2.
+
+| Ruta | Qué suma | Errores propios |
+| --- | --- | --- |
+| 34 | `sin_leer_con_la_carrera`, entero desde 0, siempre presente. `sin_leer` no lo incluye | Ninguno |
+| 39 | `con_la_carrera[]`, siempre presente, con `asignatura`, `carrera` (código), `carrera_nombre`, `lado` (COORDINACION o CARRERA), `sin_leer`, `ultimo_en` y `puede_escribir`, por asignatura y después por carrera | Ninguno |
+| 40 | Consulta `carrera` en lugar de `profesor`. `lado` de cada mensaje puede ser CARRERA | 422 genérico con los dos, 422 de la ruta 28 con una carrera mal formada y el 403 de siempre |
+| 41 | La misma consulta | Los de la 40, y 409 en este orden, que es clave ya usada, periodo que no es el vigente y falta de la otra parte. Después, 429 |
+| 42 | La misma consulta | Los de la 40, y 422 con un `hasta` de otra conversación |
+
+Un ejemplo de `con_la_carrera` con datos inventados es `{"asignatura": "999001", "carrera": "AMB", "carrera_nombre": "Ingeniería Inventada", "lado": "COORDINACION", "sin_leer": 2, "ultimo_en": "2026-12-29T09:40:00-05:00", "puede_escribir": true}`.
+
+Quién ve qué en la ruta 39, y qué responden las otras tres.
+
+| Situación del hilo | Ruta 39 | 40 y 42 | 41 |
+| --- | --- | --- | --- |
+| Las dos partes activas, con mensajes o sin ellos | Sale, `puede_escribir` verdadero en el periodo vigente | 200 y 204 | 201 |
+| Falta la otra parte y hay mensajes | Sale, `puede_escribir` falso | 200 y 204 | 409 |
+| Falta la otra parte y no hay mensajes | No sale | 403 | 403 |
+| El curso no está en el plan vigente de la carrera | No sale | 403 | 403 |
+
+La ruta 42 en un hilo sin mensajes responde 422, porque ningún `hasta` existe, como hoy.
+
+### Compatibilidad
+
+| Combinación | Qué pasa |
+| --- | --- |
+| Back 0.24.0 con la base en V1_27 | Sigue igual. Inserta conversaciones con docente, y `PAREJAS` descarta una fila sin `profesor_id` al unirla con la cuenta. Sale de leer el código, y T1006 lo prueba |
+| Back nuevo con la base en V1_26 | Las rutas 34 y 39 de la coordinación fallan. Por eso la migración va antes |
+| Front 0.24.0 con el Back nuevo | Ignora las dos claves nuevas. La lista, la campana y el menú quedan como hoy, y nadie ve el hilo hasta recargar con el Front nuevo |
+| Front nuevo con un Back sin las claves | Se ve como el 0.24.0 y no manda `carrera` |
+| Pestaña con el Front nuevo y el Back devuelto a 0.24.0 | Ese Back ignora `carrera` y trata la petición como de un docente. Quien coordina recibe 403. Quien además dicta el curso escribe en su propia conversación de docente, que lee la misma coordinación del curso. Para volver atrás se retira primero el Front |
+
+### Lo que un docente podría deducir
+
+- Las claves nuevas salen para todas las cuentas con el mismo valor fijo para un docente, así que su presencia no dice nada de su curso.
+- `mensaje_id` es una serie de todo el sistema. Un salto dice que alguien escribió en algún lugar, como ya pasa con las conversaciones de otros cursos, y no dice quién ni en qué curso.
+- Los tiempos de respuesta no se igualan. Una cuenta PROFESOR no consulta los hilos en las rutas 34 y 39, y el 403 de las rutas 40 a 42 sale antes de leer mensajes.
+
+### Costo
+
+La ruta 34 suma una consulta solo para las cuentas COORDINADOR. No hay consulta por reloj ni rutas nuevas. El número de hilos por carrera no se conoce aquí, y una carrera tiene uno por cada curso de su plan con coordinación. T1014 mide las rutas 34 y 39 con esa cuenta contra el tope de 1 hora de «Costo de las consultas».
+
+### Orden de publicación
+
+1. V1_27 en la rama develop de Neon, desde `ssh windows-worker`, después `crear_rol_app.sql` y `controles_neon.sql` en 0.
+2. El Back y después el Front en `develop`, con el humo de T1013 y la medida de T1014.
+3. Con el pedido de Jefferson (SC-192), los mismos pasos en la rama principal, que son migración, permisos, controles en 0, Back y al final Front.
+4. Para volver atrás, primero el Front y después el Back. V1_27 no se revierte, y los hilos quedan guardados sin verse.
+
 ## Phases
 
 | Fase | Qué | Dónde |
@@ -255,6 +350,7 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 conversa
 | 5 | Contrato, base y Back de la entrega 2 | Back y Front |
 | 6 | Front de la entrega 2 | Front |
 | 7 | Humo, medida del costo, cierre y publicación de la entrega 2 | Back, Front, Neon y Vercel |
+| 8 | Entrega 4, el hilo con la carrera, con su contrato, V1_27, Back, Front, humo y publicación (T1003 a T1016) | Back, Front, Neon y Vercel |
 
 ## Restricciones y orden de publicación
 
@@ -268,6 +364,7 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 conversa
 
 - **Texto libre.** Una persona puede escribir un nombre, una nota o un código partido con espacios y ningún patrón lo ve. El aviso fijo lo pide y no lo impide. Jefferson acepta ese riesgo el 2026-12-24 (D-131).
 - **Acceso de administración.** Quien administra la base y el rol `abet_respaldo` pueden leer los mensajes. La spec no los cifra. La respuesta a D-131 no menciona este punto.
+- **Hilo con la carrera.** Todas las cuentas de la carrera leen lo que escribe una coordinación de curso, y una fila de carrera nueva abre todos sus hilos, también los de periodos anteriores. La pantalla lo avisa antes de escribir (R28-046), sin decir cuántas cuentas son.
 - **Curso compartido.** Un curso de dos carreras toma la fecha más próxima, así que una carrera adelanta el plazo de un curso que la otra también tiene. Ninguna pantalla dice de qué carrera viene.
 - **Herencia.** La coordinación nueva lee lo que se escribió a la anterior. La pantalla lo avisa siempre (J-223).
 - **Copias.** El respaldo deja fuera los mensajes, y restaurarlo devuelve una base sin ellos y sin permisos, porque va con `--no-privileges`, así que después corren los guiones de roles. El historial de restauración de Neon sí los trae, 6 horas en el plan gratuito (`db/README.md`).

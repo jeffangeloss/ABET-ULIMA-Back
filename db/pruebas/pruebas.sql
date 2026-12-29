@@ -1588,7 +1588,13 @@ $q$),
  UNION ALL
  SELECT 'mensaje', m.mensaje_id, 'LADO_CONTRADICE_AL_AUTOR'
  FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
- WHERE (m.lado = 'PROFESOR') <> (m.autor_id = c.profesor_id)
+ WHERE c.profesor_id IS NOT NULL AND m.lado <> 'CARRERA'
+   AND (m.lado = 'PROFESOR') <> (m.autor_id = c.profesor_id)
+ UNION ALL
+ SELECT 'mensaje', m.mensaje_id, 'LADO_NO_ES_DE_LA_CONVERSACION'
+ FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
+ WHERE (c.carrera_id IS NOT NULL AND m.lado = 'PROFESOR')
+    OR (c.profesor_id IS NOT NULL AND m.lado = 'CARRERA')
 $q$);
 
 -- Q25 (spec 018, US-172) es informativa, como Q15: cuenta las contraseñas de personas reales que ningún enlace reemplazó y no
@@ -2374,6 +2380,8 @@ BEGIN
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
         UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\gset'
+        UNION ALL SELECT '\set q30 :ROW_COUNT'
         UNION ALL SELECT '\set q16 0'
         UNION ALL SELECT '\set q17 0'
         UNION ALL SELECT '\set q23 0'
@@ -2394,8 +2402,8 @@ BEGIN
             coalesce(v_sobra, 'nada'), coalesce(v_falta, 'nada');
     END IF;
     FOR q IN SELECT * FROM control_cero ORDER BY id LOOP
-        v_bloque := (regexp_match(v_crudo, '\\echo ''' || q.id || '\.[^\n]*\n(.*?)\n\\set ' || lower(q.id)
-                                           || ' :ROW_COUNT\n'))[1];
+        v_bloque := split_part((regexp_match(v_crudo, '\\echo ''' || q.id || '\.[^\n]*\n(.*)'))[1],
+                               E'\n\\set ' || lower(q.id) || E' :ROW_COUNT\n', 1);
         IF v_bloque IS NULL OR btrim(regexp_replace(v_bloque, '\s+', ' ', 'g'))
                                IS DISTINCT FROM btrim(regexp_replace(q.consulta, '\s+', ' ', 'g')) || ';' THEN
             RAISE EXCEPTION 'FALLA %: controles_neon.sql no trae entre su \echo y su \set la misma consulta que pruebas.sql', q.id;

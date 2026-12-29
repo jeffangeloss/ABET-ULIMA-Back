@@ -36,7 +36,16 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=cluster_desechable.sh
 source "$RAIZ/pruebas/cluster_desechable.sh"
-iniciar_cluster_desechable
+if [ -n "${ABET_CLUSTER_DESECHABLE:-}" ]; then
+    # También puede recibir el clúster temporal que arranca tests/cluster_desechable.py.
+    if [ "${PGHOST:-}" != "$(dirname "$ABET_CLUSTER_DESECHABLE")" ] || [ "${PGPORT:-}" != "$CLUSTER_PUERTO" ] \
+        || [ "$(psql -X -At -d postgres -c 'SHOW data_directory')" != "$ABET_CLUSTER_DESECHABLE" ]; then
+        echo "La conexión no apunta al clúster desechable indicado." >&2
+        exit 1
+    fi
+else
+    iniciar_cluster_desechable
+fi
 trap detener_cluster_desechable EXIT
 PSQL="${PSQL:-psql}"
 PG_DUMP="${PG_DUMP:-pg_dump}"
@@ -124,6 +133,7 @@ crear_rol() { env -u APP_DB_CLAVE "$PSQL" -X -q -v ON_ERROR_STOP=1 -v rol_app="$
 controles() {
     local salida
     if ! salida="$("$PSQL" -X -q -d "$1" -f "$RAIZ/plataforma/neon/controles_neon.sql" 2>&1)" \
+       || ! grep -q '^Q30\.' <<<"$salida" \
        || ! grep -qxF 'RESULTADO: Q01 a Q14, Q16 a Q24 y Q26 a Q30 devuelven 0 filas.' <<<"$salida"; then
         printf '%s\n' "$salida"
         echo "FALLA controles_neon.sql en $1"

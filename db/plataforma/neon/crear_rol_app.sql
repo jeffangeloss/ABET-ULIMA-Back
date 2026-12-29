@@ -234,6 +234,11 @@ SELECT orden FROM (VALUES
             'ON acceso.conversacion_lectura TO %I', :'rol_app'))
 ) AS t (orden)
 WHERE to_regclass('acceso.mensaje') IS NOT NULL \gexec
+SELECT format('GRANT INSERT (carrera_id) ON acceso.conversacion TO %I', :'rol_app')
+WHERE EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('acceso.conversacion')
+              AND attname = 'carrera_id' AND NOT attisdropped)
+\gexec
+
 
 -- Desde V1_18 (spec 018, US-160), la aplicación activa cuentas con dos funciones SECURITY DEFINER y no toca la tabla de enlaces
 -- ni escribe la credencial. En una base anterior a V1_18 las funciones no existen y las órdenes no corren.
@@ -264,6 +269,8 @@ DECLARE
     v_avis   boolean := to_regclass('abet.recordatorio') IS NOT NULL;
     -- Desde V1_26, las tres tablas de los mensajes suman SELECT, INSERT por columnas y un UPDATE, solo en una base que las tiene.
     v_mens   boolean := to_regclass('acceso.mensaje') IS NOT NULL;
+    v_hilo   boolean := EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('acceso.conversacion')
+                                AND attname = 'carrera_id' AND NOT attisdropped);
     -- Desde V1_18, la aplicación ejecuta las dos funciones de activación y nada más del esquema acceso.
     v_enlace boolean := to_regprocedure('acceso.activar_cuenta(text, text)') IS NOT NULL;
 BEGIN
@@ -347,7 +354,9 @@ BEGIN
                                         || 'abet.revision_trabajos_pieza.cuenta,' ELSE '' END)
                                 || 'acceso.codigo_acceso.usuario_id,acceso.codigo_acceso.hash_codigo,'
                                 || (CASE WHEN v_mens THEN 'acceso.conversacion.periodo_id,acceso.conversacion.asignatura_id,'
-                                        || 'acceso.conversacion.profesor_id,acceso.conversacion_lectura.conversacion_id,'
+                                        || 'acceso.conversacion.profesor_id,'
+                                        || (CASE WHEN v_hilo THEN 'acceso.conversacion.carrera_id,' ELSE '' END)
+                                        || 'acceso.conversacion_lectura.conversacion_id,'
                                         || 'acceso.conversacion_lectura.usuario_id,'
                                         || 'acceso.conversacion_lectura.hasta_mensaje_id,' ELSE '' END)
                                 || 'acceso.intento_fallido.hash_cuenta,'

@@ -1,6 +1,6 @@
 # Tasks: Avisos y mensajes
 
-**Input**: spec.md, plan.md · **Estado al 2026-12-28**: las entregas 1 y 2 están en Production con la versión 0.24.0. Jefferson aprueba la spec el 2026-12-24 con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223), antes de que empiecen las tareas de código.
+**Input**: spec.md, plan.md · **Estado al 2026-12-28**: las entregas 1 y 2 están en Production con la versión 0.24.0, y la entrega 4 (ABET-23) es una enmienda del 2026-12-29 que espera su aprobación. Jefferson aprueba la spec el 2026-12-24 con la fusión del [PR #223](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/223), antes de que empiecen las tareas de código.
 
 `[Back]` es ABET-ULIMA-Back, `[Front]` es ABET-ULIMA-Front, `[QA]` es la comprobación de QA ABET y `[Jefferson]` marca lo que solo él decide o autoriza. Cada tarea de código empieza con su prueba, vista fallar, y termina con lo que debe pasar y lo que no. Las tareas empiezan en T961.
 
@@ -69,6 +69,36 @@
 - [x] T989 [QA] Medida en develop de la CPU por petición y del cómputo de Neon contra el presupuesto de `plan.md`, con la ruta 39 del panel, P13, P3, P4 y P7 incluida, y comprobación del plan de las dos cuentas. Si no cabe, la conversación sale sin la consulta por reloj (J-222) · Parte local hecha el 2026-12-24 (ver «Costo» en `audit.md`): queda abierta la medida en `develop` con Neon y la comprobación de los planes de las cuentas, que necesitan V1_26 en Neon (T995). Si la medida en Neon no cabe, queda como opción la variante de `PAREJAS` que filtra los cursos de la cuenta con `ANY (ARRAY(...))`, descrita en «Costo», que hoy cuesta un 4 % del presupuesto · V1_25 y V1_26 en develop el 2026-12-24, con sus permisos comprobados. La medida en develop no se pudo hacer: las rutas 34, 39 y 40 exigen sesión y no hay una contraseña de cuenta inventada sin escribir una nueva. Calculado, no medido: 54,5 CU-h contra 60. Plan de Neon `free_v3` y de Vercel `hobby`; el uso de Vercel no se leyó (ver «Neon develop» en `audit.md`). Medida hecha el 2026-12-24 con las cuentas 40 y 22 (autorizadas en el ítem 22): CPU de Vercel de 29,4 ms (ruta 34) y 27,6 ms (ruta 39) en caliente, y 132,8 ms de media en la ruta 40 con la consulta cada 30 s (unos 250 ms la primera de cada ronda), contra 35 ms. Conclusión, no cabe, y con la regla de SC-184 el Gerente ABET decide que la conversación sale sin la consulta por reloj (J-222), que se quita con T1002. Cerrada el 2026-12-24. Sin hacer, por el periodo 2026-2 del preview, la prueba del chat con mensajes, que necesita cuentas con coordinación y docente en 2026-2 en develop (ver «Medida en develop» en `audit.md`)
 - [x] T994 [QA] `audit.md` de la entrega 2 y Verification de BR-MENSAJES · 2026-12-24 · `audit.md` de la entrega 2 y Verification de BR-MENSAJES, en el PR #229
 - [x] T995 [Jefferson] Permiso para V1_26 en Neon desde el Windows y para publicar · Develop hecho el 2026-12-24 con `migrar_028.sh` (autorizado en el ítem 22). Jefferson autoriza la publicación el 2026-12-26 con «publica todo». La rama principal de Neon está en Flyway 1.26 desde el 2026-12-26. QA ABET comprueba el 2026-12-28 que las seis tablas tienen 0 filas y que los permisos de `abet_app` coinciden con `crear_rol_app.sql`. La versión 0.24.0 se publica el 2026-12-28 a las 19:48 (Lima).
+
+## Entrega 4 · Hilo con la carrera (ABET-23, enmienda del 2026-12-29)
+
+Ninguna tarea de código empieza antes de T1004.
+
+### Spec y contrato
+
+- [x] T1003 [QA] Enmienda de `spec.md`, `plan.md`, este archivo, `revision-historias.md`, `mensajes.spec.md` y los 6 `.feature` de `@corte4` [US-400..US-405] · 2026-12-29
+- [x] T1004 [Gerente ABET] El Gerente ABET aprueba la enmienda el 2026-12-29 con el permiso general de Jefferson, quien pide la función ese día. J-228 a J-230 rigen con el valor propuesto.
+- [x] T1005 [Back] Registrar los 6 `.feature` en `tests/aceptacion/pasos/test_lectura_gherkin_es.py`, con `corte4` y las historias US-400 a US-405, R28-045 a R28-052 y la ayuda de R28-015 en `specs/020-textos-sin-ia/textos.md`, y la clave nueva de la ruta 34 en `specs/features/avisos/avisos.spec.md` [US-400..US-405]
+
+### Base y Back
+
+- [x] T1006 [Back] Comprobar que V1_27 sigue libre. V1_27 con la opción A, la lista de `crear_rol_app.sql`, Q30 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, y la prueba del respaldo con un hilo. Probada en una base nueva y en una que viene de V1_26 con datos, con las consultas del Back 0.24.0 sobre V1_27 (SC-190) [US-401] [US-405]
+- [x] T1007 [Back] `parte_del_hilo_con_la_carrera()`, la exclusión expresa en `PAREJAS` y las rutas 39, 40 y 42 con `carrera`, con todos los 403, el curso de dos carreras, el curso fuera del plan y la cuenta con los dos papeles [US-400] [US-403] [US-404]
+- [x] T1008 [Back] Ruta 41 con `carrera`, con los dos bloqueos, el cupo y la clave entre los dos tipos, los 409 y el registro con la carrera [US-401] [US-404] [US-405]
+- [x] T1009 [Back] `sin_leer_con_la_carrera` en la ruta 34, los pasos de pytest-bdd de los 5 archivos del Back, la prueba de los dos mundos (SC-188) y las listas cerradas de claves de `test_avisos_028_feature.py`, `test_mensajes_028_feature.py` y `test_api_avisos_028.py`, que hoy no traen las dos claves [US-403] [US-405]
+
+### Front
+
+- [x] T1010 [Front] Sección 27 del contrato con las dos claves y `carrera`, y en `design-system/abet-ulima/pages/mensajes.md` la fila del hilo, su cabecera, el lado sin «Usted» y la lista vacía, con `ui-con-nombre` y `ui-ux-pro-max` [US-402] [US-403] · 2026-12-29 · sección 27.9 de `docs/03-api/contrato.md` y sección 13 de `pages/mensajes.md`, cotejadas por QA ABET con las respuestas de la API
+- [x] T1011 [Front] P15 con los hilos, la entrada del menú para la carrera y los textos, con las pruebas de Vitest primero. Incluye el escenario «Una cuenta sin conversaciones posibles no ve la entrada del menú», que pasa a una cuenta COORDINADOR sin filas, y que P3, P4 y P7 no cambian [US-402] · 2026-12-29 · `tests/spec028` del Front `c9e6c54` pasa 324 pruebas, con los 8 escenarios de Vitest de US-402
+- [x] T1012 [Front] La campana con las dos claves, y la línea del hilo en el panel y en P13, con el conteo viejo, la falla de la ruta 39 y un Back sin las claves (SC-191) [US-403] · 2026-12-29 · la misma corrida, con el escenario de Vitest de US-403, y `HUMO_028_CARRERA=back-viejo` con 4 aprobadas (SC-191)
+
+### Humo y cierre
+
+- [x] T1013 [QA] Humo con Playwright en el Front a 375 y 1100 px, con dos sesiones, coordinación del curso y de la carrera, una tercera de docente que no ve nada nuevo, y una pasada del Front 0.24.0 con el Back nuevo [US-400..US-405] · 2026-12-29 · `e2e/humo_028_carrera.spec.ts` del Front `c9e6c54`, 10 aprobadas, y 4 con el Front 0.24.0
+- [ ] T1014 [QA] Medida en develop de las rutas 34 y 39 con una cuenta de carrera y con una de docente, contra el tope de `plan.md` [US-400] [US-403]
+- [x] T1015 [QA] `audit.md` de la entrega 4, con los 6 `.feature`, y Verification de BR-MENSAJES-10 a BR-MENSAJES-13 [US-400..US-405] · 2026-12-29 · auditoría de la entrega 4 en `audit.md` y Verification de `mensajes.spec.md`
+- [ ] T1016 [Jefferson] Permiso para V1_27 en Neon desde el Windows y pedido de publicar la entrega 4 (SC-192)
 
 ## Después
 

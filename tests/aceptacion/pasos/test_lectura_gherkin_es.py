@@ -206,8 +206,7 @@ HISTORIAS_DE_LA_SPEC_027 = {"ruta_32_de_los_evaluados": (362,),
                             "rubrica_de_medicion": (380,)}
 SPEC_027_DIR = "specs/027-trabajos-de-los-alumnos/aceptacion"
 SPEC_027 = tuple(f"{SPEC_027_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_027)
-# Los 15 archivos de la spec 028, con la historia que spec.md asigna a cada uno (T962 de su tasks.md). Los ocho primeros son de la
-# entrega 1 (@corte1) y los siete restantes de la entrega 2 (@corte2).
+# Archivos de la spec 028 y sus historias, por entrega (T962 y T1005).
 HISTORIAS_DE_LA_SPEC_028 = {"campana_en_la_cabecera": (384,),
                             "panel_con_los_pasos": (385,),
                             "enviar_recordatorio": (386,),
@@ -222,7 +221,13 @@ HISTORIAS_DE_LA_SPEC_028 = {"campana_en_la_cabecera": (384,),
                             "consulta_periodica": (395,),
                             "mensajes_sin_leer": (396,),
                             "cambio_de_personas": (397,),
-                            "conservacion_de_mensajes": (398,)}
+                            "conservacion_de_mensajes": (398,),
+                            "hilo_con_la_carrera": (400,),
+                            "escribir_en_el_hilo_con_la_carrera": (401,),
+                            "pantalla_del_hilo_con_la_carrera": (402,),
+                            "sin_leer_del_hilo_con_la_carrera": (403,),
+                            "relevo_en_el_hilo_con_la_carrera": (404,),
+                            "reserva_del_hilo_con_la_carrera": (405,)}
 SPEC_028_DIR = "specs/028-avisos-y-mensajes/aceptacion"
 SPEC_028 = tuple(f"{SPEC_028_DIR}/{nombre}.feature" for nombre in HISTORIAS_DE_LA_SPEC_028)
 # Escenarios de la 017 que cubren una tarea sin historia (T041): llevan su @SC y ningún @US-NN.
@@ -230,7 +235,7 @@ SIN_HISTORIA = frozenset({"Los archivos de la 017 usan solo datos inventados"})
 # Archivos sin Antecedentes (spec 007, FR-017). El esquema del lector de antes_de_subir.feature corre sin base y
 # no hereda ninguna sesión, y cada escenario de rotulos_por_cuenta.feature escribe su propia sesión. En la spec 008,
 # los escenarios de la siembra, la guía, la privacidad, la matriz y el sistema visual arman cada uno lo suyo.
-SIN_ANTECEDENTES = frozenset({ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_008 if any(
+SIN_ANTECEDENTES = frozenset({f"{SPEC_028_DIR}/pantalla_del_hilo_con_la_carrera.feature", ANTES_DE_SUBIR, ROTULOS, *(ruta for ruta in SPEC_008 if any(
     nombre in ruta for nombre in ("capacitacion_en_develop", "guia_y_privacidad", "matriz_cumplimiento",
                                   "sistema_visual")))} | {f"{SPEC_009_DIR}/pantalla_resumen_del_curso.feature"}
                      # Spec 014. Cada escenario de la identidad visual arma su propia sesión en el Front.
@@ -1471,6 +1476,30 @@ class _EscenariosDeConservacionDeMensajes028:
     scenarios(f"{SPEC_028_DIR}/conservacion_de_mensajes.feature")
 
 
+class _EscenariosDeHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/hilo_con_la_carrera.feature")
+
+
+class _EscenariosDeEscribirEnElHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/escribir_en_el_hilo_con_la_carrera.feature")
+
+
+class _EscenariosDePantallaDelHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/pantalla_del_hilo_con_la_carrera.feature")
+
+
+class _EscenariosDeSinLeerDelHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/sin_leer_del_hilo_con_la_carrera.feature")
+
+
+class _EscenariosDeRelevoEnElHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/relevo_en_el_hilo_con_la_carrera.feature")
+
+
+class _EscenariosDeReservaDelHiloConLaCarrera028:
+    scenarios(f"{SPEC_028_DIR}/reserva_del_hilo_con_la_carrera.feature")
+
+
 _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _EscenariosDeExports,
             RESULTADOS: _EscenariosDeResultados, ALCANCE: _EscenariosDeAlcance,
             **dict(zip(SPEC_005, (_EscenariosDelSemaforo, _EscenariosDeLaDeclaracion, _EscenariosDelR17DesdeLaBase,
@@ -1577,7 +1606,13 @@ _ARMADAS = {CARGA: _EscenariosDeCarga, R17: _EscenariosDeR17, EXPORTS: _Escenari
                                   _EscenariosDeConsultaPeriodica028,
                                   _EscenariosDeMensajesSinLeer028,
                                   _EscenariosDeCambioDePersonas028,
-                                  _EscenariosDeConservacionDeMensajes028), strict=True))}
+                                  _EscenariosDeConservacionDeMensajes028,
+                                  _EscenariosDeHiloConLaCarrera028,
+                                  _EscenariosDeEscribirEnElHiloConLaCarrera028,
+                                  _EscenariosDePantallaDelHiloConLaCarrera028,
+                                  _EscenariosDeSinLeerDelHiloConLaCarrera028,
+                                  _EscenariosDeRelevoEnElHiloConLaCarrera028,
+                                  _EscenariosDeReservaDelHiloConLaCarrera028), strict=True))}
 _POR_ARCHIVO = pytest.mark.parametrize("ruta", list(_ARMADAS),
                                        ids=["carga", "r17_constancia", "exports_blackboard", "resultados",
                                             "alcance_y_privacidad", *HISTORIAS_DE_LA_SPEC_005, "programacion_docente", "secciones_sin_docente",
@@ -1779,7 +1814,7 @@ def test_cada_escenario_lleva_su_historia_y_su_corte(ruta: str) -> None:
     # 014). Las historias llegan a tres dígitos desde US-100, como en la rama de la spec 013.
     for escenario in _feature(ruta).scenarios.values():
         historias = [t for t in escenario.tags if re.fullmatch(r"US-\d{2,3}", t)]
-        cortes = [t for t in escenario.tags if t in ("corte1", "corte2")]
+        cortes = [t for t in escenario.tags if t in ("corte1", "corte2", "corte4")]
         # Cambio del 2026-12-08 (T010 de la spec 017). El barrido de datos inventados (SC-033) es una tarea sin historia,
         # como T041, y su escenario lleva @SC-033 sin @US-NN.
         assert len(historias) == (0 if escenario.name in SIN_HISTORIA else 1), f"{escenario.name}: {sorted(escenario.tags)}"
@@ -2617,19 +2652,20 @@ def test_la_spec_028_trae_sus_escenarios_con_su_historia_y_su_entrega() -> None:
     # entrega de esa historia, @corte1 de US-384 a US-391 (ABET-17) y @corte2 de US-392 a US-398 (ABET-18). Los de pytest-bdd de la
     # entrega 1 reciben su @scenario con T966 a T969, y los de la entrega 2 con T987. Ningún título se repite en otra spec.
     # La decisión sobre J-222 del 2026-12-24 retira dos escenarios de Vitest de consulta_periodica.feature, y la entrega 2 queda con 31.
-    historias, destinos = set(), {"corte1": Counter(), "corte2": Counter()}
+    historias, destinos = set(), {corte: Counter() for corte in ("corte1", "corte2", "corte4")}
     for nombre, ruta in zip(HISTORIAS_DE_LA_SPEC_028, SPEC_028, strict=True):
         [numero] = HISTORIAS_DE_LA_SPEC_028[nombre]
-        entrega = "corte1" if numero <= 391 else "corte2"
+        entrega = "corte1" if numero <= 391 else "corte2" if numero <= 398 else "corte4"
         for escenario in _feature(ruta).scenarios.values():
             assert "spec028" in escenario.tags, f"{escenario.name}: {sorted(escenario.tags)}"
             assert [t for t in escenario.tags if t.startswith("corte")] == [entrega], f"{nombre}: «{escenario.name}»"
             assert [t for t in escenario.tags if re.fullmatch(r"US-\d{3}", t)] == [f"US-{numero}"], f"{nombre}: «{escenario.name}»"
             destinos[entrega][_destino_de_la_020(escenario)] += 1
             historias.add(numero)
-    assert historias == set(range(384, 399))
+    assert historias == set(range(384, 399)) | set(range(400, 406))
     assert destinos == {"corte1": {"pytest-bdd": 52, "vitest": 48, "playwright": 2},
-                        "corte2": {"pytest-bdd": 52, "vitest": 31, "playwright": 1}}
+                        "corte2": {"pytest-bdd": 52, "vitest": 31, "playwright": 1},
+                        "corte4": {"pytest-bdd": 35, "vitest": 9, "playwright": 1}}
     propios = [e.name for ruta in SPEC_028 for e in _feature(ruta).scenarios.values()]
     assert sorted({n for n in propios if propios.count(n) > 1}) == []
     otros = {e.name for ruta in _ARMADAS if ruta not in SPEC_028 for e in _feature(ruta).scenarios.values()}

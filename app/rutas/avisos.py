@@ -137,10 +137,12 @@ def leer(
         filas = abierta.execute(_RECORDATORIOS_DE_LA_CUENTA, (usuario.usuario_id, pendientes)).fetchall()
         # Suma conversaciones y no mensajes, para que muchos mensajes de una persona no escondan un recordatorio (FR-379).
         por_leer = sum(c["sin_leer"] > 0 for c in mensajes.conversaciones(abierta, usuario.usuario_id, periodo))
+        hilos_por_leer = mensajes.contar_hilos_sin_leer(abierta, usuario, periodo)
     return JSONResponse({
         "periodo": periodo,
         "sin_leer": por_leer + sum(not leido for *_, leido in filas),
         "conversaciones_sin_leer": por_leer,
+        "sin_leer_con_la_carrera": hilos_por_leer,
         "fechas_limite": [{"asignatura": codigo, **(avisos.fecha_con_estado(fecha, dia) or {})}
                           for codigo, fecha in sorted(fechas.items())],
         "recordatorios": [{"recordatorio_id": recordatorio_id, "seccion_id": seccion_id, "enviado_en": avisos.hora(enviado_en),

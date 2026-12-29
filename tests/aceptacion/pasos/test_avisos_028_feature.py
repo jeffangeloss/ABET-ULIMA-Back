@@ -1221,7 +1221,7 @@ def _listas_cerradas(caso: Caso) -> None:
     assert [r.status_code for r in caso.respuestas] == [200, 200, 201, 200, 200]
     assert {r.headers["cache-control"] for r in caso.respuestas} == {"no-store"}
     la_34, la_36, la_37, leida, fijada = (r.json() for r in caso.respuestas)
-    assert set(la_34) == {"periodo", "sin_leer", "fechas_limite", "recordatorios", "conversaciones_sin_leer"}
+    assert set(la_34) == {"periodo", "sin_leer", "fechas_limite", "recordatorios", "conversaciones_sin_leer", "sin_leer_con_la_carrera"}
     assert [set(f) for f in la_34["fechas_limite"]] == [{"asignatura", *fecha}]
     assert [set(r) for r in la_34["recordatorios"]] == [{"recordatorio_id", "seccion_id", "enviado_en", "leido"}]
     assert set(la_36) == {"fecha_limite", "secciones"} and set(la_36["fecha_limite"]) == fecha
