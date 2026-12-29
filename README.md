@@ -2,18 +2,18 @@
 
 Backend del sistema de medición ABET de la Carrera de Ingeniería Ambiental de la Universidad de Lima. Recibe el export de Blackboard de una sección, lo valida, guarda sus datos en PostgreSQL 18 (Neon, us-east-1) en una sola transacción y genera el Excel del R-17 con la constancia de la carga, que el profesor conserva como evidencia.
 
-## Estado del Back al 2026-12-20
+## Estado del Back al 2026-12-28
 
-- **Production (`main`)**. La versión 0.21.0 está en servicio desde el 2026-12-18. Los profesores cargan el archivo de calificaciones de Blackboard, declaran las causas y acciones de mejora por indicador de desempeño (PI) y descargan el R-17 de su sección. La coordinación descarga el R-18 oficial y el paquete de documentos por resultado de aprendizaje (SO). El tablero muestra los resultados que corresponden a cada rol. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0), [cambios de Production](https://github.com/jeffangeloss/ABET-ULIMA-Back/blob/v0.21.0/CHANGELOG.md).
-- **Desarrollo (`develop`)**. La versión 0.24.0 suma los avisos y los mensajes entre la coordinación y los docentes (spec 028), el ingreso con un código por correo y el filtro por curso del tablero. Está lista para publicarse cuando Jefferson lo pida. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
+- **Production (`main`)**. La versión 0.24.0 está en servicio desde el 2026-12-28 a las 19:48 (Lima). Suma los avisos y los mensajes entre la coordinación y los docentes (spec 028), el ingreso con un código por correo y el filtro por curso del tablero. Los profesores cargan el archivo de calificaciones de Blackboard, declaran las causas y acciones de mejora por indicador de desempeño (PI) y descargan el R-17 de su sección. La coordinación descarga el R-18 oficial y el paquete de documentos por resultado de aprendizaje (SO). El tablero muestra los resultados que corresponden a cada rol. [Release v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0), [cambios de Production](https://github.com/jeffangeloss/ABET-ULIMA-Back/blob/v0.24.0/CHANGELOG.md).
+- **Desarrollo (`develop`)**. El estado de la versión y las verificaciones pendientes constan en [MEMORIA.md](MEMORIA.md#punto-actual).
 
 ## About (English)
 
 ABET-ULIMA-Back supports ABET assessment for the Environmental Engineering program at Universidad de Lima (Peru). Professors upload Blackboard grade exports. The API validates each export, saves its data in a single PostgreSQL transaction and generates the R-17 section report in Excel. Professors record the causes and improvement actions for each performance indicator (PI). Course coordinators can download the official R-18 course report and an evidence package for each student outcome (SO).
 
 - Stack: Python with FastAPI, PostgreSQL 18 on Neon with Flyway migrations, deployed on Vercel. The web client is [ABET-ULIMA-Front](https://github.com/jeffangeloss/ABET-ULIMA-Front) (React and TypeScript).
-- Production (`main`) runs version 0.21.0 with dashboards scoped to each role. Vercel deployed this version on December 18, 2026. [Release v0.21.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.21.0).
-- Development (`develop`) is at version 0.24.0, with notices and messages between coordinators and professors (spec 028), sign-in with an emailed code and the course filter on the dashboard. It is ready to publish on Jefferson's request. [CHANGELOG.md](CHANGELOG.md), [MEMORIA.md](MEMORIA.md#punto-actual).
+- Production (`main`) runs version 0.24.0 as of December 28, 2026, at 19:48 Lima time. This version adds notices and messages between coordinators and professors (spec 028), sign-in with an emailed code, and a course filter on the dashboard. [Release v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0).
+- The development status and pending checks are recorded in [MEMORIA.md](MEMORIA.md#punto-actual).
 - Method: each feature starts as a spec with user stories and Gherkin acceptance criteria in `specs/`, and every change goes through a pull request and is logged in `MEMORIA.md`.
 - Privacy: the repository holds only made-up data (student codes that start with 99), and no student name is stored or shown.
 - License: MIT, see `LICENSE`.

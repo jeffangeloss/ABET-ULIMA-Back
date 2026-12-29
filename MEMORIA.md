@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-26 (versión 0.24.0 preparada, por `chore/version-0.24.0`; develop de Neon en V1_26 desde las 20:31, Lima, por `docs/028-neon-develop`; medida de T989 a las 22:28, por `docs/028-medida-develop`; spec 028 sin la consulta por reloj, por `docs/028-sin-reloj`)
-- **Rama de trabajo**: `chore/version-0.24.0`, que sale de `fc4d872` (PR Back #232).
-- **Versión publicada**: Back 0.23.1 en Production desde el 2026-12-21, con el tag `v0.23.1` en el commit `8fc90ac` de `main`. QA ABET verifica Flyway 1.24 y la tabla `abet.descarga` en Neon principal antes y después de la publicación. La publicación completa T721 y T750.
-- **Último cambio**: `VERSION`, `pyproject.toml` y `uv.lock` pasan a 0.24.0 y `CHANGELOG.md` cierra la sección [0.24.0] del 2026-12-26 (pedido de publicar de Jefferson, T976 y T980 siguen abiertas hasta publicar). Antes: la spec 028 deja la consulta cada 30 segundos fuera de la entrega 2 (J-222), con T989 y T1002 cerradas y el costo rehecho con la causa de los 250 ms (ABET-18).
-- **En curso**: la entrega 2 de la spec 028. El Back (T981 y T983 a T987, PR Back #229) y el Front (PR Front #212, #213 y #214, con T1002) ya están en `develop`, y falta publicarla. La entrega 1 está en `develop` de los dos repos, con los PR Back #227 (`5ecd190`) y #228 (`95d69bc`) y los PR Front #208, #209 y #210 (`2761695`). El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. La rama develop de Neon lleva V1_24 desde el 2026-12-19 a las 11:36 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: publicar la spec 028 cuando Jefferson lo pida (T976, T980 y T995). Antes van V1_25, V1_26 y los permisos de `crear_rol_app.sql` en la base principal de Neon, con su permiso. Para habilitar US-20 en Production, primero aplicar los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego configurar la clave y el remitente de Resend en Vercel y finalmente desplegar.
-- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 ya consta con la publicación v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo, y la entrega 2 se publica solo cuando Jefferson lo pida.
-- **Repos relacionados**: el Front publica v0.23.1 el 2026-12-21 con el PR Front #193 y el tag sobre `37dd2fd`.
+- **Fecha**: 2026-12-28.
+- **Rama de trabajo**: `docs/publicacion-0.24.0`, desde `origin/develop` en `9676b39`.
+- **Versión publicada**: Back 0.24.0 en Production desde el 2026-12-28 a las 19:48 (Lima), con el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) en `76d7bed` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0). Incluye las dos entregas de la spec 028. La conversación sale sin la consulta por reloj (J-222).
+- **Último cambio**: el cierre documental de T976, T980 y T995 registra el pedido de Jefferson del 2026-12-26 y la publicación del 2026-12-28. QA ABET comprueba el 2026-12-28 que Neon principal está en Flyway 1.26 desde el 2026-12-26, con las seis tablas en 0 filas y los permisos de `abet_app` según `crear_rol_app.sql`.
+- **En curso**: seguimiento de Production. La clave y el remitente de Resend están configurados. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. Neon develop está en V1_26 desde el 2026-12-24 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
+- **Siguiente paso**: verificar en Production la entrega del correo con el código de ingreso, el chat con mensajes y los 5xx del borde sin registro. El alcance de las comprobaciones de la publicación consta en [audit.md](specs/028-avisos-y-mensajes/audit.md#publicación-de-la-versión-0240).
+- **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 registra la publicación de v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo.
+- **Repos relacionados**: el Front publica 0.24.0 el 2026-12-28 a las 19:48 (Lima), con el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) en `8545f48` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-28 20:08 (Lima) · docs/publicacion-0.24.0 · Registra la publicación de la spec 028
+- Quién: Backend ABET, por encargo del Gerente ABET, con la evidencia de QA ABET.
+- Qué cambió: `tasks.md` cierra T976, T980 y T995, `audit.md` registra la publicación y el alcance de las comprobaciones, y `README.md` y «Punto actual» indican la versión en servicio.
+- Por qué: Jefferson autoriza la publicación el 2026-12-26 con «publica todo» y confirma las claves el 2026-12-28.
+- Lo que debe hacer, cómo se probó: `gh api` confirma los PR Back #234 y Front #216 fusionados en `main`, los tags en los commits de fusión y los Releases v0.24.0 publicados. `git diff --check` termina sin avisos. Las comprobaciones de Production informadas para el cierre constan en `audit.md`.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only origin/develop` lista solo `MEMORIA.md`, `README.md`, `specs/028-avisos-y-mensajes/audit.md` y `specs/028-avisos-y-mensajes/tasks.md`. El Registro anterior coincide con `origin/develop`.
+- Correcciones: el README apunta a v0.24.0 y la auditoría deja constancia de V1_25 y V1_26 en Neon principal. Esta entrada actualiza el estado de «Prepara la versión 0.24.0» del 2026-12-26.
+- Cómo se reporta: PR a `develop` «Registra la publicación de la versión 0.24.0» y el apartado «Publicación de la versión 0.24.0» de `audit.md`.
+- Pendiente y siguiente paso: verificar en Production la entrega del correo de ingreso, el chat con mensajes y los 5xx del borde sin registro.
 
 ### 2026-12-26 (Lima) · chore/version-0.24.0 · Prepara la versión 0.24.0
 - Quién: Backend ABET, por encargo del Gerente ABET (pedido de publicar de Jefferson del 2026-12-26).
