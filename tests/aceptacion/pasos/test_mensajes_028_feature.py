@@ -1161,7 +1161,14 @@ def _dos_mensajes(caso: Caso) -> None:
 @when("corre el respaldo")
 def _corre_el_respaldo(caso: Caso, base_desechable: ModuleType, tmp_path: Path) -> None:
     caso.extras["carpeta"] = tmp_path
-    corrida = V.respaldar(caso.api, base_desechable, tmp_path / "respaldos", ("V1_18__enlace_de_activacion", "V1_26__mensajes"))
+    hilo = C.uno(caso.dueno, "INSERT INTO acceso.conversacion (periodo_id, asignatura_id, carrera_id)"
+                             " SELECT p.periodo_id, a.asignatura_id, c.carrera_id FROM abet.periodo p, abet.asignatura a, abet.carrera c"
+                             " WHERE p.codigo = %s AND a.codigo = %s AND c.codigo = 'AMB' RETURNING conversacion_id",
+                 (C.PERIODO, V.CURSO))
+    caso.dueno.execute("INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)"
+                       " VALUES (%s, %s, 'CARRERA', 'Mensaje del hilo inventado', gen_random_uuid())",
+                       (hilo, caso.mundo["usuario"][V.DIRECCION]))
+    corrida = V.respaldar(caso.api, base_desechable, tmp_path / "respaldos", ("V1_18__enlace_de_activacion", "V1_26__mensajes", "V1_27__hilo_con_la_carrera"))
     assert corrida.returncode == 0, corrida.stderr[-1500:]
     [cifrado] = (tmp_path / "respaldos").glob("*.dump.gpg")
     abierto = subprocess.run(["gpg", "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0",
@@ -1186,7 +1193,7 @@ def _sin_filas(caso: Caso) -> None:
     assert not any(f" TABLE DATA acceso {tabla} " in caso.extras["indice"] for tabla in TABLAS)
     # Sin comprimir, ningún texto sembrado aparece en el volcado.
     volcado = subprocess.run(["pg_restore", "--file=-", str(caso.extras["carpeta"] / "abierto.dump")], capture_output=True, check=True)
-    assert b"example.invalid" in volcado.stdout and not any(texto.encode() in volcado.stdout for texto in M.DOS)
+    assert b"example.invalid" in volcado.stdout and not any(texto.encode() in volcado.stdout for texto in (*M.DOS, "Mensaje del hilo inventado"))
 
 
 @when(parsers.re(r"profesor\.902 envía un mensaje (?P<mensaje>que se acepta|con el código inventado 99000001|que falla con 500)"))

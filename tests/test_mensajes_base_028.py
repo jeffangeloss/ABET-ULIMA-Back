@@ -23,15 +23,16 @@ from psycopg import errors
 B = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("base_028_de_prueba.py"))))
 base, dueno, uno = B.base, B.dueno, B.uno
 MIGRACION = B.RAIZ / "db" / "migration" / "V1_26__mensajes.sql"
+MIGRACION_CARRERA = B.RAIZ / "db" / "migration" / "V1_27__hilo_con_la_carrera.sql"
 HORA = "timestamp with time zone"
 COLUMNAS = {
     "conversacion": [("conversacion_id", "integer", "NO"), ("periodo_id", "smallint", "NO"), ("asignatura_id", "integer", "NO"),
-                     ("profesor_id", "integer", "NO"), ("creada_en", HORA, "NO")],
+                     ("profesor_id", "integer", "YES"), ("creada_en", HORA, "NO"), ("carrera_id", "smallint", "YES")],
     "mensaje": [("mensaje_id", "integer", "NO"), ("conversacion_id", "integer", "NO"), ("autor_id", "integer", "NO"),
                 ("lado", "character varying", "NO"), ("texto", "text", "NO"), ("clave_envio", "uuid", "NO"), ("enviado_en", HORA, "NO")],
     "conversacion_lectura": [("conversacion_id", "integer", "NO"), ("usuario_id", "integer", "NO"), ("hasta_mensaje_id", "integer", "NO")],
 }
-INSERTA = {"conversacion": ["periodo_id", "asignatura_id", "profesor_id"],
+INSERTA = {"conversacion": ["periodo_id", "asignatura_id", "profesor_id", "carrera_id"],
            "mensaje": ["conversacion_id", "autor_id", "lado", "texto", "clave_envio"],
            "conversacion_lectura": ["conversacion_id", "usuario_id", "hasta_mensaje_id"]}
 ACTUALIZA = {"conversacion": [], "mensaje": [], "conversacion_lectura": ["hasta_mensaje_id"]}
@@ -87,6 +88,7 @@ def test_las_claves_y_los_indices_son_los_del_diseno(dueno: psycopg.Connection) 
         ("acceso.conversacion", "FOREIGN KEY (periodo_id) REFERENCES abet.periodo(periodo_id)"),
         ("acceso.conversacion", "FOREIGN KEY (asignatura_id) REFERENCES abet.asignatura(asignatura_id)"),
         ("acceso.conversacion", "FOREIGN KEY (profesor_id) REFERENCES acceso.usuario_autorizado(usuario_id)"),
+        ("acceso.conversacion", "FOREIGN KEY (carrera_id) REFERENCES abet.carrera(carrera_id)"),
         ("acceso.mensaje", "PRIMARY KEY (mensaje_id)"),
         ("acceso.mensaje", "UNIQUE (conversacion_id, mensaje_id)"),
         ("acceso.mensaje", "UNIQUE (autor_id, clave_envio)"),
@@ -136,9 +138,11 @@ def test_la_lectura_no_apunta_a_un_mensaje_de_otra_conversacion(dueno: psycopg.C
         dueno.execute(leer, (propia, docente, propio))
 
 
-def test_el_lado_admite_dos_valores(dueno: psycopg.Connection) -> None:
+def test_el_lado_admite_tres_valores(dueno: psycopg.Connection) -> None:
+    hilo = _hilo_con_carrera(dueno)
+    _mensaje(dueno, hilo, lado="CARRERA")
     with pytest.raises(errors.CheckViolation) as falla:
-        _mensaje(dueno, _conversacion(dueno), lado="CARRERA")
+        _mensaje(dueno, hilo, lado="OTRO")
     assert falla.value.diag.constraint_name == "ck_mensaje_lado"
 
 
@@ -211,6 +215,7 @@ def test_una_base_que_viene_de_v1_25_queda_igual_que_una_nueva(base_desechable: 
         B.exigir_lectura(anterior, [f"acceso.{tabla}" for tabla in COLUMNAS])
         base_desechable._psql(anterior.nombre, "-v", f"rol_app={anterior.rol_app}", "-f", str(B.CREAR_ROL))
         assert B.RESULTADO.format("Q30") in base_desechable._psql(anterior.nombre, "-f", str(B.CONTROLES_NEON)).splitlines()
+        base_desechable._psql(anterior.nombre, "-1", "-f", str(MIGRACION_CARRERA))
         with psycopg.connect(anterior.conexion) as una, psycopg.connect(base.conexion) as otra:
             for consulta in diseno:
                 filas = una.execute(consulta, (list(COLUMNAS),)).fetchall()
@@ -259,3 +264,58 @@ def test_q30_da_una_fila_por_cada_siembra_a_proposito_sin_el_texto(dueno: psycop
     assert sorted(dueno.execute(B.consulta_de_control("30")).fetchall()) == sorted([
         ("mensaje", codigo, "MENSAJE_CON_CODIGO_O_CORREO"), ("mensaje", correo, "MENSAJE_CON_CODIGO_O_CORREO"),
         ("mensaje", ajeno, "LADO_CONTRADICE_AL_AUTOR"), ("mensaje", consigo, "LADO_CONTRADICE_AL_AUTOR")])
+
+def _insertar_contrapartes(dueno: psycopg.Connection, profesor: int | None, carrera: int | None) -> int:
+    return uno(dueno, """INSERT INTO acceso.conversacion (periodo_id, asignatura_id, profesor_id, carrera_id)
+                         SELECT p.periodo_id, a.asignatura_id, %s, %s FROM abet.periodo p, abet.asignatura a
+                         WHERE p.codigo = '2026-2' AND a.codigo = '450002' RETURNING conversacion_id""", profesor, carrera)
+
+
+def _hilo_con_carrera(dueno: psycopg.Connection) -> int:
+    return _insertar_contrapartes(dueno, None, uno(dueno, "SELECT min(carrera_id) FROM abet.carrera"))
+
+
+@pytest.mark.parametrize("con_dos", [True, False], ids=["un docente y una carrera", "ningún docente ni carrera"])
+def test_la_base_rechaza_una_conversacion_con_dos_contrapartes_o_con_ninguna(dueno: psycopg.Connection, con_dos: bool) -> None:
+    parametros = (_cuenta(dueno, "docente410"), uno(dueno, "SELECT min(carrera_id) FROM abet.carrera")) if con_dos else (None, None)
+    with pytest.raises(errors.CheckViolation) as falla, dueno.transaction():
+        _insertar_contrapartes(dueno, *parametros)
+    assert falla.value.sqlstate == "23514"
+    _hilo_con_carrera(dueno)
+    with pytest.raises(errors.UniqueViolation), dueno.transaction():
+        _hilo_con_carrera(dueno)
+
+
+@pytest.mark.parametrize("lado", ["PROFESOR", "CARRERA"])
+def test_la_consulta_de_control_encuentra_un_lado_que_no_es_del_hilo(dueno: psycopg.Connection, lado: str) -> None:
+    consulta = B.consulta_de_control("30")
+    hilo = _hilo_con_carrera(dueno) if lado == "PROFESOR" else _conversacion(dueno)
+    _mensaje(dueno, hilo, lado="CARRERA" if lado == "PROFESOR" else "PROFESOR")
+    assert dueno.execute(consulta).fetchall() == []
+    with dueno.transaction(force_rollback=True):
+        mensaje = _mensaje(dueno, hilo, lado=lado)
+        assert dueno.execute(consulta).fetchall() == [("mensaje", mensaje, "LADO_NO_ES_DE_LA_CONVERSACION")]
+    dueno.execute("DELETE FROM acceso.coordinacion_alcance")
+    assert dueno.execute(consulta).fetchall() == []
+
+
+def test_la_migracion_conserva_las_conversaciones_con_los_docentes(base_desechable: ModuleType) -> None:
+    tablas = {"conversacion": "conversacion_id, periodo_id, asignatura_id, profesor_id, creada_en",
+              "mensaje": "*", "conversacion_lectura": "*"}
+    with base_desechable.abierta(hasta=(1, 26)) as anterior, psycopg.connect(anterior.conexion) as conexion:
+        conversacion = _conversacion(conexion)
+        leido = _mensaje(conexion, conversacion)
+        _mensaje(conexion, conversacion, autor="coordinacion.curso", lado="COORDINACION")
+        conexion.execute("INSERT INTO acceso.conversacion_lectura VALUES (%s, %s, %s)",
+                         (conversacion, _cuenta(conexion, "docente410"), leido))
+        antes = [conexion.execute(f"SELECT {columnas} FROM acceso.{tabla} ORDER BY 1, 2").fetchall()
+                 for tabla, columnas in tablas.items()]
+        conexion.commit()
+        base_desechable._psql(anterior.nombre, "-1", "-f", str(MIGRACION_CARRERA))
+        despues = [conexion.execute(f"SELECT {columnas} FROM acceso.{tabla} ORDER BY 1, 2").fetchall()
+                   for tabla, columnas in tablas.items()]
+        assert despues == antes
+        with conexion.transaction(force_rollback=True):
+            _mensaje(conexion, _hilo_con_carrera(conexion), lado="CARRERA")
+            _mensaje(conexion, _conversacion(conexion, "docente.nuevo"), autor="docente.nuevo")
+            assert conexion.execute(B.consulta_de_control("30")).fetchall() == []

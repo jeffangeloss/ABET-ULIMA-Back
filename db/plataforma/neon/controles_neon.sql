@@ -309,7 +309,26 @@ SELECT to_regclass('abet.recordatorio') IS NOT NULL AS con_v1_25 \gset
 
 SELECT to_regclass('acceso.mensaje') IS NOT NULL AS con_v1_26 \gset
 \if :con_v1_26
+SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'acceso.conversacion'::regclass
+               AND attname = 'carrera_id' AND NOT attisdropped) AS con_v1_27 \gset
+\if :con_v1_27
 \echo 'Q30. mensaje con 8 cifras seguidas o forma de correo, o con un lado que contradice a su autor (spec 028).'
+ SELECT 'mensaje' AS tabla, m.mensaje_id AS id, 'MENSAJE_CON_CODIGO_O_CORREO' AS motivo
+ FROM acceso.mensaje m
+ WHERE m.texto ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
+ UNION ALL
+ SELECT 'mensaje', m.mensaje_id, 'LADO_CONTRADICE_AL_AUTOR'
+ FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
+ WHERE c.profesor_id IS NOT NULL AND m.lado <> 'CARRERA'
+   AND (m.lado = 'PROFESOR') <> (m.autor_id = c.profesor_id)
+ UNION ALL
+ SELECT 'mensaje', m.mensaje_id, 'LADO_NO_ES_DE_LA_CONVERSACION'
+ FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
+ WHERE (c.carrera_id IS NOT NULL AND m.lado = 'PROFESOR')
+    OR (c.profesor_id IS NOT NULL AND m.lado = 'CARRERA');
+\set q30 :ROW_COUNT
+\else
+\echo 'Q30 (V1_26). mensaje con 8 cifras seguidas o forma de correo, o con un lado que contradice a su autor (spec 028).'
  SELECT 'mensaje' AS tabla, m.mensaje_id AS id, 'MENSAJE_CON_CODIGO_O_CORREO' AS motivo
  FROM acceso.mensaje m
  WHERE m.texto ~ '(^|[^0-9])[0-9]{8}([^0-9]|$)|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+'
@@ -318,6 +337,7 @@ SELECT to_regclass('acceso.mensaje') IS NOT NULL AS con_v1_26 \gset
  FROM acceso.mensaje m JOIN acceso.conversacion c USING (conversacion_id)
  WHERE (m.lado = 'PROFESOR') <> (m.autor_id = c.profesor_id);
 \set q30 :ROW_COUNT
+\endif
 \else
 \echo 'Q30 espera a V1_26 (spec 028), que esta base todavía no tiene.'
 \set q30 0

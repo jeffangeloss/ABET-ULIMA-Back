@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-29.
 - **Rama de trabajo**: `docs/028-ABET-23-chat-con-la-carrera`, desde `origin/develop` en `d2ad708`.
 - **Versión publicada**: Back 0.24.0 en Production desde el 2026-12-28 a las 19:48 (Lima), con el [PR Back #234](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/234) en `76d7bed` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Back/releases/tag/v0.24.0). Incluye las dos entregas de la spec 028. La conversación sale sin la consulta por reloj (J-222).
-- **Último cambio**: T1005. Registra la enmienda y su contrato.
+- **Último cambio**: T1006. Agrega V1_27 y el control del tipo de conversación.
 - **En curso**: seguimiento de Production. La clave y el remitente de Resend están configurados. El 2026-12-22, la prueba de T086 de la spec 001 en `develop` confirma que el código de US-20 llega por correo y permite iniciar sesión. T085 registra el PR Front #199 con el check `pruebas` aprobado. Neon develop está en V1_26 desde el 2026-12-24 e incluye la plantilla de Cálculo III de AD-475. Las tres correcciones de la spec 019 en ABET-20 ya están en `develop` del Front (PR #204).
-- **Siguiente paso**: Implementar V1_27 en T1006.
+- **Siguiente paso**: Implementar las rutas 39, 40 y 42 en T1007.
 - **Bloqueos**: D-129 sigue abierta en T940 de la spec 027. T941 registra la publicación de v0.23.1 autorizada mientras se espera la respuesta. J-209 y J-210 de la spec 026 siguen provisionales (T850). La spec 028 no tiene decisiones D abiertas. Los mensajes no se borran mientras no haya un plazo.
 - **Repos relacionados**: el Front publica 0.24.0 el 2026-12-28 a las 19:48 (Lima), con el [PR Front #216](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/216) en `8545f48` de `main` y el [Release y tag v0.24.0](https://github.com/jeffangeloss/ABET-ULIMA-Front/releases/tag/v0.24.0).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:20 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1006 Agrega V1_27 y el control del tipo de conversación
+- Quién: Backend ABET, por encargo del Gerente ABET.
+- Qué cambió: Migración, permisos, Q30 y pruebas de respaldo y actualización desde V1_26. V1_27 seguía libre en origin/develop d2ad708 al escribirla.
+- Por qué: ABET-23, entrega 4 de la spec 028.
+- Lo que debe hacer, cómo se probó: `uv run pytest -q tests/test_mensajes_base_028.py tests/aceptacion/pasos/test_mensajes_028_feature.py -k "test_fg_2_el_respaldo or test_mensajes_base"` pasa 55 pruebas. `bash db/pruebas/correr_pruebas.sh`, con el clúster iniciado por tests/cluster_desechable.py, termina con «RESULTADO: todo pasó».
+- Lo que no debe hacer, cómo se probó: Ocho pruebas fallan antes de la migración. Después se comprueban el 23514, el índice único, los permisos exactos, Q30 sin textos y la exclusión del hilo del respaldo.
+- Correcciones: el cambio queda en esta rama para revisión de QA ABET.
+- Cómo se reporta: PR de ABET-23 a `develop`.
+- Pendiente y siguiente paso: Implementar las rutas 39, 40 y 42 en T1007.
 
 ### 2026-12-29 14:16 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1005 Registra la enmienda y su contrato
 - Quién: Backend ABET, por encargo del Gerente ABET.
