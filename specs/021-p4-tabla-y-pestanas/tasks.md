@@ -44,7 +44,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T263 [Back] `python scripts/matriz_cumplimiento.py --front <ruta del Front> --comprobar` sin huecos y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde (SC-090) · 0,25 h · 2026-12-10 (0 huecos y 506 aprobadas)
 - [x] T264 [Front] Alto de la región «Análisis por indicador» con la respuesta de seis PI, menor que la mitad de 4472 px a 1100 px y de 5708 px a 375 px (SC-093) · 0,25 h · 2026-12-10 (1216 px a 1100 y 1640 px a 375)
 - [x] T265 [Front] Capturas de P4 a 375, 1100 y 1920 px con la API simulada y datos inventados, en `notas_spec021/capturas/`, fuera de git (SC-094) · 0,5 h · 2026-12-10 (nueve capturas)
-- [ ] T266 [Front] Humo de Playwright en la vista previa de `develop`, después de la fusión [US-240..US-247] · 0,5 h
+- [x] T266 [Front] Humo de Playwright en la vista previa de `develop`, después de la fusión [US-240..US-247] · 0,5 h · **Retirada**. La publicación de J-181 deja sin efecto este humo previo. La corrida en la vista previa queda sin constancia en git.
 
 ## Fase 6 · Auditoría
 
@@ -52,9 +52,9 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 
 ## Fase 7 · Despliegue
 
-- [ ] T280 PR del Back y del Front hacia `develop`, fusionados con el Back primero, sin pedir el sí (permiso del 2026-12-06, AD-324) · 0,25 h
-- [ ] T281 Vista previa de `develop` del Back y del Front con el cupo de Vercel comprobado antes, para que Jefferson la revise con Claudia (AD-326) · 0,5 h
-- [ ] T282 [Jefferson] Versión nueva de `develop` a `main` y Production, con el Back primero, el Front enseguida y el humo sobre Production, después de su revisión · 0,5 h
+- [x] T280 PR del Back y del Front hacia `develop`, fusionados con el Back primero, sin pedir el sí (permiso del 2026-12-06, AD-324) · 0,25 h · **Hecha**. El [PR Back #121](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/121) se fusiona antes que el [PR Front #103](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/103). Ambos apuntan a `develop`.
+- [x] T281 Vista previa de `develop` del Back y del Front con el cupo de Vercel comprobado antes, para que Jefferson la revise con Claudia (AD-326) · 0,5 h · **Retirada**. La enmienda J-181 autoriza la publicación directa. La revisión en vista previa queda sin constancia en git.
+- [x] T282 [Jefferson] Versión nueva de `develop` a `main` y Production, con el Back primero, el Front enseguida y el humo sobre Production, después de su revisión · 0,5 h · **Hecha**. `MEMORIA.md` registra la salida con Front v0.12.0 y Back v0.11.1 por J-181. El tag del Front precede al del Back. La memoria del Front registra la comprobación sin claves al publicar el ajuste v0.12.1.
 
 > **Cambio del 2026-12-11 (J-181).** Los cuatro pedidos del 2026-12-11 son los cambios de esta spec más J-181, así que T281 y T282 no esperan la revisión en la vista previa que pedía AD-326. La spec sale a Production con el Front 0.12.0 y el Back 0.11.1. T253 se lee con T283, porque «Cómo va su sección» ya no queda con la tabla sola ni con un esqueleto de una caja.
 

@@ -2,6 +2,52 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## Sin publicar
+
+## [0.24.0] - 2026-12-26
+
+Esta versión suma los avisos y los mensajes. La coordinación de la carrera fija una fecha límite para el registro, y la coordinación del curso envía recordatorios a sus docentes, que los ven en una campana con su contador. La coordinación del curso y cada docente conversan por mensajes de solo texto. Quien tiene una cuenta autorizada puede ingresar con un código que llega por correo, y la coordinación con más de un curso filtra «Resumen del curso» y «Histórico por profesor» por curso.
+
+Antes del despliegue, la base principal necesita V1_25, V1_26 y los permisos de `abet_app` de `crear_rol_app.sql`. Para el código por correo, Production necesita `RESEND_API_KEY` y `RESEND_FROM_EMAIL`.
+
+### Añadido
+
+- La spec 028 deja fuera la consulta de la conversación cada 30 segundos, porque la medida de T989 no cabe en el presupuesto (J-222, ABET-18). La conversación se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar». No cambia el Back, y el Front la quita con T1002 (PR Front #213 y #214). El costo calculado de la spec va de 0,41 horas de CPU al mes, con solo sus peticiones, a 2,10, con toda la espera de una instancia del Back.
+- La medida en develop de la consulta periódica de la spec 028 (T989, ABET-18) consta en `audit.md`, con la CPU de Vercel de las rutas 34, 39 y 40, el cómputo de Neon y la conclusión de que no cabe en el tope de 0,035 s por petición. No cambia código ni la rama principal.
+- V1_25 y V1_26 están aplicadas en la rama develop de Neon, con los permisos de `abet_app` comprobados, y `audit.md` registra el estado de T989 (ABET-17 y ABET-18). La rama principal no cambia.
+- La auditoría de la entrega 2 de la spec 028 (`audit.md`), con sus 86 escenarios, el humo con el navegador, la medida local de las rutas 34, 39 y 40 y dos defectos hallados, y la línea de Verification de BR-MENSAJES (ABET-18, T988 y T994).
+- La ruta 34 suma `conversaciones_sin_leer`, que cuenta conversaciones y no mensajes y entra en `sin_leer` (spec 028, entrega 2, ABET-18, T987). Desde esta versión la ruta 34 también necesita V1_26 y los permisos de `abet_app` en la base.
+- La guía «Restaurar un respaldo» de `db/README.md` dice que los mensajes no vuelven y suma el retiro de permisos sin el que `crear_rol_app.sql` se detiene en una base restaurada (spec 028, ABET-18, T986).
+- El envío de los mensajes de la spec 028 (entrega 2, ABET-18, T985). La ruta 41 guarda un texto de 1 a 1000 caracteres sin códigos ni correos, no duplica un reintento y admite 10 mensajes por minuto de cada cuenta. El registro guarda el estado y el motivo de cada envío, nunca su texto.
+- La lista y la lectura de los mensajes de la spec 028 (entrega 2, ABET-18, T984). La ruta 39 da las conversaciones de la cuenta, la 40 sus mensajes de 50 en 50 y la 42 anota hasta dónde leyó. Solo el docente y la coordinación del curso las leen. Las rutas necesitan V1_26 y sus permisos en la base antes de publicarse.
+- Las tablas de los mensajes de la spec 028 (entrega 2, ABET-18, T983). La migración `V1_26__mensajes.sql` crea las conversaciones, sus mensajes de solo texto y hasta dónde leyó cada cuenta, y la base rechaza un texto con un código o un correo. La consulta de control Q30 los vigila. La migración con los permisos de `abet_app` se aplica en Neon antes de publicar el código que las use.
+- El contrato de los mensajes de la spec 028 (entrega 2, ABET-18, T981), con BR-MENSAJES, sus textos, los campos, los 422 y el orden de los 409 de las rutas 39 a 42 que faltaban, los textos R28-036 a R28-044, la condición de FR-383 para un Back sin chat y la regla de P7 para una cuenta con carrera y curso, que conserva los dos permisos y ve la vista del curso en los cursos que coordina. No cambia el sistema.
+- La auditoría de la entrega 1 de la spec 028 (`specs/028-avisos-y-mensajes/audit.md`), la «Verification» de BR-AVISOS con las corridas del Front y del humo, T970 a T975 marcadas en `tasks.md` y la enmienda del 2026-12-24 de FR-371 con las cuatro decisiones de P7 del Gerente ABET (ABET-17, T975).
+- La spec 028 «Avisos y mensajes» queda aprobada el 2026-12-24, con 15 historias en dos entregas, sus escenarios, su plan y sus tareas. Con las respuestas de Jefferson de ese día, la carrera fija una sola fecha límite para todos (D-132) y los mensajes se publican solo cuando él lo pida (D-131). No cambia el sistema (ABET-17 y ABET-18).
+- El Back de los avisos de la spec 028 (entrega 1, ABET-17). La migración `V1_25__avisos.sql` crea las tablas de los recordatorios, de sus destinatarios y de la fecha límite de la carrera. La ruta 34 da los avisos de la cuenta y la 35 anota su lectura, la 36 y la 37 dan el estado y el envío del recordatorio de la coordinación del curso, y la 38 lee y fija la fecha límite de la coordinación de la carrera. El respaldo de Neon ya excluye las tablas de mensajes de la entrega 2. La migración y los permisos de `abet_app` se aplican en Neon antes de publicar esta versión.
+
+- Las cuentas autorizadas pueden solicitar un código de acceso por correo y usarlo para iniciar sesión. El código vence a los 10 minutos y sirve una sola vez (ABET-4, T083).
+- La [spec 026](specs/026-tablero-por-rol/spec.md) suma la regla del filtro de curso para la coordinación con más de un curso en «Resumen del curso» y en «Histórico por profesor» (US-399, ABET-15). Sin curso elegido se ven todos juntos, con un curso elegido las cifras, los profesores y las secciones son de ese curso, y «Ver el R-18 del curso» aparece para ese curso y el periodo a la vista. El Front la construyó (PR 205 y PR 206) y la ruta 28 no cambia. Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera, y el texto «sin cargas publicadas» sale solo sin carrera elegida. El mosaico con una sola opción y el histórico sin el botón del R-18 quedan decididos (ABET-15, cierre).
+
+### Corregido
+
+- Tres correcciones de los mensajes de la spec 028 antes de publicarlos (ABET-18). Un mensaje sin ningún carácter visible responde 422 y no se guarda, con la misma lista en la API y en `ck_mensaje_texto`. La hora de un mensaje es la de guardarlo y no la de empezar a esperar su turno. La ruta 39 ordena las secciones por su número, así que la 851 sale antes que la 1002. V1_26 se edita en su mismo archivo, porque no está aplicada en Neon.
+
+- La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) y su T996 registran la corrección de las tres fallas de ABET-20 en el PR Front #204 (`eeb9855`), con sus pruebas y los controles P1, P2 y P3 como pruebas permanentes. La matriz de cumplimiento retira la razón de «Atrás desde P4 abierta con «Ver resultado» vuelve a P7», que ya tiene prueba (ABET-15).
+
+- La [auditoría de la spec 007](specs/007-experiencia-por-cuenta/audit.md) registra 32 escenarios cubiertos, incluido el regreso de P4 a P7, y tres pendientes de decisión. La [auditoría de la spec 019](specs/019-precarga-visual/audit.md) incorpora la segunda revisión y remite a ABET-20 por las fallas abiertas (ABET-16).
+
+- Las listas de tareas de las specs registran las constancias de las tareas hechas, el motivo de cada retiro y los pendientes de las casillas abiertas (ABET-9).
+
+- La spec 016 registra el retiro del R-18 propuesto y el estado de sus tareas. La spec 024 y la auditoría de la spec 001 reflejan las decisiones de Jefferson sobre el Portafolio y los niveles fuera de escala (ABET-8 y ABET-10).
+
+- El envío del código de acceso identifica al Back ante Resend con un `User-Agent` fijo. Si Resend responde con un error HTTP, el registro incluye el estado numérico junto al evento y al tipo de falla (ABET-4).
+- La prueba de privacidad revisa el contenido completo para todos los autores y aplica el modo `--pr` para los autores distintos de Dependabot. En la declaración de mejora, el patrón de correos acota la coincidencia antes de la arroba a 64 caracteres y sigue rechazando los textos con correos (ABET-14).
+
+### Cambiado
+
+- Se actualizan `annotated-doc` a 0.0.7, `pycparser` a 3.12 y `psycopg` y `psycopg-binary` a 3.3.9 en el lock y el export de dependencias (ABET-14).
+
 ## [0.23.1] - 2026-12-21
 
 Esta versión incluye los cambios de 0.22.0 y 0.23.0, que nunca tuvieron tag. Incorpora «Trabajos de los alumnos», el registro de descargas y el nuevo formato de los Excel R-17 y R-18.

@@ -49,7 +49,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T042 [Back] El R-17 de la 412 y de la 410 sale igual que antes del cambio, celda por celda [US-124] · 0,5 h · 2026-12-06, 516 celdas iguales salvo el inicio y el fin de la corrida en «Constancia»
 - [x] T043 [Back] `python scripts/matriz_cumplimiento.py --front <ruta del Front> --comprobar` sin huecos y `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde [US-124..US-128] · 0,25 h · 2026-12-06, 93 reglas y 0 huecos, y 224 aprobadas
 - [x] T044 [Front] Capturas de antes y después de P4 y P6 a 1100 y 375 px, solo con la API simulada y datos inventados [US-125] [US-127] [US-128] · 0,5 h · 2026-12-06, 8 capturas en `notas_spec015/capturas/`, fuera del repositorio
-- [ ] T045 [Front] Humo de Playwright de P4 y P6 en la vista previa de `develop`, después de la fusión (C-18) [US-125] [US-127] · 0,5 h
+- [x] T045 [Front] Humo de Playwright de P4 y P6 en la vista previa de `develop`, después de la fusión (C-18) [US-125] [US-127] · 0,5 h · **Retirada**. La publicación v0.4.0 deja sin efecto este humo previo. La corrida de P4 y P6 en la vista previa queda sin constancia en git.
 
 ## Fase 6 · Auditoría
 

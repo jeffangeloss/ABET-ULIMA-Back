@@ -56,12 +56,6 @@ escenario = "P6 muestra el curso antes de las secciones"
 estado = "Pendiente por decisión"
 razon = "Sustituido por la spec 009 (J-61) y, desde el 2026-12-09, por la spec 011. Lo cubre «dibuja la tarjeta, los PI y los profesores con sus secciones debajo, con los mosaicos de profesor y de sección» (US-180, título enmendado el 2026-12-18 por la spec 026), porque el curso se muestra en P8 y no en P6."
 
-[[escenarios]]
-archivo = "007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature"
-escenario = "Atrás desde P4 abierta con «Ver resultado» vuelve a P7"
-estado = "Pendiente por decisión"
-razon = "Espera a US-52 de la spec 005, la navegación por fragmento, y la spec 005 queda fuera de la spec 008 (FR-001). En el Front es un it.todo de tests/pantallas/Avance.test.tsx."
-
 # Escenarios de pantalla de la spec 007 cuyas pruebas de Vitest son anteriores a la regla del título exacto de la
 # spec 008 (FR-027). Cada enlace nombra la prueba que comprueba el escenario con el título que lleva en el Front.
 

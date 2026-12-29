@@ -2,8 +2,16 @@
 
 **Feature Branch**: `docs/016-r18-y-doble-rol` del Back (spec, sin push), nacida de `develop`, con la implementación en `feat/016-r18-y-doble-rol` del Back y del Front después de la aprobación
 **Created**: 2026-12-07
-**Status**: Propuesta, pendiente de la aprobación de Jefferson
+**Status**: Aprobada por fusión en `develop` el 2026-12-07 con el [PR Back #82](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/82) (`054ef76`). El [PR Back #86](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/86) (`663b674`) integra la construcción. El alcance vigente figura en la enmienda del 2026-12-23.
 **Input**: Jefferson, el 2026-12-07. «Deseo que se use la cuenta real de todos, el sistema tiene que estar listo para usarse y generar el R17 y R18 por favor». Ante las preguntas responde «Propuesta desde el R-17 (Recomendado)» para el R-18, «Solo coordinación» para su acceso, «Darla de baja (Recomendado)» para la cuenta de prueba coordinacion@example.invalid y «Solo los 5 de Ambiental (Recomendado)» para el alcance
+
+## Enmienda del 2026-12-23
+
+La [spec 022](../022-r18-oficial/spec.md) retira el R-18 propuesto por decisión de Jefferson (J-171), que el [PR Back #123](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/123) integra en `develop` el 2026-12-10. El [PR Back #129](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/129) sustituye el libro en la ruta 22 y la spec 022 reemplaza las historias US-129 a US-132 y US-142 con el libro oficial y su descarga desde la pantalla P12.
+
+Sigue vigente la coordinación que dicta (US-133 a US-136). Una cuenta activa con rol COORDINADOR sube el export, edita y declara el análisis de su sección si tiene asignación docente y la sección está dentro de su alcance de coordinación. El R-17 lleva su nombre en la celda D10 y la pantalla P2 ofrece «Subir export» según `puede_subir`, conforme al [PR Back #86](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/86) y al [PR Front #66](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/66).
+
+La puesta en marcha de Ambiental conserva el registro de coordinación por carrera, el plan de medición y la baja de la cuenta de prueba (US-137, US-138 y US-140). La [spec 018](../018-activacion-por-enlace/spec.md) sustituye la asignación de claves reales de US-139 por la activación mediante enlace personal. El [registro de tareas](tasks.md) reúne las constancias de puesta en marcha y el estado del humo de US-141.
 
 ## Épica
 

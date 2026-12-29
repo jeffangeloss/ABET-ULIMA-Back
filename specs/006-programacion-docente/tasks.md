@@ -10,7 +10,7 @@ Cada tarea lleva al comienzo el repositorio o el lugar donde ocurre, como en las
 - [x] T002 [Back] Auditar C-C01 con las lentes de necesidad, tamaño y verificabilidad y con el crítico de arquitectura, dentro de la auditoría del cambio del 2026-11-21 de la spec 005, y dejar el resultado en `specs/006-programacion-docente/revision-historias.md` [US-55..US-58]
 - [x] T003 [Back] Redactar `spec.md`, `plan.md`, `tasks.md` y los dos `.feature` de `specs/006-programacion-docente/`, que el analizador de pytest-bdd lee con 19 escenarios y 29 casos [US-55..US-58] · 2026-11-21
 - [x] T004 [Jefferson] Aprobar la spec, con la fusión del PR de `docs/005-om-bp-y-006` o con su «apruebo» en el chat, y decidir J-42 [US-55..US-58] · Hecha el 2026-11-21 («Sí, apruébalas»)
-- [ ] T005 [Carrera] Pedir hoy a la Coordinación de Ambiental el formato, el dueño y la fecha del archivo de la programación docente (D-44), y si la cuenta del profesor la crea el guion (D-45). Si el archivo no llega antes de la semana 14, acordar que la Coordinación llene el CSV mínimo de FR-002 [US-55]
+- [ ] T005 [Carrera] Pedir hoy a la Coordinación de Ambiental el formato, el dueño y la fecha del archivo de la programación docente (D-44), y si la cuenta del profesor la crea el guion (D-45). Si el archivo no llega antes de la semana 14, acordar que la Coordinación llene el CSV mínimo de FR-002 [US-55] · **Vigente**. La Coordinación de Ambiental tiene D-44, sobre el archivo de programación, y D-45, sobre las cuentas.
 - [x] T006 [Back] Pasar AD-01 a AD-05 por el crítico de arquitectura antes de construir, y ajustar la spec con lo que no se sostenga [US-55..US-58] · Hecha el 2026-11-22
 
 ## Phase 1: Contrato
@@ -42,10 +42,10 @@ Cada tarea lleva al comienzo el repositorio o el lugar donde ocurre, como en las
 
 ## Phase 6: Corrida real
 
-- [ ] T060 [Jefferson] Autorizar empujar la rama `feat/006-programacion-docente` y fusionar su PR con la integración continua en verde [US-55..US-58]
-- [ ] T061 [Neon] Respaldar la rama principal con `db/herramientas/respaldar_neon.sh` antes de la primera escritura [US-55]
-- [ ] T062 [Jefferson] Copiar el archivo real al Windows con `scp`, a una carpeta fuera de todo repositorio, sin que pase por un agente [US-55]
-- [ ] T063 [Neon] Antes de la primera corrida, actualizar en el Windows la copia del Back al commit fusionado de `develop` y comprobar que trae `db/herramientas/cargar_programacion.py` y su SQL. Después, correr el guion en seco en la rama principal desde el Windows con `en_windows.py`, con el dueño de la base, y entregar el informe a Jefferson [US-55..US-57]
-- [ ] T064 [Jefferson] Leer el informe y autorizar la corrida con `--aplicar`, que corre igual que T063 [US-55]
-- [ ] T065 [Neon] Correr `secciones_sin_docente.sql` con `abet_respaldo` y llevar a la Coordinación cada sección que devuelva [US-58]
-- [ ] T066 [Jefferson] Asignar las contraseñas de los usuarios nuevos con `asignar_claves.py`, o activar el código por correo si el corte 2 está listo (D-45), y borrar del Windows el archivo real [US-55]
+- [x] T060 [Jefferson] Autorizar empujar la rama `feat/006-programacion-docente` y fusionar su PR con la integración continua en verde [US-55..US-58] · **Hecha**. El [PR Back #39](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/39) acredita la fusión en `develop` del 2026-11-22.
+- [ ] T061 [Neon] Respaldar la rama principal con `db/herramientas/respaldar_neon.sh` antes de la primera escritura [US-55] · **Vigente**. El respaldo previo espera el archivo de programación que debe entregar la Coordinación de Ambiental en D-44.
+- [ ] T062 [Jefferson] Copiar el archivo real al Windows con `scp`, a una carpeta fuera de todo repositorio, sin que pase por un agente [US-55] · **Vigente**. La Coordinación de Ambiental tiene pendiente entregar el archivo real de programación de D-44.
+- [ ] T063 [Neon] Antes de la primera corrida, actualizar en el Windows la copia del Back al commit fusionado de `develop` y comprobar que trae `db/herramientas/cargar_programacion.py` y su SQL. Después, correr el guion en seco en la rama principal desde el Windows con `en_windows.py`, con el dueño de la base, y entregar el informe a Jefferson [US-55..US-57] · **Vigente**. La corrida en la rama principal depende del archivo de programación que tiene pendiente la Coordinación de Ambiental en D-44.
+- [ ] T064 [Jefferson] Leer el informe y autorizar la corrida con `--aplicar`, que corre igual que T063 [US-55] · **Vigente**. El responsable del proyecto tiene pendiente revisar el informe en seco de T063 y autorizar la aplicación.
+- [ ] T065 [Neon] Correr `secciones_sin_docente.sql` con `abet_respaldo` y llevar a la Coordinación cada sección que devuelva [US-58] · **Vigente**. La comprobación de secciones sin docente espera la carga del archivo de D-44, a cargo de la Coordinación de Ambiental.
+- [ ] T066 [Jefferson] Asignar las contraseñas de los usuarios nuevos con `asignar_claves.py`, o activar el código por correo si el corte 2 está listo (D-45), y borrar del Windows el archivo real [US-55] · **Vigente**. El responsable del proyecto tiene pendiente habilitar el acceso según D-45 y retirar el archivo del Windows.

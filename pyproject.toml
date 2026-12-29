@@ -31,7 +31,7 @@
 
 [project]
 name = "abet-ulima-back"
-version = "0.23.1"
+version = "0.24.0"
 description = "Carga del export de Blackboard en PostgreSQL 18 y R-17 desde la base, para la medición ABET de Ingeniería Ambiental de la Universidad de Lima."
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -49,7 +49,7 @@ dependencies = [
 dev = [
     "pytest>=9.1.1,<10",
     "pytest-bdd~=9.0.0",
-    "httpx~=0.28.1",
+    "httpx>=0.28.1,<0.30.0",
 ]
 
 [build-system]

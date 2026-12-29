@@ -10,7 +10,7 @@ Cada tarea lleva al comienzo el repositorio o el lugar donde ocurre, como en la 
 - [x] T002 [Back] Escribir 15 candidatas con Gherkin en español, auditarlas con las lentes de necesidad, tamaño y verificabilidad y con el crítico de arquitectura, y dejar el resultado en `specs/003-exports-blackboard/revision-historias.md` [US-26..US-36]
 - [x] T003 [Back] Redactar `spec.md`, `plan.md` y `tasks.md` de `specs/003-exports-blackboard/` [US-26..US-36]
 - [x] T004 [Jefferson] Aprobar la spec y decidir J-18, J-19, J-20, D-02, D-03 y D-31 [US-26..US-36] · Aprobada en el chat el 2026-11-09 con las opciones recomendadas
-- [ ] T005 [Jefferson] Llevar D-30, la escala de las columnas ABET de 100 puntos, a Stefanny Montaño o a la Oficina de Calidad [US-26] [US-29]
+- [ ] T005 [Jefferson] Llevar D-30, la escala de las columnas ABET de 100 puntos, a Stefanny Montaño o a la Oficina de Calidad [US-26] [US-29] · **Vigente**. D-30 sigue con la Coordinación de Ambiental y la Oficina de Calidad. Se conserva la escala provisional de 1 a 4.
 
 ## Phase 1: Contrato
 

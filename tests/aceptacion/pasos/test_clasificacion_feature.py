@@ -1394,8 +1394,17 @@ def _se_detiene_sin_cambios(ctx: Escenario) -> None:
 @then("el archivo termina sin error y abet_app conserva exactamente los permisos de la 016")
 def _termina_sin_error(ctx: Escenario) -> None:
     assert ctx.extras["permisos_despues"] == ctx.extras["permisos_antes"]
-    # Igualdad exacta con la lista fija de la 016, sin un solo permiso de más ni de menos.
-    assert ctx.extras["foto_despues"] == PERMISOS_DE_LA_016
+    # La lista histórica se conserva y solo T083 añade permisos para la tabla de códigos.
+    permisos_t083 = [
+        ("columna", "acceso.codigo_acceso.codigo_acceso_id", "SELECT"),
+        ("columna", "acceso.codigo_acceso.creado_en", "SELECT"),
+        ("columna", "acceso.codigo_acceso.expira_en", "SELECT"),
+        ("columna", "acceso.codigo_acceso.hash_codigo", "INSERT,SELECT"),
+        ("columna", "acceso.codigo_acceso.intentos", "SELECT,UPDATE"),
+        ("columna", "acceso.codigo_acceso.usado_en", "SELECT,UPDATE"),
+        ("columna", "acceso.codigo_acceso.usuario_id", "INSERT,SELECT"),
+    ]
+    assert ctx.extras["foto_despues"] == sorted(PERMISOS_DE_LA_016 + permisos_t083)
 
 
 @then("el archivo no intenta ninguna concesión de EXECUTE sobre abet.categorias_canonicas")

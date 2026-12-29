@@ -40,7 +40,7 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 - [x] T044 [Back] `pytest tests/aceptacion/pasos/test_lectura_gherkin_es.py` en verde [US-119..US-123] · 2026-12-05, 203 aprobadas
 - [x] T060 [Front] Capturas de antes desde b0fa302 de Ingreso, Ingreso con error y P2 a P8 a 1100 y 375 px, solo con la API simulada y datos inventados · 2026-12-05, `demo_spec014/antes`
 - [x] T061 [Front] Capturas de después de las mismas pantallas, con la nota de que salen de la Mac · 2026-12-05, `demo_spec014/despues`
-- [ ] T062 [Front] Captura de P7 de nuevo cuando `feat/012-zip-r17-coordinacion` entre a `develop` · 0,1 h
+- [ ] T062 [Front] Captura de P7 de nuevo cuando `feat/012-zip-r17-coordinacion` entre a `develop` · 0,1 h · **Sin constancia**. La captura nueva de P7 tras la spec 012 queda sin constancia en git.
 
 ## Fase 6 · Auditoría
 
@@ -50,4 +50,4 @@ Cada tarea lleva al comienzo el lugar donde ocurre. `[Back]` es ABET-ULIMA-Back,
 ## Fase 7 · Despliegue
 
 - [x] T070 [Jefferson] Permiso para empujar `feat/014-identidad-visual-ulima` del Front y `docs/014-identidad-visual-ulima` del Back y abrir los PR en borrador hacia `develop`, sabiendo que el push publica el logo en el repositorio público · 0,1 h. Hecha el 2026-12-05 («Sí, empuja»), con el PR #68 y el PR #48 del Front
-- [ ] T071 [Jefferson] Fusión después del 12-12-2026, en el orden 012, 013 y 014 con rebase, y con D-71 cerrada (J-94) · 0,5 h
+- [ ] T071 [Jefferson] Fusión después del 12-12-2026, en el orden 012, 013 y 014 con rebase, y con D-71 cerrada (J-94) · 0,5 h · **Sin constancia**. El Front publica la 014 en v0.4.0 y el [PR Back #136](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/136) se fusiona el 2026-12-11. El orden previsto después del 12 de diciembre y el cierre de D-71 quedan sin constancia en git.
