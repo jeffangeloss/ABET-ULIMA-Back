@@ -8,6 +8,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - La enmienda de la spec 028 para el hilo entre la coordinación del curso y la de la carrera (ABET-23), con US-400 a US-405, sus 6 archivos de escenarios, la migración V1_27 y las tareas T1003 a T1016. El Gerente ABET aprueba la enmienda el 2026-12-29. El contrato registra los textos de P15 y el conteo de hilos en la ruta 34.
 - V1_27 agrega una referencia a la carrera en las conversaciones y el lado CARRERA en los mensajes. Q30 comprueba que el lado corresponda al tipo de conversación.
+- Las rutas 39 a 42 permiten a las coordinaciones del curso y la carrera listar, leer y escribir en el mismo hilo. Los envíos comparten el cupo y la clave con las conversaciones con docentes.
 
 ## [0.24.0] - 2026-12-26
 

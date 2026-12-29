@@ -38,12 +38,13 @@ CON_CODIGOS = "El mensaje no puede llevar códigos ni correos. Escríbalo sin da
 CLAVE_USADA = "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez."
 PERIODO_CERRADO = "La conversación es de un periodo anterior y solo se puede leer."
 SIN_DOCENTE = "El docente ya no dicta este curso en el periodo."
+SIN_CARRERA = "La carrera no tiene otra coordinación activa."
 SIN_COORDINACION = "El curso no tiene coordinación en este periodo."
 CUPO_AGOTADO = "Envió muchos mensajes seguidos. Espere un minuto."
 # El motivo que va al registro en lugar del texto de cada rechazo de la ruta 41.
 MOTIVOS = {permisos.CONVERSACION_AJENA: "SIN_ACCESO", FORMA_INESPERADA: "FORMA", LARGO: "LARGO", CON_CONTROL: "CARACTER",
            CON_CODIGOS: "CODIGO_O_CORREO", CLAVE_USADA: "CLAVE_USADA", PERIODO_CERRADO: "PERIODO_CERRADO", SIN_DOCENTE: "SIN_DOCENTE",
-           SIN_COORDINACION: "SIN_COORDINACION", CUPO_AGOTADO: "CUPO"}
+           SIN_COORDINACION: "SIN_COORDINACION", SIN_CARRERA: "SIN_CARRERA", CUPO_AGOTADO: "CUPO"}
 TOPE_DE_CARACTERES = 1000
 MENSAJES_POR_MINUTO = 10
 MENSAJES_POR_PAGINA = 50
@@ -111,6 +112,21 @@ FROM acceso.conversacion c
 JOIN abet.periodo pe   ON pe.periodo_id = c.periodo_id
 JOIN abet.asignatura a ON a.asignatura_id = c.asignatura_id
 WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.profesor_id = %(docente)s
+"""
+_ABRIR_CON_LA_CARRERA = """
+INSERT INTO acceso.conversacion (periodo_id, asignatura_id, carrera_id)
+SELECT pe.periodo_id, a.asignatura_id, c.carrera_id
+FROM abet.periodo pe, abet.asignatura a, abet.carrera c
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.codigo = %(carrera)s
+ON CONFLICT DO NOTHING
+"""
+_LA_CONVERSACION_CON_LA_CARRERA = """
+SELECT h.conversacion_id
+FROM acceso.conversacion h
+JOIN abet.periodo pe USING (periodo_id)
+JOIN abet.asignatura a USING (asignatura_id)
+JOIN abet.carrera c USING (carrera_id)
+WHERE pe.codigo = %(periodo)s AND a.codigo = %(asignatura)s AND c.codigo = %(carrera)s
 """
 _YA_ENVIADO = """
 SELECT mensaje_id, lado, texto, enviado_en, conversacion_id FROM acceso.mensaje WHERE autor_id = %s AND clave_envio = %s::uuid
@@ -273,6 +289,7 @@ async def enviar(
     periodo: str | None = None,
     asignatura: str | None = None,
     profesor: str | None = None,
+    carrera: str | None = None,
     usuario: sesion.Usuario = Depends(sesion.usuario_actual),
     abierta: psycopg.Connection[Any] = Depends(conexion),
 ) -> Response:
@@ -280,14 +297,17 @@ async def enviar(
         return rechazo
     assert periodo is not None and asignatura is not None
     try:
-        docente = _positivo(profesor)
+        contraparte = _contraparte(profesor, carrera)
     except Rechazo as mal_formado:
         return mal_formado.respuesta()
     linea = f"usuario_id={usuario.usuario_id} periodo={periodo} asignatura={asignatura}"
+    if carrera is not None:
+        linea += f" carrera={carrera}"
     try:
-        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, docente)
+        _exigir_coordinacion(usuario, carrera)
+        await run_in_threadpool(_parte, abierta, usuario.usuario_id, periodo, asignatura, contraparte)
         texto, clave = _texto_y_clave(await _cuerpo_json(request))
-        estado, mensaje = await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, docente, texto, clave,
+        estado, mensaje = await run_in_threadpool(_enviar, abierta, usuario.usuario_id, periodo, asignatura, contraparte, texto, clave,
                                                   ajustes_de(request).periodo_vigente)
     except Rechazo as rechazo_del_envio:
         REGISTRO.warning(f"evento=mensaje_rechazado {linea} estado={rechazo_del_envio.codigo} motivo={MOTIVOS[rechazo_del_envio.mensaje]}")
@@ -300,30 +320,38 @@ async def enviar(
     return JSONResponse(mensaje, status_code=estado)
 
 
-def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, profesor: int | None, texto: str,
+def _enviar(abierta: psycopg.Connection[Any], usuario_id: int, periodo: str, asignatura: str, contraparte: int | str | None, texto: str,
             clave: str, vigente: str) -> tuple[int, dict[str, Any]]:
     """El envío en una transacción READ COMMITTED, con 201 si guarda y 200 si ese mensaje ya estaba. Un Rechazo la deshace entera, también
     la conversación recién creada."""
-    pareja = {"periodo": periodo, "asignatura": asignatura, "docente": usuario_id if profesor is None else profesor}
+    pareja = {"periodo": periodo, "asignatura": asignatura}
+    if isinstance(contraparte, str):
+        insertar, buscar = _ABRIR_CON_LA_CARRERA, _LA_CONVERSACION_CON_LA_CARRERA
+        pareja["carrera"] = contraparte
+    else:
+        insertar, buscar = _ABRIR, _LA_CONVERSACION
+        pareja["docente"] = usuario_id if contraparte is None else contraparte
     with abierta.transaction(), abierta.cursor(row_factory=dict_row) as cursor:
         cursor.execute(_BLOQUEO, (f"mensaje-autor:{usuario_id}",))
-        cursor.execute(_ABRIR, pareja)
-        conversacion = cursor.execute(_LA_CONVERSACION, pareja).fetchone()
+        cursor.execute(insertar, pareja)
+        conversacion = cursor.execute(buscar, pareja).fetchone()
         if conversacion is None:
             raise Rechazo(403, permisos.CONVERSACION_AJENA)
         conversacion_id = conversacion["conversacion_id"]
         cursor.execute(_BLOQUEO, (f"mensaje-conversacion:{conversacion_id}",))
-        parte = _parte(abierta, usuario_id, periodo, asignatura, profesor)
+        parte = _parte(abierta, usuario_id, periodo, asignatura, contraparte)
         if (anterior := cursor.execute(_YA_ENVIADO, (usuario_id, clave)).fetchone()) is not None:
             if (anterior.pop("conversacion_id"), anterior["texto"]) != (conversacion_id, texto):
                 raise Rechazo(409, CLAVE_USADA)
             return 200, _mensaje(anterior)
         if periodo != vigente:
             raise Rechazo(409, PERIODO_CERRADO)
-        if not parte.secciones:
-            raise Rechazo(409, SIN_DOCENTE)
-        if not parte.con_coordinacion:
-            raise Rechazo(409, SIN_COORDINACION)
+        if not parte.puede_escribir:
+            if isinstance(parte, permisos.ParteDelHilo):
+                detalle = SIN_CARRERA if parte.lado == "COORDINACION" else SIN_COORDINACION
+            else:
+                detalle = SIN_DOCENTE if not parte.secciones else SIN_COORDINACION
+            raise Rechazo(409, detalle)
         enviados = cursor.execute(_EN_EL_ULTIMO_MINUTO, (usuario_id,)).fetchone()
         assert enviados is not None
         if enviados["enviados"] >= MENSAJES_POR_MINUTO:

@@ -6,7 +6,9 @@ import runpy
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
+from psycopg import sql
 from pytest_bdd import given, parsers, scenario, then, when
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -43,12 +45,13 @@ def _hilos(api: Any, cuenta: str) -> list[dict[str, Any]]:
     return respuesta.json()["con_la_carrera"]
 
 
-def _sembrar(api: Any, mundo: dict[str, Any], curso: str = CURSO, carrera: str = "AMB", coordinacion: str = COORD) -> list[int]:
+def _sembrar(api: Any, mundo: dict[str, Any], curso: str = CURSO, carrera: str = "AMB", coordinacion: str = COORD,
+             periodo: str = C.PERIODO) -> list[int]:
     hilo = C.uno(api.dueno, """INSERT INTO acceso.conversacion (periodo_id, asignatura_id, carrera_id)
                              SELECT p.periodo_id, a.asignatura_id, c.carrera_id
                              FROM abet.periodo p, abet.asignatura a, abet.carrera c
                              WHERE p.codigo = %s AND a.codigo = %s AND c.codigo = %s RETURNING conversacion_id""",
-                 (C.PERIODO, curso, carrera))
+                 (periodo, curso, carrera))
     return [
         C.uno(api.dueno, """INSERT INTO acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio)
                           VALUES (%s, %s, %s, %s, gen_random_uuid()) RETURNING mensaje_id""",
@@ -190,3 +193,213 @@ def test_un_mensaje_de_un_docente_no_sirve_para_marcar_leido_el_hilo_con_la_carr
     assert cliente.post(LECTURA, params=_consulta(), json={"hasta": ajeno}).status_code == 422
     assert cliente.post(LECTURA, params=_consulta(), json={"hasta": ids[-1]}).status_code == 204
     assert api.uno("SELECT hasta_mensaje_id FROM acceso.conversacion_lectura") == ids[-1]
+
+
+ENVIO = DIR + "escribir_en_el_hilo_con_la_carrera.feature"
+
+
+@scenario(ENVIO, "El primer mensaje de cualquiera de los dos lados abre el hilo con la carrera")
+def test_el_primer_mensaje_de_cualquiera_de_los_dos_lados_abre_el_hilo_con_la_carrera() -> None:
+    pass
+
+
+@scenario(ENVIO, "Nadie más escribe en el hilo con la carrera")
+def test_nadie_mas_escribe_en_el_hilo_con_la_carrera() -> None:
+    pass
+
+
+@scenario(ENVIO, "El hilo con la carrera aplica las mismas reglas de texto")
+def test_el_hilo_con_la_carrera_aplica_las_mismas_reglas_de_texto() -> None:
+    pass
+
+
+@scenario(ENVIO, "El cupo por minuto suma las conversaciones y los hilos con la carrera")
+def test_el_cupo_por_minuto_suma_las_conversaciones_y_los_hilos_con_la_carrera() -> None:
+    pass
+
+
+@scenario(ENVIO, "Un reintento en el hilo con la carrera no duplica el mensaje")
+def test_un_reintento_en_el_hilo_con_la_carrera_no_duplica_el_mensaje() -> None:
+    pass
+
+
+@scenario(ENVIO, "Una clave usada con un docente no sirve para el hilo con la carrera")
+def test_una_clave_usada_con_un_docente_no_sirve_para_el_hilo_con_la_carrera() -> None:
+    pass
+
+
+@scenario(ENVIO, "Dos primeros mensajes a la vez abren un solo hilo con la carrera")
+def test_dos_primeros_mensajes_a_la_vez_abren_un_solo_hilo_con_la_carrera() -> None:
+    pass
+
+
+@scenario(ENVIO, "El hilo con la carrera de un periodo cerrado se lee y no se escribe")
+def test_el_hilo_con_la_carrera_de_un_periodo_cerrado_se_lee_y_no_se_escribe() -> None:
+    pass
+
+
+@scenario(ENVIO, "Un mensaje del hilo con la carrera no se edita ni se borra")
+def test_un_mensaje_del_hilo_con_la_carrera_no_se_edita_ni_se_borra() -> None:
+    pass
+
+
+def _enviar(api: Any, mundo: dict[str, Any], cuenta: str | None, texto: str = "Mensaje inventado", **cambios: Any) -> Any:
+    return M.enviar(api, mundo, cuenta, texto, profesor=None, carrera="AMB", **cambios)
+
+
+@given("direccion.amb con la fila de la carrera AMB, sin ningún mensaje entre las dos")
+def _hilo_posible(api: Any) -> None:
+    assert M.conteos(api) == (0, 0)
+
+
+@when(parsers.parse("{cuenta} envía un mensaje al hilo del curso 999001 con carrera AMB"))
+def _primer_envio(api: Any, mundo: dict[str, Any], cuenta: str, estado: dict[str, Any]) -> None:
+    if cuenta == "la coordinación de otra carrera":
+        C.cuenta_coordinador(api.dueno, V.DIRECCION_IND, carrera="IND")
+    estado["respuesta"] = _enviar(api, mundo, CUENTAS[cuenta])
+
+
+@then(parsers.parse("la ruta 41 responde 201 con el lado {lado} y la base guarda un solo hilo del curso con esa carrera"))
+def _primer_guardado(api: Any, estado: dict[str, Any], lado: str, caplog: pytest.LogCaptureFixture) -> None:
+    respuesta = estado["respuesta"]
+    assert respuesta.status_code == 201
+    assert respuesta.headers["cache-control"] == "no-store"
+    assert set(respuesta.json()) == {"mensaje_id", "enviado_en", "texto", "lado"}
+    assert respuesta.json()["lado"] == lado
+    assert api.uno("SELECT count(*) FROM acceso.conversacion WHERE carrera_id IS NOT NULL AND profesor_id IS NULL") == 1
+    [registro] = M.lineas(caplog, "mensaje_enviado")
+    assert "asignatura=999001 carrera=AMB" in registro and "Mensaje inventado" not in registro
+
+
+@then(parsers.parse("la ruta 41 responde {codigo:d} y la base no cambia"))
+def _sin_escritura(api: Any, estado: dict[str, Any], codigo: int) -> None:
+    assert estado["respuesta"].status_code == codigo
+    assert M.conteos(api) == (0, 0)
+
+
+@when(parsers.parse("direccion.amb envía {rotulo} al hilo"))
+def _texto_invalido(api: Any, mundo: dict[str, Any], estado: dict[str, Any], rotulo: str) -> None:
+    estado["texto"] = {"un texto vacío": "", "un texto de 1001 caracteres": "a" * 1001,
+                       "el código inventado 99000001": "99000001", "un correo inventado": "una.cuenta@example.invalid"}[rotulo]
+    estado["respuesta"] = _enviar(api, mundo, DIRECCION, estado["texto"])
+
+
+@then("la ruta 41 responde 422 sin repetir el valor y la base no guarda nada")
+def _texto_rechazado(api: Any, estado: dict[str, Any]) -> None:
+    assert estado["respuesta"].status_code == 422
+    assert not estado["texto"] or estado["texto"] not in estado["respuesta"].text
+    assert M.conteos(api) == (0, 0)
+
+
+@given("coordinacion.curso con 9 mensajes a docentes y 1 a la carrera en el último minuto")
+def _cupo(api: Any, mundo: dict[str, Any]) -> None:
+    M.conversar(api.dueno, mundo, DOCENTE, [(COORD, "Mensaje al docente")] * 9)
+    assert _enviar(api, mundo, COORD).status_code == 201
+
+
+@when("envía otro mensaje al hilo con la carrera")
+def _otro_envio(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    estado["respuesta"] = _enviar(api, mundo, COORD, "Otro mensaje inventado")
+
+
+@then("la ruta 41 responde 429")
+def _excede_cupo(api: Any, estado: dict[str, Any]) -> None:
+    assert estado["respuesta"].status_code == 429
+    assert M.conteos(api) == (2, 10)
+
+
+@when("direccion.amb envía dos veces el mismo texto con la misma clave")
+def _reintentar(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    envio = M.preparar(api, mundo, DIRECCION, "Mensaje inventado", profesor=None, carrera="AMB")
+    estado["envios"] = envio(), envio()
+
+
+@then("la primera respuesta es 201, la segunda es 200 con el mismo mensaje y la base guarda uno")
+def _reintento_no_duplica(api: Any, estado: dict[str, Any]) -> None:
+    primero, despues = estado["envios"]
+    assert (primero.status_code, despues.status_code) == (201, 200)
+    assert primero.json() == despues.json()
+    assert M.conteos(api) == (1, 1)
+
+
+@given("un mensaje de coordinacion.curso a profesor.902 con una clave de envío")
+def _clave_usada(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    [mensaje] = M.conversar(api.dueno, mundo, DOCENTE, [(COORD, "Mensaje inventado")])
+    estado["clave"] = str(api.uno("SELECT clave_envio FROM acceso.mensaje WHERE mensaje_id = %s", mensaje))
+
+
+@when("envía el mismo texto con esa clave al hilo con la carrera")
+def _reusar_clave(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    estado["respuesta"] = _enviar(api, mundo, COORD, clave=estado["clave"])
+
+
+@then("la ruta 41 responde 409 sin ningún mensaje")
+def _clave_conflictiva(api: Any, estado: dict[str, Any]) -> None:
+    assert estado["respuesta"].status_code == 409
+    assert set(estado["respuesta"].json()) == {"detail"}
+    assert M.conteos(api) == (1, 1)
+
+
+@when("coordinacion.curso y direccion.amb envían a la vez el primer mensaje")
+def _dos_primeros(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    envios = [M.preparar(api, mundo, cuenta, texto, profesor=None, carrera="AMB")
+              for cuenta, texto in zip((COORD, DIRECCION), M.DOS, strict=True)]
+    estado["envios"] = M.enviar_a_la_vez(api, envios)
+
+
+@then("las dos respuestas son 201 y la base guarda un hilo con los dos mensajes")
+def _hilo_compartido(api: Any, estado: dict[str, Any]) -> None:
+    assert [envio.status_code for envio in estado["envios"]] == [201, 201]
+    assert M.conteos(api) == (1, 2)
+    assert {envio.json()["lado"] for envio in estado["envios"]} == {"COORDINACION", "CARRERA"}
+
+
+@given("un hilo del curso con la carrera en 2026-1, con mensajes y con sus filas de ese periodo")
+def _periodo_anterior(api: Any, mundo: dict[str, Any]) -> None:
+    api.dueno.execute("""INSERT INTO abet.catalogo_vigencia (periodo_id, carrera_id, catalogo_version_id)
+                         SELECT p.periodo_id, v.carrera_id, v.catalogo_version_id FROM abet.periodo p, abet.catalogo_version v
+                         WHERE p.codigo = '2026-1' AND v.codigo = 'AMB-2026' ON CONFLICT DO NOTHING""")
+    api.dueno.execute("""INSERT INTO acceso.coordinacion_alcance (usuario_id, asignatura_id, periodo_id)
+                         SELECT %s, %s, periodo_id FROM abet.periodo WHERE codigo = '2026-1'""",
+                      (mundo["usuario"][COORD], mundo["asignatura"][CURSO]))
+    _sembrar(api, mundo, periodo="2026-1")
+
+
+@when("direccion.amb lo lee y después envía un mensaje")
+def _lee_y_envia_antiguo(api: Any, mundo: dict[str, Any], estado: dict[str, Any]) -> None:
+    estado["lectura"] = api.sesion(DIRECCION).get(MENSAJES, params=_consulta(periodo="2026-1"))
+    estado["respuesta"] = _enviar(api, mundo, DIRECCION, periodo="2026-1")
+
+
+@then("la ruta 40 responde 200 con puede_escribir falso")
+def _solo_lectura(estado: dict[str, Any]) -> None:
+    assert estado["lectura"].status_code == 200
+    assert estado["lectura"].json()["puede_escribir"] is False
+
+
+@then(parsers.parse("la ruta 41 responde 409 con «{detalle}»"))
+def _detalle_del_conflicto(estado: dict[str, Any], detalle: str) -> None:
+    assert (estado["respuesta"].status_code, estado["respuesta"].json()) == (409, {"detail": detalle})
+
+
+@given("un mensaje de direccion.amb en el hilo")
+def _mensaje_de_direccion(api: Any, mundo: dict[str, Any]) -> None:
+    assert _enviar(api, mundo, DIRECCION).status_code == 201
+
+
+@when("el rol abet_app intenta cambiar su texto o borrarlo")
+def _cambiar_o_borrar(api: Any, estado: dict[str, Any]) -> None:
+    codigos = []
+    with psycopg.connect(api.base.conexion, autocommit=True) as conexion:
+        conexion.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(api.base.rol_app)))
+        for orden in ("UPDATE acceso.mensaje SET texto = 'Texto diferente'", "DELETE FROM acceso.mensaje"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege) as falla:
+                conexion.execute(orden)
+            codigos.append(falla.value.sqlstate)
+    estado["codigos"] = codigos
+
+
+@then("la base responde el SQLSTATE 42501")
+def _solo_insertar(api: Any, estado: dict[str, Any]) -> None:
+    assert estado["codigos"] == ["42501", "42501"]
+    assert api.uno("SELECT texto FROM acceso.mensaje") == "Mensaje inventado"
