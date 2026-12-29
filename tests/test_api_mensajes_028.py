@@ -535,7 +535,7 @@ def _muchas_conversaciones(api: Any, mundo: dict[str, Any], cuantas: int) -> Non
         M.conversar(api.dueno, mundo, correo, [(correo, "Mensaje inventado")])
 
 
-@pytest.mark.parametrize("ruta, esperadas", [("/api/avisos", 9), ("/api/conversaciones", 3), ("/api/conversaciones/mensajes", 4)])
+@pytest.mark.parametrize("ruta, esperadas", [("/api/avisos", 10), ("/api/conversaciones", 3), ("/api/conversaciones/mensajes", 4)])
 def test_las_consultas_no_crecen_con_las_conversaciones(api: Any, mundo: dict[str, Any], monkeypatch: pytest.MonkeyPatch, ruta: str,
                                                         esperadas: int) -> None:
     M.conversar(api.dueno, mundo, P902, [(P902, "Mensaje inventado")])

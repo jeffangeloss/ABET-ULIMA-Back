@@ -599,8 +599,8 @@ def _claves(valor: Any) -> set[str]:
 
 MENSAJE = {"mensaje_id", "lado", "texto", "enviado_en"}
 CLAVES_DEL_DOCENTE = {
-    "34": {"periodo", "sin_leer", "conversaciones_sin_leer", "fechas_limite", "recordatorios"},
-    "39": {"conversaciones", "asignatura", "lado", "secciones", "sin_leer", "ultimo_en", "puede_escribir"},
+    "34": {"periodo", "sin_leer", "conversaciones_sin_leer", "sin_leer_con_la_carrera", "fechas_limite", "recordatorios"},
+    "39": {"conversaciones", "con_la_carrera", "asignatura", "lado", "secciones", "sin_leer", "ultimo_en", "puede_escribir"},
     "40": {"mensajes", "hay_mas", "puede_escribir"} | MENSAJE, "41": MENSAJE}
 
 

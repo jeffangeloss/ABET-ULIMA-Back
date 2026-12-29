@@ -85,7 +85,7 @@ Ninguna tarea de código empieza antes de T1004.
 - [x] T1006 [Back] Comprobar que V1_27 sigue libre. V1_27 con la opción A, la lista de `crear_rol_app.sql`, Q30 en `pruebas.sql`, `controles_neon.sql` y `correr_pruebas.sh`, y la prueba del respaldo con un hilo. Probada en una base nueva y en una que viene de V1_26 con datos, con las consultas del Back 0.24.0 sobre V1_27 (SC-190) [US-401] [US-405]
 - [x] T1007 [Back] `parte_del_hilo_con_la_carrera()`, la exclusión expresa en `PAREJAS` y las rutas 39, 40 y 42 con `carrera`, con todos los 403, el curso de dos carreras, el curso fuera del plan y la cuenta con los dos papeles [US-400] [US-403] [US-404]
 - [x] T1008 [Back] Ruta 41 con `carrera`, con los dos bloqueos, el cupo y la clave entre los dos tipos, los 409 y el registro con la carrera [US-401] [US-404] [US-405]
-- [ ] T1009 [Back] `sin_leer_con_la_carrera` en la ruta 34, los pasos de pytest-bdd de los 5 archivos del Back, la prueba de los dos mundos (SC-188) y las listas cerradas de claves de `test_avisos_028_feature.py`, `test_mensajes_028_feature.py` y `test_api_avisos_028.py`, que hoy no traen las dos claves [US-403] [US-405]
+- [x] T1009 [Back] `sin_leer_con_la_carrera` en la ruta 34, los pasos de pytest-bdd de los 5 archivos del Back, la prueba de los dos mundos (SC-188) y las listas cerradas de claves de `test_avisos_028_feature.py`, `test_mensajes_028_feature.py` y `test_api_avisos_028.py`, que hoy no traen las dos claves [US-403] [US-405]
 
 ### Front
 

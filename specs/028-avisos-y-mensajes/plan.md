@@ -254,9 +254,9 @@ El supuesto es de 60 cuentas en 22 días hábiles al mes, de las que 20 conversa
 
 ## Entrega 4 · Hilo con la carrera
 
-Enmienda del 2026-12-29 (ABET-23). Nada de este apartado está escrito en código ni aplicado en una base.
+Enmienda del 2026-12-29 (ABET-23). La opción A se implementa en V1_27 y se prueba en una base desechable.
 
-### Esquema, V1_27 descrita y no escrita
+### Esquema de V1_27
 
 | | Opción A, la recomendada. Las tablas de V1_26 con una carrera | Opción B. Tres tablas aparte |
 | --- | --- | --- |

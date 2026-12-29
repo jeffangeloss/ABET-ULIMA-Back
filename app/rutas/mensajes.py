@@ -44,7 +44,7 @@ CUPO_AGOTADO = "Envió muchos mensajes seguidos. Espere un minuto."
 # El motivo que va al registro en lugar del texto de cada rechazo de la ruta 41.
 MOTIVOS = {permisos.CONVERSACION_AJENA: "SIN_ACCESO", FORMA_INESPERADA: "FORMA", LARGO: "LARGO", CON_CONTROL: "CARACTER",
            CON_CODIGOS: "CODIGO_O_CORREO", CLAVE_USADA: "CLAVE_USADA", PERIODO_CERRADO: "PERIODO_CERRADO", SIN_DOCENTE: "SIN_DOCENTE",
-           SIN_COORDINACION: "SIN_COORDINACION", SIN_CARRERA: "SIN_CARRERA", CUPO_AGOTADO: "CUPO"}
+           SIN_COORDINACION: "SIN_COORDINACION", SIN_CARRERA: "SIN_COORDINACION", CUPO_AGOTADO: "CUPO"}
 TOPE_DE_CARACTERES = 1000
 MENSAJES_POR_MINUTO = 10
 MENSAJES_POR_PAGINA = 50
@@ -59,12 +59,13 @@ _POSITIVO = re.compile(r"0*([1-9][0-9]*)")
 _MAYOR_IDENTIFICADOR = 2**31 - 1
 
 # Los sin leer de una conversación: los del otro lado, después del último leído y, para la coordinación, desde su asignación (FR-379).
-_SIN_LEER = """
-SELECT count(*) FROM acceso.mensaje m
+_MENSAJES_SIN_LEER = """
+FROM acceso.mensaje m
 WHERE m.conversacion_id = p.conversacion_id AND m.lado <> p.lado AND (p.asignado_en IS NULL OR m.enviado_en >= p.asignado_en)
   AND m.mensaje_id > coalesce((SELECT l.hasta_mensaje_id FROM acceso.conversacion_lectura l
                                WHERE l.conversacion_id = p.conversacion_id AND l.usuario_id = %(usuario)s), 0)
 """
+_SIN_LEER = f"SELECT count(*) {_MENSAJES_SIN_LEER}"
 # Un docente sin coordinación conserva solo la conversación que ya existe.
 _LISTA = f"""
 SELECT * FROM (
@@ -82,6 +83,10 @@ SELECT p.*, ({_SIN_LEER}) AS sin_leer,
         ORDER BY m.mensaje_id DESC LIMIT 1) AS ultimo_en
 FROM ({permisos.HILOS_CON_LA_CARRERA}) p
 ORDER BY p.asignatura, p.carrera
+"""
+_HILOS_SIN_LEER = f"""
+SELECT count(*) FROM ({permisos.HILOS_CON_LA_CARRERA}) p
+WHERE EXISTS (SELECT 1 {_MENSAJES_SIN_LEER})
 """
 _QUEDAN = f"""
 SELECT ({_SIN_LEER}) FROM (SELECT %(conversacion)s::integer AS conversacion_id, %(lado)s::text AS lado,
@@ -193,6 +198,15 @@ def hilos_con_la_carrera(abierta: psycopg.Connection[Any], usuario: sesion.Usuar
     parametros = {"usuario": usuario.usuario_id, "periodo": periodo, "asignatura": None, "carrera": None}
     with abierta.cursor(row_factory=dict_row) as cursor:
         return cursor.execute(_LISTA_CARRERA, parametros).fetchall()
+
+
+def contar_hilos_sin_leer(abierta: psycopg.Connection[Any], usuario: sesion.Usuario, periodo: str) -> int:
+    if usuario.rol != "COORDINADOR":
+        return 0
+    parametros = {"usuario": usuario.usuario_id, "periodo": periodo, "asignatura": None, "carrera": None}
+    fila = abierta.execute(_HILOS_SIN_LEER, parametros).fetchone()
+    assert fila is not None
+    return fila[0]
 
 
 # Ruta 39
